@@ -1143,25 +1143,33 @@ local function GameMenu(scope: Scope, close: () -> (), extra: Extra?): Window.Pa
 
 	return {
 		Content = content,
-		Footer = {
-			Button(scope, {
-				Name = "SwitchCharacter",
-				LayoutOrder = 1,
-				Size = UDim2.fromOffset(200, Theme.Size.ButtonHeight),
-				Text = Text.T(scope, "menu.switchCharacter"),
-				Variant = "secondary",
-				Disabled = busy,
-				OnClick = switchCharacter,
-			}),
-			Button(scope, {
-				Name = "ResetTab",
-				LayoutOrder = 2,
-				Size = UDim2.fromOffset(200, Theme.Size.ButtonHeight),
-				Text = Text.T(scope, "menu.reset"),
-				Variant = "ghost",
-				OnClick = resetTab,
-			}),
-		},
+		-- the switch in the middle, the quiet reset at the right edge (UI review 2)
+		Footer = scope:New("Frame")({
+			Name = "Actions",
+			Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
+			BackgroundTransparency = 1,
+			[Children] = {
+				Button(scope, {
+					Name = "SwitchCharacter",
+					AnchorPoint = Vector2.new(0.5, 0),
+					Position = UDim2.fromScale(0.5, 0),
+					Size = UDim2.fromOffset(200, Theme.Size.ButtonHeight),
+					Text = Text.T(scope, "menu.switchCharacter"),
+					Variant = "secondary",
+					Disabled = busy,
+					OnClick = switchCharacter,
+				}),
+				Button(scope, {
+					Name = "ResetTab",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.fromScale(1, 0),
+					Size = UDim2.fromOffset(200, Theme.Size.ButtonHeight),
+					Text = Text.T(scope, "menu.reset"),
+					Variant = "ghost",
+					OnClick = resetTab,
+				}),
+			},
+		}),
 	}
 end
 

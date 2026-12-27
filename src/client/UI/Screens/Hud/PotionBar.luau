@@ -230,6 +230,14 @@ local function PotionBar(scope: Scope, props: Props): Instance
 		local amount = scope:Computed(function(use): number
 			return count(use(inventory), use(assigned))
 		end)
+		local carried = scope:Computed(function(use): boolean
+			for _, item in use(inventory) or {} do
+				if Potions.fitsSlot(Items.get(item.id), entry.kind) then
+					return true
+				end
+			end
+			return false
+		end)
 		local assignedDef = scope:Computed(function(use): Items.ItemDef?
 			local id = use(assigned)
 			return if id then Items.get(id) else nil
@@ -339,7 +347,11 @@ local function PotionBar(scope: Scope, props: Props): Instance
 			Visible = if entry.kind == "hp"
 				then true
 				else scope:Computed(function(use): boolean
-					return use(resource) == entry.kind
+					if use(resource) ~= entry.kind then
+						return false
+					end
+					-- UI review 2, round 3: a phone's thumb zone has no empty slot (one shows once a potion for it is carried)
+					return not use(PhoneLayout.Compact) or use(assigned) ~= nil or use(carried)
 				end),
 			AutoButtonColor = false,
 			BackgroundColor3 = Theme.Iron.Sunken, -- HUD R02: the flask's dark glass

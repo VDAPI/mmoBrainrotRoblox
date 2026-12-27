@@ -59,7 +59,7 @@ WindowFrame.KEEP_LEFT = 12
 -- scrolls inside it. On a touch screen every window covers the screen anyway. Where it stands on PC: `npcPlace`.
 -- HUD R02 (okno, audit P5; owner 2026-12-15 "smaller than the mock-ups, a free screen first"): about 25 sizes became
 -- three, about 90% of the mock-up's 520 x 460 / 860 x 640 / 1080 x 700 (L keeps 1010 so the statistics book keeps
--- two card columns beside its panel, and 650 so a full party of 5 shows; L stays under a third of a 1080p screen). A
+-- two card columns beside its panel, and 656 so a full party of 5 shows, as high as BACKPACK beside it; L stays under a third of a 1080p screen). A
 -- window's content scrolls inside its class; the frame never grows for it. S: a choice, a short list (the loot and
 -- fight logs, a profile, a dungeon); M: the journal, the settings, the friends, the shops of the menu; L: every NPC
 -- window, the skills, the map, the area picker, the achievements, the rankings, the party, the wardrobe. Controllers register `size = WindowManager.Size("M")`; tests/uiframe.spec holds every
@@ -68,13 +68,17 @@ export type SizeClass = string -- "S" | "M" | "L"
 WindowFrame.SIZES = table.freeze({
 	S = table.freeze({ w = 470, h = 420 }),
 	M = table.freeze({ w = 780, h = 600 }),
-	L = table.freeze({ w = 1010, h = 650 }),
+	L = table.freeze({ w = 1010, h = 656 }),
 }) :: { [SizeClass]: Size }
 -- The companion backpack beside a service (WindowRules.INVENTORY): narrower than M, so the pair fits a 1024-px PC
 -- (1707 virtual px) with an L service; WindowFrame.pair aligns its bottom with the service's (the mock-up's pair). Its
 -- grid keeps seven 64-px columns. HUD R02 merge: 660 high (audit 2026-12-15, main: a whole page of 42 slots with the
--- hint line on PC, Logic/GearLayout.backpack), 10 over L.
-WindowFrame.BACKPACK = table.freeze({ w = 560, h = 660 })
+-- hint line on PC, Logic/GearLayout.backpack); UI review 2: 656, as high as L, so a pair ends on one line.
+WindowFrame.BACKPACK = table.freeze({ w = 560, h = 656 })
+-- The trade: as wide as M, as high as the backpack beside it (UI review 2).
+WindowFrame.TRADE = table.freeze({ w = 780, h = 656 })
+-- A dungeon's gate (UI review 2): S with room for the banner, the odds and a party of five without a scroll.
+WindowFrame.DUNGEON = table.freeze({ w = 520, h = 520 })
 -- Windows outside the classes: the character window's three columns need 1240 (Logic/CharacterSections.LAYOUT:
 -- 260 + 500 + the statistics' 380 and two gutters), the companion backpack (BACKPACK) and the admin overlay.
 -- The pet's window stays smaller than S (owner 2026-12-15: "it never hides much of the world", PetController).
@@ -87,6 +91,8 @@ WindowFrame.FIXED = table.freeze({
 	dev = true,
 	pet = true,
 	wardrobe = true,
+	trade = true, -- TRADE
+	dungeon = true, -- DUNGEON
 	look = true, -- as large as the wardrobe (Logic/LookLayout.GAME)
 }) :: { [string]: boolean }
 
@@ -172,8 +178,16 @@ end
 -- The offsets of the companion backpack and of a service window opened next to it (WindowManager): side by side,
 -- PAIR_GAP apart, the backpack on the left, the pair centred together. UI review 2 (2026-12-27): their title bars stand
 -- on one line (the taller window is centred vertically), and on a screen `screenW` wide the pair moves left of the
--- minimap's column (MAP_ROOM) as far as KEEP_LEFT allows.
-function WindowFrame.pair(service: Size, backpack: Size, screenW: number?): (Point, Point)
+-- minimap's column (MAP_ROOM) as far as KEEP_LEFT allows. `under` (a small PC screen, `screenH` high): the pair starts
+-- under that line (the portrait's bars and level badge), as far as KEEP_BOTTOM lets it down.
+WindowFrame.KEEP_BOTTOM = 8
+function WindowFrame.pair(
+	service: Size,
+	backpack: Size,
+	screenW: number?,
+	screenH: number?,
+	under: number?
+): (Point, Point)
 	local width = backpack.w + service.w + WindowFrame.PAIR_GAP
 	local half = width / 2
 	local shift = 0
@@ -183,6 +197,12 @@ function WindowFrame.pair(service: Size, backpack: Size, screenW: number?): (Poi
 	end
 	local rise = math.min(0, backpack.h - service.h) / 2
 	local serviceRise = math.min(0, service.h - backpack.h) / 2
+	if screenH and under then
+		local top = (screenH - math.max(service.h, backpack.h)) / 2
+		local drop = math.clamp(under - top, 0, math.max(0, top - WindowFrame.KEEP_BOTTOM))
+		rise += drop
+		serviceRise += drop
+	end
 	return { x = -half + backpack.w / 2 - shift, y = rise }, { x = half - service.w / 2 - shift, y = serviceRise }
 end
 

@@ -6,8 +6,6 @@
 --     bar), the same as the Huntmaster;
 --   * the shelf: the blessings are one card per line, its rarity picked by the bar's buttons; the essences outside the
 --     character's level band are hidden (like the Huntmaster's);
---   * a week line over the shelf: the tokens of the week against the cap, the daily bonus left and when the limits
---     start over (Monday 00:00 UTC);
 --   * a goal: one arena look (the cheapest one not owned until the player picks another with "Goal") with a bar of the
 --     tokens against its price; the pick lasts the play session;
 --   * "Preview" on a look opens the wardrobe with it tried on (props.Preview, UI/WardrobeStart.try).
@@ -22,6 +20,7 @@ local Blessings = require(ReplicatedStorage.Shared.Data.Blessings)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local DyeLook = require(script.Parent.Parent.Parent.DyeLook)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
@@ -48,11 +47,9 @@ export type Props = {
 	Buy: (entry: Entry, name: string) -> (),
 	ErrorText: (key: string) -> string,
 	Preview: ((cosmeticId: string) -> ())?,
-	Low: Fusion.UsedAs<boolean>, -- a phone: no goal row (the card keeps its star), so the shelf shows a row of cards
 }
 
-local WEEK_LINE = 22 -- the week line's height
-local GOAL_ROW = 26 -- the goal row's height
+local HEAD_ROW = 28 -- the line over the shelf: the goal and its bar, the wallet
 local GAP = 6
 local SMALL_BUTTON = 120 -- the bar's buttons of a blessing's rarity, the goal and the preview
 
@@ -135,8 +132,8 @@ end
 
 local ArenaShop = {}
 
--- the most the week line and the goal row take over the vendor (the arena window's least page height)
-ArenaShop.HEAD = WEEK_LINE + GOAL_ROW + 2 * GAP
+-- what the line over the shelf takes from the vendor (the arena window's least page height)
+ArenaShop.HEAD = HEAD_ROW + GAP
 
 function ArenaShop.new(scope: Scope, props: Props): { Instance }
 	local goalKey = scope:Value(pickedGoal)
@@ -150,9 +147,6 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 	end)
 	local goal = scope:Computed(function(use): Entry?
 		return goalOf(use(ownedSet), use(goalKey))
-	end)
-	local head = scope:Computed(function(use): number
-		return WEEK_LINE + GAP + (if use(goal) and not use(props.Low) then GOAL_ROW + GAP else 0)
 	end)
 	-- the week changes once a week, so the shelf is not rebuilt by the clock
 	local week = scope:Computed(function(use): number
@@ -295,6 +289,7 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 				Price = { currency = "token", amount = entry.price },
 				Icon = shopIcon(entry),
 				Tip = if entry.kind == "item" then nil else name,
+				Framed = entry.kind ~= "item",
 				Badge = badge,
 				Dim = isOwned or not ok,
 				Note = if #notes > 0 then table.concat(notes, " · ") else nil,
@@ -304,112 +299,93 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 		return out
 	end)
 
-	-- the week line: the tokens of the week, the daily bonus left, when the limits start over
-	local weekLine = scope:New("TextLabel")({
-		Name = "Week",
-		Size = UDim2.new(1, -110, 0, WEEK_LINE), -- the wallet stands at its right end
-		BackgroundTransparency = 1,
-		RichText = true,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Text = scope:Computed(function(use): string
-			if not use(props.AtMaster) then
-				return Text.get(use, "arena.shop.atMaster")
-			end
-			local a = use(props.Arena)
-			local t = use(props.Clock)
-			local parts = {
-				`<b>{Text.get(use, "arena.tokens.week", { n = ArenaRules.weekTokens(a, t), cap = Arena.tokensWeekCap })}</b>`,
-			}
-			local dailyLeft = math.max(0, Arena.TOKENS.firstMatches - ArenaRules.dailyCount(a, Time.dayNumber(t)))
-			if dailyLeft > 0 then
-				table.insert(parts, Text.get(use, "arena.tokens.bonusLeft", { n = dailyLeft }))
-			end
-			local left = Time.weekStart(ArenaRules.weekOf(t) + 1) - t
-			table.insert(parts, Text.get(use, "arena.shop.reset", { time = TimeText.left(use, left) }))
-			return table.concat(parts, " · ")
-		end),
-		FontFace = Theme.Fonts.Body,
-		TextSize = Theme.TextSize.Small,
-		TextColor3 = scope:Computed(function(use): Color3
-			return if use(props.AtMaster) then Theme.Paper.Text else Theme.Paper.Warning
-		end),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-
-	-- the goal row: the look, a bar of the tokens against its price
-	local goalRow = scope:Computed(function(use, s: Scope): Instance?
-		local entry = use(goal)
-		if entry == nil or use(props.Low) then
-			return nil
+	-- one line over the shelf: the goal with a bar of the tokens against its price; the week's tokens, the daily bonus
+	-- left and when the limits start over behind its "i" (away from the master: where to buy)
+	local weekInfo = scope:Computed(function(use): string
+		local a = use(props.Arena)
+		local t = use(props.Clock)
+		local parts = {
+			Text.get(use, "arena.tokens.week", { n = ArenaRules.weekTokens(a, t), cap = Arena.tokensWeekCap }),
+		}
+		local dailyLeft = math.max(0, Arena.TOKENS.firstMatches - ArenaRules.dailyCount(a, Time.dayNumber(t)))
+		if dailyLeft > 0 then
+			table.insert(parts, Text.get(use, "arena.tokens.bonusLeft", { n = dailyLeft }))
 		end
-		local e = entry :: Entry
-		local tokens = tonumber(use(props.Arena).tokens) or 0
-		local missing = math.max(0, e.price - tokens)
-		local label = Text.get(use, "arena.shop.goal", { name = shopName(use, e) })
-		return s:New("Frame")({
-			Name = "Goal",
-			Position = UDim2.fromOffset(0, WEEK_LINE + GAP),
-			Size = UDim2.new(1, 0, 0, GOAL_ROW),
-			BackgroundTransparency = 1,
-			[Children] = {
-				s:New("UIListLayout")({
-					FillDirection = Enum.FillDirection.Horizontal,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					Padding = UDim.new(0, 10),
-				}),
-				s:New("TextLabel")({
-					LayoutOrder = 1,
-					Size = UDim2.fromScale(0, 1),
-					AutomaticSize = Enum.AutomaticSize.X,
-					BackgroundTransparency = 1,
-					Text = label,
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.Heading,
-				}),
-				Bar(s, {
-					LayoutOrder = 2,
-					Value = math.min(tokens, e.price),
-					Max = e.price,
-					Color = Theme.Paper.Success,
-					ShowNumbers = true,
-					Size = UDim2.new(0.35, 0, 0, 18),
-					Name = "Progress",
-				}),
-				s:New("TextLabel")({
-					LayoutOrder = 3,
-					Size = UDim2.fromScale(0, 1),
-					AutomaticSize = Enum.AutomaticSize.X,
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "arena.shop.goalReady"),
-					Visible = missing == 0, -- before it the bar's "0 / 1 000" says it
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.Success,
-				}),
-			},
+		local left = Time.weekStart(ArenaRules.weekOf(t) + 1) - t
+		table.insert(parts, Text.get(use, "arena.shop.reset", { time = TimeText.left(use, left) }))
+		return table.concat(parts, "\n")
+	end)
+	local headText = scope:Computed(function(use): string
+		if not use(props.AtMaster) then
+			return Text.get(use, "arena.shop.atMaster")
+		end
+		local entry = use(goal)
+		if entry then
+			return Text.get(use, "arena.shop.goal", { name = shopName(use, entry) })
+		end
+		local t = use(props.Clock)
+		return Text.get(use, "arena.tokens.week", {
+			n = ArenaRules.weekTokens(use(props.Arena), t),
+			cap = Arena.tokensWeekCap,
 		})
 	end)
+	local goalBar = scope:Computed(function(use, s: Scope): Instance?
+		local entry = use(goal)
+		if entry == nil or not use(props.AtMaster) then
+			return nil
+		end
+		local tokens = tonumber(use(props.Arena).tokens) or 0
+		return Bar(s, {
+			LayoutOrder = 2,
+			Value = math.min(tokens, entry.price),
+			Max = entry.price,
+			Color = Theme.Paper.Success,
+			ShowNumbers = true,
+			Size = UDim2.fromOffset(220, 18),
+			Name = "Progress",
+		})
+	end)
+	local headRow = scope:New("Frame")({
+		Name = "Head",
+		Size = UDim2.new(1, -110, 0, HEAD_ROW), -- the wallet stands at its right end
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 10),
+			}),
+			scope:New("TextLabel")({
+				LayoutOrder = 1,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Text = headText,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = scope:Computed(function(use): Color3
+					return if use(props.AtMaster) then Theme.Paper.Text else Theme.Paper.Warning
+				end),
+			}),
+			goalBar :: any,
+			InfoTip.new(scope, { LayoutOrder = 3, Title = Text.T(scope, "currency.token"), Text = weekInfo }),
+		},
+	})
 
 	local wallet = scope:Computed(function(use): { VendorShop.Price }
 		return { { currency = "token", amount = tonumber(use(props.Arena).tokens) or 0 } }
 	end)
 	return {
-		weekLine,
+		headRow,
 		VendorShop.wallet(scope, wallet, {
 			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, 0, 0, WEEK_LINE / 2),
+			Position = UDim2.new(1, 0, 0, HEAD_ROW / 2),
 		}),
-		goalRow :: any,
 		scope:New("Frame")({
 			Name = "Vendor",
-			Position = scope:Computed(function(use): UDim2
-				return UDim2.fromOffset(0, use(head))
-			end),
-			Size = scope:Computed(function(use): UDim2
-				return UDim2.new(1, 0, 1, -use(head))
-			end),
+			Position = UDim2.fromOffset(0, ArenaShop.HEAD),
+			Size = UDim2.new(1, 0, 1, -ArenaShop.HEAD),
 			BackgroundTransparency = 1,
 			[Children] = VendorShop.new(scope, {
 				Groups = groups,

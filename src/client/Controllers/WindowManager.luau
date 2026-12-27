@@ -32,6 +32,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudCover = require(script.Parent.Parent.UI.HudCover)
+local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
+local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local ItemTooltip = require(script.Parent.Parent.UI.Components.ItemTooltip)
 local KeybindData = require(ReplicatedStorage.Shared.Data.Keybinds)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
@@ -288,15 +290,20 @@ end
 local openWindow: (id: string, offset: Vector2?) -> ()
 
 -- Desktop offsets of a backpack + service pair (Logic/WindowFrame.pair: backpack on the left, service on the right).
+-- UI review 2: on a laptop the pair starts under the portrait, so its bars and level badge stay in sight.
 local function pairOffsets(serviceId: string): (Vector2, Vector2)
 	local inventory = defs[INVENTORY]
 	local service = defs[serviceId]
 	local bag = if inventory then inventory.size else Vector2.zero
 	local other = if service then service.size else Vector2.zero
+	local screen = Fusion.peek(Scale.VirtualSize)
+	local portrait = HudStack.MARGIN + HudZones.FRAME_PC.portrait.h * HudZones.frameScale(screen.X, false)
 	local left, right = WindowFrame.pair(
 		{ w = other.X, h = other.Y },
 		{ w = bag.X, h = bag.Y },
-		Fusion.peek(Scale.VirtualSize).X
+		screen.X,
+		screen.Y,
+		Fusion.peek(Scale.TopBar) / Scale.get() + portrait + HudStack.GAP
 	)
 	return Vector2.new(left.x, left.y), Vector2.new(right.x, right.y)
 end

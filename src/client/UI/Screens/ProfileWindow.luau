@@ -31,6 +31,7 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
+local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
 local SectionLabel = require(script.Parent.Parent.Components.SectionLabel)
 local Text = require(script.Parent.Parent.Text)
@@ -49,6 +50,7 @@ local SLOT = 56
 local SLOT_GAP = 6
 local DOLL_MIDDLE = 120 -- the portrait (class emblem in the player's frame) between the two slot columns
 local DOLL_WIDTH = 2 * SLOT + 2 * SLOT_GAP + DOLL_MIDDLE
+local DOLL_HEIGHT = GearSlots.ROWS * SLOT + (GearSlots.ROWS - 1) * SLOT_GAP
 local COLUMN_GAP = 16
 local POWER_HEIGHT = 64
 local CARD_HEIGHT = 62
@@ -342,7 +344,7 @@ local function equipment(s: Scope, use: Fusion.Use, p: any, mine: Mine?): Instan
 	local class = Classes.get(p.class)
 	local gear = if type(p.equipment) == "table" then p.equipment else {}
 	local width = DOLL_WIDTH
-	local height = GearSlots.ROWS * SLOT + (GearSlots.ROWS - 1) * SLOT_GAP
+	local height = DOLL_HEIGHT
 	local children: { Instance } = {}
 	local function slotAt(slotId: string, x: number, y: number)
 		local item = gear[slotId]
@@ -469,6 +471,49 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 				then Text.get(use, "profile.saved", { time = stamp.time })
 				else Text.get(use, "profile.savedDay", { day = stamp.day, time = stamp.time })
 		end
+		-- UI review 2: the guild and the fights stand under the equipment (a phone has no room there), in neutral
+		-- colours; the K/D only once there is one
+		local compact = use(PhoneLayout.Compact)
+		local function recordLines(order: number): Instance
+			local lines: { Instance } = {}
+			for i, text in
+				{
+					Text.get(use, "profile.guild", { guild = p.guild or Text.get(use, "profile.noGuild") }),
+					Text.get(
+						use,
+						if (pvp.deaths or 0) > 0 then "profile.pvp" else "profile.pvp.short",
+						{ kills = pvp.kills or 0, deaths = pvp.deaths or 0, ratio = ratio }
+					),
+					Text.get(use, "profile.duels", { won = pvp.duelsWon or 0, lost = pvp.duelsLost or 0 }),
+				}
+			do
+				table.insert(
+					lines,
+					small(s, {
+						Name = `Record{i}`,
+						LayoutOrder = i,
+						Size = UDim2.fromScale(1, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
+						Text = text,
+						TextWrapped = true,
+						TextTruncate = Enum.TextTruncate.None,
+						RichText = false,
+					})
+				)
+			end
+			return s:New("Frame")({
+				Name = "Record",
+				LayoutOrder = order,
+				Position = UDim2.fromOffset(Theme.Stroke.Room, DOLL_HEIGHT + Theme.Padding.Large),
+				Size = UDim2.new(if compact then 1 else 0, if compact then 0 else DOLL_WIDTH, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
+					lines :: any,
+				},
+			})
+		end
 		local details = s:New("ScrollingFrame")({
 			Name = "Details",
 			Position = UDim2.fromOffset(DOLL_WIDTH + COLUMN_GAP, 0),
@@ -483,7 +528,8 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				-- the cards' frame lines are drawn outside them and the scroll clips
 				s:New("UIPadding")({
-					PaddingRight = UDim.new(0, 8),
+					PaddingRight = UDim.new(0, 6 + Theme.Padding.Small), -- the bar and a gap
+					PaddingBottom = UDim.new(0, Theme.Stroke.Room),
 					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 				}),
@@ -534,17 +580,7 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 						end,
 					}) :: any,
 				powerCard(s, use, p, mine, 5),
-				line(7, Text.get(use, "profile.guild", { guild = p.guild or Text.get(use, "profile.noGuild") })),
-				line(
-					8,
-					Text.get(use, "profile.pvp", { kills = pvp.kills or 0, deaths = pvp.deaths or 0, ratio = ratio }),
-					Theme.Paper.Danger
-				),
-				line(
-					9,
-					Text.get(use, "profile.duels", { won = pvp.duelsWon or 0, lost = pvp.duelsLost or 0 }),
-					Theme.Paper.Warning
-				),
+				if compact then recordLines(7) else nil :: any,
 				achievements(s, use, p, 10, props) :: any,
 			},
 		})
@@ -552,7 +588,7 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 			Name = "Profile",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
-			[Children] = { equipment(s, use, p, mine), details },
+			[Children] = { equipment(s, use, p, mine), details, if compact then nil else recordLines(1) :: any },
 		})
 	end)
 	return content :: any

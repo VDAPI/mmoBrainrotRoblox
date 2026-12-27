@@ -84,13 +84,14 @@ end
 
 -- The "Nowe!" card of an entry (the warning's own title and colour).
 local function card(e: Unlocks.Entry)
-	local name = Text.now(e.nameKey)
 	local args = { level = if e.warn then e.level + 1 else e.level, advice = Unlocks.dungeonAdvice() }
 	local touchKey = `{e.textKey}.touch`
 	local useTouch = Locale.has(touchKey) and Fusion.peek(Device.Touch) == true
 	Notify.card({
 		class = "unlock",
-		title = Text.now(if e.warn then "unlock.warnTitle" else "unlock.title", { name = name }),
+		title = if e.warn
+			then Text.now("unlock.warnTitle", { name = Text.now(e.nameKey) })
+			else Text.now(`{e.textKey}.title`),
 		art = if e.art then UiArt.hudIcon(e.art) else nil,
 		glyph = e.icon,
 		line = Text.now(if useTouch then touchKey else e.textKey, args),

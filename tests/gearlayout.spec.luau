@@ -243,7 +243,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					"Thickness = STROKE,",
 					'Text.T(scope, "trade.you"), UDim2.fromOffset(STROKE, STROKE), true, now)',
 					"UDim2.fromOffset(STROKE + WIDTH + 24, STROKE)",
-					"Size = UDim2.fromOffset(2 * WIDTH + 24 + 2 * STROKE, COLUMN + 2 * STROKE)",
+					"local PC: Rows = { height = COLUMN,",
 					-- audit handel P1 (2026-12-15): a one-line summary (30 px) between the sides and the warning
 					'Name = "Summary"',
 					"Size = UDim2.new(1, -2 * STROKE, 0, 30),",
@@ -775,12 +775,12 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			T.expect({ case.name, sell.button.left, sell.button.right })
 				.toEqual({ case.name, sell.form.left, sell.form.right })
 			local browse = GearLayout.auctionBrowse(case.area)
-			check(case, { bar = browse.bar, results = browse.results })
+			check(case, { bar = browse.bar, search = browse.search, results = browse.results })
 			-- Auction v2 (P4): the chip strip is a touch target high and the results take the view's whole width
 			T.expect({ case.name, browse.bar.bottom - browse.bar.top >= GearLayout.TOUCH }).toEqual({ case.name, true })
 			T.expect({ case.name, browse.results.right - browse.results.left }).toEqual({ case.name, case.area.w })
-			-- "Szukaj" and the pager (two page buttons and the page line between them) in the footer row
-			footerRow(case, { search = browse.search, pager = browse.pager }, { "search", "pager" })
+			-- the pager (two page buttons and the page line between them) in the footer row
+			footerRow(case, { pager = browse.pager }, { "pager" })
 			local line = browse.pager.right - browse.pager.left - 2 * (GearLayout.BROWSE.pageButton + 10)
 			T.expect({ case.name, line >= 200 }).toEqual({ case.name, true })
 			-- review 2026-11-11: the page line wraps between ◀ and ▶ (it ran under them on a 667x375 phone), two lines
@@ -1166,7 +1166,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					amount = false,
 					labels = { "backpacks.buy", "backpacks.current" },
 				},
-				{ name = "portal", buttons = { 176, 176 }, amount = true, labels = {} },
+				{ name = "portal", buttons = { 170, 170 }, amount = true, labels = {} },
 			}
 			for _, case in cases("shop") do
 				for _, bar in bars do

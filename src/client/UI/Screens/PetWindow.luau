@@ -413,6 +413,7 @@ local function PetWindow(scope: Scope, props: Props): Fusion.Child
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.new(0.5, 0, 0.5, 8),
 				Size = UDim2.fromOffset(220, Theme.Size.ButtonHeight),
+				Variant = "primary",
 				Text = Text.T(scope, "pet.choose"),
 				OnClick = props.ChangePet,
 			}),

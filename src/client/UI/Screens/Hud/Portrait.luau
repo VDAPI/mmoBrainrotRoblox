@@ -75,6 +75,7 @@ local P = table.freeze({
 	rest = 16, -- walka-E's mark after the name (Hud/RestMark)
 	vip = { h = 16, pad = 10, gap = 6 },
 })
+local NUMBER_GROUND = 0.45 -- the soft dark ground under the life's digits
 local OUTLINE = 1.5 -- the dark outline of a text without a panel
 -- A worn frame cosmetic (Components/PortraitFrame draws it 1.4 times its tile) is scaled to the bust's place.
 local FRAMED = 2 * P.bust.x / (P.bust.tile * CosmeticRules.FRAME_ART)
@@ -467,11 +468,21 @@ end
 -- P2: the life's number over the bar (over the ghost and the shield too): the value in 17 px, the maximum in 13 px, no
 -- "HP" word; a dark outline instead of the pill it had on the panel.
 local function lifeNumber(scope: Scope, hp: Fusion.Computed<number>, maxHp: Fusion.Computed<number>): Instance
+	-- UI review 2, round 3: a soft dark ground under the digits alone (the fill's edge runs across them)
+	local function ground(use: Fusion.Use): number
+		return TextMeasure.width(use, Format.number(use(hp)), Theme.Fonts.BodyBold, Theme.TextSize.Small)
+			+ TextMeasure.width(use, ` / {Format.number(use(maxHp))}`, Theme.Fonts.BodyBold, Theme.TextSize.Tiny)
+			+ 14
+	end
 	return scope:New("TextLabel")({
 		Name = "Number",
-		Position = UDim2.fromOffset(P.bar.under, 0),
-		Size = UDim2.new(1, -P.bar.under, 1, 0),
-		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, P.bar.under / 2, 0.5, 0),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(0, ground(use), 1, -4)
+		end),
+		BackgroundColor3 = INK,
+		BackgroundTransparency = NUMBER_GROUND,
 		RichText = true,
 		Text = scope:Computed(function(use): string
 			return `{Format.number(use(hp))} <font size="{Theme.TextSize.Tiny}">/ {Format.number(use(maxHp))}</font>`
@@ -480,7 +491,10 @@ local function lifeNumber(scope: Scope, hp: Fusion.Computed<number>, maxHp: Fusi
 		TextSize = Theme.TextSize.Small,
 		TextColor3 = Theme.Iron.Text,
 		ZIndex = 6,
-		[Children] = scope:New("UIStroke")({ Thickness = OUTLINE, Color = INK }),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({ Thickness = OUTLINE, Color = INK }),
+		},
 	})
 end
 
@@ -786,6 +800,7 @@ local function Portrait(scope: Scope, props: Props?): Instance
 					Max = maxResource,
 					Color = resourceColor,
 					ShowNumbers = true,
+					Pill = true,
 					Under = P.bar.under,
 				}),
 				3

@@ -9,8 +9,8 @@
 --   clock      the time to the enrage (yellow under 3 min, red under 1), after it the time to the first fury pulse,
 --              then the pulses so far and the seconds to the next one; the fight's hard limit shows under it while the
 --              pointer is on the clock or under 3 min are left
--- A phone has a strip at the top of the centre column (Logic/PhoneHud.BOSS): the HP bar with the name, the share and
--- the phase thresholds as lines on it, the clock as a chip beside it; the cast line covers the bar while it runs.
+-- A phone has a strip at the top of the centre column (Logic/PhoneHud.BOSS): the name, the phase and the share on a
+-- dark row, the health with the phase thresholds under it, the clock as a chip beside it; the cast line covers the bar while it runs.
 -- `Boss` is the state branch `boss` (DungeonService.publish), `Cast` the boss model's running cast
 -- (Vfx/BossCastBar.castOf), `Compact` the phone. The clock text ticks at 4 Hz only while the bar shows.
 
@@ -26,12 +26,14 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Medallion = require(script.Parent.Medallion)
+local Scale = require(script.Parent.Parent.Scale)
 local TargetHud = require(ReplicatedStorage.Shared.Logic.TargetHud)
 local Text = require(script.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.UiArtState)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -58,6 +60,8 @@ local STRIP_CLOCK_SMALL = 54
 local STRIP_WIDE = 330
 local STRIP_GAP = 4
 local STRIP_SHARE = 38
+local STRIP_PHASE = 30
+local STRIP_BAR = 12 -- the health under the name row
 
 local function warnColor(level: string): Color3
 	return if level == "danger"
@@ -174,12 +178,27 @@ local function BossBar(scope: Scope, props: Props): Instance
 		local b = use(boss)
 		return if type(b) == "table" and type(b.nameKey) == "string" then Text.get(use, b.nameKey) else ""
 	end)
+	-- round 3: the smallest texts keep about 13 real pixels on a laptop
+	local tiny = scope:Computed(function(use): number
+		return Scale.text(use, Theme.TextSize.Tiny)
+	end)
 	local phaseText = scope:Computed(function(use): string
 		local b = use(boss)
 		return if type(b) == "table" then Text.get(use, "boss.phase", { phase = b.phase or 1 }) else ""
 	end)
 	local clock = scope:Computed(function(use): TargetHud.Clock
 		return TargetHud.clock(use(boss), use(now))
+	end)
+	local clockSmall = scope:Computed(function(use): string
+		local c = use(clock)
+		if c.mode == "enrage" then
+			return Text.get(use, "hud.boss.toEnrage")
+		elseif c.mode == "fury" then
+			return Text.get(use, "hud.boss.toFury")
+		elseif c.mode == "pulse" then
+			return Text.get(use, "hud.boss.fury", { time = math.ceil(c.seconds) })
+		end
+		return ""
 	end)
 	local limitLeft = scope:Computed(function(use): number
 		local b = use(boss)
@@ -232,7 +251,7 @@ local function BossBar(scope: Scope, props: Props): Instance
 		return TextMeasure.width(use, t.text, Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 2 * TAG_PAD
 	end
 	local phaseW = scope:Computed(function(use): number
-		return TextMeasure.width(use, use(phaseText), Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 2
+		return TextMeasure.width(use, use(phaseText), Theme.Fonts.BodyBold, use(tiny)) + 2
 	end)
 	local tagsW = scope:Computed(function(use): number
 		local total = use(phaseW)
@@ -431,8 +450,8 @@ local function BossBar(scope: Scope, props: Props): Instance
 						BackgroundTransparency = 1,
 						Text = phaseText,
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Tiny,
-						TextColor3 = Theme.Iron.TextMuted,
+						TextSize = tiny,
+						TextColor3 = Theme.Iron.Text,
 						TextXAlignment = Enum.TextXAlignment.Right,
 						ZIndex = 3,
 					}),
@@ -462,7 +481,7 @@ local function BossBar(scope: Scope, props: Props): Instance
 					return `{Format.number(math.floor(use(hp)))} / {Format.number(math.floor(use(maxHp)))}`
 				end),
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
+				TextSize = tiny,
 				TextColor3 = Theme.Iron.Text,
 				TextStrokeColor3 = Theme.Iron.Surface,
 				TextStrokeTransparency = 0.3,
@@ -482,7 +501,7 @@ local function BossBar(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				Text = percent,
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
+				TextSize = tiny,
 				TextColor3 = Theme.Iron.Text,
 				TextStrokeColor3 = Theme.Iron.Surface,
 				TextStrokeTransparency = 0.3,
@@ -508,7 +527,10 @@ local function BossBar(scope: Scope, props: Props): Instance
 				Ring = ring,
 				Key = scope:Computed(function(use): string?
 					local b = use(boss)
-					return if type(b) == "table" and type(b.id) == "string" then UiArt.boss(b.id) else nil
+					local own = if type(b) == "table" and type(b.id) == "string" then UiArt.boss(b.id) else nil
+					-- round 3: until his portrait is loaded the boss sign stands there, not his initial
+					UiArtState.ensureKey(own)
+					return if UiArtState.ready(use, own) then own else UiArt.hudIcon("md_boss")
 				end),
 				Glyph = scope:Computed(function(use): string
 					return string.sub(use(name), 1, 1)
@@ -566,24 +588,18 @@ local function BossBar(scope: Scope, props: Props): Instance
 					}),
 					scope:New("TextLabel")({
 						Name = "Small",
-						Position = UDim2.new(0, 2, 0.5, 4),
-						Size = UDim2.new(1, -4, 0, 14),
+						Position = UDim2.new(0, 2, 0.5, 3),
+						Size = UDim2.new(1, -4, 0, 16),
 						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							local c = use(clock)
-							if c.mode == "enrage" then
-								return Text.get(use, "hud.boss.toEnrage")
-							elseif c.mode == "fury" then
-								return Text.get(use, "hud.boss.toFury")
-							elseif c.mode == "pulse" then
-								return Text.get(use, "hud.boss.fury", { time = math.ceil(c.seconds) })
-							end
-							return ""
-						end),
+						Text = clockSmall,
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Tiny,
-						TextColor3 = Theme.Iron.TextMuted,
-						TextScaled = false,
+						-- as large as the ring's inner width lets it
+						TextSize = scope:Computed(function(use): number
+							local size = use(tiny)
+							local room = use(layout).clock.w - 6
+							return TextMeasure.fitSize(use, use(clockSmall), Theme.Fonts.BodyBold, size, 11, room)
+						end),
+						TextColor3 = Theme.Iron.Text,
 						ZIndex = 5,
 					}),
 				},
@@ -630,6 +646,7 @@ local function BossBar(scope: Scope, props: Props): Instance
 		end
 		return Time.format(use(limitLeft))
 	end)
+	-- UI review 2, round 3: the name row on the dark plate, the health under it: no letter on the fill or under a mark
 	local function stripMark(index: number): Instance
 		local info = scope:Computed(function(use): TargetHud.Mark?
 			local d = use(def)
@@ -637,26 +654,32 @@ local function BossBar(scope: Scope, props: Props): Instance
 		end)
 		return scope:New("Frame")({
 			Name = `Phase{index}`,
-			AnchorPoint = Vector2.new(0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 1),
 			Position = scope:Computed(function(use): UDim2
 				local m = use(info)
-				return UDim2.fromScale(if m then m.at else 0, 0)
+				return UDim2.fromScale(if m then m.at else 0, 1)
 			end),
-			Size = UDim2.new(0, 2, 1, 0),
+			Size = UDim2.new(0, 3, 1, 0),
 			BorderSizePixel = 0,
 			Visible = scope:Computed(function(use): boolean
 				return use(info) ~= nil
 			end),
 			BackgroundColor3 = scope:Computed(function(use): Color3
 				local m = use(info)
-				return if m and m.next then Theme.Brass.Bright else Theme.Iron.Surface
+				return if m and m.next then Theme.Brass.Bright else Theme.Iron.TextMuted
 			end),
-			ZIndex = 2,
+			ZIndex = 3,
 		})
 	end
+	-- "2/3" beside the share
+	local phaseShort = scope:Computed(function(use): string
+		local b = use(boss)
+		local d = use(def)
+		return if d and type(b) == "table" then `{b.phase or 1}/{#d.phases + 1}` else ""
+	end)
 	local nameRoom = scope:Computed(function(use): number
 		local size: UDim2 = use(props.Size)
-		return size.X.Offset - use(clockW) - STRIP_GAP - STRIP_SHARE - 16
+		return size.X.Offset - use(clockW) - STRIP_GAP - STRIP_SHARE - STRIP_PHASE - 16
 	end)
 	local strip = scope:New("Frame")({
 		Name = "Strip",
@@ -675,21 +698,43 @@ local function BossBar(scope: Scope, props: Props): Instance
 					scope:New("UIStroke")({ Color = ring, Thickness = 1.5 }),
 					scope:New("Frame")({
 						Name = "Fill",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.new(0, 3, 1, -3),
 						Size = scope:Computed(function(use): UDim2
-							return UDim2.fromScale(use(animated), 1)
+							local s = use(animated)
+							return UDim2.new(s, -6 * s, 0, STRIP_BAR)
 						end),
 						BackgroundColor3 = scope:Computed(function(use): Color3
 							return if use(shielded) then Theme.Resource.Shield else Theme.Resource.Hp
 						end),
-						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 6) }),
+						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
 					}),
-					stripMark(1),
-					stripMark(2),
-					stripMark(3),
+					scope:New("Frame")({
+						Name = "Marks",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.new(0, 3, 1, -3),
+						Size = UDim2.new(1, -6, 0, STRIP_BAR),
+						BackgroundTransparency = 1,
+						ZIndex = 3,
+						[Children] = { stripMark(1), stripMark(2), stripMark(3) },
+					}),
+					scope:New("TextLabel")({
+						Name = "Phase",
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.new(1, -(8 + STRIP_SHARE), 0, 1),
+						Size = UDim2.new(0, STRIP_PHASE, 1, -(STRIP_BAR + 4)),
+						BackgroundTransparency = 1,
+						Text = phaseShort,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Iron.Heading,
+						TextXAlignment = Enum.TextXAlignment.Right,
+						ZIndex = 3,
+					}),
 					scope:New("TextLabel")({
 						Name = "Title",
-						Position = UDim2.fromOffset(8, 0),
-						Size = UDim2.new(1, -(16 + STRIP_SHARE), 1, 0),
+						Position = UDim2.fromOffset(8, 1),
+						Size = UDim2.new(1, -(16 + STRIP_SHARE + STRIP_PHASE), 1, -(STRIP_BAR + 4)),
 						BackgroundTransparency = 1,
 						Text = name,
 						FontFace = Theme.Fonts.BodyBold,
@@ -713,12 +758,12 @@ local function BossBar(scope: Scope, props: Props): Instance
 					scope:New("TextLabel")({
 						Name = "Percent",
 						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.new(1, -8, 0, 0),
-						Size = UDim2.new(0, STRIP_SHARE, 1, 0),
+						Position = UDim2.new(1, -8, 0, 1),
+						Size = UDim2.new(0, STRIP_SHARE, 1, -(STRIP_BAR + 4)),
 						BackgroundTransparency = 1,
 						Text = percent,
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Small,
+						TextSize = Theme.TextSize.Caption,
 						TextColor3 = Theme.Iron.Text,
 						TextStrokeColor3 = Theme.Iron.Surface,
 						TextStrokeTransparency = 0.2,

@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
+local ClockText = require(script.Parent.Parent.ClockText)
 local Config = require(ReplicatedStorage.Shared.Config)
 local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -40,6 +41,11 @@ local function icon(glyph: string, key: string?): (s: Scope, size: number) -> In
 	end
 end
 
+-- "28.12, 18:05" in the player's own time
+local function dateText(t: number): string
+	return `{os.date("%d.%m", t) :: string}, {ClockText.hhmm(t)}`
+end
+
 local function ExpFreezeWindow(scope: Scope, props: Props): Fusion.Child
 	local level = State.Value({ "character", "level" })
 	local gold = State.Value({ "character", "gold" })
@@ -49,6 +55,11 @@ local function ExpFreezeWindow(scope: Scope, props: Props): Fusion.Child
 	local left = scope:Computed(function(use): number
 		local seconds = ExpFreeze.left(use(frozenOld), use(frozenUntil), use(WeeklyClock.Now))
 		return if seconds == math.huge then seconds else math.ceil(seconds / 60) * 60
+	end)
+
+	-- the clock in whole minutes: the cards rebuild once a minute, not on every tick
+	local minute = scope:Computed(function(use): number
+		return use(WeeklyClock.Now) // 60 * 60
 	end)
 
 	local groups = scope:Computed(function(use): { VendorShop.Group }
@@ -89,6 +100,11 @@ local function ExpFreezeWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		for _, option in Config.ExpFreeze.options do
 			local ok, err, price = ExpFreeze.checkFreeze(lvl, option.id, seconds, purse, Config.MaxLevel)
+			-- how much cheaper an hour is than in the shortest time
+			local shortest = ExpFreeze.perHour(lvl, Config.ExpFreeze.options[1].id)
+			local off = if shortest > 0
+				then math.floor((1 - ExpFreeze.perHour(lvl, option.id) / shortest) * 100 + 0.5)
+				else 0
 			local hour = Text.get(use, "expfreeze.perHour", { gold = Format.number(ExpFreeze.perHour(lvl, option.id)) })
 			table.insert(out, {
 				Key = option.id,
@@ -98,11 +114,18 @@ local function ExpFreezeWindow(scope: Scope, props: Props): Fusion.Child
 				Price = { currency = "gold", amount = price },
 				Icon = icon("∞"),
 				Dim = not ok,
-				-- why not in red (too long, the top level, too little gold), else the price of one hour
-				Note = if ok then hour else VendorShop.red(Text.get(use, err or "error.internal")),
+				Badge = if off > 0 then `−{off}%` else nil,
+				BadgeColor = Theme.Paper.Success,
+				-- why not in red (too long, the top level, too little gold), else until when it would last
+				Note = if ok
+					then Text.get(use, "expfreeze.until", {
+						date = dateText(ExpFreeze.extendedUntil(use(frozenUntil), use(minute), option.id)),
+					})
+					else VendorShop.red(Text.get(use, err or "error.internal")),
 				Actions = {
 					{
 						Text = Text.get(use, if seconds > 0 then "expfreeze.add" else "expfreeze.buy"),
+						Width = 210, -- the label and the week's price
 						-- too little gold still opens the question (it says why); a rule that never passes does not
 						Disabled = away or (not ok and err ~= "shop.error.gold"),
 						Run = function()

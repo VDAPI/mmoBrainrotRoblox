@@ -46,13 +46,22 @@ export type Item = {
 	w: number,
 	h: number,
 	grow: boolean?, -- takes the room down to the floor or the next element below (the quest tracker)
+	want: number?, -- a growing element's whole height: it takes no more, so the next one stands right under it
 	least: number?, -- the least height it shrinks to before any panel folds (the tracker: its header and two lines)
 	line: number?, -- the height of its folded line (a panel's header, the tracker's header): the column may fold it
 	keep: boolean?, -- the player took it from the '+N' list: folded and hidden after the others
 }
 -- What an element of the column tells it (UI/HudSlots): shown, its size (virtual pixels, after its scale), its folded
 -- line, whether the player brought it out of the '+N' list and, once the player moved it (UI/HudDrag), its rectangle.
-export type Box = { shown: boolean, w: number, h: number, custom: Rect?, line: number?, keep: boolean? }
+export type Box = {
+	shown: boolean,
+	w: number,
+	h: number,
+	custom: Rect?,
+	line: number?,
+	keep: boolean?,
+	want: number?, -- the tracker's whole height (Item.want)
+}
 -- Where `place` put the column: the shown elements' rectangles by id (a folded one its line), the ids it folded to
 -- their line (not the player's choice: the panel shows its line until there is room), the ids behind the '+N' chip
 -- (top down) and the chip while one is hidden.
@@ -554,7 +563,7 @@ function HudStack.place(items: { Item }, column: Column, fixed: { Rect }): Place
 						limit = r.top - gap
 					end
 				end
-				bottom = math.max(bottom, limit)
+				bottom = math.max(bottom, if item.want then math.min(limit, y + item.want) else limit)
 			end
 			local rect = { left = x, top = y, right = right, bottom = bottom }
 			out[item.id] = rect
@@ -576,7 +585,28 @@ function HudStack.place(items: { Item }, column: Column, fixed: { Rect }): Place
 				table.insert(hidden, item.id)
 			end
 		end
-		return { rects = rects, folded = folded, hidden = hidden, chip = if withChip then chip else nil }
+		local shownChip: Rect? = nil
+		if withChip then
+			-- UI review 2, round 3: beside the lowest element (a phone), the chip stands on its line
+			local top = chip.top
+			for _, r in rects do
+				local beside = r.right <= chip.left or r.left >= chip.right
+				local h = chip.bottom - chip.top
+				if beside and r.bottom - r.top <= h + gap and math.abs(r.top - chip.top) <= h / 2 then
+					top = r.top
+				end
+			end
+			local moved: Rect =
+				{ left = chip.left, top = top, right = chip.right, bottom = top + chip.bottom - chip.top }
+			local clear = top >= column.top and moved.bottom <= column.floor
+			for _, list in { rects, fixed } :: { { [any]: Rect } } do
+				for _, r in list do
+					clear = clear and not overlaps(r, moved)
+				end
+			end
+			shownChip = if clear then moved else chip
+		end
+		return { rects = rects, folded = folded, hidden = hidden, chip = shownChip }
 	end
 
 	-- the indices from the lowest up, the kept ones after the others
@@ -751,6 +781,7 @@ function HudStack.arrange(
 				w = box.w,
 				h = box.h,
 				grow = tracker,
+				want = if tracker then box.want else nil,
 				-- the tracker keeps its header and two lines while a panel can still fold
 				least = if tracker then math.min(box.h, HudStack.TRACKER_MIN) else nil,
 				line = box.line,

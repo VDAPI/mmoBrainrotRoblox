@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Parent.Components.Button)
+local CurrencyIcon = require(script.Parent.Parent.Parent.Components.CurrencyIcon)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -21,7 +22,6 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
-local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Picker = require(script.Parent.Picker)
@@ -48,22 +48,29 @@ export type Props = {
 local TENSION = 1.5
 -- the view's size on PC (860 x 660: under the window's tabs, above its footer) until it is measured
 local AREA_PC = { w = 816, h = 448 }
+local TILE = 44 -- a cost tile: the coin or the material's slot, then the amount
+local GOOD = Theme.hex(Theme.Paper.Success)
 
 local count = Picker.count
 local resolve = Picker.resolve
 
--- Base stat lines "stat: value" for an item at an upgrade level.
-local function statLines(use: Fusion.Use, item: Types.ItemInstance, up: number): { string }
+type StatLine = { label: string, value: string }
+
+-- The base stats of an item at an upgrade level, as the tooltip names and writes them.
+local function statLines(use: Fusion.Use, item: Types.ItemInstance, up: number): { StatLine }
 	local copy = table.clone(item)
 	copy.up = up
 	local stats = ItemRoll.itemStats(copy)
-	local lines = {}
+	local lines: { StatLine } = {}
 	if stats.weapon then
 		if stats.weapon.dmg > 0 then
-			table.insert(lines, Text.get(use, "tooltip.damage", { dmg = stats.weapon.dmg }))
+			table.insert(lines, { label = Text.get(use, "smith.upgrade.dmg"), value = Format.number(stats.weapon.dmg) })
 		end
 		if stats.weapon.mdmg > 0 then
-			table.insert(lines, Text.get(use, "tooltip.magicDamage", { mdmg = stats.weapon.mdmg }))
+			table.insert(
+				lines,
+				{ label = Text.get(use, "smith.upgrade.mdmg"), value = Format.number(stats.weapon.mdmg) }
+			)
 		end
 	end
 	local keys = {}
@@ -84,7 +91,7 @@ local function statLines(use: Fusion.Use, item: Types.ItemInstance, up: number):
 		if isPct or (def and def.format == "pct") then
 			text ..= "%"
 		end
-		table.insert(lines, `{name}: {text}`)
+		table.insert(lines, { label = name, value = text })
 	end
 	return lines
 end
@@ -133,6 +140,20 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 			return nil
 		end
 		return Upgrade.cost(i, i.up + 1)
+	end)
+
+	-- the gold and every material of the step are there
+	local payable = scope:Computed(function(use): boolean
+		local c = use(cost)
+		if not c or (use(gold) or 0) < c.gold then
+			return false
+		end
+		for _, material in c.materials do
+			if count(use(inventory), material.id) < material.n then
+				return false
+			end
+		end
+		return true
 	end)
 
 	local function sparks()
@@ -243,6 +264,83 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 		return l.button
 	end
 	local listSize = sized(listRect)
+	-- a phone: the item left of the texts, which then start at the left
+	local low = scope:Computed(function(use): boolean
+		return use(layout).row
+	end)
+	local side = scope:Computed(function(use): Enum.HorizontalAlignment
+		return if use(low) then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Center
+	end)
+	local textSide = scope:Computed(function(use): Enum.TextXAlignment
+		return if use(low) then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
+	end)
+
+	local function costTile(s: Scope, order: number, icon: Instance, text: string, short: boolean): Instance
+		return s:New("Frame")({
+			Name = "Tile",
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(0, TILE),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Theme.Paper.Sunken,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				s:New("UIStroke")({ Color = if short then Theme.Badge.Req else Theme.Paper.Rule, Thickness = 1 }),
+				s:New("UIPadding")({ PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 10) }),
+				s:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 6),
+				}),
+				icon,
+				s:New("TextLabel")({
+					LayoutOrder = 2,
+					Size = UDim2.fromScale(0, 1),
+					AutomaticSize = Enum.AutomaticSize.X,
+					BackgroundTransparency = 1,
+					Text = text,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = if short then Theme.Paper.Danger else Theme.Paper.Text,
+				}),
+			},
+		})
+	end
+	-- the gold, then each material with "have/need", red while short
+	local costTiles = scope:Computed(function(use, s: Scope): { Instance }
+		local c = use(cost)
+		if not c then
+			return {}
+		end
+		local out = {
+			costTile(
+				s,
+				1,
+				CurrencyIcon(s, { Currency = "gold", Size = UDim2.fromOffset(24, 24), LayoutOrder = 1 }),
+				Format.number(c.gold),
+				(use(gold) or 0) < c.gold
+			),
+		}
+		for i, material in c.materials do
+			local have = count(use(inventory), material.id)
+			table.insert(
+				out,
+				costTile(
+					s,
+					1 + i,
+					ItemSlot(s, {
+						SlotId = `view:upgrademat:{material.id}`,
+						Item = ItemRoll.makeStack(material.id, 1, `preview:{material.id}`),
+						Size = 32,
+						LayoutOrder = 1,
+					}),
+					`{ItemText.get(use, material.id)} {have}/{material.n}`,
+					have < material.n
+				)
+			)
+		end
+		return out
+	end)
 
 	local root = scope:New("Frame")({
 		Name = "Upgrade",
@@ -329,28 +427,37 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 						PaddingTop = UDim.new(0, Theme.Stroke.Room),
 					}),
+					-- "Rune Sword +5 → +6"
 					scope:New("TextLabel")({
 						Name = "Name",
 						LayoutOrder = 1,
 						Size = UDim2.fromScale(1, 0),
 						AutomaticSize = Enum.AutomaticSize.Y,
 						BackgroundTransparency = 1,
+						RichText = true,
 						Text = scope:Computed(function(use): string
 							local i = use(item)
 							if not i then
 								return Text.get(use, "smith.upgrade.pick")
 							end
-							return ItemText.get(use, i.id, i.up)
+							local name = ItemText.get(use, i.id, i.up)
+							if not Upgrade.canUpgrade(i) then
+								return name
+							end
+							return `{name} <font color="{GOOD}">→ +{i.up + 1}</font>`
 						end),
 						TextWrapped = true,
 						FontFace = Theme.Fonts.Display,
-						TextSize = Theme.TextSize.Large,
+						TextSize = scope:Computed(function(use): number
+							return if use(low) then Theme.TextSize.Body else Theme.TextSize.Large
+						end),
 						TextColor3 = scope:Computed(function(use): Color3
 							local i = use(item)
 							return if i then ItemText.rarityName(i.rarity, "paper") else Theme.Paper.TextMuted
 						end),
+						TextXAlignment = textSide,
 					}),
-					-- Stats now / after
+					-- each stat once: "Damage 149 → 156"
 					scope:New("TextLabel")({
 						Name = "Compare",
 						LayoutOrder = 2,
@@ -367,47 +474,72 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 							if not Upgrade.canUpgrade(i) then
 								return Text.get(use, "smith.upgrade.max")
 							end
-							local now = statLines(use, i, i.up)
 							local after = statLines(use, i, i.up + 1)
-							local lines = {
-								`<b>{Text.get(use, "smith.upgrade.now")} +{i.up} → {Text.get(
-									use,
-									"smith.upgrade.next"
-								)} +{i.up + 1}</b>`,
-							}
-							for index, line in now do
+							local lines = {}
+							for index, stat in statLines(use, i, i.up) do
+								local nextStat = after[index]
 								table.insert(
 									lines,
-									`{line}  <font color="{Theme.hex(Theme.Paper.Success)}">→ {after[index] or ""}</font>`
+									`{stat.label} <b>{stat.value}</b> <font color="{GOOD}">→ <b>{if nextStat
+										then nextStat.value
+										else ""}</b></font>`
 								)
 							end
-							return table.concat(lines, "\n")
+							return table.concat(lines, if use(low) then "  ·  " else "\n")
 						end),
 						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Small,
+						TextSize = scope:Computed(function(use): number
+							return if use(low) then Theme.TextSize.Small else Theme.TextSize.Body
+						end),
 						TextColor3 = Theme.Paper.Text,
-						TextXAlignment = Enum.TextXAlignment.Left,
+						TextXAlignment = textSide,
 						TextYAlignment = Enum.TextYAlignment.Top,
 					}),
-					-- Chance and cost
+					-- the chance, then the cost as tiles (side by side on a phone)
 					scope:New("Frame")({
 						Name = "Odds",
 						LayoutOrder = 3,
-						Size = UDim2.new(1, 0, 0, 64),
+						Size = UDim2.fromScale(1, 0),
+						AutomaticSize = Enum.AutomaticSize.Y,
 						BackgroundTransparency = 1,
 						Visible = scope:Computed(function(use): boolean
-							return use(item) ~= nil
+							return use(cost) ~= nil
 						end),
 						[Children] = {
+							scope:New("UIListLayout")({
+								FillDirection = scope:Computed(function(use): Enum.FillDirection
+									return if use(low)
+										then Enum.FillDirection.Horizontal
+										else Enum.FillDirection.Vertical
+								end),
+								HorizontalAlignment = side,
+								VerticalAlignment = Enum.VerticalAlignment.Center,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, 10),
+							}),
 							scope:New("TextLabel")({
 								Name = "Chance",
-								Size = UDim2.fromScale(0.4, 1),
+								LayoutOrder = 1,
+								Size = scope:Computed(function(use): UDim2
+									return if use(low) then UDim2.fromOffset(76, TILE) else UDim2.new(1, 0, 0, 60)
+								end),
 								BackgroundTransparency = 1,
+								RichText = true,
+								-- the caption before the number where there is room for it
 								Text = scope:Computed(function(use): string
-									return if use(item) then `{use(chance)}%` else ""
+									local number = `{use(chance)}%`
+									if use(low) then
+										return number
+									end
+									return `<font size="{Theme.TextSize.Body}" color="{Theme.hex(Theme.Paper.TextMuted)}">{Text.get(
+										use,
+										"smith.upgrade.chance"
+									)}</font>  {number}`
 								end),
 								FontFace = Theme.Fonts.Display,
-								TextSize = Theme.TextSize.Hero,
+								TextSize = scope:Computed(function(use): number
+									return if use(low) then Theme.TextSize.Title else Theme.TextSize.Hero * 0.75
+								end),
 								TextColor3 = scope:Computed(function(use): Color3
 									local c = use(chance)
 									if c >= 70 then
@@ -417,52 +549,23 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 									end
 									return Theme.Paper.Danger
 								end),
+								TextXAlignment = textSide,
 							}),
-							LeadIcon(
-								scope,
-								scope:New("TextLabel")({
-									Name = "Cost",
-									Position = UDim2.new(0.4, 8, 0, 0),
-									Size = UDim2.new(0.6, -8, 1, 0),
-									BackgroundTransparency = 1,
-									RichText = true,
-									TextWrapped = true,
-									Text = scope:Computed(function(use): string
-										local c = use(cost)
-										if not c then
-											return ""
-										end
-										local enoughGold = (use(gold) or 0) >= c.gold
-										local parts = {
-											`<font color="{if enoughGold
-												then Theme.hex(Theme.Paper.Heading)
-												else Theme.hex(Theme.Paper.Danger)}">{Format.number(c.gold)}</font>`,
-										}
-										local inv = use(inventory)
-										for _, material in c.materials do
-											local have = count(inv, material.id)
-											local color = if have >= material.n
-												then Theme.hex(Theme.Paper.Success)
-												else Theme.hex(Theme.Paper.Danger)
-											table.insert(
-												parts,
-												`<font color="{color}">{ItemText.get(use, material.id)} {have}/{material.n}</font>`
-											)
-										end
-										return `{Text.get(use, "smith.upgrade.cost")}: ` .. table.concat(parts, "  ")
-									end),
-									FontFace = Theme.Fonts.BodyMedium,
-									TextSize = Theme.TextSize.Small,
-									TextColor3 = Theme.Paper.Text,
-									TextXAlignment = Enum.TextXAlignment.Left,
-								}),
-								{
-									Currency = "gold",
-									Show = scope:Computed(function(use): boolean
-										return use(cost) ~= nil
-									end),
-								}
-							),
+							scope:New("Frame")({
+								Name = "Cost",
+								LayoutOrder = 2,
+								Size = UDim2.fromOffset(0, TILE),
+								AutomaticSize = Enum.AutomaticSize.X,
+								BackgroundTransparency = 1,
+								[Children] = {
+									scope:New("UIListLayout")({
+										FillDirection = Enum.FillDirection.Horizontal,
+										SortOrder = Enum.SortOrder.LayoutOrder,
+										Padding = UDim.new(0, 6),
+									}),
+									costTiles :: any,
+								},
+							}),
 						},
 					}),
 					-- Protection checkbox
@@ -487,9 +590,17 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 						TextWrapped = true,
 						FontFace = Theme.Fonts.BodyMedium,
 						TextSize = Theme.TextSize.Body,
-						TextColor3 = Theme.Paper.Text,
-						TextXAlignment = Enum.TextXAlignment.Left,
+						-- without a scroll there is nothing to switch on
+						TextColor3 = scope:Computed(function(use): Color3
+							return if count(use(inventory), "scroll_protection") > 0
+								then Theme.Paper.Text
+								else Theme.Paper.TextMuted
+						end),
+						TextXAlignment = textSide,
 						[OnEvent("Activated")] = function()
+							if count(Fusion.peek(inventory), "scroll_protection") < 1 and not Fusion.peek(protect) then
+								return
+							end
 							Sounds.play("click")
 							protect:set(not Fusion.peek(protect))
 						end,
@@ -532,7 +643,7 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 			end),
 			Disabled = scope:Computed(function(use): boolean
 				local i = use(item)
-				return i == nil or not Upgrade.canUpgrade(i) or use(phase) == "forging"
+				return i == nil or not Upgrade.canUpgrade(i) or not use(payable) or use(phase) == "forging"
 			end),
 			OnClick = doUpgrade,
 		}),

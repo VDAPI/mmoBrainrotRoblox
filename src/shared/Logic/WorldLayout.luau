@@ -299,7 +299,7 @@ WorldLayout.BOARD = table.freeze({
 	statusPhone = 40, -- one line: the set, the series, the time
 	side = 300,
 	card = 124, -- three rows (five notices) in the NPC window without scrolling
-	cardPhone = 116, -- two notices side by side, the next row in sight
+	cardPhone = 102, -- two rows of two notices whole
 	gap = 8,
 })
 

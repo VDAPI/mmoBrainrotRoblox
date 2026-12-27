@@ -58,6 +58,7 @@ local function rodIcon(itemId: string): (s: Scope, size: number) -> Instance
 			SlotId = `view:angler:{itemId}`,
 			Item = ItemRoll.makeStack(itemId, 1, `preview:{itemId}`),
 			Size = size,
+			Lit = true,
 			TooltipCtx = { merchantOpen = false, hints = false },
 		})
 	end
@@ -104,40 +105,74 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 			return count(inv, id)
 		end
 		local trophies = if Angler.trophyOf(have) then 1 else 0
+		-- the best of each number among the carried rods: what beats it is green
+		local best: { range: number, zone: number, bite: number, luck: number }? = nil
+		for _, rod in Rods.list do
+			local own = if owns(rod.id) then Angler.stats(rod.id, Angler.plusOf(state, rod.id)) else nil
+			if own then
+				best = if best
+					then {
+						range = math.max(best.range, own.range),
+						zone = math.max(best.zone, own.zone),
+						bite = math.min(best.bite, own.bite),
+						luck = math.max(best.luck, own.luck),
+					}
+					else { range = own.range, zone = own.zone, bite = own.bite, luck = own.luck }
+			end
+		end
 		local out: { VendorShop.Entry } = {}
 		for index, rod in Rods.list do
 			local tier = ItemBadge.ROMAN[index] -- the rods share one picture
 			local plus = Angler.plusOf(state, rod.id)
 			local stats = Angler.stats(rod.id, plus) :: Angler.Stats
 			local name = ItemText.get(use, rod.id) .. (if plus > 0 then ` +{plus}` else "")
-			local numbers = Text.get(use, "angler.stats", {
-				range = stats.range,
-				zone = math.floor(stats.zone * 100 + 0.5),
-				bite = math.floor(stats.bite * 100 + 0.5),
-				luck = stats.luck,
-			})
+			local numbers: { VendorShop.Stat } = {
+				{
+					Label = Text.get(use, "angler.stat.range"),
+					Value = Text.get(use, "angler.studs", { n = stats.range }),
+					Better = best ~= nil and stats.range > best.range,
+				},
+				{
+					Label = Text.get(use, "angler.stat.zone"),
+					Value = `{math.floor(stats.zone * 100 + 0.5)}%`,
+					Better = best ~= nil and stats.zone > best.zone,
+				},
+				{
+					Label = Text.get(use, "angler.stat.bite"),
+					Value = `{math.floor(stats.bite * 100 + 0.5)}%`,
+					Better = best ~= nil and stats.bite < best.bite,
+				},
+				{
+					Label = Text.get(use, "angler.stat.luck"),
+					Value = `+{stats.luck}`,
+					Better = best ~= nil and stats.luck > best.luck,
+				},
+			}
 			local entry: VendorShop.Entry
 			if owns(rod.id) then
 				local ok, err, cost = Angler.canUpgrade(rod.id, state, purse, owns, have)
-				local note = numbers
+				local notes: { string } = {}
 				if cost then
-					note = `{numbers}  ·  {Text.get(use, "angler.upCost", {
-						gold = Format.number(cost.gold),
-						n = cost.n,
-						fish = ItemText.get(use, cost.fish),
-					})}`
+					table.insert(
+						notes,
+						Text.get(use, "angler.upCost", {
+							gold = Format.number(cost.gold),
+							n = cost.n,
+							fish = ItemText.get(use, cost.fish),
+						})
+					)
 				end
 				if not ok and err and err ~= "angler.maxPlus" then
-					note = `{note}  {VendorShop.red(Text.get(use, err))}`
+					table.insert(notes, VendorShop.red(Text.get(use, err)))
 				end
 				entry = {
 					Key = rod.id,
 					Group = "rods",
 					Name = name,
-					Line = numbers,
+					Stats = numbers,
 					Icon = rodIcon(rod.id),
 					Badge = if tier then `✓ {tier}` else "✓",
-					Note = note,
+					Note = if #notes > 0 then table.concat(notes, "  ") else nil,
 					Actions = {
 						{
 							Text = if err == "angler.maxPlus"
@@ -152,20 +187,23 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 				}
 			else
 				local ok, err = Angler.canBuy(rod.id, lvl, purse, state, owns, trophies)
-				local note = numbers
-				if not ok and err then
-					note = `{note}  {VendorShop.red(Text.get(use, err, { level = rod.level }))}`
-				end
 				entry = {
 					Key = rod.id,
 					Group = "rods",
 					Name = name,
-					Line = numbers,
+					Stats = numbers,
 					Price = { currency = "gold", amount = rod.price },
 					Icon = rodIcon(rod.id),
 					Badge = tier,
 					Dim = not ok,
-					Note = note,
+					Lock = if err == "angler.level"
+						then Text.get(use, "hud.level", { level = rod.level })
+						elseif err == "angler.needMaster" or err == "angler.needTrophy" then Text.get(
+							use,
+							"angler.lock"
+						)
+						else nil,
+					Note = if not ok and err then VendorShop.red(Text.get(use, err, { level = rod.level })) else nil,
 					Actions = {
 						{
 							Text = Text.get(use, "shop.buy"),

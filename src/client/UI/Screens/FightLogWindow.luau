@@ -8,6 +8,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local EmptyState = require(script.Parent.Parent.Components.EmptyState)
 local FightLoot = require(script.Parent.Parent.Components.FightLoot)
 local FightTable = require(script.Parent.Parent.Components.FightTable)
 local FightView = require(script.Parent.Parent.FightView)
@@ -20,6 +21,7 @@ local Scale = require(script.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -273,16 +275,11 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 	return {
 		picker :: any,
 		-- no fight yet: one line in the middle of the whole window
-		scope:New("TextLabel")({
-			Name = "Empty",
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			Visible = empty,
+		EmptyState(scope, {
+			Key = UiArt.hudIcon("attack"),
 			Text = Text.T(scope, "fight.recent.none"),
-			TextWrapped = true,
-			FontFace = Theme.Fonts.Body,
-			TextSize = Theme.TextSize.Body,
-			TextColor3 = Theme.Paper.TextMuted,
+			Hint = Text.T(scope, "fight.recent.hint"),
+			Visible = empty,
 		}),
 		scope:New("ScrollingFrame")({
 			Name = "Recent",

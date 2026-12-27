@@ -10,8 +10,9 @@
 -- text, secondary = cold stone in a dark brass rim, danger = deep red, ghost = link text with a thin brass line under
 -- it. Hover lights the rim amber; disabled is grey for every variant. `Reason` writes why it is disabled in one red
 -- line UNDER the button (outside its box: the caller leaves Theme.TextSize.Tiny + 6 px below it). `Price` makes the
--- price variant: the action on the left, the price (currency icon + amount) in its own compartment on the right, red
--- while `PriceShort`. Variant "price" is the primary look with a price.
+-- price variant: the action on the left, the price (currency icon + amount) in its own dark compartment on the right
+-- (UI review 2: gold coins vanished on the amber face), red while `PriceShort`; the label is centred in its part. Variant
+-- "price" is the primary look with a price.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -63,7 +64,6 @@ type Palette = {
 	clear: boolean?, -- ghost: no background until hovered
 	face: ColorSequence?, -- R02: the face's light (multiplies the base; default a soft top light)
 	rim: ColorSequence?, -- R02: the rim's ramp (multiplies `stroke`)
-	price: Color3?, -- R02: the price when short of the currency
 }
 
 -- R02: a ramp of `colors` relative to `base` (a UIGradient multiplies the base colour): the face shows exactly these
@@ -186,7 +186,6 @@ local function familyA(set: { [string]: Palette }): { [string]: Palette }
 		strokeT = 0,
 		face = AMBER_FACE,
 		rim = BRASS_RIM,
-		price = Theme.Badge.Req,
 	}
 	set.price = set.primary
 	set.secondary = {
@@ -239,6 +238,23 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 		return p.base
 	end)
 
+	-- R02: the price compartment's width (icon + gap + measured amount + padding), 0 without a price
+	local priceText = scope:Computed(function(use): string
+		return if props.Price ~= nil then use(props.Price) or "" else ""
+	end)
+	local priceWidth = scope:Computed(function(use): number
+		local amount = use(priceText)
+		if amount == "" then
+			return 0
+		end
+		local textSize: number = use(props.TextSize) or Theme.TextSize.Body
+		local icon = textSize
+		return icon
+			+ Theme.Padding.Tiny
+			+ TextMeasure.width(use, amount, Theme.Fonts.BodyBold, textSize)
+			+ 2 * Theme.Padding.Small
+	end)
+
 	-- A label that did not fit with the usual padding keeps the tiny one until the label changes (switching back
 	-- would make it fit again and swing between the two).
 	local fits = scope:Value(true)
@@ -264,27 +280,11 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 		if size ~= nil and size.X.Scale == 0 then
 			local textSize: number = use(props.TextSize) or Theme.TextSize.Body
 			local need = TextMeasure.width(use, use(label), Theme.Fonts.BodyBold, textSize)
-			short = need + 2 * Theme.Padding.Medium > size.X.Offset
+			short = need + 2 * Theme.Padding.Medium > size.X.Offset - use(priceWidth)
 		end
 		return UDim.new(0, if narrow or short or use(tight) then Theme.Padding.Tiny else Theme.Padding.Medium)
 	end)
 
-	-- R02: the price compartment's width (icon + gap + measured amount + padding), 0 without a price
-	local priceText = scope:Computed(function(use): string
-		return if props.Price ~= nil then use(props.Price) or "" else ""
-	end)
-	local priceWidth = scope:Computed(function(use): number
-		local amount = use(priceText)
-		if amount == "" then
-			return 0
-		end
-		local textSize: number = use(props.TextSize) or Theme.TextSize.Body
-		local icon = textSize
-		return icon
-			+ Theme.Padding.Tiny
-			+ TextMeasure.width(use, amount, Theme.Fonts.BodyBold, textSize)
-			+ 2 * Theme.Padding.Small
-	end)
 	local short = scope:Computed(function(use): boolean
 		return props.PriceShort ~= nil and use(props.PriceShort) == true
 	end)
@@ -319,9 +319,7 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 		end),
 		TextWrapped = false,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		TextXAlignment = scope:Computed(function(use): Enum.TextXAlignment
-			return if use(priceWidth) > 0 then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
-		end),
+		TextXAlignment = Enum.TextXAlignment.Center,
 		[Out("TextFits")] = fits,
 
 		[OnEvent("MouseEnter")] = function()
@@ -436,12 +434,14 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 					return UDim2.new(0, use(priceWidth) - Theme.Padding.Tiny + use(side).Offset - 2, 1, -4)
 				end),
 				BackgroundColor3 = Theme.Shade,
-				BackgroundTransparency = 0.82,
+				BackgroundTransparency = scope:Computed(function(use): number
+					return if use(disabled) then 0.7 else 0.25
+				end),
 				Visible = scope:Computed(function(use): boolean
 					return use(priceWidth) > 0
 				end),
 				[Children] = {
-					scope:New("UIStroke")({ Color = Theme.Shade, Thickness = 1, Transparency = 0.6 }),
+					scope:New("UICorner")({ CornerRadius = UDim.new(0, Theme.Padding.Tiny - 1) }),
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
 						HorizontalAlignment = Enum.HorizontalAlignment.Center,
@@ -475,11 +475,10 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = props.TextSize or Theme.TextSize.Body,
 						TextColor3 = scope:Computed(function(use): Color3
-							local p = use(palette)
 							if use(short) then
-								return if use(disabled) then roles.Danger else (p.price or roles.Danger)
+								return roles.Danger
 							end
-							return if use(disabled) then DISABLED_TEXT else p.text
+							return if use(disabled) then DISABLED_TEXT else Theme.Stone.Text
 						end),
 					}),
 				},

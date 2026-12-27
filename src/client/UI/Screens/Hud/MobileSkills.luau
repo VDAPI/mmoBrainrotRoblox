@@ -12,8 +12,8 @@
 --   greys it with a mark, out of range a red line on top, no mana / energy a red cost plate and the picture dimmed),
 --   the global cooldown a thin amber rim; the cost on a plate at the bottom inside the button (the critic: nothing on
 --   the rim); no TextScaled (UI-ZASADY §8);
--- * the page button "1⇄2" (52 x 52 on a phone, the long "Skills 1/2" did not fit) with five dots: the other page's
---   skills, amber while ready, so a ready skill there shows without turning the page;
+-- * the page button "1⇄2" (52 x 52 on a phone, the long "Skills 1/2" did not fit): its rim turns amber while a skill
+--   of the other page is ready;
 -- * a press held HOLD seconds opens the skill's tooltip, which stays until a tap beside it (its "More ›" shows the
 --   details); the release of that press casts nothing, a drag (an aim) cancels the hold;
 -- * the game's own jump button inside the arc (Hud/JumpButton, audit P1);
@@ -81,9 +81,6 @@ local TIP_WIDTH = 300
 local TIP_PAD = 10
 -- The cost plate inside a button: Caption (15 = 12.7 pt on a phone) on a dark plate.
 local PLATE_TEXT = Theme.TextSize.Caption
--- The page button's dots.
-local DOT = 6
-local DOT_GAP = 3
 
 -- A tablet's arc (Logic/HudStack.ARC) until package uklad-2.
 local ARC = HudStack.ARC
@@ -595,7 +592,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 	})
 	TouchControl.bindPhone(scope, "actionBar", arcBox :: GuiObject, { hide = false })
 
-	-- The page button "1⇄2" with the other page's dots (audit P3).
+	-- The page button "1⇄2": its amber rim says a skill of the other page is ready (UI review 2: no dots).
 	local dots = scope:Computed(function(use): { PhoneControls.Dot }
 		use(tick)
 		return PhoneControls.dots(use(hotbar), use(cooldowns), use(now), use(page))
@@ -603,37 +600,6 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 	local anyReady = scope:Computed(function(use): boolean
 		return PhoneControls.readyCount(use(dots)) > 0
 	end)
-	local dotFrames = {}
-	for i = 1, PhoneControls.PAGE_SIZE do
-		local state = scope:Computed(function(use): PhoneControls.Dot
-			return use(dots)[i]
-		end)
-		table.insert(
-			dotFrames,
-			scope:New("Frame")({
-				Name = `Dot{i}`,
-				LayoutOrder = i,
-				Size = UDim2.fromOffset(DOT, DOT),
-				BackgroundColor3 = scope:Computed(function(use): Color3
-					return if use(state) == "ready" then Theme.Glow.Ready else Theme.Iron.TextMuted
-				end),
-				BackgroundTransparency = scope:Computed(function(use): number
-					local s = use(state)
-					return if s == "ready" then 0 elseif s == "cooling" then 0.35 else 1
-				end),
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-					scope:New("UIStroke")({
-						Thickness = 1,
-						Color = Theme.Iron.TextMuted,
-						Transparency = scope:Computed(function(use): number
-							return if use(state) == "empty" then 0.2 else 1
-						end),
-					}),
-				},
-			})
-		)
-	end
 	local pageButton = scope:New("TextButton")({
 		Name = "Page",
 		AnchorPoint = PhoneLayout.Anchor(scope, "page", Vector2.new(0.5, 0.5)),
@@ -659,8 +625,8 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 			scope:New("TextLabel")({
 				Name = "Pages",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0.5, 0, 0.5, -5),
-				Size = UDim2.new(1, 0, 0, Theme.TextSize.Small + 2),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, 0, 0, Theme.TextSize.Body + 2),
 				BackgroundTransparency = 1,
 				RichText = true,
 				Text = scope:Computed(function(use): string
@@ -674,23 +640,8 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					return Text.get(use, "hud.pageSwitch", { first = first, second = second })
 				end),
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
+				TextSize = Theme.TextSize.Body,
 				TextColor3 = Theme.Iron.TextMuted,
-			}),
-			scope:New("Frame")({
-				Name = "Dots",
-				AnchorPoint = Vector2.new(0.5, 1),
-				Position = UDim2.new(0.5, 0, 1, -7),
-				Size = UDim2.fromOffset(PhoneControls.PAGE_SIZE * (DOT + DOT_GAP) - DOT_GAP, DOT),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UIListLayout")({
-						FillDirection = Enum.FillDirection.Horizontal,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, DOT_GAP),
-					}),
-					dotFrames :: any,
-				},
 			}),
 		},
 	})

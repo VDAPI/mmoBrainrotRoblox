@@ -50,6 +50,7 @@ local Tabs = require(script.Parent.Parent.Components.Tabs)
 local TierCrest = require(script.Parent.Parent.Components.TierCrest)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
 local ServerModeView = require(script.Parent.Parent.ServerModeView)
+local Segmented = require(script.Parent.Parent.Components.Segmented)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
@@ -681,7 +682,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				-- why not over the button, in place of the queue's line (under it a phone cut it off)
 				if reason then
 					use(now) -- the penalty countdown ticks
-					table.insert(items, label(s, nextOrder(), props.ErrorText(reason), nil, Theme.Paper.Warning))
+					table.insert(items, label(s, nextOrder(), props.ErrorText(reason), nil, Theme.Paper.Danger))
 				end
 				table.insert(
 					items,
@@ -938,7 +939,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		LayoutOrder = 4,
 		Size = scope:Computed(function(use): UDim2
 			local size = use(view.size)
-			-- the week line and the goal row stand over the vendor (ArenaWindow/Shop)
+			-- the goal line stands over the vendor (ArenaWindow/Shop)
 			local least = VendorShop.MIN_HEIGHT + ArenaShop.HEAD
 			local h = if size then size.h - shopHead else least
 			-- a phone has only the shelf's own scroll: the page is never higher than the view
@@ -957,7 +958,6 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			Buy = props.Buy,
 			ErrorText = props.ErrorText,
 			Preview = props.Preview,
-			Low = low,
 		}),
 	})
 
@@ -1178,7 +1178,17 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		})
 	end
 
-	local modeSwitch = scope:Computed(function(use, s: Scope): any
+	local modeOptions: { Segmented.Option } = {}
+	for _, mode in ArenaRules.enabledModes() do
+		table.insert(modeOptions, { value = mode.id, label = Text.T(scope, `arena.mode.{mode.id}`) })
+	end
+	local modeSwitch = Segmented(scope, {
+		Name = "Mode",
+		Options = modeOptions,
+		Selected = props.Mode,
+		Size = UDim2.fromOffset(240, Theme.Size.MinTouch),
+	})
+	local modeInfo = scope:Computed(function(use, s: Scope): any
 		local items: { any } = {
 			s:New("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
@@ -1188,30 +1198,37 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			}),
 		}
 		local chosen = use(props.Mode)
-		for i, mode in ArenaRules.enabledModes() do
+		-- 2026-10-21: the full rules of the chosen mode behind the "i" next to the switch
+		local mode = Arena.MODES[chosen]
+		if mode then
 			table.insert(
 				items,
-				Button(s, {
-					LayoutOrder = i,
-					Size = UDim2.fromOffset(140, Theme.Size.MinTouch),
-					Variant = if chosen == mode.id then "primary" else "secondary",
-					Text = Text.get(use, `arena.mode.{mode.id}`),
-					OnClick = function()
-						props.Mode:set(mode.id)
-					end,
+				InfoTip.new(s, {
+					LayoutOrder = 1,
+					Title = Text.get(use, `arena.mode.{mode.id}`),
+					Text = Text.get(use, `arena.rules.{mode.id}`, rulesArgs(use, mode)),
 				})
 			)
-			-- 2026-10-21: the full rules of the chosen mode behind the "i" next to the switch
-			if chosen == mode.id then
-				table.insert(
-					items,
-					InfoTip.new(s, {
-						LayoutOrder = 100,
-						Title = Text.get(use, `arena.mode.{mode.id}`),
-						Text = Text.get(use, `arena.rules.{mode.id}`, rulesArgs(use, mode)),
-					})
-				)
-			end
+		end
+		-- a phone has the queue first: the rank now stands here, its card lies under the fold
+		if mode and use(touch) then
+			local rating = tonumber(use(arena)[mode.ratingField]) or Arena.ELO.start
+			local tier = ArenaRules.rankOf(rating).tier
+			table.insert(items, TierCrest(s, { Tier = tier, Height = 34, LayoutOrder = 2 }))
+			table.insert(
+				items,
+				s:New("TextLabel")({
+					Name = "RankNow",
+					LayoutOrder = 3,
+					Size = UDim2.fromScale(0, 1),
+					AutomaticSize = Enum.AutomaticSize.X,
+					BackgroundTransparency = 1,
+					Text = `{Text.get(use, `arena.tier.{tier}`)} · {rating}`,
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = tierColor(tier),
+				})
+			)
 		end
 		return items
 	end)
@@ -1226,7 +1243,16 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			LayoutOrder = 0,
 			Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 			BackgroundTransparency = 1,
-			[Children] = modeSwitch :: any,
+			[Children] = {
+				modeSwitch,
+				scope:New("Frame")({
+					Name = "ModeInfo",
+					Position = UDim2.fromOffset(248, 0),
+					Size = UDim2.new(1, -248, 1, 0),
+					BackgroundTransparency = 1,
+					[Children] = modeInfo :: any,
+				}),
+			},
 		}),
 		scope:New("Frame")({
 			Name = "Top",
@@ -1270,8 +1296,9 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 			}),
 			scope:New("Frame")({
+				-- under the tabs, so they stay at one height on every tab
 				Name = "Tokens",
-				LayoutOrder = 1,
+				LayoutOrder = 2,
 				Visible = scope:Computed(function(use): boolean
 					return use(props.Tab) ~= "shop"
 				end),
@@ -1313,7 +1340,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				Selected = props.Tab,
 				-- UI package C: no Size, so the strip keeps its default height (44-px tabs and the scroll bar's room;
 				-- a 44 strip left the tabs 38)
-				LayoutOrder = 2,
+				LayoutOrder = 1,
 				Scroll = true,
 			}),
 			mainPage,

@@ -3,8 +3,8 @@
 -- blacksmith and the alchemist overlap the tracker and the icon grid"): the HUD parts an open window covers step out of
 -- sight until it closes. WindowManager reports the open windows (overlays such as the dev panel do not count); a HUD
 -- part asks `covered` for its own rectangle and hides itself while any of them covers it by more than MARGIN
--- (Logic/HudStack.covers). Used by the quest tracker (any open window hides it, `Open`), the menu bar, the minimap's
--- caption and the row of "something waits" buttons; never by the action bar, the portrait's bars or the chat. A hidden part keeps the rectangle where it
+-- (Logic/HudStack.covers). Used by the quest tracker (any open window hides it, `Open`), the menu bar, the minimap
+-- (whole) and the row of "something waits" buttons; never by the action bar, the portrait's bars or the chat. A hidden part keeps the rectangle where it
 -- last showed, so hiding it never changes the answer.
 -- Final UI review 2026-11-10 (a service window with its backpack left the column's panels and the party rows half in
 -- sight beside it): the column's event panels (UI/HudDrag.frame), the arena's teams and the party rows hide too

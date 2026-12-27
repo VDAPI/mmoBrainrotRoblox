@@ -78,7 +78,7 @@ export type Actions = {
 
 export type Props = {
 	Actions: Actions,
-	SlotSize: number?, -- default 58, 56 on touch (GearLayout.BACKPACK)
+	SlotSize: number?, -- default 58, 50 on touch (GearLayout.BACKPACK)
 	ButtonWidth: number?, -- action bar button width, default 120
 }
 
@@ -1005,6 +1005,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 					CellPadding = UDim2.fromOffset(GAP, GAP),
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					FillDirectionMaxCells = BackpackPages.COLUMNS,
+					HorizontalAlignment = Enum.HorizontalAlignment.Center, -- the seven columns in the panel's middle
 				}),
 				scope:New("UIPadding")({
 					PaddingTop = UDim.new(0, GRID_PAD),

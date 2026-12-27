@@ -47,8 +47,6 @@ local SHORTENED = {
 	"party.varietyNone",
 	"social.friends.empty",
 	"tourney.overflow",
-	"bloodmoon.rules.top1",
-	"bloodmoon.rules.blocked",
 	"death.protectionNote",
 	"death.error.noShards",
 	"death.bloodMoonHint",

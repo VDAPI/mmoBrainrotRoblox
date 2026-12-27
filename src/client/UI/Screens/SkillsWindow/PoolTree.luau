@@ -1,8 +1,7 @@
 --!strict
 -- The tree of a weapon pool in the skills window (S139, DESIGN-18 §5, §12; replaces the S56-S138 Base list, owner:
 -- "everything blends together on the left"). Drawn only from Logic/PathView.poolView: a toolbar ("Spend as the pool
--- suggests", "Reset"), the role columns signed above the tree (PC: the role names, phone: small icons with the name
--- on a long press), one row per rung of the shared ladder with its level on the left, a tile in the column of its role
+-- suggests", "Reset"), the role columns signed above the tree with the role names, one row per rung of the shared ladder with its level on the left, a tile in the column of its role
 -- (analogous skills of every pool stand in one column) and threads joining the tiles of a column; the direction
 -- skills in a "From directions" row and a skill without a role (none since S145, every pool is on the ladder) in an
 -- "Others" row under the ladder. A tile (SkillsWindow/Tile): the picture, ranks "4/10" (with "+1" reserved),
@@ -15,7 +14,6 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Context = require(script.Parent.Context)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -36,20 +34,9 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local PoolTree = {}
 
--- Pictures of the role columns (the phone's column heads; the PC shows the role names) with their plain signs.
-PoolTree.ROLE_ICON = table.freeze({
-	S = table.freeze({ art = UiArt.hudIcon("target"), glyph = "◎" }),
-	A = table.freeze({ art = UiArt.hudIcon("sk_whirl"), glyph = "✽" }),
-	K = table.freeze({ art = UiArt.effect("stun"), glyph = "∮" }),
-	O = table.freeze({ art = UiArt.hudIcon("sk_shield"), glyph = "⬢" }),
-	P = table.freeze({ art = UiArt.hudIcon("book"), glyph = "≡" }),
-	U = table.freeze({ art = UiArt.hudIcon("crown"), glyph = "❖" }),
-	C = table.freeze({ art = UiArt.hudIcon("character"), glyph = "★" }),
-}) :: { [string]: { art: string, glyph: string } }
+type Geometry = { tile: number, column: number, level: number, row: number, empty: number }
 
-type Geometry = { tile: number, column: number, level: number, row: number, empty: number, head: number }
-
--- The PC column heads: one line, one text size (Caption). The two names wider than a column have a short form there
+-- The column heads (UI review 2: words on a phone too, not icons to guess): one line, one text size (Caption). The two names wider than a column have a short form there
 -- (the tooltip and the details panel keep the full name). uifit.spec checks that every head fits HEAD_WIDTH.
 local HEAD_LINE = 20
 PoolTree.HEAD_WIDTH = 68 -- one PC column (heads may touch: the texts are centred in them)
@@ -59,17 +46,15 @@ local PC: Geometry = {
 	tile = Tile.SIZE,
 	column = 64,
 	level = 36,
-	row = Tile.SIZE + Tile.CAPTION + 10,
+	row = Tile.SIZE + Tile.CAPTION + 11, -- five whole rows over the bar
 	empty = 24,
-	head = HEAD_LINE,
 }
 local TOUCH: Geometry = {
 	tile = Tile.SIZE_TOUCH,
 	column = 62,
 	level = 34,
-	row = Tile.SIZE_TOUCH + Tile.CAPTION + 10,
+	row = Tile.SIZE_TOUCH + Tile.CAPTION + 12, -- three whole rows on a phone
 	empty = 26,
-	head = Theme.Size.MinTouch - 14,
 }
 local THREAD = 3
 
@@ -260,35 +245,18 @@ function PoolTree.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Fusion.Co
 		for i, column in view.columns do
 			local roleName = Text.get(use, `skills.role.{column}`)
 			local x = geometry.level + (i - 0.5) * geometry.column
-			local roleIcon = if touch then PoolTree.ROLE_ICON[column] else nil
+			local short = PoolTree.SHORT_ROLE[column]
 			local head = s:New("TextLabel")({
 				Name = column,
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.fromOffset(x, 0),
-				Size = if touch
-					then UDim2.fromOffset(geometry.column - 4, geometry.head)
-					else UDim2.fromOffset(PoolTree.HEAD_WIDTH, HEAD_LINE),
+				Size = UDim2.fromOffset(PoolTree.HEAD_WIDTH, HEAD_LINE),
 				BackgroundTransparency = 1,
-				Text = if roleIcon
-					then ""
-					elseif touch then column
-					elseif PoolTree.SHORT_ROLE[column] then Text.get(use, PoolTree.SHORT_ROLE[column])
-					else roleName,
-				TextSize = if touch then Theme.TextSize.Body else Theme.TextSize.Caption,
+				Text = if short then Text.get(use, short) else roleName,
+				TextSize = Theme.TextSize.Caption,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				FontFace = Theme.Fonts.BodyBold,
 				TextColor3 = Theme.Paper.Label,
-				[Children] = if roleIcon
-					then ArtIcon(s, {
-						Key = roleIcon.art,
-						Glyph = roleIcon.glyph,
-						GlyphColor = Theme.Paper.Label,
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromScale(0.5, 0.5),
-						Size = UDim2.fromOffset(26, 26),
-						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
-					})
-					else nil,
 			})
 			Tooltip.attach(s, head :: GuiObject, roleName)
 			table.insert(heads, head)
@@ -296,7 +264,7 @@ function PoolTree.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Fusion.Co
 		add(s:New("Frame")({
 			Name = "Columns",
 			BackgroundTransparency = 1,
-			Size = UDim2.fromOffset(width, geometry.head),
+			Size = UDim2.fromOffset(width, HEAD_LINE),
 			[Children] = heads :: any,
 		}))
 

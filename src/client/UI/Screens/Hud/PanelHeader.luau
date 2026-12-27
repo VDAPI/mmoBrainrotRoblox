@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local Chevron = require(script.Parent.Parent.Parent.Components.Chevron)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
@@ -54,6 +55,7 @@ export type Props = {
 	Open: UsedAs<boolean>, -- the arrow: "▲" turned down when open, right when folded
 	OnClick: () -> (), -- folds or opens (or brings a panel the column folded)
 	Info: UsedAs<string>?, -- the details behind an "i" (InfoTip)
+	InfoShown: UsedAs<boolean>?, -- while false no "i" (the quest tracker's comes with the pointer)
 	Kind: Kind?, -- HUD R02: the medallion at the start and the value's colour (PanelHeader.KINDS)
 	Color: UsedAs<Color3>?, -- the name's colour (default Theme.Iron.Text with a kind, else Theme.Brass.Bright)
 	Height: UsedAs<number>?, -- a header of its own height (the quest tracker's top line); default PanelHeader.height
@@ -78,7 +80,7 @@ PanelHeader.PAD_RIGHT = 8
 -- UI review 2: the column's plates are denser than the other HUD tiles (small text over the busiest ground)
 PanelHeader.ALPHA = 0.06
 local MEDALLION_MAX = 30
-local ARROW = 14
+local ARROW = 18
 local VALUE = 76
 local INFO = 28
 local ROW_GAP = 6
@@ -489,19 +491,11 @@ function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 				TextSize = size,
 				TextColor3 = Theme.Iron.Text,
 			}),
-			scope:New("TextLabel")({
-				Name = "Arrow",
-				LayoutOrder = 4,
-				Size = UDim2.new(0, ARROW, 1, 0), -- in one column with the header's
-				BackgroundTransparency = 1,
-				Text = "▲",
-				Rotation = scope:Computed(function(use): number
-					return if use(props.Open) then 180 else 90
-				end),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
-				TextColor3 = Theme.Iron.TextMuted,
-			}),
+			-- in one column with the header's, on the text's middle line
+			Chevron(
+				scope,
+				{ Name = "Arrow", LayoutOrder = 4, Size = ARROW, Open = props.Open, Color = Theme.Iron.TextMuted }
+			),
 		},
 	})
 end
@@ -530,7 +524,7 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 	-- the "i" next to the value (nothing without `Info`, hidden while its text is empty)
 	local hasInfo = scope:Computed(function(use): boolean
 		local text = if infoProp then use(infoProp) else nil
-		return text ~= nil and text ~= ""
+		return text ~= nil and text ~= "" and not (props.InfoShown ~= nil and use(props.InfoShown) == false)
 	end)
 	local info: any = if infoProp
 		then InfoTip.new(
@@ -672,20 +666,10 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 						TextTruncate = Enum.TextTruncate.AtEnd,
 					}),
 					info,
-					scope:New("TextLabel")({
-						Name = "Arrow",
-						LayoutOrder = 5,
-						Size = UDim2.new(0, ARROW, 1, 0),
-						BackgroundTransparency = 1,
-						-- one triangle the font draws (Builder Sans lacks ▾ / ▸): down when open, right when folded
-						Text = "▲",
-						Rotation = scope:Computed(function(use): number
-							return if use(openProp) then 180 else 90
-						end),
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Tiny,
-						TextColor3 = Theme.Iron.TextMuted,
-					}),
+					Chevron(
+						scope,
+						{ Name = "Arrow", LayoutOrder = 5, Size = ARROW, Open = openProp, Color = Theme.Iron.TextMuted }
+					),
 					action,
 				},
 			}),

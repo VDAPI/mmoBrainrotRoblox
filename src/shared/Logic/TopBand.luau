@@ -23,6 +23,7 @@ export type Shown = { [string]: boolean }
 export type Rect = { left: number, top: number, right: number, bottom: number }
 
 TopBand.GAP = 8
+TopBand.EDGE_TOP = 6 -- a toast over an open window: at least this far from the screen's top edge
 -- An open window's footer row (its buttons), kept clear by a toast that has to stand inside the window.
 TopBand.WINDOW_FOOTER = 76
 TopBand.TOAST_TOP = 90 -- the toasts' own place under the target frame
@@ -308,7 +309,7 @@ end
 -- - an open modal dialog: an item that would meet it waits (review 2026-11-10: the Modals layer stands under the
 --   Toasts layer, so a toast covered a question's buttons).
 -- - UI review 2: a toast while a window covers its place: over the window where it fits between Roblox's top bar and
---   the window, else inside it over its footer (WINDOW_FOOTER; the content's lower end, never its title or tabs).
+--   the window (or in the top bar's free middle), else inside it over its footer (WINDOW_FOOTER; the content's lower end, never its title or tabs).
 -- A PC card stands in HudZones.cardSlot and the bark in HudZones.barkSlot, each unless a window, the tile or a modal
 -- covers its place (then it waits).
 function TopBand.slots(ctx: Context): Placed
@@ -395,7 +396,9 @@ function TopBand.slots(ctx: Context): Placed
 	-- next one goes on beside the last (`above` downwards, `low` upwards)
 	local hud: HudZones.State = ctx.hud or {}
 	local bandUsed = hud.bossBar == true or hud.arena == "match" or hud.arena == "return"
-	local above = if phone or bandUsed then math.huge else ctx.bar + TopBand.GAP
+	-- UI review 2, round 3: the strip over the window is used up to the screen's edge (Roblox's own buttons stand in the
+	-- top bar's left corner, never in its middle): a laptop's two toasts and a phone's one fit there, off the items
+	local above = if bandUsed and not phone then math.huge else -1
 	local low = math.huge
 	local function toastPlace(item: Item, left: number, w: number, h: number): (Rect?, boolean)
 		local lane = { left = left, top = zone.top, right = left + w, bottom = math.max(limit, zone.top + h) }
@@ -422,13 +425,22 @@ function TopBand.slots(ctx: Context): Placed
 			end
 			return true
 		end
+		local first = above < 0
+		if first then
+			local rows = if phone then 1 else TopBand.MAX_TOASTS
+			local need = rows * (h + TopBand.GAP)
+			above = math.max(TopBand.EDGE_TOP, math.min(ctx.bar + TopBand.GAP, top - need))
+		end
 		local over = { left = left, top = above, right = left + w, bottom = above + h }
 		if over.bottom + TopBand.GAP <= top and ok(over) then
 			above = over.bottom + TopBand.GAP
 			return over, false
 		end
+		if first then
+			above = -1 -- no room over the window: the next one looks there again
+		end
 		-- UI review 2: one place for all of them: after one over the window the next waits, not over its footer
-		if item.toast and above > ctx.bar + TopBand.GAP and above < math.huge then
+		if item.toast and not first and above < math.huge then
 			return nil, true
 		end
 		if item.clear then

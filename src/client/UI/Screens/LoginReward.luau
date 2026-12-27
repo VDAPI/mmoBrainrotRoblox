@@ -128,16 +128,27 @@ local function cell(
 	local cosmeticDef = if cosmetic then Cosmetics.get(cosmetic) else nil
 	if contents.chest then
 		local look = if field == LoginReward.FIELDS then cosmeticDef else nil
+		-- on a light disc for the last field: a dark cosmetic ("Cień") vanished on the board
 		table.insert(
 			icons,
-			ArtIcon(scope, {
+			scope:New("Frame")({
 				Name = "Chest",
 				LayoutOrder = 1,
 				Size = UDim2.fromOffset(ICON, ICON),
-				Key = if look then UiArt.cosmetic(look.id) else UiArt.hudIcon("login"),
-				Glyph = if look then look.icon else CHEST_GLYPH,
-				GlyphColor = Theme.Brass.Bright,
-				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
+				BackgroundColor3 = Theme.Brass.Bright,
+				BackgroundTransparency = if look then 0.35 else 1,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+					ArtIcon(scope, {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = if look then UDim2.fromScale(0.84, 0.84) else UDim2.fromScale(1, 1),
+						Key = if look then UiArt.cosmetic(look.id) else UiArt.hudIcon("login"),
+						Glyph = if look then look.icon else CHEST_GLYPH,
+						GlyphColor = if look then Theme.Paper.Surface else Theme.Brass.Bright,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
+					}),
+				},
 			})
 		)
 	else
@@ -392,8 +403,9 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 			label(scope, {
 				Name = "Flame",
 				LayoutOrder = 4,
-				Size = UDim2.fromOffset(170, HEADER),
-				TextXAlignment = Enum.TextXAlignment.Right,
+				Size = UDim2.fromOffset(0, HEADER),
+				AutomaticSize = Enum.AutomaticSize.X, -- the words stand right after their flame
+				TextTruncate = Enum.TextTruncate.None,
 				Text = flameText,
 				FontFace = Theme.Fonts.BodyBold,
 				TextColor3 = scope:Computed(function(use): Color3

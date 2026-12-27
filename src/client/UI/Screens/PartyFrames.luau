@@ -86,7 +86,11 @@ local SHOWN_EFFECTS = 3
 local STRIP = PhoneHud.PARTY_WIDTH
 local LINE = PhoneHud.LINE
 local GAP = PhoneHud.PARTY_GAP
-local TILE_W = math.floor((STRIP - (MAX_ROWS - 1) * GAP) / MAX_ROWS)
+local TILE_MAX = 92 -- a small party's tiles widen up to this, so a name shows whole
+local function tileW(count: number): number
+	local n = math.clamp(count, 1, MAX_ROWS)
+	return math.min(TILE_MAX, math.floor((STRIP - (n - 1) * GAP) / n))
+end
 
 local LEADER_ART = UiArt.hud("party_leader") -- S119
 local DEAD_ART = UiArt.hud("dead")
@@ -709,7 +713,19 @@ local function pcRow(
 						ClassColor = s:Computed(function(use): Color3
 							return if use(m.dead) then Theme.Iron.TextMuted else classColor(use(m.member))
 						end),
-						Content = emblem(s, m.member, m.dead, UDim2.fromScale(1, 1)),
+						-- round 3: on a ground of the class's own colour (the Hunter's dark green drowned in the iron)
+						Content = s:New("Frame")({
+							Name = "Ground",
+							Size = UDim2.fromScale(1, 1),
+							BackgroundColor3 = s:Computed(function(use): Color3
+								local color = if use(m.dead) then Theme.Iron.TextMuted else classColor(use(m.member))
+								return Theme.mix(Theme.Iron.Sunken, color, 0.75)
+							end),
+							[Children] = {
+								s:New("UICorner")({ CornerRadius = Theme.Corner.Round }) :: any,
+								emblem(s, m.member, m.dead, UDim2.fromScale(1, 1)),
+							},
+						}),
 					}),
 					crown(s, m.leader, UDim2.fromOffset(R.medallion.x, -3), R.crown),
 					readyMark(s, m.ready, UDim2.fromOffset(R.ready.x, R.ready.y), R.ready.side),
@@ -888,10 +904,15 @@ local function phoneTile(
 	s: Scope,
 	m: Member,
 	order: Fusion.Computed<number>,
-	onSelect: (userId: number) -> ()
+	onSelect: (userId: number) -> (),
+	count: Fusion.Computed<number>
 ): Instance
 	local dim = s:Computed(function(use): number
 		return if use(m.place) ~= "near" then DIM else 0
+	end)
+	local memberName = s:Computed(function(use): string
+		local member = use(m.member)
+		return if type(member) == "table" then tostring(member.name or "") else ""
 	end)
 	local alive = s:Computed(function(use): boolean
 		return not use(m.dead)
@@ -900,7 +921,9 @@ local function phoneTile(
 	return s:New("TextButton")({
 		Name = `Member{m.id}`,
 		LayoutOrder = order,
-		Size = UDim2.fromOffset(TILE_W, LINE),
+		Size = s:Computed(function(use): UDim2
+			return UDim2.fromOffset(tileW(use(count)), LINE)
+		end),
 		BackgroundColor3 = s:Computed(function(use): Color3
 			return if use(m.dead) then Theme.Iron.Sunken else Theme.Iron.Surface
 		end),
@@ -917,35 +940,28 @@ local function phoneTile(
 			s:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Color = s:Computed(function(use): Color3
-					return if use(m.targeted)
-						then TARGET
-						elseif use(m.low) then Theme.Zone.Red
-						elseif use(m.leader) then Theme.Brass.Bright
-						else classColor(use(m.member))
+					return if use(m.targeted) then TARGET elseif use(m.low) then Theme.Zone.Red else Theme.Brass.Line -- the crown names the leader, the emblem the class
 				end),
 				Thickness = s:Computed(function(use): number
-					return if use(m.targeted) or use(m.low) then Theme.Stroke.Thick else Theme.Stroke.Normal
+					return if use(m.targeted) or use(m.low) then Theme.Stroke.Normal else Theme.Stroke.Thin
 				end),
 			}),
 			-- the class emblem (bright, outlined), the skull while fallen
 			s:New("Frame")({
 				Name = "Emblem",
 				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 2),
-				Size = UDim2.fromOffset(18, 18),
+				Position = UDim2.new(0.5, 0, 0, 1),
+				Size = UDim2.fromOffset(16, 16),
 				BackgroundTransparency = 1,
 				[Children] = emblem(s, m.member, m.dead, UDim2.fromScale(1, 1)),
 			}),
 			-- UI review 2: who it is (cut to the tile)
 			s:New("TextLabel")({
 				Name = "MemberName",
-				Position = UDim2.fromOffset(2, 19),
-				Size = UDim2.new(1, -4, 0, 14),
+				Position = UDim2.fromOffset(3, 17),
+				Size = UDim2.new(1, -6, 0, 14),
 				BackgroundTransparency = 1,
-				Text = s:Computed(function(use): string
-					local member = use(m.member)
-					return if type(member) == "table" then tostring(member.name or "") else ""
-				end),
+				Text = memberName,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Tiny,
 				TextColor3 = Theme.Iron.Text,
@@ -959,8 +975,8 @@ local function phoneTile(
 			Bar(s, {
 				Name = "Hp",
 				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 34),
-				Size = UDim2.new(1, -6, 0, 12),
+				Position = UDim2.new(0.5, 0, 0, 32),
+				Size = UDim2.new(1, -6, 0, 14),
 				Value = m.number("hp"),
 				Max = m.number("maxHp"),
 				Color = Theme.Resource.Hp,
@@ -1042,13 +1058,16 @@ local function PartyFrames(scope: Scope, onSelect: (userId: number) -> (), optio
 	local phoneIds = scope:Computed(function(use): { number }
 		return if use(PhoneLayout.Compact) then use(ids) else {}
 	end)
+	local tileCount = scope:Computed(function(use): number
+		return #use(phoneIds)
+	end)
 	local rows = scope:ForValues(pcIds, function(_use, s: Scope, id: number): Instance
 		local m = memberState(s, id, party, check, myMap, clock, opts.Target)
 		return pcRow(s, m, orderOf(s, id), clock, onSelect, opts)
 	end)
 	local tiles = scope:ForValues(phoneIds, function(_use, s: Scope, id: number): Instance
 		local m = memberState(s, id, party, check, myMap, clock, opts.Target)
-		return phoneTile(s, m, orderOf(s, id), onSelect)
+		return phoneTile(s, m, orderOf(s, id), onSelect, tileCount)
 	end)
 
 	-- package A: a phone's strip is the first line of the stack

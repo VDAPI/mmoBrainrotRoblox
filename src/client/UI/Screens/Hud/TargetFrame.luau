@@ -421,7 +421,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		if i == nil or not i.isPlayer then
 			local hud: Vector2 = use(Scale.HudSize)
 			local left, _, right = PhoneHud.mZone(hud.X, hud.Y)
-			w = math.clamp(right - left, w, PhoneHud.MONSTER_WIDTH)
+			-- round 3: under the boss strip it is as wide as the strip
+			w = if use(strip) then right - left else math.clamp(right - left, w, PhoneHud.MONSTER_WIDTH)
 		end
 		return UDim2.fromOffset(w, if use(strip) then PhoneHud.BOSS.target else own.Y.Offset)
 	end)
@@ -484,7 +485,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 	local markW = scope:Computed(function(use): number
 		return VariantMark.width(use(variant), false, MARK, use(strong))
 	end)
-	-- the muted part after the name: a player's guild and class, a low frame's level
+	-- the muted part after the name: a player's guild and class
 	local suffix = scope:Computed(function(use): string
 		local i = use(info)
 		if not i then
@@ -496,9 +497,6 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		end
 		if i.classKey then
 			table.insert(parts, Text.get(use, i.classKey))
-		end
-		if use(plain).low then
-			table.insert(parts, Text.get(use, "hud.level", { level = i.level }))
 		end
 		return table.concat(parts, " · ")
 	end)
@@ -575,7 +573,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 	local aggroText = scope:Computed(function(use): string
 		local i = use(info)
 		local aggro = if i then i.aggro else nil
-		if aggro == nil or use(compact) == true then
+		if aggro == nil then
 			return ""
 		end
 		return if aggro == "" then Text.get(use, "target.aggro.you") else aggro
@@ -707,7 +705,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				end),
 				Level = scope:Computed(function(use): string?
 					local i = use(info)
-					return if i and use(layout).plaque then tostring(i.level) else nil
+					return if i and (use(layout).plaque or use(layout).low) then tostring(i.level) else nil
 				end),
 				Gem = scope:Computed(function(use): Color3?
 					return if use(rank) == "elite2" then Theme.Plate.Elite2 else nil
@@ -735,7 +733,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					if rest == "" then
 						return name
 					end
-					-- a low frame's (UI review 2: and a phone's) level gives way to a name that needs the room
+					-- a low frame's (and a phone's) guild and class give way to a name that needs the room
 					local need = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, use(fittedSize))
 						+ TextMeasure.width(use, ` {rest}`, Theme.Fonts.Display, Theme.TextSize.Tiny)
 					if (use(plain).low or use(compact)) and need > use(nameRoom) then

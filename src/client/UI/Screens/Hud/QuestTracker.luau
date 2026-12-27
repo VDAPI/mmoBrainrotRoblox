@@ -465,13 +465,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		end)
 		return {
 			s:New("Frame")({
-				Name = "Bar",
-				Size = UDim2.new(0, 3, 1, -8),
-				Position = UDim2.fromOffset(0, 4),
-				BackgroundColor3 = textColor,
-				BorderSizePixel = 0,
-			}),
-			s:New("Frame")({
 				Name = "Caption",
 				Position = UDim2.fromOffset(9, 3),
 				Size = s:Computed(function(use): UDim2
@@ -1332,7 +1325,15 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				return { shown = true, w = w, h = h, custom = HudSlots.moved(at, w, h, 1) }
 			end
 			local line = lineOf(use)
-			return { shown = true, w = w, h = if folded then line else HudStack.TRACKER_MIN, line = line }
+			-- round 3: no taller than its list, so the timers stand right under it
+			local want = if folded then line else chromeOf(use) + bodyTo(use, use(entry), 0, math.huge)
+			return {
+				shown = true,
+				w = w,
+				h = if folded then line else HudStack.TRACKER_MIN,
+				line = line,
+				want = want,
+			}
 		end)
 	)
 	-- package A: folded by the player or, while it has no room, by the column (its header line); nothing while it waits
@@ -1363,8 +1364,23 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	end)
 	local position = HudSlots.position(scope, slot)
 
+	-- UI review 2, round 3: the header is its title and the fold arrow; the grips and the legend come with the pointer
+	-- (always on touch, which has none)
+	local pointed = scope:Value(false)
+	local tools = scope:Computed(function(use): boolean
+		return use(touch) == true or use(pointed)
+	end)
+	local function gripW(use: Fusion.Use): number
+		return if use(touch) then GRIP_TOUCH elseif use(pointed) then GRIP else 0
+	end
 	local frame = scope:New("Frame")({
 		Name = "QuestTracker",
+		[OnEvent("MouseEnter")] = function()
+			pointed:set(true)
+		end,
+		[OnEvent("MouseLeave")] = function()
+			pointed:set(false)
+		end,
 		AnchorPoint = Vector2.zero,
 		Position = scope:Computed(function(use): UDim2
 			local at = use(corner)
@@ -1415,7 +1431,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						Name = "MoveGrip",
 						-- HUD R02: the layout editor (UI/HudSlots.Editing) moves the tracker, its own grips step aside
 						Visible = scope:Computed(function(use): boolean
-							return not use(HudSlots.Editing)
+							return use(tools) and not use(HudSlots.Editing)
 						end),
 						Size = scope:Computed(function(use): UDim2
 							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, use(header))
@@ -1435,11 +1451,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					scope:New("Frame")({
 						Name = "Title",
 						Position = scope:Computed(function(use): UDim2
-							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, 0)
+							return UDim2.fromOffset(gripW(use), 0)
 						end),
 						-- what the grip and the "Prowadź" button leave
 						Size = scope:Computed(function(use): UDim2
-							local grip = if use(touch) then GRIP_TOUCH else GRIP
+							local grip = gripW(use)
 							-- UI review 2: the button's room only while it shows, so the "i" and the arrow stand at the end
 							local lead = if not use(canGuide)
 								then 0
@@ -1456,6 +1472,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							Title = Text.T(scope, "tracker.title"),
 							-- Q-cele: the legend of the marks (cele.md §7)
 							Info = Text.T(scope, "questTracker.legend"),
+							InfoShown = tools,
 							Open = scope:Computed(function(use): boolean
 								return not use(shut)
 							end),
@@ -1467,10 +1484,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					scope:New("TextButton")({
 						Name = "Pill",
 						Position = scope:Computed(function(use): UDim2
-							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, 0)
+							return UDim2.fromOffset(gripW(use), 0)
 						end),
 						Size = scope:Computed(function(use): UDim2
-							return UDim2.new(1, -(if use(touch) then GRIP_TOUCH else GRIP), 1, 0)
+							return UDim2.new(1, -gripW(use), 1, 0)
 						end),
 						Visible = scope:Computed(function(use): boolean
 							return use(PhoneLayout.Compact) == true and use(now) ~= nil
@@ -1581,7 +1598,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				Name = "SizeGrip",
 				-- HUD R02: the layout editor (UI/HudSlots.Editing) moves the tracker, its own grips step aside
 				Visible = scope:Computed(function(use): boolean
-					return not use(shut) and not use(HudSlots.Editing)
+					return use(tools) and not use(shut) and not use(HudSlots.Editing)
 				end),
 				AnchorPoint = Vector2.new(1, 1),
 				Position = scope:Computed(function(use): UDim2

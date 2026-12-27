@@ -64,8 +64,8 @@ local PLATE_H = PLATE_TEXT + 4
 -- The forged diamond between the groups 1-5 and 6-0 (audit P3) and the build set column at the bar's left end.
 local DIVIDER_W = 10
 -- an empty slot's plate and rim (transparency)
-local EMPTY_PLATE = 0.5
-local EMPTY_RIM = 0.7
+local EMPTY_PLATE = 0.04
+local EMPTY_RIM = 0.35
 local SET_W = 22
 
 -- The forged diamond between the two groups of five (audit hud.pasek P3).

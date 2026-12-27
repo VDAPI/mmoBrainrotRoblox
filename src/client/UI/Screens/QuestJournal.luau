@@ -149,7 +149,7 @@ type Item = {
 	rows: QuestRows.List?,
 	objectives: { Quests.Objective }?,
 	reward: Quests.Reward?,
-	where: string?,
+	goal: string?, -- a contract not taken yet: what to kill and where, over the box (2026-12-27: not last and grey)
 	story: string?,
 	pages: Quests.MainQuest?, -- "Przypomnij rozmowę" of the active story quest
 	menu: { Action },
@@ -734,6 +734,10 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		local function killCount(contract: Quests.ContractQuest): string
 			return Text.get(use, "contract.killCount", { n = contract.objectives[1].n })
 		end
+		local function killWhere(contract: Quests.ContractQuest): string
+			local area = Areas.areaById(contract.area)
+			return `{killCount(contract)}{if area then ` · {Text.get(use, area.nameKey)}` else ""}`
+		end
 		local huntActive: { Item } = {}
 		for _, taken in Contracts.activeList(state) do
 			local contract = taken.contract
@@ -817,7 +821,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					focus = nil,
 					leadable = false,
 					reward = contract.reward,
-					where = QuestText.contractObjective(lookup, contract),
+					goal = killWhere(contract),
 					primary = if here and giver
 						then {
 							text = Text.get(use, "contract.accept"),
@@ -851,7 +855,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					status = Text.get(use, "quest.card.level", { level = contract.level }),
 					now = Text.get(use, "quest.nextAt", { level = contract.level }),
 					nowCaption = Text.get(use, "quest.journal.take"),
-					where = objective,
+					goal = killWhere(contract),
 					focus = nil,
 					leadable = false,
 					reward = contract.reward,
@@ -1236,8 +1240,24 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					})} · {Text.get(u, "contract.marks", { n = state.marks })}`,
 					Theme.Paper.Heading
 				);
-				(summary :: any).LayoutOrder = 1
-				table.insert(parts, summary)
+				-- where they are taken and handed in stands behind the (i), so the head is one line
+				(summary :: any).Size = UDim2.new(1, -32, 0, 0)
+				table.insert(
+					parts,
+					s:New("Frame")({
+						LayoutOrder = 1,
+						Size = UDim2.new(1, 0, 0, 24),
+						BackgroundTransparency = 1,
+						[Children] = {
+							summary,
+							InfoTip.new(s, {
+								Text = Text.get(u, "contract.whereTurnIn"),
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.new(1, -6, 0, 0),
+							}),
+						},
+					})
+				)
 				if Contracts.allDone(state) then
 					local all = note(s, Text.get(u, "contract.allDone"), Theme.Paper.Success);
 					(all :: any).LayoutOrder = 2
@@ -1307,26 +1327,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 							[Children] = buttons :: any,
 						})
 					)
-				else
-					local whereLine = s:New("Frame")({
-						LayoutOrder = 3,
-						Size = UDim2.fromScale(1, 0),
-						AutomaticSize = Enum.AutomaticSize.Y,
-						BackgroundTransparency = 1,
-						[Children] = {
-							(function(): Instance
-								local line = note(s, Text.get(u, "contract.whereTurnIn.short"));
-								(line :: any).Size = UDim2.new(1, -32, 0, 0)
-								return line
-							end)(),
-							InfoTip.new(s, {
-								Text = Text.get(u, "contract.whereTurnIn"),
-								AnchorPoint = Vector2.new(1, 0),
-								Position = UDim2.fromScale(1, 0),
-							}),
-						},
-					})
-					table.insert(parts, whereLine)
 				end
 				return s:New("Frame")({
 					Name = "HuntHead",
@@ -1574,13 +1574,16 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			if item.caption and not phone then
 				add(QuestCard.caption(s, item.caption, QuestCard.kindColor(item.kind)))
 			end
+			-- a phone writes a contract's goal at the title's right, so the buttons under the box stand whole
+			local aside = if phone and item.goal then item.goal else item.status
+			local asideWidth = if phone and item.goal then UDim.new(0.55, 0) else UDim.new(0, 86)
 			add(s:New("Frame")({
 				Name = "Head",
 				Size = UDim2.new(1, 0, 0, Theme.TextSize.Large + 8),
 				BackgroundTransparency = 1,
 				[Children] = {
 					s:New("TextLabel")({
-						Size = UDim2.new(1, if item.status then -90 else 0, 1, 0),
+						Size = UDim2.new(1 - asideWidth.Scale, if aside then -asideWidth.Offset - 4 else 0, 1, 0),
 						BackgroundTransparency = 1,
 						Text = item.title,
 						TextTruncate = Enum.TextTruncate.AtEnd,
@@ -1589,21 +1592,34 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						TextColor3 = if item.muted then Theme.Paper.TextMuted else Theme.Paper.Heading,
 						TextXAlignment = Enum.TextXAlignment.Left,
 					}),
-					if item.status
+					if aside
 						then s:New("TextLabel")({
 							AnchorPoint = Vector2.new(1, 0),
 							Position = UDim2.fromScale(1, 0),
-							Size = UDim2.new(0, 86, 1, 0),
+							Size = UDim2.new(asideWidth, UDim.new(1, 0)),
 							BackgroundTransparency = 1,
-							Text = item.status,
+							Text = aside,
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Paper.TextMuted,
+							TextColor3 = if aside == item.goal then Theme.Paper.Text else Theme.Paper.TextMuted,
 							TextXAlignment = Enum.TextXAlignment.Right,
 						}) :: any
 						else nil,
 				},
 			}))
+			if item.goal and not phone then
+				add(s:New("TextLabel")({
+					Name = "Goal",
+					Size = UDim2.new(1, 0, 0, Theme.TextSize.Body + 4),
+					BackgroundTransparency = 1,
+					Text = item.goal,
+					FontFace = Theme.Fonts.BodyMedium,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = Theme.Paper.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+				}))
+			end
 			-- the "TERAZ" box
 			local target = item.target
 			if item.now and item.now ~= "" then
@@ -1814,7 +1830,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			end
 			local rows = item.rows
 			local showRows = rows ~= nil and (#rows.rows > 1 or item.now == nil)
-			if showRows or item.reward or item.where or item.story or extra or item.objectives then
+			if showRows or item.reward or item.story or extra or item.objectives then
 				add(QuestCard.new(s, use, {
 					Id = item.key,
 					Title = item.title,
@@ -1823,7 +1839,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					Objectives = item.objectives,
 					Reward = item.reward,
 					RewardLabel = Text.get(use, "quest.journal.reward"),
-					Where = item.where,
 					Story = item.story,
 					StoryExtra = extra,
 					Plain = true,

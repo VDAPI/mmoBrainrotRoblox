@@ -135,9 +135,10 @@ local RIVET = 18 -- the "N" rivet and the zone shield
 local NIT = 22 -- a zoom rivet (drawn); its button keeps the touch size
 local NIT_ANGLES = { plus = 215, minus = 245 } -- degrees clockwise from north
 local SHIELD_ANGLE = 45
--- the row under the medallion: the area plate right-aligned, the game clock left of it
+-- the row under the medallion: the game clock and the area plate, centred under the disc
 local ROW_Y = INSET + OUTER + 6
 local PLATE_W, PLATE_H = 186, 26
+local ROW_GAP = 6
 local PLATE_LEAST = 80
 local CHIP_PAD = 6
 local ZOOMS = { 0.25, 0.4, 0.6, 0.9 }
@@ -308,6 +309,9 @@ export type Props = {
 
 local function Minimap(scope: Scope, props: Props): Instance
 	local labelsCovered = scope:Value(false) -- UI plan phase 2: an open window covers the minimap
+	local uncovered = scope:Computed(function(use): boolean
+		return not use(labelsCovered)
+	end)
 	local zone = State.Value({ "zone" })
 	local mapId = State.Value({ "character", "location", "map" })
 	local zoomIndex = scope:Value(ZOOM_DEFAULT)
@@ -1929,10 +1933,18 @@ local function Minimap(scope: Scope, props: Props): Instance
 		local need = CHIP_PAD + 2 + signRoom(use) + text + (if chip > 0 then chip + 2 * 4 else CHIP_PAD + 2)
 		return math.clamp(need, PLATE_LEAST, PLATE_W)
 	end)
+	-- round 3: the clock and the plate stand as one row centred under the disc (their right end in the frame)
+	local rowRight = scope:Computed(function(use): number
+		local clockW = GameClock.width(use, use(mapId))
+		local whole = use(plateW) + (if clockW > 0 then clockW + ROW_GAP else 0)
+		return math.min(FRAME_W, CX + whole / 2)
+	end)
 	local plate = scope:New("Frame")({
 		Name = "AreaPlate",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromOffset(FRAME_W, ROW_Y),
+		Position = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(use(rowRight), ROW_Y)
+		end),
 		Size = scope:Computed(function(use): UDim2
 			return UDim2.fromOffset(use(plateW), PLATE_H)
 		end),
@@ -2107,13 +2119,13 @@ local function Minimap(scope: Scope, props: Props): Instance
 		-- UI review 2: one shape with the area's plate beside it
 		Height = PhoneLayout.Pick(scope, GameClock.HEIGHT, PLATE_H),
 		AnchorPoint = scope:Computed(function(use): Vector2
-			return if use(PhoneLayout.Compact) then Vector2.new(0, 1) else Vector2.new(1, 0.5)
+			return if use(PhoneLayout.Compact) then Vector2.new(0.5, 1) else Vector2.new(1, 0.5)
 		end),
 		Position = scope:Computed(function(use): UDim2
 			if use(PhoneLayout.Compact) then
-				return UDim2.fromOffset(0, FRAME_H)
+				return UDim2.fromOffset(CX, FRAME_H)
 			end
-			return UDim2.fromOffset(FRAME_W - use(plateW) - 6, ROW_Y + PLATE_H / 2)
+			return UDim2.fromOffset(use(rowRight) - use(plateW) - ROW_GAP, ROW_Y + PLATE_H / 2)
 		end),
 	})
 	scope:New("UIScale")({ Scale = clockScale, Parent = clock })
@@ -2205,6 +2217,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(CX, CY),
 		Size = UDim2.fromOffset(SIZE, SIZE),
+		Visible = uncovered,
 		ZIndex = 2,
 		BackgroundColor3 = scope:Computed(function(use): Color3
 			local map = Maps.get(use(mapId) or "")
@@ -2279,6 +2292,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromOffset(CX, CY),
 				Size = UDim2.fromOffset(OUTER, OUTER),
+				Visible = uncovered,
 				BackgroundColor3 = Theme.Iron.Hover,
 				ZIndex = 1,
 				[Children] = {
@@ -2302,6 +2316,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromOffset(CX, CY),
 				Size = UDim2.fromOffset(OUTER, OUTER),
+				Visible = uncovered,
 				BackgroundTransparency = 1,
 				ZIndex = 3,
 				[Children] = {
@@ -2362,8 +2377,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 			hint, -- audit P8: the name of the symbol under the pointer
 		},
 	}) :: Frame
-	-- UI plan phase 2 (Studio audit 2026-10-31): the caption steps out of sight while an open window covers the minimap
-	-- (UI/HudCover; the disc stays)
+	-- UI plan phase 2 (Studio audit 2026-10-31): the minimap steps out of sight while an open window covers it
+	-- (UI/HudCover); UI review 2, round 3: whole, the disc too (half of it stood beside a laptop's window)
 	local covered = HudCover.covered(scope, root)
 	scope:Observer(covered):onBind(function()
 		labelsCovered:set(Fusion.peek(covered))

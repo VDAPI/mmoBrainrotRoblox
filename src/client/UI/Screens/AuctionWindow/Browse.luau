@@ -620,7 +620,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 
 	local bar = strip(scope, 1, barChips, { Position = barAt, Size = barSize })
 
-	-- in the footer, at its left
+	-- pinned at the right end of the filter row
 	local search = Button(scope, {
 		Position = searchAt,
 		Size = searchSize,
@@ -795,6 +795,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		[Children] = {
 			view.ruler,
 			bar,
+			search,
 			scope:New("ScrollingFrame")({
 				Position = resultsAt,
 				Size = resultsSize,
@@ -822,13 +823,12 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 	task.defer(run, 1)
 	return {
 		View = root,
-		-- one row across the footer: "Szukaj" at its left, the pager beside it
+		-- the pager across the footer
 		Footer = scope:New("Frame")({
 			Name = "BrowseFooter",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
 			[Children] = {
-				search,
 				scope:New("Frame")({
 					Name = "Pager",
 					Position = pagerAt,

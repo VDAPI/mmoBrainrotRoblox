@@ -558,7 +558,7 @@ function SocialController.Init(registry)
 	WindowManager.Register({
 		id = "trade",
 		titleKey = "window.trade.title",
-		size = WindowManager.Size("M"), -- HUD R02: was 640 x 520 (audit handel: gold buttons, summary line, "Historia")
+		size = Vector2.new(780, 656), -- Logic/WindowFrame.TRADE, as high as the backpack beside it
 		build = TradeWindow,
 	})
 	-- S133: friends and ignored players (key win_friends)

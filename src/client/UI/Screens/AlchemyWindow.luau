@@ -36,6 +36,7 @@ local ListRow = require(script.Parent.Parent.Components.ListRow)
 local NetCall = require(script.Parent.Parent.NetCall)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Recipes = require(ReplicatedStorage.Shared.Data.Recipes)
+local Segmented = require(script.Parent.Parent.Components.Segmented)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Stats = require(ReplicatedStorage.Shared.Data.Stats)
@@ -171,7 +172,15 @@ end
 
 -- One recipe row (ALCH-1, GearLayout.alchemyRow): the result, its name and the brewing time, the ingredient chips
 -- under them (the required level instead while locked), the gold over "Zleć" on the right; everything x the order size.
-local function recipeRow(s: Scope, props: Props, ctx: Ctx, recipe: Recipes.Recipe, order: number): Instance
+-- `sizes`: a one-row view's order size, left of "Zleć" (a list's stands in the window's footer).
+local function recipeRow(
+	s: Scope,
+	props: Props,
+	ctx: Ctx,
+	recipe: Recipes.Recipe,
+	order: number,
+	sizes: Instance?
+): Instance
 	local A = GearLayout.ALCHEMY
 	local R = GearLayout.alchemyRow(ctx.width)
 	local n = Recipes.orderSize(recipe, ctx.size)
@@ -271,6 +280,7 @@ local function recipeRow(s: Scope, props: Props, ctx: Ctx, recipe: Recipes.Recip
 					chips :: any,
 				},
 			}),
+			sizes :: any,
 			LeadIcon(
 				s,
 				s:New("TextLabel")({
@@ -376,9 +386,18 @@ end
 
 -- Ysolde (audit P1): the five lines as tiles, the tier pills under them, the effect in short (the numbers under (i))
 -- and the chosen blessing's row.
-local function blessView(scope: Scope, props: Props, ctxOf: (use: Fusion.Use) -> Ctx): Instance
+local function blessView(
+	scope: Scope,
+	props: Props,
+	ctxOf: (use: Fusion.Use) -> Ctx,
+	size: Fusion.Value<number>
+): Instance
 	local line = scope:Value(Blessings.lines[1])
 	local tier = scope:Value(1)
+	local options: { Segmented.Option } = {}
+	for _, n in Recipes.ORDER_SIZES do
+		table.insert(options, { value = tostring(n), label = `×{n}` })
+	end
 	-- start at the highest tier the character may order
 	do
 		local current = Fusion.peek(State.Value({ "character", "level" })) or 1
@@ -465,7 +484,7 @@ local function blessView(scope: Scope, props: Props, ctxOf: (use: Fusion.Use) ->
 					Size = UDim2.new(1 / #ROMAN, -GearLayout.GAP, 1, 0),
 					AutoButtonColor = true,
 					BackgroundColor3 = look.color,
-					BackgroundTransparency = if chosen then 0 else 0.85,
+					BackgroundTransparency = if chosen then 0.65 else 0.85,
 					Text = if open
 						then label
 						else Text.get(
@@ -475,8 +494,7 @@ local function blessView(scope: Scope, props: Props, ctxOf: (use: Fusion.Use) ->
 						),
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Small,
-					-- the chosen pill is filled with its bright colour: dark letters
-					TextColor3 = if chosen then Theme.Paper.Sunken else look.nightColor,
+					TextColor3 = if chosen then Theme.Paper.Heading else look.nightColor,
 					TextTransparency = if open or chosen then 0 else 0.35,
 					[Fusion.OnEvent("Activated")] = function()
 						Sounds.play("click")
@@ -485,8 +503,10 @@ local function blessView(scope: Scope, props: Props, ctxOf: (use: Fusion.Use) ->
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
 						s:New("UIStroke")({
-							Color = look.color,
+							Color = if chosen then Theme.Brass.Bright else look.color,
 							Thickness = if chosen then 2 else 1,
+							-- the rare pill's own yellow read as a second gold choice
+							Transparency = if chosen then 0 else 0.6,
 							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 						}),
 					},
@@ -534,7 +554,26 @@ local function blessView(scope: Scope, props: Props, ctxOf: (use: Fusion.Use) ->
 					Position = UDim2.fromOffset(Theme.Stroke.Room, P.row.top + Theme.Stroke.Room),
 					Size = UDim2.new(1, -2 * Theme.Stroke.Room, 0, P.row.bottom - P.row.top),
 					BackgroundTransparency = 1,
-					[Children] = recipeRow(s, props, ctx, recipe, 1),
+					[Children] = recipeRow(
+						s,
+						props,
+						ctx,
+						recipe,
+						1,
+						Segmented(s, {
+							Name = "Sizes",
+							AnchorPoint = Vector2.new(1, 1),
+							Position = UDim2.new(1, -(GearLayout.ALCHEMY.order + 2 * GearLayout.ALCHEMY.edge), 1, -4),
+							Size = UDim2.fromOffset(144, GearLayout.ALCHEMY.orderButton),
+							Options = options,
+							Selected = s:Computed(function(use2): string
+								return tostring(use2(size))
+							end),
+							OnChange = function(value: string)
+								size:set(tonumber(value) or 1)
+							end,
+						})
+					),
 				})
 			)
 		end
@@ -849,7 +888,7 @@ local function AlchemyWindow(scope: Scope, props: Props): Window.Parts
 		if #list == 0 then
 			return nil
 		elseif use(blessing) then
-			return blessView(s, props, ctxOf)
+			return blessView(s, props, ctxOf, size)
 		end
 		return listView(s, props, list, onlyReady, ctxOf)
 	end)
@@ -910,6 +949,10 @@ local function AlchemyWindow(scope: Scope, props: Props): Window.Parts
 				Position = sizesAt,
 				Size = sizesSize,
 				BackgroundTransparency = 1,
+				-- Ysolde's one row has them beside "Zleć"
+				Visible = scope:Computed(function(use): boolean
+					return not use(blessing)
+				end),
 				[Children] = {
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,

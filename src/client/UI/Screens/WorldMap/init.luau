@@ -1664,8 +1664,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			return scope:New("TextButton")({
 				Name = `Level{order}`,
 				LayoutOrder = order,
-				Size = if phone then UDim2.fromOffset(0, Theme.Size.MinTouch) else UDim2.fromOffset(88, 34),
-				AutomaticSize = if phone then Enum.AutomaticSize.X else Enum.AutomaticSize.None,
+				Size = if phone then UDim2.fromOffset(84, Theme.Size.MinTouch) else UDim2.fromOffset(88, 34),
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(active) then Theme.Iron.Raised else Theme.Iron.Surface
 				end),

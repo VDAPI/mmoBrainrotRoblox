@@ -19,6 +19,8 @@ local ExpFreeze = require(ReplicatedStorage.Shared.Logic.ExpFreeze)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
+local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
+local Scale = require(script.Parent.Parent.Parent.Scale)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local WeeklyClock = require(script.Parent.Parent.Parent.WeeklyClock)
@@ -54,14 +56,21 @@ local function ExpBar(scope: Scope, _props: {}?): Instance
 		Name = "Exp",
 		-- UI plan phase 2: thinner and 2 lower (was 16 tall, 4 up): the chat in the lower left corner ends a few pixels
 		-- above it (Studio 2026-10-31: they touched); package A: the zone map's EXP line (Logic/HudZones.EXP_BAR)
-		Position = HudSlots.at(scope, "expBar"),
-		Size = HudSlots.sizeOf(scope, "expBar"),
+		Size = UDim2.fromScale(1, 1),
 		Value = exp,
 		Max = need,
 		Color = Theme.Resource.Exp,
 		ShowNumbers = false,
 	})
 	local strip = bar :: GuiObject
+	-- the bar clips what it holds: the share beside it stands in this frame
+	local holder = scope:New("Frame")({
+		Name = "ExpBar",
+		Position = HudSlots.at(scope, "expBar"),
+		Size = HudSlots.sizeOf(scope, "expBar"),
+		BackgroundTransparency = 1,
+		[Children] = bar,
+	}) :: GuiObject
 
 	-- the ticks every 10% (HUD R02)
 	for i = 1, TICKS - 1 do
@@ -220,9 +229,33 @@ local function ExpBar(scope: Scope, _props: {}?): Instance
 			)}`
 		end)
 	)
-	HudSlots.bind(scope, "expBar", strip)
+	-- UI review 2, round 3: the share right of the bar's end (a phone's bar fills the edge: its tooltip says it)
+	scope:New("TextLabel")({
+		Name = "Share",
+		Parent = holder,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(1, 6, 0.5, -1),
+		Size = UDim2.fromOffset(40, 16),
+		BackgroundTransparency = 1,
+		Visible = PhoneLayout.Pick(scope, false, true),
+		Text = scope:Computed(function(use): string
+			local l = use(level)
+			if l >= Config.MaxLevel then
+				return ""
+			end
+			return `{math.floor(Exp.progress(l, use(exp), Config.MaxLevel) * 100)}%`
+		end),
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = scope:Computed(function(use): number
+			return Scale.text(use, Theme.TextSize.Tiny)
+		end),
+		TextColor3 = Theme.Iron.Text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		[Children] = scope:New("UIStroke")({ Thickness = 1.5, Color = Theme.Shade }),
+	})
+	HudSlots.bind(scope, "expBar", holder)
 
-	return bar
+	return holder
 end
 
 return ExpBar

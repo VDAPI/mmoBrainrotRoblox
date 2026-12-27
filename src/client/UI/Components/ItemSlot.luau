@@ -73,6 +73,8 @@ export type Props = {
 	-- UI/SlotMarks themselves when these are not given)
 	IsNew: UsedAs<boolean>?,
 	Better: UsedAs<boolean>?,
+	Lit: boolean?, -- a shop's card: a lighter tile, so dark weapons keep their outline
+	NoReq: boolean?, -- no requirement strip or red tint (the window says why it cannot be used)
 }
 
 -- Why the character cannot use an item: "level" (too low), "class" (another class), nil (it can).
@@ -254,7 +256,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 	end)
 	local blocked = scope:Computed(function(use): string
 		local i = use(item)
-		local why = if i then blocker(i, use(level), use(classId)) else nil
+		local why = if i and not props.NoReq then blocker(i, use(level), use(classId)) else nil
 		if why == "level" and i then
 			return Text.get(use, "hud.level", { level = ItemRoll.requiredLevel(i) })
 		end
@@ -307,7 +309,8 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 			if use(selected) then
 				return roles.Selected
 			end
-			return if use(usable) then roles.Raised else unusableBg
+			local fill = if use(usable) or props.NoReq then roles.Raised else unusableBg
+			return if props.Lit then Theme.mix(fill, Theme.Plain, 0.16) else fill
 		end),
 		Active = true,
 		[OnEvent("MouseEnter")] = function()

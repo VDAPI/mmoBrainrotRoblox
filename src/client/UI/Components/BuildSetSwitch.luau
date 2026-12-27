@@ -83,7 +83,7 @@ local function compactSwitch(
 				return if use(active) then Theme.Accent.Text else Theme.Iron.Text
 			end),
 			TextTransparency = scope:Computed(function(use): number
-				return if use(locked) then 0.35 else 0
+				return if not use(locked) then 0 elseif use(active) then 0.2 else 1 -- the lock stands on the other one
 			end),
 			[Fusion.OnEvent("Activated")] = function()
 				if Fusion.peek(locked) then
@@ -124,22 +124,31 @@ local function compactSwitch(
 		Size = UDim2.fromOffset(width, height),
 		BackgroundTransparency = 1,
 		[Children] = {
-			scope:New("UIListLayout")({
-				FillDirection = Enum.FillDirection.Vertical,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				Padding = UDim.new(0, gap),
+			scope:New("Frame")({
+				Name = "Sets",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Vertical,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, gap),
+					}),
+					buttons :: any,
+				},
 			}),
-			buttons :: any,
-			-- the lock over the column's middle while locked (the HUD icon sheet's; nothing until it is uploaded:
+			-- the lock over the set that cannot be picked while locked (the HUD icon sheet's; nothing until it is uploaded:
 			-- the grey alone says it)
 			ArtIcon(scope, {
 				Name = "Lock",
 				Key = UiArt.hudIcon("st_locked"),
 				Glyph = "",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(width, width),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromScale(0.5, if use(slot) == 1 then 0.75 else 0.25)
+				end),
+				Size = UDim2.fromOffset(width - 2, width - 2),
 				ZIndex = 3,
 				Visible = locked,
 			}) :: any,

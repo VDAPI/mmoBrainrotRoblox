@@ -3,7 +3,7 @@
 -- lays it out beside the NPC's bust). History: DESIGN §20, S27 (side quests), S98 (category, low offers), S101b
 -- (answers, Logic/Dialogue), S102 (story pages), owner 2026-11-10 (140 characters a page).
 -- One screen per matter, no "Dalej" through pages any more:
---   * the head: the quest's category in its colour (story gold, side amber, UiPalette.mark) with a "Lv N" plate (grey
+--   * the head: the quest's category in its colour (story gold, side amber, UiPalette.mark) with a plain "Lv N" (grey
 --     with an (i) on an offer far below the character, NpcMarks.isLow), and the title;
 --   * the NPC's line in a bubble: the offer's hook (quest.<id>.hook, else its first part; Dialogue.offerParts), the
 --     progress line, or the thanks of the hand-in; the rest of the story folded under "Opowieść ›" in at most
@@ -61,6 +61,9 @@ export type Pane = {
 	PrimaryText: Fusion.Computed<string?>, -- nil: no main action (a quest in progress)
 	PrimaryDisabled: Fusion.Computed<boolean>,
 	Primary: () -> (),
+	-- the story folded under the line: a phone's switch stands in the head row (NpcDialog), PC's under the cards
+	HasStory: Fusion.Computed<boolean>,
+	StoryOpen: Fusion.Value<boolean>,
 	Offer: Fusion.Computed<boolean>, -- the shown quest is an offer ("Nie teraz" rather than "Wróć")
 }
 
@@ -311,16 +314,11 @@ function QuestDialog.head(
 				LayoutOrder = 2,
 				Size = UDim2.fromOffset(0, 20),
 				AutomaticSize = Enum.AutomaticSize.X,
-				BackgroundColor3 = Theme.Paper.Sunken,
+				BackgroundTransparency = 1,
 				Text = Text.get(use, "quest.dialog.level", { level = level }),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Caption,
-				TextColor3 = if low then Theme.Mark.Low else Theme.Paper.Heading,
-				[Children] = {
-					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					s:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = Theme.Stroke.Thin }),
-					s:New("UIPadding")({ PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }),
-				},
+				FontFace = Theme.Fonts.BodyMedium,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = if low then Theme.Paper.TextMuted else Theme.Paper.Text,
 			})
 		)
 	end
@@ -544,6 +542,7 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 	local picked = scope:Value(nil :: number?)
 	local busy = scope:Value(false)
 	local saying = scope:Value(nil :: string?) -- the question on its way
+	local storyOpen = scope:Value(false)
 
 	local view = scope:Computed(function(use): View?
 		return buildView(use(props.Row), use(quests), use(props.NpcId))
@@ -556,6 +555,7 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 		end))
 		:onChange(function()
 			picked:set(nil)
+			storyOpen:set(false)
 		end)
 
 	local function ask(choiceId: string)
@@ -777,17 +777,25 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 					textLine(s, i, table.concat(texts, " "), Theme.Fonts.Body, Theme.TextSize.Small, Theme.Paper.Text)
 				)
 			end
-			table.insert(
-				list,
-				Details.new(s, {
-					Key = `quest.dialog.story.{id}`,
-					MoreText = Text.get(use, "quest.card.story"),
-					LessText = Text.get(use, "quest.card.storyOpen"),
-					Children = inside,
-					Padding = 6,
-					LayoutOrder = 14,
-				})
-			)
+			if layout.side > 0 then
+				table.insert(
+					list,
+					Details.new(s, {
+						Open = storyOpen,
+						MoreText = Text.get(use, "quest.card.story"),
+						LessText = Text.get(use, "quest.card.storyOpen"),
+						Children = inside,
+						Padding = 6,
+						LayoutOrder = 14,
+					})
+				)
+			elseif use(storyOpen) then
+				-- a phone: right under the NPC's line, over the cards (the fold used to cut its header in half)
+				for _, instance in inside do
+					(instance :: any).LayoutOrder = 12
+					table.insert(list, instance)
+				end
+			end
 		end
 		-- the questions: optional, each once, the reply under it
 		local page = v.say
@@ -833,6 +841,11 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 			return use(busy) or (use(hasChoice) and use(picked) == nil)
 		end),
 		Primary = act,
+		HasStory = scope:Computed(function(use): boolean
+			local v = use(view)
+			return v ~= nil and #v.story > 0
+		end),
+		StoryOpen = storyOpen,
 		Offer = scope:Computed(function(use): boolean
 			local v = use(view)
 			return v ~= nil and v.mode == "offer"

@@ -44,6 +44,8 @@ export type Props = {
 	ShowWindow: (id: string) -> (),
 	-- Studio check 2026-10-31: the menu's buttons above are under a window; the row goes with them (one group)
 	Covered: Fusion.UsedAs<boolean>?,
+	-- the backpack's button shows on the belt: its mark says how full it is, no second icon here
+	BackpackShown: Fusion.UsedAs<boolean>?,
 }
 
 local SIZE = HudStack.WAITING
@@ -56,7 +58,13 @@ local function WaitingRow(scope: Scope, props: Props): Instance
 	local bloodMoonResults = scope:Computed(function(use): boolean
 		return use(BloodMoonView.Phase) == "ended"
 	end)
-	local freeSlots = BackpackSlots.free(scope)
+	local free = BackpackSlots.free(scope)
+	local freeSlots = scope:Computed(function(use): number?
+		if use(props.BackpackShown or false) == true then
+			return nil
+		end
+		return use(free)
+	end)
 	local any = scope:Computed(function(use): boolean
 		return Mail.waiting(use(mail)) -- audyt-spolecznosc 2026-12-15: new, or still to collect
 			or BackpackSlots.shows(use(freeSlots))

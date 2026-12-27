@@ -91,7 +91,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 	): Instance
 		return scope:New("TextLabel")({
 			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 26),
+			Size = UDim2.new(1, 0, 0, 24),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
 				return `{if use(ok) then "✓" else "×"}  {Text.get(use, key, args)}`
@@ -299,8 +299,6 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 		}),
 		choices(6, GuildBanners.EMBLEMS, emblem, false),
 		choices(7, GuildBanners.COLOURS, colour, true),
-		requirement(8, "guild.found.level", { level = Rules.createLevel }, levelOk),
-		requirement(9, "guild.found.cost", { cost = Format.number(Rules.createCost) }, goldOk),
 	}
 	local content = {
 		scope:New("Frame")({
@@ -315,15 +313,38 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 	return {
 		Content = content,
 		Scroll = true,
-		Footer = Button(scope, {
-			Name = "Found",
-			Size = UDim2.fromOffset(240, Theme.Size.ButtonHeight),
-			Variant = "primary",
-			Text = Text.T(scope, "guild.found.button"),
-			Disabled = scope:Computed(function(use): boolean
-				return not use(canFound)
-			end),
-			OnClick = found,
+		-- UI review 2: what it takes stands beside the button, in sight on a phone too
+		Footer = scope:New("Frame")({
+			Name = "Actions",
+			Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("Frame")({
+					Name = "Needs",
+					Size = UDim2.new(1, -(240 + Theme.Padding.Medium), 1, 0),
+					BackgroundTransparency = 1,
+					[Children] = {
+						scope:New("UIListLayout")({
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							VerticalAlignment = Enum.VerticalAlignment.Center,
+						}),
+						requirement(1, "guild.found.level", { level = Rules.createLevel }, levelOk),
+						requirement(2, "guild.found.cost", { cost = Format.number(Rules.createCost) }, goldOk),
+					},
+				}),
+				Button(scope, {
+					Name = "Found",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.fromScale(1, 0),
+					Size = UDim2.fromOffset(240, Theme.Size.ButtonHeight),
+					Variant = "primary",
+					Text = Text.T(scope, "guild.found.button"),
+					Disabled = scope:Computed(function(use): boolean
+						return not use(canFound)
+					end),
+					OnClick = found,
+				}),
+			},
 		}),
 	}
 end

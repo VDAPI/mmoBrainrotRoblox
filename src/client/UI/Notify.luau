@@ -307,6 +307,11 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 		if oa ~= ob then
 			return oa < ob
 		end
+		-- UI review 2, round 3: an error stands first among the toasts
+		local ea, eb = a.tone == "error", b.tone == "error"
+		if ea ~= eb then
+			return ea
+		end
 		return a.order < b.order
 	end)
 	ctx.card = if cardEntry then cardKind(cardEntry) else nil
@@ -827,7 +832,7 @@ local function cardSheet(card: Card): (Scope, () -> (), boolean) -> Instance
 end
 
 local CLOSE_PC = 28 -- a card's × under a mouse
-local OPEN_MARK = 16 -- the › at the end of a phone's line that opens on a tap
+local OPEN_MARK = 32 -- the drawn button at the end of a phone's line (the whole line opens on a tap)
 
 -- The card summary: on PC the title, a line, 'Szczegóły' and × in HudZones.cardSlot (a tablet: under the toasts); on a
 -- phone one line in M that opens with a tap. A card that waits too long drops (it stays in the fight log or the loot
@@ -886,12 +891,16 @@ function Notify.card(card: Card): Handle?
 				end
 			end
 			local titleLead = if card.art then CARD_ICON_PHONE + CARD_ICON_GAP else 0
-			local textWidth = -(Theme.Padding.Small * 2 + Theme.Size.MinTouch + OPEN_MARK)
+			-- UI review 2, round 3: a drawn button names what the tap does (it was a thin "›")
+			local openText = if card.details or not card.action
+				then Text.now("fight.details")
+				else (card.action :: { text: string }).text
+			local openW = math.ceil(TextCaps.width(openText, Theme.TextSize.Small)) + 2 * Theme.Padding.Small
+			local textWidth = -(Theme.Padding.Small * 2 + Theme.Size.MinTouch + openW)
 			return s:New("Frame")({
 				Name = "Card",
 				Size = UDim2.fromScale(1, 1),
 				BackgroundColor3 = Theme.Iron.Surface,
-				BackgroundTransparency = Theme.HudAlpha,
 				Active = true,
 				[Children] = {
 					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -945,13 +954,20 @@ function Notify.card(card: Card): Handle?
 							s:New("TextLabel")({
 								Name = "Mark",
 								AnchorPoint = Vector2.new(1, 0.5),
-								Position = UDim2.new(1, -2, 0.5, 0),
-								Size = UDim2.new(0, OPEN_MARK, 1, 0),
-								BackgroundTransparency = 1,
-								Text = "›",
+								Position = UDim2.new(1, 0, 0.5, 0),
+								Size = UDim2.fromOffset(openW, OPEN_MARK),
+								BackgroundColor3 = Theme.Iron.Hover,
+								Text = openText,
 								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Body,
-								TextColor3 = accent,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = Theme.Iron.Text,
+								[Children] = {
+									s:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
+									s:New("UIStroke")({
+										ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+										Color = Theme.Brass.Line,
+									}),
+								},
 							}),
 						},
 					}),

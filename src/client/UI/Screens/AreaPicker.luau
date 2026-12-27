@@ -246,6 +246,15 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 		return 0
 	end
 
+	-- UI review 2: scrolled to its end the list still starts with a whole row: what is left of a row stands under the
+	-- last one
+	local listSize = scope:Value(Vector2.zero)
+	local spare = scope:Computed(function(use): number
+		local step = (if use(compact) then A.compactRow else A.row) + A.rowGap
+		local shown = use(listSize).Y / use(Scale.Value)
+		return if shown > 0 then math.floor((shown - A.pad + A.rowGap) % step) else 0
+	end)
+
 	local content = {
 		scope:New("Frame")({
 			Name = "AreaPicker",
@@ -301,6 +310,7 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 					BorderSizePixel = 0,
 					ScrollBarThickness = 6,
 					ScrollBarImageColor3 = Theme.Brass.Frame,
+					[Fusion.Out("AbsoluteSize")] = listSize,
 					[Children] = {
 						scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
 						scope:New("UIListLayout")({
@@ -312,6 +322,9 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 							PaddingRight = UDim.new(0, 10),
 							PaddingTop = UDim.new(0, A.pad),
 							PaddingLeft = UDim.new(0, A.pad),
+							PaddingBottom = scope:Computed(function(use): UDim
+								return UDim.new(0, use(spare))
+							end),
 						}),
 						rows :: any,
 					},

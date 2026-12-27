@@ -38,10 +38,12 @@ local Elite2Timer = require(script.Parent.Elite2Timer)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local GuildBonus = require(ReplicatedStorage.Shared.Logic.GuildBonus)
+local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudDrag = require(script.Parent.Parent.Parent.HudDrag)
 local HudReveal = require(ReplicatedStorage.Shared.Logic.HudReveal)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Notify = require(script.Parent.Parent.Parent.Notify)
 local PanelHeader = require(script.Parent.PanelHeader)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local QuestRows = require(ReplicatedStorage.Shared.Logic.QuestRows)
@@ -74,6 +76,7 @@ local ROW_PC, ROW_TOUCH = 22, 28
 local ROW_ICON = 18 -- a calendar line's picture
 local INDENT = 4 -- HUD R02: rows under a thin caption, one level
 local CALENDAR_ROWS = 4 -- audit R01 P1: the nearest events shown open
+local SOON = 3600 -- in a fight the panel shows only with a start this near
 local FAR = 20 * 3600 -- a start this far ahead shows its weekday
 
 -- World boss occurrences seen ending (killed or gone) in this session: they free the rest of their window
@@ -135,13 +138,20 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 
 	-- the minute of the clock (the feasts' countdowns)
 	local minute = scope:Value(math.floor(Clock.now() / 60))
+	-- UI review 2, round 3: in a fight only what starts within the hour is worth the room
+	local boss = State.Value({ "boss" })
+	local fighting = scope:Value(false)
 	local acc = 0
 	table.insert(
 		scope,
 		RunService.Heartbeat:Connect(function(dt)
 			acc += dt
-			if acc >= 5 then
+			if acc >= 1 then
 				acc = 0
+				local combat = Notify.InCombat()
+				if combat ~= Fusion.peek(fighting) then
+					fighting:set(combat)
+				end
 				local m = math.floor(Clock.now() / 60)
 				if m ~= Fusion.peek(minute) then
 					minute:set(m)
@@ -332,9 +342,12 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			end
 		end
 		table.insert(rows, textRow(Text.get(use, "calendar.more"), "", Theme.Iron.TextMuted, table.concat(lines, "\n")))
+		-- folded, its line names the event itself (open, its rows do)
+		local first = entries[1]
+		local named = first ~= nil and TrackerFold.isFolded(use(fold), "events")
 		return {
 			id = "events",
-			title = Text.get(use, "tracker.group.events"),
+			title = Text.get(use, if named then first.nameKey else "tracker.group.events"),
 			value = nearest,
 			rows = rows,
 		}
@@ -444,8 +457,27 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		end
 		return out
 	end)
+	local soon = scope:Computed(function(use): boolean
+		if #use(e2.list) > 0 then
+			return true
+		end
+		local t = use(minute) * 60
+		for _, e in EventCalendar.upcoming(t, CALENDAR_ROWS, use(doneBoss)) do
+			if e.startsAt > t and e.startsAt - t <= SOON then
+				return true
+			end
+		end
+		return false
+	end)
 	local shown = scope:Computed(function(use): boolean
+		if (use(fighting) or type(use(boss)) == "table") and not use(soon) then
+			return false
+		end
 		return #use(groups) > 0
+	end)
+	-- round 3: under an open window it steps out of sight with the goals over it (it keeps its slot)
+	local inSight = scope:Computed(function(use): boolean
+		return use(shown) and not use(HudCover.Open)
 	end)
 
 	-- folded by the player (on the account) or by the column (no room)
@@ -581,7 +613,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		Size = scope:Computed(function(use): UDim2
 			return UDim2.fromOffset(widthOf(use), use(height))
 		end),
-		Visible = HudSlots.visible(scope, slot, shown, handle.corner),
+		Visible = HudSlots.visible(scope, slot, inSight, handle.corner),
 		Content = PanelHeader.plate(scope, { Kind = "timers", Content = body }),
 	})
 end

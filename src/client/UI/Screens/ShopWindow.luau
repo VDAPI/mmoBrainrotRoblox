@@ -44,6 +44,7 @@ local ItemTooltip = require(script.Parent.Parent.Components.ItemTooltip)
 local ItemText = require(script.Parent.Parent.ItemText)
 local ItemValue = require(ReplicatedStorage.Shared.Logic.ItemValue)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
@@ -224,7 +225,8 @@ local function buyEntry(
 	entry: Shops.Entry,
 	group: string,
 	buyer: Buyer,
-	mark: ShopGroups.Mark?
+	mark: ShopGroups.Mark?,
+	own: number? -- how many the character carries (general goods)
 ): VendorShop.Entry
 	local def = Items.get(entry.item)
 	local key = entry.key or entry.item
@@ -256,12 +258,17 @@ local function buyEntry(
 		-- a Common name is grey: on the shelf that read as "cannot be bought"
 		NameColor = if item.rarity > 1 then ItemText.rarityName(item.rarity, "paper") else nil,
 		Line = VendorShop.itemLine(use, item),
+		More = if Locale.has(`shop.more.{entry.item}`) then Text.get(use, `shop.more.{entry.item}`) else nil,
+		Own = own,
 		Price = { currency = "gold", amount = price },
 		Icon = function(s: Scope, size: number): Instance
 			return ItemSlot(s, {
 				SlotId = `view:shop:{key}`,
 				Item = item,
 				Size = size,
+				Lit = true,
+				-- another class's shop: the line over the shelf says it once, not a strip on every card
+				NoReq = classLocked,
 				TooltipCtx = function(): TooltipModel.Ctx?
 					return {
 						shop = shop,
@@ -274,7 +281,7 @@ local function buyEntry(
 			})
 		end,
 		-- gear the character cannot wear carries its own veil and strip (ItemSlot "Lv 45")
-		Dim = afford < 1 or (blocked and not entry.ilvl),
+		Dim = afford < 1 or classLocked or (blocked and not entry.ilvl),
 		Short = afford < 1,
 		Badge = if mark == "up" then "▲" elseif mark == "same" then "=" else nil,
 		BadgeColor = if mark == "up" then Theme.Paper.Success else Theme.Paper.TextMuted,
@@ -315,7 +322,8 @@ local function vendorBar(
 	guide: (npcId: string) -> (),
 	order: number,
 	tiers: Instance?, -- another class's shop: its "All tiers ▼" stands here, so the goods start one row higher
-	note: string? -- and what the shop sells, behind the same "i"
+	note: string?, -- and what the shop sells, behind the same "i"
+	class: string -- the class this shop sells for
 ): Instance?
 	local vendorId = Shops.vendorOf(State.Get({ "character", "class" }))
 	local vendor = vendorId and Npcs.get(vendorId)
@@ -347,7 +355,10 @@ local function vendorBar(
 						Size = UDim2.new(),
 						AutomaticSize = Enum.AutomaticSize.XY,
 						BackgroundTransparency = 1,
-						Text = Text.get(use, "shop.vendor.otherClass.short", { name = Text.get(use, vendor.nameKey) }),
+						Text = Text.get(use, "shop.vendor.otherClass.short", {
+							class = Text.get(use, `class.{class}.name`),
+							name = Text.get(use, vendor.nameKey),
+						}),
 						FontFace = Theme.Fonts.BodyMedium,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Paper.Text,
@@ -521,15 +532,40 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 				args = named
 			end
 			local info = ShopGroups.info(group)
+			local title = Text.get(use, key, args)
+			-- a class vendor's groups under a few headers with short names ("Two-handed": Battleaxe, Spear, ...)
+			local section: string? = nil
+			if shop.class then
+				if group.weaponType then
+					title = Text.get(use, `itemBase.{group.weaponType}`)
+					section =
+						Text.get(use, if group.twoHanded then "shop.section.weapon2h" else "shop.section.weapon1h")
+				elseif group.element then
+					title = Text.get(use, `element.{group.element}`)
+					section = Text.get(use, "shop.group.weapon")
+				else
+					section = Text.get(use, "shop.section.gear")
+				end
+			end
 			table.insert(out.groups, {
 				Id = group.id,
-				Title = Text.get(use, key, args),
+				Title = title,
 				Info = if info then Text.get(use, info) else nil,
+				Section = section,
 			})
 			for _, entry in group.entries do
+				local own: number? = nil
+				if not shop.class then
+					own = 0
+					for _, item in use(inventory) or {} do
+						if item.id == entry.item then
+							own = (own or 0) + item.n
+						end
+					end
+				end
 				table.insert(
 					out.entries,
-					buyEntry(use, id, shop, entry, group.id, buyer, marks[entry.key or entry.item])
+					buyEntry(use, id, shop, entry, group.id, buyer, marks[entry.key or entry.item], own)
 				)
 			end
 		end
@@ -845,7 +881,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 						end,
 					})
 					local common = `{Text.get(use, "shop.vendor.common")}\n{Text.get(use, "shop.vendor.common.info")}`
-					local bar = vendorBar(s, use, shop.id, props.Guide, -3, tiers, common)
+					local bar = vendorBar(s, use, shop.id, props.Guide, -3, tiers, common, shop.class)
 					-- one row (2026-12-27): "Buy upgrades" with its sum (the player's own vendor), "Common only" with its
 					-- "i", "All tiers ▼"
 					local set = use(buyShelf).set
@@ -1208,8 +1244,16 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 					return {}
 				end
 				local size = use(barView.size)
-				local entry = VendorShop.find(use(buyShelf).entries, use(chosen))
-				return VendorShop.bar(s, use, entry, amount, if size then size.w else VendorShop.WIDTH)
+				local list = use(buyShelf).entries
+				return VendorShop.bar(
+					s,
+					use,
+					VendorShop.find(list, use(chosen)),
+					amount,
+					if size then size.w else VendorShop.WIDTH,
+					nil,
+					#list <= VendorShop.WIDE_MAX
+				)
 			end) :: any,
 		},
 	})

@@ -1,5 +1,5 @@
 --!strict
--- Blood Moon window (S129, DESIGN-17 §7): the state (running / next start in UTC / ended), the top 10 of each region
+-- Blood Moon window (S129, DESIGN-17 §7): the state (running / next start in the player's time / ended), the top 10 of each region
 -- with the player's own line, where the ranking comes from (every server, or this server only without MemoryStore:
 -- never an unexplained empty list) and the rules and rewards with the numbers of Data/ScheduledEvents. One scrolling
 -- column on PC and phone (region tabs, rows 40 / 44 px). Opened from the HUD menu (from 10 min before the start until
@@ -17,23 +17,27 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local BloodMoon = require(ReplicatedStorage.Shared.Logic.BloodMoon)
 local BloodMoonView = require(script.Parent.Parent.BloodMoonView)
+local ClockText = require(script.Parent.Parent.ClockText)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local ScheduledEvents = require(ReplicatedStorage.Shared.Data.ScheduledEvents)
 local Section = require(script.Parent.Parent.Components.Section)
-local SectionLabel = require(script.Parent.Parent.Components.SectionLabel)
 local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local TitleData = require(ReplicatedStorage.Shared.Data.Titles)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local UiArtState = require(script.Parent.Parent.UiArtState)
 local Window = require(script.Parent.Parent.Components.Window)
 
 local Children = Fusion.Children
@@ -42,6 +46,8 @@ local peek = Fusion.peek
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local BLOOD = Theme.Paper.Danger -- S136: the Blood Moon red as text on parchment
+local BANNER = 96
+local LABEL = 120 -- a rule line's label
 local RULES = ScheduledEvents.bloodMoon
 local REWARD = RULES.reward
 
@@ -128,17 +134,12 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 		if starts <= 0 then
 			return "" -- the short description stands under it already
 		end
-		local weekday, clock = BloodMoon.when(starts)
 		local d, h, m = Time.split(starts - t)
 		local countdown = if d > 0
 			then Text.get(use, "arena.time.dh", { d = d, h = h })
 			elseif h > 0 then Text.get(use, "lure.left.h", { h = h, m = m })
 			else Time.format(starts - t)
-		return Text.get(
-			use,
-			"bloodmoon.window.next",
-			{ day = Text.get(use, `day.{weekday}`), time = clock, countdown = countdown }
-		)
+		return Text.get(use, "bloodmoon.window.next", { countdown = countdown })
 	end)
 
 	local source = scope:Computed(function(use): string
@@ -165,6 +166,9 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 
 	local rows = scope:Computed(function(use, s: Scope): { any }
 		local b = use(board)
+		if type(b) ~= "table" then
+			return {} -- the rules stand open instead of an empty list
+		end
 		local region = use(selected)
 		local small = use(touch)
 		local data = if type(b) == "table" and type(b.regions) == "table" then b.regions[region] else nil
@@ -215,15 +219,7 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 			)
 		end
 		if #out == 0 then
-			table.insert(
-				out,
-				line(
-					s,
-					1,
-					Text.get(use, if type(b) == "table" then "bloodmoon.window.empty" else "bloodmoon.window.noBoard"),
-					Theme.Paper.TextMuted
-				)
-			)
+			table.insert(out, line(s, 1, Text.get(use, "bloodmoon.window.empty"), Theme.Paper.TextMuted))
 		end
 		return out
 	end)
@@ -252,35 +248,153 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 	local frameDef = Cosmetics.get(REWARD.frameId)
 	local titleName = if titleDef then Text.T(scope, titleDef.nameKey) else REWARD.titleId
 	local frameName = if frameDef then Text.T(scope, frameDef.nameKey) else REWARD.frameId
-	local rules: { { key: string, args: { [string]: any } } } = {
-		{
-			key = "bloodmoon.rules.player",
-			args = { n = RULES.points.player, gap = RULES.levelGap, max = RULES.sameVictimMax },
-		},
-		{ key = "bloodmoon.rules.elite", args = { n = RULES.points.elite } },
-		{ key = "bloodmoon.rules.elite2", args = { n = RULES.points.elite2 } },
-		{ key = "bloodmoon.rules.death", args = {} },
-		{ key = "bloodmoon.rules.participation", args = { min = REWARD.minPoints, tokens = REWARD.tokens } },
-		{
-			key = "bloodmoon.rules.top100",
-			args = {
-				n = REWARD.titleTop,
-				title = titleName,
-				days = REWARD.titleDays,
+	-- UI review 2 (round 3): what scores and what it pays, two short groups side by side (one under the other on a
+	-- phone); the exceptions behind the (i) of each
+	type Row = { icon: string, label: string, value: Fusion.UsedAs<string>, currency: any? }
+	local function group(order: number, title: string, info: Fusion.UsedAs<string>, list: { Row }): Instance
+		local out: { Instance } = {}
+		for i, row in list do
+			local value: any = scope:New("TextLabel")({
+				Name = "Value",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.new(1, -(LABEL + 32), 1, 0),
+				BackgroundTransparency = 1,
+				Text = row.value,
+				TextColor3 = Theme.Paper.Text,
+				TextSize = Theme.TextSize.Small,
+				FontFace = Theme.Fonts.BodyBold,
+				TextXAlignment = Enum.TextXAlignment.Right,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			})
+			table.insert(
+				out,
+				scope:New("Frame")({
+					Name = `Line{i}`,
+					LayoutOrder = i,
+					Size = UDim2.new(1, 0, 0, 34),
+					BackgroundColor3 = Theme.Paper.Raised,
+					BackgroundTransparency = if i % 2 == 1 then 0.4 else 1,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
+						ArtIcon(scope, {
+							Name = "Icon",
+							Key = row.icon,
+							Glyph = "◆",
+							GlyphColor = Theme.Paper.Heading,
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.fromScale(0, 0.5),
+							Size = UDim2.fromOffset(24, 24),
+							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+						}),
+						scope:New("TextLabel")({
+							Name = "Label",
+							Position = UDim2.fromOffset(32, 0),
+							Size = UDim2.new(0, LABEL, 1, 0),
+							BackgroundTransparency = 1,
+							Text = Text.T(scope, row.label),
+							TextColor3 = Theme.Paper.TextMuted,
+							TextSize = Theme.TextSize.Small,
+							FontFace = Theme.Fonts.Body,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+						}),
+						if row.currency then LeadIcon(scope, value, { Currency = row.currency }) else value,
+					},
+				})
+			)
+		end
+		return scope:New("Frame")({
+			Name = title,
+			LayoutOrder = order,
+			Size = UDim2.new(if order == 1 then 0.4 else 0.6, -11, 0, 0), -- the rewards have words
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
+				InfoLine.new(scope, {
+					LayoutOrder = 0,
+					Size = UDim2.new(1, 0, 0, 36),
+					Text = Text.T(scope, title),
+					Info = info,
+					Font = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Large,
+					Color = Theme.Paper.Heading,
+				}),
+				out :: any,
 			},
-		},
-		{
-			key = "bloodmoon.rules.top10",
-			args = { n = REWARD.frameTop, frame = frameName },
-		},
-		{ key = "bloodmoon.rules.top1", args = { shards = REWARD.shards } },
-		{ key = "bloodmoon.rules.blocked", args = {} },
-	}
-	local ruleLines: { Instance } = {}
-	local openLines: { Instance } = {}
-	for i, rule in rules do
-		table.insert(ruleLines, line(scope, i, Text.T(scope, rule.key, rule.args), Theme.Paper.Text))
-		table.insert(openLines, line(scope, i, Text.T(scope, rule.key, rule.args), Theme.Paper.Text))
+		})
+	end
+	local function points(n: number): Fusion.UsedAs<string>
+		return Text.T(scope, "bloodmoon.row.points", { n = n })
+	end
+	local function ruleBook(order: number, visible: Fusion.UsedAs<boolean>?): Instance
+		return scope:New("Frame")({
+			Name = "Rules",
+			LayoutOrder = order,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			Visible = visible,
+			[Children] = {
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					Wraps = true,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 22),
+				}),
+				group(
+					1,
+					"bloodmoon.rules.points",
+					Text.T(scope, "bloodmoon.rules.points.info", { gap = RULES.levelGap, max = RULES.sameVictimMax }),
+					{
+						{
+							icon = UiArt.hudIcon("pvp"),
+							label = "bloodmoon.row.player",
+							value = points(RULES.points.player),
+						},
+						{
+							icon = UiArt.hudIcon("hunt"),
+							label = "bloodmoon.row.elite",
+							value = points(RULES.points.elite),
+						},
+						{
+							icon = UiArt.hudIcon("md_boss"),
+							label = "bloodmoon.row.elite2",
+							value = points(RULES.points.elite2),
+						},
+					}
+				),
+				group(2, "bloodmoon.rules.rewards", Text.T(scope, "bloodmoon.rules.rewards.info"), {
+					{
+						icon = UiArt.hudIcon("gift"),
+						label = "bloodmoon.row.part",
+						value = Text.T(
+							scope,
+							"bloodmoon.row.part.value",
+							{ min = REWARD.minPoints, tokens = REWARD.tokens }
+						),
+					},
+					{
+						icon = UiArt.hudIcon("title"),
+						label = "bloodmoon.row.top100",
+						value = Text.T(
+							scope,
+							"bloodmoon.row.top100.value",
+							{ title = titleName, days = REWARD.titleDays }
+						),
+					},
+					{ icon = UiArt.hudIcon("medal_3"), label = "bloodmoon.row.top10", value = frameName },
+					{
+						icon = UiArt.hudIcon("medal_1"),
+						label = "bloodmoon.row.top1",
+						value = tostring(REWARD.shards),
+						currency = "dragon",
+					},
+				}),
+			},
+		})
 	end
 	-- UI review 2: between the moons there is no board: the regions and the rules stand open instead of empty tabs
 	local hasBoard = scope:Computed(function(use): boolean
@@ -297,6 +411,91 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 		end
 		return table.concat(names, "  ·  ")
 	end)
+
+	local nextLine = scope:Computed(function(use): string
+		local starts = tonumber(use(BloodMoonView.Next)) or 0
+		if use(phase) == "active" or use(phase) == "ended" or starts <= 0 then
+			return use(regionNames)
+		end
+		-- the player's own time, not UTC (UI review 2)
+		local wday = (os.date("*t", math.floor(starts)) :: any).wday :: number -- 1 = Sunday
+		return `{Text.get(use, `day.{(wday + 5) % 7 + 1}`)} {ClockText.hhmm(starts)}  ·  {use(regionNames)}`
+	end)
+	local bannerKey = UiArt.dungeon("morvane")
+	UiArtState.ensureKey(bannerKey)
+	-- the banner: the crypts of the Dusk Forest in the moon's red, the state and the countdown on it
+	local banner = scope:New("Frame")({
+		Name = "Banner",
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, BANNER),
+		BackgroundColor3 = Theme.mix(Theme.Wood.Danger, Theme.Shade, 0.65),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			ArtIcon.Image(scope, {
+				Name = "Picture",
+				Key = bannerKey,
+				ImageColor = Theme.mix(Theme.Paper.Danger, Theme.Shade, 0.25),
+				Size = UDim2.fromScale(1, 1),
+				ScaleType = Enum.ScaleType.Crop,
+				Corner = Theme.Corner.Small,
+			}) :: any,
+			scope:New("Frame")({
+				Name = "Shade",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Theme.Shade,
+				ZIndex = 2,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIGradient")({ Transparency = NumberSequence.new(0.25, 0.8) }),
+				},
+			}),
+			ArtIcon(scope, {
+				Name = "Moon",
+				Key = UiArt.hudIcon("bloodmoon"),
+				Glyph = "●",
+				GlyphColor = BLOOD,
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, Theme.Padding.Medium, 0.5, 0),
+				Size = UDim2.fromOffset(56, 56),
+				ZIndex = 3,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
+			}),
+			scope:New("TextLabel")({
+				Name = "State",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, 84, 0.5, 4),
+				Size = UDim2.new(1, -98, 0, 34),
+				BackgroundTransparency = 1,
+				ZIndex = 3,
+				Text = scope:Computed(function(use): string
+					local text = use(header)
+					return if text ~= "" then text else Text.get(use, "bloodmoon.window.twice")
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Title,
+				TextColor3 = Theme.Brass.Bright,
+				TextStrokeColor3 = Theme.Shade,
+				TextStrokeTransparency = 0.4,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+			scope:New("TextLabel")({
+				Name = "Where",
+				Position = UDim2.new(0, 84, 0.5, 6),
+				Size = UDim2.new(1, -98, 0, 24),
+				BackgroundTransparency = 1,
+				ZIndex = 3,
+				Text = nextLine,
+				FontFace = Theme.Fonts.BodyMedium,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Iron.Text,
+				TextStrokeColor3 = Theme.Shade,
+				TextStrokeTransparency = 0.4,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			}),
+		},
+	})
 
 	-- the player's own place or points, over the list; hidden until a board exists (the list says so itself)
 	local own = scope:New("TextLabel")({
@@ -319,24 +518,13 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 		Scroll = true,
 		Content = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-			line(
-				scope,
-				2,
-				header,
-				Theme.Paper.Heading,
-				Theme.TextSize.Large,
-				Theme.Fonts.Display,
-				scope:Computed(function(use): boolean
-					return use(header) ~= ""
-				end)
-			),
+			banner,
 			InfoLine.new(scope, {
 				LayoutOrder = 3,
 				Text = Text.T(scope, "bloodmoon.desc.short"),
-				Info = Text.T(scope, "bloodmoon.desc"),
+				Info = Text.T(scope, "bloodmoon.rules.blocked"),
 				Color = Theme.Paper.TextMuted,
 			}),
-			line(scope, 4, regionNames, Theme.Paper.Text, Theme.TextSize.Body, Theme.Fonts.BodyBold, noBoard),
 			scope:New("Frame")({
 				Name = "Tabs",
 				LayoutOrder = 4,
@@ -350,19 +538,7 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 					Scroll = true,
 				}),
 			}),
-			scope:New("Frame")({
-				Name = "RulesOpen",
-				LayoutOrder = 8,
-				Size = UDim2.fromScale(1, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				Visible = noBoard,
-				[Children] = {
-					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-					SectionLabel(scope, { LayoutOrder = 0, Text = Text.T(scope, "bloodmoon.window.rules") }),
-					openLines :: any,
-				},
-			}),
+			ruleBook(8, noBoard),
 			own,
 			scope:New("Frame")({
 				Name = "Rows",
@@ -388,7 +564,7 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 				Title = Text.T(scope, "bloodmoon.window.rules"),
 				LayoutOrder = 20,
 				Visible = hasBoard,
-				Children = ruleLines,
+				Children = { ruleBook(1) },
 			}),
 		},
 	}

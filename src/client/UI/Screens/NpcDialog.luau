@@ -63,6 +63,8 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 -- Both footer buttons: 4 px of wood above and below them in the footer's row (WindowFrame.FOOTER).
 local FOOTER_BUTTON = UDim2.fromOffset(200, Theme.Size.ButtonHeight - 8)
 
+local STORY_BUTTON = UDim2.fromOffset(130, 44) -- a phone's "Opowieść" in the head row
+
 export type Props = {
 	NpcId: Fusion.UsedAs<string?>,
 	OnService: (service: string) -> (),
@@ -629,6 +631,17 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		return list
 	end
 
+	-- The home of an NPC with one to three open services has them in the footer, where a quest has its buttons.
+	local footerServices = scope:Computed(function(use): boolean
+		local list = use(services)
+		for _, service in list do
+			if service.soon then
+				return false
+			end
+		end
+		return #list >= 1 and #list <= 3
+	end)
+
 	-- The home: the NPC's line in the bubble ((i) for the rest of a shortened greeting), then its matters and services.
 	local visitLine = scope:Computed(function(use): { key: string, args: { [string]: any }? }?
 		local d = use(def)
@@ -675,8 +688,11 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				})
 			)
 		end
-		for _, button in serviceRows(use, s, 200, not ready) do
-			table.insert(list, button)
+		-- up to three services are the footer's buttons
+		if not use(footerServices) then
+			for _, button in serviceRows(use, s, 200, not ready) do
+				table.insert(list, button)
+			end
 		end
 		return list
 	end)
@@ -763,27 +779,6 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				},
 			}),
 		}
-	end)
-
-	-- A phone lists the other matters and the services at the end of a matter's pane.
-	local phoneOthers = scope:Computed(function(use, s: Scope): { Instance }
-		local list: { Instance } = {}
-		if not use(phone) or use(matter) == nil then
-			return list
-		end
-		local rows = matterRows(use, s, 101)
-		local buttons = serviceRows(use, s, 200, false)
-		if #rows + #buttons == 0 then
-			return list
-		end
-		table.insert(list, QuestDialog.caption(s, 100, Text.get(use, "quest.dialog.others")))
-		for _, row in rows do
-			table.insert(list, row)
-		end
-		for _, button in buttons do
-			table.insert(list, button)
-		end
-		return list
 	end)
 
 	-- PC: the services, then "Inne sprawy", under the bust while a matter is open (the home lists both in the pane).
@@ -907,6 +902,15 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		}
 	end)
 
+	-- a phone's story switch at the right of the head row, left of a low offer's (i)
+	local storySwitch = scope:Computed(function(use): boolean
+		return use(phoneMatter) ~= nil and use(questPane.HasStory)
+	end)
+	local headRoom = scope:Computed(function(use): number
+		local shown = use(phoneMatter)
+		return (if use(storySwitch) then STORY_BUTTON.X.Offset + 12 else 0) + (if shown and shown.low then 40 else 0)
+	end)
+
 	local content = {
 		scope:New("Frame")({
 			Name = "Measure",
@@ -954,7 +958,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			Size = scope:Computed(function(use): UDim2
 				local l = use(layout)
 				return if use(phone)
-					then UDim2.new(1, -(l.portrait.w + 12), 0, 30)
+					then UDim2.new(1, -(l.portrait.w + 12 + use(headRoom)), 0, 30)
 					else UDim2.fromOffset(l.side, 30 + use(nameFit).name)
 			end),
 			BackgroundTransparency = 1,
@@ -986,7 +990,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			Size = scope:Computed(function(use): UDim2
 				local l = use(layout)
 				return if use(phone)
-					then UDim2.new(1, -(l.portrait.w + 12), 0, 20)
+					then UDim2.new(1, -(l.portrait.w + 12 + use(headRoom)), 0, 20)
 					else UDim2.fromOffset(l.side, 20 + math.max(0, use(nameFit).role))
 			end),
 			BackgroundTransparency = 1,
@@ -1014,6 +1018,24 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					Text = Text.get(use, "quest.lowLevel"),
 				})
 				else nil
+		end) :: any,
+		scope:Computed(function(use, s: Scope): Instance?
+			if not use(storySwitch) then
+				return nil
+			end
+			local shown = use(phoneMatter)
+			return Button(s, {
+				Name = "Story",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, if shown and shown.low then -48 else -Theme.Padding.Small, 0, 4),
+				Size = STORY_BUTTON,
+				Variant = "secondary",
+				TextSize = Theme.TextSize.Small,
+				Text = Text.get(use, if use(questPane.StoryOpen) then "quest.card.storyOpen" else "quest.card.story"),
+				OnClick = function()
+					questPane.StoryOpen:set(not Fusion.peek(questPane.StoryOpen))
+				end,
+			})
 		end) :: any,
 		scope:New("ScrollingFrame")({
 			Name = "Others",
@@ -1082,29 +1104,30 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				homeRows :: any,
 				questPane.Rows :: any,
 				talkRows :: any,
-				phoneOthers :: any,
 			},
 		}),
 	}
 
-	-- Whether anything is left once the matter on show is put aside (else "Nie teraz" closes the window).
-	local function hasOthers(): boolean
-		local npcId = Fusion.peek(props.NpcId)
+	-- What is left once the matter on show is put aside: the other matters (a later quest is no reason to stay) and the
+	-- services. None: "Nie teraz" closes the window.
+	local othersLeft = scope:Computed(function(use): number
+		local npcId = use(props.NpcId)
 		if not npcId then
-			return false
+			return 0
 		end
-		if #Fusion.peek(services) > 0 then
-			return true
+		local q = use(quests)
+		local cls = use(class)
+		local current = use(matter)
+		local count = #use(services)
+		for _, step in QuestTalk.pending(q, if type(cls) == "string" then cls else nil, npcId) do
+			count += if sameMatter({ kind = "talk", quest = step.quest }, current) then 0 else 1
 		end
-		local q = State.Get({ "character", "quests" })
-		local cls = State.Get({ "character", "class" })
-		local count = #QuestTalk.pending(q, if type(cls) == "string" then cls else nil, npcId)
-		for _, row in NpcQuests.rows(q, tonumber(State.Get({ "character", "level" })) or 1, npcId) do
-			-- a list of only later quests is no reason to stay
-			count += if row.mode == "later" then 0 else 1
+		for _, row in NpcQuests.rows(q, tonumber(use(level)) or 1, npcId) do
+			local shown = row.mode == "later" or sameMatter({ kind = "quest", row = row }, current)
+			count += if shown then 0 else 1
 		end
-		return count > 1
-	end
+		return count
+	end)
 
 	local talkSaid = scope:Computed(function(use): boolean
 		local step = use(talkStep)
@@ -1112,7 +1135,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		return step ~= nil and reply ~= nil and reply.quest == step.quest
 	end)
 
-	-- The footer: [Nie teraz / Wróć / Zamknij]  [Przyjmij | Oddaj | Dalej]. Owner 2026-12-27 ("the buttons don't match, the
+	-- The footer: the home's services, or [Nie teraz / Wróć] [Przyjmij | Oddaj | Dalej]; a phone, which has no side
+	-- column, says on the left button how many other matters and services this NPC has. Owner 2026-12-27 ("the buttons don't match, the
 	-- left one has no frame until hovered"): one pair of the same Button, size and rim: stone beside amber.
 	local primaryText = scope:Computed(function(use): string?
 		local m = use(matter)
@@ -1140,10 +1164,15 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				LayoutOrder = 1,
 				Size = FOOTER_BUTTON,
 				Variant = "secondary",
+				Visible = scope:Computed(function(use): boolean
+					return use(matter) ~= nil or not use(footerServices)
+				end),
 				Text = scope:Computed(function(use): string
 					local m = use(matter)
 					if m == nil then
 						return Text.get(use, "quest.dialog.close")
+					elseif use(phone) and use(othersLeft) > 0 then
+						return Text.get(use, "quest.dialog.othersCount", { n = use(othersLeft) })
 					end
 					return Text.get(
 						use,
@@ -1151,7 +1180,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					)
 				end),
 				OnClick = function()
-					if Fusion.peek(matter) == nil or not hasOthers() then
+					if Fusion.peek(matter) == nil or Fusion.peek(othersLeft) == 0 then
 						close()
 					else
 						show(nil)
@@ -1182,6 +1211,16 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					end
 				end,
 			}),
+			scope:Computed(function(use, s: Scope): { Instance }
+				local list: { Instance } = {}
+				if use(matter) == nil and use(footerServices) then
+					local _, ready = matterRows(use, s, 0)
+					for i, service in use(services) do
+						table.insert(list, serviceButton(s, service, 2 + i, FOOTER_BUTTON, i == 1 and not ready))
+					end
+				end
+				return list
+			end) :: any,
 		},
 	})
 	return { Content = content, Footer = footer }

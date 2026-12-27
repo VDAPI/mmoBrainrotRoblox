@@ -531,7 +531,12 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			[Children] = {
 				-- close rows: a phone shows "Collect" whole under the parcel
 				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
-				s:New("UIPadding")({ PaddingRight = UDim.new(0, 6) }),
+				s:New("UIPadding")({
+					PaddingRight = UDim.new(0, 10),
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
+					PaddingBottom = UDim.new(0, Theme.Stroke.Room),
+				}),
 				s:New("TextLabel")({
 					LayoutOrder = 0,
 					Size = UDim2.fromScale(1, 0),
@@ -645,14 +650,15 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 						}),
 					},
 				}),
-				-- One big "Collect" (or "Delete" with undo), "Guide ▸" beside it when away from a mailbox
+				-- One big "Collect" (or "Delete" with undo); away from a mailbox the way to one takes its place
 				s:New("Frame")({
 					LayoutOrder = 9,
 					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 					BackgroundTransparency = 1,
 					[Children] = {
 						Button(s, {
-							Size = if away then UDim2.new(0.62, -3, 1, 0) else UDim2.fromScale(1, 1),
+							Size = UDim2.fromScale(1, 1),
+							Visible = not away,
 							Variant = if empty then "secondary" else "primary",
 							Text = Text.get(use, if empty then "mail.delete" else "mail.claim"),
 							Disabled = s:Computed(function(use2): boolean
@@ -667,9 +673,8 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 							end,
 						}),
 						Button(s, {
-							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.fromScale(1, 0),
-							Size = UDim2.new(0.38, -3, 1, 0),
+							Size = UDim2.fromScale(1, 1),
+							Variant = "primary",
 							Visible = away,
 							Text = Text.get(use, "mail.guide"),
 							OnClick = props.Guide,
@@ -728,6 +733,10 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 	end)
 
 	local top = Theme.Size.TabHeight + 8
+	-- all at once only from two parcels up (one has its own "Collect")
+	local bulk = scope:Computed(function(use): boolean
+		return use(props.AtMailbox) == true and use(claimable) > 1
+	end)
 	return {
 		scope:New("Frame")({
 			Name = "TabStrip",
@@ -830,11 +839,12 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
 			Size = UDim2.fromOffset(240, BAR_H),
+			Visible = bulk,
 			Text = scope:Computed(function(use): string
 				return Text.get(use, "mail.claimRewards", { n = use(claimable) })
 			end),
 			Disabled = scope:Computed(function(use): boolean
-				return use(busy) or not use(props.AtMailbox) or use(claimable) == 0
+				return use(busy)
 			end),
 			OnClick = function()
 				invoke("MailClaimAll")
@@ -843,27 +853,18 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 		-- S133: a new letter to another player
 		Button(scope, {
 			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(0, 250, 1, 0),
+			Position = scope:Computed(function(use): UDim2
+				return UDim2.new(0, if use(bulk) then 246 else 0, 1, 0)
+			end),
 			Size = UDim2.fromOffset(200, BAR_H),
-			Variant = "primary",
+			-- the parcel's own button is the gold one while there is a parcel
+			Variant = scope:Computed(function(use): any
+				return if use(nothing) then "primary" else "secondary"
+			end),
 			Text = Text.T(scope, "mail.write"),
 			OnClick = function()
 				props.Compose("")
 			end,
-		}),
-		scope:New("TextLabel")({
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.fromScale(1, 1),
-			Size = UDim2.new(1, -470, 0, BAR_H),
-			BackgroundTransparency = 1,
-			Text = scope:Computed(function(use): string
-				return Text.get(use, if use(props.AtMailbox) then "mail.hint.here" else "mail.hint.away")
-			end),
-			TextWrapped = true,
-			FontFace = Theme.Fonts.Body,
-			TextSize = Theme.TextSize.Small,
-			TextColor3 = Theme.Paper.TextMuted,
-			TextXAlignment = Enum.TextXAlignment.Right,
 		}),
 	}
 end

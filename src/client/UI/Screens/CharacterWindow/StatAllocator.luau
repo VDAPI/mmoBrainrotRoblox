@@ -564,8 +564,8 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 			rows :: any,
 			scope:New("TextLabel")({
 				Name = "Points",
-				LayoutOrder = 0, -- UI review 2: over the stats they are for
-				Size = UDim2.new(1, 0, 0, 30),
+				LayoutOrder = -1, -- UI review 2: over the stats they are for
+				Size = UDim2.new(1, 0, 0, if touch then 30 else 36), -- PC: the column ends after a whole row
 				BackgroundTransparency = 1,
 				Visible = hasPoints, -- owner 2026-11-10: "Wolne punkty" only with points to spend
 				Text = scope:Computed(function(use): string
@@ -607,7 +607,8 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 			}),
 			scope:New("Frame")({
 				Name = "Buttons",
-				LayoutOrder = 11,
+				-- a phone's short column: "Confirm" over the stats, in sight while the points are spent
+				LayoutOrder = if touch then 0 else 11,
 				Size = UDim2.new(1, 0, 0, buttonHeight),
 				BackgroundTransparency = 1,
 				Visible = hasPoints,

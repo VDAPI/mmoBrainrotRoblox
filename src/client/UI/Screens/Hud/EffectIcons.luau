@@ -52,6 +52,7 @@ export type Props = {
 	Width: Fusion.UsedAs<number>?, -- the row's width (wins over Max)
 	Times: boolean?, -- the time on every icon that has one, not only in its last seconds (the own row on PC)
 	Caption: boolean?, -- false: no seconds on the icons (the tiny icons in a phone's target frame)
+	Under: boolean?, -- the time stands under the icon, off its picture
 	Visible: Fusion.UsedAs<boolean>?,
 	Target: boolean?, -- a target's row: my bad ones first and big, everyone else's small and dimmed
 	FoldGood: Fusion.UsedAs<boolean>?, -- a phone: the good ones fold into one counter
@@ -449,11 +450,11 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 					ZIndex = 5,
 					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 2) }),
 				}),
-				-- the last seconds on a dark plaque, low on the icon
+				-- the last seconds on a dark plaque, low on the icon (`Under`: under it)
 				scope:New("TextLabel")({
 					Name = "Seconds",
-					AnchorPoint = Vector2.new(0.5, 1),
-					Position = UDim2.new(0.5, 0, 1, 5),
+					AnchorPoint = Vector2.new(0.5, if props.Under then 0 else 1),
+					Position = UDim2.new(0.5, 0, 1, if props.Under then 4 else 5),
 					Size = scope:Computed(function(use): UDim2
 						return UDim2.fromOffset(0, Scale.text(use, Theme.TextSize.Tiny) + 1)
 					end),

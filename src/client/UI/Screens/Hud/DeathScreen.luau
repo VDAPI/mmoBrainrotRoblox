@@ -36,6 +36,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Button = require(script.Parent.Parent.Parent.Components.Button)
+local CurrencyIcon = require(script.Parent.Parent.Parent.Components.CurrencyIcon)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
@@ -84,6 +85,7 @@ local NAVY_SHADE = Theme.mix(Theme.Iron.Sunken, Theme.Shade, 0.5)
 local NAVY_MID = Theme.Iron.Sunken
 local RING_TRACK = Theme.Iron.Selected
 local DOT = Theme.Iron.TextMuted
+local COIN = 16 -- the coin beside a price
 local FOOT_TEXT = Theme.mix(Theme.Iron.Text, Theme.Iron.TextMuted, 0.5)
 
 local function label(scope: Scope, props: { [any]: any }): Instance
@@ -405,6 +407,64 @@ end
 
 -- Place tiles ---------------------------------------------------------------------------------------------------
 
+-- A price line: the coin's picture beside its text (UI review 2, round 3: it was the glyph "◉"); no currency, no coin.
+local function coinLine(
+	scope: Scope,
+	props: {
+		Name: string,
+		AnchorPoint: Vector2?,
+		Position: UDim2,
+		Size: UDim2,
+		Align: Enum.HorizontalAlignment,
+		Text: UsedAs<string>,
+		Currency: UsedAs<string>,
+		Color: UsedAs<Color3>,
+		Visible: UsedAs<boolean>?,
+	}
+): Instance
+	local function coin(currency: "gold" | "dragon"): Instance
+		return CurrencyIcon(scope, {
+			Currency = currency,
+			LayoutOrder = 1,
+			Size = UDim2.fromOffset(COIN, COIN),
+			Surface = "iron",
+			ZIndex = Z,
+			Visible = scope:Computed(function(use): boolean
+				return use(props.Currency) == currency
+			end),
+		})
+	end
+	return scope:New("Frame")({
+		Name = props.Name,
+		AnchorPoint = props.AnchorPoint,
+		Position = props.Position,
+		Size = props.Size,
+		BackgroundTransparency = 1,
+		Visible = props.Visible,
+		ZIndex = Z,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = props.Align,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 4),
+			}),
+			coin("gold"),
+			coin("dragon"),
+			label(scope, {
+				Name = "Text",
+				LayoutOrder = 2,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				Text = props.Text,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = props.Color,
+			}),
+		},
+	})
+end
+
 type TileProps = {
 	Name: string,
 	Key: number,
@@ -412,7 +472,9 @@ type TileProps = {
 	Title: UsedAs<string>,
 	Sub: UsedAs<string>,
 	SubShort: UsedAs<boolean>, -- the price is out of reach (red sub line)
+	Coin: UsedAs<boolean>, -- the sub line is a price in gold
 	Selected: UsedAs<boolean>,
+	Share: UsedAs<number>?, -- the countdown left (1..0): it runs along the foot of the picked tile
 	Disabled: UsedAs<boolean>,
 	OnClick: () -> (),
 }
@@ -431,7 +493,8 @@ local function tile(scope: Scope, props: TileProps): Instance
 			if use(props.Selected) then
 				return Theme.mix(Theme.Accent.Deep, NAVY_SHADE, 0.55)
 			end
-			return if use(hovered) and not use(props.Disabled) then Theme.Iron.Hover else NAVY_MID
+			-- round 3: a raised iron face, so the other place reads as a button too
+			return if use(hovered) and not use(props.Disabled) then Theme.Iron.Hover else Theme.Iron.Raised
 		end),
 		BorderSizePixel = 0,
 		ZIndex = Z,
@@ -458,7 +521,7 @@ local function tile(scope: Scope, props: TileProps): Instance
 					if use(props.Selected) then
 						return Theme.Accent.Top
 					end
-					return if use(hovered) and not use(props.Disabled) then Theme.Accent.Base else Theme.Brass.Dark
+					return if use(hovered) and not use(props.Disabled) then Theme.Accent.Base else Theme.Brass.Line
 				end),
 			}),
 			label(scope, {
@@ -503,15 +566,33 @@ local function tile(scope: Scope, props: TileProps): Instance
 					return if use(props.Selected) then Theme.Accent.Hot else Theme.Iron.Text
 				end),
 			}),
-			label(scope, {
+			coinLine(scope, {
 				Name = "Sub",
 				Position = UDim2.new(0, 0, 0.5, 4),
 				Size = UDim2.new(1, 0, 0, 18),
+				Align = Enum.HorizontalAlignment.Center,
 				Text = props.Sub,
-				TextSize = Theme.TextSize.Tiny,
-				TextColor3 = scope:Computed(function(use): Color3
-					return if use(props.SubShort) then Theme.Iron.Danger else FOOT_TEXT
+				Currency = scope:Computed(function(use): string
+					return if use(props.Coin) then "gold" else ""
 				end),
+				Color = scope:Computed(function(use): Color3
+					return if use(props.SubShort) then Theme.Iron.Danger else Theme.Iron.Text
+				end),
+			}),
+			-- the countdown on the place that acts when it ends
+			scope:New("Frame")({
+				Name = "Timer",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, 6, 1, -4),
+				Size = scope:Computed(function(use): UDim2
+					local s: number = if props.Share ~= nil then use(props.Share) else 0
+					return UDim2.new(s, -12 * s, 0, 3)
+				end),
+				BackgroundColor3 = Theme.Accent.Top,
+				BorderSizePixel = 0,
+				Visible = props.Selected,
+				ZIndex = Z,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			}),
 		},
 	})
@@ -632,6 +713,22 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local goldShort = scope:Computed(function(use): boolean
 		local owned = use(gold)
 		return use(hereCost) > 0 and (type(owned) ~= "number" or owned < use(hereCost))
+	end)
+	-- what is left until the picked place acts: the countdown, then the wait for the city
+	local tileShare = scope:Computed(function(use): number
+		local d = use(death)
+		if use(counting) then
+			return use(share)
+		end
+		local whole = if d and d.deadline then d.deadline - d.respawnAt else 0
+		return if whole > 0 then math.clamp(use(untilCity) / whole, 0, 1) else 0
+	end)
+	-- UI review 2: only the currency a price on the screen asks for
+	local asked = scope:Computed(function(use): string
+		if use(canSkip) and not use(vipFree) and use(cost) > 0 then
+			return "dragon"
+		end
+		return if use(hereCost) > 0 then "gold" else ""
 	end)
 	-- walka-F: a party Cleric with Resurrection near the body (his name)
 	local cleric = scope:Computed(function(use): string?
@@ -990,6 +1087,8 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Title = Text.T(scope, "death.tile.city"),
 				Sub = Text.T(scope, "death.tile.free"),
 				SubShort = false,
+				Coin = false,
+				Share = tileShare,
 				Selected = scope:Computed(function(use): boolean
 					return use(pick) == "city"
 				end),
@@ -1025,6 +1124,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 					return Text.get(use, "death.tile.free")
 				end),
 				SubShort = goldShort,
+				Coin = scope:Computed(function(use): boolean
+					return use(hereCost) > 0
+				end),
+				Share = tileShare,
 				Selected = scope:Computed(function(use): boolean
 					return use(pick) == "here"
 				end),
@@ -1211,34 +1314,27 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 								Color = FOOT_TEXT,
 								ZIndex = Z,
 							}),
-							label(scope, {
+							coinLine(scope, {
 								Name = "Owned",
 								Visible = scope:Computed(function(use): boolean
-									return not use(hasHits)
+									return not use(hasHits) and use(asked) ~= ""
 								end),
 								AnchorPoint = Vector2.new(1, 0),
 								Position = UDim2.fromScale(1, 0),
 								Size = UDim2.new(0.5, 0, 0, 24),
-								TextXAlignment = Enum.TextXAlignment.Right,
+								Align = Enum.HorizontalAlignment.Right,
 								Text = scope:Computed(function(use): string
-									-- UI review 2: only the currency a price on the screen asks for
-									if use(canSkip) and not use(vipFree) and use(cost) > 0 then
+									if use(asked) == "dragon" then
 										return Text.get(
 											use,
 											"death.owned.shards",
 											{ shards = Format.number(use(shards) or 0) }
 										)
-									elseif use(hereCost) > 0 then
-										return Text.get(
-											use,
-											"death.owned.gold",
-											{ gold = Format.number(use(gold) or 0) }
-										)
 									end
-									return ""
+									return Text.get(use, "death.owned.gold", { gold = Format.number(use(gold) or 0) })
 								end),
-								TextSize = Theme.TextSize.Tiny,
-								TextColor3 = FOOT_TEXT,
+								Currency = asked,
+								Color = FOOT_TEXT,
 							}),
 						},
 					}),

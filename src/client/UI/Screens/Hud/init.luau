@@ -27,6 +27,7 @@ local DeathScreen = require(script.DeathScreen)
 local PremiumShop = require(script.Parent.PremiumShop)
 local Device = require(script.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudCover = require(script.Parent.Parent.HudCover)
 local HudSlots = require(script.Parent.Parent.HudSlots)
 local LowHpVignette = require(script.LowHpVignette) -- S134f
 local MailButton = require(script.MailButton) -- owner 2026-10-21
@@ -196,6 +197,19 @@ local function actionBar(scope: Scope, props: Props): Instance
 	return bar
 end
 
+-- UI review 2, round 3: the thumb zone's buttons in one frame: a phone's death screen puts them all away.
+local function thumbZone(scope: Scope, buttons: { Instance }): Instance
+	return scope:New("Frame")({
+		Name = "ThumbZone",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return not (use(HudCover.Dead) and use(PhoneLayout.Compact))
+		end),
+		[Children] = buttons :: any,
+	})
+end
+
 local function Hud(scope: Scope, props: Props): Instance
 	local localPlayer = game:GetService("Players").LocalPlayer
 	local myModel = scope:Value(localPlayer.Character)
@@ -245,19 +259,25 @@ local function Hud(scope: Scope, props: Props): Instance
 			-- portrait. The login reward and the season pass moved to the row under the minimap (Hud/WaitingRow).
 			AutoGroup(scope, autoShown) :: any,
 			cast,
-			MobileSkills(scope, {
-				Cast = props.CastSlot,
-				Color = props.SkillColor,
-				Cost = props.SkillCost,
-				SelectTarget = props.SelectTarget,
-				Usable = props.SkillUsable, -- HUD R02 telefon: the PC bar's state channel on the arc
-				AimStart = props.AimStart,
-				AimMove = props.AimMove,
-				AimEnd = props.AimEnd,
-			}),
+			thumbZone(scope, {
+				MobileSkills(scope, {
+					Cast = props.CastSlot,
+					Color = props.SkillColor,
+					Cost = props.SkillCost,
+					SelectTarget = props.SelectTarget,
+					Usable = props.SkillUsable, -- HUD R02 telefon: the PC bar's state channel on the arc
+					AimStart = props.AimStart,
+					AimMove = props.AimMove,
+					AimEnd = props.AimEnd,
+				}),
+				AttackButton(scope, { OnAttack = props.OnAttack }),
+				SprintButton(scope, { Sprinting = props.Sprinting, OnToggle = props.OnSprint, Riding = props.Riding }),
+				MountButton.Touch(scope, { Riding = props.Riding, Has = props.HasMount, OnToggle = props.OnMount }),
+				LureTouchButton(scope), -- owner 2026-12-11: the Cloak of Luring, one tap
+				actionBar(scope, props),
+			}) :: any,
 			-- the menu over the minimap, its second row, a phone's drawer and the "⋯" dropdown (Hud/MenuBelt)
 			MenuBelt(scope, props),
-			actionBar(scope, props),
 			ChatPanel.new(scope, { OnPlayerMenu = props.OnPlayerMenu }), -- HUD R02 czat: our chat on a PC
 			-- S139: the weapon pool's name over the bar for a moment after a weapon change (owner 2026-10-21: over
 			-- the slots' cost plates too)
@@ -302,7 +322,6 @@ local function Hud(scope: Scope, props: Props): Instance
 			ZoneBanner(scope),
 			AreaBanner(scope),
 			Elite2Banner(scope), -- elites audit 2026-12-15 (P7): the first contact with an Elite II
-			AttackButton(scope, { OnAttack = props.OnAttack }),
 			-- owner 2026-10-21: parcels waiting, over the target button on a phone; UI plan phase 2: PC and tablet in the
 			-- row under the minimap (Hud/WaitingRow)
 			MailButton(scope, {
@@ -310,9 +329,6 @@ local function Hud(scope: Scope, props: Props): Instance
 					props.ShowWindow("mail")
 				end,
 			}),
-			SprintButton(scope, { Sprinting = props.Sprinting, OnToggle = props.OnSprint, Riding = props.Riding }),
-			MountButton.Touch(scope, { Riding = props.Riding, Has = props.HasMount, OnToggle = props.OnMount }),
-			LureTouchButton(scope), -- owner 2026-12-11: the Cloak of Luring, one tap
 			PvpToggle(scope, { ShowModal = props.ShowModal }),
 			DeathScreen(scope, {
 				-- W28: "Top up" on the death screen opens the Dragon Shop on the currency tab

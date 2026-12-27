@@ -23,8 +23,8 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
--- The icons' sides; PC's row is 34 tall (UI review 2: good ones 30, were 24 and read as dots).
-local PC = table.freeze({ bad = 32, good = 30, long = 32, guild = 18 })
+-- The icons' sides (PC's row is 34 tall; the seconds hang under it, over the gap to the party rows).
+local PC = table.freeze({ bad = 30, good = 30, long = 30, guild = 18 })
 -- A phone's row (Logic/PhoneHud "effects", 220 x 52): the capsule, three bad ones and the good counter fit.
 local PHONE = table.freeze({ bad = 36, good = 30, long = 36, guild = 30 })
 local GAP = 6
@@ -66,7 +66,8 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 			Size = spec.bad,
 			Good = spec.good,
 			FoldGood = phone,
-			Times = not phone,
+			Times = true,
+			Under = true,
 			Width = scope:Computed(function(use): number
 				local w = use(size).X.Offset
 				if use(longShown) then
@@ -92,7 +93,7 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 				scope:New("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
 					SortOrder = Enum.SortOrder.LayoutOrder,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
+					VerticalAlignment = Enum.VerticalAlignment.Top,
 					Padding = UDim.new(0, GAP),
 				}),
 				long,

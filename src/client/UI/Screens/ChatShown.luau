@@ -7,12 +7,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ChatLink = require(script.Parent.Parent.ChatLink)
+local EmptyState = require(script.Parent.Parent.Components.EmptyState)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local ListRow = require(script.Parent.Parent.Components.ListRow)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -26,7 +28,15 @@ local function ago(at: number): string
 end
 
 local function ChatShown(scope: Scope): Fusion.Child
-	return scope:New("ScrollingFrame")({
+	local empty = EmptyState(scope, {
+		Key = UiArt.hudIcon("chat"),
+		Text = Text.T(scope, "chat.shown.empty"),
+		Hint = Text.T(scope, "chat.shown.hint"),
+		Visible = scope:Computed(function(use): boolean
+			return #use(ChatLink.Recent) == 0
+		end),
+	})
+	local rowsList = scope:New("ScrollingFrame")({
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -39,20 +49,6 @@ local function ChatShown(scope: Scope): Fusion.Child
 			scope:Computed(function(use, s: Scope): { Instance }
 				local list = use(ChatLink.Recent)
 				local rows = {}
-				if #list == 0 then
-					table.insert(
-						rows,
-						s:New("TextLabel")({
-							Size = UDim2.new(1, 0, 0, Theme.Size.RowHeight),
-							BackgroundTransparency = 1,
-							Text = Text.get(use, "chat.shown.empty"),
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.TextMuted,
-						})
-					)
-					return rows
-				end
 				for i, entry in list do
 					local item = entry.item
 					local name = ItemText.get(use, item.id, item.up, item.el)
@@ -82,6 +78,7 @@ local function ChatShown(scope: Scope): Fusion.Child
 			end) :: any,
 		},
 	})
+	return { empty, rowsList }
 end
 
 return ChatShown

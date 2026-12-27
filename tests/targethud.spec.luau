@@ -79,6 +79,17 @@ T.describe("TargetHud", function()
 		T.expect(f.cast.y).toBe(f.name.y)
 	end)
 
+	T.it("draws a phone's line under the boss strip as one row, the name beside the bar", function()
+		for _, w in { 220, 296, 400 } do
+			local h = PhoneHud.BOSS.target
+			local f = TargetHud.frame(w, h)
+			T.expect(f.low).toBe(true)
+			inside(f.name, w, h)
+			inside(f.bar, w, h)
+			T.expect(f.name.x + f.name.w <= f.bar.x).toBe(true)
+		end
+	end)
+
 	T.it("keeps the boss bar's parts inside its 612 x 96 place", function()
 		local b = HudZones.BOSS_BAR
 		local l = TargetHud.bossBar(b.w, b.h)

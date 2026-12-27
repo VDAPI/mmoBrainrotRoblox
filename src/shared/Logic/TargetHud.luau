@@ -36,6 +36,9 @@ TargetHud.GAP = 3
 -- The low frame: the name row and the HP bar.
 TargetHud.LOW_NAME_H = 16
 TargetHud.LOW_BAR_H = 15
+-- Lower still (a phone's line under the boss strip, Logic/PhoneHud.BOSS.target): one row, the name's share of it.
+TargetHud.LINE_H = 36
+TargetHud.LINE_NAME = 0.61
 -- The boss bar: the medallions' sides, the plate's inset from the bar's top, the rows on it.
 TargetHud.BOSS_MEDAL = 72
 TargetHud.BOSS_CLOCK = 56
@@ -70,6 +73,19 @@ function TargetHud.frame(w: number, h: number, longName: boolean?): FrameLayout
 		local side = math.max(0, h - 4)
 		local x = 2 + side + 6
 		local cw = w - x - 6
+		if h < TargetHud.LINE_H then
+			local nameW = math.floor(cw * TargetHud.LINE_NAME)
+			local barX = x + nameW + 6
+			local name = box(x, math.floor((h - TargetHud.NAME_H) / 2), nameW, TargetHud.NAME_H)
+			return {
+				low = true,
+				medal = box(2, 2, side, side),
+				plaque = false,
+				name = name,
+				bar = box(barX, math.floor((h - TargetHud.BAR_H) / 2), x + cw - barX, TargetHud.BAR_H),
+				cast = name,
+			}
+		end
 		return {
 			low = true,
 			medal = box(2, 2, side, side),

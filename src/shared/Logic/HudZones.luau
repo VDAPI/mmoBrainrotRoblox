@@ -158,7 +158,7 @@ HudZones.ARENA_PANEL = table.freeze({ w = 420, h = 68 })
 HudZones.FRAME_PC = table.freeze({
 	portrait = table.freeze({ w = 280, h = 98 }),
 	target = table.freeze({ w = 300, h = 66 }),
-	effects = 34,
+	effects = 34, -- the icons; their seconds hang in the gap under them
 	auto = 32, -- its height; as wide as its word "AUTO" needs (owner 2026-12-27 took the turning arrow for a reset)
 	autoW = 46,
 	autoNoPet = 48, -- how far left it moves without a pet, so the row has no hole
@@ -202,7 +202,7 @@ HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3
 HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100, pc = table.freeze({ w = 300, h = 22 }) })
 -- Hud/ExpBar: 10 tall, 2 over the bottom; a tablet's the full width less 2 x `inset`, PC's (HUD R02, audit uklad
 -- problem 7: the one thing that touched both edges) as wide as the action bar, under it.
-HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 2 })
+HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 6 })
 -- [inferred] Roblox's chat window, which Hud/ChatDock moves to the lower left on PC: about this many real pixels
 -- tall, give or take `spread`; its bottom GAP over the EXP bar (Hud/init: in Studio 2026-10-31 they touched while the
 -- bar's top stood 20 over the bottom). A touch screen keeps Roblox's own top-left place, opened from the top bar.

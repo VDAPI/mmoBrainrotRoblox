@@ -201,8 +201,9 @@ function Tile.new(s: Scope, props: Props): Instance
 			ArtIcon.Image(s, {
 				Key = props.ArtKey,
 				Corner = cornerRadius,
-				ImageColor = if lit then nil else Theme.mix(Theme.Plain, Theme.Shade, 0.4),
-				Transparency = if lit then 0 elseif dim then 0.65 else 0.35,
+				-- UI review 2: a skill without ranks is quieter, not a black square
+				ImageColor = if lit then nil else Theme.mix(Theme.Plain, Theme.Shade, 0.2),
+				Transparency = if lit then 0 elseif dim then 0.45 else 0.15,
 				ZIndex = 4,
 			}),
 			s:New("TextLabel")({
@@ -246,18 +247,25 @@ function Tile.new(s: Scope, props: Props): Instance
 			button,
 			s:New("TextLabel")({
 				Name = "Caption",
+				-- a dark pill, clear of the tile and of the line under it
 				AnchorPoint = Vector2.new(0.5, 1),
 				Position = UDim2.fromScale(0.5, 1),
-				Size = UDim2.new(1, 0, 0, Tile.CAPTION),
-				BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(0, Tile.CAPTION - 2),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundColor3 = Theme.Shade,
+				BackgroundTransparency = 0.45,
+				Visible = props.Caption ~= "",
 				RichText = true,
 				Text = props.Caption,
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Caption,
 				TextColor3 = props.CaptionColor or (if lit then Theme.Paper.Heading else Theme.Paper.TextMuted),
 				TextTransparency = if dim and not lit then 0.4 else 0,
-				TextTruncate = Enum.TextTruncate.AtEnd,
 				ZIndex = 3,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					s:New("UIPadding")({ PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }),
+				},
 			}),
 		},
 	})

@@ -25,6 +25,7 @@ local Workspace = game:GetService("Workspace")
 
 local Arena = require(ReplicatedStorage.Shared.Data.Arena)
 local ArenaRules = require(ReplicatedStorage.Shared.Logic.ArenaRules)
+local EmptyState = require(script.Parent.Parent.Components.EmptyState)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -78,6 +79,7 @@ type Cell = {
 	right: boolean?,
 	crest: string?,
 }
+local BAR_ROOM = 14 -- the scroll bar and a gap, kept free right of every row (the headings and the own row too)
 local CREST_COL = 30 -- the arena's crest column
 local CREST = 22 -- its crest's height
 
@@ -403,7 +405,9 @@ local function rowCells(use: Use, row: Leaderboard.Row, format: string, touch: b
 	end
 	local level = if format == "level" and row.p
 		then Text.get(use, "leaderboard.levelPct", { level = row.l or 1, pct = row.p })
-		else (if row.l then tostring(row.l) else "")
+		elseif not row.l then ""
+		elseif touch then Text.get(use, "hud.level", { level = row.l }) -- a phone has no column headings
+		else tostring(row.l)
 	table.insert(cells, {
 		text = level,
 		width = if format == "level" then w.level + w.score else w.level,
@@ -1260,7 +1264,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			scope:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = Theme.Stroke.Thin }),
 			scope:New("UIPadding")({
 				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
+				PaddingRight = UDim.new(0, 14),
 				PaddingTop = UDim.new(0, 8),
 				PaddingBottom = UDim.new(0, 8),
 			}),
@@ -1344,6 +1348,14 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 				line(s, { { text = Text.get(use, key, args), color = Theme.Paper.TextMuted } }, rowHeight, order)
 			)
 		end
+		local function nobody(): Instance
+			return EmptyState(s, {
+				Key = UiArt.hudIcon("rankings"),
+				Text = Text.get(use, "leaderboard.empty"),
+				Size = UDim2.new(1, 0, 0, math.max(120, rowHeight * 3)),
+				LayoutOrder = 1,
+			})
+		end
 		-- the week's guild view: the members of the player's guild by their week points
 		if week and use(guildView) then
 			local rows = use(guildRows)
@@ -1353,7 +1365,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			elseif not rows then
 				note("leaderboard.loading", nil, 1)
 			elseif #rows == 0 then
-				note("leaderboard.empty", nil, 1)
+				table.insert(items, nobody())
 			else
 				for i, row in rows do
 					local background = if row.mine
@@ -1477,7 +1489,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 				)
 			end
 		elseif #snap.rows == 0 then
-			note("leaderboard.empty", nil, 1)
+			table.insert(items, nobody())
 		end
 		return items
 	end)
@@ -1506,9 +1518,6 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			local cells = rowCells(use, row, "points", isTouch, false)
 			cells[1] = { text = rank, width = w.rank, bold = true }
 			cells[2] = { text = Text.get(use, "leaderboard.week.you"), bold = true }
-			if row.s <= 0 then
-				cells[#cells].text = "–"
-			end
 			if w.reward > 0 then
 				table.insert(cells, {
 					text = if me and me.r then rewardText(use, me.r) else "",
@@ -1619,7 +1628,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 						scope:New("Frame")({
 							Name = "Head",
 							Size = scope:Computed(function(use): UDim2
-								return UDim2.new(1, -8, 0, use(layout).head)
+								return UDim2.new(1, -BAR_ROOM, 0, use(layout).head)
 							end),
 							Visible = scope:Computed(function(use): boolean
 								return use(layout).head > 0
@@ -1649,14 +1658,17 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 							CanvasSize = UDim2.new(),
 							AutomaticCanvasSize = Enum.AutomaticSize.Y,
 							ScrollingDirection = Enum.ScrollingDirection.Y,
-							[Children] = rowsList :: any,
+							[Children] = {
+								scope:New("UIPadding")({ PaddingRight = UDim.new(0, BAR_ROOM) }),
+								rowsList :: any,
+							},
 						}),
 						scope:New("Frame")({
 							Name = "Pinned",
 							AnchorPoint = Vector2.new(0, 1),
 							Position = UDim2.fromScale(0, 1),
 							Size = scope:Computed(function(use): UDim2
-								return UDim2.new(1, -8, 0, use(layout).pinned)
+								return UDim2.new(1, -BAR_ROOM, 0, use(layout).pinned)
 							end),
 							BackgroundTransparency = 1,
 							[Children] = pinned :: any,

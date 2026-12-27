@@ -466,7 +466,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(busy.card).toEqual(rect(1612, 838, 1898, 990))
 		T.expect(busy.actionBar).toEqual(rect(479, h - 84, 1441, h - 28))
 		-- audit uklad problem 7: the EXP bar as wide as the action bar, no longer edge to edge
-		T.expect(busy.expBar).toEqual(rect(479, h - 12, 1441, h - 2))
+		T.expect(busy.expBar).toEqual(rect(479, h - 16, 1441, h - 6))
 		-- the band: the boss bar (hud.cel at 85%) and the add's low frame under it, or the arena panel at the top
 		local arena = HudZones.pc(w, h, { target = "monster", arena = "match" })
 		T.expect(arena.arenaPanel).toEqual(rect(750, 22, 1170, 90))

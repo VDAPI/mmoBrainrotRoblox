@@ -306,7 +306,13 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
 				local data = use(info)
-				return if data then Text.get(use, data.nameKey) else "…"
+				if data then
+					return Text.get(use, data.nameKey)
+				end
+				-- until the server answers: the boss of this gate (no "…" under an empty banner)
+				local at = use(props.Region)
+				local boss = if at then Bosses.forRegion(at) else nil
+				return if boss then Text.get(use, boss.nameKey) else ""
 			end),
 			FontFace = Theme.Fonts.Display,
 			TextSize = Theme.TextSize.Title,
@@ -342,7 +348,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			Text = scope:Computed(function(use): string
 				local data = use(info)
 				if not data then
-					return ""
+					return Text.get(use, "auction.loading")
 				end
 				if not data.built then
 					return Text.get(use, "worldmap.soon")
@@ -374,7 +380,10 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			TextColor3 = scope:Computed(function(use): Color3
 				local data = use(info)
 				local roles = if use(bannerShown) then Theme.Iron else Theme.Paper
-				return if data and data.busy and data.queuePlace ~= 0 then roles.Danger else roles.Success
+				if not data then
+					return roles.TextMuted -- loading stays quiet
+				end
+				return if data.busy and data.queuePlace ~= 0 then roles.Danger else roles.Success
 			end),
 			TextStrokeColor3 = Theme.Shade,
 			TextStrokeTransparency = headerStroke,

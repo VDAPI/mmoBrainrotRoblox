@@ -42,7 +42,7 @@ local GROUPS = { "travel" }
 -- owner 2026-10-22 (Studio: a price label wrapped): wide enough for the longest label ("Kup na stałe", "Na sztuki ›")
 -- in Small with the button's padding, at every scale (tests/uifit.spec); two of them and the amount leave a phone's
 -- bar its name (GearLayout.vendorBar, tests/gearlayout.spec)
-local BUTTON_WIDTH = 176
+local BUTTON_WIDTH = 170
 
 local function count(inv: any, itemId: string): number
 	local n = 0
@@ -160,10 +160,9 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 					then { currency = "dragon", amount = entry.perm }
 					else { currency = "gold", amount = entry.gold },
 				Icon = stoneIcon(itemId),
-				Badge = if carried > 0 then Text.get(use, "portalshop.have", { n = carried }) else nil,
 				Dim = not can,
 				Line = VendorShop.itemLine(use, ItemRoll.makeStack(itemId, 1, `preview:{itemId}`)),
-				Note = Text.get(use, "portalshop.have", { n = carried }),
+				Own = carried,
 				Max = if perm then nil else Data.MAX_PIECES,
 				Afford = if perm then nil else math.clamp(math.floor(purse.gold / entry.gold), 1, Data.MAX_PIECES),
 				Actions = {

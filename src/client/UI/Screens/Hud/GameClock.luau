@@ -34,9 +34,10 @@ export type Props = {
 local GameClock = {}
 
 GameClock.REFRESH = 10 -- seconds between redraws
-GameClock.HEIGHT = 22 -- the capsule's height (virtual px)
+GameClock.HEIGHT = 26 -- the capsule's height (virtual px)
 local SIGN = 12 -- the sign of the part of the day
 local PAD = 6
+local FONT, SIZE = Theme.Fonts.BodyBold, Theme.TextSize.Caption
 local SAMPLE = "00:00" -- the widest hour line (the label keeps one width all day)
 
 type Now = { clock: number, period: DayCycle.Period, left: number?, toDusk: boolean }
@@ -97,6 +98,11 @@ local function sign(scope: Scope, period: Fusion.UsedAs<string>): Instance
 	})
 end
 
+-- The capsule's width now, 0 on a map without the cycle (Hud/Minimap centres it with the area's plate).
+function GameClock.width(use: Fusion.Use, mapId: any): number
+	return if cycles(mapId) then PAD + SIGN + 4 + TextMeasure.width(use, SAMPLE, FONT, SIZE) + PAD else 0
+end
+
 function GameClock.new(scope: Scope, props: Props?): Instance
 	local p: Props = props or {}
 	local mapId = State.Value({ "character", "location", "map" })
@@ -123,8 +129,7 @@ function GameClock.new(scope: Scope, props: Props?): Instance
 	local period = scope:Computed(function(use): string
 		return use(now).period
 	end)
-	local font = Theme.Fonts.BodyBold
-	local size = Theme.TextSize.Tiny
+	local font, size = FONT, SIZE
 	local textW = scope:Computed(function(use): number
 		return TextMeasure.width(use, SAMPLE, font, size)
 	end)

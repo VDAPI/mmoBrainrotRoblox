@@ -35,7 +35,7 @@ export type Props = {
 	-- state channel of "no mana / energy"; the slot dims its picture)
 	Short: Fusion.UsedAs<boolean>?,
 	-- UI review 2 (a bar slot: the cost and the key were two equal plates over the picture's lower third): the bare
-	-- outlined number, its plate only while the resource is short
+	-- outlined number on a thin dark plate without a rim, red while the resource is short
 	Plain: boolean?,
 }
 
@@ -44,6 +44,8 @@ local LIGHTEN = { Mana = 0.3, Energy = 0, Hp = 0.2 }
 
 -- The sizes a bar slot's number takes, by the UI scale (SkillCostBadge.textSize).
 local SIZES = { Theme.TextSize.Small, Theme.TextSize.Body, Theme.TextSize.Large }
+
+local PLAIN_ALPHA = 0.25 -- a `Plain` number's plate: the number never dissolves in the picture
 
 local CostBadge = {}
 
@@ -106,7 +108,7 @@ function CostBadge.new(scope: Scope, props: Props): Instance
 			return if use(short) then Theme.Badge.Urgent else Theme.Iron.Sunken
 		end),
 		BackgroundTransparency = scope:Computed(function(use): number
-			return if use(short) then 0 elseif props.Plain then 1 else Theme.BadgeAlpha
+			return if use(short) then 0 elseif props.Plain then PLAIN_ALPHA else Theme.BadgeAlpha
 		end),
 		Visible = scope:Computed(function(use): boolean
 			return use(badge) ~= nil

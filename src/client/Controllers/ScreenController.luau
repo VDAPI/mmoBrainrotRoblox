@@ -417,7 +417,7 @@ local function registerWindows()
 	WindowManager.Register({
 		id = "inventory",
 		titleKey = "window.inventory.title",
-		size = Vector2.new(560, 660), -- HUD R02: Logic/WindowFrame.BACKPACK (audit 2026-12-15: a whole page of 42)
+		size = Vector2.new(560, 656), -- HUD R02: Logic/WindowFrame.BACKPACK (audit 2026-12-15: a whole page of 42)
 		hotkey = HOTKEYS.inventory,
 		build = function(scope: Scope)
 			return BackpackPanel(scope, { Actions = backpackActions })

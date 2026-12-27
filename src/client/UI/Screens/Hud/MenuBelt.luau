@@ -17,6 +17,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local BackpackSlots = require(script.Parent.BackpackSlots)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Device = require(script.Parent.Parent.Parent.Device)
 local HudEditor = require(script.Parent.Parent.HudEditor) -- HUD R02
@@ -431,6 +432,28 @@ local function menuButtons(
 		local action = HudMenu.KEYS[entry.id]
 		local need = lockedLevel(scope, entry)
 		local tip = tipOf(scope, entry.tooltipKey)
+		local countOf = if entry.count then entry.count(scope) else nil
+		local urgent: Fusion.UsedAs<boolean>? = nil
+		if entry.id == "inventory" then
+			-- UI review 2, round 3: the backpack's own icon says how full it is (it was a second icon under the minimap)
+			local free = BackpackSlots.free(scope)
+			local name = tip
+			countOf = scope:Computed(function(use): number?
+				local n = use(free)
+				return if BackpackSlots.shows(n) then n else nil
+			end)
+			urgent = scope:Computed(function(use): boolean
+				return use(free) == 0
+			end)
+			tip = scope:Computed(function(use): string
+				local n = use(free)
+				if n == nil or not BackpackSlots.shows(n) then
+					return use(name)
+				end
+				local line = if n == 0 then Text.get(use, "loot.slots.full") else Text.get(use, "loot.slots", { n = n })
+				return `{use(name)}\n{line}`
+			end)
+		end
 		local button = (
 			IconButton(scope, {
 				Name = entry.id,
@@ -460,7 +483,8 @@ local function menuButtons(
 					else tip,
 				Active = activeOf(entry.id),
 				Spark = model.badges[entry.id],
-				Count = if entry.count then entry.count(scope) else nil,
+				Count = countOf,
+				Urgent = urgent,
 				Visible = scope:Computed(function(use): boolean
 					return placeOf(use(model.layout))[entry.id] ~= nil
 				end),
@@ -1088,6 +1112,10 @@ local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Ins
 				OpenWindow = props.OpenWindow,
 				ShowWindow = props.ShowWindow,
 				Covered = covered,
+				BackpackShown = scope:Computed(function(use): boolean
+					local layout = use(model.layout)
+					return layout.onBar.inventory ~= nil or layout.onBar2.inventory ~= nil
+				end),
 			}),
 		},
 	}) :: Frame

@@ -161,7 +161,7 @@ PhoneHud.TARGET_WIDTH = 220
 PhoneHud.MONSTER_WIDTH = 296
 -- With a dungeon boss the boss comes first: his strip at the top of the centre column (`y`, `h`), the target as one low
 -- line under it (`target` tall), then its effect icons over the cast line.
-PhoneHud.BOSS = table.freeze({ y = 8, h = 34, gap = 4, target = 36 })
+PhoneHud.BOSS = table.freeze({ y = 8, h = 34, gap = 8, target = 32 })
 PhoneHud.CASTBAR_WIDTH = 220
 PhoneHud.NAVBAR_WIDTH = 236
 -- Every item of the stack ends 6 px left of the '+N' chip, so it can stand beside the chip in the stack's last line:

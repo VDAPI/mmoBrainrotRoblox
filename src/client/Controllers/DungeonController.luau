@@ -513,7 +513,7 @@ function DungeonController.Init(registry)
 	WindowManager.Register({
 		id = "dungeon",
 		titleKey = "window.dungeon.title",
-		size = WindowManager.Size("S"), -- HUD R02: was 560 x 520
+		size = Vector2.new(520, 520), -- Logic/WindowFrame.DUNGEON
 		build = function(s)
 			return DungeonWindow(s, {
 				Region = region,

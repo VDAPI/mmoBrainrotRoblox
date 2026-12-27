@@ -21,8 +21,8 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
+local SectionLabel = require(script.Parent.Parent.Parent.Components.SectionLabel)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
-local Stats = require(script.Parent.Stats)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -197,8 +197,9 @@ local function deedRow(s: Scope, order: number, live: Fusion.Computed<Row?>): In
 				Surface = "paper",
 			}),
 			InfoTip.new(s, {
+				-- level with the numbers (UI review 2)
 				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -6, 0.5, 0),
+				Position = UDim2.new(1, -6, 0, 6 + Theme.TextSize.Body / 2 + 2),
 				Surface = "paper",
 				Title = s:Computed(function(use): string
 					local row = use(live)
@@ -292,8 +293,8 @@ local function gloryCard(s: Scope, ctx: Context.Ctx, order: number): Instance
 				TextXAlignment = Enum.TextXAlignment.Right,
 			}),
 			InfoTip.new(s, {
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.fromScale(1, 0),
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, 0, 0, Theme.TextSize.Title / 2 + 2),
 				Surface = "paper",
 				Title = Text.T(s, "ach.glory.title"),
 				Text = allText,
@@ -473,10 +474,8 @@ function Chronicle.page(scope: Scope, ctx: Context.Ctx, _device: WorldLayout.Dev
 				PaddingRight = UDim.new(0, B.scroll - 6),
 			}),
 			gloryCard(scope, ctx, 1),
-			Stats.heading(scope, {
-				Order = 10,
-				Title = Text.T(scope, "ach.nearest"),
-			}),
+			-- flat headings (UI review 2: a stone bar here read as one more tab)
+			SectionLabel(scope, { LayoutOrder = 10, Text = Text.T(scope, "ach.nearest") }),
 			scope:New("TextLabel")({
 				Name = "NoneNear",
 				LayoutOrder = 11,
@@ -492,7 +491,7 @@ function Chronicle.page(scope: Scope, ctx: Context.Ctx, _device: WorldLayout.Dev
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
 			nearestRows :: any,
-			Stats.heading(scope, { Order = 50, Title = Text.T(scope, "ach.categories") }),
+			SectionLabel(scope, { LayoutOrder = 50, Text = Text.T(scope, "ach.categories") }),
 			chips(scope, ctx, cat, 51),
 			catRows :: any,
 		},

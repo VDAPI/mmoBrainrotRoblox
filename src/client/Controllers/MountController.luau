@@ -11,9 +11,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
+local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
+local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local MountData = require(ReplicatedStorage.Shared.Data.Mounts)
 local MountWindow = require(script.Parent.Parent.UI.Screens.MountWindow)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
@@ -25,10 +28,13 @@ local WardrobeStart = require(script.Parent.Parent.UI.WardrobeStart)
 
 local MountController = {
 	Name = "MountController",
-	Deps = { "WindowManager" },
+	Deps = { "WindowManager", "NavController", "NpcController" },
 }
 
 local WindowManager: any
+local NavController: any
+local NpcController: any
+local STABLE = "stablemaster"
 local NEAR_EVERY = 0.5
 -- The server allows Npcs.INTERACT_RANGE + 4 studs (NpcService.Near); the client asks for a little less.
 local NEAR_RANGE = Npcs.INTERACT_RANGE + 2
@@ -118,8 +124,33 @@ local function watchSwimming(model: Model)
 	end)
 end
 
+-- Where a mount comes from: the stablemaster (his quest) or the entrance of its boss's dungeon; nil for one that is
+-- bought, or a boss whose dungeon has no entrance on a map.
+local function sourceOf(def: MountData.MountDef): (() -> ())?
+	if def.source == "quest" then
+		return function()
+			NpcController.GuideToNpc(STABLE)
+		end
+	end
+	local boss = if def.source == "boss" and def.boss then Bosses.get(def.boss) else nil
+	if not boss then
+		return nil
+	end
+	for _, map in Maps.byId do
+		local door = map.dungeonEntrance
+		if door and map.dungeonRegion == boss.region then
+			return function()
+				NavController.Guide({ map = map.id, x = door.x, z = door.z, labelKey = `dungeon.{boss.region}` })
+			end
+		end
+	end
+	return nil
+end
+
 function MountController.Init(registry)
 	WindowManager = registry.Get("WindowManager")
+	NavController = registry.Get("NavController")
+	NpcController = registry.Get("NpcController")
 	WindowManager.Register({
 		id = "mounts",
 		titleKey = "window.mounts.title",
@@ -131,6 +162,13 @@ function MountController.Init(registry)
 		build = function(windowScope: any)
 			return MountWindow(windowScope, {
 				Near = MountController.NearStable,
+				Guide = function(def: MountData.MountDef): (() -> ())?
+					local go = sourceOf(def)
+					return go and function()
+						WindowManager.Close("mounts")
+						go()
+					end
+				end,
 				OpenWardrobe = function()
 					WardrobeStart.kind = "mountskin"
 					WindowManager.Close("wardrobe")

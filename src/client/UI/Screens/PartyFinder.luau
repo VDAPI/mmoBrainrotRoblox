@@ -24,6 +24,7 @@ local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
+local EmptyState = require(script.Parent.Parent.Components.EmptyState)
 local FinderNav = require(script.Parent.Parent.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
@@ -346,26 +347,36 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 				end),
 				OnClick = postNow,
 			}),
-			small(scope, {
-				Name = "Target",
+			-- UI review 2: what the listing is for and the button that changes it are one field, the rest of the row
+			scope:New("Frame")({
+				Name = "Aim",
 				LayoutOrder = 2,
-				Size = UDim2.fromScale(0, 1),
-				AutomaticSize = Enum.AutomaticSize.X,
-				Text = targetText,
-				TextColor3 = Theme.Paper.Text,
-				[Children :: any] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
-			}),
-			Button(scope, {
-				Name = "Set",
-				LayoutOrder = 3, -- UI review 2: right after the target it sets
-				Size = UDim2.fromOffset(118, CELL.button),
-				TextSize = Theme.TextSize.Small,
-				Text = scope:Computed(function(use): string
-					return Text.get(use, if use(formOpen) then "finder.setClose" else "finder.set")
-				end),
-				OnClick = function()
-					formOpen:set(not Fusion.peek(formOpen))
-				end,
+				Size = UDim2.new(1, -230, 1, 0),
+				BackgroundColor3 = Theme.Paper.Sunken,
+				BackgroundTransparency = 0.35,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					small(scope, {
+						Name = "Target",
+						Position = UDim2.fromOffset(Theme.Padding.Medium, 0),
+						Size = UDim2.new(1, -(118 + 2 * Theme.Padding.Medium), 1, 0),
+						Text = targetText,
+						TextColor3 = Theme.Paper.Text,
+					}),
+					Button(scope, {
+						Name = "Set",
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.fromScale(1, 0),
+						Size = UDim2.new(0, 118, 1, 0),
+						TextSize = Theme.TextSize.Small,
+						Text = scope:Computed(function(use): string
+							return Text.get(use, if use(formOpen) then "finder.setClose" else "finder.set")
+						end),
+						OnClick = function()
+							formOpen:set(not Fusion.peek(formOpen))
+						end,
+					}),
+				},
 			}),
 		},
 	})
@@ -690,6 +701,13 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 		})
 	end
 
+	local filterBar = Segmented(scope, {
+		Options = filterOptions,
+		Selected = filter :: any,
+		Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+	})
+	scope:New("UISizeConstraint")({ Parent = filterBar, MinSize = Vector2.new(#filterOptions * 116, 0) })
+
 	local function row(
 		s: Scope,
 		use: Fusion.Use,
@@ -888,32 +906,13 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 			local near = if type(b) == "table" then tonumber(b.near) or 0 else 0
 			table.insert(
 				out,
-				s:New("Frame")({
-					Size = UDim2.fromScale(1, 0),
-					AutomaticSize = Enum.AutomaticSize.Y,
-					BackgroundTransparency = 1,
-					[Children] = {
-						s:New("UIListLayout")({
-							SortOrder = Enum.SortOrder.LayoutOrder,
-							HorizontalAlignment = Enum.HorizontalAlignment.Center,
-							Padding = UDim.new(0, 6),
-						}),
-						small(s, {
-							LayoutOrder = 1,
-							Size = UDim2.new(1, 0, 0, 24),
-							Text = Text.get(use, "finder.none"),
-							TextColor3 = Theme.Paper.TextMuted,
-							TextXAlignment = Enum.TextXAlignment.Center,
-						}),
-						small(s, {
-							LayoutOrder = 2,
-							Size = UDim2.new(1, 0, 0, 20),
-							Visible = near > 0,
-							Text = Text.get(use, "finder.near", { n = near }),
-							TextColor3 = Theme.Paper.TextMuted,
-							TextXAlignment = Enum.TextXAlignment.Center,
-						}),
-					},
+				EmptyState(s, {
+					Key = UiArt.hudIcon("party"),
+					Text = Text.get(use, "finder.none"),
+					Hint = if near > 0
+						then Text.get(use, "finder.near", { n = near })
+						else Text.get(use, "finder.none.hint"),
+					Size = UDim2.new(1, 0, 0, 180),
 				})
 			)
 		end
@@ -931,10 +930,10 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
-			-- room at the edges for a chosen button's frame (owner 2026-12-09: "Wszystkie" was cut at the left)
+			-- room at the edges for a button's frame, on the line of the tabs over it (Components/Tabs' EDGE)
 			scope:New("UIPadding")({
 				PaddingTop = UDim.new(0, Theme.Stroke.Room),
-				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Normal),
 				PaddingRight = UDim.new(0, 8),
 			}),
 			quickBar,
@@ -942,6 +941,11 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 			scope:New("ScrollingFrame")({
 				Name = "Filter",
 				LayoutOrder = 3,
+				-- nothing to filter on an empty board
+				Visible = scope:Computed(function(use): boolean
+					local b = use(board)
+					return type(b) == "table" and type(b.listings) == "table" and #b.listings > 0
+				end),
 				Size = UDim2.new(1, 0, 0, 48),
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.X,
@@ -952,16 +956,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					hlist(scope, 6),
-					-- the chosen chip's frame is drawn outside it: room at the strip's ends
-					scope:New("UIPadding")({
-						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
-						PaddingRight = UDim.new(0, Theme.Stroke.Room),
-					}),
-					Segmented(scope, {
-						Options = filterOptions,
-						Selected = filter :: any,
-						Size = UDim2.fromOffset(#filterOptions * 116, Theme.Size.MinTouch),
-					}),
+					filterBar,
 				},
 			}),
 			scope:New("Frame")({

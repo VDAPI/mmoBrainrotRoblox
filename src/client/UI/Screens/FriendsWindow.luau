@@ -34,6 +34,7 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Device)
+local EmptyState = require(script.Parent.Parent.Components.EmptyState)
 local FriendJoin = require(ReplicatedStorage.Shared.Logic.FriendJoin)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
@@ -252,16 +253,14 @@ local function buttonsWidth(labels: { { text: string, primary: boolean? } }): nu
 	return width
 end
 
-local function emptyLine(s: Scope, order: number, text: string): Instance
-	return s:New("TextLabel")({
+local function emptyLine(s: Scope, order: number, icon: string, text: string, hint: string?): Instance
+	return EmptyState(s, {
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, 60),
-		BackgroundTransparency = 1,
-		TextWrapped = true,
+		Key = UiArt.hudIcon(icon),
 		Text = text,
-		FontFace = Theme.Fonts.Body,
-		TextSize = Theme.TextSize.Body,
-		TextColor3 = Theme.Paper.TextMuted,
+		Hint = hint,
+		Small = true,
+		Size = UDim2.new(1, 0, 0, if hint then 100 else 72),
 	})
 end
 
@@ -490,7 +489,16 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			table.insert(out, row(s, #out + 1, lines, buttons, height, buttonsWidth(labels)))
 		end
 		if #list == 0 then
-			table.insert(out, emptyLine(s, #out + 1, Text.get(use, "social.friends.empty")))
+			table.insert(
+				out,
+				emptyLine(
+					s,
+					#out + 1,
+					"friends",
+					Text.get(use, "social.friends.empty"),
+					Text.get(use, "social.friends.empty.hint")
+				)
+			)
 		end
 		-- Roblox friends who play Vaelthorn (not on the list, not ignored)
 		local roblox = if type(payload) == "table" and type(payload.roblox) == "table" then payload.roblox else {}
@@ -545,7 +553,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			)
 		end
 		if #extra == 0 then
-			table.insert(out, emptyLine(s, #out + 1, Text.get(use, "friends.roblox.empty")))
+			table.insert(out, emptyLine(s, #out + 1, "search", Text.get(use, "friends.roblox.empty")))
 		end
 		return out
 	end)
@@ -615,7 +623,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			)
 		end
 		if #out == 0 then
-			table.insert(out, emptyLine(s, 1, Text.get(use, "social.recent.empty")))
+			table.insert(out, emptyLine(s, 1, "party", Text.get(use, "social.recent.empty")))
 		end
 		return out
 	end)
@@ -656,7 +664,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			)
 		end
 		if #out == 0 then
-			table.insert(out, emptyLine(s, 1, Text.get(use, "social.ignored.empty")))
+			table.insert(out, emptyLine(s, 1, "friends", Text.get(use, "social.ignored.empty")))
 		end
 		return out
 	end)

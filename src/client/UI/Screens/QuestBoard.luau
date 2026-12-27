@@ -591,6 +591,45 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		local today = Time.dayNumber(t)
 		return `{Text.get(use, "board.newIn")}{gap}<b>{Time.format((today + 1) * 86400 - t)}</b>`
 	end)
+	-- a phone: the chest (its card lies under the notices) in the strip, a button once the set is done
+	local phoneChest = scope:Computed(function(use, s: Scope): Instance?
+		local t = use(tab)
+		local q = use(quests)
+		local period = if type(q) == "table" then q[t] else nil
+		if not use(phone) or t == "hunt" or type(period) ~= "table" then
+			return nil
+		end
+		local due = Dailies.bonusDue(period, needOf(t))
+		if due then
+			return Button(s, {
+				Name = "PhoneChest",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, 8, 0.5, 0),
+				Size = UDim2.fromOffset(210, Theme.Size.MinTouch),
+				Variant = "primary",
+				TextSize = Theme.TextSize.Small,
+				Text = Text.get(use, "board.chest.open"),
+				OnClick = function()
+					act(function()
+						return Net.Invoke(if t == "weekly" then "WeeklyChest" else "DailyChest")
+					end)
+				end,
+			})
+		end
+		return label(s, {
+			Name = "PhoneChest",
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.fromScale(1, 0),
+			Size = UDim2.fromScale(0.32, 1),
+			Text = Text.get(
+				use,
+				if period.bonus == true then "board.chest.taken" else "board.chest.short",
+				{ n = needOf(t) }
+			),
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextColor3 = if period.bonus == true then GREEN else Theme.Paper.Text,
+		})
+	end)
 	local status = panel(scope, {
 		Position = UDim2.fromOffset(0, Theme.Size.TabHeight + 4),
 		Size = scope:Computed(function(use): UDim2
@@ -652,7 +691,9 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 							milestones = table.concat(Quests.Daily.STREAK_MILESTONES, ", "),
 						})
 						local _, week = streakOf(use)
-						return `{week}\n{streak}\n\n{rules}`
+						-- a phone's strip has the chest where the time to the new set stands
+						local time = if use(phone) then `{use(statusRight)}\n` else ""
+						return `{time}{week}\n{streak}\n\n{rules}`
 					end),
 					LayoutOrder = 2,
 				}),
@@ -668,9 +709,13 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			TextWrapped = true,
 			TextTruncate = Enum.TextTruncate.None,
 			Text = statusRight,
+			Visible = scope:Computed(function(use): boolean
+				return not use(phone) or use(tab) == "hunt"
+			end),
 			TextXAlignment = Enum.TextXAlignment.Right,
 			TextColor3 = MUTED,
 		}),
+		phoneChest :: any,
 	})
 
 	-- Cards -----------------------------------------------------------------------------------------------------------
@@ -1034,12 +1079,12 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 					SlotId = `view:boardchest:{t}:{n2}`,
 					LayoutOrder = 3 + n2,
 					Item = ItemRoll.makeStack(item.id, item.n, `boardchest:{t}:{n2}`),
-					Size = 36,
+					Size = 52, -- its level and count plaques leave the picture free
 					TooltipCtx = { hints = false, merchantOpen = false },
 				})
 			)
 		end
-		table.insert(children, rewardRow(s, { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 40) }, gives))
+		table.insert(children, rewardRow(s, { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 56) }, gives))
 		local why = if taken
 			then (if weekly
 				then Text.get(use, "dailies.chest.takenWeek")
@@ -1088,29 +1133,30 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 					row,
 					s:New("Frame")({
 						LayoutOrder = i,
-						Size = UDim2.fromOffset(62, 62),
+						Size = UDim2.fromOffset(62, 56),
 						BackgroundTransparency = 1,
 						[Children] = {
 							label(s, {
 								AnchorPoint = Vector2.new(0.5, 0),
 								Position = UDim2.fromScale(0.5, 0),
-								Size = UDim2.fromOffset(34, 34),
+								Size = UDim2.fromOffset(60, 30),
 								BackgroundTransparency = if reached then 0 else 1,
 								BackgroundColor3 = Theme.Brass.Frame,
-								Text = tostring(days),
+								Text = Text.get(use, "board.milestone.days", { n = days }),
 								TextXAlignment = Enum.TextXAlignment.Center,
 								FontFace = Theme.Fonts.BodyBold,
 								TextColor3 = if reached then Theme.Paper.Surface else Theme.Paper.Text,
 								[Children] = {
 									s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 									s:New("UIStroke")({
+										ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 										Color = if isNext then Theme.Brass.Bright else Theme.Paper.Border,
 										Thickness = if isNext then 2 else 1,
 									}),
 								},
 							}),
 							label(s, {
-								Position = UDim2.fromOffset(0, 38),
+								Position = UDim2.fromOffset(0, 34),
 								Size = UDim2.new(1, 0, 0, 20),
 								Text = Text.get(use, `board.milestone.{days}`),
 								TextXAlignment = Enum.TextXAlignment.Center,
@@ -1125,7 +1171,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 				children,
 				s:New("Frame")({
 					LayoutOrder = 6,
-					Size = UDim2.new(1, 0, 0, 62),
+					Size = UDim2.new(1, 0, 0, 56),
 					BackgroundTransparency = 1,
 					[Children] = row,
 				})

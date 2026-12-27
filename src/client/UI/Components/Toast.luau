@@ -252,7 +252,7 @@ local function view(text: string, kind: Kind, info: string?): (Scope, Live) -> I
 			Name = "Toast",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundColor3 = Theme.Iron.Surface,
-			BackgroundTransparency = 0.04,
+			BackgroundTransparency = 0,
 			[Children] = children,
 		}
 		if info == nil then

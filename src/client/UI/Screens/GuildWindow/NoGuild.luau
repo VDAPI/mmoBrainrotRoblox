@@ -1,7 +1,7 @@
 --!strict
 -- Guild window without a guild (2026-12-15, audyt-spolecznosc guild members P1/P8 and window P3): what to do now
--- instead of one sentence. Two cards side by side: "Found your own" (the level and the gold with ✓/×, "Show the way" to
--- the Guild Master) and "Invitations" (the ones kept from this session with "Accept", otherwise one line), then the
+-- instead of one sentence. "Found your own" (the level and the gold with ✓/×, the way to the Guild Master), under it
+-- "Invitations" (the ones kept from this session with "Accept"; UI review 2: no card without any), then the
 -- guild board: the guilds that take members (GuildBoardGet, Guild/Board on the server) with their banner, tag, name,
 -- ad line, level, minimum level, members and online, and one button: "Join" (open guild), "Ask" (an officer
 -- answers, offline too), "✓ Sent" (takes the request back), or a disabled reason (level, full). A search box filters by
@@ -13,6 +13,7 @@ local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Common = require(script.Parent.Common)
 local Config = require(ReplicatedStorage.Shared.Config)
+local EmptyState = require(script.Parent.Parent.Parent.Components.EmptyState)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
@@ -36,13 +37,13 @@ export type Props = {
 
 local Rules = GuildSkills.Rules
 
-local CARD_H = 166 -- 14 px between the checklist, the button and the card's edge (UI review 2)
+local FOUND_H = 78 -- one row: the title over the two requirements, the button right
+local INVITE_MAX = 2
+local GUIDE_W = 212 -- the button right in the found card, with a gap
 local ROW_H = 72
 
-local function card(scope: Scope, position: UDim2, children: { any }): Instance
-	return scope:New("Frame")({
-		Position = position,
-		Size = UDim2.new(0.5, -6, 1, 0),
+local function card(scope: Scope, props: { [any]: any }, children: { any }): Instance
+	local base: { [any]: any } = {
 		BackgroundColor3 = Theme.Paper.Raised,
 		BackgroundTransparency = 0.25,
 		[Children] = {
@@ -51,12 +52,15 @@ local function card(scope: Scope, position: UDim2, children: { any }): Instance
 				PaddingLeft = UDim.new(0, 12),
 				PaddingRight = UDim.new(0, 12),
 				PaddingTop = UDim.new(0, 8),
-				PaddingBottom = UDim.new(0, 14),
+				PaddingBottom = UDim.new(0, 8),
 			}),
-			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 			children :: any,
 		},
-	})
+	}
+	for key, value in props do
+		base[key] = value
+	end
+	return scope:New("Frame")(base)
 end
 
 local function label(scope: Scope, order: number, text: Fusion.UsedAs<string>, props: { [string]: any }?): Instance
@@ -89,58 +93,58 @@ local function NoGuild(scope: Scope, props: Props): Instance
 	end)
 
 	local function requirement(
-		order: number,
 		key: string,
 		args: { [string]: any },
 		ok: Fusion.Computed<boolean>
-	): Instance
-		return label(
-			scope,
-			order,
-			scope:Computed(function(use): string
-				return `{if use(ok) then "✓" else "×"}  {Text.get(use, key, args)}`
-			end),
-			{
-				font = Theme.Fonts.BodyMedium,
-				color = scope:Computed(function(use): Color3
-					return if use(ok) then Theme.Paper.Success else Theme.Paper.Danger
-				end),
-			}
-		)
+	): Fusion.Computed<string>
+		return scope:Computed(function(use): string
+			local yes = use(ok)
+			local color = Theme.hex(if yes then Theme.Paper.Success else Theme.Paper.Danger)
+			return `<font color="{color}">{if yes then "✓" else "×"} {Text.get(use, key, args)}</font>`
+		end)
 	end
+	local needLevel = requirement(
+		"guild.found.level",
+		{ level = Rules.createLevel },
+		scope:Computed(function(use): boolean
+			return (use(level) or 0) >= Rules.createLevel
+		end)
+	)
+	local needGold = requirement(
+		"guild.found.cost",
+		{ cost = Format.number(Rules.createCost) },
+		scope:Computed(function(use): boolean
+			return (use(gold) or 0) >= Rules.createCost
+		end)
+	)
 
-	local found = card(scope, UDim2.fromOffset(0, 0), {
-		label(scope, 1, Text.T(scope, "guild.none.found"), {
-			font = Theme.Fonts.Display,
-			size = Theme.TextSize.Large,
-			color = Theme.Paper.Heading,
-			height = 30,
-		}),
-		requirement(
-			2,
-			"guild.found.level",
-			{ level = Rules.createLevel },
-			scope:Computed(function(use): boolean
-				return (use(level) or 0) >= Rules.createLevel
-			end)
-		),
-		requirement(
-			3,
-			"guild.found.cost",
-			{ cost = Format.number(Rules.createCost) },
-			scope:Computed(function(use): boolean
-				return (use(gold) or 0) >= Rules.createCost
-			end)
-		),
+	local found = card(scope, { Name = "Found", LayoutOrder = 1, Size = UDim2.new(1, 0, 0, FOUND_H) }, {
 		scope:New("Frame")({
-			Name = "Gap",
-			LayoutOrder = 4,
-			Size = UDim2.new(1, 0, 0, 6), -- with the list's 4 + 4: 14
+			Name = "Texts",
+			Size = UDim2.new(1, -GUIDE_W, 1, 0),
 			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+				label(scope, 1, Text.T(scope, "guild.none.found"), {
+					font = Theme.Fonts.Display,
+					size = Theme.TextSize.Large,
+					color = Theme.Paper.Heading,
+					height = 32,
+				}),
+				label(
+					scope,
+					2,
+					scope:Computed(function(use): string
+						return `{use(needLevel)}     {use(needGold)}`
+					end),
+					{ font = Theme.Fonts.BodyMedium }
+				),
+			},
 		}),
 		Button(scope, {
-			LayoutOrder = 5,
-			Size = UDim2.fromOffset(200, Theme.Size.MinTouch),
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.fromScale(1, 0.5),
+			Size = UDim2.fromOffset(GUIDE_W - 12, Theme.Size.MinTouch),
 			TextSize = Theme.TextSize.Small,
 			Text = Text.T(scope, "guild.none.showWay"),
 			Visible = props.GuideToGuildmaster ~= nil,
@@ -156,18 +160,17 @@ local function NoGuild(scope: Scope, props: Props): Instance
 		local list = use(invites)
 		local out: { Instance } = {}
 		if type(list) ~= "table" or #list == 0 then
-			table.insert(out, label(s, 2, Text.get(use, "guild.none.invitesEmpty"), { color = Theme.Paper.TextMuted }))
 			return out
 		end
 		for i, inv in list do
-			if i > 2 then
+			if i > INVITE_MAX then
 				break
 			end
 			table.insert(
 				out,
 				s:New("Frame")({
 					LayoutOrder = 1 + i,
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeightSmall),
+					Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
 					BackgroundTransparency = 1,
 					[Children] = {
 						label(
@@ -177,7 +180,7 @@ local function NoGuild(scope: Scope, props: Props): Instance
 								guild = `<b>[{inv.tag}] {inv.n}</b>`,
 								name = inv.from,
 							}),
-							{ height = Theme.Size.ButtonHeightSmall, room = 128 }
+							{ height = Theme.Size.MinTouch, room = 128 }
 						),
 						Button(s, {
 							AnchorPoint = Vector2.new(1, 0),
@@ -196,7 +199,17 @@ local function NoGuild(scope: Scope, props: Props): Instance
 		end
 		return out
 	end)
-	local invitesCard = card(scope, UDim2.new(0.5, 6, 0, 0), {
+	local invitesCard = card(scope, {
+		Name = "Invitations",
+		LayoutOrder = 2,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Visible = scope:Computed(function(use): boolean
+			local list = use(invites)
+			return type(list) == "table" and #list > 0
+		end),
+	}, {
+		scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 		label(scope, 1, Text.T(scope, "guild.none.invites"), {
 			font = Theme.Fonts.Display,
 			size = Theme.TextSize.Large,
@@ -350,22 +363,25 @@ local function NoGuild(scope: Scope, props: Props): Instance
 			end
 		end
 		if shown == 0 then
-			table.insert(out, Common.paragraph(s, 1, Text.get(use, "guild.board.empty")))
+			table.insert(
+				out,
+				EmptyState(s, {
+					Key = UiArt.hudIcon("guild"),
+					Text = Text.get(use, "guild.board.empty"),
+					Hint = if #list == 0 then Text.get(use, "guild.board.empty.hint") else nil,
+					Size = UDim2.new(1, 0, 0, 160),
+				})
+			)
 		end
 		return out
 	end)
 
 	return Common.page(scope, 8, {
-		scope:New("Frame")({
-			Name = "Cards",
-			LayoutOrder = 1,
-			Size = UDim2.new(1, 0, 0, CARD_H),
-			BackgroundTransparency = 1,
-			[Children] = { found, invitesCard },
-		}),
+		found,
+		invitesCard,
 		scope:New("Frame")({
 			Name = "BoardHead",
-			LayoutOrder = 2,
+			LayoutOrder = 3,
 			Size = UDim2.new(1, 0, 0, 44),
 			BackgroundTransparency = 1,
 			[Children] = {
@@ -404,7 +420,7 @@ local function NoGuild(scope: Scope, props: Props): Instance
 		}),
 		scope:New("Frame")({
 			Name = "Board",
-			LayoutOrder = 3,
+			LayoutOrder = 4,
 			Size = UDim2.fromScale(1, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,

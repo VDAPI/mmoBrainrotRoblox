@@ -34,7 +34,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Window = require(script.Parent.Parent.Components.Window)
 
-local Children, OnChange = Fusion.Children, Fusion.OnChange
+local Children, OnChange, OnEvent = Fusion.Children, Fusion.OnChange, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -97,6 +97,30 @@ local function labelWithInfo(scope: Scope, key: string, infoKey: string, order: 
 	})
 end
 
+-- One of the two fields of the first row: its label over the input.
+local function field(
+	scope: Scope,
+	order: number,
+	key: string,
+	input: { Text: Fusion.Value<string>, Placeholder: Fusion.UsedAs<string>, MaxLength: number }
+): Instance
+	return scope:New("Frame")({
+		LayoutOrder = order,
+		Size = UDim2.new(0.5, -6, 1, 0),
+		BackgroundTransparency = 1,
+		[Children] = {
+			label(scope, key, 1),
+			TextInput(scope, {
+				Position = UDim2.fromOffset(0, 26),
+				Text = input.Text,
+				Placeholder = input.Placeholder,
+				MaxLength = input.MaxLength,
+				Size = UDim2.new(1, 0, 0, 44),
+			}),
+		},
+	})
+end
+
 local function clampText(text: string, max: number): string
 	local length = utf8.len(text)
 	if length == nil or length <= max then
@@ -112,6 +136,7 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 	local gold = scope:Value(0)
 	local picked = scope:Value({} :: { [string]: number }) -- item uid -> backpack slot
 	local busy = scope:Value(false)
+	local typing = scope:Value(false) -- the message has the keys
 
 	-- A new "write to ..." starts a clean letter.
 	scope:Observer(MailDraft.Fresh):onChange(function()
@@ -281,19 +306,37 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 			TextColor3 = Theme.Paper.TextMuted,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		}),
-		label(scope, "mail.compose.to", 1),
-		TextInput(scope, {
-			LayoutOrder = 2,
-			Text = MailDraft.To,
-			Placeholder = Text.T(scope, "mail.compose.toHint"),
-			MaxLength = Config.CharacterName.MaxLength,
-			Size = UDim2.new(1, 0, 0, 44),
+		-- the recipient and the subject share a row, so a second row of attachments fits over the footer
+		scope:New("Frame")({
+			LayoutOrder = 1,
+			Size = UDim2.new(1, 0, 0, 72),
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 12),
+				}),
+				field(scope, 1, "mail.compose.to", {
+					Text = MailDraft.To,
+					Placeholder = Text.T(scope, "mail.compose.toHint"),
+					MaxLength = Config.CharacterName.MaxLength,
+				}),
+				field(scope, 2, "mail.compose.subject", {
+					Text = subject,
+					Placeholder = Text.T(scope, "mail.compose.subjectHint"),
+					MaxLength = RULES.subjectMax,
+				}),
+			},
 		}),
 		scope:New("Frame")({
 			LayoutOrder = 3,
 			Size = UDim2.fromScale(1, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
+			Visible = scope:Computed(function(use): boolean
+				return #use(suggestions) > 0
+			end),
 			[Children] = {
 				scope:New("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
@@ -304,25 +347,23 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 				suggestions :: any,
 			},
 		}),
-		label(scope, "mail.compose.subject", 4),
-		TextInput(scope, {
-			LayoutOrder = 5,
-			Text = subject,
-			Placeholder = Text.T(scope, "mail.compose.subjectHint"),
-			MaxLength = RULES.subjectMax,
-			Size = UDim2.new(1, 0, 0, 44),
-		}),
 		label(scope, "mail.compose.body", 6),
 		scope:New("Frame")({
 			LayoutOrder = 7,
 			Size = UDim2.new(1, 0, 0, 76), -- a row of attachments stands whole over the footer
-			BackgroundColor3 = Theme.Paper.Raised,
+			BackgroundColor3 = Theme.Paper.Sunken,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				scope:New("UIStroke")({ Color = Theme.Paper.Rule }),
+				-- the same field as the two above it (Components/TextInput)
+				scope:New("UIStroke")({
+					Thickness = Theme.Stroke.Normal,
+					Color = scope:Computed(function(use): Color3
+						return if use(typing) then Theme.Paper.Heading else Theme.Paper.Border
+					end),
+				}),
 				scope:New("TextBox")({
-					Position = UDim2.fromOffset(10, 8),
-					Size = UDim2.new(1, -20, 1, -34),
+					Position = UDim2.fromOffset(Theme.Padding.Medium, 8),
+					Size = UDim2.new(1, -2 * Theme.Padding.Medium, 1, -34),
 					BackgroundTransparency = 1,
 					ClearTextOnFocus = false,
 					MultiLine = true,
@@ -331,10 +372,16 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 					TextYAlignment = Enum.TextYAlignment.Top,
 					PlaceholderText = Text.T(scope, "mail.compose.bodyHint"),
 					PlaceholderColor3 = Theme.Paper.TextMuted,
-					FontFace = Theme.Fonts.Body,
+					FontFace = Theme.Fonts.BodyMedium,
 					TextSize = Theme.TextSize.Body,
 					TextColor3 = Theme.Paper.Text,
 					Text = body,
+					[OnEvent("Focused")] = function()
+						typing:set(true)
+					end,
+					[OnEvent("FocusLost")] = function()
+						typing:set(false)
+					end,
 					[OnChange("Text")] = function(text: string)
 						local clamped = clampText(text, RULES.bodyMax)
 						if clamped ~= Fusion.peek(body) then

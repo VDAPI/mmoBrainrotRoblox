@@ -37,6 +37,7 @@ local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
+local ViewSize = require(script.Parent.Parent.ViewSize)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -44,12 +45,15 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 export type Props = {
 	Near: Fusion.UsedAs<boolean>, -- next to the stablemaster (upgrades)
+	-- leads to where a mount comes from and closes the window (nil: nowhere to lead)
+	Guide: (def: MountData.MountDef) -> (() -> ())?,
 	OpenWardrobe: () -> (), -- the wardrobe on its mount skin tab
 }
 
 local LIST_WIDTH = 320
 local ROW = 64
 local PREVIEW = 210
+local UNDER = 158 -- a mount not owned yet: its name, numbers, source and "Guide me" under the preview
 -- the preview's camera: 13 studs out and 2.4 above the point it looks at (the hooves on the ground at y 0)
 local MOUNT_LOOK_AT = Vector3.new(0, 2.6, 0)
 local MOUNT_PITCH = math.atan(2.4 / 13)
@@ -328,10 +332,16 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 		return out
 	end)
 
+	local view = ViewSize.new(scope)
 	-- Preview ---------------------------------------------------------------------------------------------------------
 	local viewport = scope:New("ViewportFrame")({
 		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, PREVIEW),
+		-- a mount not owned yet has little under it: the preview takes the room
+		Size = scope:Computed(function(use): UDim2
+			local area = use(view.size)
+			local free = if area and use(ownedLevel) == nil then area.h - UNDER else PREVIEW
+			return UDim2.new(1, 0, 0, math.max(150, free))
+		end),
 		Visible = scope:Computed(function(use): boolean
 			return use(selected) ~= nil
 		end),
@@ -404,30 +414,8 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 		local lvl = owned or 1
 		local state = use(mounts)
 		local active = Mounts.activeOf(state)
-		-- 2026-10-21 (owner: too many detailed descriptions): the name with its story behind the "i"
-		local name = line(s, 1, Text.get(use, def.nameKey), Theme.Paper.Heading, Theme.TextSize.Large) :: TextLabel
-		name.Size = UDim2.new()
-		name.AutomaticSize = Enum.AutomaticSize.XY
-		s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink, Parent = name })
-		table.insert(
-			out,
-			s:New("Frame")({
-				LayoutOrder = 2,
-				Size = UDim2.fromScale(1, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				[Children] = {
-					s:New("UIListLayout")({
-						FillDirection = Enum.FillDirection.Horizontal,
-						VerticalAlignment = Enum.VerticalAlignment.Center,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 8),
-					}),
-					name,
-					InfoTip.new(s, { Text = Text.get(use, `mount.{def.id}.desc`), LayoutOrder = 2 }),
-				},
-			})
-		)
+		-- 2026-10-21 (owner: too many detailed descriptions): its story behind the one "i" (after the numbers)
+		table.insert(out, line(s, 2, Text.get(use, def.nameKey), Theme.Paper.Heading, Theme.TextSize.Large))
 		-- 2026-12-15: level · speed · Condition in one line, the rest behind the "i"
 		local entry = if owned and type(state) == "table" and state.owned then state.owned[id] else nil
 		local need = if owned then Mounts.condNeed(owned) else nil
@@ -472,7 +460,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 						Padding = UDim.new(0, 8),
 					}),
 					stats,
-					InfoTip.new(s, { Text = info, LayoutOrder = 2 }),
+					InfoTip.new(s, { Text = `{Text.get(use, `mount.{def.id}.desc`)}\n\n{info}`, LayoutOrder = 2 }),
 				},
 			})
 		)
@@ -500,6 +488,20 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		if not owned then
 			table.insert(out, line(s, 6, sourceText(use, def), Theme.Paper.Heading))
+			local guide = props.Guide(def)
+			if guide then
+				table.insert(
+					out,
+					Button(s, {
+						LayoutOrder = 7,
+						Size = UDim2.fromOffset(220, 44),
+						Variant = "primary",
+						TextSize = Theme.TextSize.Small,
+						Text = Text.get(use, "shop.vendor.guide"),
+						OnClick = guide,
+					})
+				)
+			end
 			return out
 		end
 		-- Look (the account's mount skin) and the wardrobe.
@@ -700,7 +702,15 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 		return out
 	end)
 
+	local area = scope:New("Frame")({
+		Name = "Area",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		[Children] = view.ruler,
+	})
+	view.watch(area)
 	return {
+		area,
 		scope:New("ScrollingFrame")({
 			Size = UDim2.new(0, LIST_WIDTH, 1, 0),
 			CanvasSize = UDim2.new(),
@@ -712,7 +722,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				scope:New("UIPadding")({
-					PaddingRight = UDim.new(0, 8),
+					PaddingRight = UDim.new(0, 14),
 					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 				}),
@@ -731,7 +741,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				scope:New("UIPadding")({
-					PaddingRight = UDim.new(0, 8),
+					PaddingRight = UDim.new(0, 14),
 					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 				}),

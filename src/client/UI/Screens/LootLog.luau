@@ -10,6 +10,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local EmptyState = require(script.Parent.Parent.Components.EmptyState)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemIcon = require(script.Parent.Parent.Components.ItemIcon)
@@ -23,6 +24,7 @@ local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -69,7 +71,16 @@ end
 
 local function LootLog(scope: Scope): Fusion.Child
 	local log = State.Value({ "character", "lootLog" })
-	return scope:New("ScrollingFrame")({
+	local empty = EmptyState(scope, {
+		Key = UiArt.hudIcon("inventory"),
+		Text = Text.T(scope, "lootlog.empty"),
+		Hint = Text.T(scope, "lootlog.empty.hint"),
+		Visible = scope:Computed(function(use): boolean
+			local list = use(log)
+			return type(list) ~= "table" or #list == 0
+		end),
+	})
+	local rowsList = scope:New("ScrollingFrame")({
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -104,17 +115,6 @@ local function LootLog(scope: Scope): Fusion.Child
 					)
 				end
 				if type(list) ~= "table" or #list == 0 then
-					table.insert(
-						rows,
-						s:New("TextLabel")({
-							Size = UDim2.new(1, 0, 0, Theme.Size.RowHeight),
-							BackgroundTransparency = 1,
-							Text = Text.get(use, "lootlog.empty"),
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Body,
-							TextColor3 = Theme.Paper.TextMuted,
-						})
-					)
 					return rows
 				end
 				for i, entry in list do
@@ -171,6 +171,7 @@ local function LootLog(scope: Scope): Fusion.Child
 			end) :: any,
 		},
 	})
+	return { empty, rowsList }
 end
 
 return LootLog

@@ -508,6 +508,15 @@ function NoticeQueue.update(q: Queue, now: number, ctx: Context?): ({ Entry }, {
 		end
 	end
 	table.sort(shown, NoticeQueue.before)
+	-- UI review 2, round 3: a phone says one thing at a time: a card steps off under a line and keeps the time it has left
+	if q.device == "phone" and byPlace.line ~= nil then
+		for i = #shown, 1, -1 do
+			if shown[i].kind == "card" then
+				shown[i].shown = false
+				table.remove(shown, i)
+			end
+		end
+	end
 	return shown, gone
 end
 
