@@ -429,6 +429,8 @@ end)
 -- icons out of the old picture (the backpack showed the mail). A picture changed without a new id, or an id changed
 -- without its picture, fails here. After an upload add the file with its new id and hash (the message prints them).
 local UPLOADED: { [string]: { id: string, sha: string } } = {
+	["ui_shop_16.png"] = { id = "rbxassetid://86319568900641", sha = "c865213167ad0168" },
+	["ui_shop_15.png"] = { id = "rbxassetid://133597516366409", sha = "7c347ae7883bead4" },
 	["ui_status_02.png"] = { id = "rbxassetid://108983529824976", sha = "de853ad03546a7d9" },
 	["ui_shop_12.png"] = { id = "rbxassetid://92924989546331", sha = "fe05569f43ad6e1c" },
 	["ui_shop_13.png"] = { id = "rbxassetid://124958586765894", sha = "fc2c46ae5e1061c7" },
