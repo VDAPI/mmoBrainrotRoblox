@@ -1693,10 +1693,10 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
 
   | Klasa | Strój domyślny | Części | Stroje klasowe |
   |---|---|---|---|
-  | Wojownik | Strój Wojownika | napierśnik, płytowe naramienniki, rękawice, nagolenniki, pas, peleryna | 7 za odłamki (600–1800), Strażnik Boru (wygrana z Morvane), Zahartowany w Popiele (Azgor tą klasą) |
-  | Kapłan | Szata Kapłana | szata do ziemi, kaptur, święty symbol, szarfa, stuła | 7 za odłamki (600–1800), Opiekun Kapliczek, Popielny Kapłan |
-  | Łowca | Strój Łowcy | skórzany kaftan, kaptur, kołczan na plecach, karwasze, pas, buty | 6 za odłamki (500–1600), Leśny Strzelec, Łowca Salamander |
-  | Mag | Szata Maga | szata do ziemi, wysoki kołnierz, pas z księgą, szarfa, narzutka | 7 za odłamki (500–1800), Wiedźmi Strój Boru, Mag Popielisk |
+  | Wojownik | Strój Wojownika | napierśnik, płytowe naramienniki, rękawice, nagolenniki, pas, peleryna | 7 za odłamki (600–1800), Zdobywca Topora (wygrana z Grimrokiem tą klasą), Strażnik Boru (Morvane), Zahartowany w Popiele (Azgor), Smocza Straż (Vaelgrath) |
+  | Kapłan | Szata Kapłana | szata do ziemi, kaptur, święty symbol, szarfa, stuła | 7 za odłamki (600–1800), Strażnik Bębna, Opiekun Kapliczek, Popielny Kapłan, Kapłan Zimnego Płomienia |
+  | Łowca | Strój Łowcy | skórzany kaftan, kaptur, kołczan na plecach, karwasze, pas, buty | 6 za odłamki (500–1600), Goblini Tropiciel, Leśny Strzelec, Łowca Salamander, Łowca Smoków |
+  | Mag | Szata Maga | szata do ziemi, wysoki kołnierz, pas z księgą, szarfa, narzutka | 7 za odłamki (500–1800), Szaman Kopca, Wiedźmi Strój Boru, Mag Popielisk, Szept Lodowca |
 
   Każdy element może być darmowym przedmiotem z katalogu Roblox albo modelem właściciela (`docs/WYGLAD-KLAS.md`); do
   tego czasu gra rysuje go z części. Zbroja z ekwipunku zmieni wygląd dopiero później (miejsce na warstwy w danych).

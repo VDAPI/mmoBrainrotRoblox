@@ -357,6 +357,40 @@ HeadB.OUTFIT_STYLES = table.freeze({
 			"bob braid long mane sidetail straight twinbraids k_curls k_fringe k_halfup k_lowpony k_sidebraid k_twinbraids k_waves"
 		),
 	},
+	-- the bosses' outfits (2026-12-27), measured the same way (from 60 crossings on); one without a line, or with an empty
+	-- list, keeps every hairstyle
+	-- the boar's skull on the shoulder and the chief's banner
+	nag_wodz_wojownik = {
+		swap = offNape("bob mane sidetail twinbraids k_curls k_fringe k_halfup k_lowpony k_sidebraid k_waves"),
+	},
+	-- the antlers behind the neck (the ponytail hangs into the skull too)
+	nag_wodz_mag = {
+		swap = offNape(
+			"bob braid long mane ponytail sidetail straight twinbraids warrior k_curls k_fringe k_halfup k_highpony k_lowpony k_waves",
+			"hair_bun"
+		),
+	},
+	-- the tusks and the fur on the left shoulder
+	nag_wodz_lowca = {
+		swap = offNape(
+			"bob braid long mane straight twinbraids warrior k_curls k_fringe k_halfup k_sidebraid k_twinbraids k_waves"
+		),
+	},
+	-- the dragon's jaws and the ice along the spine
+	nag_smok_wojownik = {
+		swap = offNape("braid long mane straight twinbraids warrior k_curls k_fringe k_halfup k_waves"),
+	},
+	-- the mane of ice, as high as the head
+	nag_smok_mag = {
+		swap = offNape(
+			"bob braid charmer long mane ponytail sidetail straight twinbraids warrior k_curls k_fringe k_halfup k_highpony k_lowpony k_sidebraid k_twinbraids k_waves",
+			"hair_bun"
+		),
+	},
+	-- the ring of claws
+	nag_smok_kaplan = { swap = offNape("k_highpony k_waves") },
+	-- the folded wing
+	nag_smok_lowca = { swap = offNape("mane k_fringe k_sidebraid k_twinbraids k_waves") },
 } :: { [string]: HairRule })
 
 return table.freeze(HeadB)

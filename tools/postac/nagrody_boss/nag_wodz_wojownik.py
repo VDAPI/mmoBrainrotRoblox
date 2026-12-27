@@ -16,12 +16,12 @@ from nagrody import Ornament, fbm, grid, noise, step
 from nagrody_stroje import line, poly, swatch
 
 L = D.hex_lin
-RUST, RUST_L, IRON, IRON_L = "#74402A", "#9C5A32", "#4A3F39", "#8D8176"
+RUST, RUST_L, IRON, IRON_L = "#6B4A2C", "#8E6636", "#4A433B", "#8D8374"
 HIDE, MOSS, MOSS_D, BONE, OCHRE, DARK = "#5E432E", "#4F5A2A", "#2E3618", "#E6DABA", "#C08A2C", "#1D1612"
 
 
 def rusted(c, p, amount=1.0, seed=0, scale=2.4):
-    """Rust over iron `c` at the points `p`: big orange blots, dark pits."""
+    """Rust over iron `c` at the points `p`: big ochre brown blots (never red: red blots read as blood), dark pits."""
     n, m = fbm(p, scale, seed, 4), fbm(p, scale * 4, seed + 5, 3)
     k = (amount * step(0.40, 0.58, n + 0.25 * (m - 0.5)))[..., None]
     c = c * (1 - k) + L(RUST) * (0.55 + 1.0 * m)[..., None] * k
@@ -66,11 +66,11 @@ def paint(p):
     p.swap(coat, [("#3A3836 #232120 #67625C #4B423C", "*" + HIDE), ("#732325 #401518 #83413B", "#434C24"), ("#7F8386 #565A5F", "#B79A62"),
                   ("#A5834A #C9A866", BONE)], g=1.15)
     p.swap(["L1_Spodnie"], [("#4C443E", "#4A3826"), ("#CFC6B0 #978C74", "#4F5828")])
-    p.swap(steel, [("#80868D #9AA0A6 #3A3D42 #5C6066 #B9BFC5", "#6A5B50"), ("#A5834A #C9A866 #5E4A28", BONE), ("#40302A #523B2D #75604F", "#5A3A24"), ("#732325 #8E2B26", DARK)], g=1.1)
+    p.swap(steel, [("#80868D #9AA0A6 #3A3D42 #5C6066 #B9BFC5", "#6A5B50"), ("#A5834A #C9A866 #5E4A28", BONE), ("#40302A #523B2D #75604F", "#573E27"), ("#732325 #8E2B26", DARK)], g=1.1)
     p.mend([(x - 21, y - 21, x + 21, y + 21) for x in (553, 615, 677) for y in (482, 545)])  # the suns on the book
-    p.swap(["L4_Pas"], [("#40302A #261B17 #75604F #523B2D", "#5C3A22"), ("#5A2A22 #8A5440 #732325", "#5E5230"), ("#A5834A #C9A866 #5E4A28", "#A89468"), ("#80868D #A6ACB2 #8B9198", "#7A5A44"),
+    p.swap(["L4_Pas"], [("#40302A #261B17 #75604F #523B2D", "#553D26"), ("#5A2A22 #8A5440 #732325", "#5E5230"), ("#A5834A #C9A866 #5E4A28", "#A89468"), ("#80868D #A6ACB2 #8B9198", "#75604A"),
                         ("#9DB4BC #7FA9B4", "#D8CBA6"), ("#8E2B26", OCHRE), ("#C2B492 #CFC6B0", "#CDBF98")])
-    p.swap(["L6_Buty"], [("#352A26 #3B2E29 #4A382F #46332A #7D6F5E", "#4E3522"), ("#80868D #8B9198", "#7E5A40")], g=1.1)
+    p.swap(["L6_Buty"], [("#352A26 #3B2E29 #4A382F #46332A #7D6F5E", "#4E3522"), ("#80868D #8B9198", "#786046")], g=1.1)
 
     # every plate eaten by rust, its rims rubbed
     y = D.lum(p.c)
@@ -78,12 +78,12 @@ def paint(p):
     p.lay(rusted(p.c, p.P, 1.0, 3, 2.2) * (0.55 + 0.45 * np.clip(y / 0.12, 0.3, 2.2))[..., None], on)
     # the breastplate patched together from three sheets, one of them painted
     p.flat(steel, (-0.75, 0.75, 0.55, 1.62), "front")
-    p.crest(steel, (-0.74, 0.74, 0.42, 1.66), scrap([(((0.04, 0.10), (0.52, 0.04), (0.60, 0.50), (0.02, 0.56)), "#6A3E28"), (((0.50, 0.12), (0.97, 0.08), (0.96, 0.62), (0.56, 0.56)), "#584A41"),
-                                                     (((0.10, 0.52), (0.90, 0.60), (0.84, 0.93), (0.14, 0.95)), "#7C482E")]), 0.7, side="front")
+    p.crest(steel, (-0.74, 0.74, 0.42, 1.66), scrap([(((0.04, 0.10), (0.52, 0.04), (0.60, 0.50), (0.02, 0.56)), "#674A2E"), (((0.50, 0.12), (0.97, 0.08), (0.96, 0.62), (0.56, 0.56)), "#564C41"),
+                                                     (((0.10, 0.52), (0.90, 0.60), (0.84, 0.93), (0.14, 0.95)), "#775634")]), 0.7, side="front")
     # and the back of the coat the same, for what the banner leaves free
     p.flat(coat, (-0.80, 0.80, 0.42, 1.75))
-    p.crest(coat, (-0.80, 0.80, 0.40, 1.74), scrap([(((0.05, 0.08), (0.55, 0.03), (0.52, 0.55), (0.03, 0.50)), "#5E4C41"), (((0.50, 0.06), (0.96, 0.12), (0.97, 0.58), (0.48, 0.52)), "#7A442A"),
-                                                    (((0.08, 0.50), (0.93, 0.56), (0.88, 0.95), (0.12, 0.93)), "#653C2B")]), 0.7)
+    p.crest(coat, (-0.80, 0.80, 0.40, 1.74), scrap([(((0.05, 0.08), (0.55, 0.03), (0.52, 0.55), (0.03, 0.50)), "#5C4E41"), (((0.50, 0.06), (0.96, 0.12), (0.97, 0.58), (0.48, 0.52)), "#74532F"),
+                                                    (((0.08, 0.50), (0.93, 0.56), (0.88, 0.95), (0.12, 0.93)), "#62482F")]), 0.7)
     grain = p.pl.of(*coat, *steel) * step(0.38, 0.5, p.z) * step(0.80, 0.70, np.abs(p.x))
     p.shade(0.55, grain * step(0.56, 0.72, fbm(p.P, 6, 12, 4)))
 
@@ -171,8 +171,9 @@ def skull(o):
         b = at(0.80, 0.14 * q, -0.06)
         o.tube(curve(b, b + d * 0.16 + s * 0.20 * q - up * 0.02, b + d * 0.32 + s * 0.24 * q + up * 0.22, b + d * 0.20 + s * 0.20 * q + up * 0.50, 4), [0.075, 0.075, 0.062, 0.042, 0], 6, "rog", caps=False, v0=0.35)
         b = at(0.12, 0.20 * q, 0.10)
-        lean = 0.16 if q > 0 else 0.0  # the near one more outwards, so both show from behind
-        path = curve(b, b + (0.0, 0.40 * q, 0.06), b + (0.46 + lean, 0.55 * q, 0.40), b + (0.20 + lean * 1.8, 0.42 * q, 1.00), 6)
+        # both lean out, clear of a woman's braids; the back one further, so both show from behind
+        mid, tip = (0.66, 0.60) if q > 0 else (0.54, 0.35)
+        path = curve(b, b + (0.05, 0.40 * q, 0.06), b + (mid, 0.55 * q, 0.40), b + (tip, 0.42 * q, 1.00), 6)
         o.tube(path, [0.150, 0.146, 0.130, 0.110, 0.084, 0.050, 0], 7, "rog", caps=False)
 
 
@@ -339,12 +340,26 @@ def rust(w, h):
 
 
 def blade(w, h):
-    """The axe: dark pitted iron, its long edge ground bright."""
+    """The axe: dark iron, a clean ground edge, ochre rust only by the socket and its rivets, a few pits and scratches."""
     u, v, q = grid(w, h)
-    c = rusted(L("#94897C") * (0.6 + 0.8 * fbm(q * (4, 12, 1), 1.0, 7))[..., None], q * (3, 4.5, 1), 0.60, 6, 1.0)
-    far = np.hypot((u - 0.02) * 1.0, (v - 0.54) * 1.0)
-    e = step(0.76, 0.84, far + 0.05 * (fbm(q * (8, 14, 1), 1.0, 2) - 0.5))[..., None]
-    c = c * (1 - e) + L("#E4DDD0") * (0.70 + 0.6 * fbm(q * (24, 5, 1), 1.0, 3))[..., None] * e
+    c = L("#5A524A") * (0.78 + 0.44 * fbm(q * (4, 9, 1), 1.0, 7))[..., None]
+    far = np.hypot(u - 0.02, v - 0.54)
+    rivets = ((0.17, 0.44), (0.17, 0.64), (0.33, 0.54))
+    near = np.min([np.hypot(u - x, (v - y) * 1.6) for x, y in rivets], 0)
+    k = 0.25 * np.maximum(step(0.24, 0.10, u), step(0.11, 0.04, near)) * step(0.22, 0.42, fbm(q * (7, 10, 1), 1.0, 6))
+    c = c * (1 - k[..., None]) + L("#7A5A34") * k[..., None]
+
+    def marks(d, W, H):
+        for pts in (((0.40, 0.36), (0.55, 0.43), (0.61, 0.42)), ((0.36, 0.71), (0.50, 0.66), (0.57, 0.69))):
+            d.line([(x * W, (1 - y) * H) for x, y in pts], fill=255, width=round(W * 0.014))
+        for x, y, r in ((0.47, 0.55, 0.030), (0.52, 0.29, 0.024)):
+            d.ellipse(((x - r) * W, (1 - y - r * 0.6) * H, (x + r) * W, (1 - y + r * 0.6) * H), fill=255)
+    c = c * (1 - 0.60 * ink(w, h, marks))
+    e = step(0.71, 0.75, far + 0.03 * (fbm(q * (8, 14, 1), 1.0, 2) - 0.5))[..., None]
+    c = c * (1 - e) + L("#D3CCBE") * (0.85 + 0.3 * fbm(q * (20, 5, 1), 1.0, 3))[..., None] * e
+    for x, y in rivets:
+        r = np.hypot((u - x) * w, (v - y) * h) / (w / 144)
+        c = np.where((r < 4.5)[..., None], L("#9A8E7C") * (0.7 + 0.1 * (4.5 - r))[..., None], c * (1 - 0.55 * step(7.5, 4.5, r))[..., None])
     return c
 
 
@@ -368,7 +383,7 @@ def FLAG_SIGN(d, w, h):
 
 def disc(w, h):
     u, v, q = grid(w, h)
-    c = L("#6E2F1A") * (0.6 + 0.8 * fbm(q * (6, 6, 1), 1.0, 5))[..., None]
+    c = L("#4A3626") * (0.6 + 0.8 * fbm(q * (6, 6, 1), 1.0, 5))[..., None]
     k = ink(w, h, lambda d, W, H: slashes(d, W, H, 255, 0.60, 0.16, 0.40, 0.84, 0.24, 0.15))
     k = k * (0.95 - 0.5 * step(0.60, 0.74, fbm(q * (9, 9, 1), 1.0, 3)))[..., None]
     return c * (1 - k) + L(BONE) * k
@@ -385,9 +400,9 @@ def rag(w, h):
 
 
 TILES = {"czaszka": (192, 160, bone_skin), "rog": (48, 128, horn), "blacha": (192, 96, rust), "topor": (144, 208, blade), "sztandar": (208, 224, flag), "tarcza": (80, 80, disc),
-         "drewno": (40, 144, swatch("#7A5636", 0.35, 1.5, 4, 3, (9, 2))), "zelazo": (64, 64, swatch("#6E4A36", 0.45, 1.6, 6, 2)), "lina": (24, 128, rope), "strzep": (32, 48, rag)}
+         "drewno": (40, 144, swatch("#7A5636", 0.35, 1.5, 4, 3, (9, 2))), "zelazo": (64, 64, swatch("#64503A", 0.45, 1.6, 6, 2)), "lina": (24, 128, rope), "strzep": (32, 48, rag)}
 
 OUTFIT = ("outfit_warrior_meadows", {
     "look": "nag_wodz_wojownik", "name": "Zdobywca Topora", "base": "pogromca", "off": ["L7_Kapelusz", "L5_Peleryna"], "paint": paint, "ornament": ornament, "source_hair": "low",
-    "gloss": {"czaszka": (0.0, 0.6), "rog": (0.0, 0.5), "blacha": (0.35, 0.6), "topor": (0.5, 0.45), "zelazo": (0.4, 0.55), "tarcza": (0.0, 0.7), "drewno": (0.0, 0.85), "lina": (0.0, 0.95),
+    "gloss": {"czaszka": (0.0, 0.6), "rog": (0.0, 0.5), "blacha": (0.35, 0.6), "topor": (0.2, 0.55), "zelazo": (0.4, 0.55), "tarcza": (0.0, 0.7), "drewno": (0.0, 0.85), "lina": (0.0, 0.95),
               "sztandar": (0.0, 0.95), "strzep": (0.0, 0.95)}})

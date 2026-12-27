@@ -1,5 +1,5 @@
 --!strict
--- The outfits won in the game (Ashen, Duskwood, the seasons, the VIP herald, the starter pack) on body B (2026-12-26,
+-- The outfits won in the game (the region bosses, the seasons, the VIP herald, the starter pack) on body B (2026-12-26,
 -- docs/zespol/postac/NAGRODY.md): each is a shop outfit's layers (`base`) without some of its pieces, under a colour map
 -- of its own, with one new rigid ornament. A cut like the starting outfits' (Data/StarterOutfits), so it takes the same
 -- way through Data/OutfitsB and Util/BodyB; the woman wears the base's woman's cut and the same ornament.
@@ -126,6 +126,70 @@ local list: { Reward } = {
 		base = "uczen_akademii",
 		off = { "pioro", "torba" },
 		cloth = "#7C6849",
+		normal = true,
+	},
+	{
+		id = "nag_wodz_wojownik",
+		cosmetic = "outfit_warrior_meadows",
+		base = "pogromca",
+		off = { "kapelusz", "peleryna" },
+		cloth = "#6A4A2F",
+		normal = true,
+	},
+	{
+		id = "nag_wodz_mag",
+		cosmetic = "outfit_mage_meadows",
+		base = "druid_jesieni",
+		off = { "barki", "liscie" },
+		cloth = "#6A4E31",
+		normal = true,
+	},
+	{
+		id = "nag_wodz_kaplan",
+		cosmetic = "outfit_cleric_meadows",
+		base = "straz_switu",
+		off = { "skrzydla" },
+		cloth = "#815537",
+		normal = true,
+	},
+	{
+		id = "nag_wodz_lowca",
+		cosmetic = "outfit_hunter_meadows",
+		base = "straznik_lasu",
+		off = { "peleryna", "kolczan" },
+		cloth = "#9F885D",
+		normal = true,
+	},
+	{
+		id = "nag_smok_wojownik",
+		cosmetic = "outfit_warrior_frostpeak",
+		base = "rycerz_zmierzchu",
+		off = { "latarnia", "peleryna", "ozdoby" },
+		cloth = "#808E9B",
+		normal = true,
+	},
+	{
+		id = "nag_smok_mag",
+		cosmetic = "outfit_mage_frostpeak",
+		base = "popielny_arcymag",
+		off = { "maska", "ozdoby" },
+		cloth = "#BBCBD9",
+		normal = true,
+	},
+	{
+		id = "nag_smok_kaplan",
+		cosmetic = "outfit_cleric_frostpeak",
+		base = "wyrocznia",
+		off = { "glowa", "welony", "ozdoby" },
+		cloth = "#3C4856",
+		normal = true,
+	},
+	{
+		id = "nag_smok_lowca",
+		cosmetic = "outfit_hunter_frostpeak",
+		base = "cien",
+		off = { "kaptur", "szal", "koniecl", "koniecr" },
+		cloth = "#2E3A47",
 		normal = true,
 	},
 }

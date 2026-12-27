@@ -50,7 +50,7 @@ T.describe("RewardOutfits", function()
 				.toEqual({ reward.id, true } :: { any })
 			T.expect(StarterOutfits.get(reward.id)).toBeNil()
 		end
-		T.expect(#RewardOutfits.list).toBe(14)
+		T.expect(#RewardOutfits.list).toBe(22)
 	end)
 
 	T.it("leaves out exactly the pieces it names, each from an outfit of its own", function()
@@ -105,6 +105,27 @@ T.describe("RewardOutfits", function()
 			T.expect(OutfitsB.outfits[reward.base].ornament).toBeNil()
 		end
 	end)
+
+	T.it(
+		"the bosses' outfits lose the lantern, the scarf's ends and the hood with the pieces they leave out",
+		function()
+			-- 2026-12-27: what hangs on a left-out piece in the shop outfit, for both sexes
+			for id, piece in
+				{
+					nag_smok_wojownik = "lb_rycerz_zmierzchu_latarnia__Cape1",
+					nag_smok_lowca = "lb_cien_koniecl__SzalL1",
+				}
+			do
+				local reward = assert(RewardOutfits.get(id), id)
+				T.expect({ piece, OutfitsB.outfits[reward.base].rigid[piece] }).toEqual({ piece, true } :: { any })
+				T.expect({ piece, OutfitsB.outfits[id].pieces[piece] }).toEqual({ piece, nil } :: { any })
+			end
+			for _, id in { "nag_smok_wojownik", "nag_smok_mag", "nag_smok_kaplan", "nag_smok_lowca" } do
+				local cut = OutfitsB.outfits[id]
+				T.expect({ id, next(cut.rigid), cut.swing, cut.hood }).toEqual({ id } :: { any })
+			end
+		end
+	)
 
 	T.it("a woman wears the woman's cut of the outfit it is cut from, unlit too", function()
 		for _, reward in RewardOutfits.list do

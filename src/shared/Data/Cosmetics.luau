@@ -913,13 +913,15 @@ add("trail_scout", "trail", 0, "≈", "#7FA36A", { color2 = "#D9C79A", obtain = 
 add("title_faithful", "title", 0, "¶", "#D9B26A", { obtain = { login = true }, title = "faithful" })
 
 -- S132 (DESIGN-17 §9a): class outfits. Each replaces the default outfit of its class (Data/ClassLooks): per class
--- three for Dragon Shards and one for defeating a region boss with that class (owner 2026-12-27: Morvane too). All
+-- three for Dragon Shards and one for defeating each region boss with that class (owner 2026-12-27). All
 -- catalog ids 0 (procedural garments, docs/WYGLAD-KLAS.md). `color` / `color2` are the wardrobe and wiki swatch. A
 -- garment's catalog item: `wear(g, role, { catalog = id, type = ..., order = ..., hides = { ... } })` (the fields of
 -- ClassLooks.Garment); the outfit's classic Shirt / Pants: `shirt = id` / `pants = id` in the last table of
 -- classOutfit.
+local MEADOWS_BOSS = "grimrok"
 local DUSKWOOD_BOSS = "morvane"
 local ASHEN_BOSS = "azgor"
+local FROSTPEAK_BOSS = "vaelgrath"
 
 type Garment = ClassLooks.Garment
 
@@ -942,6 +944,14 @@ local ROBE_BODY: { [string]: string } = {
 
 -- Variant Blender kits per wardrobe outfit (tools/kits/<kit>.json); an outfit missing here wears its class's base kit.
 local OUTFIT_KITS: { [string]: string } = {
+	outfit_warrior_meadows = "kit_warrior_mail",
+	outfit_cleric_meadows = "kit_cleric_pilgrim",
+	outfit_hunter_meadows = "kit_hunter_fur",
+	outfit_mage_meadows = "kit_mage_druid",
+	outfit_warrior_frostpeak = "kit_warrior_knight",
+	outfit_cleric_frostpeak = "kit_cleric_templar",
+	outfit_hunter_frostpeak = "kit_hunter_shadow",
+	outfit_mage_frostpeak = "kit_mage_arcane",
 	outfit_warrior_ashen = "kit_warrior_dark",
 	outfit_warrior_duskwood = "kit_warrior_mail",
 	outfit_cleric_duskwood = "kit_cleric_pilgrim",
@@ -997,6 +1007,20 @@ local function classOutfit(
 end
 
 -- Warrior
+classOutfit("outfit_warrior_meadows", "Warrior", 0, "◆", {
+	main = "#6A4A2F",
+	second = "#5E6A3A",
+	trim = "#D8CBA6",
+	leather = "#7A4A2C",
+	metal = "#A85A2E",
+}, {
+	wear("chain_mail", "metal"),
+	wear("tabard", "second"),
+	wear("fur_collar", "leather"),
+	wear("belt", "leather"),
+	wear("bracers", "leather"),
+	wear("boots", "leather"),
+}, { obtain = { bossWin = MEADOWS_BOSS } })
 classOutfit("outfit_warrior_duskwood", "Warrior", 0, "♧", {
 	main = "#4A5A3A",
 	second = "#5A4A30",
@@ -1026,6 +1050,21 @@ classOutfit("outfit_warrior_ashen", "Warrior", 0, "▲", {
 	wear("glow_seams", "trim"),
 	wear("cape", "second"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
+classOutfit("outfit_warrior_frostpeak", "Warrior", 0, "✽", {
+	main = "#808E9B",
+	second = "#3A4652",
+	trim = "#A9DDF5",
+	leather = "#2E343C",
+	metal = "#8C99A6",
+	gilt = "#DCE8F0",
+}, {
+	wear("breastplate", "metal"),
+	wear("plate_pauldrons", "metal"),
+	wear("gauntlets", "metal"),
+	wear("greaves", "metal"),
+	wear("glow_seams", "trim"),
+	wear("belt", "leather"),
+}, { obtain = { bossWin = FROSTPEAK_BOSS } })
 -- Cleric
 -- R11 to R15 (owner 2026-12-23, accepted at 100): older outfits remade on body B (`bodyB` on an entry that is not an
 -- outfit_b_*): the ids and the owners stay, the price is 500 or 600 (the remade ones are the cheaper ones, 400-600).
@@ -1043,6 +1082,18 @@ classOutfit("outfit_cleric_inquisitor", "Cleric", 600, "±", {
 	wear("stole", "trim"),
 	wear("sash", "trim"),
 }, { bodyB = "pogromca" })
+classOutfit("outfit_cleric_meadows", "Cleric", 0, "◆", {
+	main = "#815537",
+	second = "#5E6A3A",
+	trim = "#D8CBA6",
+	leather = "#4A3524",
+	metal = "#8A5436",
+}, {
+	wear("robe_skirt", "main"),
+	wear("holy_symbol", "trim"),
+	wear("stole", "second"),
+	wear("sash", "leather"),
+}, { obtain = { bossWin = MEADOWS_BOSS } })
 classOutfit("outfit_cleric_duskwood", "Cleric", 0, "♧", {
 	main = "#3E5A34",
 	second = "#7A5A3A",
@@ -1068,6 +1119,18 @@ classOutfit("outfit_cleric_ashen", "Cleric", 0, "▲", {
 	wear("holy_symbol", "second"),
 	wear("glow_seams", "trim"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
+classOutfit("outfit_cleric_frostpeak", "Cleric", 0, "✽", {
+	main = "#3C4856",
+	second = "#A9B6C2",
+	trim = "#8FD4F5",
+	leather = "#2A323C",
+	metal = "#8C99A6",
+}, {
+	wear("robe_skirt", "main"),
+	wear("holy_symbol", "second"),
+	wear("glow_seams", "trim"),
+	wear("sash", "second"),
+}, { obtain = { bossWin = FROSTPEAK_BOSS } })
 -- Hunter
 classOutfit("outfit_hunter_wolfpelt", "Hunter", 500, "↗", {
 	main = "#6A6660",
@@ -1083,6 +1146,20 @@ classOutfit("outfit_hunter_wolfpelt", "Hunter", 500, "↗", {
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
 }, { bodyB = "wilcza_skora" })
+classOutfit("outfit_hunter_meadows", "Hunter", 0, "◆", {
+	main = "#9F885D",
+	second = "#5E6A3A",
+	trim = "#E6DAB8",
+	leather = "#8A5A34",
+	metal = "#A85A2E",
+}, {
+	wear("leather_vest", "leather"),
+	wear("fur_mantle", "main"),
+	wear("quiver_back", "leather"),
+	wear("bracers", "leather"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+}, { obtain = { bossWin = MEADOWS_BOSS } })
 classOutfit("outfit_hunter_duskwood", "Hunter", 0, "♧", {
 	main = "#4A5A2E",
 	second = "#6A5A3A",
@@ -1111,7 +1188,33 @@ classOutfit("outfit_hunter_ashen", "Hunter", 0, "▲", {
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
+classOutfit("outfit_hunter_frostpeak", "Hunter", 0, "✽", {
+	main = "#2E3A47",
+	second = "#808E9B",
+	trim = "#A9DDF5",
+	leather = "#262C34",
+	metal = "#8C99A6",
+}, {
+	wear("leather_vest", "main"),
+	wear("quiver_back", "leather"),
+	wear("bracers", "second"),
+	wear("belt", "leather"),
+	wear("boots", "leather"),
+}, { obtain = { bossWin = FROSTPEAK_BOSS } })
 -- Mage
+classOutfit("outfit_mage_meadows", "Mage", 0, "◆", {
+	main = "#6A4E31",
+	second = "#5E6A3A",
+	trim = "#D8CBA6",
+	leather = "#3A281A",
+	metal = "#8A5436",
+}, {
+	wear("robe_skirt", "main"),
+	wear("amulet", "trim"),
+	wear("shoulder_mantle", "second"),
+	wear("sash", "leather"),
+	wear("belt_book", "leather"),
+}, { obtain = { bossWin = MEADOWS_BOSS } })
 classOutfit("outfit_mage_duskwood", "Mage", 0, "♧", {
 	main = "#24361E",
 	second = "#4A3A2A",
@@ -1139,6 +1242,19 @@ classOutfit("outfit_mage_ashen", "Mage", 0, "▲", {
 	wear("belt_book", "leather"),
 	wear("shoulder_mantle", "second"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
+classOutfit("outfit_mage_frostpeak", "Mage", 0, "✽", {
+	main = "#BBCBD9",
+	second = "#3A4652",
+	trim = "#6FC3F0",
+	leather = "#3A424C",
+	metal = "#8C99A6",
+}, {
+	wear("robe_skirt", "main"),
+	wear("high_collar", "metal"),
+	wear("glow_seams", "trim"),
+	wear("belt_book", "leather"),
+	wear("shoulder_mantle", "second"),
+}, { obtain = { bossWin = FROSTPEAK_BOSS } })
 
 -- Owner 2026-12-07 ("the more outfits to buy the better"): two shop outfits per new Blender kit (tools/kits), 4 per class.
 classOutfit("outfit_warrior_bannerlord", "Warrior", 600, "⬢", {
