@@ -4,7 +4,7 @@ description: "Gdzie i jak zdobywać poziomy do trzydziestego: polecane obszary, 
 key: leveling-1-30
 order: 2
 levels: [1, 30]
-updated: 2026-10-08
+updated: 2026-12-27
 tags: [Doświadczenie]
 ---
 
@@ -16,11 +16,7 @@ tags: [Doświadczenie]
 
 ## Ścieżka poziomów
 
-Gra poleca obszar dla twojego poziomu w oknie portalu i na mapie. Tak wygląda ta ścieżka od początku do poziomu trzydziestego. Obszary z plakietką mają swój charakter: jedne dają szybszy EXP, inne lepszy łup albo więcej złota.
-
-<Callout kind="changed" date="2026-10-07" update="2026-10-07-expowiska">
-Expowiska mają teraz profile: szybki EXP, lepszy łup albo więcej złota na tym samym poziomie. Profil widzisz przy obszarze w oknie portalu i na mapie.
-</Callout>
+Gra poleca obszar dla twojego poziomu na mapie. Tak wygląda ta ścieżka od początku do poziomu trzydziestego. Obszary z plakietką mają swój charakter: jedne dają szybszy EXP, inne lepszy łup albo więcej złota.
 
 <LevelPath from={1} to={30} />
 
@@ -35,7 +31,7 @@ Elita daje <Stat path="mechanics.variants.elite.expMul" format="x" />, a Elita I
 ## Zadania i zlecenia
 
 - Zadania główne dają duże porcje EXP i prowadzą do kolejnych krain.
-- Zadania poboczne mieszkańców Łąk kończą się wyborem przedmiotu dla twojej klasy.
+- Zadania poboczne mieszkańców każdej krainy kończą się wyborem przedmiotu dla twojej klasy.
 - <Npc id="questboard" /> daje <Stat path="quests.daily.perDay" /> zlecenia dziennie. Cele pasują do twojego poziomu, więc zrobisz je przy zwykłym polowaniu.
 
 ## Grupa i bonusy
@@ -44,7 +40,11 @@ W grupie EXP z potwora rośnie z każdym walczącym członkiem i dzieli się ró
 
 ## Kolejna kraina
 
-Gdy polecany obszar przenosi się do nowej krainy, wątek główny zwykle już tam prowadzi. Najpierw jednak wymień broń i zbroję na nowy próg: w <Link to="items">bazie przedmiotów</Link> sprawdzisz, co nosić na swoim poziomie.
+Miasto otaczają <Region id="meadows" plain />. Dalej idziesz pieszo, bez portali. Na <Region id="coast" plain /> prowadzi z Łąk droga nad morze, a do krainy <Region id="duskwood" plain /> przełęcz Wilczy Wąwóz. Mapa pokazuje przy przełęczy, od którego poziomu warto przez nią iść. Wątek główny zwykle sam prowadzi do nowej krainy.
+
+W osadach stoją wozy. Gdy zrobisz zadanie woźnicy, za trochę złota przewiezie cię do innego otwartego postoju.
+
+Przed drogą wymień broń i zbroję na nowy próg: w <Link to="items">bazie przedmiotów</Link> sprawdzisz, co nosić na swoim poziomie.
 
 ## Co dalej
 

@@ -1,0 +1,20 @@
+{
+  "grounds": [
+    {"area":"duskwood_cultfortress","courtyards":3,"elite":"necromancer","groups":8,"guard":"skeletonGuard","healer":"necromancer","levelMax":40,"levelMin":35,"shooter":"darkCultist"},
+    {"area":"ashen_lavacitadel","courtyards":3,"elite":"magmaGolem","groups":8,"guard":"ashOrc","healer":"fireImp","levelMax":68,"levelMin":62,"shooter":"ashVulture"},
+    {"area":"frostpeak_icehold","courtyards":3,"elite":"iceWraith","groups":8,"guard":"frozenKnight","healer":"iceElemental","levelMax":95,"levelMin":90,"shooter":"peakHarpy"}
+  ],
+  "herds": {"respawn":60,"sizeMax":3,"sizeMin":2},
+  "party": {"expMul":1.6,"goldMul":0.8,"groupMax":6,"groupMin":5,"healBelow":0.75,"healCast":2.5,"healCooldown":12,"healPct":0.2,"hpMul":2,"itemChanceMul":0.4,"playersMax":4,"playersMin":2,"respawnMax":300,"respawnMin":240,"topTierMul":2.5,"window":900},
+  "wilds": [
+    {"herds":9,"kinds":["wolf","rabbit","lynx"],"land":{"en":"Mill Vale","pl":"Dolina Młyńska"},"levelMax":6,"levelMin":1,"map":"meadows"},
+    {"herds":15,"kinds":["wolf","lynx","rabbit"],"land":{"en":"Sheep Downs","pl":"Owcze Pastwiska"},"levelMax":6,"levelMin":2,"map":"meadows"},
+    {"herds":9,"kinds":["carrionCrow","boar","bandit"],"land":{"en":"Mill Vale","pl":"Dolina Młyńska"},"levelMax":11,"levelMin":6,"map":"meadows"},
+    {"herds":2,"kinds":["bandit","koboldMiner"],"land":{"en":"Bandits' Canyon","pl":"Zbójecki Kanion"},"levelMax":15,"levelMin":10,"map":"meadows"},
+    {"herds":23,"kinds":["carrionCrow","bandit","koboldMiner"],"levelMax":15,"levelMin":10,"map":"coast"},
+    {"herds":23,"kinds":["brownBear","goblinScout","smuggler"],"levelMax":20,"levelMin":14,"map":"coast"},
+    {"herds":14,"kinds":["spectralStag","ghoul","werewolf"],"land":{"en":"The Old Wood","pl":"Stary Bór"},"levelMax":30,"levelMin":24,"map":"duskwood"},
+    {"herds":2,"kinds":["wyvern","basilisk","desertScorpion"],"land":{"en":"The Emberlands","pl":"Kraina Żaru"},"levelMax":66,"levelMin":58,"map":"ashen"},
+    {"herds":6,"kinds":["iceWolf","snowLeopard","yeti"],"land":{"en":"The Rimewilds","pl":"Szronowa Dzicz"},"levelMax":80,"levelMin":72,"map":"frostpeak"}
+  ]
+}

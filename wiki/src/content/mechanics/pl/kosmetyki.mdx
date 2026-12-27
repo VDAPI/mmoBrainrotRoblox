@@ -1,40 +1,73 @@
 ---
 title: Kosmetyki
-description: "Wygląd klas, stroje, aury, ślady, efekty broni i pety oraz przepustki: tylko wygląd i wygoda, nigdy siła postaci."
+description: "Garderoba, wygląd postaci w kreatorze, stroje klas, zwierzaki z małymi bonusami i skąd się biorą kosmetyki."
 key: cosmetics
 order: 10
-updated: 2026-10-15
-tags: [Wygląd, Pety]
+updated: 2026-12-27
+tags: [Wygląd, Zwierzaki]
 ---
 
-<Callout kind="tip" title="Bez wpływu na siłę">
-Kosmetyki, pety i przepustki nie dają żadnych statystyk. Postać w stroju walczy tak samo jak bez niego. W grze garderoba mówi: „Kliknij przedmiot, by go przymierzyć. Tylko wygląd — bez statystyk.”
+<Callout kind="tip" title="Tylko wygląd, z jednym wyjątkiem">
+Stroje, aury, ślady i efekty nie dają żadnych statystyk. Wyjątkiem są zwierzaki: każdy ma dwa małe bonusy. Na innych graczy i w rankingach areny te bonusy nie działają.
 </Callout>
 
 ## Garderoba
 
-Kosmetyki należą do konta, więc każda twoja postać może ich używać. Zakładasz je w garderobie w menu gry. Na każdy rodzaj masz jeden slot: strój, aurę, ślad, efekt broni i peta naraz.
+Kosmetyki należą do konta, więc każda twoja postać może ich używać. Zakładasz je w garderobie w menu gry. Na każdy rodzaj masz jeden slot: strój, aurę, światła, ślad, efekt broni i zwierzaka naraz.
 
-Garderoba ma też ozdoby widoczne dla innych graczy: ramkę wokół portretu (na pasku postaci, w oknie postaci i w profilu), ramkę imienia w czacie razem z kolorem dymka, tytuły nad postacią (wybierasz je w tym samym miejscu co tytuły zdobyte w grze), gesty postaci z koła emotek albo komendy `/e` (dwa gesty ma każdy od początku, żaden nie działa w walce ani na wierzchowcu), efekt widoczny przy awansie na poziom i barwniki, które zmieniają kolory założonego stroju.
+Garderoba ma też ozdoby widoczne dla innych graczy:
+
+- ramkę wokół portretu,
+- tytuły nad postacią (wybierasz je w tym samym miejscu co tytuły zdobyte w grze),
+- emotki z koła albo komendy `/e`: kilka ma każdy od początku, żadna nie działa w walce ani na wierzchowcu,
+- efekt widoczny przy awansie na poziom,
+- barwniki, które zmieniają kolory założonego stroju (nie każdy strój je przyjmuje),
+- wygląd wierzchowców, osobno dla każdego wierzchowca (<Link to="mechanics" id="mounts">Wierzchowce</Link>).
+
+Skórek broni już nie ma. Broń wygląda tak, jak przedmiot, który nosisz, a w garderobie zostały efekty broni.
 
 <CosmeticsGrid />
 
+## Zwierzaki
+
+Zwierzak biega za tobą, a w walce bije twój cel. Każdy ma dwa małe bonusy, na przykład więcej złota, doświadczenia albo szybszy krok. Oba rosną z jego poziomem. Zwierzaki dzielą się na cztery kategorie: Skarby, Łowy, Wędrówka i Strażnik.
+
+- Zwierzak zdobywa doświadczenie, gdy walczysz obok niego, i z przysmaków. Suchary sprzedaje <Npc id="trainer" />, inne przysmaki wypadają z Elit i bossów.
+- Na wyższych poziomach dostaje własne umiejętności.
+- Codziennie ma dla ciebie małe zadanie.
+- Lisa i żabę zdobędziesz za darmo, za czyny w Kronice.
+
+Poziom, bonusy i przysmaki są w oknie „Mój zwierzak”.
+
 ## Wygląd postaci
 
-Każda klasa ma własny strój: Wojownik nosi płyty i pelerynę, Kapłan szatę z kapturem i świętym symbolem, Łowca skórznię, kaptur i kołczan na plecach, a Mag szatę do ziemi z wysokim kołnierzem i księgą u pasa. Wszystkie postacie mają te same, standardowe proporcje, więc ruchy w walce i na wierzchowcu wyglądają u każdego tak samo.
+Każda klasa ma własny strój: Wojownik nosi płyty i pelerynę, Kapłan szatę z kapturem i świętym symbolem, Łowca skórznię, kaptur i kołczan na plecach, a Mag szatę do ziemi z wysokim kołnierzem i księgą u pasa.
 
-W kreatorze postaci wybierasz tylko twarz (<Stat path="classlooks.faces" /> do wyboru), kolor skóry (<Stat path="classlooks.skins.length" /> odcieni) i fryzurę (<Stat path="classlooks.hairs" /> fryzur). Resztę daje klasa. Każda postać ma jedną darmową zmianę wyglądu, którą zrobisz z garderoby w dowolnym miejscu. Każdą kolejną zmianę zrobisz za złoto u <Npc id="barber" /> na rynku.
+W kreatorze najpierw wybierasz, czy grasz kobietą, czy mężczyzną. Potem ustawiasz resztę:
 
-W garderobie każda klasa ma oprócz stroju klasy stroje za Smoczą Walutę i dwa stroje, które zdobywa się tylko w grze: jeden za ukończenie drugiego rozdziału fabuły, drugi za pokonanie bossa tą klasą. Strój klasy podmienia jej domyślne ubranie. Strój innej klasy możesz kupić, ale założy go tylko postać tej klasy. Wspólne stroje pasują do każdej klasy, a barwniki zmieniają kolory także stroju klasy.
+- jeden z prostych, darmowych strojów na start,
+- twarz (gra ma ich <Stat path="classlooks.faces" />), kolor oczu, brwi i skóry (<Stat path="classlooks.skins.length" /> odcieni),
+- fryzurę (razem <Stat path="classlooks.hairs" />, osobne dla kobiet i mężczyzn) i kolor włosów,
+- brodę u mężczyzn,
+- malunki i ozdoby twarzy,
+- sylwetkę: wzrost, budowę i wielkość głowy.
 
-W ustawieniach jest opcja „Pokaż mój awatar Roblox”. Postać wygląda wtedy jak twój awatar, ale w standardowych proporcjach, a strój z garderoby nakłada się na niego. Inni gracze widzą to, co wybrałeś.
+Sylwetka nie zmienia niczego w walce, trafia się w ciebie tak samo. Część rysów trzeba najpierw kupić.
+
+Każda postać ma jedną darmową zmianę wyglądu, którą zrobisz z garderoby w dowolnym miejscu. Każdą kolejną zmianę zrobisz za złoto u <Npc id="barber" /> na rynku. Fryzurę i brodę zmieniasz tam zawsze za darmo.
+
+W garderobie każda klasa ma oprócz strojów na start stroje za Smoczą Walutę i stroje bossów. Każdy z czterech bossów krain daje strój klasie, którą go pokonasz: wystarczy jedno zwycięstwo, bez losowania. Strój innej klasy możesz kupić, ale założy go tylko postać tej klasy. Niektóre stroje są tylko dla kobiet albo tylko dla mężczyzn.
+
+W ustawieniach jest opcja „Pokaż mój awatar Roblox”. Postać wygląda wtedy jak twój awatar: ciało, ubrania i akcesoria. Strój z gry, barwniki i suwaki ciała są w tym czasie wyłączone. Inni gracze widzą to, co wybrałeś.
 
 <Callout kind="tip" title="Tylko wygląd">
-Strój, twarz, skóra, fryzura i awatar nie dają żadnych statystyk. Wszyscy gracze mają te same proporcje postaci, także w walce z innymi graczami.
+Strój, twarz, sylwetka, fryzura i awatar nie dają żadnych statystyk, także w walce z innymi graczami.
 </Callout>
 
 <ClassOutfits />
 
-## Przepustki i usługi
+## Skąd biorą się kosmetyki
 
-Przepustki, usługi za Smoczą Walutę, Eliksir Pełni, Płaszcz Przynęty i paczki startowe opisuje teraz strona <Link to="mechanics" id="premiumShop">Sklep premium</Link>, a korzyści subskrypcji strona <Link to="mechanics" id="vip">VIP</Link>. Kosmetyki z areny, Krwawego Księżyca i Turnieju Czempiona zdobywa się tylko w grze, nigdy w sklepie.
+Część kosmetyków kupisz, a część zdobędziesz grą: u bossów, za czyny w Kronice, za serię dni, w przepustce sezonu i u wędrownego kupca. Kosmetyki z areny, Krwawego Księżyca i Turnieju Czempiona zdobywa się tylko w grze, nigdy w sklepie.
+
+Przepustki, usługi za Smoczą Walutę, skrzynki i paczki startowe opisuje strona <Link to="mechanics" id="premiumShop">Sklep premium</Link>, a korzyści subskrypcji strona <Link to="mechanics" id="vip">VIP</Link>.

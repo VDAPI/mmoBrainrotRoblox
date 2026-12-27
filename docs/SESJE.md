@@ -19108,3 +19108,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## 2026-12-27 postac: kafelki 24 aur
 Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/CosmeticStyles`, `Data/UiArt*`, `Logic/UiArt`
 (REDRAWN). Po wgraniu arkusza: id do `Data/UiArtSheets` i wpis w `UPLOADED` (`tests/uiart.spec.luau`).
+
+## 2026-12-27 Wiki: naprawa budowy i odświeżenie przed premierą
+- Budowa padała, bo eksport, planer i teksty nie znały nowych systemów gry. Eksport: `tools/WikiData/{Skills,World,Bosses,Monsters,Items,Basics,ClassLooks,Activities}.luau`; strona: `wiki/src/lib/skills.ts`, `SkillPlanner.svelte`, widoki klasy, krainy, bossa i 4 nowe tematy PL/EN; poradniki, mechaniki, bossy i aktualizacje poprawione.
+- Rendery 5 nowych potworów (`npm run renders`); Widmowy Jeleń zostaje bez obrazka, bo stara bryła rysuje go jak dzika. Testy: `wikidump.spec`, vitest, Playwright.

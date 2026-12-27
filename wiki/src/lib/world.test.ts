@@ -18,10 +18,11 @@ describe("world", () => {
     expect(list.some((id) => id.startsWith("dungeon_"))).toBe(false);
   });
 
-  it("neighbours come from portals in both directions", () => {
+  it("neighbours come from the walked ways and the portals in both directions", () => {
     for (const m of load("maps").maps) {
       for (const n of neighbours(m.id)) expect(neighbours(n)).toContain(m.id);
     }
     expect(neighbours("meadows")).toContain("city");
+    expect(neighbours("coast")).toEqual(["meadows"]);
   });
 });

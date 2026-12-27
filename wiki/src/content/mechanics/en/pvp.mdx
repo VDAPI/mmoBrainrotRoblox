@@ -3,7 +3,7 @@ title: PvP
 description: "Combat zones, the PvP toggle, who can attack you, reduced damage between players, duels and titles."
 key: pvp
 order: 6
-updated: 2026-12-15
+updated: 2026-12-27
 tags: [Zones, Duels]
 ---
 
@@ -15,9 +15,9 @@ Every map has a zone colour. You see it on the banner when you enter a map and n
 
 ## The PvP toggle
 
-The toggle is the icon in the bottom right corner of the screen. It only matters in yellow zones: nobody fights in green zones, everybody fights in red ones.
+On a computer the toggle is the dot by your character's portrait. On a phone it is a round button in the bottom right corner, shown in yellow and red zones. It only matters in yellow zones: nobody fights in green zones, and in red ones PvP is always on.
 
-- Switching takes <Stat path="mechanics.config.PvpToggleDelay" format="s" />. A countdown shows above the icon.
+- Switching takes <Stat path="mechanics.config.PvpToggleDelay" format="s" />. You see a countdown meanwhile.
 - For <Stat path="mechanics.config.PvpCombatLock" format="s" /> after you deal or take damage from a player you cannot turn PvP off.
 - The dot next to a name tells you the state: green is off, red is on or forced by the zone, pulsing is switching, grey with a padlock is locked.
 
@@ -27,9 +27,20 @@ Your party and your guild are always protected, whatever the zone. A guild leade
 
 <PvpMatrix />
 
+### Protection of weaker players
+
+These rules hold in red zones too. They do not apply to duels or the arena.
+
+- **Level gap.** You cannot attack a player many levels below you unless they have just hit you. In permanent red zones players of very distant levels do not fight each other at all.
+- **Novice shield.** A low level character does not fight players and nobody can attack it. You can drop the shield early by clicking its icon, but this cannot be undone.
+- **Green zone.** While you stand in one you cannot attack anyone, even a target outside it.
+- **World boss.** Players do not fight each other inside its circle.
+
 ## Fighting a player
 
-- Damage between players is multiplied by <Stat path="mechanics.combat.pvpModifier" format="frac" />, so fights last longer than against monsters.
+- Damage between players is multiplied by about <Stat path="mechanics.combat.pvpModifier" format="frac" />, so fights last longer than against monsters. The multiplier is a little higher at low levels and lower at high ones.
+- One blow does not kill at once: of the part above <Stat path="mechanics.combat.pvp.hitKnee" format="frac" /> of the target's maximum health only <Stat path="mechanics.combat.pvp.hitOver" format="frac" /> counts.
+- Healing and shields work at <Stat path="mechanics.combat.pvp.heal" format="frac" /> of their normal strength in a fight with a player.
 - Stuns, slows and other control effects last <Stat path="mechanics.config.PvpCcMultiplier" format="frac" /> of their normal time on players.
 - A kill counts for the player who last hit the victim within <Stat path="mechanics.config.PvpKillCredit" format="s" />.
 - After you respawn, nobody can attack you for <Stat path="mechanics.config.RespawnShieldSeconds" format="s" />. Attacking ends that protection at once.
@@ -40,10 +51,10 @@ In a yellow zone, turn PvP off and walk away: the toggle works once the lock end
 
 ## Duels
 
-Right-click a player and pick "Challenge to a duel". The duel takes place where you stand: a ring with a banner appears on the ground, no trip to the city and no queue. It works in yellow and red zones, outside the city, dungeons and the world boss's circle; a server can run many duels at once. An invitation lasts <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> and shows the challenger's level, class and duel record. The fight starts after a <Stat path="mechanics.config.DuelCountdown" format="s" /> countdown and lasts at most <Stat path="mechanics.config.DuelTimeLimit" format="min" />. You fight down to 1 HP, then both get full health back; leaving the ring means surrender. Nobody else can hit you, heal you or step into the ring. The result is seen by players nearby and by your friends and guilds. In the settings (Social) you choose who may challenge you: everyone, friends and guild, or nobody.
+Right-click a player and pick "Challenge to a duel". The duel takes place where you stand: a ring with a banner appears on the ground, no trip to the city and no queue. It works in yellow and red zones, outside the city, dungeons and the world boss's circle; a server can run many duels at once. An invitation lasts <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> and shows the challenger's level, class and duel record. The fight starts after a <Stat path="mechanics.config.DuelCountdown" format="s" /> countdown and lasts at most <Stat path="mechanics.config.DuelTimeLimit" format="min" />. You fight until one of you is down to a single point of health, then both get full health back; leaving the ring means surrender. Nobody else can hit you, heal you or step into the ring. The result is seen by players nearby and by your friends and guilds. In the settings (Social) you choose who may challenge you: everyone, friends and guild, or nobody.
 
 ## Titles
 
 Titles come from your level, the main story, duels and fights with players. The title you pick shows above your head.
 
-<TitleTable />
+<TitleTable kinds={["level", "mainDone", "duelsWon", "pvpKills"]} />

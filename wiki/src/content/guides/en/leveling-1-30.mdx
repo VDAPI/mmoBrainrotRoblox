@@ -4,7 +4,7 @@ description: "Where and how to level up to thirty: recommended areas, the level 
 key: leveling-1-30
 order: 2
 levels: [1, 30]
-updated: 2026-10-08
+updated: 2026-12-27
 tags: [Experience]
 ---
 
@@ -16,11 +16,7 @@ tags: [Experience]
 
 ## The level path
 
-The game recommends an area for your level in the portal window and on the map. This is that path from the start to level thirty. Areas with a badge have their own character: some give faster EXP, others better loot or more gold.
-
-<Callout kind="changed" date="2026-10-07" update="2026-10-07-expowiska">
-Hunting grounds now have profiles: fast EXP, better loot or more gold at the same level. You see the profile next to the area in the portal window and on the map.
-</Callout>
+The game recommends an area for your level on the map. This is that path from the start to level thirty. Areas with a badge have their own character: some give faster EXP, others better loot or more gold.
 
 <LevelPath from={1} to={30} />
 
@@ -35,7 +31,7 @@ An Elite gives <Stat path="mechanics.variants.elite.expMul" format="x" /> and an
 ## Quests and contracts
 
 - Main quests give big chunks of EXP and lead to the next regions.
-- Side quests of the Meadows folk end with a choice of an item for your class.
+- Side quests of the people of every region end with a choice of an item for your class.
 - The <Npc id="questboard" /> gives <Stat path="quests.daily.perDay" /> contracts a day. Their goals fit your level, so you finish them while hunting anyway.
 
 ## Parties and bonuses
@@ -44,7 +40,11 @@ In a party a monster's EXP grows with every fighting member and is split evenly,
 
 ## The next region
 
-When the recommended area moves to a new region, the main story usually already leads there. First, though, swap your weapon and armour for the next tier: the <Link to="items">item database</Link> shows what to wear at your level.
+The city lies in the middle of the <Region id="meadows" plain />. From there you go on foot, without portals. A road from the Meadows leads to the <Region id="coast" plain />, and the Wolf Gorge pass leads to <Region id="duskwood" plain />. The map shows at each pass from what level it is worth crossing. The main story usually leads you to a new region by itself.
+
+Wagons wait in the settlements. Once you finish the wagoner's quest, a little gold takes you to any other open stop.
+
+Before you set out, swap your weapon and armour for the next tier: the <Link to="items">item database</Link> shows what to wear at your level.
 
 ## What next
 

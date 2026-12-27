@@ -1138,16 +1138,18 @@ T.describe("Wiki export: owner's pictures (WIKI-GRAFIKA)", function()
 end)
 
 -- S82 (ROZWOJ 3.5, docs/WIKI.md §5): skills with options A/B and rank variants, published paths only, the planner
--- vectors (Logic/Paths.canBuy / canRefund) and the planner test file from tests/fixtures/paths.luau.
+-- vectors (Logic/Paths.canBuy / canRefund) and the planner test file from tests/fixtures/tree.luau (2026-12-27: the tree rules, drzewka 2.0).
 T.describe("Wiki export: skill planner (S82)", function()
 	local Bases = require("../src/shared/Data/Items/Bases")
 	local GamePaths = require("../src/shared/Logic/Paths")
 	local SkillLogic = require("../src/shared/Logic/Skills")
 	local SkillsExport = require("../tools/WikiData/Skills")
 	local TableUtil = require("../src/shared/Util/TableUtil")
-	local Fixture = require("./fixtures/paths") :: any
+	local Fixture = require("./fixtures/tree") :: any
+	local fixturePaths: { any } = Fixture.source.pathsOf("Warrior")
 
-	-- Every reason key Logic/Paths.canBuy and canRefund return in the code.
+	-- Every reason key Logic/Paths.canBuy and canRefund return for a tree class (without the
+	-- unreachable "skills.error.capstoneTaken": the keystone of a side branch is refused first).
 	local BUY_REASONS = {
 		"paths.error.unknown",
 		"paths.error.maxRank",
@@ -1155,8 +1157,16 @@ T.describe("Wiki export: skill planner (S82)", function()
 		"paths.error.level",
 		"paths.error.need",
 		"paths.error.choice",
-		"skills.error.capstoneTaken", -- S138: one capstone per set
-		"paths.error.upgrade", -- S148: the upgrade row without its capstone
+		"paths.error.chooseLevel",
+		"paths.error.otherDirection",
+		"paths.error.touchUsed",
+		"paths.error.touchRows",
+		"paths.error.sideMax",
+		"paths.error.sideRows",
+		"paths.error.keystoneOnlyMain",
+		"paths.error.polishNeedsKeystone",
+		"paths.error.bridgeOnly",
+		"paths.error.bridgeMax",
 	}
 	local REFUND_REASONS = { "paths.error.unknown", "paths.error.noRank", "paths.error.needAbove" }
 
@@ -1330,7 +1340,7 @@ T.describe("Wiki export: skill planner (S82)", function()
 		-- the test paths never reach wiki/src/data
 		for file, body in result.files do
 			if string.sub(file, 1, #WikiDump.DATA_DIR + 1) == WikiDump.DATA_DIR .. "/" then
-				for _, def in Fixture.paths do
+				for _, def in fixturePaths do
 					T.expect({ file, string.find(body, `"{def.id}"`, 1, true) }).toEqual({ file, nil })
 					for _, row in def.rows do
 						for _, node in row.nodes do
@@ -1343,10 +1353,13 @@ T.describe("Wiki export: skill planner (S82)", function()
 		-- every reason key of canBuy and canRefund, achievable and unreachable builds
 		local buy: { [string]: boolean } = {}
 		local refund: { [string]: boolean } = {}
-		for _, state in fixture.vectors.states do
-			for _, r in state.results do
-				buy[r.reason or "ok"] = true
-				refund[r.refundReason or "ok"] = true
+		-- together with the game's own trees: the test tree has no closed side row and one bridge per direction
+		for _, vectors in { fixture.vectors, fixture.game } do
+			for _, state in vectors.states do
+				for _, r in state.results do
+					buy[r.reason or "ok"] = true
+					refund[r.refundReason or "ok"] = true
+				end
 			end
 		end
 		for _, key in BUY_REASONS do
@@ -1364,14 +1377,15 @@ T.describe("Wiki export: skill planner (S82)", function()
 		-- pathAchievable on hand-made targets
 		local api = GamePaths.withSource(Fixture.source)
 		local achievable = SkillsExport.pathAchievable
-		T.expect(achievable(api, Fixture.paths, "Mage", 1, {})).toBe(true)
-		T.expect(achievable(api, Fixture.paths, "Mage", 10, { fxStorm_focus = 3 })).toBe(true)
-		T.expect(achievable(api, Fixture.paths, "Mage", 10, { fxStorm_focus = 4 })).toBe(false)
-		T.expect(achievable(api, Fixture.paths, "Mage", 20, { fxStorm_surge = 1 })).toBe(false)
-		-- S138: row 3 of any direction with its points, no main path
-		local deep = { fxRune_fxGlyph = 1, fxRune_mend = 3, fxRune_r3a = 1 }
-		T.expect(achievable(api, Fixture.paths, "Mage", 20, deep)).toBe(true)
-		T.expect(achievable(api, Fixture.paths, "Mage", 19, deep)).toBe(false)
+		T.expect(achievable(api, fixturePaths, "Warrior", 1, {})).toBe(true)
+		T.expect(achievable(api, fixturePaths, "Warrior", 10, { tGuard_t1a = 3 })).toBe(true)
+		T.expect(achievable(api, fixturePaths, "Warrior", 9, { tGuard_t1a = 1 })).toBe(false)
+		T.expect(achievable(api, fixturePaths, "Warrior", 10, { tGuard_t1a = 4 })).toBe(false)
+		T.expect(achievable(api, fixturePaths, "Warrior", 100, { tGuard_t2a = 1 })).toBe(false)
+		-- a choice row holds one node
+		T.expect(achievable(api, fixturePaths, "Warrior", 100, { tGuard_t1a = 3, tGuard_t2a = 1, tGuard_t2b = 1 })).toBe(
+			false
+		)
 	end)
 
 	T.it("has the planner rules, the pools in code order and no vectors in skills.json", function()
@@ -1419,9 +1433,6 @@ T.describe("Wiki export: skill planner (S82)", function()
 		T.expect(applied[true] and applied[false]).toBe(true)
 		-- S138: no main path; directions, one capstone, skill points and the pools
 		T.expect(d.skills.rules.mainPathLevel).toBeNil()
-		T.expect(d.skills.rules.capstonesMax).toBe(PathData.CAPSTONES_MAX)
-		T.expect(d.skills.rules.mainMinPoints).toBe(PathData.MAIN_MIN_POINTS)
-		T.expect(d.skills.rules.teamFullPoints).toBe(PathData.TEAM_FULL_POINTS)
 		T.expect(d.skills.rules.freeRespecLevel).toBe(require("../src/shared/Data/Progression").freeRespecLevel)
 		T.expect(d.skills.rules.barSlots).toBe(SkillData.HOTBAR_SLOTS)
 		T.expect(#d.skills.rules.skillPointsByLevel).toBe(Config.MaxLevel)
@@ -1472,12 +1483,12 @@ T.describe("Wiki export: skill planner (S82)", function()
 			withPool += if skill.pool then 1 else 0
 		end
 		T.expect(withPool > 0).toBe(true)
-		T.expect(#d.skills.rules.pathPointsByLevel).toBe(Config.MaxLevel)
-		for level, points in d.skills.rules.pathPointsByLevel do
-			T.expect({ level, points }).toEqual({ level, GamePaths.pointsAt(level) })
+		for _, tree in d.skills.rules.trees do
+			T.expect(#tree.pathPointsByLevel).toBe(Config.MaxLevel)
+			for level, points in tree.pathPointsByLevel do
+				T.expect({ level, points }).toEqual({ level, GamePaths.pointsFor(tree.class, level) })
+			end
 		end
-		T.expect(#d.skills.rules.rows).toBe(#PathData.ROWS)
-		T.expect(d.skills.rules.dipRows).toBe(PathData.DIP_ROWS)
 	end)
 end)
 
@@ -1528,6 +1539,36 @@ T.describe("Wiki export: mounts (S97)", function()
 		for _, s in d.mounts.skins do
 			T.expect(SOURCES[s.source]).toBe(true)
 		end
+	end)
+
+	-- 2026-12-27: fishing rods, pets, the cauldron and the party grounds (tools/WikiData/Activities)
+	T.it("exports the activities without season pets, prices of pets and the cauldron's recipes", function()
+		local Cosmetics = require("../src/shared/Data/Cosmetics")
+		local Experiments = require("../src/shared/Data/Experiments")
+		local Locale = require("../src/shared/Util/Locale")
+		local PetBonuses = require("../src/shared/Data/PetBonuses")
+		local Rods = require("../src/shared/Data/Rods")
+		T.expect(#d.fish.rods).toBe(#Rods.list)
+		T.expect(#d.fish.rods[1].upgrades).toBe(Rods.MAX_PLUS)
+		T.expect(#d.pets.pets > 0).toBe(true)
+		for _, pet in d.pets.pets do
+			local def: any = Cosmetics.get(pet.id)
+			T.expect(def ~= nil and def.wiki ~= false).toBe(true)
+			local top = PetBonuses.flatAt(pet.id, d.pets.rules.maxLevel) or {}
+			for _, b in pet.bonuses do
+				T.expect(b.to).toBe(top[b.stat])
+			end
+		end
+		-- the recipes stay hidden: no ingredient list, no hint
+		T.expect(d.cauldron.recipes).toBe(#Experiments.list)
+		T.expect(d.cauldron.looks + #d.cauldron.useful).toBe(#Experiments.list)
+		local text = result.files["wiki/src/data/cauldron.json"]
+		T.expect(string.find(text, "ngredients\"%s*:%s*%[")).toBe(nil)
+		for _, recipe in Experiments.list do
+			local hint = Locale.T(`cauldron.hint.{recipe.id}.1`, nil, "pl")
+			T.expect(string.find(text, hint, 1, true)).toBe(nil)
+		end
+		T.expect(#d.grounds.grounds > 0 and #d.grounds.wilds > 0).toBe(true)
 	end)
 
 	T.it("S123: new kinds in cosmetics.json without prices or new fields; no packs, offer or bought titles", function()

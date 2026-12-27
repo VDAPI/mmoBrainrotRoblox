@@ -1,27 +1,27 @@
 ---
 title: Bestiariusz w grze
-description: "Zakładka Bestiariusz w oknie osiągnięć: stopnie wpisów, co odkrywają, punkty, premia przeciw rodzinie potworów i tytuły za całe krainy."
+description: "Zakładka Bestiariusz w oknie osiągnięć: stopnie wpisów, co odkrywają, premia przeciw rodzinie potworów i tytuły za całe krainy."
 key: bestiaryBook
 order: 15
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Potwory, Osiągnięcia, Tytuły]
 ---
 
 <Callout kind="tip" title="W skrócie">
 - Każdy rodzaj potwora i każdy boss ma w grze swój wpis. Zabijaj, a wpis wchodzi na kolejne stopnie.
-- Stopnie odkrywają coraz więcej o potworze i dają punkty osiągnięć.
+- Stopnie odkrywają coraz więcej o potworze.
 - Wpis na najwyższym stopniu daje małą premię do obrażeń przeciw całej rodzinie potworów, a komplet krainy daje tytuł.
 </Callout>
 
 ## Gdzie go znaleźć
 
-Bestiariusz to ostatnia zakładka okna osiągnięć. Otwierasz je stałym przyciskiem ✪ pod przyciskiem przepustki sezonu (na telefonie w szufladzie menu ☰). Gdy przyjdzie nowe osiągnięcie albo stopień, przycisk dostaje „!” i pulsuje, dopóki nie zajrzysz do okna.
+Bestiariusz to jedna z zakładek po lewej stronie okna Osiągnięcia. Otwierasz je klawiszem <Key action="win_achievements" /> albo z menu na ekranie.
 
-W zakładce są cztery krainy z paskami postępu. W krainie widać jej potwory i bossów; zanim kogoś pokonasz, jego wpis to „???”. Szczegóły wpisu mają podgląd modelu, który możesz obracać.
+W zakładce są cztery krainy z paskami postępu. W krainie widać jej potwory i bossów; zanim kogoś pokonasz, jego wpis to „???” z sylwetką i poziomami. Listę zawęzisz do nieznanych wpisów albo tych blisko progu. Szczegóły wpisu mają podgląd modelu, który możesz obracać, i przycisk „Pokaż na mapie”. Elity i Elity II mają w nich osobne liczniki.
 
 ## Stopnie
 
-Każde zabicie potwora i każde nagrodzone zwycięstwo nad bossem przybliża wpis do następnego stopnia. Liczą się zabicia od tej aktualizacji, starsze nie. Za stopień dostajesz punkty, które wchodzą do punktów osiągnięć postaci i widać je w profilu.
+Każde zabicie potwora i każde nagrodzone zwycięstwo nad bossem przybliża wpis do następnego stopnia. Łupy widzisz we wpisie od chwili, gdy pierwszy raz ci wypadną.
 
 <BestiaryBook part="tiers" />
 
@@ -29,17 +29,13 @@ Słabości liczone są z liczb potwora: ma więcej pancerza niż odporności na 
 
 ## Premia przeciw rodzinie
 
-Wpis na najwyższym stopniu daje <Stat path="mechanics.bestiary.familyPct" format="pct" /> więcej obrażeń przeciw całej rodzinie tego potwora (na przykład wszystkim wilkom). Premie z kilku wpisów jednej rodziny się sumują, ale najwyżej do <Stat path="mechanics.bestiary.familyCap" format="pct" />. To mniej niż najsłabsza zwykła premia przeciw rodzinie na przedmiocie.
+Wpis na najwyższym stopniu daje <Stat path="mechanics.bestiary.familyPct" format="pct" /> więcej obrażeń przeciw całej rodzinie tego potwora (na przykład wszystkim nieumarłym). Premie z kilku wpisów jednej rodziny się sumują, ale najwyżej do <Stat path="mechanics.bestiary.familyCap" format="pct" />. To mniej niż najsłabsza zwykła premia przeciw rodzinie na przedmiocie.
 
 ## Krainy i tytuły
 
-Gdy wszystkie wpisy krainy, razem z jej bossami, są na najwyższym stopniu, dostajesz osiągnięcie i tytuł znawcy tej krainy. Lodowe Szczyty liczą też bossa świata.
+Gdy wszystkie wpisy krainy, razem z jej bossami, są na najwyższym stopniu, dostajesz tytuł tropiciela tej krainy. Za komplet wszystkich krain jest osobny tytuł. Lodowe Szczyty liczą też bossa świata.
 
 <BestiaryBook part="regions" />
-
-Wszystkie tytuły za osiągnięcia, także te za bestiariusz:
-
-<TitleTable kinds={["achievement"]} />
 
 ## Co dalej
 

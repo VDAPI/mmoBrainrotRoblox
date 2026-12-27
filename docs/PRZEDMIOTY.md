@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 1e6cfbd1 (`wiki/src/data/meta.json`).
+> Odcisk danych a3165bd6 (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1198,16 +1198,16 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 
 | Materiał | Wartość | Skąd | Do czego |
 |---|---|---|---|
-| Kieł Bazyliszka | 70 | — | kowal (125 przepisów) |
-| Pazur Niedźwiedzia | 10 | — | kowal (50 przepisów) |
-| Kieł Dzika | 7 | — | kowal (200 przepisów) |
-| Krucze Pióro | 7 | — | kowal (54 przepisów), alchemik (3 receptur) |
-| Przeklęta Kość | 26 | — | kowal (100 przepisów), alchemik (2 receptur) |
-| Ektoplazma | 30 | — | kowal (50 przepisów), alchemik (2 receptur) |
-| Kora Enta | 28 | — | kowal (60 przepisów) |
-| Kryształ Esencji | 300 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów) |
-| Pył Esencji | 8 | zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
-| Odłamek Esencji | 60 | skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (14 receptur) |
+| Kieł Bazyliszka | 70 | Bazyliszek | kowal (125 przepisów) |
+| Pazur Niedźwiedzia | 10 | Brunatny Niedźwiedź | kowal (50 przepisów) |
+| Kieł Dzika | 7 | Dzik Leśny | kowal (200 przepisów) |
+| Krucze Pióro | 7 | Harpia Szczytów, Kruk Padlinożerca, Nietoperz Krwiopijca, Sęp Popiołu | kowal (54 przepisów), alchemik (3 receptur) |
+| Przeklęta Kość | 26 | Gargulec, Ghul, Lodowa Zjawa, Mumia Pustyni, Skarabeusz Grobowy, Wiedźma Mokradeł, Zamarznięty Rycerz | kowal (100 przepisów), alchemik (2 receptur) |
+| Ektoplazma | 30 | Kultysta Mroku, Leśna Zjawa, Nekromanta, Szkielet Strażnik, Upiór, Widmowy Jeleń | kowal (50 przepisów), alchemik (2 receptur) |
+| Kora Enta | 28 | Ent Zgnilizny | kowal (60 przepisów) |
+| Kryształ Esencji | 300 | Bagienna Ropucha, Bagienny Wąż, Bandyta z Traktu, Bazyliszek, Czarny Niedźwiedź, Dzik Leśny, Ent Zgnilizny, Ghul, Goblin Szaman, Goblin Zwiadowca, Golem Magmowy, Hiena Pustkowi, Kobold Górnik, Kowal Płomieni, Kruk Padlinożerca, Kryształowy Strażnik, Kultysta Mroku, Lodowy Wilk, Mamut Lodowy, Mroźny Olbrzym, Mumia Pustyni, Młody Smok Lodu, Nekromanta, Nietoperz Krwiopijca, Ognisty Golem, Ork Popiołu, Pająk Jaskiniowy, Skorpion Pustyni, Smoczy Pomiot, Upiór, Wilkołak, Wywerna, Yeti, Zamarznięty Rycerz, Śnieżny Lampart, Grimrok, Wódz Goblinów, Morvane, Królowa Krypt, Azgor, Pan Płomieni, Vaelgrath, Smok Mrozu, hrimvald, skrzynia rybacka, rozbijanie, alchemik | ulepszanie +7…+9, kowal (765 przepisów) |
+| Pył Esencji | 8 | Bagienna Ropucha, Bagienny Troll, Bagienny Wąż, Bandyta z Traktu, Bazyliszek, Brunatny Niedźwiedź, Czarny Niedźwiedź, Dzik Leśny, Dziki Królik Polny, Ent Zgnilizny, Gargulec, Ghul, Goblin Szaman, Goblin Zwiadowca, Golem Magmowy, Harpia Szczytów, Hiena Pustkowi, Kobold Górnik, Kowal Płomieni, Krab Skalny, Krasnolud Renegat, Kruk Padlinożerca, Kryształowy Strażnik, Kultysta Mroku, Leśna Zjawa, Lodowa Zjawa, Lodowy Wilk, Lodowy Żywiołak, Mamut Lodowy, Mroźny Olbrzym, Mumia Pustyni, Młody Smok Lodu, Nekromanta, Nietoperz Krwiopijca, Ognisty Chochlik, Ognisty Golem, Ork Popiołu, Pająk Jaskiniowy, Przemytnik, Ryś Leśny, Salamandra, Skarabeusz Grobowy, Skorpion Pustyni, Smoczy Pomiot, Szary Wilk, Szkielet Strażnik, Sęp Popiołu, Upiór, Widmowy Jeleń, Wiedźma Mokradeł, Wilkołak, Wyrm Szronu, Wywerna, Yeti, Zamarznięty Rycerz, Śnieżny Lampart, zbieractwo, skrzynia rybacka, rozbijanie, sklep | ulepszanie +1…+3, alchemik (1 receptur) |
+| Odłamek Esencji | 60 | Bagienna Ropucha, Bagienny Troll, Bagienny Wąż, Bandyta z Traktu, Bazyliszek, Brunatny Niedźwiedź, Czarny Niedźwiedź, Dzik Leśny, Dziki Królik Polny, Ent Zgnilizny, Ghul, Goblin Szaman, Goblin Zwiadowca, Golem Magmowy, Harpia Szczytów, Hiena Pustkowi, Kobold Górnik, Kowal Płomieni, Krab Skalny, Krasnolud Renegat, Kruk Padlinożerca, Kryształowy Strażnik, Kultysta Mroku, Leśna Zjawa, Lodowa Zjawa, Lodowy Wilk, Lodowy Żywiołak, Mamut Lodowy, Mroźny Olbrzym, Mumia Pustyni, Młody Smok Lodu, Nekromanta, Nietoperz Krwiopijca, Ognisty Chochlik, Ognisty Golem, Ork Popiołu, Pająk Jaskiniowy, Przemytnik, Salamandra, Skorpion Pustyni, Smoczy Pomiot, Szary Wilk, Szkielet Strażnik, Upiór, Wiedźma Mokradeł, Wilkołak, Wyrm Szronu, Wywerna, Yeti, Zamarznięty Rycerz, Śnieżny Lampart, Grimrok, Wódz Goblinów, Morvane, Królowa Krypt, skrzynia rybacka, rozbijanie, alchemik | ulepszanie +4…+6, kowal (1125 przepisów), alchemik (14 receptur) |
 | Czarna Perła | 150 | — | — |
 | Odłamek Żaru | 60 | — | alchemik (1 receptur) |
 | Odłamek Mrozu | 100 | — | alchemik (1 receptur) |
@@ -1231,43 +1231,43 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Rekin Mgielny | 46 | — | — |
 | Stary Wąsacz | 800 | — | — |
 | Szczupak | 14 | — | — |
-| Mroźna Łuska | 120 | — | kowal (392 przepisów), alchemik (1 receptur) |
-| Runa Olbrzyma | 130 | — | kowal (175 przepisów) |
-| Ucho Goblina | 10 | — | kowal (6 przepisów), alchemik (3 receptur) |
-| Rdzeń Golema | 70 | — | kowal (15 przepisów), alchemik (1 receptur) |
-| Proch z Kurhanu | 30 | — | kowal (25 przepisów) |
-| Pióro Harpii | 115 | — | kowal (21 przepisów) |
-| Ognik | 28 | zbieractwo | alchemik (10 receptur) |
-| Szronolist | 60 | zbieractwo | alchemik (10 receptur) |
-| Wiązówka | 5 | zbieractwo | alchemik (14 receptur) |
+| Mroźna Łuska | 120 | Kryształowy Strażnik, Lodowy Żywiołak, Młody Smok Lodu, Smoczy Pomiot, Wyrm Szronu | kowal (392 przepisów), alchemik (1 receptur) |
+| Runa Olbrzyma | 130 | Mroźny Olbrzym | kowal (175 przepisów) |
+| Ucho Goblina | 10 | Bandyta z Traktu, Goblin Szaman, Goblin Zwiadowca, Przemytnik | kowal (6 przepisów), alchemik (3 receptur) |
+| Rdzeń Golema | 70 | Golem Magmowy, Ognisty Golem | kowal (15 przepisów), alchemik (1 receptur) |
+| Proch z Kurhanu | 30 | Gargulec, Skarabeusz Grobowy, Szkielet Strażnik | kowal (25 przepisów) |
+| Pióro Harpii | 115 | Harpia Szczytów | kowal (21 przepisów) |
+| Ognik | 28 | Bazyliszek, Golem Magmowy, Hiena Pustkowi, Kowal Płomieni, Krasnolud Renegat, Mumia Pustyni, Ognisty Chochlik, Ognisty Golem, Ork Popiołu, Salamandra, Skarabeusz Grobowy, Skorpion Pustyni, Sęp Popiołu, Wywerna, zbieractwo | alchemik (10 receptur) |
+| Szronolist | 60 | Harpia Szczytów, Kryształowy Strażnik, Lodowa Zjawa, Lodowy Wilk, Lodowy Żywiołak, Mamut Lodowy, Mroźny Olbrzym, Młody Smok Lodu, Smoczy Pomiot, Wyrm Szronu, Yeti, Zamarznięty Rycerz, Śnieżny Lampart, zbieractwo | alchemik (10 receptur) |
+| Wiązówka | 5 | Bagienna Ropucha, Bandyta z Traktu, Brunatny Niedźwiedź, Dzik Leśny, Dziki Królik Polny, Goblin Szaman, Goblin Zwiadowca, Kobold Górnik, Krab Skalny, Kruk Padlinożerca, Pająk Jaskiniowy, Przemytnik, Ryś Leśny, Szary Wilk, zbieractwo | alchemik (14 receptur) |
 | Księżycowy Płatek | 120 | zbieractwo | alchemik (7 receptur) |
-| Psianka | 12 | zbieractwo | alchemik (4 receptur) |
-| Róg Chochlika | 55 | — | kowal (25 przepisów) |
-| Rdzeń Legendy | 2500 | rozbijanie | ulepszanie +8…+9, kowal (910 przepisów), alchemik (5 receptur) |
-| Odłamek Magmy | 60 | — | kowal (250 przepisów), alchemik (1 receptur) |
-| Skóra Mamuta | 125 | — | kowal (84 przepisów) |
+| Psianka | 12 | Bagienny Troll, Bagienny Wąż, Czarny Niedźwiedź, Ent Zgnilizny, Gargulec, Ghul, Kultysta Mroku, Leśna Zjawa, Nekromanta, Nietoperz Krwiopijca, Szkielet Strażnik, Upiór, Widmowy Jeleń, Wiedźma Mokradeł, Wilkołak, zbieractwo | alchemik (4 receptur) |
+| Róg Chochlika | 55 | Ognisty Chochlik | kowal (25 przepisów) |
+| Rdzeń Legendy | 2500 | Grimrok, Wódz Goblinów, Morvane, Królowa Krypt, Azgor, Pan Płomieni, Vaelgrath, Smok Mrozu, hrimvald, rozbijanie | ulepszanie +8…+9, kowal (910 przepisów), alchemik (5 receptur) |
+| Odłamek Magmy | 60 | Golem Magmowy, Kowal Płomieni, Krasnolud Renegat, Ognisty Chochlik, Ognisty Golem, Ork Popiołu | kowal (250 przepisów), alchemik (1 receptur) |
+| Skóra Mamuta | 125 | Mamut Lodowy | kowal (84 przepisów) |
 | Ruda Adamantytu | 160 | zbieractwo | kowal (416 przepisów) |
-| Ruda Miedzi | 6 | zbieractwo | kowal (450 przepisów), alchemik (1 receptur) |
+| Ruda Miedzi | 6 | Kobold Górnik, zbieractwo | kowal (450 przepisów), alchemik (1 receptur) |
 | Ruda Żelaza | 15 | zbieractwo | kowal (690 przepisów), alchemik (2 receptur) |
 | Ruda Mithrilu | 80 | zbieractwo | kowal (552 przepisów) |
 | Ruda Srebra | 35 | zbieractwo | kowal (692 przepisów) |
-| Żarzące Serce | 200 | alchemik | kowal (240 przepisów), alchemik (2 receptur) |
-| Rdzeń Mrozu | 400 | alchemik | kowal (338 przepisów), alchemik (8 receptur) |
-| Serce Starodrzewu | 40 | alchemik | kowal (90 przepisów), alchemik (1 receptur) |
-| Odłamek Księżyca | 90 | alchemik | kowal (242 przepisów), alchemik (2 receptur) |
-| Gwiezdny Metal | 600 | — | kowal (55 przepisów) |
-| Kryształ Szronu | 120 | — | kowal (35 przepisów) |
-| Łuska Salamandry | 45 | — | kowal (120 przepisów), alchemik (1 receptur) |
-| Totem Szamana | 14 | — | kowal (10 przepisów) |
-| Pajęczy Jedwab | 12 | — | kowal (40 przepisów), alchemik (2 receptur) |
-| Gruba Skóra | 6 | — | kowal (216 przepisów), alchemik (3 receptur) |
-| Jad Ropuchy | 6 | — | kowal (50 przepisów), alchemik (3 receptur) |
-| Kieł Trolla | 28 | — | kowal (125 przepisów) |
-| Pazur Wilkołaka | 22 | — | kowal (250 przepisów), alchemik (2 receptur) |
-| Wiedźmi Talizman | 34 | — | kowal (15 przepisów) |
-| Wilcza Skóra | 4 | — | kowal (24 przepisów), alchemik (2 receptur) |
-| Skóra Wywerny | 65 | — | kowal (60 przepisów) |
-| Futro Yeti | 80 | — | kowal (168 przepisów), alchemik (1 receptur) |
+| Żarzące Serce | 200 | Bazyliszek, Golem Magmowy, Hiena Pustkowi, Kowal Płomieni, Krasnolud Renegat, Mumia Pustyni, Ognisty Chochlik, Ognisty Golem, Ork Popiołu, Salamandra, Skorpion Pustyni, Wywerna, Azgor, Pan Płomieni, alchemik | kowal (240 przepisów), alchemik (2 receptur) |
+| Rdzeń Mrozu | 400 | Harpia Szczytów, Kryształowy Strażnik, Lodowa Zjawa, Lodowy Wilk, Lodowy Żywiołak, Mamut Lodowy, Mroźny Olbrzym, Młody Smok Lodu, Smoczy Pomiot, Wyrm Szronu, Yeti, Zamarznięty Rycerz, Śnieżny Lampart, Vaelgrath, Smok Mrozu, hrimvald, alchemik | kowal (338 przepisów), alchemik (8 receptur) |
+| Serce Starodrzewu | 40 | Bagienna Ropucha, Bandyta z Traktu, Brunatny Niedźwiedź, Dzik Leśny, Dziki Królik Polny, Goblin Szaman, Goblin Zwiadowca, Kobold Górnik, Krab Skalny, Kruk Padlinożerca, Pająk Jaskiniowy, Przemytnik, Szary Wilk, Grimrok, Wódz Goblinów, alchemik | kowal (90 przepisów), alchemik (1 receptur) |
+| Odłamek Księżyca | 90 | Bagienny Troll, Bagienny Wąż, Czarny Niedźwiedź, Ent Zgnilizny, Ghul, Kultysta Mroku, Leśna Zjawa, Nekromanta, Nietoperz Krwiopijca, Szkielet Strażnik, Upiór, Wiedźma Mokradeł, Wilkołak, Morvane, Królowa Krypt, alchemik | kowal (242 przepisów), alchemik (2 receptur) |
+| Gwiezdny Metal | 600 | Bagienna Ropucha, Bagienny Wąż, Bandyta z Traktu, Bazyliszek, Czarny Niedźwiedź, Dzik Leśny, Ent Zgnilizny, Ghul, Goblin Szaman, Goblin Zwiadowca, Golem Magmowy, Hiena Pustkowi, Kobold Górnik, Kowal Płomieni, Kruk Padlinożerca, Kryształowy Strażnik, Kultysta Mroku, Lodowy Wilk, Mamut Lodowy, Mroźny Olbrzym, Mumia Pustyni, Młody Smok Lodu, Nekromanta, Nietoperz Krwiopijca, Ognisty Golem, Ork Popiołu, Pająk Jaskiniowy, Skorpion Pustyni, Smoczy Pomiot, Upiór, Wilkołak, Wywerna, Yeti, Zamarznięty Rycerz, Śnieżny Lampart, Grimrok, Wódz Goblinów, Morvane, Królowa Krypt, Azgor, Pan Płomieni, Vaelgrath, Smok Mrozu, hrimvald | kowal (55 przepisów) |
+| Kryształ Szronu | 120 | Lodowa Zjawa, Lodowy Żywiołak | kowal (35 przepisów) |
+| Łuska Salamandry | 45 | Salamandra, Skorpion Pustyni, Wywerna | kowal (120 przepisów), alchemik (1 receptur) |
+| Totem Szamana | 14 | Goblin Szaman | kowal (10 przepisów) |
+| Pajęczy Jedwab | 12 | Pająk Jaskiniowy | kowal (40 przepisów), alchemik (2 receptur) |
+| Gruba Skóra | 6 | Brunatny Niedźwiedź, Czarny Niedźwiedź, Hiena Pustkowi, Krab Skalny, Ryś Leśny, Śnieżny Lampart | kowal (216 przepisów), alchemik (3 receptur) |
+| Jad Ropuchy | 6 | Bagienna Ropucha, Bagienny Wąż, Bazyliszek | kowal (50 przepisów), alchemik (3 receptur) |
+| Kieł Trolla | 28 | Bagienny Troll | kowal (125 przepisów) |
+| Pazur Wilkołaka | 22 | Bagienny Troll, Ent Zgnilizny, Wilkołak | kowal (250 przepisów), alchemik (2 receptur) |
+| Wiedźmi Talizman | 34 | Wiedźma Mokradeł | kowal (15 przepisów) |
+| Wilcza Skóra | 4 | Dziki Królik Polny, Szary Wilk | kowal (24 przepisów), alchemik (2 receptur) |
+| Skóra Wywerny | 65 | Wywerna | kowal (60 przepisów) |
+| Futro Yeti | 80 | Lodowy Wilk, Mamut Lodowy, Mroźny Olbrzym, Yeti | kowal (168 przepisów), alchemik (1 receptur) |
 
 ## Przedmioty użytkowe i plecaki
 

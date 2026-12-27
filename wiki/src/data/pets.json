@@ -1,0 +1,27 @@
+{
+  "categories": [
+    {"id":"treasure","name":{"en":"Treasure","pl":"Skarby"},"skill1":{"en":"Greed Flash","pl":"Błysk chciwości"},"skill2":{"en":"Fetch","pl":"Aport"}},
+    {"id":"hunt","name":{"en":"Hunt","pl":"Łowy"},"skill1":{"en":"Hunter's Pounce","pl":"Skok łowcy"},"skill2":{"en":"Hamstring","pl":"Podcięcie"}},
+    {"id":"travel","name":{"en":"Travel","pl":"Wędrówka"},"skill1":{"en":"Rush","pl":"Przebieg"},"skill2":{"en":"Call of the Road","pl":"Zew drogi"}},
+    {"id":"guard","name":{"en":"Guard","pl":"Strażnik"},"skill1":{"en":"Venom Lash","pl":"Jadowity język"},"skill2":{"en":"Ward","pl":"Osłona"}}
+  ],
+  "pets": [
+    {"bonuses":[{"from":3,"stat":"goldBonus","to":15},{"from":1,"stat":"dropBonus","to":6}],"category":"treasure","free":{"desc":{"en":"Defeat 50 Elite IIs. Reward: Fox.","pl":"Pokonaj 50 Elit II. Nagroda: Lisek."},"name":{"en":"Treasurer","pl":"Skarbnik"}},"id":"pet_fox","name":{"en":"Fox","pl":"Lisek"}},
+    {"bonuses":[{"from":2,"stat":"expBonus","to":7},{"from":0.5,"stat":"critChance","to":0.5}],"category":"hunt","id":"pet_owl","name":{"en":"Owl","pl":"Sowa"}},
+    {"bonuses":[{"from":2,"stat":"expBonus","to":2},{"from":2,"stat":"goldBonus","to":13},{"from":0,"stat":"dropBonus","to":4}],"category":"treasure","id":"pet_dragon","name":{"en":"Little Dragon","pl":"Smoczek"}},
+    {"bonuses":[{"from":2,"stat":"dropBonus","to":6},{"from":3,"stat":"potionDiscount","to":3},{"from":0,"stat":"goldBonus","to":11}],"category":"treasure","id":"pet_wisp","name":{"en":"Crystal Wisp","pl":"Kryształowy Duszek"}},
+    {"bonuses":[{"from":2,"stat":"moveSpeed","to":9},{"from":0.5,"stat":"critChance","to":0.5},{"from":0,"stat":"questDrop","to":25}],"category":"travel","id":"pet_cat","name":{"en":"Cat","pl":"Kotek"}},
+    {"bonuses":[{"from":4,"stat":"potionDiscount","to":12},{"from":3,"stat":"resPoison","to":10}],"category":"guard","free":{"desc":{"en":"Win 20 duels. Reward: Frog.","pl":"Wygraj 20 pojedynków. Nagroda: Żaba."},"name":{"en":"Swamp Wrestler","pl":"Bagienny Zapaśnik"}},"id":"pet_frog","name":{"en":"Frog","pl":"Żaba"}},
+    {"bonuses":[{"from":2,"stat":"moveSpeed","to":10},{"from":2,"stat":"goldBonus","to":2},{"from":0,"stat":"questDrop","to":25}],"category":"travel","id":"pet_hound","name":{"en":"Hound","pl":"Ogar"}}
+  ],
+  "rules": {"attackEvery":2,"autoHuntMul":0.5,"bossMul":0.5,"dailyFeed":400,"dailyFight":400,"expBoss":30,"expElite":5,"expElite2":10,"expKill":1,"levelWindow":10,"maxLevel":30,"roadSeconds":6,"roadSpeed":15,"skill1Level":10,"skill2Level":20,"slow":30,"slowSeconds":4,"taskExp":150,"totalExp":3480,"ward":0.08,"wardBelow":0.5,"wardSeconds":6},
+  "tasks": [
+    {"goal":40,"id":"kills","name":{"en":"defeat monsters","pl":"pokonaj potwory"}},
+    {"goal":3,"id":"elites","name":{"en":"defeat Elites","pl":"pokonaj Elity"}}
+  ],
+  "treats": [
+    {"drops":[{"chance":0.01,"source":"normal"}],"exp":30,"feedPerDay":2,"id":"pet_treat_rusk","shop":{"goldPerLevel":15,"npc":"trainer","perDay":2},"tradable":true},
+    {"drops":[{"chance":0.15,"source":"elite"},{"chance":0.3,"source":"elite2"},{"chance":0.25,"source":"fishChest"},{"chance":0.02,"source":"herb"}],"exp":120,"id":"pet_treat_honey","tradable":false},
+    {"drops":[{"chance":0.4,"source":"boss"},{"chance":1,"source":"worldBoss"}],"exp":400,"id":"pet_treat_bone","tradable":false}
+  ]
+}

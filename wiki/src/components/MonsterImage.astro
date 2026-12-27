@@ -48,7 +48,7 @@ const mark = element ? `var(--vw-el-${element})` : kind === "boss" ? "var(--vw-z
       decoding="async"
     />
   ) : (
-    <div class="ph" role="img" aria-label={alt}><span class="mark" aria-hidden="true"></span></div>
+    <div class="ph" role={alt ? "img" : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : "true"}><span class="mark" aria-hidden="true"></span></div>
   )}
 </div>
 <style>

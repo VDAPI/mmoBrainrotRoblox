@@ -1,0 +1,17 @@
+{
+  "brewSeconds": 8,
+  "goldPerLevel": 20,
+  "lookMinutesMax": 20,
+  "lookMinutesMin": 15,
+  "looks": 26,
+  "maxIngredients": 3,
+  "minIngredients": 2,
+  "murkySeconds": 120,
+  "recipes": 30,
+  "useful": [
+    {"effect":{"en":"Every 3rd herb or ore gathering gives 1 more","pl":"Co 3. zbiór ziół lub rudy daje 1 więcej"},"id":"strange_gatherer","minutes":30},
+    {"effect":{"en":"Easier fishing: a wider zone, a slower marker","pl":"Łowienie łatwiejsze: szersze pole, wolniejszy znacznik"},"id":"strange_angler","minutes":30},
+    {"effect":{"en":"+10 % walking speed out of combat","pl":"+10 % szybkości chodu poza walką"},"id":"strange_lightfoot","minutes":20},
+    {"effect":{"en":"Nearby herbs and ore veins on the minimap","pl":"Pobliskie zioła i żyły rudy na minimapie"},"id":"strange_tracker","minutes":20}
+  ]
+}

@@ -1,9 +1,9 @@
 ---
 title: How rankings work
-description: "The level ranking, class rankings, the Hall of Fame, the weekly experience, guilds and the arena: what counts, how often it refreshes and who wins a tie."
+description: "The weekly ranking and Diligence Points, level and classes, guilds, the arena and the Hall of Fame: what counts and who wins a tie."
 key: rankings
 order: 15
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Rankings, Players]
 ---
 
@@ -13,7 +13,7 @@ Rankings count only the game: level, experience, the arena rating and event poin
 
 ## Where to see them
 
-You open the "Rankings" window from the on-screen menu or with <Key action="win_rankings" />. It has a tab per board, your own line with your place at the top and the time of the last refresh at the bottom. The top ten of the level ranking and the Hall of Fame are also on the board by the town hall, next to marble statues of the best in their class poses, with gilded trims and lights at night. Some boards are also on the <Link to="rankings">rankings page of the wiki</Link>.
+You open the "Rankings" window from the on-screen menu or with <Key action="win_rankings" />. It has five tabs: This week, Level, Guilds, Arena and Fame. It shows your own line with your place and the time of the last refresh. The board by the town hall shows the highest levels, last week's winners and the Hall of Fame, next to statues of the first Hall of Fame character of each class. Some boards are also on the <Link to="rankings">rankings page of the wiki</Link>.
 
 Rankings are shared by all servers. When the Roblox services do not answer, the window says plainly that it shows this server only instead of an empty list. Boards refresh every few minutes, so a new level may show up with a delay.
 
@@ -23,20 +23,22 @@ The level ranking covers every character, and separate boards cover each class. 
 
 ## Hall of Fame
 
-The first characters of each class to reach the highest level enter the Hall of Fame for good. The entry never goes away and cannot be lost. Free places show as empty rows in the window.
+The first characters of each class to reach the highest level enter the Hall of Fame on the Fame tab for good. The entry never goes away and cannot be lost. Free places show as empty rows in the window. The Fame tab also lists the winners of the last weeks.
 
-## Time played
+## This week
 
-The "Time played" board counts the whole minutes played on a character. Like the other boards it has a line with your place, and the rankings window shows a podium of the top three above the table.
+The weekly ranking counts **Diligence Points**. One point is a minute of typical EXP gain at your level, so low and high levels have equal chances. EXP from monsters, bosses, quests, contracts and events counts. EXP bonuses, Auto Hunt and monsters pulled by the Cloak of Luring do not.
 
-## Weekly experience
+The points are shared by the whole account. You earn them from a certain level and up to a daily limit, both shown in the rankings window. The week starts on Monday at midnight UTC. On equal points, whoever got there first stands higher.
 
-The weekly board counts experience earned since Monday midnight UTC: from monsters, bosses, quests, contracts and world events. Players compete in level ranges, and the range follows the character's level. After the week ends, the three best characters of each range get Dragon Shards by mail and a title for a week. One server pays, once a week.
+- **Three personal goals** can be claimed in the window as soon as you reach them: gold with potions, upgrade essences and an item for your class.
+- **The top tenth** of the players gets a title for a week.
+- **The top ten** get Dragon Shards by mail, and the top three a title as well.
 
 ## Guilds
 
-The guild ranking adds up the levels of the highest members. On an equal score the older guild stands higher.
+A guild's score is the sum of the Diligence Points of its best members this week. On Monday every guild starts from zero.
 
 ## Arena
 
-The arena tabs show the season rating in each level range, separately for one on one and three on three. The rating rules are on the <Link to="mechanics" id="arena">Arena</Link> page.
+The Arena tab shows the season rating in each level range, separately for one on one and three on three. You need at least <Stat path="arena.season.minPlayed" /> rated matches in a mode to enter its board. The rating rules are on the <Link to="mechanics" id="arena">Arena</Link> page.

@@ -843,6 +843,42 @@
       ],
       "variant": "elite2"
     },
+    "gargoyle": {
+      "asset": true,
+      "bytes": 16432,
+      "hash": "bc2d2e65bcf1b5e0ca2233d5c83866bc46913a23feb022d304b3a74c0efdf71d",
+      "id": "gargoyle",
+      "kind": "monster",
+      "outputs": [
+        "gargoyle.webp",
+        "gargoyle-128.webp"
+      ],
+      "variant": "normal"
+    },
+    "gargoyle-elite": {
+      "asset": true,
+      "bytes": 16890,
+      "hash": "324d3c8ab93a13244f590adfa857d092097fe2c5469694a9c10652324e885b50",
+      "id": "gargoyle",
+      "kind": "monster",
+      "outputs": [
+        "gargoyle-elite.webp",
+        "gargoyle-elite-128.webp"
+      ],
+      "variant": "elite"
+    },
+    "gargoyle-elite2": {
+      "asset": true,
+      "bytes": 16982,
+      "hash": "383a420157d2bfb2cee6ef4968302b822a74d7ea399cac709e28849ef3702751",
+      "id": "gargoyle",
+      "kind": "monster",
+      "outputs": [
+        "gargoyle-elite2.webp",
+        "gargoyle-elite2-128.webp"
+      ],
+      "variant": "elite2"
+    },
     "ghoul": {
       "asset": false,
       "bytes": 25408,
@@ -1070,6 +1106,42 @@
       "outputs": [
         "iceWolf-elite2.webp",
         "iceWolf-elite2-128.webp"
+      ],
+      "variant": "elite2"
+    },
+    "iceWraith": {
+      "asset": true,
+      "bytes": 24288,
+      "hash": "3781e0df66a2d190b6fbd01d3e744e2110c3d9dc87ec2d8de636417b58b1df0d",
+      "id": "iceWraith",
+      "kind": "monster",
+      "outputs": [
+        "iceWraith.webp",
+        "iceWraith-128.webp"
+      ],
+      "variant": "normal"
+    },
+    "iceWraith-elite": {
+      "asset": true,
+      "bytes": 23636,
+      "hash": "bdf358b1aeaf7f4ede776101d070b1d1afbf80de932f40104ce76a9c3fd70e97",
+      "id": "iceWraith",
+      "kind": "monster",
+      "outputs": [
+        "iceWraith-elite.webp",
+        "iceWraith-elite-128.webp"
+      ],
+      "variant": "elite"
+    },
+    "iceWraith-elite2": {
+      "asset": true,
+      "bytes": 27622,
+      "hash": "3a23f9bc850f0c41af2bc6ce547a4f56d63583f0c1061840833d0a846cd1c8a2",
+      "id": "iceWraith",
+      "kind": "monster",
+      "outputs": [
+        "iceWraith-elite2.webp",
+        "iceWraith-elite2-128.webp"
       ],
       "variant": "elite2"
     },
@@ -1520,6 +1592,42 @@
       ],
       "variant": "elite2"
     },
+    "shoreCrab": {
+      "asset": true,
+      "bytes": 21524,
+      "hash": "1c1c4a289df3107bc54a08dd03a674c7380d56fc57ec0c6b46e420fb5dfa5199",
+      "id": "shoreCrab",
+      "kind": "monster",
+      "outputs": [
+        "shoreCrab.webp",
+        "shoreCrab-128.webp"
+      ],
+      "variant": "normal"
+    },
+    "shoreCrab-elite": {
+      "asset": true,
+      "bytes": 24576,
+      "hash": "20573e2374ce64ea4c7663fbbf403257f0a8bacaee8b34512d9d940e4d16f7e4",
+      "id": "shoreCrab",
+      "kind": "monster",
+      "outputs": [
+        "shoreCrab-elite.webp",
+        "shoreCrab-elite-128.webp"
+      ],
+      "variant": "elite"
+    },
+    "shoreCrab-elite2": {
+      "asset": true,
+      "bytes": 25382,
+      "hash": "37ae1986384b48e686b7f503f443a92e09617a71685798eaf5d3ba6a815340d5",
+      "id": "shoreCrab",
+      "kind": "monster",
+      "outputs": [
+        "shoreCrab-elite2.webp",
+        "shoreCrab-elite2-128.webp"
+      ],
+      "variant": "elite2"
+    },
     "skeletonGuard": {
       "asset": false,
       "bytes": 22080,
@@ -1553,6 +1661,42 @@
       "outputs": [
         "skeletonGuard-elite2.webp",
         "skeletonGuard-elite2-128.webp"
+      ],
+      "variant": "elite2"
+    },
+    "smuggler": {
+      "asset": true,
+      "bytes": 18600,
+      "hash": "4af4ab792d1bd6a193ed7cbc7a78ae9ea15a62f378d6a9fd9b6971911cb44b05",
+      "id": "smuggler",
+      "kind": "monster",
+      "outputs": [
+        "smuggler.webp",
+        "smuggler-128.webp"
+      ],
+      "variant": "normal"
+    },
+    "smuggler-elite": {
+      "asset": true,
+      "bytes": 23122,
+      "hash": "900e55282fffc0273a867a998e5ec8ac2d55b927acc80b7d44ae1c6ba709b3b5",
+      "id": "smuggler",
+      "kind": "monster",
+      "outputs": [
+        "smuggler-elite.webp",
+        "smuggler-elite-128.webp"
+      ],
+      "variant": "elite"
+    },
+    "smuggler-elite2": {
+      "asset": true,
+      "bytes": 23402,
+      "hash": "9eacbfe0d2f08f57ae958e4aac220ad02084e124a8f97f31eb316e9c541b231c",
+      "id": "smuggler",
+      "kind": "monster",
+      "outputs": [
+        "smuggler-elite2.webp",
+        "smuggler-elite2-128.webp"
       ],
       "variant": "elite2"
     },
@@ -1697,6 +1841,42 @@
       "outputs": [
         "swampTroll-elite2.webp",
         "swampTroll-elite2-128.webp"
+      ],
+      "variant": "elite2"
+    },
+    "tombScarab": {
+      "asset": true,
+      "bytes": 25600,
+      "hash": "80033b27f191a8e196e39b5ce194d0b5375b30ab345295397b155d54ccf23b71",
+      "id": "tombScarab",
+      "kind": "monster",
+      "outputs": [
+        "tombScarab.webp",
+        "tombScarab-128.webp"
+      ],
+      "variant": "normal"
+    },
+    "tombScarab-elite": {
+      "asset": true,
+      "bytes": 27628,
+      "hash": "b6a77a9c1e1be2ebe912cd5ee8b292fadcbad8200e48b3d495d09d66ee00632a",
+      "id": "tombScarab",
+      "kind": "monster",
+      "outputs": [
+        "tombScarab-elite.webp",
+        "tombScarab-elite-128.webp"
+      ],
+      "variant": "elite"
+    },
+    "tombScarab-elite2": {
+      "asset": true,
+      "bytes": 29982,
+      "hash": "9684c93dd69ea4c9a834163e6fb10987c9a0e2a41128a27b33fe20e3bd2536d0",
+      "id": "tombScarab",
+      "kind": "monster",
+      "outputs": [
+        "tombScarab-elite2.webp",
+        "tombScarab-elite2-128.webp"
       ],
       "variant": "elite2"
     },

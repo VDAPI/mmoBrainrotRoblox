@@ -3,7 +3,7 @@ title: Combat
 description: "How the game counts damage step by step, how much armour stops, how elements, crits and dodges work and how monster ranks differ."
 key: combat
 order: 1
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Damage, Monsters]
 ---
 
@@ -15,15 +15,18 @@ The server counts everything, in this order:
 2. **Strength of the blow.** Your attack (physical or magic) times the skill multiplier.
 3. **Armour.** The target's defence (after your armour penetration) stops part of the damage, a smaller part the higher your level. Magic uses magic resistance the same way.
 4. **Randomness.** The result is multiplied by a value from <Stat path="mechanics.combat.randomMin" format="frac" /> to <Stat path="mechanics.combat.randomMax" format="frac" />.
-5. **Critical hit.** The base chance is <Stat path="mechanics.formula.critBase" format="pct" />, at most <Stat path="stats.stats[critChance].cap" format="pct" />. A crit deals <Stat path="mechanics.formula.critDmgBase" format="pct" /> damage.
-6. **Element.** The target's resistance to the attack's element reduces the damage, by at most <Stat path="stats.stats[resFire].cap" format="pct" />.
-7. **PvP.** Against a player the result is multiplied by <Stat path="mechanics.combat.pvpModifier" format="frac" />.
+5. **Level advantage.** When you and a monster are at least <Stat path="mechanics.combat.levelGapFrom" /> levels apart, the higher one deals <Stat path="mechanics.combat.levelGapDmg" format="frac" /> more damage and has <Stat path="mechanics.combat.levelGapCrit" format="pct" /> more crit chance for every level of the gap. At most <Stat path="mechanics.combat.levelGapMaxSteps" /> levels count. This rule does not work between players.
+6. **Critical hit.** The base chance is <Stat path="mechanics.formula.critBase" format="pct" />, at most <Stat path="stats.stats[critChance].cap" format="pct" />. A crit deals <Stat path="mechanics.formula.critDmgBase" format="pct" /> damage.
+7. **Element.** The target's resistance to the attack's element reduces the damage, by at most <Stat path="stats.stats[resFire].cap" format="pct" />.
+8. **PvP.** Damage against a player is much lower (see <Link to="mechanics" id="pvp">PvP</Link>).
+
+Block is a separate chance, at most <Stat path="mechanics.combat.blockCap" format="pct" />.
 
 Every hit deals at least <Stat path="mechanics.combat.minDamage" /> point of damage.
 
 ## Armour
 
-The table shows the share of damage armour stops against an attacker of a given level. The same armour protects less and less against stronger enemies, so replace your armour as you level.
+The table shows the share of damage armour stops against an attacker of a given level. The same armour protects less and less against stronger enemies, so replace your armour as you level. Against monsters your defence counts <Stat path="mechanics.combat.playerArmorMul" format="x" />, so look up that higher value in the table. Against players the defence from the character window counts.
 
 <ReductionTable />
 
@@ -39,27 +42,29 @@ A basic melee attack reaches <Stat path="mechanics.combat.meleeRange" /> studs, 
 
 ## Monster ranks
 
-Elites are bigger, stronger and higher level than normal monsters of their kind. Elite II fight like a small boss and need a party.
+Elites are bigger, stronger and higher level than normal monsters of their kind. You meet them in caves, and on the hunting grounds one of the groups is led by an Elite. Elite II fight like a small boss and need a party.
 
-**Level lock.** Elites, Elite IIs, dungeon bosses and their helpers cannot be hurt by a character <Stat path="mechanics.levelLockGap" /> or more levels above them. Such a character sees such a target greyed out with a lock and "Too high a level (max N)": it deals no damage (areas, burning and poison included), gets no loot or experience from it and cannot enter that boss's dungeon. Nor can it heal, shield or buff an ally fighting such a monster (no "support from above"); outside such a fight it supports as usual. This keeps the Elites for the players of their band. Normal monsters, the world boss and world events have no lock.
+**Level lock.** Elites, dungeon bosses and their helpers cannot be hurt by a character <Stat path="mechanics.levelLockGap" /> or more levels above them. Elite IIs lock only at a much larger gap. Such a character sees such a target greyed out with a lock and "Too high a level (max N)": it deals no damage (areas, burning and poison included), gets no loot or experience from it and cannot enter that boss's dungeon. Nor can it heal, shield or buff an ally fighting such a monster (no "support from above"); outside such a fight it supports as usual. This keeps the Elites for the players of their band. Normal monsters, the world boss and world events have no lock.
 
-An Elite II announces a **Crushing Blow**: a dark crimson circle under its target that you must leave before it lands. At its own level it takes a big part of your health, and the higher it is above you, the more dangerous it gets: a few levels above you it kills in one hit. Running away does not save you: the Elite II throws at a target that keeps it at a distance (the harder, the lower the target is below it), pounces on it, and announces the Crushing Blow from afar too. An ordinary Elite has a **Heavy Blow**, a cone in front of it to dodge.
+An Elite II announces a **Crushing Blow**: a dark crimson circle under its target that you must leave before it lands. At its own level it takes a big part of your health, and the higher it is above you, the more dangerous it gets: a few levels above you it kills in one hit. Running away does not save you: the Elite II throws at a target that keeps it at a distance (the harder, the lower the target is below it), pounces on it, and announces the Crushing Blow from afar too. An ordinary Elite has a **Heavy Blow**, a cone in front of it to dodge, and a weaker version of its kind's ability. Normal monsters have one light, announced ability too. Elite abilities can poison, burn or slow you, but they never stun. Your stun interrupts a monster's ability, except a boss's.
 
 Every Elite II has its own two or three kinds of items (for example only a helmet, gloves and an off-hand): its bestiary card and the cave page say what it drops. In every level band the Elite IIs together drop the whole equipment, weapons and jewellery too. Every cave has two of them, in distant rooms, each with its own respawn and different loot.
 
-The region maps also have **lairs** marked with a skull: a small corner with an Elite II in the middle, its guards around it and gathering nodes at the edge. A lair's Elite II has its own loot like the cave ones, but it comes back less often and quietly: the map only shows the place, never whether the Elite II is alive. Lairs keep the zone of their map, and Auto Hunt, the Cloak of Luring and world events leave them alone. Every region page lists its lairs.
+The region maps also have **lairs**: a small corner with an Elite II in the middle, its guards around it and gathering nodes at the edge. A lair's Elite II has its own loot like the cave ones, but it comes back less often and quietly: the map only shows the place, never whether the Elite II is alive. Lairs keep the zone of their map, and Auto Hunt, the Cloak of Luring and world events leave them alone. Every region page lists its lairs.
 
 <VariantTable />
 
-Monsters in a group hit weaker one by one but attack together. Monsters far below your level (<Stat path="mechanics.combat.passiveLevelGap" /> levels or more) do not attack first.
+Boss health is set separately and grows with the number of players in the fight. Two Elites fighting as a pair are weaker one by one.
+
+Monsters in a group hit weaker one by one but attack together. Monsters far below your level (<Stat path="mechanics.combat.passiveLevelGap" /> levels or more) do not attack first, and neither do animals of the lowest levels. Humanoids at low health may run away once and call a nearby group. Undead and elementals never run.
 
 ## Attacks to dodge
 
-A melee monster winds up first. If you step out of its reach meanwhile, the blow hits thin air. Archers and casters shoot real projectiles that fly to where you will be a moment later; regular dodge and block still protect you, and a late change of direction helps too. An Elite II throws a boulder or a dark bolt at a fleeing target.
+A melee monster winds up first. A step back does not save you from a regular blow: the dodge stat or a block does. Moving avoids red zones and projectiles. Archers and casters shoot real projectiles that fly to where you will be a moment later; regular dodge and block still protect you, and a late change of direction helps too. An Elite II throws a boulder or a dark bolt at a fleeing target.
 
 Dungeon bosses and the world boss have patterns you escape by moving: projectiles that chase you or bounce off the arena's walls, projectiles falling from the sky onto a circle, waves running along the ground (a wall with a gap in it), low rings to jump over and turning breath cones. Every pattern warns on the ground or in the air before it can hit, and one volley hits you only a few times at most. Dodge from your stats does not protect you from these hazards: only moving does. From the second phase there are more patterns. What each boss does is on its page among the <Link to="bosses">bosses</Link>.
 
-A heavy blow on you flashes red at the screen's edges and shakes the camera; you can turn the shake off in the settings.
+A heavy blow on you lights up the screen's edges and shakes the camera. The "Hit feel" slider on the Combat tab of the settings sets how strong this is.
 
 ## Level colour
 

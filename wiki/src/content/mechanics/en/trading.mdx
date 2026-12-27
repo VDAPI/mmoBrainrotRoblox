@@ -3,22 +3,22 @@ title: Trading
 description: "Trading with players, the auction house with its deposit and fee, mail, selling to merchants and sharing loot in a party."
 key: trading
 order: 7
-updated: 2026-10-08
+updated: 2026-12-27
 tags: [Gold, Auctions]
 ---
 
 ## Trading with a player
 
-Click a player and choose trade. You must stand at most <Stat path="mechanics.config.TradeRange" /> studs apart, and the invitation waits <Stat path="mechanics.config.TradeInviteSeconds" format="s" />.
+Click a player and choose trade. You must stand at most <Stat path="mechanics.config.TradeRange" /> studs apart, and the invitation waits <Stat path="mechanics.config.TradeInviteSeconds" format="s" />. Trading opens after a character's first levels and does not work in combat. In the settings you choose who may invite you.
 
-- Each of you puts items and gold on your side of the window.
-- You both click “Accept”. Any change on either side cancels the acceptance.
+- Each of you puts items and gold on your side of the window. You can give just a part of a stack.
+- You both click “Accept”. Any change of the offer on either side cancels the acceptance and makes the next countdown longer.
 - After accepting there is a <Stat path="mechanics.config.TradeConfirmDelay" format="s" /> countdown, then “Confirm”. The trade happens completely or not at all.
-- Only unbound items can be traded. A <Item id="scroll_unbind" /> unbinds an item.
+- Only unbound items can be traded. A <Item id="scroll_unbind" /> unbinds an item. Gold bought in the premium shop cannot be traded.
 
 ## Auction house
 
-The auction house in the Merchants' Hall works across servers: you list an item for gold and someone buys it at once, with no bidding.
+The auction house in the Cloth Hall works across servers: you list an item for gold and someone buys it at once, with no bidding. Materials and consumables can also be bought as a part of a stack.
 
 - Listing costs a deposit of <Stat path="mechanics.market.auction.depositPct" format="pct" /> of the price. It comes back with the payment; if you cancel the listing, you lose it.
 - The house takes a <Stat path="mechanics.market.auction.feePct" format="pct" /> fee from the sale.
@@ -29,12 +29,14 @@ The auction house in the Merchants' Hall works across servers: you list an item 
 
 ## Mail
 
-You collect mail from <Npc id="auctioneer" />, also after you come back to the game. A parcel waits <Stat path="mechanics.market.mail.lifetimeDays" /> days, holds up to <Stat path="mechanics.market.mail.maxItemsPerParcel" /> items, and an account can have at most <Stat path="mechanics.market.mail.maxParcels" /> parcels.
+You collect mail at the mailboxes in the city and the settlements and from <Npc id="auctioneer" />, also after you come back to the game. From a certain level you can also send a letter with gold and items yourself, for a fee. A parcel holds up to <Stat path="mechanics.market.mail.maxItemsPerParcel" /> items.
+
+Nothing is lost. A player's letter waits <Stat path="mechanics.market.mail.lifetimeDays" /> days and then goes back to its sender. Auction gold and rewards from the game wait with no time limit. An account can have at most <Stat path="mechanics.market.mail.maxParcels" /> parcels from players at once.
 
 ## Merchants in the city
 
-Every merchant buys items at their value. The value and the merchant price of every item are in the <Link to="items">item database</Link>. Items that cannot be sold and locked items stay in your backpack.
+Every merchant buys items at their value. The value and the merchant price of every item are in the <Link to="items">item database</Link>. Items that cannot be sold and locked items stay in your backpack. One button sells all your junk, and you can buy a mistake back from the same merchant.
 
 ## Loot in a party
 
-Gold from a monster defeated by a party forms a pool like EXP (it grows with every fighting member) and is split evenly. Each item is rolled separately among the members nearby: if the item is for a specific class, players of that class get it first, and if nobody has that class, everybody rolls. Materials and herbs are rolled among everybody. The party chat tells who got what. A loot bag stays on the ground for <Stat path="mechanics.config.LootLifetime" format="min" />.
+Gold from a monster defeated by a party forms a pool like EXP (it grows with every fighting member) and is split evenly. Each item goes separately to one of the members nearby. An item for a specific class goes to players of that class first, and to everybody if nobody has that class. Equipment from Heroic up goes by turns, the game rolls the rest. The party chat tells who got what. A loot bag stays on the ground for <Stat path="mechanics.config.LootLifetime" format="min" />. At first only its owner can pick it up, later anyone can.

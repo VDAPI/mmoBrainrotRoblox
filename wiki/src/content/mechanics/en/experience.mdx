@@ -3,7 +3,7 @@ title: Experience
 description: "How much EXP each level needs, what monsters give, how the level gap changes the reward and what gives extra experience."
 key: experience
 order: 3
-updated: 2026-10-16
+updated: 2026-12-27
 tags: [Levels, Monsters]
 ---
 
@@ -33,11 +33,18 @@ The colour of the level above a monster tells you whether it is worth fighting:
 
 ## Party
 
-In a party, a monster's EXP and gold form a pool that grows with every member nearby and is split evenly, so everyone gets more than with a plain split. Each member then applies their own penalty or bonus for the level gap, and different classes in the party add their own bonus. A member who does not fight, or one far weaker than the monster, does not grow the pool and gets a plain share. A party also kills faster and more safely, so it pays off more than playing alone.
+In a party, a monster's EXP and gold form a pool that grows with every member nearby and is split evenly, so everyone gets more than with a plain split. Each member then applies their own penalty or bonus for the level gap, and different classes in the party add their own bonus. A member who does not fight, or one far weaker than the monster, does not grow the pool and gets a plain share. Someone who fell just before the monster died still gets their share. A party also kills faster and more safely, so it pays off more than playing alone.
 
 ## Extra sources
 
 - **Quests** of the main story and side quests give a fixed EXP reward (see <Link to="quests">Quests</Link>).
-- **Daily contracts** from the Contract Board: <Stat path="quests.daily.perDay" /> a day, the reward grows with your level.
+- **Daily contracts** from the Contract Board: you pick from several notices, and <Stat path="quests.daily.perDay" /> a day pay a reward. It grows with your level.
+- **World events** reward taking part with experience.
 - **The Fortune line** of blessings and gear bonuses raise the EXP you gain (see <Link to="mechanics" id="blessings">Blessings</Link>).
 - **Guild skills** can add an EXP bonus for every member.
+
+Auto Hunt gives less EXP and gold than playing yourself.
+
+## Freezing EXP
+
+<Npc id="oblivion_monk" /> in the city stops your EXP gain for a chosen time in return for gold, for example when you want to stay in your arena range. EXP from that time is lost, not saved for later.

@@ -3,7 +3,7 @@ title: Statystyki
 description: "Cztery atrybuty, punkty za poziom, jak atrybuty zmieniają się w życie, atak i obronę, limity statystyk i reset punktów."
 key: stats
 order: 2
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Atrybuty, Postać]
 ---
 
@@ -21,13 +21,15 @@ Za każdy awans dostajesz <Stat path="progression.statPointsPerLevel" /> punktó
 
 Atrybuty zamieniają się w statystyki według wzorów gry. Bonusy z ekwipunku, błogosławieństw i gildii dochodzą na końcu. Zręczność daje pełną premię do krytyka, szybkości ataku i uniku do <Stat path="mechanics.dexRatingLevel" format="lvl" />; potem każdy punkt daje proporcjonalnie mniej, a atak ze Zręczności się nie zmienia.
 
-Energia odnawia się wolniej w walce niż poza nią (<Stat path="stats.formula.energyRegenBase" /> na sekundę poza walką, w walce <Stat path="stats.formula.energyRegenCombatMul" format="x" /> tego), więc w dłuższej walce Wojownik i Łowca piją mikstury energii. Premie do regeneracji energii z ekwipunku i ścieżek działają w walce w pełni.
+Energia odnawia się wolniej w walce niż poza nią (<Stat path="stats.formula.energyRegenBase" /> na sekundę poza walką, w walce <Stat path="stats.formula.energyRegenCombatMul" format="x" /> tego), więc w dłuższej walce Wojownik i Łowca piją mikstury energii. Premie do regeneracji energii z ekwipunku i kierunków działają w walce w pełni.
+
+Po <Stat path="mechanics.config.CombatTimeout" format="s" /> bez walki odpoczywasz: tempo rośnie przez chwilę do <Stat path="mechanics.formula.hpRegenPct" format="pct" /> życia i <Stat path="mechanics.formula.manaRestPct" format="pct" /> many na sekundę.
 
 <StatFormulaTable />
 
 ## Przedmioty Legendarne i Mityczne
 
-Legendarny i Mityczny są niewiele silniejsze w statystykach od Heroicznego (mnożnik bazy <Stat path="rarities.rarities[legendary].baseMul" format="x" /> i <Stat path="rarities.rarities[mythic].baseMul" format="x" /> wobec <Stat path="rarities.rarities[heroic].baseMul" format="x" />); wyróżniają je efekty zmieniające umiejętności klasy. Legendarny ma <Stat path="rarities.rarities[legendary].legendaryEffects" /> efekt z puli legendarnej klasy, Mityczny <Stat path="rarities.rarities[mythic].legendaryEffects" /> legendarny i <Stat path="rarities.rarities[mythic].mythicEffects" /> mityczny, na przykład Meteor rozpadający się na mniejsze wybuchy albo Szarża ogłuszająca dłużej. Efekt działa tylko dla swojej klasy, razem z przełomami i węzłami ścieżki, a ten sam efekt z dwóch przedmiotów działa raz. Efekty, które może wylosować przedmiot, są na jego stronie.
+Legendarny i Mityczny są niewiele silniejsze w statystykach od Heroicznego (mnożnik bazy <Stat path="rarities.rarities[legendary].baseMul" format="x" /> i <Stat path="rarities.rarities[mythic].baseMul" format="x" /> wobec <Stat path="rarities.rarities[heroic].baseMul" format="x" />); wyróżniają je efekty zmieniające umiejętności klasy. Legendarny ma <Stat path="rarities.rarities[legendary].legendaryEffects" /> efekt z puli legendarnej klasy, Mityczny <Stat path="rarities.rarities[mythic].legendaryEffects" /> legendarny i <Stat path="rarities.rarities[mythic].mythicEffects" /> mityczny, na przykład Meteor rozpadający się na mniejsze wybuchy albo Szarża ogłuszająca dłużej. Efekt działa tylko dla swojej klasy, razem z przełomami i węzłami kierunków, a ten sam efekt z dwóch przedmiotów działa raz. Efekty, które może wylosować przedmiot, są na jego stronie.
 
 ## Limity
 
@@ -37,4 +39,6 @@ Niektóre statystyki mają górną granicę. Nadmiar ponad limit nic nie daje, w
 
 ## Reset punktów
 
-Rozdane punkty atrybutów cofniesz <Item id="scroll_oblivion" />: kupisz go u nauczyciela w mieście, a cena rośnie z poziomem. <Item id="scroll_skillreset" /> resetuje naraz rangi wszystkich pul broni i węzły kierunków; sprzedaje go nauczyciel i sklep premium.
+Rozdane punkty atrybutów cofa <Item id="scroll_oblivion" />: kupisz go u nauczyciela w mieście, a cena rośnie z poziomem. Zwój działa na aktywny zestaw postaci.
+
+Umiejętności zmieniasz za darmo do <Stat path="skills.rules.freeRespecLevel" format="lvl" />, wszędzie poza walką. Potem cofnięcie pojedynczej rangi kosztuje złoto i działa w mieście albo przy wejściu do lochu, a pełny reset wymaga przedmiotu <Item id="scroll_skillreset" />. Zwój resetuje rangi wszystkich pul broni i węzły kierunków aktywnego zestawu, a wybrane przełomy zostają. Sprzedaje go nauczyciel i sklep premium.

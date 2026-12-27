@@ -1,7 +1,7 @@
 ---
 // PvP events on the clock (S131): arena.json (Data/ScheduledEvents, Data/Arena.TOURNEY). `event` = "bloodMoon" (slots,
-// length, warnings, regions, points, rewards) or "tourney" (slot, signups, places, rewards). Times are UTC, as the game
-// counts them; no conversion (the page says "UTC time"). Dragon Shards only as "yes", never an amount.
+// length, warnings, regions, points, rewards) or "tourney" (slot, signups, places, rewards). The Blood Moon's slots are
+// UTC, the tournament's slot is Polish time (Data/ScheduledEvents `tz`); no conversion, the labels name the zone. Dragon Shards only as "yes", never an amount.
 import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
@@ -32,10 +32,16 @@ const parts = (r: Reward): string[] => {
 };
 const moon = arena.bloodMoon;
 const cup = arena.tourney;
+const zone =
+  event === "bloodMoon"
+    ? { when: t(lang, "sched.when"), note: t(lang, "sched.utc") }
+    : lang === "en"
+      ? { when: "When (Polish time)", note: "Times in Polish time, summer and winter." }
+      : { when: "Kiedy (czas polski)", note: "Godziny w czasie polskim, latem i zimą." };
 const rows: [string, string][] =
   event === "bloodMoon"
     ? [
-        [t(lang, "sched.when"), moon.slots.map(slotText).join(", ")],
+        [zone.when, moon.slots.map(slotText).join(", ")],
         [t(lang, "sched.length"), `${n(moon.durationMin)} min`],
         [t(lang, "sched.warn"), moon.warnMin.map((m) => `${n(m)} min`).join(", ")],
         [t(lang, "sched.regions"), moon.regions.map((x) => name(x, lang)).join(", ")],
@@ -48,7 +54,7 @@ const rows: [string, string][] =
         [t(lang, "sched.eliteChance"), `${n(Math.round(moon.eliteChance * 100))}%`],
       ]
     : [
-        [t(lang, "sched.when"), slotText(cup.slot)],
+        [zone.when, slotText(cup.slot)],
         [t(lang, "sched.signup"), t(lang, "sched.signupRange", { from: cup.signupFromMin, to: cup.signupToMin })],
         [t(lang, "sched.cap"), n(cup.cap)],
         [t(lang, "sched.minPlayers"), n(cup.minPlayers)],
@@ -66,7 +72,7 @@ const rewards = event === "bloodMoon" ? moon.rewards : cup.rewards;
     ))}
   </tbody>
 </table>
-<p class="vw-label utc">{t(lang, "sched.utc")}</p>
+<p class="vw-label utc">{zone.note}</p>
 <table class="vw-table vw-table--plain">
   <caption class="vw-sr">{t(lang, "sched.rewards")}</caption>
   <thead><tr><th scope="col">{t(lang, "sched.place")}</th><th scope="col">{t(lang, "sched.rewards")}</th></tr></thead>

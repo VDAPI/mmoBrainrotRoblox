@@ -3,7 +3,7 @@ title: Arena
 description: "The ranked arena at the Ristalle: ranges, the queue, one on one and three on three rules, rating and seasons, Arena Tokens, the shop and rewards."
 key: arena
 order: 16
-updated: 2026-10-15
+updated: 2026-12-27
 tags: [Arena, PvP]
 ---
 
@@ -25,7 +25,7 @@ A match against another server is played on a separate arena server: the game mo
 
 ## Match rules
 
-One on one is played to two won rounds; three on three is one round won by the team with fighters left standing. Every round starts with full health, mana and ready skills. You have a few potions for the whole match. When time runs out, the side with the larger share of health wins. Leaving the sand loses the round, leaving the game loses the match.
+One on one is played to two won rounds; three on three is one round won by the team with fighters left standing. A defeated fighter waits on the bench until the round ends. Every round starts with full health, mana and ready skills. You have a few potions for the whole match. When time runs out, the side with the larger share of health wins (a team adds up its members). Leaving the sand loses the round, leaving the game loses the match. You can also surrender some time into a round: that is a loss without tokens.
 
 The Elixir of Wholeness and the Cloak of Luring do not work in the arena, mounts are not allowed, and blessings are suspended (their time keeps running).
 
@@ -43,12 +43,12 @@ Every match pays Arena Tokens, the first matches of a day more. Tokens from matc
 
 ## The arena shop
 
-The Arena Master sells arena cosmetics, blessings up to Heroic rarity and Stones of Return for tokens. Things from this shop are bound to the character. Tokens cannot be bought.
+The Arena Master sells arena cosmetics, blessings up to Heroic rarity, Stones of Return, and upgrade stones and essences for tokens, the last two in small weekly amounts. Things from this shop are bound to the character. Tokens cannot be bought.
 
 <ArenaTable part="shop" />
 
 ## Season rewards
 
-After a season ends, the reward of your best tier of that season arrives, as long as you played at least 5 rated matches in one mode. Titles start at Silver, and the frame and aura come from a different set every month. The best of each range with at least 5 matches in the mode go up in the Arena Gallery of Fame by the Ristalle.
+You get the reward of your best tier the first time you enter the game in the new season, as long as you played at least <Stat path="arena.season.minPlayed" /> rated matches in one mode. Bronze gives Arena Tokens, and titles start at Silver. The frame and aura come from a different set every month. The best of each range with at least <Stat path="arena.season.minPlayed" /> matches in the mode go up in the Arena Gallery of Fame by the Ristalle.
 
 <ArenaTable part="rewards" />

@@ -3,7 +3,7 @@ title: PvP
 description: "Strefy walki, przełącznik PvP, kto może cię zaatakować, mniejsze obrażenia między graczami, pojedynki i tytuły."
 key: pvp
 order: 6
-updated: 2026-12-15
+updated: 2026-12-27
 tags: [Strefy, Pojedynki]
 ---
 
@@ -15,9 +15,9 @@ Każda mapa ma kolor strefy. Kolor widzisz na banerze po wejściu na mapę i prz
 
 ## Przełącznik PvP
 
-Przełącznik to ikona w prawym dolnym rogu ekranu. Ma znaczenie tylko w żółtej strefie: w zielonej nikt nie walczy, w czerwonej walczą wszyscy.
+Na komputerze przełącznikiem jest kropka przy portrecie postaci. Na telefonie to okrągły przycisk w prawym dolnym rogu, widoczny w żółtej i czerwonej strefie. Przełącznik ma znaczenie tylko w żółtej strefie: w zielonej nikt nie walczy, w czerwonej PvP jest zawsze włączone.
 
-- Zmiana stanu trwa <Stat path="mechanics.config.PvpToggleDelay" format="s" />. Nad ikoną widzisz odliczanie.
+- Zmiana stanu trwa <Stat path="mechanics.config.PvpToggleDelay" format="s" />. W tym czasie widzisz odliczanie.
 - Przez <Stat path="mechanics.config.PvpCombatLock" format="s" /> po zadaniu albo otrzymaniu obrażeń od gracza nie wyłączysz PvP.
 - Kropka przy nicku mówi, co się dzieje: zielona to PvP wyłączone, czerwona to włączone albo wymuszone przez strefę, pulsująca to przełączanie, szara z kłódką to blokada.
 
@@ -27,9 +27,20 @@ Grupa i gildia chronią zawsze, niezależnie od strefy. Ochronę gildii może wy
 
 <PvpMatrix />
 
+### Ochrona słabszych
+
+Te zasady działają też w czerwonej strefie. Nie dotyczą pojedynków ani areny.
+
+- **Różnica poziomów.** Nie zaatakujesz gracza o wiele poziomów słabszego, chyba że sam cię przed chwilą uderzył. W stałych czerwonych strefach gracze o bardzo odległych poziomach nie walczą ze sobą wcale.
+- **Tarcza nowicjusza.** Postać na niskim poziomie nie walczy z graczami i nikt jej nie zaatakuje. Tarczę możesz zdjąć wcześniej, klikając jej ikonę, ale tego nie da się cofnąć.
+- **Zielona strefa.** Stojąc w niej, nikogo nie zaatakujesz, nawet gdy cel stoi poza nią.
+- **Boss świata.** W jego kręgu gracze nie walczą ze sobą.
+
 ## Walka z graczem
 
-- Obrażenia między graczami są mnożone przez <Stat path="mechanics.combat.pvpModifier" format="frac" />, więc walka trwa dłużej niż z potworem.
+- Obrażenia między graczami są mnożone przez około <Stat path="mechanics.combat.pvpModifier" format="frac" />, więc walka trwa dłużej niż z potworem. Na niskich poziomach mnożnik jest trochę wyższy, na wysokich niższy.
+- Jeden cios nie zabija od razu: z części ponad <Stat path="mechanics.combat.pvp.hitKnee" format="frac" /> maksymalnego życia celu liczy się tylko <Stat path="mechanics.combat.pvp.hitOver" format="frac" />.
+- Leczenie i tarcze w walce z graczem mają <Stat path="mechanics.combat.pvp.heal" format="frac" /> zwykłej siły.
 - Ogłuszenia, spowolnienia i inne efekty kontroli trwają na graczu <Stat path="mechanics.config.PvpCcMultiplier" format="frac" /> zwykłego czasu.
 - Zabójstwo liczy się graczowi, który ostatni trafił ofiarę w ciągu <Stat path="mechanics.config.PvpKillCredit" format="s" />.
 - Po odrodzeniu przez <Stat path="mechanics.config.RespawnShieldSeconds" format="s" /> nikt cię nie zaatakuje. Twój atak kończy tę ochronę od razu.
@@ -40,10 +51,10 @@ W żółtej strefie wyłącz PvP i odejdź: po zakończeniu blokady przełączni
 
 ## Pojedynki
 
-Kliknij gracza prawym przyciskiem i wybierz „Wyzwij na pojedynek”. Pojedynek toczy się tam, gdzie stoicie: na ziemi pojawia się krąg ze sztandarem, bez przenoszenia do miasta i bez kolejki. Działa w strefie żółtej i czerwonej, poza miastem, lochami i kręgiem bossa świata; na jednym serwerze może trwać wiele pojedynków naraz. Zaproszenie ważne jest <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> i pokazuje poziom, klasę i bilans pojedynków rywala. Przed walką jest odliczanie <Stat path="mechanics.config.DuelCountdown" format="s" />, a pojedynek trwa najwyżej <Stat path="mechanics.config.DuelTimeLimit" format="min" />. Walczycie do 1 HP, potem oboje macie pełne zdrowie; wyjście z kręgu to poddanie. Nikt inny nie może was bić, leczyć ani wejść do kręgu. Wynik widzą gracze w pobliżu oraz wasi znajomi i gildie. W ustawieniach (Społeczność) wybierzesz, kto może cię wyzywać: wszyscy, znajomi i gildia albo nikt.
+Kliknij gracza prawym przyciskiem i wybierz „Wyzwij na pojedynek”. Pojedynek toczy się tam, gdzie stoicie: na ziemi pojawia się krąg ze sztandarem, bez przenoszenia do miasta i bez kolejki. Działa w strefie żółtej i czerwonej, poza miastem, lochami i kręgiem bossa świata; na jednym serwerze może trwać wiele pojedynków naraz. Zaproszenie ważne jest <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> i pokazuje poziom, klasę i bilans pojedynków rywala. Przed walką jest odliczanie <Stat path="mechanics.config.DuelCountdown" format="s" />, a pojedynek trwa najwyżej <Stat path="mechanics.config.DuelTimeLimit" format="min" />. Walczycie, aż komuś zostanie jeden punkt życia, potem oboje macie pełne zdrowie; wyjście z kręgu to poddanie. Nikt inny nie może was bić, leczyć ani wejść do kręgu. Wynik widzą gracze w pobliżu oraz wasi znajomi i gildie. W ustawieniach (Społeczność) wybierzesz, kto może cię wyzywać: wszyscy, znajomi i gildia albo nikt.
 
 ## Tytuły
 
 Tytuły zdobywasz za poziom, wątek główny, pojedynki i walkę z graczami. Wybrany tytuł widać nad twoją głową.
 
-<TitleTable />
+<TitleTable kinds={["level", "mainDone", "duelsWon", "pvpKills"]} />

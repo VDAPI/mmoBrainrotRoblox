@@ -510,6 +510,19 @@ export interface CategoryInfo {
   name: Name;
 }
 
+export interface CauldronFile {
+  brewSeconds: number;
+  goldPerLevel: number;
+  lookMinutesMax: number;
+  lookMinutesMin: number;
+  looks: number;
+  maxIngredients: number;
+  minIngredients: number;
+  murkySeconds: number;
+  recipes: number;
+  useful: StrangePotion[];
+}
+
 export interface Cave {
   arrival?: Point;
   boss: boolean;
@@ -783,15 +796,71 @@ export interface FishChest {
   loot: AmountRange[];
 }
 
+export interface FishDeep {
+  chance: number;
+  id: string; // id in items.json
+}
+
 export interface FishFile {
   chest: FishChest;
+  rods: FishingRod[];
+  rules: FishRules;
   spots: FishSpot[];
+}
+
+export interface FishFind {
+  chance: number;
+  chest: boolean;
+  id: string;
+  max: number;
+  min: number;
+  shard: boolean;
+}
+
+export interface FishRules {
+  biteMax: number;
+  biteMin: number;
+  carry: number;
+  hits: number;
+  maxPlus: number;
+  misses: number;
+  orderSwaps: number;
+  orders: number;
+  shardDaily: number;
+  shoalBiteMul: number;
+  shoalEveryMax: number;
+  shoalEveryMin: number;
+  shoalFindMul: number;
+  shoalLegend: number;
+  shoalMinutes: number;
+  timeLimit: number;
+  trophyRod: string; // id in items.json
+  trophyRodPlus: number;
 }
 
 export interface FishSpot {
   chestChance: number;
+  deep: FishDeep[];
+  finds: FishFind[];
   fish: FishCatch[];
   id: string;
+  legendary: string; // id in items.json
+  level: number;
+  name: Name;
+  water: string;
+}
+
+export interface FishingRod {
+  base: RodNumbers;
+  gold: number;
+  id: string; // id in items.json
+  level: number;
+  range: number;
+  top: RodNumbers;
+  trophy: boolean;
+  upgradeFish: string; // id in items.json
+  upgrades: RodUpgrade[];
+  waters: string[];
 }
 
 export interface FixedBonus {
@@ -830,6 +899,13 @@ export interface GatherPlacement {
   rect?: number[];
   x?: number;
   z?: number;
+}
+
+export interface GroundsFile {
+  grounds: PartyGround[];
+  herds: HerdRules;
+  party: PartyRules;
+  wilds: WildGround[];
 }
 
 export interface GuildColourInfo {
@@ -907,6 +983,12 @@ export interface GuildSkillInfo {
   id: string;
   name: Name;
   stat: string;
+}
+
+export interface HerdRules {
+  respawn: number;
+  sizeMax: number;
+  sizeMin: number;
 }
 
 export interface HuntShopEntry {
@@ -1004,6 +1086,7 @@ export interface ItemSources {
   fishingChest: boolean;
   gathering: SourceGather[];
   monsters: SourceMonster[];
+  page?: string;
   quests: SourceQuest[];
   shops: SourceShop[];
 }
@@ -1189,8 +1272,18 @@ export interface MapSearchVector {
   results: string[];
 }
 
+export interface MapWay {
+  from: string; // id in maps.json
+  id: string;
+  minLevel: number;
+  name?: Name;
+  shortcut: boolean;
+  to: string; // id in maps.json
+}
+
 export interface MapsFile {
   maps: MapInfo[];
+  ways: MapWay[];
 }
 
 export interface MarketInfo {
@@ -1436,11 +1529,127 @@ export interface NpcsFile {
   services: Record<string, Name>;
 }
 
+export interface PartyGround {
+  area: string; // id in areas.json
+  courtyards: number;
+  elite: string; // id in monsters.json
+  groups: number;
+  guard: string; // id in monsters.json
+  healer: string; // id in monsters.json
+  levelMax: number;
+  levelMin: number;
+  shooter: string; // id in monsters.json
+}
+
+export interface PartyRules {
+  expMul: number;
+  goldMul: number;
+  groupMax: number;
+  groupMin: number;
+  healBelow: number;
+  healCast: number;
+  healCooldown: number;
+  healPct: number;
+  hpMul: number;
+  itemChanceMul: number;
+  playersMax: number;
+  playersMin: number;
+  respawnMax: number;
+  respawnMin: number;
+  topTierMul: number;
+  window: number;
+}
+
 export interface PassInfo {
   desc: Name;
   icon: string;
   key: string;
   name: Name;
+}
+
+export interface Pet {
+  bonuses: PetBonus[];
+  category: string;
+  free?: PetDeed;
+  id: string; // id in cosmetics.json
+  name: Name;
+}
+
+export interface PetBonus {
+  from: number;
+  stat: string; // id in stats.json
+  to: number;
+}
+
+export interface PetCategory {
+  id: string;
+  name: Name;
+  skill1: Name;
+  skill2: Name;
+}
+
+export interface PetDeed {
+  desc: Name;
+  name: Name;
+}
+
+export interface PetRules {
+  attackEvery: number;
+  autoHuntMul: number;
+  bossMul: number;
+  dailyFeed: number;
+  dailyFight: number;
+  expBoss: number;
+  expElite: number;
+  expElite2: number;
+  expKill: number;
+  levelWindow: number;
+  maxLevel: number;
+  roadSeconds: number;
+  roadSpeed: number;
+  skill1Level: number;
+  skill2Level: number;
+  slow: number;
+  slowSeconds: number;
+  taskExp: number;
+  totalExp: number;
+  ward: number;
+  wardBelow: number;
+  wardSeconds: number;
+}
+
+export interface PetTask {
+  goal: number;
+  id: string;
+  name: Name;
+}
+
+export interface PetTreat {
+  drops: PetTreatDrop[];
+  exp: number;
+  feedPerDay?: number;
+  id: string; // id in items.json
+  shop?: PetTreatShop;
+  tradable: boolean;
+}
+
+export interface PetTreatDrop {
+  chance: number;
+  source: string;
+}
+
+export interface PetTreatShop {
+  goldPerLevel: number;
+  npc: string; // id in npcs.json
+  perDay: number;
+}
+
+export interface PetsFile {
+  categories: PetCategory[];
+  pets: Pet[];
+  rules: PetRules;
+  tasks: PetTask[];
+  treats: PetTreat[];
 }
 
 export interface PityLine {
@@ -1449,6 +1658,7 @@ export interface PityLine {
   expectedKills: number;
   hard: number;
   step: number;
+  sureAt: number;
 }
 
 export interface PlaceRef {
@@ -1724,6 +1934,18 @@ export interface Road {
   width: number;
 }
 
+export interface RodNumbers {
+  bite: number;
+  find: number;
+  zone: number;
+}
+
+export interface RodUpgrade {
+  gold: number;
+  n: number;
+  plus: number;
+}
+
 export interface SearchEntry {
   class?: string;
   id: string;
@@ -1859,6 +2081,7 @@ export interface SkillOption {
 }
 
 export interface SkillPath {
+  branches: SkillPathBranch[];
   class: ClassId;
   desc: Name;
   id: string;
@@ -1869,6 +2092,14 @@ export interface SkillPath {
   title?: string; // id in titles.json
 }
 
+export interface SkillPathBranch {
+  desc: Name;
+  glyph: string;
+  id: string;
+  name: Name;
+  weaponLabel?: Name;
+}
+
 export interface SkillPathModify {
   at?: number;
   option?: string;
@@ -1876,7 +2107,9 @@ export interface SkillPathModify {
 }
 
 export interface SkillPathNode {
-  dipScale?: number;
+  bridge?: string[];
+  cost: number;
+  drawback?: Name;
   glyph: string;
   id: string;
   kind: string;
@@ -1886,23 +2119,31 @@ export interface SkillPathNode {
   ranks: SkillPathNodeRank[];
   skill?: string; // id in skills.json
   skillB?: number[];
+  variants?: SkillPathNodeVariant[];
   weapon?: SkillPathWeapon;
 }
 
 export interface SkillPathNodeRank {
   desc: Name;
-  dipDesc?: Name;
   rank: number;
   values: Record<string, number>;
 }
 
+export interface SkillPathNodeVariant {
+  descs: Name[];
+  weapon: SkillPathWeapon;
+}
+
 export interface SkillPathRow {
+  at: number;
+  branch?: string;
   choice: boolean;
   kind: string;
   level: number;
   nodes: SkillPathNode[];
   required: number;
   row: number;
+  scope: string;
 }
 
 export interface SkillPathWeapon {
@@ -1941,32 +2182,35 @@ export interface SkillRankVariant {
   values: Record<string, number>;
 }
 
-export interface SkillRowRule {
-  choice: boolean;
-  kind: string;
-  level: number;
-  required: number;
-  row: number;
-  twoPathExtra?: boolean;
-}
-
 export interface SkillRules {
   barSlots: number;
   breakpointLevels: number[];
   breakpointsEnabled: boolean;
-  capstonesMax: number;
-  dipRows: number;
-  dipScale: number;
   freeRespecLevel: number;
   ladder: SkillLadderRung[];
-  mainMinPoints: number;
   maxLevel: number;
-  pathPointsByLevel: number[];
   pathPointsEvery: number;
   ranks: SkillRankRules;
-  rows: SkillRowRule[];
   skillPointsByLevel: number[];
-  teamFullPoints: number;
+  trees: SkillTreeRules[];
+}
+
+export interface SkillTreeRules {
+  bridgeMax: number;
+  chooseLevel: number;
+  class: ClassId;
+  keystoneMax: number;
+  pathPointsByLevel: number[];
+  pointsEvery: number;
+  sideMax: number;
+  sideRows?: number;
+  touch?: SkillTreeTouch;
+}
+
+export interface SkillTreeTouch {
+  fromRow: number;
+  maxPoints?: number;
+  rows: number;
 }
 
 export interface SkillsFile {
@@ -2065,6 +2309,12 @@ export interface StatsFile {
   primary: string[];
   primaryNames: Record<string, Name>;
   stats: StatInfo[];
+}
+
+export interface StrangePotion {
+  effect: Name;
+  id: string; // id in items.json
+  minutes: number;
 }
 
 export interface StreamInfo {
@@ -2283,6 +2533,15 @@ export interface WeeklyTemplate {
   title: Name;
 }
 
+export interface WildGround {
+  herds: number;
+  kinds: string[]; // ids in monsters.json
+  land?: Name;
+  levelMax: number;
+  levelMin: number;
+  map: string; // id in maps.json
+}
+
 export interface WorldBoss {
   attack: string;
   attacks: BossAttack[];
@@ -2406,6 +2665,7 @@ export interface Files {
   blessings: BlessingsFile;
   bonuses: BonusesFile;
   bosses: BossesFile;
+  cauldron: CauldronFile;
   caves: CavesFile;
   classes: ClassesFile;
   classlooks: ClassLooksFile;
@@ -2414,6 +2674,7 @@ export interface Files {
   elements: ElementsFile;
   fish: FishFile;
   gather: GatherFile;
+  grounds: GroundsFile;
   icons: IconsFile;
   items: ItemsFile;
   maps: MapsFile;
@@ -2423,6 +2684,7 @@ export interface Files {
   monsters: MonstersFile;
   mounts: MountsFile;
   npcs: NpcsFile;
+  pets: PetsFile;
   portals: PortalsFile;
   premium: PremiumFile;
   progression: ProgressionFile;

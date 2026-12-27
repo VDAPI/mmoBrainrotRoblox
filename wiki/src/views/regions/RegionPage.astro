@@ -20,7 +20,7 @@ import { cardsFor, legendFor } from "../../lib/mapcards";
 import { chapterHref } from "../../lib/links";
 import { searchHref, sectionHref } from "../../lib/sections";
 import { monsterHref as bestiaryHref } from "../../lib/bestiary";
-import { areasOf, bossOfCave, cavesOf, lairsOf, getMapInfo, levels, mapDescription, mapHref, monstersOn, neighbours, npcs, placeHref, questsAt } from "../../lib/world";
+import { areasOf, bossOfCave, cavesOf, lairsOf, getMapInfo, levels, mapDescription, mapHref, monstersOn, neighbours, npcs, placeHref, questsAt, waysOf } from "../../lib/world";
 
 interface Props {
   lang: Lang;
@@ -41,9 +41,9 @@ const storyChapters = load("quests").chapters.filter((c) => c.map === id);
 const near = neighbours(id)
   .map((m) => getMapInfo(m))
   .filter((m): m is NonNullable<typeof m> => !!m && (m.kind === "region" || m.kind === "city"));
+const passes = (to: string) => waysOf(id).filter((w) => w.name && (w.from === to || w.to === to));
 const services = load("npcs").services;
 const people = npcs().filter((n) => n.map === id && !n.decoration);
-const gates = load("portals").portals.filter((p) => p.map === id && (p.kind === "gate" || p.kind === "portal"));
 const monsterHref = (mid: string, label: string) => sectionHref(lang, "bestiary", mid) ?? searchHref(lang, label);
 const title = name(map.name, lang);
 ---
@@ -169,24 +169,6 @@ const title = name(map.name, lang);
         </section>
       )}
 
-      {isCity && gates.length > 0 && (
-        <section>
-          <SectionTitle id="gates">{t(lang, "region.gates")}</SectionTitle>
-          <div class="cards">
-            {gates.map((g) => {
-              const target = getMapInfo(g.target)!;
-              return (
-                <a class="card" href={placeHref(lang, g.target)} data-el={`portal-${g.id}`}>
-                  <span class={`dia z-${target.zone}`} aria-hidden="true"></span>
-                  <span class="strong">{name(target.name, lang)}</span>
-                  <span class="muted">{levels(lang, target.minLevel, target.maxLevel)} · {name(zones[target.zone]?.name, lang)}</span>
-                </a>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       <div class="two">
         <section>
           <SectionTitle as="h2" id="quests">{t(lang, "region.quests")}</SectionTitle>
@@ -205,6 +187,9 @@ const title = name(map.name, lang);
                 <span class={`dia z-${m.zone}`} aria-hidden="true"></span>
                 <span class="strong">{name(m.name, lang)}</span>
                 <span class="muted small">{levels(lang, m.minLevel, m.maxLevel)} · {name(zones[m.zone]?.name, lang)}</span>
+                {passes(m.id).map((w) => (
+                  <span class="muted small">{t(lang, w.shortcut ? "region.shortcut" : "region.pass", { name: name(w.name, lang), n: w.minLevel })}</span>
+                ))}
               </a>
             ))}
           </div>

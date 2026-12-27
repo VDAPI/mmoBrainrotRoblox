@@ -1,5 +1,5 @@
-// Mechanics topics of the index (S42): all eighteen in three groups (S97: mounts, S101: world events; S131: premium shop,
-// VIP, rankings, arena, Blood Moon, tournament; WIKI-3: world boss, contracts, in-game bestiary, wandering merchant); a topic links once its article exists
+// Mechanics topics of the index (S42): in three groups (S97: mounts, S101: world events; S131: premium shop,
+// VIP, rankings, arena, Blood Moon, tournament; WIKI-3: world boss, contracts, in-game bestiary, wandering merchant; 2026-12-27: fishing, pets, cauldron, party grounds); a topic links once its article exists
 // (mechanicsHref finds the key), otherwise its card shows "Soon". Titles and descriptions in the wiki i18n.
 export interface Topic {
   key: string;
@@ -30,6 +30,10 @@ export const TOPICS: Topic[] = [
   { key: "dailies", group: "character", icon: "M8 5h16v22H8zM12 11h8m-8 5h8m-8 5h5" },
   { key: "bestiaryBook", group: "character", icon: "M6 7h9a3 3 0 0 1 3 3v17a3 3 0 0 0-3-3H6zM26 7h-5a3 3 0 0 0-3 3" },
   { key: "wanderer", group: "world", icon: "M4 22h18V11H4zM22 15h4l2 4v3h-6M9 25a2 2 0 1 0 0.1 0M23 25a2 2 0 1 0 0.1 0" },
+  { key: "fishing", group: "world", icon: "M6 26L20 5m0 0c5 3 6 8 5 13m0 0a2.5 2.5 0 1 0 0.1 0M25 23v2a2 2 0 0 1-4 0" },
+  { key: "pets", group: "character", icon: "M16 15c4 0 7 4 7 7s-3 4-7 4-7-1-7-4 3-7 7-7zM12 6a2 3 0 1 0 0.1 0M20 6a2 3 0 1 0 0.1 0M6 12a2 3 0 1 0 0.1 0M26 12a2 3 0 1 0 0.1 0" },
+  { key: "cauldron", group: "world", icon: "M5 13h22M7 13c0 8 2 12 9 12s9-4 9-12M10 25l-2 3m14-3l2 3M13 9V7m6 2V5" },
+  { key: "partyGrounds", group: "world", icon: "M16 5l10 20H6zM16 12v6m0 3v1" },
 ];
 
 export const GROUPS: Topic["group"][] = ["character", "players", "world"];

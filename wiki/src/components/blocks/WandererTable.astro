@@ -1,7 +1,7 @@
 ---
 // The wandering merchant (WIKI-3, S159w): shops.json `wanderer`. `part` = "schedule" (arrival times in UTC and in
-// Polish winter / summer time, the stay, the warnings), "places" (the maps he may visit with their chance and level
-// band, the camps and squares) or "stock" (the gear by rarity, the materials and supplies he may bring, the caravan
+// Polish winter / summer time, the stay, the warnings), "places" (the maps he may visit with their chance,
+// the camps and squares) or "stock" (the gear by rarity, the materials and supplies he may bring, the caravan
 // dyes). Prices in gold or Hunter's Marks only; the game rolls the stock for every visit.
 import ItemIcon from "../ItemIcon.svelte";
 import Source from "./Source.astro";
@@ -48,13 +48,12 @@ const groups = ["material", "consumable"] as const;
   <>
     <table class="vw-table vw-table--plain">
       <caption class="vw-sr">{t(lang, "block.wand.places")}</caption>
-      <thead><tr><th scope="col">{t(lang, "block.wand.map")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.chance")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.band")}</th><th scope="col">{t(lang, "block.wand.spots")}</th></tr></thead>
+      <thead><tr><th scope="col">{t(lang, "block.wand.map")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.chance")}</th><th scope="col">{t(lang, "block.wand.spots")}</th></tr></thead>
       <tbody>
         {w.maps.map((m) => (
           <tr>
             <th scope="row">{name(getMap(m.map)?.name, lang) || m.map}</th>
             <td style="text-align: right">{formatChance(m.chance, lang)}</td>
-            <td style="text-align: right">{n(m.min)}–{n(m.max)}</td>
             <td>{w.spots.filter((s) => s.map === m.map).map((s) => name(s.name, lang)).join(", ")}</td>
           </tr>
         ))}
@@ -114,13 +113,11 @@ const groups = ["material", "consumable"] as const;
         <li class="vw-chip vw-chip--static"><span class="swatch" style={`background: linear-gradient(135deg, ${d.color} 50%, ${d.color2} 50%)`} aria-hidden="true"></span> {name(d.name, lang)}</li>
       ))}
     </ul>
-    <p class="vw-label note">{t(lang, "block.wand.dyeNote", { n: n(w.dyeGold) })}</p>
   </>
 )}
 <Source from="Data/WanderingMerchant" />
 <style>
   .offer { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-  .dyes { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .dyes { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--vw-border); vertical-align: -3px; }
-  .note { margin: 6px 0 14px; color: var(--vw-text-muted); }
 </style>

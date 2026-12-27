@@ -1,9 +1,9 @@
 ---
 title: Zasady rankingów
-description: "Ranking poziomu, rankingi klas, Sala Sław, tydzień doświadczenia, gildie i arena: co się liczy, jak często się odświeża i kto wygrywa remis."
+description: "Ranking tygodnia i Punkty Pilności, poziom i klasy, gildie, arena i Sala Sław: co się liczy i kto wygrywa remis."
 key: rankings
 order: 15
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Rankingi, Gracze]
 ---
 
@@ -13,7 +13,7 @@ Rankingi liczą się tylko z gry: poziomu, doświadczenia, ratingu areny i punkt
 
 ## Gdzie je widać
 
-Okno „Rankingi” otwierasz z menu na ekranie albo klawiszem <Key action="win_rankings" />. Ma zakładki tablic, na górze własną linię z twoim miejscem, a na dole czas ostatniego odświeżenia. Pierwszą dziesiątkę rankingu poziomu i Salę Sław pokazuje też plansza przy ratuszu w mieście, a obok stoją marmurowe posągi najlepszych w pozach ich klas, ze złotymi listwami i światłem nocą. Wybrane tablice są także na stronie <Link to="rankings">rankingów na wiki</Link>.
+Okno „Rankingi” otwierasz z menu na ekranie albo klawiszem <Key action="win_rankings" />. Ma pięć zakładek: Tydzień, Poziom, Gildie, Arena i Sława. Widzisz w nim swoją linię z miejscem i czas ostatniego odświeżenia. Plansza przy ratuszu w mieście pokazuje najwyższe poziomy, zwycięzców zeszłego tygodnia i Salę Sław, a obok stoją posągi pierwszych postaci każdej klasy z Sali Sław. Wybrane tablice są także na stronie <Link to="rankings">rankingów na wiki</Link>.
 
 Rankingi są wspólne dla wszystkich serwerów. Gdy usługi Roblox nie odpowiadają, okno mówi wprost, że pokazuje tylko ten serwer, zamiast udawać pustą listę. Tablice odświeżają się co kilka minut, więc nowy poziom może pojawić się z opóźnieniem.
 
@@ -23,20 +23,22 @@ Ranking poziomu obejmuje wszystkie postacie, a osobne tablice każdą klasę. Wy
 
 ## Sala Sław
 
-Pierwsze postacie każdej klasy, które osiągną najwyższy poziom, trafiają na stałe do Sali Sław. Wpis nie znika i nie da się go stracić. Wolne miejsca widać w oknie jako puste wiersze.
+Pierwsze postacie każdej klasy, które osiągną najwyższy poziom, trafiają na stałe do Sali Sław w zakładce Sława. Wpis nie znika i nie da się go stracić. Wolne miejsca widać w oknie jako puste wiersze. W zakładce Sława są też zwycięzcy ostatnich tygodni.
 
-## Czas w grze
+## Tydzień
 
-Tablica „Czas w grze” liczy pełne minuty spędzone w grze daną postacią. Jak inne tablice ma linię z twoim miejscem, a okno rankingów pokazuje nad tabelą podium pierwszej trójki.
+Ranking tygodnia liczy **Punkty Pilności**. Jeden punkt to minuta typowego zdobywania EXP na twoim poziomie, więc niskie i wysokie poziomy mają równe szanse. Liczy się EXP z potworów, bossów, zadań, zleceń i wydarzeń. Nie liczą się premie do EXP, Samodzielne Łowy ani potwory ściągnięte Płaszczem Przynęty.
 
-## Tydzień doświadczenia
+Punkty są wspólne dla całego konta. Zbierasz je od określonego poziomu i do dziennego limitu, które podaje okno rankingu. Tydzień zaczyna się w poniedziałek o północy czasu UTC. Przy równej liczbie punktów wyżej stoi ten, kto zdobył je wcześniej.
 
-Tablica tygodnia liczy doświadczenie zdobyte od poniedziałku od północy czasu UTC: z potworów, bossów, zadań, zleceń i wydarzeń świata. Gracze rywalizują w przedziałach poziomów, a przedział zależy od poziomu postaci. Po końcu tygodnia trzy najlepsze postacie każdego przedziału dostają pocztą Smocze Odłamki i tytuł na tydzień. Wypłatę robi jeden serwer, raz na tydzień.
+- **Trzy progi osobiste** odbierasz w oknie od razu po ich osiągnięciu: złoto z miksturami, esencje do ulepszania i przedmiot dla twojej klasy.
+- **Czołówka Tygodnia** to tytuł na tydzień dla najlepszej dziesiątej części graczy.
+- **Pierwsza dziesiątka** dostaje pocztą Smocze Odłamki, a pierwsza trójka także tytuł „Najpilniejszy Tygodnia”.
 
 ## Gildie
 
-Ranking gildii sumuje poziomy najwyżej postawionych członków. Przy równym wyniku wyżej stoi starsza gildia.
+Wynik gildii to suma Punktów Pilności jej najlepszych członków w tym tygodniu. W poniedziałek wszystkie gildie zaczynają od zera.
 
 ## Arena
 
-Zakładki areny pokazują rating sezonu w każdym przedziale poziomów, osobno dla walk jeden na jeden i trzy na trzy. Zasady ratingu opisuje strona <Link to="mechanics" id="arena">Arena</Link>.
+Zakładka Arena pokazuje rating sezonu w każdym przedziale poziomów, osobno dla walk jeden na jeden i trzy na trzy. Do tablicy potrzebujesz co najmniej <Stat path="arena.season.minPlayed" /> meczów rankingowych w danym trybie. Zasady ratingu opisuje strona <Link to="mechanics" id="arena">Arena</Link>.

@@ -6,12 +6,13 @@ import type { Lang } from "../i18n/routes";
 import { bossHref, finalLevels, monsterHref, placesOf } from "./bestiary";
 import { getBoss, getWorldBoss, getItem, getMonster, load } from "./data";
 import { formatChance, formatNumber } from "./format";
-import { name, t } from "./i18n";
+import { name, t, type Key } from "./i18n";
+import { mechanicsHref } from "./links";
 import { mapHref, mapLinkFor } from "./world";
 import { sectionHref } from "./sections";
 
 export interface SourceCard {
-  kind: "monster" | "boss" | "shop" | "alchemy" | "quest" | "fishing" | "chest" | "gathering" | "crafting";
+  kind: "monster" | "boss" | "shop" | "alchemy" | "quest" | "fishing" | "chest" | "gathering" | "crafting" | "page";
   title: string;
   href: string | null;
   line: string;
@@ -119,6 +120,10 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
   }
   if (s.fishingChest) {
     out.push({ kind: "chest", title: t(lang, "item.src.chest"), href: sectionHref(lang, "crafting") ? `${sectionHref(lang, "crafting")}#fishing` : null, line: t(lang, "item.src.fishing"), sort: 0.5 });
+  }
+  // an activity with its own page: how to get the item is told there
+  if (s.page === "fishing" || s.page === "pets" || s.page === "cauldron") {
+    out.push({ kind: "page", title: t(lang, `mech.topic.${s.page}` as Key), href: mechanicsHref(lang, s.page), line: t(lang, "item.src.page"), sort: 2.6 });
   }
   return out.sort((a, b) => b.sort - a.sort);
 }

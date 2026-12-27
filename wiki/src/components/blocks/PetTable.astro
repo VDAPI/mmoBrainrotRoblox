@@ -1,0 +1,87 @@
+---
+// Pets (2026-12-27): pets.json. `part` = "pets" (every published pet with its category and its bonuses at level 1 and
+// at the top, the achievement that gives it for free), "skills" (the two skills of every category) or "treats" (PXP,
+// the daily limits and where they come from). Never a price of a pet.
+import Item from "../mdx/Item.astro";
+import Npc from "../mdx/Npc.astro";
+import Source from "./Source.astro";
+import type { Lang } from "../../i18n/routes";
+import { load } from "../../lib/data";
+import { formatChance, formatNumber } from "../../lib/format";
+import { name, t, type Key } from "../../lib/i18n";
+interface Props {
+  part: "pets" | "skills" | "treats";
+}
+const { part } = Astro.props;
+const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
+const file = load("pets");
+const stats = load("stats").stats;
+const n = (v: number) => formatNumber(v, lang);
+const statName = (id: string) => name(stats.find((s) => s.id === id)?.name, lang) || id;
+const category = (id: string) => name(file.categories.find((c) => c.id === id)?.name, lang);
+const pets = file.categories.flatMap((c) => file.pets.filter((p) => p.category === c.id));
+const what = (id: string, skill: 1 | 2) =>
+  t(lang, `block.pet.skill.${id}.${skill}` as Key, {
+    slow: n(file.rules.slow),
+    slowS: n(file.rules.slowSeconds),
+    road: n(file.rules.roadSpeed),
+    roadS: n(file.rules.roadSeconds),
+    ward: formatChance(file.rules.ward, lang),
+    below: formatChance(file.rules.wardBelow, lang),
+    wardS: n(file.rules.wardSeconds),
+  });
+---
+{part === "pets" && (
+  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--keep">
+    <caption class="vw-sr">{t(lang, "block.pet.pets")}</caption>
+    <thead><tr><th scope="col">{t(lang, "block.pet.pet")}</th><th scope="col">{t(lang, "block.pet.category")}</th><th scope="col">{t(lang, "block.pet.bonuses", { n: file.rules.maxLevel })}</th><th scope="col">{t(lang, "block.pet.free")}</th></tr></thead>
+    <tbody>
+      {pets.map((p) => (
+        <tr>
+          <th scope="row">{name(p.name, lang)}</th>
+          <td>{category(p.category)}</td>
+          <td>{p.bonuses.map((b) => <span class="row">{statName(b.stat)}: {b.from === b.to ? `${n(b.to)}%` : `${n(b.from)}% → ${n(b.to)}%`}</span>)}</td>
+          <td>{p.free ? <><strong>{name(p.free.name, lang)}</strong><span class="sub">{name(p.free.desc, lang)}</span></> : "—"}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+)}
+{part === "skills" && (
+  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--keep">
+    <caption class="vw-sr">{t(lang, "block.pet.skills")}</caption>
+    <thead><tr><th scope="col">{t(lang, "block.pet.category")}</th><th scope="col">{t(lang, "block.pet.skillAt", { n: file.rules.skill1Level })}</th><th scope="col">{t(lang, "block.pet.skillAt", { n: file.rules.skill2Level })}</th></tr></thead>
+    <tbody>
+      {file.categories.map((c) => (
+        <tr>
+          <th scope="row">{name(c.name, lang)}</th>
+          <td><strong>{name(c.skill1, lang)}</strong><span class="sub">{what(c.id, 1)}</span></td>
+          <td><strong>{name(c.skill2, lang)}</strong><span class="sub">{what(c.id, 2)}</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+)}
+{part === "treats" && (
+  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--keep">
+    <caption class="vw-sr">{t(lang, "block.pet.treats")}</caption>
+    <thead><tr><th scope="col">{t(lang, "block.pet.treat")}</th><th scope="col" style="text-align: right">{t(lang, "block.pet.exp")}</th><th scope="col">{t(lang, "block.pet.from")}</th></tr></thead>
+    <tbody>
+      {file.treats.map((x) => (
+        <tr>
+          <th scope="row"><Item id={x.id} />{x.feedPerDay !== undefined && <span class="sub">{t(lang, "block.pet.feedPerDay", { n: x.feedPerDay })}</span>}</th>
+          <td style="text-align: right">{n(x.exp)}</td>
+          <td>
+            {x.shop && <span class="row"><Npc id={x.shop.npc} />: {t(lang, "block.pet.shop", { gold: n(x.shop.goldPerLevel), n: x.shop.perDay })}</span>}
+            {x.drops.map((d) => <span class="row">{t(lang, `block.pet.drop.${d.source}` as Key)}: {formatChance(d.chance, lang)}</span>)}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table></div>
+)}
+<Source from={part === "treats" ? "Data/PetTreats" : part === "skills" ? "Data/PetCombat" : "Data/PetBonuses"} />
+<style>
+  .row, .sub { display: block; }
+  .sub { font-weight: 400; font-size: 14px; color: var(--vw-text-muted); }
+</style>

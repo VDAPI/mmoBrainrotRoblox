@@ -3,7 +3,7 @@ title: Arena
 description: "Arena rankingowa przy Ristalle: przedziały, kolejka, zasady meczu jeden na jeden i trzy na trzy, rating i sezony, Żetony Areny, sklep i nagrody."
 key: arena
 order: 16
-updated: 2026-10-15
+updated: 2026-12-27
 tags: [Arena, PvP]
 ---
 
@@ -25,7 +25,7 @@ Mecz z innego serwera odbywa się na osobnym serwerze areny: gra przenosi tam ob
 
 ## Zasady meczu
 
-Jeden na jeden toczy się do dwóch wygranych rund, trzy na trzy to jedna runda, w której wygrywa drużyna z żywymi zawodnikami. Na start rundy każdy ma pełne życie, manę i gotowe umiejętności. Masz kilka mikstur na cały mecz. Gdy czas się skończy, wygrywa strona z większą częścią życia. Zejście z piasku przegrywa rundę, wyjście z gry przegrywa mecz.
+Jeden na jeden toczy się do dwóch wygranych rund, trzy na trzy to jedna runda, w której wygrywa drużyna z żywymi zawodnikami. Pokonany zawodnik czeka na ławce do końca rundy. Na start rundy każdy ma pełne życie, manę i gotowe umiejętności. Masz kilka mikstur na cały mecz. Gdy czas się skończy, wygrywa strona z większą częścią życia (w drużynie liczy się suma). Zejście z piasku przegrywa rundę, wyjście z gry przegrywa mecz. Możesz się też poddać po pewnym czasie rundy: to przegrana bez Żetonów.
 
 Na arenie nie działa Eliksir Pełni ani Płaszcz Przynęty, nie wsiądziesz na wierzchowca, a błogosławieństwa są zawieszone (ich czas płynie dalej).
 
@@ -43,12 +43,12 @@ Za każdy mecz dostajesz Żetony Areny, za pierwsze mecze dnia więcej. Żetony 
 
 ## Sklep areny
 
-Mistrz Areny sprzedaje za Żetony kosmetyki areny, błogosławieństwa do rzadkości Heroicznej i Kamienie Powrotu. Rzeczy ze sklepu są związane z postacią. Żetonów nie da się kupić.
+Mistrz Areny sprzedaje za Żetony kosmetyki areny, błogosławieństwa do rzadkości Heroicznej, Kamienie Powrotu oraz kamienie i esencje do ulepszania, te ostatnie w małych ilościach na tydzień. Rzeczy ze sklepu są związane z postacią. Żetonów nie da się kupić.
 
 <ArenaTable part="shop" />
 
 ## Nagrody sezonu
 
-Po końcu sezonu przychodzi nagroda za najwyższy próg sezonu, o ile rozegrałeś co najmniej 5 meczów rankingowych w jednym trybie. Tytuł daje próg od Srebra, a rama i aura co miesiąc są z innego zestawu. Najlepsi z każdego przedziału, z co najmniej 5 meczami w trybie, trafiają do Galerii Sław Areny przy Ristalle.
+Nagrodę za najwyższy próg sezonu dostajesz przy pierwszym wejściu do gry w nowym sezonie, o ile masz co najmniej <Stat path="arena.season.minPlayed" /> meczów rankingowych w jednym trybie. Brąz daje Żetony Areny, a tytuł daje próg od Srebra. Rama i aura co miesiąc są z innego zestawu. Najlepsi z każdego przedziału, z co najmniej <Stat path="arena.season.minPlayed" /> meczami w trybie, trafiają do Galerii Sław Areny przy Ristalle.
 
 <ArenaTable part="rewards" />

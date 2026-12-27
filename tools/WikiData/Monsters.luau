@@ -442,6 +442,11 @@ function Monsters.build(ctx: any): any
 				for _, m in materials do
 					m.measured = measured.materials[m.id] or 0
 				end
+				-- the parts and materials too, so their item pages say who drops them
+				for _, m in materials do
+					ctx.drops[m.id] = ctx.drops[m.id] or {}
+					table.insert(ctx.drops[m.id], { monster = def.id, variant = variant, chance = m.chance })
+				end
 				local visibleItems = Clean.dropRefs(items, ctx.hidden, "id")
 				for _, entry in visibleItems do
 					ctx.drops[entry.id] = ctx.drops[entry.id] or {}

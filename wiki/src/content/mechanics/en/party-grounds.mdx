@@ -1,0 +1,52 @@
+---
+title: Party grounds and wild herds
+description: "Three harder hunting grounds for a party, their groups with a healer and the Elite at the end, and the herds that roam in between."
+key: partyGrounds
+order: 20
+updated: 2026-12-27
+tags: [Party, Monsters, Map]
+---
+
+<Callout kind="tip" title="In short">
+- Party grounds are meant for <Stat path="grounds.party.playersMin" /> to <Stat path="grounds.party.playersMax" /> players. The map marks them with a red skull.
+- Every group has a healer. Start with it, or keep interrupting its heal.
+- Defeat every group in time and an Elite comes.
+</Callout>
+
+## Where they are
+
+<GroundsTable part="party" />
+
+Anyone may enter, alone too. But monsters here have <Stat path="grounds.party.hpMul" format="x" /> the health of an ordinary monster of their level and stand in tight groups.
+
+## How to fight
+
+The groups stand in courtyards and count from <Stat path="grounds.party.groupMin" /> to <Stat path="grounds.party.groupMax" /> monsters: guards, shooters and one healer. They are far enough apart that a fight with one does not pull the next.
+
+The healer heals one wounded ally at a time, once it is below <Stat path="grounds.party.healBelow" format="frac" /> health, and gives back <Stat path="grounds.party.healPct" format="frac" />. It never heals itself. The cast takes <Stat path="grounds.party.healCast" format="s" />, so a stun or an interrupt can stop it. Then it has to wait <Stat path="grounds.party.healCooldown" format="s" />.
+
+## The Elite at the end
+
+Defeat every group of the ground within <Stat path="grounds.party.window" format="min" />. An Elite then appears at its place, and players nearby get a message in the chat. If nobody attacks it, it leaves after the same time. The groups come back after <Stat path="grounds.party.respawnMin" mul={1 / 60} /> to <Stat path="grounds.party.respawnMax" format="min" />.
+
+## Rewards
+
+Compared with an ordinary hunting ground, monsters here give:
+
+- experience <Stat path="grounds.party.expMul" format="x" />,
+- gold <Stat path="grounds.party.goldMul" format="x" />,
+- an item chance of <Stat path="grounds.party.itemChanceMul" format="x" />, but the top rarity has a weight of <Stat path="grounds.party.topTierMul" format="x" /> in the roll.
+
+Experience and gold are split in the party as usual. There is no fighting over items: everyone who helped in the fight rolls their own loot.
+
+## Wild herds
+
+Loose herds of ordinary monsters roam between the hunting grounds, <Stat path="grounds.herds.sizeMin" /> or <Stat path="grounds.herds.sizeMax" /> at a time. They keep away from villages, fields and people. A defeated herd is back after <Stat path="grounds.herds.respawn" format="min" />. They are a good target on the way, but watch the levels: the farther from the town gates, the higher they are.
+
+<GroundsTable part="wilds" />
+
+## What next
+
+- <Link to="mechanics" id="combat">Combat</Link>
+- <Link to="mechanics" id="experience">Experience</Link>
+- <Link to="map">World map</Link>

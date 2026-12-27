@@ -1,6 +1,6 @@
 ---
 boss: morvane
 phase: 2
-title: Spirala za tarczą
+title: Strażnicy i spirala
 ---
-Gdy straż osłania królową, ta ze środka sali wypuszcza obracającą się spiralę wolnych kul. Szukaj przerw między ramionami spirali i idź razem z jej obrotem.
+Przy dwóch sarkofagach wstają Strażnicy Krypty, przykuci do nich łańcuchami. Dopóki żyje choć jeden, królowej nie da się zranić. W tym czasie ze środka sali wychodzi obracająca się spirala wolnych kul: szukaj przerw między jej ramionami i idź razem z obrotem.

@@ -4,7 +4,7 @@
 // published class paths (ROZWOJ 3.5). S148 (DESIGN-18 §14): planner v3 with the weapon pools (skill points per pool,
 // the ladder tree, a bar per pool) and the directions; the static sections "How a skill grows", "Directions" and the
 // skills of every pool.
-import type { ClassInfo, Skill, SkillPath, SkillPathWeapon, SkillPool } from "../data/types";
+import type { ClassInfo, Skill, SkillPath, SkillPathWeapon, SkillPool, SkillTreeRules } from "../data/types";
 import type { Key } from "../i18n/pl";
 import type { Lang } from "../i18n/routes";
 import { artFor } from "./art";
@@ -47,6 +47,13 @@ export function ruleSkill(s: Skill): RuleSkill {
   };
 }
 
+/** The tree rules of a class (drzewka 2.0: skills.json rules.trees). */
+export function treeRulesOf(classId: string): SkillTreeRules {
+  const tree = load("skills").rules.trees.find((r) => r.class === classId);
+  if (!tree) throw new Error(`skills.json has no tree rules of ${classId}`);
+  return tree;
+}
+
 /** The rule context of a class (lib/skills) straight from skills.json. */
 export function planCtxOf(classId: string): PlanCtx {
   const rules = load("skills").rules;
@@ -58,12 +65,8 @@ export function planCtxOf(classId: string): PlanCtx {
     rules: {
       maxLevel: rules.maxLevel,
       skillPointsByLevel: rules.skillPointsByLevel,
-      pathPointsByLevel: rules.pathPointsByLevel,
-      capstonesMax: rules.capstonesMax,
-      mainMinPoints: rules.mainMinPoints,
-      teamFullPoints: rules.teamFullPoints,
-      dipRows: rules.dipRows,
       barSlots: rules.barSlots,
+      tree: treeRulesOf(classId),
     },
   };
 }
@@ -158,15 +161,17 @@ const PLANNER_KEYS = [
   "tabs", "directions", "poolFree", "weapons", "col.S", "col.A", "col.K", "col.O", "col.P", "col.U", "col.C", "level",
   "fromDirections", "others", "bar", "barEmpty", "barRemove", "barHint", "rank", "rankLimit", "nextAt", "rankMax",
   "current", "next", "notLearned", "maxed", "whatItDoes", "atRanks", "rankN", "bp", "bpFrom", "bpHint", "bpLocked",
-  "bpNone", "modifiedBy", "modifiedNote", "dip", "dipFull", "nodeWeapon", "add", "remove", "toBar", "fromBar",
+  "bpNone", "modifiedBy", "modifiedNote", "drawback", "variantWeapon", "nodeCost", "bridgeFor", "nodeWeapon", "add", "remove", "toBar", "fromBar",
   "barFull", "active", "passive", "cost.mana", "cost.energy", "cooldown", "range", "aria", "state.available",
   "state.locked", "state.max", "state.partial", "kind.skill", "kind.passive", "kind.modify", "kind.aura", "kind.luck",
   "kind.keystone", "err.empty", "err.old", "err.class", "err.level", "err.pool", "err.rank", "err.bar", "err.talent",
   "err.bp", "err.length", "whySkill.badRequest", "whySkill.pool", "whySkill.locked", "whySkill.limit",
   "whySkill.points", "whyNode.unknown", "whyNode.maxRank", "whyNode.points", "whyNode.level", "whyNode.need",
-  "whyNode.choice", "whyNode.capstoneTaken", "whyNode.upgrade", "whyRefund.unknown", "whyRefund.noRank",
-  "whyRefund.needAbove", "pathSkill", "row", "rowNeed", "rowClosed.level", "rowClosed.need", "or", "capstoneRule",
-  "leadingRule", "dipRule", "refundHint", "isLeading", "hasCapstone", "pathPoints", "lockedAt", "needNode",
+  "whyNode.choice", "whyNode.chooseLevel", "whyNode.bridgeOnly", "whyNode.bridgeMax", "whyNode.otherDirection",
+  "whyNode.touchUsed", "whyNode.touchRows", "whyNode.keystoneOnlyMain", "whyNode.polishNeedsKeystone",
+  "whyNode.sideRows", "whyNode.sideMax", "whyRefund.unknown", "whyRefund.noRank", "whyRefund.needAbove", "pathSkill",
+  "row", "rowNeed", "rowClosed.level", "rowClosed.need", "or", "refundHint", "isLeading", "isTouch", "isMain",
+  "isSide", "trunk", "branch", "pathPoints", "lockedAt", "needNode",
 ] as const;
 
 const weaponNames = (w: SkillPathWeapon | undefined, lang: Lang): string[] =>
@@ -218,24 +223,40 @@ export function plannerPath(p: SkillPath, lang: Lang): PlannerPath {
     desc: name(p.desc, lang),
     role: p.role,
     roleName: t(lang, `planner.role.${p.role}` as Key),
+    branches: p.branches.map((b) => ({
+      id: b.id,
+      name: name(b.name, lang),
+      desc: name(b.desc, lang),
+      glyph: b.glyph,
+      weapon: b.weaponLabel ? name(b.weaponLabel, lang) : null,
+    })),
     rows: p.rows.map((row) => ({
       row: row.row,
       level: row.level,
       required: row.required,
       kind: row.kind,
       choice: row.choice,
+      ...(row.branch ? { branch: row.branch } : {}),
+      at: row.at,
+      scope: row.scope,
       nodes: row.nodes.map((node) => ({
         id: node.id,
         kind: node.kind,
         maxRank: node.maxRank,
         ...(node.skill ? { skill: node.skill } : {}),
         ...(node.skillB ? { skillB: node.skillB } : {}),
-        ...(node.dipScale !== undefined ? { dipScale: node.dipScale } : {}),
+        cost: node.cost,
+        ...(node.bridge ? { bridge: [...node.bridge] } : {}),
         name: name(node.name, lang),
         glyph: node.glyph,
         modify: node.modify ? { ...node.modify } : null,
         weapon: node.weapon ? weaponNames(node.weapon, lang).join(", ") || null : null,
-        ranks: node.ranks.map((r) => ({ desc: name(r.desc, lang), dipDesc: r.dipDesc ? name(r.dipDesc, lang) : null })),
+        drawback: node.drawback ? name(node.drawback, lang) : null,
+        variants: (node.variants ?? []).map((v) => ({
+          weapon: weaponNames(v.weapon, lang).join(", ") || null,
+          descs: v.descs.map((d) => name(d, lang)),
+        })),
+        ranks: node.ranks.map((r) => ({ desc: name(r.desc, lang) })),
       })),
     })),
   };
@@ -268,7 +289,8 @@ export function plannerData(c: ClassInfo, lang: Lang): PlannerData {
     pools: plannerPools(c.id, lang),
     defaultPool: defaultPoolOf(c.id),
     paths: paths.map((p) => plannerPath(p, lang)),
-    rules: { ...ctx.rules, pathPointsEvery: rules.pathPointsEvery, freeRespecLevel: rules.freeRespecLevel },
+    rules: { ...ctx.rules, freeRespecLevel: rules.freeRespecLevel },
+    treeRules: treeRuleTexts(c.id, lang),
     labels,
     scroll: { name: name(scroll?.name, lang) || SKILL_RESET_SCROLL, href: scroll ? sectionHref(lang, "items", SKILL_RESET_SCROLL) : null },
   };
@@ -283,26 +305,19 @@ export interface GrowthFacts {
   freeRespecLevel: number;
   pathPointsEvery: number;
   pathPointsMax: number;
-  capstonesMax: number;
-  mainMinPoints: number;
-  teamFullPoints: number;
-  dipRows: number;
   breakpointLevels: number[];
 }
 
-export function growthFacts(): GrowthFacts {
+export function growthFacts(classId: string): GrowthFacts {
   const r = load("skills").rules;
+  const tree = treeRulesOf(classId);
   const at = (level: number): number => r.skillPointsByLevel[Math.min(level, r.skillPointsByLevel.length) - 1] ?? 0;
   return {
     pointsAt: [1, 20, 45, 70, r.maxLevel].map((level) => ({ level, n: at(level) })),
     barSlots: r.barSlots,
     freeRespecLevel: r.freeRespecLevel,
-    pathPointsEvery: r.pathPointsEvery,
-    pathPointsMax: r.pathPointsByLevel[r.pathPointsByLevel.length - 1] ?? 0,
-    capstonesMax: r.capstonesMax,
-    mainMinPoints: r.mainMinPoints,
-    teamFullPoints: r.teamFullPoints,
-    dipRows: r.dipRows,
+    pathPointsEvery: tree.pointsEvery,
+    pathPointsMax: tree.pathPointsByLevel[tree.pathPointsByLevel.length - 1] ?? 0,
     breakpointLevels: r.breakpointLevels,
   };
 }
@@ -395,15 +410,52 @@ export function skillGroups(c: ClassInfo, lang: Lang): SkillGroup[] {
   return groups;
 }
 
+/** The tree rules of a class in sentences (planner and "Directions"): numbers from rules.trees. */
+export function treeRuleTexts(classId: string, lang: Lang): string[] {
+  const tree = treeRulesOf(classId);
+  const paths = pathsOf(classId);
+  const polish = paths.some((p) => p.rows.some((r) => r.kind === "polish"));
+  const out = [t(lang, "class.tree.choose", { n: tree.chooseLevel }), t(lang, polish ? "class.tree.main" : "class.tree.mainNoPolish")];
+  out.push(
+    tree.sideRows === undefined
+      ? t(lang, "class.tree.side", { n: tree.sideMax })
+      : t(lang, "class.tree.sideRows", { n: tree.sideMax, rows: tree.sideRows }),
+  );
+  if (tree.touch) {
+    const { rows, fromRow, maxPoints } = tree.touch;
+    const list = Array.from({ length: rows }, (_, i) => fromRow + i).join(", ");
+    out.push(t(lang, "class.tree.touch", { rows: list }) + (maxPoints === undefined ? "" : ` ${t(lang, "class.tree.touchMax", { n: maxPoints })}`));
+  } else {
+    out.push(t(lang, "class.tree.noTouch"));
+  }
+  if (paths.some((p) => p.rows.some((r) => r.nodes.some((n) => n.bridge)))) out.push(t(lang, "class.tree.bridge", { n: tree.bridgeMax }));
+  return out;
+}
+
 export interface DirectionNodeCard {
   id: string;
   name: string;
   glyph: string;
   kind: string;
   maxRank: number;
+  cost: number;
   first: string;
   last: string;
+  drawback: string | null;
+  variants: { weapon: string | null; text: string }[];
+  /** Names of the directions that may buy this node. */
+  bridge: string | null;
   weapon: string | null;
+}
+
+export interface DirectionPart {
+  /** null = the trunk. */
+  id: string | null;
+  name: string;
+  desc: string | null;
+  glyph: string | null;
+  weapon: string | null;
+  rows: { row: number; at: number; level: number; required: number; kind: string; choice: boolean; nodes: DirectionNodeCard[] }[];
 }
 
 export interface DirectionCard {
@@ -411,32 +463,58 @@ export interface DirectionCard {
   name: string;
   desc: string;
   roleName: string;
-  rows: { row: number; level: number; required: number; kind: string; choice: boolean; nodes: DirectionNodeCard[] }[];
+  parts: DirectionPart[];
 }
 
-/** The static "Directions" section (S148): every published direction with its rows and nodes (rank 1 and the last). */
+/** The static "Directions" section: every published direction with its trunk and branches (nodes at rank 1 and the last). */
 export function directionCards(c: ClassInfo, lang: Lang): DirectionCard[] {
-  return pathsOf(c.id).map((p) => ({
-    id: p.id,
-    name: name(p.name, lang),
-    desc: name(p.desc, lang),
-    roleName: t(lang, `planner.role.${p.role}` as Key),
-    rows: p.rows.map((r) => ({
-      row: r.row,
-      level: r.level,
-      required: r.required,
-      kind: r.kind,
-      choice: r.choice,
-      nodes: r.nodes.map((n) => ({
-        id: n.id,
-        name: name(n.name, lang),
-        glyph: n.glyph,
-        kind: n.kind,
-        maxRank: n.maxRank,
-        first: name(n.ranks[0]?.desc, lang),
-        last: name(n.ranks[n.ranks.length - 1]?.desc, lang),
-        weapon: n.weapon ? weaponNames(n.weapon, lang).join(", ") || null : null,
-      })),
-    })),
-  }));
+  const paths = pathsOf(c.id);
+  const pathName = new Map(paths.map((p) => [p.id, name(p.name, lang)]));
+  return paths.map((p) => {
+    const rowsOf = (branch: string | undefined): DirectionPart["rows"] =>
+      p.rows
+        .filter((r) => r.branch === branch)
+        .map((r) => ({
+          row: r.row,
+          at: r.at,
+          level: r.level,
+          required: r.required,
+          kind: r.kind,
+          choice: r.choice,
+          nodes: r.nodes.map((n) => ({
+            id: n.id,
+            name: name(n.name, lang),
+            glyph: n.glyph,
+            kind: n.kind,
+            maxRank: n.maxRank,
+            cost: n.cost,
+            first: name(n.ranks[0]?.desc, lang),
+            last: name(n.ranks[n.ranks.length - 1]?.desc, lang),
+            drawback: n.drawback ? name(n.drawback, lang) : null,
+            variants: (n.variants ?? []).map((v) => ({
+              weapon: weaponNames(v.weapon, lang).join(", ") || null,
+              text: name(v.descs[v.descs.length - 1], lang),
+            })),
+            bridge: n.bridge ? n.bridge.map((id) => pathName.get(id) ?? id).join(", ") : null,
+            weapon: n.weapon ? weaponNames(n.weapon, lang).join(", ") || null : null,
+          })),
+        }));
+    return {
+      id: p.id,
+      name: name(p.name, lang),
+      desc: name(p.desc, lang),
+      roleName: t(lang, `planner.role.${p.role}` as Key),
+      parts: [
+        { id: null, name: t(lang, "planner.trunk"), desc: null, glyph: null, weapon: null, rows: rowsOf(undefined) },
+        ...p.branches.map((b) => ({
+          id: b.id,
+          name: name(b.name, lang),
+          desc: name(b.desc, lang),
+          glyph: b.glyph,
+          weapon: b.weaponLabel ? name(b.weaponLabel, lang) : null,
+          rows: rowsOf(b.id),
+        })),
+      ],
+    };
+  });
 }

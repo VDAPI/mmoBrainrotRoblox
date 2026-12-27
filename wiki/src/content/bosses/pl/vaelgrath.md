@@ -3,4 +3,4 @@ boss: vaelgrath
 phase: 2
 title: Lot nad areną
 ---
-Na początku fazy 2 smok wzbija się w powietrze na {FLIGHT_SECONDS} s nad falą smoczych pomiotów, która osłania go tarczą. Nie można go trafić, dopóki nie wyląduje i dopóki żyje choć jeden pomiot z fali: najpierw wybijcie falę, potem wracajcie do smoka. Między przelotami spada na was Grad Lodu: wyjdź z kręgu pod stopami. Po wylądowaniu wraca Lodowy Grobowiec: naznaczony gracz odchodzi od drużyny, zanim lód wybuchnie wokół niego.
+Na początku fazy 2 smok wzbija się w powietrze na {FLIGHT_SECONDS} s i nie można go wtedy trafić. Przelatuje nad salą {FLIGHT_PASSES} razy i zieje mrozem wzdłuż pasa: zejdź z jego linii. Po każdym przelocie spada Grad Lodu, więc wyjdź z kręgu pod stopami. Lądowanie uderza falą o promieniu {LAND_RADIUS} st. W tej fazie walczą z wami smocze pomioty, ale nie osłaniają smoka: po lądowaniu możecie go bić od razu.

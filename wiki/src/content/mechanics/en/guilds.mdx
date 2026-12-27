@@ -3,7 +3,7 @@ title: Guilds
 description: "Founding a guild, guild level and EXP, weekly goals and the Rally, ranks and rights, the gold and item vault, skills, the banner and chat."
 key: guilds
 order: 8
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Players, Treasury]
 ---
 
@@ -15,7 +15,11 @@ You found a guild with <Npc id="guildmaster" />. You need level <Stat path="mech
 - Tag: <Stat path="mechanics.guild.rules.tagMin" /> to <Stat path="mechanics.guild.rules.tagMax" /> capital letters or digits. It shows above every member's head.
 - A guild belongs to a character, not to the account: each of your characters can be in a different one.
 
-The guild window has the tabs Overview (banner, level bar and a log of recent events), Members, Goals, Vault, Skills and Settings.
+The guild window has the tabs Overview (banner, level, goals to collect, your contribution and the bonuses at work), Goals, Members, Bank, Skills and Settings.
+
+## Joining
+
+Guilds that look for people are on the guild board. Some let you join at once, some take a request, and some accept nobody from the board. You can also be invited by name, even when you play on another server.
 
 ## Guild level
 
@@ -29,7 +33,7 @@ The level opens further guild skill levels, item vault slots, and banner emblems
 
 ## Weekly goals and the Rally
 
-Every week (from Monday, by UTC) the guild gets three goals: one of fight, one of adventure and one of craft. They are the same on every server, and their size follows the member count at the start of the week. A goal done gives the guild EXP and gold into the treasury. Every member who earned at least <Stat path="mechanics.guild.progress.claimMin" /> guild EXP that week collects Dragon Shards for that goal in the guild window.
+Every week (from Monday, by UTC) the guild gets three goals: one of fight, one of adventure and one of craft. They are the same on every server, and their size follows the member count at the start of the week. A goal done gives the guild EXP and gold into the treasury. Every member who earned at least <Stat path="mechanics.guild.progress.claimMin" /> guild EXP that week collects Dragon Shards for that goal in the guild window, once per account and week.
 
 Once the guild completes all three goals, the **Rally** starts: until the end of the next week the members get <Stat path="mechanics.guild.progress.rallyExp" format="pct" /> more experience and <Stat path="mechanics.guild.progress.rallyGold" format="pct" /> more gold.
 
@@ -37,29 +41,37 @@ Once the guild completes all three goals, the **Rally** starts: until the end of
 
 ## Ranks and rights
 
-There are four ranks: leader, officer, veteran and member. An invitation lasts <Stat path="mechanics.guild.rules.inviteSeconds" format="s" />. The table shows the defaults; in Settings the leader can change the rights and daily limits of every lower rank. Everyone can always deposit gold. An officer changes ranks below their own if the leader allows it.
+There are four ranks: leader, officer, veteran and member. The table shows the defaults; in Settings the leader can change the rights and daily limits of every lower rank. Everyone can always deposit gold. An officer changes ranks below their own if the leader allows it. When the leader has been away for a long time, an active member of the highest rank can take over.
 
 <GuildRanksTable />
 
 ## Vault
 
-The vault has two parts. Everyone deposits into the gold treasury, and withdrawals have the rank's daily limit. The item vault has as many slots as the guild level gives; you can put in and take out items anywhere outside combat, without walking to the guildmaster. Deposits, withdrawals and item vault moves go into the guild log together with joins, departures, rank changes, skill purchases, new levels and completed goals (the last <Stat path="mechanics.guild.progress.logMax" /> entries).
+The vault has two parts. Everyone deposits into the gold treasury, and withdrawals have the rank's daily limit. The item vault has as many slots as the guild level gives; you can put in and take out items anywhere outside combat, without walking to the guildmaster.
+
+- After joining or a rank change you have to wait before you can withdraw gold or take an item. The leader does not.
+- Deposits give no guild EXP. The most generous of the week get the title "Guild Patron" for a while.
+- Every move of gold and items goes into the vault's ledger. The guild log keeps spending, large withdrawals, joins, departures, rank changes, new levels and completed goals (the last <Stat path="mechanics.guild.progress.logMax" /> entries).
 
 ## Skills
 
-Treasury gold buys guild skills, each up to level <Stat path="mechanics.guild.maxLevel" />. Further levels wait for the guild level; levels bought before this change stay. The bonuses work for every member, including those who join later.
+Treasury gold buys guild skills, each up to level <Stat path="mechanics.guild.maxLevel" />. Further levels wait for the guild level. The bonuses work for every member, including those who join later.
 
 <GuildSkillsTable />
 
 A new guild has <Stat path="mechanics.guild.rules.baseMembers" /> places. Expansion raises the limit to <Stat path="mechanics.guild.memberLimits.5" />.
 
+## Feasts
+
+The treasury can also pay for a feast. It gives every member a bonus on every server while it lasts: the Hunters' Feast more experience, the Merchants' Feast more gold from monsters, and the Feast of Fortune a better item chance. One feast of each kind runs at a time, and the guild level opens them.
+
 ## Banner
 
-The leader picks the guild's emblem and colour. The banner shows before the tag above the members' heads, in guild chat and in the guild window. The guild level opens more emblems and colours.
+You pick the emblem when you found the guild, and the leader can change it later together with the colour. The banner shows before the tag above the members' heads, in guild chat and in the guild window. The guild level opens more emblems and colours.
 
 <GuildProgressTable part="banner" />
 
 ## Chat and protection
 
 - Guild chat works across servers, and the member list shows who is playing, where, and how much guild EXP they earned this week.
-- Guild members cannot attack each other in any zone. The leader can turn that protection off in the guild settings (see <Link to="mechanics" id="pvp">PvP</Link>).
+- Guild members cannot attack each other in any zone, except in a duel. The leader can turn that protection off in the guild settings (see <Link to="mechanics" id="pvp">PvP</Link>).

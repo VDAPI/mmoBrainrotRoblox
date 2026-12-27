@@ -285,7 +285,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
 
           <section>
             <SectionTitle>{t(lang, "boss.personal")}</SectionTitle>
-            <p>{t(lang, "boss.personalText")}</p>
+            <p>{t(lang, "boss.personalText", { leg: boss.personal.legendary.sureAt, step: formatChance(boss.personal.mythic.step, lang), myth: boss.personal.mythic.sureAt })}</p>
             <div class="pity">
               {pity.map(({ key, line, rarity }) => {
                 const n = line.byMisses.length;
@@ -298,8 +298,8 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
                         <rect x={(i * w + w * 0.12).toFixed(2)} y={(40 - c * 40).toFixed(2)} width={(w * 0.76).toFixed(2)} height={(c * 40).toFixed(2)} style={`fill: var(--vw-r-${rarity})`}><title>{i}: {formatChance(c, lang)}</title></rect>
                       ))}
                     </svg>
-                    <div class="axis"><span>0</span><span>{t(lang, "boss.pity.misses")}</span><span>{n - 1}</span></div>
-                    <p class="muted">{t(lang, "boss.pity.expected", { kills: formatNumber(Math.round(line.expectedKills * 10) / 10, lang), days: formatNumber(Math.round((line.expectedKills / file.dailyRuns) * 10) / 10, lang), runs: file.dailyRuns })}</p>
+                    <div class="axis"><span>0</span><span>{t(lang, `boss.pity.misses.${key}`)}</span><span>{n - 1}</span></div>
+                    <p class="muted">{t(lang, "boss.pity.expected", { kills: formatNumber(Math.round(line.expectedKills), lang) })}</p>
                   </figure>
                 );
               })}

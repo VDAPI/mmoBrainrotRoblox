@@ -3,31 +3,31 @@ title: Boss świata
 description: "Hrimvald na Lodowych Szczytach: kiedy się budzi, jak liczy się wkład, co dostajesz, nagroda pocztą, szał i Mityczne przedmioty z pity."
 key: worldBoss
 order: 13
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Bossowie, Wydarzenia, Nagrody]
 ---
 
 <Callout kind="tip" title="W skrócie">
-- Hrimvald budzi się codziennie rano i wieczorem o tych samych godzinach czasu polskiego, przez cały rok.
+- Hrimvald budzi się co drugi dzień, zawsze o tej samej godzinie czasu polskiego, przez cały rok.
 - Walczy z nim cały serwer naraz. Nagrodę dostaje każdy z wystarczającym wkładem, nie tylko ten, kto zadał ostatni cios.
 - Nagroda jest od poziomu <Stat path="bosses.world[hrimvald].minLevel" />, a im większy wkład, tym większa szansa na Legendę, Mityka i przedmioty Hrimvalda.
 </Callout>
 
 ## Kiedy i gdzie
 
-<Monster id="hrimvald" /> śpi w Kurhanie Praojca na <Region id="frostpeak" />. Budzi się co drugi dzień o stałej godzinie czasu polskiego; dokładna godzina (też w czasie UTC, zimą i latem) jest na <Link to="bosses" id="hrimvald">stronie bossa</Link>. Na <Stat path="bosses.world[hrimvald].schedule.warn.0" format="min" /> i na <Stat path="bosses.world[hrimvald].schedule.warn.1" format="min" /> przed startem cały serwer widzi czerwone ogłoszenie na czacie i na ekranie.
+<Monster id="hrimvald" /> śpi w Kurhanie Praojca na <Region id="frostpeak" />. Budzi się co drugi dzień o stałej godzinie czasu polskiego; dokładna godzina (też w czasie UTC, zimą i latem) jest na <Link to="bosses" id="hrimvald">stronie bossa</Link>. Na <Stat path="bosses.world[hrimvald].schedule.warn.0" format="min" />, <Stat path="bosses.world[hrimvald].schedule.warn.1" format="min" /> i <Stat path="bosses.world[hrimvald].schedule.warn.2" format="min" /> przed startem cały serwer widzi czerwone ogłoszenie na czacie i na ekranie.
 
-W HUD przez cały czas od ostrzeżenia do końca walki wisi linia z koroną: najpierw czas do przebudzenia, potem czas, który bossowi został. Dotknięcie tej linii otwiera mapę świata na karcie bossa, a przycisk „Prowadź” wyznacza drogę.
+Od ostrzeżenia do końca walki na ekranie wisi linia z koroną: najpierw czas do przebudzenia, potem czas, który bossowi został. Dotknięcie tej linii otwiera mapę świata na karcie bossa, a przycisk „Idź do” wyznacza drogę. Na kwadrans przed walką pojawia się też „Dołącz do walki”: przenosi cię na serwer, na którym zbiera się najwięcej graczy. Działa od poziomu nagrody.
 
-Kurhan to skalna niecka z jednym wejściem. Przed nim leży przedsionek z lodowym łukiem i koszami z ogniem. W kręgu walki i w przedsionku nie działa PvP, więc nikt nie zaatakuje cię w drodze do bossa ani w trakcie walki.
+Kurhan to rozległy, kamienny plac u stóp wschodnich gór. Główna droga prowadzi przez przedsionek z ogniem. W przedsionku nigdy nie działa PvP, a w kręgu walki nie działa w czasie walki i chwilę po niej.
 
-Boss zostaje do zabicia, najdłużej <Stat path="bosses.world[hrimvald].timeLimit" format="min" />. Nie leczy się i nie wraca do pełnego zdrowia, gdy wszyscy odejdą, więc można dołączyć w każdej chwili i dobić go z kolejną falą graczy.
+Boss zostaje do zabicia, najdłużej <Stat path="bosses.world[hrimvald].timeLimit" format="min" />. Możesz dołączyć w każdej chwili. Gdy w kręgu przez chwilę nie ma nikogo, Hrimvald zaczyna się leczyć, więc nie zostawiajcie go samego.
 
 ## Walka
 
-Hrimvald ma to samo zdrowie bez względu na to, ilu graczy walczy, i nie ma blokady poziomu: może go bić każdy. Najlepiej idzie w <Stat path="bosses.world[hrimvald].players.0" /> do <Stat path="bosses.world[hrimvald].players.1" /> osób. Ma trzy fazy; od drugiej walczą z nim jego pomocnicy, a w trzeciej uderza szybciej.
+Zdrowie Hrimvalda zależy od liczby walczących: mniejsza grupa ma mniej do zbicia. Nie ma blokady poziomu, może go bić każdy. Najlepiej idzie w <Stat path="bosses.world[hrimvald].players.0" /> do <Stat path="bosses.world[hrimvald].players.1" /> osób. Ma trzy fazy; od drugiej walczą z nim jego pomocnicy, a w trzeciej uderza szybciej.
 
-Większość jego ciosów to rzeczy, przed którymi się ucieka, a nie stoi i leczy:
+Przed większością jego ciosów się ucieka:
 
 - **Głaz** leci łukiem na jednego gracza; jego cień i krąg na ziemi pokazują, gdzie spadnie.
 - **Fala lodowych kolców** biegnie po ziemi w trzech pasach. Stań między nimi.
@@ -38,11 +38,17 @@ Większość jego ciosów to rzeczy, przed którymi się ucieka, a nie stoi i le
 - **Salwa oszczepów** leci wachlarzem w trzech graczy.
 - **Ściany lodowca** (od drugiej fazy) wyrastają na brzegu placu i suną przez niego z dwóch stron. Każda ma trzy przerwy: znajdź najbliższą na czas.
 
+Trzy ciosy wymagają współpracy:
+
+- **Kamień Rozbicia** ma złoty krąg. Stańcie w nim razem, bo cios dzieli się między wszystkich w środku.
+- **Piętno Mrozu** (od drugiej fazy) spada na wybranego gracza. Jeśli to ty, odejdź od innych.
+- **Wieczna Zima** (od drugiej fazy) to długie zaklęcie. Przerwiecie je tylko wspólnymi obrażeniami.
+
 Po <Stat path="bosses.world[hrimvald].enrageAfter" format="min" /> walki Hrimvald wpada w szał i każdy jego cios bije mocniej. Do tego czasu duża grupa zwykle zdąży go pokonać.
 
 ## Wkład
 
-Do wkładu liczą się obrażenia zadane bossowi i jego pomocnikom, leczenie i tarcze rzucone na walczących oraz obrażenia przejęte za sojusznika. Każdy z tych sposobów liczy się tak samo, więc uzdrowiciel i obrońca dostają nagrodę na równi z tymi, którzy zadają obrażenia.
+Do wkładu liczą się obrażenia zadane bossowi i jego pomocnikom, leczenie i tarcze rzucone na walczących oraz obrażenia przejęte za sojusznika. Liczy się też część ciosów, które przyjmuje na siebie ten, kogo boss akurat bije. Uzdrowiciel i obrońca dostają więc nagrodę tak samo jak ci, którzy zadają obrażenia.
 
 Nagrodę dostaje postać od <Stat path="bosses.world[hrimvald].minLevel" format="lvl" />, która zebrała co najmniej <Stat path="bosses.world[hrimvald].sharePct" format="pct" /> całego wkładu (EXP i złoto rosną z wkładem: od połowy do pełnej nagrody). Niższa postać może pomagać, ale nagrody nie dostaje. Jedna nagroda na konto i termin.
 
@@ -52,9 +58,13 @@ Wkład mnoży szansę na lepszy przedmiot. Gra porównuje twój wkład ze średn
 
 Doświadczenie to <Stat path="bosses.world[hrimvald].reward.expKills" format="x" />, a złoto <Stat path="bosses.world[hrimvald].reward.goldKills" format="x" /> nagrody za zwykłego potwora twojego poziomu. Do tego materiały i jeden przedmiot Heroiczny, Legendarny albo Mityczny. Pełne tabele są na stronie bossa.
 
+Jeśli Hrimvald odejdzie niepokonany, ale doszliście co najmniej do drugiej fazy, dostajesz część doświadczenia i złota, bez przedmiotu. Im dalsza faza, tym większa część.
+
 ## Przedmioty Hrimvalda
 
-Każda klasa ma dwa Mityczne przedmioty Hrimvalda: broń i część zbroi, mocniejsze od zwykłego Mityka i od przedmiotów bossów lochów. Wypadają obok zwykłego przedmiotu, nie zamiast niego.
+Każda klasa może zdobyć z Hrimvalda dwa jego Mityczne przedmioty: broń i jeszcze jeden, na przykład hełm, tarczę albo biżuterię. Są mocniejsze od zwykłego Mityka i od przedmiotów bossów lochów. Wypadają obok zwykłego przedmiotu, nie zamiast niego. Dopóki brakuje ci jednego z nich, drugi raz tego samego nie dostaniesz.
+
+Na niższym poziomie, niż ma sam przedmiot, dostajesz w jego miejsce Pieczęć Hrimvalda. Zamienisz ją na przedmiot, gdy dorośniesz do jego poziomu.
 
 Szansa to <Stat path="bosses.world[hrimvald].reward.named.chance" format="frac" /> razy mnożnik wkładu. Każda nagrodzona walka bez przedmiotu Hrimvalda podnosi ją o <Stat path="bosses.world[hrimvald].reward.named.step" format="frac" />, a po <Stat path="bosses.world[hrimvald].reward.named.pityAt" /> takich walkach przedmiot jest pewny. Przy średnim wkładzie wypada mniej więcej raz na <Stat path="bosses.world[hrimvald].reward.named.expectedFights" /> walk.
 

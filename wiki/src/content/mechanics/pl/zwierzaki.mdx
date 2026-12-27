@@ -1,0 +1,57 @@
+---
+title: Zwierzaki
+description: "Jak zwierzak zdobywa poziomy, jakie daje premie, czym go karmić, czego się uczy i które zwierzaki dostaniesz za osiągnięcia."
+key: pets
+order: 18
+updated: 2026-12-27
+tags: [Zwierzaki, Postać]
+---
+
+<Callout kind="tip" title="W skrócie">
+- Zwierzak rośnie od walki obok ciebie i od przysmaków, do poziomu <Stat path="pets.rules.maxLevel" />.
+- Każdy daje małe premie, na przykład do złota, dropu albo szybkości ruchu. Rosną z jego poziomem.
+- Poziomy zwierzaków są wspólne dla całego konta. Nie da się ich kupić.
+</Callout>
+
+## Skąd wziąć zwierzaka
+
+Dwa zwierzaki dostaniesz za osiągnięcia, bez wydawania pieniędzy. Pokazuje je tabela niżej. Pozostałe pochodzą ze <Link to="mechanics" id="premiumShop">sklepu premium</Link>. Zwierzaka wybierasz w garderobie, a stamtąd otworzysz też jego okno z poziomem, karmieniem i umiejętnościami.
+
+## Premie
+
+Premie dostajesz tylko od zwierzaka, który jest przy tobie. Kategoria decyduje, które z nich rosną.
+
+<PetTable part="pets" />
+
+## Poziomy
+
+Zwierzak zbiera PD, czyli swoje punkty doświadczenia. Do najwyższego poziomu potrzebuje ich łącznie <Stat path="pets.rules.totalExp" />.
+
+- **Zwykły potwór** daje <Stat path="pets.rules.expKill" /> PD, jeśli jego poziom różni się od twojego najwyżej o <Stat path="pets.rules.levelWindow" />.
+- **Elita** daje <Stat path="pets.rules.expElite" />, a **Elita II** <Stat path="pets.rules.expElite2" />.
+- **Boss lochu i boss świata** dają po <Stat path="pets.rules.expBoss" />.
+- **Polowanie dnia** daje <Stat path="pets.rules.taskExp" />. Na zmianę trzeba pokonać <Stat path="pets.tasks[kills].goal" /> potworów albo <Stat path="pets.tasks[elites].goal" /> Elity ze zwierzakiem u boku.
+
+Podczas Auto Polowania PD z walki spada do <Stat path="pets.rules.autoHuntMul" format="frac" />. Walka i polowanie dnia dają razem najwyżej <Stat path="pets.rules.dailyFight" /> PD dziennie na konto, a karmienie kolejne <Stat path="pets.rules.dailyFeed" />.
+
+## Przysmaki
+
+Przysmak dajesz zwierzakowi w jego oknie albo używasz go z plecaka. Przysmak, który przekroczyłby dzienny limit karmienia, musi poczekać do jutra.
+
+<PetTable part="treats" />
+
+Na wymianę nadaje się tylko <Item id="pet_treat_rusk" />. Pozostałe przysmaki wiążą się z postacią.
+
+## W walce
+
+Zwierzak bije potwora, z którym walczysz, co <Stat path="pets.rules.attackEvery" format="s" />. Potwory go nie atakują, a za zabicie to ty dostajesz łup i doświadczenie. Bossom i Elitom II zadaje <Stat path="pets.rules.bossMul" format="frac" /> obrażeń. Innych graczy nie rani nigdy, a w rankingowych walkach na arenie nie walczy i nie daje premii.
+
+Z czasem uczy się dwóch umiejętności swojej kategorii:
+
+<PetTable part="skills" />
+
+## Co dalej
+
+- <Link to="mechanics" id="cosmetics">Kosmetyki i garderoba</Link>
+- <Link to="mechanics" id="fishing">Łowienie ryb</Link>
+- <Link to="mechanics" id="mounts">Wierzchowce</Link>

@@ -1,0 +1,58 @@
+---
+title: Łowienie ryb
+description: "Wędki i ich ulepszanie, łowiska, znaleziska, ławice z legendarnymi rybami, atlas ryb i zamówienia Mistrza Wędkarskiego."
+key: fishing
+order: 17
+updated: 2026-12-27
+tags: [Łowienie, Rzemiosło]
+---
+
+<Callout kind="tip" title="W skrócie">
+- Potrzebujesz tylko wędki w plecaku. Podejdź do łowiska i wciśnij <Key action="interact" />.
+- Każda wędka łowi w każdym łowisku, ale znaleziska i lepsze ryby bierze tylko ta, która sięga jego wody.
+- Lepsze wędki sprzedaje i ulepsza <Npc id="angler_master" />. Wędka zmienia wyłącznie łowienie i kosztuje złoto.
+</Callout>
+
+## Jak łowić
+
+Zarzuć wędkę przy łowisku i czekaj na branie. Trwa to od <Stat path="fish.rules.biteMin" format="s" /> do <Stat path="fish.rules.biteMax" format="s" />, a lepsza wędka skraca ten czas. Potem po pasku biega znacznik. Kliknij, dotknij ekranu albo wciśnij spację, gdy jest w zielonej strefie.
+
+Ryba jest twoja po <Stat path="fish.rules.hits" /> trafieniach. Po każdym strefa trochę się zwęża, a znacznik przyspiesza. Możesz spudłować <Stat path="fish.rules.misses" /> razy, następne pudło płoszy rybę. Na całość masz <Stat path="fish.rules.timeLimit" format="s" />. Odejście od wody i otrzymane obrażenia przerywają łowienie.
+
+Czasem razem z rybą wyciągasz skrzynię z esencjami i złotem: <Stat path="fish.chest.gold" format="gold" /> za każdy poziom postaci. Trafia się na każdą wędkę i w każdym łowisku.
+
+## Wędki
+
+Prostą wędkę kupisz u zwykłych kupców, lepsze tylko u Mistrza Wędkarskiego. Znajdziesz go w krainie <Region id="coast" />. Szersza zielona strefa ułatwia trafienie, a krótszy czas do brania daje więcej ryb.
+
+<FishingTable part="rods" />
+
+Ulepszenie zawsze się udaje. Płacisz złotem i rybami, a poziom ulepszenia należy do postaci. Nowa, lepsza wędka zaczyna z połową ulepszeń najlepszej z twoich słabszych wędek, zaokrągloną w dół.
+
+<Item id="rod_leviathan" /> kosztuje więcej niż złoto. Potrzebna jest do niej <Item id="rod_master" /> z najwyższym ulepszeniem, a przy zakupie oddajesz jedną legendarną rybę.
+
+## Łowiska
+
+<FishingTable part="spots" />
+
+Gdy wędka sięga wody łowiska, zamiast ryby możesz wyłowić znalezisko: materiał dla jubilera lub alchemika albo skrzynię. Odłamki rzadkich materiałów (<Item id="find_ember_shard" /> i <Item id="find_frost_shard" />) mają wspólny limit <Stat path="fish.rules.shardDaily" /> dziennie na postać.
+
+## Ławice
+
+Co <Stat path="fish.rules.shoalEveryMin" /> do <Stat path="fish.rules.shoalEveryMax" /> min w jednym z łowisk pojawia się ławica. Serwer ogłasza ją na czacie, a mapa pokazuje miejsce. Ławica zostaje <Stat path="fish.rules.shoalMinutes" /> min i w tym czasie:
+
+- ryby biorą dwa razy szybciej,
+- szansa na znalezisko jest dwa razy większa,
+- przy każdym braniu masz <Stat path="fish.rules.shoalLegend" format="frac" /> szansy na legendarną rybę tej wody. Nigdzie indziej jej nie złowisz.
+
+## Zamówienia i atlas
+
+Mistrz Wędkarski ma dla każdej postaci <Stat path="fish.rules.orders" /> zamówienia dziennie. Prosi o ryby i znaleziska z wód, których sięga twoja najlepsza wędka. Nagrodą jest złoto i <Item id="essence_dust" />, bez doświadczenia. Darmowe zamiany zamówienia na dzień: <Stat path="fish.rules.orderSwaps" />.
+
+Atlas ryb znajdziesz w oknie osiągnięć (<Key action="win_achievements" />). Zapisuje każdy gatunek i twój rekord wagi. Komplet gatunków z jednego łowiska daje tytuł.
+
+## Co dalej
+
+- <Link to="mechanics" id="cauldron">Kocioł Eksperymentów: ryby jako składniki</Link>
+- <Link to="mechanics" id="pets">Zwierzaki: przysmaki ze skrzyń z łowiska</Link>
+- <Link to="crafting">Rzemiosło i alchemia</Link>

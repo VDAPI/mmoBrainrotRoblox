@@ -5,7 +5,7 @@ const maps = { meadows: { x: 1600, z: 1600 }, city: { x: 800, z: 800 } };
 
 describe("deeplink", () => {
   it("round-trips a full link", () => {
-    const link = { m: "meadows", a: "meadows_wolfhills", x: -335, z: 12, s: 3 };
+    const link = { m: "meadows", a: "meadows_rabbitfields", x: -335, z: 12, s: 3 };
     expect(parse(serialize(link), maps)).toEqual(link);
   });
 

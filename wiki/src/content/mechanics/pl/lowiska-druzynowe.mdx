@@ -1,0 +1,52 @@
+---
+title: Łowiska drużynowe i dzikie stada
+description: "Trzy trudniejsze łowiska dla drużyny, ich grupy z uzdrowicielem i Elita na końcu, oraz stada, które krążą między łowiskami."
+key: partyGrounds
+order: 20
+updated: 2026-12-27
+tags: [Drużyna, Potwory, Mapa]
+---
+
+<Callout kind="tip" title="W skrócie">
+- Łowiska drużynowe są dla <Stat path="grounds.party.playersMin" /> do <Stat path="grounds.party.playersMax" /> graczy. Mapa oznacza je czerwoną czaszką.
+- W każdej grupie jest uzdrowiciel. Zacznij od niego albo przerywaj mu leczenie.
+- Gdy pokonacie wszystkie grupy na czas, przychodzi Elita.
+</Callout>
+
+## Gdzie są
+
+<GroundsTable part="party" />
+
+Wejść może każdy, także w pojedynkę. Potwory mają tu jednak <Stat path="grounds.party.hpMul" format="x" /> zdrowia zwykłego potwora swojego poziomu i stoją w zwartych grupach.
+
+## Jak walczyć
+
+Grupy stoją na dziedzińcach i liczą od <Stat path="grounds.party.groupMin" /> do <Stat path="grounds.party.groupMax" /> potworów: obrońców, strzelców i jednego uzdrowiciela. Odstępy między grupami są na tyle duże, że walka z jedną nie ściąga następnej.
+
+Uzdrowiciel leczy jednego rannego sojusznika naraz, gdy ten ma mniej niż <Stat path="grounds.party.healBelow" format="frac" /> zdrowia, i oddaje mu <Stat path="grounds.party.healPct" format="frac" />. Siebie nie leczy. Rzucanie trwa <Stat path="grounds.party.healCast" format="s" />, więc ogłuszenie albo przerwanie zdąży je zatrzymać. Potem musi odczekać <Stat path="grounds.party.healCooldown" format="s" />.
+
+## Elita na końcu
+
+Pokonajcie wszystkie grupy na łowisku w ciągu <Stat path="grounds.party.window" format="min" />. Wtedy na swoim miejscu pojawi się Elita, a gracze w pobliżu dostaną wiadomość na czacie. Jeśli nikt jej nie zaatakuje, po takim samym czasie odejdzie. Grupy wracają po <Stat path="grounds.party.respawnMin" mul={1 / 60} /> do <Stat path="grounds.party.respawnMax" format="min" />.
+
+## Nagrody
+
+W porównaniu ze zwykłym łowiskiem potwory dają tu:
+
+- doświadczenie <Stat path="grounds.party.expMul" format="x" />,
+- złoto <Stat path="grounds.party.goldMul" format="x" />,
+- szansę na przedmiot <Stat path="grounds.party.itemChanceMul" format="x" />, za to najwyższa rzadkość ma w losowaniu wagę <Stat path="grounds.party.topTierMul" format="x" />.
+
+Doświadczenie i złoto dzielą się w drużynie jak zwykle. O przedmioty nie trzeba się kłócić: każdy, kto pomógł w walce, losuje swój łup osobno.
+
+## Dzikie stada
+
+Między łowiskami krążą luźne stada zwykłych potworów, po <Stat path="grounds.herds.sizeMin" /> lub <Stat path="grounds.herds.sizeMax" /> sztuki. Omijają wioski, pola i ludzi. Pokonane stado wraca po <Stat path="grounds.herds.respawn" format="min" />. To dobry cel po drodze, ale patrz na poziomy: im dalej od bram miasta, tym są wyższe.
+
+<GroundsTable part="wilds" />
+
+## Co dalej
+
+- <Link to="mechanics" id="combat">Walka</Link>
+- <Link to="mechanics" id="experience">Doświadczenie</Link>
+- <Link to="map">Mapa świata</Link>

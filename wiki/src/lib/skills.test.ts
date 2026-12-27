@@ -1,9 +1,9 @@
 // Skill planner v3 (S148): parity with Logic/SkillPoints and Logic/Paths (vectors computed in Lune, written to
-// wiki/test-fixtures/planner.json: the test paths of tests/fixtures/paths.luau, the published directions of the game and
+// wiki/test-fixtures/planner.json: the test paths of tests/fixtures/tree.luau, the published directions of the game and
 // skill-point states and reservations on the game data), view models and build code v3.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { SkillPath } from "../data/types";
+import type { SkillPath, SkillTreeRules } from "../data/types";
 import { classes as classList, planCtxOf, ruleSkill } from "./classes";
 import { load } from "./data";
 import {
@@ -71,6 +71,7 @@ interface PointPlan {
   reason?: string;
 }
 interface Fixture {
+  tree: SkillTreeRules;
   paths: SkillPath[];
   vectors: PathVectors;
   game: PathVectors;
@@ -132,53 +133,45 @@ function pathParity(ctxFor: (classId: string) => PlanCtx, vectors: PathVectors):
   return { buy, refund, reached, leading };
 }
 
-describe("direction rules on the test paths (wiki/test-fixtures/planner.json)", () => {
-  const paths = fixture.paths;
-  const ctx: PlanCtx = { classId: "Mage", skills: [], pools: [], paths, rules };
-  const storm = paths.find((p) => p.id === "fxStorm")!;
+describe("tree rules on the test directions (wiki/test-fixtures/planner.json)", () => {
+  const ctx: PlanCtx = { classId: fixture.tree.class, skills: [], pools: [], paths: fixture.paths, rules: { ...rules, tree: fixture.tree } };
+  const guard = fixture.paths.find((p) => p.id === "tGuard")!;
 
   it("canBuy, canRefund, free, mainOf and achievable match Logic/Paths, with every reason key", () => {
-    const seen = pathParity((classId) => ({ ...ctx, classId, paths: paths.filter((p) => p.class === classId) }), fixture.vectors);
-    expect([...seen.buy].sort()).toEqual([...BUY_ERRORS, "ok"].sort());
-    expect([...seen.refund].sort()).toEqual([...REFUND_ERRORS, "ok"].sort());
-    expect(seen.reached).toEqual(new Set([true, false]));
-    expect(seen.leading.size).toBeGreaterThan(1);
-  });
-
-  it("pathView gives the reasons of closed rows, choice rows and the reduced strength below teamFullPoints", () => {
-    expect(pathView(ctx, storm, plan(14)).rows[1].reason).toBe("level");
-    const row1 = Object.fromEntries(storm.rows[0].nodes.map((n) => [n.id, n.maxRank]));
-    const choiceRow = storm.rows.find((r) => r.choice)!;
-    let nodes: Record<string, number> = { ...row1 };
-    for (const r of storm.rows.slice(1, choiceRow.row - 1)) for (const n of r.nodes) nodes[n.id] = n.maxRank;
-    nodes = { ...nodes, [choiceRow.nodes[0].id]: 1 };
-    const view = pathView(ctx, storm, plan(rules.maxLevel, nodes)).rows[choiceRow.row - 1];
-    expect(view.open).toBe(true);
-    expect(view.nodes[1].buy).toEqual({ ok: false, reason: "paths.error.choice" });
-    const dipNode = paths.flatMap((p) => p.rows.slice(0, rules.dipRows).flatMap((r) => r.nodes)).find((n) => n.dipScale !== undefined);
-    if (dipNode) {
-      const owner = paths.find((p) => p.rows.some((r) => r.nodes.some((n) => n.id === dipNode.id)))!;
-      const low = pathView(ctx, owner, plan(40)).rows.flatMap((r) => r.nodes).find((n) => n.id === dipNode.id)!;
-      expect(low.dip).toBe(true);
+    const test = pathParity(() => ctx, fixture.vectors);
+    const game = pathParity((classId) => ctxOf.get(classId)!, fixture.game);
+    // together with the game's trees: the test tree has no closed side row
+    expect([...new Set([...test.buy, ...game.buy])].sort()).toEqual([...BUY_ERRORS, "ok"].sort());
+    expect([...new Set([...test.refund, ...game.refund])].sort()).toEqual([...REFUND_ERRORS, "ok"].sort());
+    for (const seen of [test, game]) {
+      expect(seen.reached).toEqual(new Set([true, false]));
+      expect(seen.leading.size).toBeGreaterThan(1);
     }
   });
 
+  it("pathView gives the reasons of closed rows and choice rows, the direction and its branches", () => {
+    expect(pathView(ctx, guard, plan(14)).rows[1].reason).toBe("level");
+    const choiceRow = guard.rows.find((r) => r.choice && r.branch === undefined)!;
+    const nodes: Record<string, number> = { [choiceRow.nodes[0].id]: 1 };
+    for (const r of guard.rows.slice(0, choiceRow.row - 1)) for (const n of r.nodes) nodes[n.id] = n.maxRank;
+    const view = pathView(ctx, guard, plan(rules.maxLevel, nodes));
+    expect(view.rows[choiceRow.row - 1].open).toBe(true);
+    expect(view.rows[choiceRow.row - 1].nodes[1].buy).toEqual({ ok: false, reason: "paths.error.choice" });
+    expect(view.use).toBe("main");
+    expect(Object.values(view.branches).every((b) => b.use === null)).toBe(true);
+  });
+
   it("an unreachable node is invalid and validate counts talent points over the level", () => {
-    const build = plan(10, { fxStorm_focus: 3, fxStorm_beacon: 1 });
-    expect(pathView(ctx, storm, build).rows[1].nodes[0].invalid).toBe(true);
-    expect(validate(ctx, build).unreached).toEqual(["fxStorm_beacon"]);
-    expect(validate(ctx, plan(2, { fxStorm_focus: 3 })).nodesOver).toBe(2);
+    const [first, second] = [guard.rows[0].nodes[0], guard.rows[1].nodes[0]];
+    const build = plan(10, { [first.id]: first.maxRank, [second.id]: 1 });
+    expect(pathView(ctx, guard, build).rows[1].nodes[0].invalid).toBe(true);
+    expect(validate(ctx, build).unreached).toEqual([second.id]);
+    expect(validate(ctx, plan(2, { [first.id]: 3 })).nodesOver).toBe(2);
   });
 });
 
 describe("planner v3 on the game data", () => {
   const ctxFor = (classId: string): PlanCtx => ctxOf.get(classId)!;
-
-  it("matches Logic/Paths on the published directions of the game", () => {
-    const seen = pathParity(ctxFor, fixture.game);
-    expect(seen.buy.has("ok") && seen.buy.has("paths.error.level")).toBe(true);
-    expect(seen.leading.size).toBeGreaterThan(1);
-  });
 
   it("matches SkillPoints.canBuy and free in every state, with every reason key", () => {
     const seen = new Set<string>();
@@ -266,58 +259,39 @@ describe("planner v3 on the game data", () => {
     }
   });
 
-  it("one capstone per set, the upgrade only with its capstone, a refunded skill node takes its ranks", () => {
+  it("one keystone in the main branch, the rows above it only with it, a refunded skill node takes its ranks", () => {
     for (const classId of classIds) {
       const ctx = ctxFor(classId);
-      if (ctx.paths.length < 2) continue;
-      const [p1, p2] = ctx.paths;
-      const cap = p1.rows.findIndex((r) => r.kind === "capstone") + 1;
-      // rows below the capstone with exactly its requirement (a choice row: its first node), as the Lune vectors
-      const minimal = (nodes: Record<string, number>, path: (typeof ctx.paths)[number]): void => {
-        let left = path.rows[cap - 1].required;
-        for (const row of path.rows.slice(0, cap - 1)) {
-          for (const n of row.choice ? row.nodes.slice(0, 1) : row.nodes) {
-            const add = Math.min(n.maxRank, left);
-            if (add > 0) nodes[n.id] = add;
-            left -= add;
+      const path = ctx.paths[0];
+      const [main, side] = path.branches;
+      const rowOf = (branch: string, kind: string) => path.rows.find((r) => r.branch === branch && r.kind === kind)!;
+      const keystone = rowOf(main.id, "keystone");
+      // buy the trunk and the main branch below the keystone as far as the requirements ask
+      let build = emptyBuild(rules.maxLevel);
+      const upTo = (row: (typeof path.rows)[number]): void => {
+        for (const r of path.rows.filter((x) => x.branch === undefined || (x.branch === row.branch && x.at < row.at))) {
+          for (const n of r.nodes) {
+            while (!canBuyNode(ctx, build, row.nodes[0].id).ok && canBuyNode(ctx, build, n.id).ok) build = addNodeRank(ctx, build, n.id, 1);
           }
         }
       };
-      const nodes: Record<string, number> = {};
-      minimal(nodes, p1);
-      minimal(nodes, p2);
-      const build = plan(rules.maxLevel, nodes);
-      const cap1 = p1.rows[cap - 1].nodes[0].id;
-      const cap2 = p2.rows[cap - 1].nodes[0].id;
-      expect(canBuyNode(ctx, build, cap1)).toEqual({ ok: true });
-      const one = addNodeRank(ctx, build, cap1, 1);
-      expect(canBuyNode(ctx, one, cap2)).toEqual({ ok: false, reason: "skills.error.capstoneTaken" });
-      const up1 = p1.rows.find((r) => r.kind === "upgrade")?.nodes[0].id;
-      const up2 = p2.rows.find((r) => r.kind === "upgrade")?.nodes[0].id;
-      if (up2) expect(canBuyNode(ctx, one, up2).reason).not.toBe(undefined);
-      if (up1) expect(canBuyNode(ctx, build, up1).ok).toBe(false);
-      // the upgrade row open (level, requirement) without its capstone: refused for the upgrade rule
-      if (up2) {
-        const below: Record<string, number> = {};
-        for (const row of p2.rows) {
-          if (row.kind === "capstone" || row.kind === "upgrade") continue;
-          for (const n of row.choice ? row.nodes.slice(0, 1) : row.nodes) below[n.id] = n.maxRank;
-        }
-        expect(canBuyNode(ctx, plan(rules.maxLevel, below), up2)).toEqual({ ok: false, reason: "paths.error.upgrade" });
-      }
-      // a skill node: buy its skill in a pool, refund the node, the ranks go
-      const skillNode = p1.rows.flatMap((r) => r.nodes).find((n) => n.kind === "skill" && n.skill);
-      if (skillNode?.skill) {
-        const pool = ctx.pools[0].id;
-        let b = plan(rules.maxLevel, { ...nodes, [skillNode.id]: 1 });
-        expect(canBuySkill(ctx, b, pool, skillNode.skill).ok).toBe(true);
-        b = addSkillRank(b, pool, skillNode.skill, 1);
-        expect(rankOf(ctx, b, pool, skillNode.skill)).toBe(1);
-        expect(addNodeRank(ctx, b, skillNode.id, -1).ranks[pool][skillNode.skill]).toBeUndefined();
-        const without = { ...nodes };
-        delete without[skillNode.id];
-        expect(canBuySkill(ctx, plan(rules.maxLevel, without), pool, skillNode.skill)).toEqual({ ok: false, reason: "skills.error.locked" });
-      }
+      upTo(keystone);
+      const polish = path.rows.find((r) => r.branch === main.id && r.kind === "polish"); // the Hunter has none
+      if (polish) expect(canBuyNode(ctx, build, polish.nodes[0].id)).toEqual({ ok: false, reason: "paths.error.polishNeedsKeystone" });
+      expect(canBuyNode(ctx, build, keystone.nodes[0].id)).toEqual({ ok: true });
+      build = addNodeRank(ctx, build, keystone.nodes[0].id, 1);
+      expect(canBuyNode(ctx, build, rowOf(side.id, "keystone").nodes[0].id)).toEqual({ ok: false, reason: "paths.error.keystoneOnlyMain" });
+      expect(pathView(ctx, path, build).branches[main.id].use).toBe("main");
+      // the skill node of the trunk: buy its skill in a pool, take the node away, the ranks go
+      const skillRow = ctx.paths.flatMap((p) => p.rows).find((r) => r.branch === undefined && r.nodes.some((n) => n.kind === "skill" && n.skill))!;
+      const skillNode = skillRow.nodes.find((n) => n.skill)!;
+      const pool = ctx.pools[0].id;
+      let b = plan(rules.maxLevel, { [skillNode.id]: 1 });
+      expect(canBuySkill(ctx, b, pool, skillNode.skill!).ok).toBe(true);
+      b = addSkillRank(b, pool, skillNode.skill!, 1);
+      expect(rankOf(ctx, b, pool, skillNode.skill!)).toBe(1);
+      expect(addNodeRank(ctx, b, skillNode.id, -1).ranks[pool][skillNode.skill!]).toBeUndefined();
+      expect(canBuySkill(ctx, plan(rules.maxLevel), pool, skillNode.skill!)).toEqual({ ok: false, reason: "skills.error.locked" });
     }
   });
 
@@ -381,13 +355,12 @@ describe("planner v3 on the game data", () => {
     expect(encodeBuild(ctx, plan(60, {}, { fire: { [firstFire]: 10 } }, {}, { fire: [firstFire] }))).toBe("3MAGE60.FIRE:A:0");
     const p1 = ctx.paths.find((p) => p.order === 1)!;
     const first = p1.rows[0].nodes[0];
-    expect(first.maxRank).toBeGreaterThanOrEqual(2);
-    expect(encodeBuild(ctx, plan(20, { [first.id]: 2 }))).toBe("3MAGE20.2");
+    expect(encodeBuild(ctx, plan(20, { [first.id]: 1 }))).toBe("3MAGE20.1");
     const s0 = bpOrder(ctx)[0];
     expect(s0.hasB[5]).toBe(true);
     expect(encodeBuild(ctx, plan(34, {}, {}, { [`${s0.id}:5`]: "b" }))).toBe("3MAGE34..1");
     expect(decodeBuild("3MAGE34..1", ctx)).toEqual({ ok: true, build: plan(34, {}, {}, { [`${s0.id}:5`]: "b" }) });
-    expect(decodeBuild("3MAGE60.FIRE:A5.21-1.1", ctx).ok).toBe(true); // the docs/WIKI.md example
+    expect(decodeBuild("3MAGE60.FIRE:A5.11-1.1", ctx).ok).toBe(true); // the docs/WIKI.md example
     const err = (code: unknown) => decodeBuild(code, ctx);
     expect(err("2MAGE34.0.1")).toEqual({ ok: false, error: "old" });
     expect(err("MAGE34-a035030-0000000")).toEqual({ ok: false, error: "old" });

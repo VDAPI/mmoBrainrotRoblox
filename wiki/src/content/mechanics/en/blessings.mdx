@@ -3,13 +3,13 @@ title: Blessings
 description: "Five lines of blessings in five rarities, how long they last, resistance elixirs and potions."
 key: blessings
 order: 5
-updated: 2026-10-12
+updated: 2026-12-27
 tags: [Buffs, Potions]
 ---
 
 ## How they work
 
-A blessing is an item that gives a stat bonus for <Stat path="blessings.duration" format="min" /> once used. Only one works at a time: a new one replaces the old one. The time runs even while you are offline, and death does not stop it.
+A blessing is an item that gives a stat bonus for <Stat path="blessings.duration" format="min" /> once used. Only one works at a time: a new one replaces the old one. The time runs even while you are offline, and death does not stop it. Blessings are suspended in the arena.
 
 There are five lines, each in five rarities. A higher rarity gives more and adds new stats (highlighted in gold). The rarest blessing of every line also adds an EXP and loot bonus.
 
@@ -19,7 +19,7 @@ There are five lines, each in five rarities. A higher rarity gives more and adds
 Warriors and Hunters take their own lines, Mages and Clerics the Sage line, tanks the Guardian line. For levelling and farming gold, Fortune is the best.
 </Callout>
 
-You get blessings from daily contracts and some main quests. The alchemist also brews every rarity except the highest (see <Link to="crafting" hash="alchemy">Crafting</Link>).
+You get blessings from daily contracts, some main quests and taking part in the Blood Moon. The Arena Master sells some for tokens and <Npc id="huntmaster" /> for Hunting Badges. The alchemist also brews every rarity (see <Link to="crafting" hash="alchemy">Crafting</Link>).
 
 ## Resistance elixirs
 
@@ -27,8 +27,12 @@ An elixir raises one elemental resistance. It works on its own, next to a blessi
 
 <ElixirTable />
 
+## Weapon oils
+
+An oil raises your damage against one monster family. It works next to a blessing, but only one at a time: a new one replaces the old one. The time runs even while you are offline. The alchemist brews oils and they are bound to the character: <Item id="oil_animal" />, <Item id="oil_beast" />, <Item id="oil_humanoid" />, <Item id="oil_undead" />, <Item id="oil_elemental" /> and <Item id="oil_dragon" />.
+
 ## Potions
 
-Potions restore health, mana or energy at once. Each kind of potion has its own cooldown, which depends on your level: <Stat path="mechanics.potionInterval[20].seconds" format="s" /> up to <Stat path="mechanics.potionInterval[20].level" format="lvl" />, <Stat path="mechanics.potionInterval[45].seconds" format="s" /> at <Stat path="mechanics.potionInterval[45].level" format="lvl" /> and <Stat path="mechanics.potionInterval[70].seconds" format="s" /> from <Stat path="mechanics.potionInterval[70].level" format="lvl" /> on. The default keys are <Key action="potion_hp" /> (health) and <Key action="potion_mana" /> (your class's mana or energy).
+Potions restore a share of your maximum health, mana or energy at once. Each kind of potion has its own cooldown, <Stat path="mechanics.config.PotionCooldown" format="s" /> at every level. When you run out of the chosen quality, the slot uses the nearest one you carry. The alchemist's brews restore more. The default keys are <Key action="potion_hp" /> (health) and <Key action="potion_mana" /> (your class's mana or energy).
 
 <PotionTable />

@@ -1,6 +1,6 @@
 ---
 boss: grimrok
 phase: 1
-title: Topory i szczeliny
+title: Skok i wstrząs
 ---
-Cios w ziemię rozłupuje ją wzdłuż pasa przed Grimrokiem: pęknięcie biegnie od bossa, więc zejdź z linii w bok. Kto trzyma się daleko, dostaje wachlarz trzech toporów, które wracają do ręki wodza: uniknij ich dwa razy. Lądowanie po skoku wypuszcza niski pierścień wstrząsu, który trzeba przeskoczyć albo przeczekać daleko.
+Grimrok skacze na losowego gracza. Zejdź z kręgu lądowania, a potem przeskocz niski pierścień wstrząsu, który się z niego rozchodzi, albo przeczekaj go daleko. Zamach to stożek przed wodzem w stronę gracza, którego bije: reszta drużyny niech stoi z boku albo za jego plecami.

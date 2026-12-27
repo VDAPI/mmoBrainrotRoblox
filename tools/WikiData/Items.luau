@@ -16,6 +16,7 @@ local Classes = require("../../src/shared/Data/Classes")
 local Clean = require("./Clean")
 local EffectData = require("../../src/shared/Data/ItemEffects")
 local Elements = require("../../src/shared/Data/Elements")
+local Experiments = require("../../src/shared/Data/Experiments")
 local Fish = require("../../src/shared/Data/Fish")
 local GatherNodes = require("../../src/shared/Data/GatherNodes")
 local ItemEffects = require("../../src/shared/Logic/ItemEffects")
@@ -25,9 +26,11 @@ local ItemData = require("../../src/shared/Data/Items")
 local ItemTraits = require("../../src/shared/Data/ItemTraits")
 local Json = require("./Json")
 local Names = require("./Names")
+local PetTreats = require("../../src/shared/Data/PetTreats")
 local Rarities = require("../../src/shared/Data/Rarities")
 local Recipes = require("../../src/shared/Data/Recipes")
 local Rng = require("../../src/shared/Logic/Rng")
+local Rods = require("../../src/shared/Data/Rods")
 local Schema = require("./Schema")
 local StubRng = require("./StubRng")
 local TooltipModel = require("../../src/shared/Logic/TooltipModel")
@@ -64,6 +67,7 @@ local Sources = rec("ItemSources", {
 	fishingChest = "bool",
 	gathering = arr(rec("SourceGather", { node = "string", chance = "number", min = "int", max = "int" })),
 	dismantle = "bool",
+	["page?"] = "string", -- the mechanics topic that tells how to get it (fishing, pets, cauldron)
 })
 
 S.file(
@@ -304,6 +308,30 @@ local function usedForIndex(): { [string]: any }
 	return out
 end
 
+-- Items whose source is an activity with its own wiki page: rods, the deep and legendary fish and the finds, pet
+-- treats, the potions of the Cauldron of Experiments (never its recipes).
+local function activityPages(): { [string]: string }
+	local out: { [string]: string } = {}
+	for _, rod in Rods.list do
+		out[rod.id] = "fishing"
+	end
+	for _, spot in Fish.spots do
+		for _, list in { spot.deep or {}, spot.finds, { spot.legendary } } :: { { any } } do
+			for _, entry in list do
+				out[entry.id] = "fishing"
+			end
+		end
+	end
+	for _, treat in PetTreats.list do
+		out[treat.id] = "pets"
+	end
+	for _, recipe in Experiments.list do
+		out[recipe.itemId] = "cauldron"
+	end
+	return out
+end
+local PAGES = activityPages()
+
 local function sourcesFor(
 	ctx: any,
 	id: string,
@@ -336,6 +364,7 @@ local function sourcesFor(
 		fishingChest = chest,
 		gathering = gather[id] or {},
 		dismantle = dismantled[id] == true,
+		page = PAGES[id],
 	}
 end
 

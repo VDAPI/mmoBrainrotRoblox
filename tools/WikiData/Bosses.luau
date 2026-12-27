@@ -14,6 +14,7 @@ local WorldBossData = require("../../src/shared/Data/WorldBoss")
 local WorldBossLogic = require("../../src/shared/Logic/WorldBoss")
 local BossData = require("../../src/shared/Data/Bosses")
 local BossScaling = require("../../src/shared/Logic/BossScaling")
+local Classes = require("../../src/shared/Data/Classes")
 local Clean = require("./Clean")
 local Config = require("../../src/shared/Config")
 local Exp = require("../../src/shared/Logic/Exp")
@@ -37,6 +38,7 @@ local PityLine = rec("PityLine", {
 	chance = "number",
 	step = "number",
 	hard = "int",
+	sureAt = "int",
 	byMisses = arr("number"),
 	expectedKills = "number",
 })
@@ -242,25 +244,42 @@ local function kindFor(def: BossData.BossDef): any
 	}
 end
 
--- Chance by the kills of that boss earlier the same day (Loot.bossChances; field names kept from the S30 pity:
--- `byMisses` = by kills today, `hard` = the daily limit) and the expected kills until a hit at the daily limit.
-local function dayLine(bossId: string, base: number, step: number, field: string): any
-	local runs = (Config :: any).Boss and (Config :: any).Boss.dailyRuns or 1
-	local chances = {}
-	local sum = 0
-	for kills = 0, runs - 1 do
-		local c = (Loot.bossChances(bossId, kills) :: any)[field]
-		table.insert(chances, c)
-		sum += c
+-- The Legendary / Mythic chance of a winner (Loot.bossChances with the character's pity). `byMisses`: the Legendary by
+-- kills without one (the last entry is the certain kill), the Mythic by kills of that boss earlier the same day, at
+-- most `hard` (the daily limit); `sureAt` = the kill without one that gives it for certain; `expectedKills` = the mean
+-- number of kills to one, at the daily limit every day.
+local function chanceLine(bossId: string, field: "legendary" | "mythic"): any
+	local runs = Config.Boss.dailyRuns
+	local goal = Loot.pityGoal(bossId)
+	local sureAt = if field == "legendary" then goal.leg else goal.myth
+	local function chanceAt(misses: number): number
+		return Loot.bossChances(bossId, misses % runs, nil, { leg = misses, myth = misses })[field]
 	end
-	local mean = sum / runs
+	local chances = {}
+	for misses = 0, (if field == "legendary" then sureAt else runs) - 1 do
+		table.insert(chances, chanceAt(misses))
+	end
+	local expected, left = 0, 1
+	for misses = 0, sureAt - 1 do
+		expected += left
+		left *= 1 - chanceAt(misses)
+	end
 	return {
-		chance = base,
-		step = step,
+		chance = chances[1],
+		step = chances[2] - chances[1],
 		hard = runs,
+		sureAt = sureAt,
 		byMisses = chances,
-		expectedKills = if mean > 0 then 1 / mean else 0,
+		expectedKills = expected,
 	}
+end
+
+-- What an item page lists as this boss's drops: every reward material with its chance.
+local function addMaterialSources(ctx: any, bossId: string, materials: { any })
+	for _, m in materials do
+		ctx.bossDrops[m.id] = ctx.bossDrops[m.id] or {}
+		table.insert(ctx.bossDrops[m.id], { boss = bossId, chance = m.chance, personal = false })
+	end
 end
 
 -- The attacks of a boss with their names, the mechanic's rule and the damage range on a defender without armour.
@@ -352,6 +371,7 @@ function Bosses.worldBoss(def: BossData.BossDef, ctx: any): any
 	for _, m in D.reward.materials do
 		table.insert(materials, { id = m.id, chance = m.chance, min = m.min, max = m.max })
 	end
+	addMaterialSources(ctx, def.id, materials)
 	local warn = {}
 	for _, w in schedule.warn do
 		table.insert(warn, w)
@@ -441,6 +461,14 @@ function Bosses.build(ctx: any): any
 				ctx.bossDrops[id] = ctx.bossDrops[id] or {}
 				table.insert(ctx.bossDrops[id], { boss = def.id, chance = 0, personal = true })
 			end
+			-- its Legendary class weapons (Items/BossLegends): a Legendary of this boss may be the winner's one
+			for _, class in Classes.order do
+				local id = tableDef and tableDef.legends and tableDef.legends[class]
+				if id and not ctx.hidden[id] then
+					ctx.bossDrops[id] = ctx.bossDrops[id] or {}
+					table.insert(ctx.bossDrops[id], { boss = def.id, chance = 0, personal = true })
+				end
+			end
 			local weights = Rarities.dropWeights.boss
 			local wTotal = 0
 			for _, w in weights do
@@ -455,6 +483,7 @@ function Bosses.build(ctx: any): any
 			for _, m in tableDef and tableDef.materials or {} do
 				table.insert(materials, { id = m.id, chance = m.chance, min = m.min, max = m.max })
 			end
+			addMaterialSources(ctx, def.id, materials)
 			local gate = nil
 			for _, cave in Areas.caves.list do
 				if cave.boss and cave.region == def.region then
@@ -510,8 +539,8 @@ function Bosses.build(ctx: any): any
 					rolls = rolls,
 				},
 				personal = {
-					legendary = dayLine(def.id, tableDef.legendaryChance, tableDef.perKill, "legendary"),
-					mythic = dayLine(def.id, tableDef.mythicChance, tableDef.perKill, "mythic"),
+					legendary = chanceLine(def.id, "legendary"),
+					mythic = chanceLine(def.id, "mythic"),
 				},
 			})
 		end

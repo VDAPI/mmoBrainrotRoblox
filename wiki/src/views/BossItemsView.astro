@@ -7,7 +7,7 @@ import ItemTooltip from "../components/ItemTooltip.svelte";
 import RarityBadge from "../components/RarityBadge.svelte";
 import { href, type Lang } from "../i18n/routes";
 import { bossHref } from "../lib/bestiary";
-import { bosses, getItem, getMap, load, rarities } from "../lib/data";
+import { bosses, getItem, getMap, rarities } from "../lib/data";
 import { formatChance, formatNumber } from "../lib/format";
 import { name, t } from "../lib/i18n";
 import { itemTooltip } from "../lib/items";
@@ -17,7 +17,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const list = [...bosses()].sort((a, b) => a.level - b.level);
-const runs = load("bosses").dailyRuns;
 const bind = t(lang, "tooltip.bind");
 const title = t(lang, "bossItems.title");
 const rarityOf = (id: string) => {
@@ -42,7 +41,7 @@ const rarityOf = (id: string) => {
             <span class="muted">{name(region?.name, lang)}</span>
             {b.loot.named[0] && <RarityBadge rarity={rarityOf(b.loot.named[0]).key} label={rarityOf(b.loot.named[0]).name} />}
           </header>
-          <p class="how">{t(lang, "bossItems.how", { chance: formatChance(m.chance, lang), step: formatChance(m.step, lang), hard: m.hard, kills: formatNumber(Math.round(m.expectedKills * 10) / 10, lang), runs })}</p>
+          <p class="how">{t(lang, "bossItems.how", { chance: formatChance(m.chance, lang), step: formatChance(m.step, lang), hard: m.hard, kills: formatNumber(Math.round(m.expectedKills * 10) / 10, lang), sure: m.sureAt })}</p>
           <div class="tips">
             {b.loot.named.map((id) => {
               const data = itemTooltip(id, { lang });

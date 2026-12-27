@@ -10,6 +10,7 @@
 -- opts.readText  path -> text? (S37: server layouts and UI/MapSketch.luau read as text, never required)
 -- opts.git       { commit, date } of the data (the CLI asks git; "unknown" without it)
 
+local Activities = require("@self/Activities")
 local ArenaWiki = require("@self/Arena")
 local Basics = require("@self/Basics")
 local Bosses = require("@self/Bosses")
@@ -101,6 +102,9 @@ local ORDER: { { name: string, fn: (ctx: any) -> any } } = {
 	{ name = "shops", fn = World.shops },
 	{ name = "quests", fn = Quests.build },
 	{ name = "mounts", fn = Mounts.build }, -- S97 (after bosses and quests)
+	{ name = "pets", fn = Activities.pets }, -- 2026-12-27: levels, bonuses, treats
+	{ name = "cauldron", fn = Activities.cauldron }, -- 2026-12-27: the Cauldron of Experiments, no recipe
+	{ name = "grounds", fn = Activities.grounds }, -- 2026-12-27: party grounds and wild herds
 	{ name = "skills", fn = Skills.build },
 	{ name = "upgrade", fn = Upgrade.build },
 	{ name = "crafting", fn = Crafting.build },

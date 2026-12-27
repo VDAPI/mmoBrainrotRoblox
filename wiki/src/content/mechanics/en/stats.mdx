@@ -3,7 +3,7 @@ title: Stats
 description: "The four attributes, points per level, how attributes turn into health, attack and defence, stat limits and resetting points."
 key: stats
 order: 2
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Attributes, Character]
 ---
 
@@ -21,13 +21,15 @@ Every level up gives you <Stat path="progression.statPointsPerLevel" /> attribut
 
 Attributes turn into stats by the game's formulas. Bonuses from gear, blessings and the guild are added on top. Dexterity gives its full crit chance, attack speed and dodge up to <Stat path="mechanics.dexRatingLevel" format="lvl" />; after that each point gives proportionally less, while attack from Dexterity stays the same.
 
-Energy regenerates more slowly in combat than outside it (<Stat path="stats.formula.energyRegenBase" /> a second outside combat, <Stat path="stats.formula.energyRegenCombatMul" format="x" /> of that in combat), so in a longer fight Warriors and Hunters drink energy potions. Energy regen bonuses from gear and paths work in full in combat.
+Energy regenerates more slowly in combat than outside it (<Stat path="stats.formula.energyRegenBase" /> a second outside combat, <Stat path="stats.formula.energyRegenCombatMul" format="x" /> of that in combat), so in a longer fight Warriors and Hunters drink energy potions. Energy regen bonuses from gear and directions work in full in combat.
+
+After <Stat path="mechanics.config.CombatTimeout" format="s" /> without fighting you rest: the pace climbs over a moment to <Stat path="mechanics.formula.hpRegenPct" format="pct" /> of your health and <Stat path="mechanics.formula.manaRestPct" format="pct" /> of your mana per second.
 
 <StatFormulaTable />
 
 ## Legendary and Mythic items
 
-Legendary and Mythic items are only a little stronger in stats than Heroic ones (base multiplier <Stat path="rarities.rarities[legendary].baseMul" format="x" /> and <Stat path="rarities.rarities[mythic].baseMul" format="x" /> against <Stat path="rarities.rarities[heroic].baseMul" format="x" />); what sets them apart are effects that change the skills of the class. A Legendary item has <Stat path="rarities.rarities[legendary].legendaryEffects" /> effect from the class's legendary pool, a Mythic one <Stat path="rarities.rarities[mythic].legendaryEffects" /> legendary and <Stat path="rarities.rarities[mythic].mythicEffects" /> mythic, for example a Meteor that breaks into smaller blasts or a Charge that stuns longer. An effect works only for its class, together with breakpoints and path nodes, and the same effect from two items works once. The effects an item can roll are on its page.
+Legendary and Mythic items are only a little stronger in stats than Heroic ones (base multiplier <Stat path="rarities.rarities[legendary].baseMul" format="x" /> and <Stat path="rarities.rarities[mythic].baseMul" format="x" /> against <Stat path="rarities.rarities[heroic].baseMul" format="x" />); what sets them apart are effects that change the skills of the class. A Legendary item has <Stat path="rarities.rarities[legendary].legendaryEffects" /> effect from the class's legendary pool, a Mythic one <Stat path="rarities.rarities[mythic].legendaryEffects" /> legendary and <Stat path="rarities.rarities[mythic].mythicEffects" /> mythic, for example a Meteor that breaks into smaller blasts or a Charge that stuns longer. An effect works only for its class, together with breakpoints and direction nodes, and the same effect from two items works once. The effects an item can roll are on its page.
 
 ## Limits
 
@@ -37,4 +39,6 @@ Some stats have an upper limit. Anything above the limit does nothing, so once y
 
 ## Resetting points
 
-You take back spent attribute points with a <Item id="scroll_oblivion" />: the teacher in the city sells it and the price grows with your level. The <Item id="scroll_skillreset" /> resets the ranks of every weapon pool and the direction nodes at once; the teacher sells it and so does the premium shop.
+You take back spent attribute points with a <Item id="scroll_oblivion" />: the teacher in the city sells it and the price grows with your level. The scroll works on the character's active set.
+
+Changing skills is free up to <Stat path="skills.rules.freeRespecLevel" format="lvl" />, anywhere outside combat. After that, taking back a single rank costs gold and works in the city or at a dungeon entrance, and a full reset needs a <Item id="scroll_skillreset" />. The scroll resets the ranks of every weapon pool and the direction nodes of the active set, while the breakpoints you chose stay. The teacher sells it and so does the premium shop.

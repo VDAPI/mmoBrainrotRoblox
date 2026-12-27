@@ -1,40 +1,73 @@
 ---
 title: Cosmetics
-description: "Class looks, outfits, auras, trails, weapon effects, pets and passes: looks and comfort only, never character power."
+description: "The wardrobe, your character's look in the creator, class outfits, pets with small bonuses and where cosmetics come from."
 key: cosmetics
 order: 10
-updated: 2026-10-15
+updated: 2026-12-27
 tags: [Looks, Pets]
 ---
 
-<Callout kind="tip" title="No power">
-Cosmetics, pets and passes give no stats at all. A character in an outfit fights exactly like one without it. The game's wardrobe says: “Click an item to try it on. Looks only — no stats.”
+<Callout kind="tip" title="Looks only, with one exception">
+Outfits, auras, trails and effects give no stats at all. Pets are the exception: each has two small bonuses. Those bonuses do not work against other players or in the ranked arena.
 </Callout>
 
 ## Wardrobe
 
-Cosmetics belong to the account, so every one of your characters can use them. You put them on in the wardrobe in the game menu. There is one slot per kind: an outfit, an aura, a trail, a weapon effect and a pet at the same time.
+Cosmetics belong to the account, so every one of your characters can use them. You put them on in the wardrobe in the game menu. There is one slot per kind: an outfit, an aura, lights, a trail, a weapon effect and a pet at the same time.
 
-The wardrobe also holds marks other players see: a frame around your portrait (on the character bar, in the character window and in your profile), a frame for your name in chat together with your speech bubble's colours, titles over your character (picked in the same place as the titles earned in the game), gestures from the emote wheel or the `/e` command (everyone starts with two, none works in combat or on a mount), an effect shown when you level up and dyes that recolour the outfit you wear.
+The wardrobe also holds marks other players see:
+
+- a frame around your portrait,
+- titles over your character (picked in the same place as the titles earned in the game),
+- emotes from the wheel or the `/e` command: everyone starts with a few, none works in combat or on a mount,
+- an effect shown when you level up,
+- dyes that recolour the outfit you wear (not every outfit takes them),
+- mount looks, separate for each mount (<Link to="mechanics" id="mounts">Mounts</Link>).
+
+Weapon skins are gone. A weapon looks like the item you carry, and the wardrobe keeps the weapon effects.
 
 <CosmeticsGrid />
 
+## Pets
+
+A pet runs behind you and hits your target in a fight. Each has two small bonuses, such as more gold, more experience or a quicker step. Both grow with its level. Pets come in four categories: Treasure, Hunt, Travel and Guard.
+
+- A pet gains experience when you fight beside it and from treats. <Npc id="trainer" /> sells rusks, other treats drop from Elites and bosses.
+- At higher levels it gets skills of its own.
+- Every day it has a small task for you.
+- The fox and the frog can be earned for free, for deeds in the Chronicle.
+
+The level, the bonuses and the treats are in the "My pet" window.
+
 ## Character appearance
 
-Every class has its own garb: the Warrior wears plate and a cape, the Cleric a robe with a hood and a holy symbol, the Hunter leathers, a hood and a quiver on the back, and the Mage a floor-length robe with a high collar and a book at the belt. Every character has the same standard proportions, so fighting and riding look the same on everyone.
+Every class has its own garb: the Warrior wears plate and a cape, the Cleric a robe with a hood and a holy symbol, the Hunter leathers, a hood and a quiver on the back, and the Mage a floor-length robe with a high collar and a book at the belt.
 
-In the character creator you pick only the face (<Stat path="classlooks.faces" /> to choose from), the skin colour (<Stat path="classlooks.skins.length" /> tones) and the hairstyle (<Stat path="classlooks.hairs" /> styles). The class gives the rest. Every character has one free change of appearance, which you make from the wardrobe anywhere. Any later change costs gold at <Npc id="barber" /> on the market square.
+In the creator you first choose to play a woman or a man. Then you set the rest:
 
-In the wardrobe every class has, besides its class garb, outfits for Dragon Currency and two outfits you can only earn in the game: one for finishing the second chapter of the story, one for defeating a boss with that class. A class outfit replaces the class's default clothing. You can buy an outfit of another class, but only a character of that class can wear it. Shared outfits fit every class, and dyes recolour the class garb too.
+- one of the simple, free starter outfits,
+- the face (the game has <Stat path="classlooks.faces" />), and the colour of the eyes, brows and skin (<Stat path="classlooks.skins.length" /> tones),
+- the hairstyle (<Stat path="classlooks.hairs" /> in all, separate for women and men) and the hair colour,
+- a beard for men,
+- face paint and ornaments,
+- the body: height, build and head size.
 
-The settings have the option "Show my Roblox avatar". Your character then looks like your avatar, but in standard proportions, and the wardrobe outfit goes over it. Other players see what you chose.
+The body changes nothing in combat, you are just as easy to hit. Some of the looks have to be bought first.
+
+Every character has one free change of appearance, which you make from the wardrobe anywhere. Any later change costs gold at <Npc id="barber" /> on the market square. Hair and beards are always free to change there.
+
+In the wardrobe every class has, besides its starter outfits, outfits for Dragon Currency and boss outfits. Each of the four region bosses gives an outfit to the class you beat it with: one victory is enough, with no roll. You can buy an outfit of another class, but only a character of that class can wear it. Some outfits are only for women or only for men.
+
+The settings have the option "Show my Roblox avatar". Your character then looks like your avatar: body, clothes and accessories. The game outfit, dyes and body sliders are off meanwhile. Other players see what you chose.
 
 <Callout kind="tip" title="Looks only">
-Outfits, faces, skin, hair and the avatar give no stats at all. Every player has the same proportions, also in fights against other players.
+Outfits, faces, the body, hair and the avatar give no stats at all, also in fights against other players.
 </Callout>
 
 <ClassOutfits />
 
-## Passes and services
+## Where cosmetics come from
 
-Passes, Dragon Currency services, the Elixir of Wholeness, the Cloak of Luring and the starter packs are now on the <Link to="mechanics" id="premiumShop">Premium Shop</Link> page, and the subscription's benefits on the <Link to="mechanics" id="vip">VIP</Link> page. Cosmetics from the arena, the Blood Moon and the Champion's Tournament are earned in the game only, never in the shop.
+Some cosmetics are bought, others are earned by playing: from bosses, for deeds in the Chronicle, for a streak of days, in the season pass and from the wandering merchant. Cosmetics from the arena, the Blood Moon and the Champion's Tournament are earned in the game only, never in the shop.
+
+Passes, Dragon Currency services, chests and the starter packs are on the <Link to="mechanics" id="premiumShop">Premium Shop</Link> page, and the subscription's benefits on the <Link to="mechanics" id="vip">VIP</Link> page.

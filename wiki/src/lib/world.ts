@@ -1,7 +1,7 @@
 // World pages (S37): the order of the map list like the game's map window (city, then each region followed by its
-// caves by level), neighbours from portals, monsters of a map from the monster spawns, quests with an objective on a
+// caves by level), neighbours from the walked ways and the portals, monsters of a map from the monster spawns, quests with an objective on a
 // map, links to region / area / cave pages and to the map. Build time only (reads src/data through data.ts).
-import type { Area, Boss, Cave, Lair, MainQuest, MapInfo, Monster, Npc, SideQuest } from "../data/types";
+import type { Area, Boss, Cave, Lair, MainQuest, MapInfo, MapWay, Monster, Npc, SideQuest } from "../data/types";
 import { href, type Lang } from "../i18n/routes";
 import { load } from "./data";
 import { serialize, type MapLink } from "./deeplink";
@@ -63,11 +63,16 @@ export function mapList(): MapInfo[] {
   return out;
 }
 
-/** Maps reachable in one step (portals on the map and portals leading to it), unique, in portal order. */
+/** Walked ways of the open world that start or end on the map, the main roads first. */
+export const waysOf = (mapId: string): MapWay[] =>
+  load("maps").ways.filter((w) => w.from === mapId || w.to === mapId).sort((a, b) => Number(a.shortcut) - Number(b.shortcut));
+
+/** Maps reachable in one step (walked ways, then portals, in both directions), unique. */
 export function neighbours(mapId: string): string[] {
   const out: string[] = [];
-  for (const p of load("portals").portals) {
-    const other = p.map === mapId ? p.target : p.target === mapId ? p.map : null;
+  const steps = [...waysOf(mapId).map((w) => [w.from, w.to]), ...load("portals").portals.map((p) => [p.map, p.target])];
+  for (const [from, to] of steps) {
+    const other = from === mapId ? to : to === mapId ? from : null;
     if (other && other !== mapId && !out.includes(other)) out.push(other);
   }
   return out;

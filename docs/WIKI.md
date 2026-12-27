@@ -145,7 +145,10 @@ przełomy umiejętności, `Combat`, `Stats.Formula`) jako `data` (typ `Json`).
 | `mounts.json` (S97) | `config`: MountConfig, `mounts`: Mount[], `levels`: MountLevel[], `skins`: MountSkin[] | `tools/WikiData/Mounts.luau`: `Config.Mount`, `Data/Mounts` (wierzchowce bez `source = "premium"` i bez `wiki = false`, szansa i średnie zabicia z `BOSS_DROPS`, kolory z wyglądu), `Logic/Mounts` (szybkość, wsiadanie, koszt `UPGRADE` z poziomem postaci, złotem i częściami), skiny `mountskin` (źródło `shop` / `boss` / `quest`, bez ceny); nigdy `Data/Products` |
 | `crafting.json` | `dismantle`: Record<string, CraftRange[]>, `refund`: UpgradeRefund[], `rows`: CraftRow[] | `Data/Crafting` (wiersze o tym samym poziomie, złocie i materiałach), `Dismantle.preview`, `Dismantle.upgradeRefund` |
 | `elements.json` | `default`: ElementId, `elements`: Element[] | `Data/Elements` |
-| `fish.json` | `chest`: FishChest, `spots`: FishSpot[] | `Data/Fish`; od S40 ryba ma `zone` i `speed` (trudność minigry) |
+| `fish.json` | `chest`: FishChest, `spots`: FishSpot[], `rods`: FishingRod[], `rules`: FishRules | `Data/Fish`; od S40 ryba ma `zone` i `speed` (trudność minigry); od 2026-12-27 (`tools/WikiData/Activities.luau`) łowisko ma `name`, `level`, `water`, `deep`, `finds` (skrzynia = `chest`, bez przedmiotu), `legendary`; `rods` z `Data/Rods` i `Logic/Angler` (cena pod `gold`), `rules` = minigra, ławice, zamówienia |
+| `pets.json` | `rules`, `tasks`, `categories`, `pets`, `treats` | `Activities.pets`: `Data/PetLevels`, `PetBonuses.atLevel`, `PetCombat`, `PetTreats`; bez zwierzaków sezonowych (`wiki = false`), bez ceny i paczki |
+| `cauldron.json` | zasady kotła, `useful`: StrangePotion[] | `Activities.cauldron`: `Data/Experiments`; nigdy składników ani podpowiedzi ukrytych receptur |
+| `grounds.json` | `party`, `grounds`: PartyGround[], `herds`, `wilds`: WildGround[] | `Activities.grounds`: `Data/PartyGrounds`, `AreaProfiles.PARTY`, `AreaSpawns.partyGround`, `WildHerds.spawners` |
 | `gather.json` | `nodes`: GatherNode[], `placements`: Record<string, GatherPlacement[]> | `Data/GatherNodes`; od S37 `placements` regionów: Łąki z `MeadowsGen.nodes()` (punkty), reszta z tekstu `World/Layouts/<mapa>.luau` (`scatterNodes` = prostokąt + liczba, `node` = punkt) |
 | `icons.json` | `cell`: number, `icons`: Json, `sheets`: string[], `tierTint`: Json |  |
 | `items.json` | `bases`: Record<string, BaseInfo>, `categories`: Record<string, CategoryInfo>, `items`: Item[], `slots`: Record<string, SlotInfo> | `Data/Items`; nazwa `ItemName.get`; rzadkości przez `ItemRoll.rollItem`; statystyki `ItemRoll.itemStats` (+0…+9); wartość `ItemValue.value`; źródła z Monte Carlo potworów i bossów, sklepów, kowala, alchemii, nagród, łowiska, zbieractwa, rozbijania; `usedFor` z `Upgrade.cost`, `Crafting`, `Recipes`; `bases.trait` (S62, tylko cechy z kodem); S68: `bases.affinity` (klasa → linia → waga ≠ 1, broń i druga ręka), `bases.poolClasses`, `traits` (nazwa, linia dla każdej rzadkości i +0…+9 z `TooltipModel.traitLine`, teksty `info` / `pvp` / `cap` z `TooltipModel.details` dla Zwykłego +0) |
@@ -525,10 +528,14 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
   umiejętności w tej liście w zapisie 36-kowym. `<talenty>` = grupa cyfr na kierunek według `order` (rzędy rosnąco,
   węzły w kolejności rzędu, cyfra = ranga), grupy rozdzielone „-”, końcowe zera i puste grupy ucięte. `<przełomy>` =
   znak 0–3 na aktywną umiejętność klasy (pule w kolejności danych, w każdej lista puli, każda umiejętność raz; bit 1 =
-  B na 5, bit 2 = B na 10). Puste końcowe segmenty pomijane („3MAGE34”, „3MAGE34.FIRE:3211”, „3MAGE60.FIRE:A5.21-1.1”).
+  B na 5, bit 2 = B na 10). Puste końcowe segmenty pomijane („3MAGE34”, „3MAGE34.FIRE:3211”, „3MAGE60.FIRE:A5.11-1.1”).
   Wielkość liter i spacje bez znaczenia. Dekoder odrzuca z powodem (`empty`, `format`, `class`, `level`, `pool`, `rank`,
   `bar`, `talent`, `bp`, `length`); kod v2 („2MAGE34…”, S82) i v1 („MAGE34-…”) = `old`: pusty planer z komunikatem „kod
   sprzed zmian umiejętności”; inny tekst bez „3<KLASA>” = `format` (build zostaje).
+- Drzewka 2.0 (2026-12-27): kierunek to pień i gałęzie. Eksport `Skills.luau` daje rzędom część drzewa, a regułom klasy
+  progi rzędów, gałąź główną, limit gałęzi bocznych, dotyk innego kierunku i mosty; `src/lib/skills.ts` liczy to samo co
+  gra (`partPoints`, `treeState`, `treeRule`, `pathView`), a zdania reguł na stronie klasy i w planerze składa
+  `treeRuleTexts` z danych, więc zmiana progów w grze zmienia tekst sama.
 - Parzystość: `skills.test.ts` porównuje każdą decyzję z `wiki/test-fixtures/planner.json` (`vectors` ścieżek testowych,
   `game` kierunków gry, `skills.states` / `skills.plans` punktów umiejętności) i sprawdza każdy klucz powodu; testy
   własne: budżet puli, limit poziomu, pasek 8, jedno zwieńczenie, ulepszenie, zwrot węzła umiejętności, kod v3 tam i z
@@ -580,6 +587,11 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
   | mechanika · poradnik · aktualizacje | 92 · 95 · 98 | 100 | 100 | 100 |
 
 ## Decyzje
+
+- **2026-12-27 (odświeżenie przed premierą):** przejścia między krainami biorą się z `Data/WorldWays` (`maps.json` `ways`),
+  nie z portali. Szansa na łup bossa ma też licznik pecha (`sureAt`). Źródło przedmiotu może być stroną aktywności
+  (`sources.page`: łowienie, zwierzaki, kocioł). Przepisy kotła są sekretem gry i nigdy nie idą na wiki: strona mówi tylko,
+  jak kocioł działa. Dane nowych stron eksportuje `tools/WikiData/Activities.luau`.
 
 - **WIKI-GRAFIKA** Wiki pokazuje ikonę jak gra po wgraniu atlasów (eksporter: każdy arkusz gotowy). Ikony 64/128 z atlasów
   (`npm run icons`, CI), reszta grafik i 256 px z oryginałów lokalnym `npm run art` (jak rendery). Jedno źródło przypisań
@@ -834,6 +846,11 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
 - **WIKI-3** Artykuły `worldBoss`, `dailies`, `bestiaryBook`, `wanderer` (mechaniki) i `map-and-phone` (poradnik), bloki `GuildProgressTable`, `DailySetTable`, `BestiaryBook`, `MapLegend`, `WandererTable`; wzory do unikania jako notatki faz w `content/bosses` (bez cyfr).
 
 ## Niedokończone
+
+- **2026-12-27** Podglądy miasta (`public/img/city/*`) pokazują miasto sprzed przebudowy: potrzebne nowe zdjęcia ze Studio.
+  Widmowy Jeleń nie ma obrazka: `npm run renders` rysuje go ze starych brył i wychodzi dzik (nie commitować).
+  Folder obrazków przedmiotów ma 8,8 MB przy progu ostrzeżenia 8 MB. Bez źródła na stronie zostają: plecaki, pieczęć
+  Hrimvalda, kamień efektu, mikstura pełna i zwój przemiany (sklep, start albo boss świata).
 
 - **S148** Obrazki umiejętności nowych pul i kierunków (`npm run art` z folderu Graphics właściciela) i ikony
   (`npm run icons`) nieodświeżone; kafelki bez obrazka mają glif. Planer bez przeciągania na pasek (wybór przyciskiem

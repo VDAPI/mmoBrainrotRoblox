@@ -1,11 +1,12 @@
 // Data blocks usable in MDX without an import (S42; S43: city, guild, market, cosmetics, guides; S97: mounts; S131:
 // arena, PvP events, VIP, premium items; S132: class outfits; WIKI-3: guild progress, contract sets, the in-game
-// bestiary, the wandering merchant, the map legend).
+// bestiary, the wandering merchant, the map legend; 2026-12-27: fishing, pets, the cauldron, party grounds).
 import ArenaTable from "./ArenaTable.astro";
 import AuctionTable from "./AuctionTable.astro";
 import BestiaryBook from "./BestiaryBook.astro";
 import BlessingTable from "./BlessingTable.astro";
 import CapsTable from "./CapsTable.astro";
+import CauldronTable from "./CauldronTable.astro";
 import CityGallery from "./CityGallery.astro";
 import CityNpcs from "./CityNpcs.astro";
 import ClassOutfits from "./ClassOutfits.astro";
@@ -17,6 +18,8 @@ import ElixirTable from "./ElixirTable.astro";
 import EventSchedule from "./EventSchedule.astro";
 import ExpChart from "./ExpChart.astro";
 import ExpDiffChart from "./ExpDiffChart.astro";
+import FishingTable from "./FishingTable.astro";
+import GroundsTable from "./GroundsTable.astro";
 import GuildProgressTable from "./GuildProgressTable.astro";
 import GuildRanksTable from "./GuildRanksTable.astro";
 import GuildSkillsTable from "./GuildSkillsTable.astro";
@@ -27,6 +30,7 @@ import MapLegend from "./MapLegend.astro";
 import MonsterExpTable from "./MonsterExpTable.astro";
 import MountTable from "./MountTable.astro";
 import PassList from "./PassList.astro";
+import PetTable from "./PetTable.astro";
 import PotionTable from "./PotionTable.astro";
 import PremiumItems from "./PremiumItems.astro";
 import PvpMatrix from "./PvpMatrix.astro";
@@ -45,6 +49,7 @@ export const BLOCKS = {
   BestiaryBook,
   BlessingTable,
   CapsTable,
+  CauldronTable,
   CityGallery,
   CityNpcs,
   ClassOutfits,
@@ -56,6 +61,8 @@ export const BLOCKS = {
   EventSchedule,
   ExpChart,
   ExpDiffChart,
+  FishingTable,
+  GroundsTable,
   GuildProgressTable,
   GuildRanksTable,
   GuildSkillsTable,
@@ -66,6 +73,7 @@ export const BLOCKS = {
   MonsterExpTable,
   MountTable,
   PassList,
+  PetTable,
   PotionTable,
   PremiumItems,
   PvpMatrix,

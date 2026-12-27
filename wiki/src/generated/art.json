@@ -1847,41 +1847,6 @@
       ],
       "hash": "4e3e2f36cbf23415"
     },
-    "item/misc/stone_dungeon": {
-      "file": "item/misc-stone_dungeon",
-      "sizes": [
-        256
-      ],
-      "hash": "091423b5df3ee6ed"
-    },
-    "item/misc/stone_dungeon_ashen": {
-      "file": "item/misc-stone_dungeon_ashen",
-      "sizes": [
-        256
-      ],
-      "hash": "df8fece6c0ef55e0"
-    },
-    "item/misc/stone_dungeon_duskwood": {
-      "file": "item/misc-stone_dungeon_duskwood",
-      "sizes": [
-        256
-      ],
-      "hash": "3b67aa8ae9a67a61"
-    },
-    "item/misc/stone_dungeon_frostpeak": {
-      "file": "item/misc-stone_dungeon_frostpeak",
-      "sizes": [
-        256
-      ],
-      "hash": "15b11530c63f01e8"
-    },
-    "item/misc/stone_dungeon_meadows": {
-      "file": "item/misc-stone_dungeon_meadows",
-      "sizes": [
-        256
-      ],
-      "hash": "02d595b8795c99be"
-    },
     "item/misc/stone_map": {
       "file": "item/misc-stone_map",
       "sizes": [
@@ -2225,14 +2190,6 @@
       ],
       "hash": "14b1f643bf6769a1"
     },
-    "quest/banditOrders": {
-      "file": "quest/banditOrders",
-      "sizes": [
-        64,
-        128
-      ],
-      "hash": "26f6da077cebcc78"
-    },
     "quest/bearClaw": {
       "file": "quest/bearClaw",
       "sizes": [
@@ -2248,22 +2205,6 @@
         128
       ],
       "hash": "52710d9f65533939"
-    },
-    "quest/clothBale": {
-      "file": "quest/clothBale",
-      "sizes": [
-        64,
-        128
-      ],
-      "hash": "ffb0fdc30bb28c27"
-    },
-    "quest/cultSigil": {
-      "file": "quest/cultSigil",
-      "sizes": [
-        64,
-        128
-      ],
-      "hash": "ef6341491918efe9"
     },
     "quest/grainOrder": {
       "file": "quest/grainOrder",

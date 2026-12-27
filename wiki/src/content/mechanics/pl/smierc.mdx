@@ -3,7 +3,7 @@ title: Śmierć
 description: "Co się dzieje, gdy zginiesz: licznik odrodzenia, wybór miejsca, ochrona po odrodzeniu i jak uciec przed potworem."
 key: death
 order: 4
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Odrodzenie, Potwory]
 ---
 
@@ -13,29 +13,32 @@ tags: [Odrodzenie, Potwory]
 
 ## Licznik odrodzenia
 
-Po śmierci widzisz ekran z licznikiem. Czas rośnie z poziomem postaci: <Stat path="mechanics.config.RespawnBase" format="s" /> plus <Stat path="mechanics.config.RespawnPerLevel" format="s" /> za każdy poziom. Przepustka „Szybki Powrót” mnoży ten czas przez <Stat path="mechanics.config.FastRespawnMultiplier" format="x" />. Licznik można też pominąć przyciskiem „Odródź teraz” za niewielką ilość Smoczej Waluty (nie za Robux); gdy jej brakuje, ekran śmierci prowadzi do sklepu.
+Po śmierci widzisz ekran z licznikiem. Czas rośnie z poziomem postaci: <Stat path="mechanics.config.RespawnBase" format="s" /> plus <Stat path="mechanics.config.RespawnPerLevel" format="s" /> za każdy poziom. Przepustka „Szybki Powrót” mnoży ten czas przez <Stat path="mechanics.config.FastRespawnMultiplier" format="x" />. Licznik można też pominąć przyciskiem „Wstań teraz” za niewielką ilość Smoczej Waluty, a z VIP raz dziennie za darmo. W czasie Krwawego Księżyca na mapach wydarzenia nie da się skrócić ani pominąć licznika.
+
+Ekran pokazuje też, kto cię pokonał, jakim ciosem, ostatnie trafienia i krótką radę.
 
 ## Miasto albo tutaj
 
-Gdy licznik dojdzie do końca, wybierasz miejsce:
+Miejsce wybierasz już w trakcie odliczania. Gdy licznik dojdzie do końca, od razu tam wstajesz:
 
-- **Odródź w mieście**: wracasz na plac miasta.
-- **Odródź tutaj**: wstajesz tam, gdzie zginąłeś.
+- **Miasto**: wracasz na plac miasta, za darmo i z pełnym życiem.
+- **Tutaj**: wstajesz tam, gdzie zginąłeś. Kosztuje to trochę złota (więcej na wyższym poziomie), a wstajesz z jednym punktem życia.
 
-Bez wyboru przez <Stat path="mechanics.config.DeathChoiceTimeout" format="s" /> gra wybiera miasto.
+Bez wyboru trafiasz do miasta. Gra czeka na wybór dłużej, najwyżej <Stat path="mechanics.config.DeathChoiceTimeout" format="s" />, gdy w pobliżu jest Kapłan z grupy ze Wskrzeszeniem albo gdy możesz wrócić do walki z bossem.
 
 ### Wyjątki od „tutaj”
 
-- W lochu bossa wstajesz przed wejściem do lochu.
+- W lochu bossa wstajesz przed wejściem do lochu, za darmo i z pełnym życiem.
+- Gdy grupa nadal walczy z bossem, przycisk „Do walki” przenosi cię z powrotem na arenę z częścią życia. Liczba powrotów jest wspólna dla grupy i ograniczona.
 - Gdy zginąłeś w wodzie albo w ścianie, gra szuka wolnego miejsca w promieniu <Stat path="mechanics.config.RespawnSearchRadius" /> studów.
-- Pod mapą albo poza nią trafiasz do najbliższego punktu odrodzenia mapy.
+- Pod mapą albo poza nią trafiasz do najbliższego punktu odrodzenia mapy, za darmo i z pełnym życiem.
 
 ## Ochrona po odrodzeniu
 
-Wstajesz z jednym punktem życia, ale z pełną maną i energią. Przez <Stat path="mechanics.config.RespawnShieldSeconds" format="s" /> nie dostajesz obrażeń, potwory cię ignorują, a gracze nie mogą cię zaatakować. Każdy twój atak kończy ochronę od razu; leczenie i wzmocnienia jej nie kończą. Wypij miksturę, zanim ruszysz dalej.
+Zawsze wstajesz z pełną maną i energią. Przez <Stat path="mechanics.config.RespawnShieldSeconds" format="s" /> nie dostajesz obrażeń, potwory cię ignorują, a gracze nie mogą cię zaatakować. Każdy twój atak kończy ochronę od razu; leczenie i wzmocnienia jej nie kończą. Jeśli wstajesz „tutaj”, wypij miksturę, zanim ruszysz dalej.
 
 <Callout kind="tip">
-Kapłan może cię wskrzesić umiejętnością Wskrzeszenie. Licznik wtedy znika, a ochrona po odrodzeniu działa tak samo.
+Kapłan może cię wskrzesić umiejętnością Wskrzeszenie. Przycisk „Czekaj” wstrzymuje odrodzenie, żeby zdążył. Licznik wtedy znika, a ochrona po odrodzeniu działa tak samo.
 </Callout>
 
 ## Jak uciec przed potworem
@@ -43,7 +46,7 @@ Kapłan może cię wskrzesić umiejętnością Wskrzeszenie. Licznik wtedy znika
 Potwory pilnują swojego miejsca. Gdy odbiegniesz dalej niż <Stat path="mechanics.combat.leashRange" /> studów od środka ich grupy i nikt z was nie trafi ich przez <Stat path="mechanics.combat.leashGrace" format="s" />, wracają do siebie. Dalej niż <Stat path="mechanics.combat.leashMax" /> studów wracają zawsze.
 
 - Wracający potwór idzie truchtem (<Stat path="mechanics.combat.returnSpeedMultiplier" format="x" /> szybkości pościgu) i nie leczy się po drodze. Trafiony w drodze zawraca do walki.
-- Nie przechytrzysz go przeszkodą. Potwór obchodzi skały, drzewa i domy. Jeśli nie może do ciebie dojść ani cię trafić (stoisz na półce, dachu albo za ścianą), najpóźniej po <Stat path="mechanics.combat.pursuitEvade" format="s" /> robi odwrót: wraca do siebie z pełnym życiem, a w drodze nie da się go zranić (napis „Odwrót”). Cios wręcz sięga najwyżej <Stat path="mechanics.combat.meleeUp" /> studów w górę (duże potwory wyżej), a skok przed nim nie chroni.
+- Nie przechytrzysz go przeszkodą. Potwór obchodzi skały, drzewa i domy. Jeśli nie może do ciebie dojść ani cię trafić (stoisz na półce, dachu albo za ścianą), najpóźniej po <Stat path="mechanics.combat.pursuitEvade" format="s" /> robi odwrót: wraca do siebie z pełnym życiem, a w drodze nie da się go zranić (napis „Wraca”). Cios wręcz sięga najwyżej <Stat path="mechanics.combat.meleeUp" /> studów w górę (duże potwory wyżej), a skok przed nim nie chroni.
 - Jeśli nie dotrze w <Stat path="mechanics.combat.returnTimeout" format="s" />, pojawia się na miejscu.
 - U siebie odzyskuje <Stat path="mechanics.combat.idleRegenPct" format="pct" /> życia na sekundę, ale dopiero <Stat path="mechanics.combat.idleRegenDelay" format="s" /> po ostatnim trafieniu. Jeśli wrócisz szybko, dokończysz walkę.
 - Potwory dużo słabsze od ciebie (o <Stat path="mechanics.combat.passiveLevelGap" /> poziomów i więcej) same nie atakują.

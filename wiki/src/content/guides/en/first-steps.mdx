@@ -4,19 +4,19 @@ description: "Your first hour in Vaelthorn: controls, the first quests, where to
 key: first-steps
 order: 1
 levels: [1, 10]
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Start]
 ---
 
 <Callout kind="tip" title="In short">
-- Follow the main quests: they lead you through the city and the first region in the right order.
+- Follow the main quests: they lead you through the city and the Meadows in the right order.
 - Spend your points right after every level up, mostly on your class's main attribute.
 - Death takes nothing from you, so do not be afraid to try.
 </Callout>
 
 ## Controls
 
-You move with WASD and turn the camera with the right mouse button. Game windows open with shortcuts, and your skills sit on the number keys. On a phone everything is on the on-screen buttons.
+You move with WASD and turn the camera with the right mouse button. Game windows open with shortcuts, and your skills sit on the number keys. Hold <Key action="sprint" /> to run faster. The game menu also lets you walk by clicking the ground. On a phone everything is on the on-screen buttons.
 
 <KeybindTable />
 
@@ -24,13 +24,15 @@ Drink potions with <Key action="potion_hp" /> (health) and <Key action="potion_m
 
 ## The first hour
 
-You start on the market square. <Npc id="captain" /> gives you the first quest, and from then on the main story leads you by itself: a visit to the healer, to the blacksmith, out through the walls and your first hunt. A mark above a character shows who has a quest for you, and an arrow on screen leads to your goal. The quest journal opens with <Key action="win_quests" />.
+You start in the city. <Npc id="captain" /> asks for help: goblins are robbing the market. The main story then leads you out through the walls to the <Region id="meadows" plain /> and your first hunt, and only later to the healer and the blacksmith. A mark above a character shows who has a quest for you. The "Objectives" panel on screen lists your active quests, and you can hide the ones you do not need. The quest journal opens with <Key action="win_quests" />.
 
-At first a short tutorial guides you: a golden arrow above your head, chevrons on the ground and a diamond with the distance above the goal. If your account already has a character of at least level five, you can skip it with the "I know the game, skip the tutorial" button. The login reward opens only after the tutorial.
+The city and the regions are one world without loading screens: walk out of the gate and follow the road. The "Go to" button walks your character to the target by itself.
 
-The first monster your new character defeats drops a separate bag under a pillar of light: a Heroic copy of your weapon at your level, bound to the character. Put it on right away in the window that shows up. It is the same kind of weapon with the same element, so your skills stay as they are.
+At first a short tutorial guides you. A golden trail on the ground goes round obstacles to your goal, and a diamond above it shows the distance. When the goal is off screen, an arrow at the edge points the way. At higher levels the trail goes away and only the diamond stays; the "Full quest guidance" option in the menu brings it back. If your account already has a character of at least level five, you can skip the tutorial with the "I know the game, skip" button. The Daily Calendar with login rewards opens only after the tutorial.
 
-When a button shows a "!", something waits for you there: on the backpack it means unspent attribute points, on other buttons a new feature your level has just unlocked (the first dungeon, mounts, the arena). The "!" goes away once you open that window.
+The first goblin you defeat drops a separate bag under a pillar of light: a Heroic copy of your weapon at your level, bound to the character. Put it on right away in the window that shows up. It is the same kind of weapon with the same element, so your skills stay as they are.
+
+When an amber spark shows on a button, something waits for you there: on the backpack it means unspent attribute points, on other buttons a new feature your level has just unlocked (the first dungeon, mounts, the arena). The spark goes away once you open that window.
 
 ## Where to level
 
@@ -40,7 +42,7 @@ This path shows the area the game recommends for every level, with the main ques
 
 ## Points after a level up
 
-Every level up gives <Stat path="progression.statPointsPerLevel" /> attribute points. Warriors put them into Strength, Hunters into Dexterity, Mages and Clerics into Intellect, and some Vitality helps everyone. Skills grow with skill points: every weapon pool has <Stat path="skills.rules.skillPointsByLevel.0" /> of them at the first level and one more with every level up, and one point buys one rank of the skill you pick (the rank cap grows with the level). The equipped weapon picks the pool, and every pool has its own bar of <Stat path="skills.rules.barSlots" /> slots. You find it all in the <Key action="win_skills" /> window and on the <Link to="classes">class pages</Link>. Every <Stat path="skills.rules.pathPointsEvery" /> levels you also get a talent point and spend it in the same window on direction nodes; a direction with at least <Stat path="skills.rules.mainMinPoints" /> points becomes the leading one. The planner on the class page counts points, ranks, breakpoints and directions like the game.
+Every level up gives <Stat path="progression.statPointsPerLevel" /> attribute points. Warriors put them into Strength, Hunters into Dexterity, Mages and Clerics into Intellect, and some Vitality helps everyone. Skills grow with skill points: every weapon pool has <Stat path="skills.rules.skillPointsByLevel.0" /> of them at the first level and one more with every level up, and one point buys one rank of the skill you pick (the rank cap grows with the level). The equipped weapon picks the pool, and every pool has its own bar of <Stat path="skills.rules.barSlots" /> slots. You find it all in the <Key action="win_skills" /> window and on the <Link to="classes">class pages</Link>. Every <Stat path="skills.rules.pathPointsEvery" /> levels you also get a talent point in the same window, in your class tree. The tree opens at level ten: first you pick a direction, which is your way of playing, and higher up the tree splits into branches. Up to level <Stat path="skills.rules.freeRespecLevel" /> you take points back for free, so feel free to experiment.
 
 ## Zones
 
@@ -50,7 +52,7 @@ The zone colour tells you whether other players can attack you.
 
 ## When you die
 
-You lose nothing. After a short timer you choose to stand up in the city or where you died, and for a moment after respawning nothing can hurt you. Details in <Link to="mechanics" id="death">Death</Link>.
+You lose nothing. During the countdown you already choose where to stand up. The city is free and gives full health. Standing up where you died costs a little gold and leaves you barely alive. For a moment after respawning nothing can hurt you, unless you attack first. Details in <Link to="mechanics" id="death">Death</Link>.
 
 ## What next
 

@@ -1,6 +1,6 @@
 ---
 boss: grimrok
 phase: 1
-title: Axes and fissures
+title: Leap and shock ring
 ---
-The ground blow splits the earth along a lane in front of Grimrok: the crack runs from the boss, so step sideways off the line. Whoever keeps far away gets a fan of three axes that fly back to the chief's hand: dodge them twice. The landing after his leap sends out a low shock ring to jump over or wait out far away.
+Grimrok leaps at a random player. Step out of the landing circle, then jump over the low shock ring it sends out, or wait it out far away. His sweep is a cone in front of him towards the player he is fighting: the rest of the party should stand to the side or behind his back.

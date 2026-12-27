@@ -3,13 +3,13 @@ title: Błogosławieństwa
 description: "Pięć linii błogosławieństw w pięciu rzadkościach, jak długo działają, eliksiry odporności i mikstury."
 key: blessings
 order: 5
-updated: 2026-10-12
+updated: 2026-12-27
 tags: [Wzmocnienia, Mikstury]
 ---
 
 ## Jak działają
 
-Błogosławieństwo to przedmiot, który po użyciu daje premię do statystyk na <Stat path="blessings.duration" format="min" />. Naraz działa tylko jedno: nowe zastępuje poprzednie. Czas płynie także wtedy, gdy nie grasz, a śmierć go nie przerywa.
+Błogosławieństwo to przedmiot, który po użyciu daje premię do statystyk na <Stat path="blessings.duration" format="min" />. Naraz działa tylko jedno: nowe zastępuje poprzednie. Czas płynie także wtedy, gdy nie grasz, a śmierć go nie przerywa. Na arenie błogosławieństwa są zawieszone.
 
 Jest pięć linii, każda w pięciu rzadkościach. Wyższa rzadkość daje więcej i dokłada nowe statystyki (wyróżnione na złoto). Najrzadsze błogosławieństwa każdej linii dodają też premię do EXP i łupu.
 
@@ -19,7 +19,7 @@ Jest pięć linii, każda w pięciu rzadkościach. Wyższa rzadkość daje więc
 Wojownik i Łowca biorą swoje linie, Mag i Kapłan linię Mędrca, a tank linię Strażnika. Do expienia i farmienia złota najlepsza jest Fortuna.
 </Callout>
 
-Błogosławieństwa dostajesz za zlecenia dzienne i część zadań głównych. Wszystkie rzadkości poza najwyższą warzy też alchemik (zobacz <Link to="crafting" hash="alchemy">Rzemiosło</Link>).
+Błogosławieństwa dostajesz za zlecenia dzienne, część zadań głównych i udział w Krwawym Księżycu. Niektóre sprzedaje Mistrz Areny za Żetony i <Npc id="huntmaster" /> za Odznaki Łowieckie. Wszystkie rzadkości warzy też alchemik (zobacz <Link to="crafting" hash="alchemy">Rzemiosło</Link>).
 
 ## Eliksiry odporności
 
@@ -27,8 +27,12 @@ Eliksir podnosi jedną odporność na żywioł. Działa niezależnie od błogos�
 
 <ElixirTable />
 
+## Oleje do broni
+
+Olej zwiększa obrażenia przeciw jednej rodzinie potworów. Działa obok błogosławieństwa, ale naraz tylko jeden: nowy zastępuje poprzedni. Czas płynie także poza grą. Oleje warzy alchemik i są związane z postacią: <Item id="oil_animal" />, <Item id="oil_beast" />, <Item id="oil_humanoid" />, <Item id="oil_undead" />, <Item id="oil_elemental" /> i <Item id="oil_dragon" />.
+
 ## Mikstury
 
-Mikstury przywracają życie, manę albo energię od razu. Każdy rodzaj mikstury ma osobne odnowienie, zależne od poziomu postaci: <Stat path="mechanics.potionInterval[20].seconds" format="s" /> do <Stat path="mechanics.potionInterval[20].level" format="lvl" />, <Stat path="mechanics.potionInterval[45].seconds" format="s" /> na <Stat path="mechanics.potionInterval[45].level" format="lvl" /> i <Stat path="mechanics.potionInterval[70].seconds" format="s" /> od <Stat path="mechanics.potionInterval[70].level" format="lvl" />. Domyślne klawisze to <Key action="potion_hp" /> (życie) i <Key action="potion_mana" /> (mana albo energia klasy).
+Mikstury od razu przywracają część twojego maksymalnego życia, many albo energii. Każdy rodzaj mikstury ma osobne odnowienie, <Stat path="mechanics.config.PotionCooldown" format="s" /> na każdym poziomie. Gdy zabraknie wybranej jakości, pasek użyje najbliższej, którą masz przy sobie. Napary od alchemika przywracają więcej. Domyślne klawisze to <Key action="potion_hp" /> (życie) i <Key action="potion_mana" /> (mana albo energia klasy).
 
 <PotionTable />

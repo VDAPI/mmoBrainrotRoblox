@@ -27,6 +27,7 @@ import {
   skillGroups,
   startingGear,
   statName,
+  treeRuleTexts,
 } from "../lib/classes";
 import { getItem } from "../lib/data";
 import { formatNumber } from "../lib/format";
@@ -55,8 +56,9 @@ const gear = startingGear(c, lang);
 const itemsHref = sectionHref(lang, "items");
 const groups = skillGroups(c, lang);
 const planner = plannerData(c, lang);
-const growth = growthFacts();
+const growth = growthFacts(c.id);
 const directions = directionCards(c, lang);
+const treeRules = treeRuleTexts(c.id, lang);
 const scroll = getItem("scroll_skillreset");
 const scrollHref = scroll ? sectionHref(lang, "items", "scroll_skillreset") : null;
 const roleLabel = (role: string | null) => (role ? t(lang, `skills.role.${role[0]}` as Key) : "");
@@ -133,31 +135,38 @@ const portrait = artImg("portrait", c.id, 300, 88);
         <SectionTitle id="dirs-title">{t(lang, "class.directions")}</SectionTitle>
         <p class="lead">{t(lang, "class.directionsText")}</p>
         <ul class="dirs__rules">
-          <li>{t(lang, "class.directions.capstone", { n: growth.capstonesMax })}</li>
-          <li>{t(lang, "class.directions.leading", { n: growth.mainMinPoints })}</li>
-          <li>{t(lang, "class.directions.dip", { rows: growth.dipRows, n: growth.teamFullPoints })}</li>
+          {treeRules.map((rule) => <li>{rule}</li>)}
         </ul>
         <div class="dirs__grid">
           {directions.map((d) => (
             <article class="dir" id={`dir-${d.id}`}>
               <h3>{d.name} <small>{d.roleName}</small></h3>
               <p class="dir__desc">{d.desc}</p>
-              <ol class="dir__rows">
-                {d.rows.map((r) => (
-                  <li class:list={["dir__row", `dir__row--${r.kind}`]}>
-                    <span class="dir__head">{t(lang, "class.directions.row", { n: r.row, level: r.level, need: r.required })}{r.choice && ` · ${t(lang, "class.directions.choice")}`}</span>
-                    <ul>
-                      {r.nodes.map((n) => (
-                        <li id={`n-${n.id}`}>
-                          <b><span aria-hidden="true">{n.glyph}</span> {n.name}</b> <small>{t(lang, `planner.kind.${n.kind}` as Key)} · {n.maxRank}</small>
-                          <p>{n.maxRank > 1 ? <>{t(lang, "class.directions.rank", { first: n.first })}<br />{t(lang, "class.directions.max", { n: n.maxRank, last: n.last })}</> : n.first}</p>
-                          {n.weapon && <p class="dir__weapon">{t(lang, "class.directions.weapon", { w: n.weapon })}</p>}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ol>
+              {d.parts.map((part) => (
+                <details class="dir__part" open={part.id === null}>
+                  <summary>{part.glyph && <span aria-hidden="true">{part.glyph}</span>} {part.id === null ? part.name : t(lang, "planner.branch", { name: part.name })}{part.weapon && <small> · {part.weapon}</small>}</summary>
+                  {part.desc && <p class="dir__desc">{part.desc}</p>}
+                  <ol class="dir__rows">
+                    {part.rows.map((r) => (
+                      <li class:list={["dir__row", `dir__row--${r.kind}`]}>
+                        <span class="dir__head">{r.required > 0 ? t(lang, "class.directions.row", { n: r.at, level: r.level, need: r.required }) : t(lang, "planner.row", { n: r.at, level: r.level })}{r.choice && ` · ${t(lang, "class.directions.choice")}`}</span>
+                        <ul>
+                          {r.nodes.map((n) => (
+                            <li id={`n-${n.id}`}>
+                              <b><span aria-hidden="true">{n.glyph}</span> {n.name}</b> <small>{t(lang, `planner.kind.${n.kind}` as Key)} · {n.maxRank}{n.cost > 1 && ` · ${t(lang, "planner.nodeCost", { n: n.cost })}`}</small>
+                              <p>{n.maxRank > 1 ? <>{t(lang, "class.directions.rank", { first: n.first })}<br />{t(lang, "class.directions.max", { n: n.maxRank, last: n.last })}</> : n.first}</p>
+                              {n.variants.map((v) => <p>{v.weapon && <b>{v.weapon}: </b>}{v.text}</p>)}
+                              {n.drawback && <p class="dir__weapon">{t(lang, "planner.drawback", { text: n.drawback })}</p>}
+                              {n.bridge && <p class="dir__weapon">{t(lang, "planner.bridgeFor", { list: n.bridge })}</p>}
+                              {n.weapon && <p class="dir__weapon">{t(lang, "class.directions.weapon", { w: n.weapon })}</p>}
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              ))}
             </article>
           ))}
         </div>
@@ -266,9 +275,13 @@ const portrait = artImg("portrait", c.id, 300, 88);
   .dir h3 { margin: 0 0 6px; font: 800 22px/1.2 var(--vw-font-ui); }
   .dir h3 small { font-size: 14px; font-weight: 500; color: var(--vw-text-muted); }
   .dir__desc { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--vw-text-soft); }
+  .dir__part { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--vw-border); }
+  .dir__part summary { font: 800 17px/1.3 var(--vw-font-ui); cursor: pointer; }
+  .dir__part summary small { font-size: 13px; font-weight: 500; color: var(--vw-text-muted); }
+  .dir__part[open] summary { margin-bottom: 8px; }
   .dir__rows { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
   .dir__row { padding-top: 8px; border-top: 1px solid var(--vw-border-subtle); }
-  .dir__row--capstone, .dir__row--upgrade { border-top-color: var(--vw-gold-dark); }
+  .dir__row--keystone, .dir__row--polish { border-top-color: var(--vw-gold-dark); }
   .dir__head { font: 800 12px/1.3 var(--vw-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--vw-gold); }
   .dir__row ul { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
   .dir__row b { font-size: 15px; }

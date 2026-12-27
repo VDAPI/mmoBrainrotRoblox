@@ -4,19 +4,19 @@ description: "Pierwsza godzina w Vaelthorn: sterowanie, pierwsze zadania, gdzie 
 key: first-steps
 order: 1
 levels: [1, 10]
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Start]
 ---
 
 <Callout kind="tip" title="W skrócie">
-- Idź za zadaniami głównymi: prowadzą cię przez miasto i pierwszą krainę we właściwej kolejności.
+- Idź za zadaniami głównymi: prowadzą cię przez miasto i Łąki we właściwej kolejności.
 - Rozdawaj punkty od razu po awansie, głównie w atrybut swojej klasy.
 - Śmierć nic nie zabiera, więc nie bój się próbować.
 </Callout>
 
 ## Sterowanie
 
-Ruszasz się klawiszami WASD, kamerę obracasz prawym przyciskiem myszy. Okna gry otwierasz skrótami, a umiejętności siedzą pod cyframi. Na telefonie wszystko masz pod przyciskami na ekranie.
+Ruszasz się klawiszami WASD, kamerę obracasz prawym przyciskiem myszy. Okna gry otwierasz skrótami, a umiejętności siedzą pod cyframi. Przytrzymaj <Key action="sprint" />, żeby biec szybciej. W menu gry włączysz też chodzenie kliknięciem w ziemię. Na telefonie wszystko masz pod przyciskami na ekranie.
 
 <KeybindTable />
 
@@ -24,13 +24,15 @@ Mikstury pijesz klawiszami <Key action="potion_hp" /> (życie) i <Key action="po
 
 ## Pierwsza godzina
 
-Zaczynasz na rynku. <Npc id="captain" /> daje pierwsze zadanie i od tego momentu wątek główny prowadzi cię sam: wizyta u lekarki, u kowala, wyjście za mury i pierwsze polowanie. Znacznik nad postacią pokazuje, kto ma dla ciebie zadanie, a strzałka na ekranie prowadzi do celu. Dziennik zadań otwierasz <Key action="win_quests" />.
+Zaczynasz w mieście. <Npc id="captain" /> prosi o pomoc: gobliny okradają targ. Potem wątek główny wyprowadza cię za mury na <Region id="meadows" plain /> i pierwsze polowanie, a dopiero później do lekarki i do kowala. Znacznik nad postacią pokazuje, kto ma dla ciebie zadanie. Aktywne zadania widzisz w panelu „Cele” na ekranie, a niepotrzebne możesz tam ukryć. Dziennik zadań otwierasz <Key action="win_quests" />.
 
-Na początku prowadzi cię krótki samouczek: złota strzałka nad głową, szewrony na ziemi i romb z odległością nad celem. Jeśli masz już na koncie postać na co najmniej piątym poziomie, możesz go pominąć przyciskiem „Znam grę, pomiń samouczek”. Nagroda za logowanie otwiera się dopiero po samouczku.
+Miasto i krainy to jeden świat bez ekranów wczytywania: wychodzisz bramą i idziesz drogą. Przycisk „Idź do” sam prowadzi postać do celu.
 
-Pierwszy potwór, którego pokonasz nową postacią, zostawia osobny worek ze słupem światła: Heroiczną kopię twojej broni na twoim poziomie, związaną z postacią. Załóż ją od razu w oknie, które się pokaże. To ten sam rodzaj broni i ten sam żywioł, więc twoje umiejętności zostają bez zmian.
+Na początku prowadzi cię krótki samouczek. Złoty ślad na ziemi omija przeszkody i prowadzi do celu, a romb nad celem pokazuje odległość. Gdy cel jest poza ekranem, kierunek wskazuje strzałka przy krawędzi. Na wyższych poziomach ślad znika i zostaje sam romb; przywrócisz go w menu opcją „Pełne prowadzenie questa”. Jeśli masz już na koncie postać na co najmniej piątym poziomie, pominiesz samouczek przyciskiem „Znam grę, pomiń”. Kalendarz Wędrowca z nagrodami za logowanie otwiera się dopiero po samouczku.
 
-Gdy na przycisku pojawia się „!”, coś tam na ciebie czeka: na plecaku to nierozdane punkty atrybutów, a na innych przyciskach nowa funkcja, którą właśnie odblokował poziom (pierwszy loch, wierzchowce, arena). „!” znika, gdy otworzysz to okno.
+Pierwszy pokonany goblin zostawia osobny worek ze słupem światła: Heroiczną kopię twojej broni na twoim poziomie, związaną z postacią. Załóż ją od razu w oknie, które się pokaże. To ten sam rodzaj broni i ten sam żywioł, więc twoje umiejętności zostają bez zmian.
+
+Gdy na przycisku pojawia się bursztynowa iskra, coś tam na ciebie czeka: na plecaku to nierozdane punkty atrybutów, a na innych przyciskach nowa funkcja, którą właśnie odblokował poziom (pierwszy loch, wierzchowce, arena). Iskra znika, gdy otworzysz to okno.
 
 ## Gdzie expić
 
@@ -40,7 +42,7 @@ Ta ścieżka pokazuje obszar, który gra poleca na każdy poziom, oraz zadania g
 
 ## Punkty po awansie
 
-Każdy awans daje <Stat path="progression.statPointsPerLevel" /> punktów atrybutów. Wojownik wkłada je w Siłę, Łowca w Zręczność, Mag i Kapłan w Intelekt, a trochę Witalności przyda się każdemu. Umiejętności rozwijasz punktami umiejętności: każda pula broni ma ich <Stat path="skills.rules.skillPointsByLevel.0" /> na pierwszym poziomie i jeden więcej z każdym awansem, a jeden punkt kupuje jedną rangę wybranej umiejętności (limit rangi rośnie z poziomem). Pulę wybiera założona broń, a każda pula ma własny pasek <Stat path="skills.rules.barSlots" /> miejsc. Wszystko znajdziesz w oknie <Key action="win_skills" /> i na <Link to="classes">stronach klas</Link>. Co <Stat path="skills.rules.pathPointsEvery" /> poziomy dostajesz też punkt talentu i wydajesz go w tym samym oknie na węzły kierunków; kierunek z co najmniej <Stat path="skills.rules.mainMinPoints" /> punktami staje się przewodni. Planer na stronie klasy liczy punkty, rangi, przełomy i kierunki tak jak gra.
+Każdy awans daje <Stat path="progression.statPointsPerLevel" /> punktów atrybutów. Wojownik wkłada je w Siłę, Łowca w Zręczność, Mag i Kapłan w Intelekt, a trochę Witalności przyda się każdemu. Umiejętności rozwijasz punktami umiejętności: każda pula broni ma ich <Stat path="skills.rules.skillPointsByLevel.0" /> na pierwszym poziomie i jeden więcej z każdym awansem, a jeden punkt kupuje jedną rangę wybranej umiejętności (limit rangi rośnie z poziomem). Pulę wybiera założona broń, a każda pula ma własny pasek <Stat path="skills.rules.barSlots" /> miejsc. Wszystko znajdziesz w oknie <Key action="win_skills" /> i na <Link to="classes">stronach klas</Link>. Co <Stat path="skills.rules.pathPointsEvery" /> poziomy dostajesz też punkt talentu w tym samym oknie, w drzewku klasy. Drzewko otwiera się na dziesiątym poziomie: najpierw wybierasz kierunek, czyli styl gry, a wyżej drzewko dzieli się na gałęzie. Do poziomu <Stat path="skills.rules.freeRespecLevel" /> cofniesz punkty za darmo, więc możesz próbować.
 
 ## Strefy
 
@@ -50,7 +52,7 @@ Kolor strefy mówi, czy inni gracze mogą cię zaatakować.
 
 ## Gdy zginiesz
 
-Nic nie tracisz. Po krótkim liczniku wybierasz, czy wstać w mieście, czy w miejscu śmierci, a przez chwilę po odrodzeniu nic cię nie zrani. Szczegóły w temacie <Link to="mechanics" id="death">Śmierć</Link>.
+Nic nie tracisz. Jeszcze w czasie odliczania wybierasz, gdzie wstać. Miasto jest za darmo i daje pełne zdrowie. Odrodzenie w miejscu śmierci kosztuje trochę złota i wstajesz ledwo żywy. Przez chwilę po odrodzeniu nic cię nie zrani, chyba że zaatakujesz pierwszy. Szczegóły w temacie <Link to="mechanics" id="death">Śmierć</Link>.
 
 ## Co dalej
 

@@ -1,0 +1,57 @@
+---
+title: Pets
+description: "How a pet gains levels, what bonuses it gives, what to feed it, what it learns and which pets come from achievements."
+key: pets
+order: 18
+updated: 2026-12-27
+tags: [Pets, Character]
+---
+
+<Callout kind="tip" title="In short">
+- A pet grows by fighting beside you and from treats, up to level <Stat path="pets.rules.maxLevel" />.
+- Each one gives small bonuses, for example to gold, drops or movement speed. They grow with its level.
+- Pet levels are shared by the whole account. They cannot be bought.
+</Callout>
+
+## Where to get a pet
+
+Two pets come from achievements, without spending any money. The table below shows them. The others come from the <Link to="mechanics" id="premiumShop">premium shop</Link>. You choose your pet in the wardrobe, and from there you can also open its window with its level, feeding and skills.
+
+## Bonuses
+
+Only the pet at your side gives its bonuses. Its category decides which of them grow.
+
+<PetTable part="pets" />
+
+## Levels
+
+A pet collects PXP, its own experience points. It needs <Stat path="pets.rules.totalExp" /> in all to reach the top level.
+
+- **A normal monster** gives <Stat path="pets.rules.expKill" /> PXP if its level is within <Stat path="pets.rules.levelWindow" /> of yours.
+- **An Elite** gives <Stat path="pets.rules.expElite" />, **an Elite II** <Stat path="pets.rules.expElite2" />.
+- **A dungeon boss and the world boss** give <Stat path="pets.rules.expBoss" /> each.
+- **The hunt of the day** gives <Stat path="pets.rules.taskExp" />. The task alternates between <Stat path="pets.tasks[kills].goal" /> monsters and <Stat path="pets.tasks[elites].goal" /> Elites, defeated with the pet at your side.
+
+During Auto Hunt the PXP from fights drops to <Stat path="pets.rules.autoHuntMul" format="frac" />. Fights and the hunt of the day together give at most <Stat path="pets.rules.dailyFight" /> PXP a day per account, and feeding another <Stat path="pets.rules.dailyFeed" />.
+
+## Treats
+
+Feed a treat in the pet's window or use it from the backpack. A treat that would go over the daily feeding limit has to wait until tomorrow.
+
+<PetTable part="treats" />
+
+Only the <Item id="pet_treat_rusk" /> can be traded. The other treats bind to the character.
+
+## In a fight
+
+The pet hits the monster you are fighting every <Stat path="pets.rules.attackEvery" format="s" />. Monsters never attack it, and the loot and experience of a kill are yours. It deals <Stat path="pets.rules.bossMul" format="frac" /> of its damage to bosses and Elite IIs. It never hurts other players, and in ranked arena matches it neither fights nor gives bonuses.
+
+In time it learns the two skills of its category:
+
+<PetTable part="skills" />
+
+## What next
+
+- <Link to="mechanics" id="cosmetics">Cosmetics and the wardrobe</Link>
+- <Link to="mechanics" id="fishing">Fishing</Link>
+- <Link to="mechanics" id="mounts">Mounts</Link>

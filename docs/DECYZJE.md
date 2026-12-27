@@ -9387,3 +9387,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   (`UiArt.REDRAWN`) na `ui_shop_16`; do wgrania arkusza sklep pokazuje stare obrazki.
 - Po uwagach krytyka do kafelków także w grze: korona `aura_arena_crown` wyżej (obręcz nad głową), jaśniejsza chmura
   `aura_arena_storm`, róże `aura_vip_bloodrose` w dwóch tonach.
+- 2026-12-27 (wiki, właściciel: „aktualizować i naprawiać”): wiki odświeżona z danych gry (drzewka klas w planerze, przejścia krain, liczniki pecha bossów, strony łowienia, zwierzaków, kotła i łowisk drużynowych). Przepisy kotła zostają poza wiki (`docs/WIKI.md` → „Decyzje”).

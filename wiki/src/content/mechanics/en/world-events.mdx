@@ -3,17 +3,17 @@ title: World Events
 description: "Invasions and the Wandering Champion: when and where they start, how your part counts and what the participants get."
 key: worldEvents
 order: 12
-updated: 2026-10-20
+updated: 2026-12-27
 tags: [Events, Monsters, Rewards]
 ---
 
 ## When and where
 
-The Invasion starts every 4 hours: at 0:<Stat path="mechanics.worldEvents.minute" />, 4:<Stat path="mechanics.worldEvents.minute" /> and so on until 20:<Stat path="mechanics.worldEvents.minute" /> Polish time, and the Wandering Champion an hour after it, at the same time on every server. A start that meets the world boss or the Blood Moon is skipped. The next ones are in the "Events" group of the Timers panel. An event picks an open region where players are: the more people in a region, the more likely the event lands there. Caves, dungeons and the city never take part. While no region has anyone in it, the event waits.
+The Invasion starts every <Stat path="mechanics.worldEvents.intervalMin" mul={60} format="h" />, the first one of the day <Stat path="mechanics.worldEvents.minute" /> min past midnight Polish time. The Wandering Champion sets out an hour after each Invasion. The times are the same on every server. A start that meets the world boss or the Blood Moon is skipped. The next ones are in the "Events" group of the Timers panel. An event picks an open region where players are: the more people in a region, the more likely the event lands there. Caves, dungeons and the city never take part. While no region has anyone in it, that start is skipped.
 
 The hunting ground is chosen for the level of the players in that region, so the event's monsters are close to your level. The same ground does not come twice in a row while another one fits.
 
-<Stat path="mechanics.worldEvents.warnMin" /> minutes before the start the characters it rewards (up to <Stat path="mechanics.worldEvents.maxLevelAbove" /> levels above it) see a banner naming the ground and the region. A second one comes at the start. The phases, the Elite II and the end go only to the players in the event's zone. The event panel shows on every map as one line with "Guide".
+<Stat path="mechanics.worldEvents.warnMin" /> minutes before the start the characters it rewards (up to <Stat path="mechanics.worldEvents.maxLevelAbove" /> levels above it) see a banner naming the ground and the region. A second one comes at the start. The phases, the Elite II and the end go only to the players in the event's zone. The event panel shows on every map as one line with "Go to".
 
 ## Invasion
 
@@ -39,7 +39,7 @@ The event's monsters also pay their usual rewards when defeated: experience, gol
 
 ## On the map and on screen
 
-The event's mark shows on the world map (with the time to its start or end), in the map list and on the minimap. Players on the event's map get a panel with the timer, the phase, the monsters in the zone and the ones defeated, or the commander's or the champion's health, whether their part already counts, and a "Guide" button that shows the way there.
+The event's mark shows on the world map (with the time to its start or end), in the map list and on the minimap. Players on the event's map get a panel with the timer, the phase, the monsters in the zone and the ones defeated, or the commander's or the champion's health, whether their part already counts, and a "Go to" button that shows the way there.
 
 ## Weekly contract
 

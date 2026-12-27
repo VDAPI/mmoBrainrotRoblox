@@ -1,27 +1,27 @@
 ---
 title: In-game bestiary
-description: "The Bestiary tab of the achievements window: entry tiers, what they reveal, points, the bonus against a monster family and titles for whole lands."
+description: "The Bestiary tab of the achievements window: entry tiers, what they reveal, the bonus against a monster family and titles for whole lands."
 key: bestiaryBook
 order: 15
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Monsters, Achievements, Titles]
 ---
 
 <Callout kind="tip" title="In short">
 - Every kind of monster and every boss has its own entry in the game. Keep killing and the entry climbs its tiers.
-- Tiers reveal more and more about the monster and give achievement points.
+- Tiers reveal more and more about the monster.
 - An entry at the top tier gives a small damage bonus against the whole monster family, and a complete land gives a title.
 </Callout>
 
 ## Where to find it
 
-The bestiary is the last tab of the achievements window. You open it with the fixed ✪ button under the season pass button (on a phone in the ☰ menu drawer). When a new achievement or tier comes in, the button gets a "!" and pulses until you look at the window.
+The bestiary is one of the tabs on the left of the Achievements window. You open it with <Key action="win_achievements" /> or from the on-screen menu.
 
-The tab shows the four lands with progress bars. A land lists its monsters and bosses; until you defeat one, its entry reads "???". The entry details have a model preview you can turn around.
+The tab shows the four lands with progress bars. A land lists its monsters and bosses; until you defeat one, its entry reads "???" with a silhouette and levels. You can narrow the list to unknown entries or those near a tier. The entry details have a model preview you can turn around and a button that shows the monster on the map. Elites and Elite IIs have their own counters there.
 
 ## Tiers
 
-Every monster kill and every rewarded boss victory brings the entry closer to the next tier. Kills count from this update on, older ones do not. Each tier gives points that add to the character's achievement points and show in the profile.
+Every monster kill and every rewarded boss victory brings the entry closer to the next tier. You see a drop in the entry from the first time you get it.
 
 <BestiaryBook part="tiers" />
 
@@ -29,17 +29,13 @@ Weaknesses come from the monster's numbers: more armour than magic resistance, s
 
 ## Bonus against a family
 
-An entry at the top tier gives <Stat path="mechanics.bestiary.familyPct" format="pct" /> more damage against the monster's whole family (all wolves, for example). Bonuses of several entries of one family add up, but to at most <Stat path="mechanics.bestiary.familyCap" format="pct" />. That is less than the weakest regular family bonus on an item.
+An entry at the top tier gives <Stat path="mechanics.bestiary.familyPct" format="pct" /> more damage against the monster's whole family (all undead, for example). Bonuses of several entries of one family add up, but to at most <Stat path="mechanics.bestiary.familyCap" format="pct" />. That is less than the weakest regular family bonus on an item.
 
 ## Lands and titles
 
-When every entry of a land, its bosses included, is at the top tier, you get an achievement and the title of that land's expert. The Frostpeaks count the world boss too.
+When every entry of a land, its bosses included, is at the top tier, you get that land's tracker title. Completing every land gives a separate title. The Frostpeaks count the world boss too.
 
 <BestiaryBook part="regions" />
-
-Every achievement title, the bestiary ones included:
-
-<TitleTable kinds={["achievement"]} />
 
 ## What next
 

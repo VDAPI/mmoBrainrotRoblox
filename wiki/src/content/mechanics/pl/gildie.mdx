@@ -3,7 +3,7 @@ title: Gildie
 description: "Zakładanie gildii, poziom i EXP gildii, cele tygodnia i Zryw, rangi i uprawnienia, skarbiec złota i przedmiotów, umiejętności, sztandar i czat."
 key: guilds
 order: 8
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Gracze, Skarbiec]
 ---
 
@@ -15,7 +15,11 @@ Gildię zakładasz u <Npc id="guildmaster" />. Potrzebujesz poziomu <Stat path="
 - Tag: od <Stat path="mechanics.guild.rules.tagMin" /> do <Stat path="mechanics.guild.rules.tagMax" /> wielkich liter albo cyfr. Widać go nad głową każdego członka.
 - Gildia należy do postaci, nie do konta: każda twoja postać może być w innej.
 
-Okno gildii ma zakładki Przegląd (sztandar, pasek poziomu i kronika ostatnich zdarzeń), Członkowie, Cele, Skarbiec, Umiejętności i Ustawienia.
+Okno gildii ma zakładki Przegląd (sztandar, poziom, cele do odebrania, twój wkład i działające premie), Cele, Członkowie, Skarbiec, Umiejętności i Ustawienia.
+
+## Jak dołączyć
+
+Gildie, które szukają ludzi, są na tablicy gildii. Do jednych dołączasz od razu, do innych wysyłasz prośbę, a część nie przyjmuje nikogo z tablicy. Możesz też dostać zaproszenie po imieniu, nawet gdy grasz na innym serwerze.
 
 ## Poziom gildii
 
@@ -23,13 +27,13 @@ Gildia rośnie do poziomu <Stat path="mechanics.guild.progress.maxLevel" /> z EX
 
 <GuildProgressTable part="points" />
 
-Poziom otwiera kolejne poziomy umiejętności gildii, miejsca w skarbcu przedmiotów oraz godła i barwy sztandaru.
+Poziom otwiera kolejne poziomy umiejętności gildii, miejsca w Schowku gildii oraz godła i barwy sztandaru.
 
 <GuildProgressTable part="levels" />
 
 ## Cele tygodnia i Zryw
 
-Co tydzień (od poniedziałku według UTC) gildia dostaje trzy cele: walki, przygody i rzemiosła. Są takie same na każdym serwerze, a ich wielkość zależy od liczby członków na początku tygodnia. Wykonany cel daje gildii EXP i złoto do skarbca. Każdy członek, który w tym tygodniu zdobył co najmniej <Stat path="mechanics.guild.progress.claimMin" /> EXP gildii, odbiera w oknie gildii Smocze Odłamki za ten cel.
+Co tydzień (od poniedziałku według UTC) gildia dostaje trzy cele: walki, przygody i rzemiosła. Są takie same na każdym serwerze, a ich wielkość zależy od liczby członków na początku tygodnia. Wykonany cel daje gildii EXP i złoto do skarbca. Każdy członek, który w tym tygodniu zdobył co najmniej <Stat path="mechanics.guild.progress.claimMin" /> EXP gildii, odbiera w oknie gildii Smocze Odłamki za ten cel, raz na konto i tydzień.
 
 Gdy gildia wykona wszystkie trzy cele, zaczyna się **Zryw**: do końca następnego tygodnia członkowie dostają <Stat path="mechanics.guild.progress.rallyExp" format="pct" /> więcej doświadczenia i <Stat path="mechanics.guild.progress.rallyGold" format="pct" /> więcej złota.
 
@@ -37,29 +41,37 @@ Gdy gildia wykona wszystkie trzy cele, zaczyna się **Zryw**: do końca następn
 
 ## Rangi i uprawnienia
 
-Są cztery rangi: przywódca, oficer, weteran i członek. Zaproszenie ważne jest <Stat path="mechanics.guild.rules.inviteSeconds" format="s" />. Tabela pokazuje ustawienia domyślne; przywódca może w Ustawieniach zmienić uprawnienia i dzienne limity każdej niższej rangi. Wpłacać złoto może zawsze każdy. Oficer zmienia rangi niższe od swojej, jeśli przywódca mu na to pozwoli.
+Są cztery rangi: przywódca, oficer, weteran i członek. Tabela pokazuje ustawienia domyślne; przywódca może w Ustawieniach zmienić uprawnienia i dzienne limity każdej niższej rangi. Wpłacać złoto może zawsze każdy. Oficer zmienia rangi niższe od swojej, jeśli przywódca mu na to pozwoli. Gdy przywódca długo nie gra, jego miejsce może przejąć aktywny członek najwyższej rangi.
 
 <GuildRanksTable />
 
 ## Skarbiec
 
-Skarbiec ma dwie części. Do skarbca złota wpłaca każdy, a wypłaty mają dzienny limit rangi. Skarbiec przedmiotów ma tyle miejsc, ile daje poziom gildii; odkładać i brać przedmioty można wszędzie poza walką, bez chodzenia do mistrza gildii. Wpłaty, wypłaty i ruchy w skarbcu przedmiotów trafiają do kroniki gildii razem z dołączeniami, odejściami, zmianami rang, zakupami umiejętności, nowymi poziomami i wykonanymi celami (ostatnie <Stat path="mechanics.guild.progress.logMax" /> wpisów).
+Skarbiec ma dwie części. Do Kasy gildii złoto wpłaca każdy, a wypłaty mają dzienny limit rangi. Schowek gildii ma tyle miejsc, ile daje poziom gildii; odkładać i brać przedmioty można wszędzie poza walką, bez chodzenia do mistrza gildii.
+
+- Po dołączeniu albo zmianie rangi trzeba odczekać, zanim wypłacisz złoto lub weźmiesz przedmiot. Przywódcy to nie dotyczy.
+- Wpłaty nie dają EXP gildii. Najhojniejsi w tygodniu dostają na jakiś czas tytuł „Mecenas Gildii”.
+- Każdy ruch złota i przedmiotów zapisuje księga skarbca. Do kroniki gildii trafiają wydatki, duże wypłaty, dołączenia, odejścia, zmiany rang, nowe poziomy i wykonane cele (ostatnie <Stat path="mechanics.guild.progress.logMax" /> wpisów).
 
 ## Umiejętności
 
-Za złoto ze skarbca kupuje się umiejętności gildii, każdą do poziomu <Stat path="mechanics.guild.maxLevel" />. Kolejne poziomy czekają na poziom gildii; poziomy kupione przed tą zmianą zostają. Premie działają na wszystkich członków, także na tych, którzy dołączą później.
+Za złoto ze skarbca kupuje się umiejętności gildii, każdą do poziomu <Stat path="mechanics.guild.maxLevel" />. Kolejne poziomy czekają na poziom gildii. Premie działają na wszystkich członków, także na tych, którzy dołączą później.
 
 <GuildSkillsTable />
 
 Na start gildia ma <Stat path="mechanics.guild.rules.baseMembers" /> miejsc. Rozbudowa podnosi limit do <Stat path="mechanics.guild.memberLimits.5" />.
 
+## Uczty
+
+Z Kasy gildii można też wyprawić ucztę. Daje ona premię każdemu członkowi na każdym serwerze, dopóki trwa: Uczta Łowców więcej doświadczenia, Uczta Kupców więcej złota z potworów, a Uczta Szczęścia większą szansę na przedmiot. Naraz trwa jedna uczta każdego rodzaju, a otwiera je poziom gildii.
+
 ## Sztandar
 
-Przywódca wybiera godło i barwę gildii. Sztandar widać przed tagiem nad głową członków, w czacie gildii i w oknie gildii. Kolejne godła i barwy otwiera poziom gildii.
+Godło wybierasz już przy zakładaniu gildii, a przywódca może je potem zmienić razem z barwą. Sztandar widać przed tagiem nad głową członków, w czacie gildii i w oknie gildii. Kolejne godła i barwy otwiera poziom gildii.
 
 <GuildProgressTable part="banner" />
 
 ## Czat i ochrona
 
 - Czat gildii działa między serwerami, a lista członków pokazuje, kto gra, gdzie i ile EXP gildii zdobył w tym tygodniu.
-- Członkowie gildii nie mogą się atakować w żadnej strefie. Przywódca może tę ochronę wyłączyć w ustawieniach gildii (zobacz <Link to="mechanics" id="pvp">PvP</Link>).
+- Członkowie gildii nie mogą się atakować w żadnej strefie, poza pojedynkiem. Przywódca może tę ochronę wyłączyć w ustawieniach gildii (zobacz <Link to="mechanics" id="pvp">PvP</Link>).

@@ -25,6 +25,7 @@ local Spawns = require("../../src/shared/Data/Spawns")
 local Town = require("../../src/shared/Data/Town")
 local Visibility = require("./Visibility")
 local WanderingMerchant = require("../../src/shared/Data/WanderingMerchant")
+local WorldWays = require("../../src/shared/Data/WorldWays")
 
 local S = Schema
 local arr, map, rec = S.arr, S.map, S.rec
@@ -54,6 +55,15 @@ S.file(
 			["dungeonEntrance?"] = Point3,
 			kind = "string", -- city, region, cave, dungeon, other
 			["route?"] = arr("ref:maps"), -- S37: MapRoute.path("city", id)
+		})),
+		-- the walked ways between the lands (Data/WorldWays); the name as on the world map
+		ways = arr(rec("MapWay", {
+			id = "string",
+			from = "ref:maps",
+			to = "ref:maps",
+			minLevel = "int",
+			["name?"] = "name",
+			shortcut = "bool",
 		})),
 	})
 )
@@ -290,7 +300,21 @@ function World.mapsData(hidden: { [string]: boolean }): { any }
 end
 
 function World.maps(ctx: any): any
-	return { maps = World.mapsData(ctx.hidden) }
+	local ways = {}
+	for _, way in WorldWays do
+		if not ctx.hidden[way.from] and not ctx.hidden[way.to] then
+			local key = `worldmap.pass.{way.id}`
+			table.insert(ways, {
+				id = way.id,
+				from = way.from,
+				to = way.to,
+				minLevel = way.minLevel,
+				name = if Names.has(key) then Names.of(key) else nil,
+				shortcut = way.shortcut == true,
+			})
+		end
+	end
+	return { maps = World.mapsData(ctx.hidden), ways = ways }
 end
 
 -- Spawn totals of an area / cave id over every map: groups, monsters, respawn range.

@@ -3,31 +3,31 @@ title: World boss
 description: "Hrimvald on the Frostpeaks: when he wakes, how contribution counts, what you get, the reward by mail, enrage and Mythic items with pity."
 key: worldBoss
 order: 13
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Bosses, Events, Rewards]
 ---
 
 <Callout kind="tip" title="In short">
-- Hrimvald wakes every morning and every evening at the same Polish times, all year round.
+- Hrimvald wakes every other day, always at the same Polish time, all year round.
 - The whole server fights him at once. Everyone with enough contribution gets a reward, not just whoever lands the last blow.
 - The reward starts at level <Stat path="bosses.world[hrimvald].minLevel" />, and a bigger contribution means a better chance of a Legendary, a Mythic and Hrimvald's own items.
 </Callout>
 
 ## When and where
 
-<Monster id="hrimvald" /> sleeps in the Forefather's Barrow on the <Region id="frostpeak" />. He wakes every other day at a fixed Polish time; the exact time (also in UTC, winter and summer) is on the <Link to="bosses" id="hrimvald">boss page</Link>. <Stat path="bosses.world[hrimvald].schedule.warn.0" format="min" /> and <Stat path="bosses.world[hrimvald].schedule.warn.1" format="min" /> before the start the whole server sees a red announcement in the chat and on screen.
+<Monster id="hrimvald" /> sleeps in the Forefather's Barrow on the <Region id="frostpeak" />. He wakes every other day at a fixed Polish time; the exact time (also in UTC, winter and summer) is on the <Link to="bosses" id="hrimvald">boss page</Link>. <Stat path="bosses.world[hrimvald].schedule.warn.0" format="min" />, <Stat path="bosses.world[hrimvald].schedule.warn.1" format="min" /> and <Stat path="bosses.world[hrimvald].schedule.warn.2" format="min" /> before the start the whole server sees a red announcement in the chat and on screen.
 
-From the warning to the end of the fight a line with a crown stays in the HUD: first the time until he wakes, then the time the boss has left. Tap the line to open the world map on the boss card, and the "Guide" button marks the way.
+From the warning to the end of the fight a line with a crown stays on the screen: first the time until he wakes, then the time the boss has left. Tap the line to open the world map on the boss card, and the "Go to" button marks the way. A quarter of an hour before the fight "Join the fight" appears too: it moves you to the server where most players gather. It works from the reward's level.
 
-The barrow is a rocky hollow with one entrance. In front of it lies a vestibule with an ice arch and fire baskets. PvP is off in the fight circle and the vestibule, so nobody can attack you on the way to the boss or during the fight.
+The barrow is a wide stone plaza at the foot of the eastern mountains. The main way leads through a vestibule with fires. PvP is always off in the vestibule, and in the fight circle it is off during the fight and for a moment after it.
 
-The boss stays until slain, at most <Stat path="bosses.world[hrimvald].timeLimit" format="min" />. He does not heal or reset when everyone leaves, so you can join at any moment and finish him with the next wave of players.
+The boss stays until slain, at most <Stat path="bosses.world[hrimvald].timeLimit" format="min" />. You can join at any moment. When the circle stays empty for a while, Hrimvald starts to heal, so do not leave him alone.
 
 ## The fight
 
-Hrimvald has the same health however many players fight him, and he has no level lock: anyone may hit him. He is best fought by <Stat path="bosses.world[hrimvald].players.0" /> to <Stat path="bosses.world[hrimvald].players.1" /> people. He has three phases; from the second his helpers join in, and in the third he strikes faster.
+Hrimvald's health follows the number of fighters: a smaller group has less of it to beat down. He has no level lock: anyone may hit him. He is best fought by <Stat path="bosses.world[hrimvald].players.0" /> to <Stat path="bosses.world[hrimvald].players.1" /> people. He has three phases; from the second his helpers join in, and in the third he strikes faster.
 
-Most of his blows are things you run from, not things you stand in and heal through:
+Most of his blows are things you run from:
 
 - **Boulder** flies in an arc at one player; its shadow and the circle on the ground show where it lands.
 - **Wave of ice spikes** runs along the ground in three lanes. Stand between them.
@@ -38,11 +38,17 @@ Most of his blows are things you run from, not things you stand in and heal thro
 - **Javelin volley** flies in a fan at three players.
 - **Glacier walls** (from the second phase) rise at the plaza's edge and slide across it from two sides. Each has three gaps: find the nearest in time.
 
+Three blows need teamwork:
+
+- **Shattering Stone** has a golden circle. Stand in it together, because everyone inside shares the blow.
+- **Frost Brand** (from the second phase) falls on a chosen player. If it is you, walk away from the others.
+- **Endless Winter** (from the second phase) is a long spell. Only your joint damage breaks it.
+
 After <Stat path="bosses.world[hrimvald].enrageAfter" format="min" /> of fighting Hrimvald flies into a rage and every blow hits harder. A big group usually beats him well before that.
 
 ## Contribution
 
-Contribution is damage to the boss and his helpers, healing and shields cast on the fighters, and damage taken for an ally. Each counts the same, so healers and protectors get the reward on equal terms with the damage dealers.
+Contribution is damage to the boss and his helpers, healing and shields cast on the fighters, and damage taken for an ally. A part of the blows taken by the player the boss is hitting counts too. So healers and protectors earn the reward just like the damage dealers.
 
 The reward goes to a character of <Stat path="bosses.world[hrimvald].minLevel" format="lvl" /> or higher with at least <Stat path="bosses.world[hrimvald].sharePct" format="pct" /> of all contribution (EXP and gold grow with the contribution: from half to the full reward). A lower character may help but gets no reward. One reward per account and occurrence.
 
@@ -52,9 +58,13 @@ Contribution multiplies the chance of a better item. The game compares your cont
 
 Experience is <Stat path="bosses.world[hrimvald].reward.expKills" format="x" /> and gold <Stat path="bosses.world[hrimvald].reward.goldKills" format="x" /> the reward for a normal monster of your level. On top come materials and one Heroic, Legendary or Mythic item. The full tables are on the boss page.
 
+If Hrimvald leaves unbeaten but you reached at least the second phase, you get a part of the experience and gold, without an item. The further the phase, the bigger the part.
+
 ## Hrimvald's items
 
-Each class has two Mythic items of Hrimvald: a weapon and a piece of armour, stronger than a regular Mythic and than the dungeon bosses' items. They drop next to the regular item, not instead of it.
+Each class can win two of Hrimvald's Mythic items from him: a weapon and one more, such as a helmet, a shield or jewellery. They are stronger than a regular Mythic and than the dungeon bosses' items. They drop next to the regular item, not instead of it. While one of the two is missing, you never get the other twice.
+
+Below the item's own level you get Hrimvald's Seal in its place. You exchange it for the item once you reach that level.
 
 The chance is <Stat path="bosses.world[hrimvald].reward.named.chance" format="frac" /> times the contribution multiplier. Each rewarded fight without one of Hrimvald's items raises it by <Stat path="bosses.world[hrimvald].reward.named.step" format="frac" />, and after <Stat path="bosses.world[hrimvald].reward.named.pityAt" /> such fights the item is certain. With an average contribution it drops about once every <Stat path="bosses.world[hrimvald].reward.named.expectedFights" /> fights.
 

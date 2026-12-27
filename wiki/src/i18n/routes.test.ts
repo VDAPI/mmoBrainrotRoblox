@@ -35,8 +35,8 @@ describe("routes", () => {
 
   it("keeps ids (also their case) and maps nested paths", () => {
     expect(href("pl", "classes", "Mage")).toBe("/pl/klasy/Mage/");
-    expect(href("en", "regions", "meadows", "meadows_wolfhills")).toBe("/en/regions/meadows/meadows_wolfhills/");
-    expect(alternate("/pl/krainy/meadows/meadows_wolfhills/")).toBe("/en/regions/meadows/meadows_wolfhills/");
+    expect(href("en", "regions", "meadows", "meadows_rabbitfields")).toBe("/en/regions/meadows/meadows_rabbitfields/");
+    expect(alternate("/pl/krainy/meadows/meadows_rabbitfields/")).toBe("/en/regions/meadows/meadows_rabbitfields/");
     expect(alternate("/pl/nie-ma/")).toBe("/en/");
     expect(alternate("/en/404/")).toBe("/pl/404/");
     expect(alternate("/pl/przedmioty/sword1h_30/")).toBe("/en/items/sword1h_30/");

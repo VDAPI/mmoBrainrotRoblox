@@ -3,22 +3,22 @@ title: Handel
 description: "Wymiana z graczem, dom aukcyjny z kaucją i prowizją, poczta oraz sprzedaż u kupców i podział łupu w grupie."
 key: trading
 order: 7
-updated: 2026-10-08
+updated: 2026-12-27
 tags: [Złoto, Aukcje]
 ---
 
 ## Wymiana z graczem
 
-Kliknij gracza i wybierz wymianę. Musicie stać najwyżej <Stat path="mechanics.config.TradeRange" /> studów od siebie, a zaproszenie czeka <Stat path="mechanics.config.TradeInviteSeconds" format="s" />.
+Kliknij gracza i wybierz wymianę. Musicie stać najwyżej <Stat path="mechanics.config.TradeRange" /> studów od siebie, a zaproszenie czeka <Stat path="mechanics.config.TradeInviteSeconds" format="s" />. Wymiana otwiera się po pierwszych poziomach postaci i nie działa w walce. W ustawieniach wybierasz, kto może cię zapraszać.
 
-- Każdy wkłada przedmioty i złoto na swoją stronę okna.
-- Obaj klikacie „Akceptuj”. Każda zmiana po którejkolwiek stronie cofa akceptację.
+- Każdy wkłada przedmioty i złoto na swoją stronę okna. Ze stosu możesz dać tylko część.
+- Obaj klikacie „Akceptuj”. Każda zmiana oferty po którejkolwiek stronie cofa akceptację i wydłuża następne odliczanie.
 - Po akceptacji jest odliczanie <Stat path="mechanics.config.TradeConfirmDelay" format="s" />, potem „Potwierdź”. Wymiana dzieje się w całości albo wcale.
-- Wymienisz tylko przedmioty niezwiązane. Związane odblokowuje <Item id="scroll_unbind" />.
+- Wymienisz tylko przedmioty niezwiązane. Związane odblokowuje <Item id="scroll_unbind" />. Złota kupionego w sklepie premium nie wymienisz.
 
 ## Dom aukcyjny
 
-Dom aukcyjny w Hali Kupieckiej działa między serwerami: wystawiasz przedmiot za złoto, a ktoś kupuje go od razu, bez licytacji.
+Dom aukcyjny w Sukiennicach działa między serwerami: wystawiasz przedmiot za złoto, a ktoś kupuje go od razu, bez licytacji. Materiały i przedmioty zużywalne można kupić także po kawałku stosu.
 
 - Przy wystawieniu płacisz kaucję <Stat path="mechanics.market.auction.depositPct" format="pct" /> ceny. Wraca do ciebie razem z zapłatą, a przy wycofaniu oferty przepada.
 - Od sprzedaży dom pobiera prowizję <Stat path="mechanics.market.auction.feePct" format="pct" />.
@@ -29,12 +29,14 @@ Dom aukcyjny w Hali Kupieckiej działa między serwerami: wystawiasz przedmiot z
 
 ## Poczta
 
-Pocztę odbierasz u <Npc id="auctioneer" />, także po powrocie z gry. Paczka czeka <Stat path="mechanics.market.mail.lifetimeDays" /> dni, mieści do <Stat path="mechanics.market.mail.maxItemsPerParcel" /> przedmiotów, a konto może mieć najwyżej <Stat path="mechanics.market.mail.maxParcels" /> paczek.
+Pocztę odbierasz w skrzynkach w mieście i w osadach oraz u <Npc id="auctioneer" />, także po powrocie z gry. Od pewnego poziomu możesz też sam wysłać list ze złotem i przedmiotami, za opłatą. Paczka mieści do <Stat path="mechanics.market.mail.maxItemsPerParcel" /> przedmiotów.
+
+Nic nie przepada. List od gracza czeka <Stat path="mechanics.market.mail.lifetimeDays" /> dni, a potem wraca do nadawcy. Złoto z aukcji i nagrody z gry czekają bez terminu. Od graczy konto może mieć naraz najwyżej <Stat path="mechanics.market.mail.maxParcels" /> paczek.
 
 ## Kupcy w mieście
 
-Każdy kupiec skupuje przedmioty po ich wartości. Wartość i cenę u kupca każdego przedmiotu znajdziesz w <Link to="items">bazie przedmiotów</Link>. Przedmioty bez ceny sprzedaży i zablokowane zostają w plecaku.
+Każdy kupiec skupuje przedmioty po ich wartości. Wartość i cenę u kupca każdego przedmiotu znajdziesz w <Link to="items">bazie przedmiotów</Link>. Przedmioty bez ceny sprzedaży i zablokowane zostają w plecaku. Sprzedasz też jednym przyciskiem wszystkie śmieci, a pomyłkę odkupisz u tego samego kupca.
 
 ## Łup w grupie
 
-Złoto z potwora pokonanego w grupie tworzy pulę jak EXP (rośnie z każdym walczącym członkiem) i dzieli się po równo. Każdy przedmiot losowany jest osobno między członków, którzy są blisko: jeśli przedmiot jest dla konkretnej klasy, najpierw dostają go gracze tej klasy, a gdy nikogo takiego nie ma, losują wszyscy. Materiały i zioła losują wszyscy. Czat grupy mówi, kto co dostał. Worek z łupem leży na ziemi przez <Stat path="mechanics.config.LootLifetime" format="min" />.
+Złoto z potwora pokonanego w grupie tworzy pulę jak EXP (rośnie z każdym walczącym członkiem) i dzieli się po równo. Każdy przedmiot trafia osobno do kogoś z członków, którzy są blisko. Przedmiot dla konkretnej klasy najpierw dostają gracze tej klasy, a gdy nikogo takiego nie ma, wszyscy. Ekwipunek od Heroicznego w górę idzie po kolei, resztę gra losuje. Czat grupy mówi, kto co dostał. Worek z łupem leży na ziemi przez <Stat path="mechanics.config.LootLifetime" format="min" />. Na początku podniesie go tylko właściciel, potem każdy.

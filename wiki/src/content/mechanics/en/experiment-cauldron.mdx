@@ -1,0 +1,49 @@
+---
+title: Experiment Cauldron
+description: "Hidden recipes in the cauldron by the apothecary: what goes in, what it costs, the Book of Alchemy and the Strange Potions."
+key: cauldron
+order: 19
+updated: 2026-12-27
+tags: [Alchemy, Crafting]
+---
+
+<Callout kind="tip" title="In short">
+- The cauldron stands in town, in front of the apothecary. Drop ingredients in and see what comes out.
+- The Book of Alchemy holds <Stat path="cauldron.recipes" /> hidden recipes. Each one has a hint.
+- Strange Potions give no advantage in a fight. Most change your look, a few help outside combat.
+</Callout>
+
+## Brewing
+
+Walk up to the cauldron and pick from <Stat path="cauldron.minIngredients" /> to <Stat path="cauldron.maxIngredients" /> different ingredients, one of each. Herbs, monster parts, fish, ores and essences all work. The order does not matter.
+
+One try costs <Stat path="cauldron.goldPerLevel" format="gold" /> for every character level and takes <Stat path="cauldron.brewSeconds" format="s" />. The ingredients and the gold are gone at once, on a miss too.
+
+- **A matching set** is a discovery. You get a Strange Potion and a page of the Book of Alchemy.
+- **A miss** gives the Murky Brew. Grey fumes surround you for <Stat path="cauldron.murkySeconds" format="min" /> and nothing else happens.
+
+The first discovery of a recipe on a server is announced to everyone there.
+
+## The Book of Alchemy
+
+Every character has a book of its own. Each undiscovered page shows one hint. From your first brew, another page gets a second, sharper hint every day, starting with the recipes of the easiest ingredients. A star marks the new one.
+
+You brew a discovered recipe straight from the book, as long as you have the ingredients and the gold. The wiki does not list the recipes: finding them is the fun of it.
+
+## Potions that help
+
+These potions bind to the character, so they cannot be sold or traded.
+
+<CauldronTable />
+
+## Potions that change your look
+
+The other <Stat path="cauldron.looks" /> potions only change your look: they surround you with fireflies, snow or smoke, add a glow, or even make the character bigger or smaller. They last from <Stat path="cauldron.lookMinutesMin" /> to <Stat path="cauldron.lookMinutesMax" /> min and other players see them. You can sell and trade them.
+
+A change of size does not work in the arena, in PvP, in a duel or on a mount. It does not make you easier or harder to hit either.
+
+## What next
+
+- <Link to="crafting" hash="alchemy">Alchemy: the ordinary recipes</Link>
+- <Link to="mechanics" id="fishing">Fishing</Link>
+- <Link to="mechanics" id="trading">Trading</Link>

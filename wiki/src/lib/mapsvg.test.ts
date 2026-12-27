@@ -31,13 +31,13 @@ describe("mapsvg", () => {
   });
 
   it("highlights by id and dims the rest", () => {
-    const out = inlineMap(svg, { highlight: ["area-meadows_wolfhills"] });
-    expect(out).toMatch(/id="area-meadows_wolfhills"[^>]*class="m-area is-hl"/);
+    const out = inlineMap(svg, { highlight: ["area-meadows_rabbitfields"] });
+    expect(out).toMatch(/id="area-meadows_rabbitfields"[^>]*class="m-area is-hl"/);
     expect(out).toContain("data-hl");
   });
 
   it("strips ids so two mini maps on one page never share one", () => {
-    const a = inlineMap(svg, { highlight: ["area-meadows_wolfhills"], stripIds: true });
+    const a = inlineMap(svg, { highlight: ["area-meadows_rabbitfields"], stripIds: true });
     const b = inlineMap(svg, { highlight: ["cave-meadows_cave"], stripIds: true });
     expect(idsIn(a + b)).toEqual([]);
     expect(a).toContain("is-hl");

@@ -25,7 +25,7 @@ S.file(
 			name = "name",
 			colors = rec("LookColors", { main = "color", second = "color", trim = "color" }),
 			garments = arr("name"),
-			-- source: "shop" (Dragon Shards, no price here), "quest" (a story quest), "boss" (a boss defeated with the class)
+			-- source: "shop" (Dragon Shards, no price here), "quest" (a story quest), "boss" (a boss defeated with the class), "free"
 			outfits = arr(rec("ClassOutfit", { id = "string", source = "string" })),
 		})),
 		faces = "int",
@@ -40,6 +40,8 @@ local function sourceOf(def: Cosmetics.Def): string
 		return "boss"
 	elseif obtain and obtain.quest then
 		return "quest"
+	elseif def.free then
+		return "free"
 	end
 	return "shop"
 end

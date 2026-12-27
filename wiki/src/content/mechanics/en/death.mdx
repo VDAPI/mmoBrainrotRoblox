@@ -3,7 +3,7 @@ title: Death
 description: "What happens when you die: the respawn timer, choosing where to stand up, respawn protection and how to escape a monster."
 key: death
 order: 4
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Respawn, Monsters]
 ---
 
@@ -13,29 +13,32 @@ Dying in Vaelthorn takes no items, gold or experience. You only lose a little ti
 
 ## Respawn timer
 
-After death you see a screen with a timer. It grows with your level: <Stat path="mechanics.config.RespawnBase" format="s" /> plus <Stat path="mechanics.config.RespawnPerLevel" format="s" /> per level. The “Fast Return” pass multiplies that time by <Stat path="mechanics.config.FastRespawnMultiplier" format="x" />. You can also skip the timer with the "Respawn now" button for a little Dragon Currency (not Robux); if you are short of it, the death screen leads to the shop.
+After death you see a screen with a timer. It grows with your level: <Stat path="mechanics.config.RespawnBase" format="s" /> plus <Stat path="mechanics.config.RespawnPerLevel" format="s" /> per level. The “Fast Return” pass multiplies that time by <Stat path="mechanics.config.FastRespawnMultiplier" format="x" />. You can also skip the timer with the "Rise now" button for a little Dragon Currency, or once a day for free with the VIP. During the Blood Moon the timer cannot be shortened or skipped on the event maps.
+
+The screen also shows who defeated you, with which blow, the last hits and a short tip.
 
 ## City or here
 
-When the timer ends, you choose where to stand up:
+You choose the place while the timer is still running. When it ends, you stand up there at once:
 
-- **Respawn in the city**: back to the city square.
-- **Respawn here**: right where you died.
+- **City**: back to the city square, free and with full health.
+- **Here**: right where you died. It costs a little gold (more at a higher level) and you stand up with a single point of health.
 
-If you do not choose within <Stat path="mechanics.config.DeathChoiceTimeout" format="s" />, the game picks the city.
+Without a choice you go to the city. The game waits longer, at most <Stat path="mechanics.config.DeathChoiceTimeout" format="s" />, when a party Cleric with Resurrection is nearby or when you can return to a boss fight.
 
 ### Exceptions to “here”
 
-- In a boss dungeon you stand up in front of the dungeon entrance.
+- In a boss dungeon you stand up in front of the dungeon entrance, free and with full health.
+- While your party is still fighting the boss, the "Rejoin" button takes you back to the boss arena with part of your health. The number of returns is shared by the party and limited.
 - If you died in water or inside a wall, the game looks for a free spot within <Stat path="mechanics.config.RespawnSearchRadius" /> studs.
-- Under or outside the map you go to the map's nearest respawn point.
+- Under or outside the map you go to the map's nearest respawn point, free and with full health.
 
 ## Respawn protection
 
-You stand up with a single point of health but full mana and energy. For <Stat path="mechanics.config.RespawnShieldSeconds" format="s" /> you take no damage, monsters ignore you and players cannot attack you. Any attack of yours ends the protection at once; healing and buffs do not. Drink a potion before you move on.
+You always stand up with full mana and energy. For <Stat path="mechanics.config.RespawnShieldSeconds" format="s" /> you take no damage, monsters ignore you and players cannot attack you. Any attack of yours ends the protection at once; healing and buffs do not. If you stood up "here", drink a potion before you move on.
 
 <Callout kind="tip">
-A Cleric can bring you back with the Resurrection skill. The timer is skipped and respawn protection works the same way.
+A Cleric can bring you back with the Resurrection skill. The "Wait" button holds your respawn so they can reach you. The timer is skipped and respawn protection works the same way.
 </Callout>
 
 ## Escaping a monster
@@ -43,7 +46,7 @@ A Cleric can bring you back with the Resurrection skill. The timer is skipped an
 Monsters guard their place. When you get further than <Stat path="mechanics.combat.leashRange" /> studs from the centre of their group and nobody hits them for <Stat path="mechanics.combat.leashGrace" format="s" />, they go home. Beyond <Stat path="mechanics.combat.leashMax" /> studs they always go home.
 
 - A returning monster trots home (<Stat path="mechanics.combat.returnSpeedMultiplier" format="x" /> of its chase speed) and does not heal on the way. Hit it on the way and it turns back to fight.
-- You cannot trick a monster with an obstacle. Monsters walk around rocks, trees and houses. If one can neither reach you nor hit you (you stand on a ledge, on a roof or behind a wall), within <Stat path="mechanics.combat.pursuitEvade" format="s" /> it evades: it goes home at full health and cannot be hurt on the way ("Evade"). A melee blow reaches at most <Stat path="mechanics.combat.meleeUp" /> studs up (big monsters higher), and jumping does not dodge it.
+- You cannot trick a monster with an obstacle. Monsters walk around rocks, trees and houses. If one can neither reach you nor hit you (you stand on a ledge, on a roof or behind a wall), within <Stat path="mechanics.combat.pursuitEvade" format="s" /> it evades: it goes home at full health and cannot be hurt on the way ("Returns"). A melee blow reaches at most <Stat path="mechanics.combat.meleeUp" /> studs up (big monsters higher), and jumping does not dodge it.
 - If it does not get home in <Stat path="mechanics.combat.returnTimeout" format="s" />, it appears there.
 - At home it regains <Stat path="mechanics.combat.idleRegenPct" format="pct" /> of its health per second, but only <Stat path="mechanics.combat.idleRegenDelay" format="s" /> after the last hit. Come back quickly and you can finish the fight.
 - Monsters far below your level (<Stat path="mechanics.combat.passiveLevelGap" /> levels or more) do not attack first.

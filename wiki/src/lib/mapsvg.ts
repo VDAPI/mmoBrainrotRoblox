@@ -64,7 +64,7 @@ export function cropViewBox(full: ViewBox, bounds: Bounds, aspect: number, pad =
 
 export interface InlineOptions {
   viewBox?: ViewBox;
-  /** Element ids (without prefix, e.g. "area-meadows_wolfhills") that get the class is-hl. */
+  /** Element ids (without prefix, e.g. "area-meadows_rabbitfields") that get the class is-hl. */
   highlight?: string[];
   /** Remove every id attribute (keeps data-id), so the SVG can appear more than once on a page. */
   stripIds?: boolean;

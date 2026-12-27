@@ -3,7 +3,7 @@ title: Walka
 description: "Jak gra liczy obrażenia krok po kroku, ile zatrzymuje pancerz, jak działają żywioły, krytyki i uniki oraz czym różnią się rangi potworów."
 key: combat
 order: 1
-updated: 2026-10-21
+updated: 2026-12-27
 tags: [Obrażenia, Potwory]
 ---
 
@@ -15,15 +15,18 @@ Wszystko liczy serwer, w tej kolejności:
 2. **Siła ciosu.** Twój atak (fizyczny albo magiczny) razy mnożnik umiejętności.
 3. **Pancerz.** Obrona celu (po odjęciu twojego przebicia pancerza) zatrzymuje część obrażeń, tym mniejszą, im wyższy jest twój poziom. Przy magii tę rolę gra odporność magiczna.
 4. **Losowość.** Wynik mnożony przez wartość od <Stat path="mechanics.combat.randomMin" format="frac" /> do <Stat path="mechanics.combat.randomMax" format="frac" />.
-5. **Krytyk.** Podstawowa szansa to <Stat path="mechanics.formula.critBase" format="pct" />, najwyżej <Stat path="stats.stats[critChance].cap" format="pct" />. Krytyk zadaje <Stat path="mechanics.formula.critDmgBase" format="pct" /> obrażeń.
-6. **Żywioł.** Odporność celu na żywioł ataku zmniejsza obrażenia, najwyżej o <Stat path="stats.stats[resFire].cap" format="pct" />.
-7. **PvP.** Przeciw graczowi wynik mnożony jest przez <Stat path="mechanics.combat.pvpModifier" format="frac" />.
+5. **Przewaga poziomu.** Gdy ty i potwór różnicie się o co najmniej <Stat path="mechanics.combat.levelGapFrom" /> poziomy, wyższy z was za każdy poziom różnicy zadaje o <Stat path="mechanics.combat.levelGapDmg" format="frac" /> więcej obrażeń i ma o <Stat path="mechanics.combat.levelGapCrit" format="pct" /> większą szansę na krytyk. Liczy się najwyżej <Stat path="mechanics.combat.levelGapMaxSteps" /> poziomów różnicy. Między graczami ta zasada nie działa.
+6. **Krytyk.** Podstawowa szansa to <Stat path="mechanics.formula.critBase" format="pct" />, najwyżej <Stat path="stats.stats[critChance].cap" format="pct" />. Krytyk zadaje <Stat path="mechanics.formula.critDmgBase" format="pct" /> obrażeń.
+7. **Żywioł.** Odporność celu na żywioł ataku zmniejsza obrażenia, najwyżej o <Stat path="stats.stats[resFire].cap" format="pct" />.
+8. **PvP.** Przeciw graczowi obrażenia są dużo mniejsze (zobacz <Link to="mechanics" id="pvp">PvP</Link>).
+
+Blok to osobna szansa, najwyżej <Stat path="mechanics.combat.blockCap" format="pct" />.
 
 Każde trafienie zadaje co najmniej <Stat path="mechanics.combat.minDamage" /> punkt obrażeń.
 
 ## Pancerz
 
-Tabela pokazuje, jaką część obrażeń zatrzymuje pancerz przeciw atakującemu na danym poziomie. Ten sam pancerz chroni coraz słabiej przed silniejszymi przeciwnikami, więc wymieniaj zbroję razem z poziomem.
+Tabela pokazuje, jaką część obrażeń zatrzymuje pancerz przeciw atakującemu na danym poziomie. Ten sam pancerz chroni coraz słabiej przed silniejszymi przeciwnikami, więc wymieniaj zbroję razem z poziomem. Przeciw ciosom potworów twoja obrona liczy się <Stat path="mechanics.combat.playerArmorMul" format="x" />, więc w tabeli szukaj tej większej wartości. W walce z graczem liczy się obrona z okna postaci.
 
 <ReductionTable />
 
@@ -39,27 +42,29 @@ Podstawowy atak wręcz sięga <Stat path="mechanics.combat.meleeRange" /> studó
 
 ## Rangi potworów
 
-Elity są większe, mocniejsze i mają wyższy poziom niż zwykłe potwory tego rodzaju. Elity II walczą jak mały boss i wymagają grupy.
+Elity są większe, mocniejsze i mają wyższy poziom niż zwykłe potwory tego rodzaju. Spotkasz je w jaskiniach, a na łowiskach jedną z grup prowadzi Elita. Elity II walczą jak mały boss i wymagają grupy.
 
-**Blokada poziomu.** Elity, Elity II, bossów lochów i ich pomocników nie zrani postać o <Stat path="mechanics.levelLockGap" /> lub więcej poziomów wyższa od nich. Taka postać widzi taki cel na szaro z kłódką i „Za wysoki poziom (maks. N)”: nie zada mu obrażeń (także obszarem, podpaleniem czy trucizną), nie dostanie z niego łupu ani doświadczenia i nie wejdzie do lochu takiego bossa. Nie może też leczyć, osłaniać ani wzmacniać sojusznika, który walczy z takim potworem (bez „wsparcia z góry”); poza taką walką wspiera normalnie. Dzięki temu Elity zostają dla graczy swojego przedziału. Zwykłe potwory, boss świata i wydarzenia świata nie mają blokady.
+**Blokada poziomu.** Elit, bossów lochów i ich pomocników nie zrani postać o <Stat path="mechanics.levelLockGap" /> lub więcej poziomów wyższa od nich. Elity II blokują się dopiero przy dużo większej przewadze. Taka postać widzi taki cel na szaro z kłódką i „Za wysoki poziom (maks. N)”: nie zada mu obrażeń (także obszarem, podpaleniem czy trucizną), nie dostanie z niego łupu ani doświadczenia i nie wejdzie do lochu takiego bossa. Nie może też leczyć, osłaniać ani wzmacniać sojusznika, który walczy z takim potworem (bez „wsparcia z góry”); poza taką walką wspiera normalnie. Dzięki temu Elity zostają dla graczy swojego przedziału. Zwykłe potwory, boss świata i wydarzenia świata nie mają blokady.
 
-Elita II zapowiada **Druzgocący Cios**: ciemnokarminowy krąg pod celem, który trzeba opuścić przed uderzeniem. Na jej poziomie zabiera dużą część życia, a im wyższy jej poziom od twojego, tym jest groźniejszy: od kilku poziomów przewagi zabija jednym trafieniem. Uciekanie nie chroni: Elita II rzuca w cel, który trzyma ją na dystans (tym mocniej, im niżej od niej jest cel), doskakuje do niego, a Druzgocący Cios zapowiada także z daleka. Zwykła Elita ma **Ciężki Cios**, stożek przed sobą do uniknięcia.
+Elita II zapowiada **Druzgocący Cios**: ciemnokarminowy krąg pod celem, który trzeba opuścić przed uderzeniem. Na jej poziomie zabiera dużą część życia, a im wyższy jej poziom od twojego, tym jest groźniejszy: od kilku poziomów przewagi zabija jednym trafieniem. Uciekanie nie chroni: Elita II rzuca w cel, który trzyma ją na dystans (tym mocniej, im niżej od niej jest cel), doskakuje do niego, a Druzgocący Cios zapowiada także z daleka. Zwykła Elita ma **Ciężki Cios**, stożek przed sobą do uniknięcia, i słabszą wersję zdolności swojego rodzaju. Zwykłe potwory też mają jedną lekką, zapowiadaną zdolność. Zdolności Elit mogą zatruć, podpalić albo spowolnić, ale nie ogłuszają. Twoje ogłuszenie przerywa zdolność potwora, tylko nie bossa.
 
 Każda Elita II ma swoje dwa lub trzy rodzaje przedmiotów (na przykład tylko hełm, rękawice i drugą rękę): jej karta w bestiariuszu i strona jaskini mówią, co daje. W każdym paśmie poziomów Elity II razem dają cały ekwipunek, także broń i biżuterię. W każdej jaskini są dwie, w odległych salach, każda ze swoim odrodzeniem i innym łupem.
 
-Na mapach regionów są też **kryjówki** oznaczone czaszką: mały zakątek z Elitą II w środku, jej strażnikami dookoła i węzłami zbieractwa przy skraju. Elita II kryjówki ma swój łup jak te z jaskiń, ale wraca rzadziej i po cichu: mapa pokazuje tylko miejsce, nigdy to, czy Elita II żyje. Kryjówki leżą w strefie swojej mapy, a Samodzielne Łowy, Płaszcz Przynęty i wydarzenia świata ich nie ruszają. Lista kryjówek jest na stronie każdej krainy.
+Na mapach regionów są też **kryjówki**: mały zakątek z Elitą II w środku, jej strażnikami dookoła i węzłami zbieractwa przy skraju. Elita II kryjówki ma swój łup jak te z jaskiń, ale wraca rzadziej i po cichu: mapa pokazuje tylko miejsce, nigdy to, czy Elita II żyje. Kryjówki leżą w strefie swojej mapy, a Samodzielne Łowy, Płaszcz Przynęty i wydarzenia świata ich nie ruszają. Lista kryjówek jest na stronie każdej krainy.
 
 <VariantTable />
 
-Potwory w grupie biją słabiej każdy z osobna, ale atakują razem. Potwory dużo słabsze od ciebie (o <Stat path="mechanics.combat.passiveLevelGap" /> poziomów i więcej) nie atakują pierwsze.
+Bossowie mają życie ustalone osobno i rośnie ono z liczbą graczy w walce. Dwie Elity walczące w parze są słabsze każda z osobna.
+
+Potwory w grupie biją słabiej każdy z osobna, ale atakują razem. Potwory dużo słabsze od ciebie (o <Stat path="mechanics.combat.passiveLevelGap" /> poziomów i więcej) nie atakują pierwsze, tak samo jak zwierzęta z najniższych poziomów. Ludzie i plemiona potrafią przy małej ilości życia raz uciec i wezwać pobliską grupę. Nieumarli i żywiołaki nie uciekają nigdy.
 
 ## Ataki do unikania
 
-Potwór, który bije wręcz, najpierw bierze zamach. Jeśli w tym czasie odejdziesz poza jego zasięg, cios trafia w powietrze. Łucznicy i czarownicy strzelają prawdziwymi pociskami, które lecą tam, gdzie będziesz za chwilę; zwykły unik i blok dalej przed nimi chronią, a zmiana kierunku w ostatniej chwili też pomaga. Elita II rzuca w uciekający cel głazem albo ciemnym pociskiem.
+Potwór, który bije wręcz, najpierw bierze zamach. Krok w tył nie chroni przed zwykłym ciosem: chroni unik ze statystyk albo blok. Ruchem unikasz czerwonych stref i pocisków. Łucznicy i czarownicy strzelają prawdziwymi pociskami, które lecą tam, gdzie będziesz za chwilę; zwykły unik i blok dalej przed nimi chronią, a zmiana kierunku w ostatniej chwili też pomaga. Elita II rzuca w uciekający cel głazem albo ciemnym pociskiem.
 
 Bossowie lochów i boss świata mają wzory, przed którymi ucieka się ruchem: pociski, które gonią albo odbijają się od ścian areny, pociski spadające z nieba na krąg, fale biegnące po ziemi (ze ścianą, w której jest przerwa), niskie pierścienie do przeskoczenia i obracające się stożki oddechu. Każdy wzór ma zapowiedź na ziemi albo w powietrzu, zanim może trafić, i jedna seria trafia cię najwyżej kilka razy. Unik ze statystyk nie chroni przed takimi zagrożeniami: chroni tylko ruch. Od drugiej fazy wzorów jest więcej. Co robi który boss, opisuje jego strona w dziale <Link to="bosses">Bossowie</Link>.
 
-Mocny cios w ciebie błyska czerwienią na brzegach ekranu i trzęsie kamerą; wstrząs wyłączysz w ustawieniach.
+Mocny cios w ciebie rozświetla brzegi ekranu i trzęsie kamerą. Siłę tego efektu ustawia suwak „Odczucie trafień” w ustawieniach, w zakładce Walka.
 
 ## Kolor poziomu
 

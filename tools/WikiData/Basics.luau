@@ -7,6 +7,7 @@ local Blessings = require("../../src/shared/Data/Blessings")
 local Classes = require("../../src/shared/Data/Classes")
 local Clean = require("./Clean")
 local Combat = require("../../src/shared/Data/Combat")
+local Activities = require("./Activities")
 local AreaAdvice = require("../../src/shared/Logic/AreaAdvice")
 local Config = require("../../src/shared/Config")
 local Cosmetics = require("../../src/shared/Data/Cosmetics")
@@ -436,8 +437,17 @@ S.file(
 				zone = "number",
 				speed = "number",
 			})),
+			-- 2026-12-27: what only a rod that reaches the spot's water brings up (Activities.fishSpot)
+			name = "name",
+			level = "int",
+			water = "string",
+			deep = Activities.FishDeep,
+			finds = Activities.FishFinds,
+			legendary = "ref:items", -- shoals only
 		})),
 		chest = rec("FishChest", { gold = "int", loot = arr(AmountRange) }),
+		rods = Activities.Rods,
+		rules = Activities.FishRules,
 	})
 )
 
@@ -1213,6 +1223,8 @@ function Basics.titles(ctx: any): any
 			-- title its region
 			if r.kind == "sideArc" and type(r.arc) == "string" then
 				req.name = Names.of(`quest.arc.{r.arc}`)
+			elseif r.kind == "bestiary" then
+				req.name = Names.of(if type(r.region) == "string" then `map.{r.region}.name` else "title.src.bestiary.any")
 			elseif r.kind == "sideRegion" and type(r.region) == "string" then
 				req.name = Names.of(`map.{r.region}.name`)
 			elseif r.kind == "fishAtlas" and type(r.spot) == "string" then
@@ -1311,9 +1323,16 @@ function Basics.fish(_ctx: any): any
 				speed = f.speed,
 			})
 		end
-		table.insert(spots, { id = id, chestChance = spot.chestChance, fish = fish })
+		local entry = Activities.fishSpot(id, spot)
+		entry.id, entry.chestChance, entry.fish = id, spot.chestChance, fish
+		table.insert(spots, entry)
 	end
-	return { spots = spots, chest = { gold = Fish.CHEST_GOLD, loot = Clean.clean(Fish.CHEST_LOOT) } }
+	return {
+		spots = spots,
+		chest = { gold = Fish.CHEST_GOLD, loot = Clean.clean(Fish.CHEST_LOOT) },
+		rods = Activities.rods(),
+		rules = Activities.fishRules(),
+	}
 end
 
 function Basics.gather(ctx: any): any

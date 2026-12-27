@@ -3,17 +3,17 @@ title: Wydarzenia świata
 description: "Inwazje i Wędrowny czempion: kiedy i gdzie się zaczynają, jak liczy się udział i jaką nagrodę dostają uczestnicy."
 key: worldEvents
 order: 12
-updated: 2026-10-20
+updated: 2026-12-27
 tags: [Wydarzenia, Potwory, Nagrody]
 ---
 
 ## Kiedy i gdzie
 
-Inwazja zaczyna się co 4 godziny: o 0:<Stat path="mechanics.worldEvents.minute" />, 4:<Stat path="mechanics.worldEvents.minute" /> i tak dalej do 20:<Stat path="mechanics.worldEvents.minute" /> czasu polskiego, a Wędrowny czempion godzinę po niej, na każdym serwerze o tej samej porze. Termin, w którym wypada boss świata albo Krwawy Księżyc, przepada. Najbliższe terminy pokazuje grupa „Wydarzenia” w panelu Minutniki. Wydarzenie wybiera otwarty region, w którym akurat są gracze: im więcej osób w regionie, tym większa szansa, że wydarzenie trafi właśnie tam. Jaskinie, lochy i miasto nie biorą udziału w losowaniu. Gdy w żadnym regionie nikogo nie ma, wydarzenie czeka.
+Inwazja zaczyna się co <Stat path="mechanics.worldEvents.intervalMin" mul={60} format="h" />, a pierwsza w dobie rusza <Stat path="mechanics.worldEvents.minute" /> min po północy czasu polskiego. Wędrowny czempion rusza godzinę po każdej inwazji. Na każdym serwerze pory są te same. Termin, w którym wypada boss świata albo Krwawy Księżyc, przepada. Najbliższe terminy pokazuje grupa „Wydarzenia” w panelu Minutniki. Wydarzenie wybiera otwarty region, w którym akurat są gracze: im więcej osób w regionie, tym większa szansa, że wydarzenie trafi właśnie tam. Jaskinie, lochy i miasto nie biorą udziału w losowaniu. Gdy w żadnym regionie nikogo nie ma, termin przepada.
 
-Łowisko wybierane jest pod poziom graczy w tym regionie, więc potwory wydarzenia mają poziom zbliżony do Twojego. To samo łowisko nie powtarza się dwa razy z rzędu, jeśli w pobliżu poziomu jest inne.
+Łowisko wybierane jest pod poziom graczy w tym regionie, więc potwory wydarzenia mają poziom zbliżony do twojego. To samo łowisko nie powtarza się dwa razy z rzędu, jeśli w pobliżu poziomu jest inne.
 
-Na <Stat path="mechanics.worldEvents.warnMin" /> minut przed startem baner z nazwą łowiska i regionu widzą postacie, którym wydarzenie da nagrodę (do <Stat path="mechanics.worldEvents.maxLevelAbove" /> poziomów nad nim). Drugi baner pada na starcie. Fazy, Elita II i koniec trafiają tylko do graczy w strefie wydarzenia. Panel wydarzenia widać na każdej mapie jako jedną linię z przyciskiem „Prowadź”.
+Na <Stat path="mechanics.worldEvents.warnMin" /> minut przed startem baner z nazwą łowiska i regionu widzą postacie, którym wydarzenie da nagrodę (do <Stat path="mechanics.worldEvents.maxLevelAbove" /> poziomów nad nim). Drugi baner pada na starcie. Fazy, Elita II i koniec trafiają tylko do graczy w strefie wydarzenia. Panel wydarzenia widać na każdej mapie jako jedną linię z przyciskiem „Idź do”.
 
 ## Inwazja
 
@@ -39,7 +39,7 @@ Potwory wydarzenia dają przy tym zwykłe nagrody za pokonanie: doświadczenie, 
 
 ## Na mapie i na ekranie
 
-Znak wydarzenia widać na mapie świata (z czasem do startu albo do końca), na liście map i na minimapie. Gracze na mapie wydarzenia mają na ekranie panel z licznikiem, fazą, liczbą potworów w strefie i pokonanych albo życiem dowódcy lub czempiona, informacją, czy ich udział już wystarcza, oraz przyciskiem „Prowadź”, który wyznacza drogę na miejsce.
+Znak wydarzenia widać na mapie świata (z czasem do startu albo do końca), na liście map i na minimapie. Gracze na mapie wydarzenia mają na ekranie panel z licznikiem, fazą, liczbą potworów w strefie i pokonanych albo życiem dowódcy lub czempiona, informacją, czy ich udział już wystarcza, oraz przyciskiem „Idź do”, który wyznacza drogę na miejsce.
 
 ## Tygodniowe zlecenie
 

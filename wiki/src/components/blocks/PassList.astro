@@ -45,7 +45,7 @@ const passName = (key: string) => {
 ) : shop ? (
   cats.map((cat) => (
     <>
-      <h3 class="vw-h3">{t(lang, `cos.cat.${cat}` as Key)}</h3>
+      <h3 class="vw-h3">{t(lang, (cat === "gold" ? "block.mount.gold" : `cos.cat.${cat}`) as Key)}</h3>
       <ul class="vw-pass">
         {premium.shop.filter((s) => s.cat === cat).map((s) => {
           const h = s.item ? sectionHref(lang, "items", s.item) : null;

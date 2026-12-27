@@ -1,7 +1,7 @@
 <script lang="ts">
   // Skill planner v3 of a class page (S148, DESIGN-18 §14): level slider and stepper, one tab per weapon pool (the
   // ladder tree with columns of roles, skill points of the pool, the pool's bar of 10 since S156) and a "Directions" tab (talent
-  // trees, one capstone per set, the leading direction), the details panel (short text, ranks, numbers at ranks 1 / 5 /
+  // trees 2.0: a trunk and branches per direction), the details panel (short text, ranks, numbers at ranks 1 / 5 /
   // 10, breakpoints A/B, nodes that change the skill), build code v3. Rules and view models from src/lib/skills.ts
   // (parity with Logic/SkillPoints and Logic/Paths is tested); data only from props (one class, one language).
   // URL: ?b=<code v3>&s=<skill or node id>&p=<pool id or "directions"> (replaceState after 200 ms), #s-<id> selects
@@ -55,7 +55,7 @@
 
   // Props never change on a page: plain constants keep the code simple.
   // svelte-ignore state_referenced_locally
-  const { skills, pools, paths, rules, labels: L, lang, scroll, classColor, defaultPool } = data;
+  const { skills, pools, paths, rules, labels: L, lang, treeRules, scroll, classColor, defaultPool } = data;
   // svelte-ignore state_referenced_locally
   const ctx = planCtx(data);
   const skillById = new Map(skills.map((s) => [s.id, s]));
@@ -66,7 +66,6 @@
   const locale = lang === "pl" ? "pl-PL" : "en-US";
   const num = (n: number): string => n.toLocaleString(locale, { maximumFractionDigits: 1 });
   const T = (key: string, args: Record<string, string | number> = {}): string => fill(L[key] ?? key, args);
-  const markOf = (scale: number): string => (Math.abs(scale - 1 / 3) < 0.01 ? "⅓" : Math.abs(scale - 0.5) < 0.01 ? "½" : `${Math.round(scale * 100)}%`);
   const firstOf = (poolId: string): string => pools.find((p) => p.id === poolId)?.skills[0] ?? "";
 
   let build = $state<PlanBuild>(emptyBuild(rules.maxLevel));
@@ -390,6 +389,7 @@
   const whySkill = (reason?: string): string => (reason ? (L[`whySkill.${reasonCode(reason)}`] ?? "") : "");
   const whyNode = (reason?: string): string => (reason ? (L[`whyNode.${reasonCode(reason)}`] ?? "") : "");
   const whyRefund = (reason?: string): string => (reason ? (L[`whyRefund.${reasonCode(reason)}`] ?? "") : "");
+  const pathName = (id: string): string => paths.find((p) => p.id === id)?.name ?? id;
   const poolName = (id: string): string => pools.find((p) => p.id === id)?.name ?? id;
 </script>
 
@@ -533,7 +533,7 @@
     <span class="sp-detail__icon" aria-hidden="true"><span style={`color: ${classColor}`}>{n.glyph}</span></span>
     <div class="sp-detail__title">
       <h3 id="sp-detail-name">{n.name}</h3>
-      <span class="sp-detail__meta">{L[`kind.${n.kind}`] ?? n.kind} · {hit.path.name}</span>
+      <span class="sp-detail__meta">{[L[`kind.${n.kind}`] ?? n.kind, hit.path.name, n.cost > 1 ? T("nodeCost", { n: n.cost }) : ""].filter(Boolean).join(" · ")}</span>
     </div>
   </div>
   <div class="sp-detail__rank">
@@ -558,10 +558,7 @@
       {@const text = r >= 1 && r <= n.maxRank ? n.ranks[r - 1] : null}
       <div class="sp-detail__desc">
         <span class="sp-label">{i === 0 ? L.current : L.next}</span>
-        {#if text && view?.dip && text.dipDesc}
-          <p class:is-next={i === 1}>{text.dipDesc}</p>
-          <p class="sp-detail__note">{T("dip", { mark: markOf(n.dipScale ?? 1), n: rules.teamFullPoints })} {T("dipFull", { n: rules.teamFullPoints, text: text.desc })}</p>
-        {:else if text}
+        {#if text}
           <p class:is-next={i === 1}>{text.desc}</p>
         {:else}
           <p>{i === 0 ? L.notLearned : L.maxed}</p>
@@ -574,6 +571,11 @@
       </p>
     {/if}
   {/if}
+  {#each n.variants as v, i (i)}
+    <p class="sp-detail__element">{#if v.weapon}<b>{T("variantWeapon", { w: v.weapon })}</b> {/if}{v.descs[Math.max(rank, 1) - 1] ?? v.descs[v.descs.length - 1]}</p>
+  {/each}
+  {#if n.drawback}<p class="sp-detail__element">{T("drawback", { text: n.drawback })}</p>{/if}
+  {#if n.bridge}<p class="sp-detail__element">{T("bridgeFor", { list: n.bridge.map(pathName).join(", ") })}</p>{/if}
   {#if n.weapon}<p class="sp-detail__element">{T("nodeWeapon", { w: n.weapon })}</p>{/if}
   <p class="sp-detail__hint">{T("refundHint", { n: rules.freeRespecLevel })} {#if scroll.href}<a href={scroll.href}>{scroll.name}</a>{:else}{scroll.name}{/if}.</p>
 {/snippet}
@@ -612,7 +614,7 @@
       </div>
       <div class="sp-leading">
         <span class="sp-label">{L.leading}</span>
-        <b>{leading ? (paths.find((p) => p.id === leading)?.name ?? leading) : T("leadingNone", { n: rules.mainMinPoints })}</b>
+        <b>{leading ? (paths.find((p) => p.id === leading)?.name ?? leading) : T("leadingNone", { n: rules.tree.chooseLevel })}</b>
       </div>
     {/if}
     <div class="sp-code">
@@ -718,15 +720,12 @@
             {@const v = views.get(p.id)}
             <button type="button" class="sp-btn" aria-pressed={pathTab === p.id} onclick={() => (pathTab = p.id)}>
               {p.name} <small>{p.roleName} · {T("pathPoints", { n: v?.points ?? 0 })}</small>
-              {#if v?.leading}<span class="sp-badge">{L.isLeading}</span>{/if}
-              {#if v?.capstone}<span class="sp-badge">{L.hasCapstone}</span>{/if}
+              {#if v?.use}<span class="sp-badge">{v.use === "main" ? L.isLeading : L.isTouch}</span>{/if}
             </button>
           {/each}
         </div>
         <ul class="sp-rules">
-          <li>{L.capstoneRule}</li>
-          <li>{T("leadingRule", { n: rules.mainMinPoints })}</li>
-          <li>{T("dipRule", { rows: rules.dipRows, n: rules.teamFullPoints })}</li>
+          {#each treeRules as rule (rule)}<li>{rule}</li>{/each}
         </ul>
         {@const p = paths.find((x) => x.id === pathTab) ?? paths[0]}
         {@const v = views.get(p.id)!}
@@ -734,51 +733,62 @@
           <h3>{p.name} <small>{p.roleName}</small></h3>
           <p>{p.desc}</p>
         </header>
-        <ol class="sp-rows">
-          {#each p.rows as row (row.row)}
-            {@const rv = v.rows[row.row - 1]}
-            <li class="sp-row" class:is-closed={!rv.open}>
-              <div class="sp-row__head">
-                <b>{T("row", { n: row.row, level: row.level })}</b>
-                <span>{T("rowNeed", { have: rv.have, need: row.required })}</span>
-                {#if rv.reason}<span class="sp-row__why">{T(`rowClosed.${rv.reason}`, { n: rv.reason === "level" ? row.level : row.required })}</span>{/if}
-              </div>
-              <div class="sp-row__nodes">
-                {#each row.nodes as n, i (n.id)}
-                  {@const nv = rv.nodes[i]}
-                  {#if row.choice && i > 0}<span class="sp-or">{L.or}</span>{/if}
-                  <div class="sp-node" data-node={n.id}>
-                    <SkillNode
-                      glyph={n.glyph}
-                      pic={n.skill ? (skillById.get(n.skill)?.pic ?? null) : null}
-                      color={n.skill ? (skillById.get(n.skill)?.color ?? classColor) : classColor}
-                      state={nv.state}
-                      invalid={nv.invalid}
-                      rank={nv.rank}
-                      max={nv.max}
-                      active={n.kind === "skill"}
-                      capstone={row.kind === "capstone" || row.kind === "upgrade"}
-                      selected={selected === n.id}
-                      mark={nv.dip ? markOf(n.dipScale ?? 1) : null}
-                      label={T("aria", { name: n.name, rank: nv.rank, max: nv.max, state: stateWord(nv.state) })}
-                      lockText={nv.state === "locked" && rv.reason === "level" ? T("rowClosed.level", { n: row.level }) : null}
-                      tabindex={selected === n.id || (!nodeById.has(selected) && row.row === 1 && i === 0) ? 0 : -1}
-                      title={n.name}
-                      onclick={(e: MouseEvent) => onClick(e, n.id)}
-                      oncontextmenu={(e: Event) => onContext(e, n.id)}
-                      onpointerdown={(e: PointerEvent) => onDown(e, n.id)}
-                      onpointermove={onMove}
-                      onpointerup={onUp}
-                      onpointercancel={onUp}
-                      onkeydown={(e: KeyboardEvent) => onNodeKey(e, p, row.row, i)}
-                    />
-                    <span class="sp-node__name">{n.name}</span>
-                  </div>
-                {/each}
-              </div>
-            </li>
-          {/each}
-        </ol>
+        {#each [null, ...p.branches] as part (part?.id ?? "")}
+          {@const used = part ? v.branches[part.id] : null}
+          <div class="sp-part">
+            <h4 class="sp-part__head">
+              {#if part}<span aria-hidden="true">{part.glyph}</span>{/if}
+              {part ? T("branch", { name: part.name }) : L.trunk}
+              <small>{[part?.weapon, T("pathPoints", { n: used?.points ?? v.trunkPoints })].filter(Boolean).join(" · ")}</small>
+              {#if used?.use}<span class="sp-badge">{used.use === "main" ? L.isMain : L.isSide}</span>{/if}
+            </h4>
+            {#if part}<p class="sp-detail__note">{part.desc}</p>{/if}
+          <ol class="sp-rows">
+            {#each p.rows.filter((r) => r.branch === part?.id) as row (row.row)}
+              {@const rv = v.rows[row.row - 1]}
+              <li class="sp-row" class:is-closed={!rv.open}>
+                <div class="sp-row__head">
+                  <b>{T("row", { n: row.at, level: row.level })}</b>
+                  {#if row.required > 0}<span>{T("rowNeed", { have: rv.have, need: row.required })}</span>{/if}
+                  {#if rv.reason}<span class="sp-row__why">{T(`rowClosed.${rv.reason}`, { n: rv.reason === "level" ? row.level : row.required })}</span>{/if}
+                </div>
+                <div class="sp-row__nodes">
+                  {#each row.nodes as n, i (n.id)}
+                    {@const nv = rv.nodes[i]}
+                    {#if row.choice && i > 0}<span class="sp-or">{L.or}</span>{/if}
+                    <div class="sp-node" data-node={n.id}>
+                      <SkillNode
+                        glyph={n.glyph}
+                        pic={n.skill ? (skillById.get(n.skill)?.pic ?? null) : null}
+                        color={n.skill ? (skillById.get(n.skill)?.color ?? classColor) : classColor}
+                        state={nv.state}
+                        invalid={nv.invalid}
+                        rank={nv.rank}
+                        max={nv.max}
+                        active={n.kind === "skill"}
+                        capstone={row.kind === "keystone" || row.kind === "polish"}
+                        selected={selected === n.id}
+                        label={T("aria", { name: n.name, rank: nv.rank, max: nv.max, state: stateWord(nv.state) })}
+                        lockText={nv.state === "locked" && rv.reason === "level" ? T("rowClosed.level", { n: row.level }) : null}
+                        tabindex={selected === n.id || (!nodeById.has(selected) && row.row === 1 && i === 0) ? 0 : -1}
+                        title={n.name}
+                        onclick={(e: MouseEvent) => onClick(e, n.id)}
+                        oncontextmenu={(e: Event) => onContext(e, n.id)}
+                        onpointerdown={(e: PointerEvent) => onDown(e, n.id)}
+                        onpointermove={onMove}
+                        onpointerup={onUp}
+                        onpointercancel={onUp}
+                        onkeydown={(e: KeyboardEvent) => onNodeKey(e, p, row.row, i)}
+                      />
+                      <span class="sp-node__name">{n.name}</span>
+                    </div>
+                  {/each}
+                </div>
+              </li>
+            {/each}
+          </ol>
+          </div>
+        {/each}
       {/if}
     </div>
 

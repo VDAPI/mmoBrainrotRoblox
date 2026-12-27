@@ -29,7 +29,10 @@ export interface RuleNode {
   maxRank: number;
   skill?: string;
   skillB?: number[];
-  dipScale?: number;
+  /** Direction points per rank. */
+  cost: number;
+  /** Ids of the directions that may buy this node of another direction. */
+  bridge?: string[];
 }
 
 export interface RuleRow {
@@ -38,6 +41,12 @@ export interface RuleRow {
   required: number;
   kind: string;
   choice: boolean;
+  /** Branch id; undefined = the trunk. */
+  branch?: string;
+  /** Index inside the trunk or the branch (1-based). */
+  at: number;
+  /** Where `required` points are counted: "trunk" or "branch". */
+  scope: string;
   nodes: RuleNode[];
 }
 
@@ -46,6 +55,7 @@ export interface RulePath {
   id: string;
   class: string;
   order: number;
+  branches: { id: string }[];
   rows: RuleRow[];
 }
 
@@ -55,15 +65,22 @@ export interface RulePool {
   skills: string[];
 }
 
+/** Data/Paths Layout of a class (skills.json rules.trees). */
+export interface TreeRules {
+  chooseLevel: number;
+  keystoneMax: number;
+  sideMax: number;
+  sideRows?: number;
+  touch?: { rows: number; fromRow: number; maxPoints?: number };
+  bridgeMax: number;
+  pathPointsByLevel: number[];
+}
+
 export interface PlanRules {
   maxLevel: number;
   skillPointsByLevel: number[];
-  pathPointsByLevel: number[];
-  capstonesMax: number;
-  mainMinPoints: number;
-  teamFullPoints: number;
-  dipRows: number;
   barSlots: number;
+  tree: TreeRules;
 }
 
 /** Everything the rules of one class need. */
@@ -96,16 +113,25 @@ export const SKILL_ERRORS = [
   "skills.error.limit",
   "skills.error.points",
 ] as const;
-/** Reason keys of Logic/Paths.canBuy in the order it checks them (S138: no main path, one capstone per set). */
+/** Reason keys of Logic/Paths.canBuy for a tree class. "skills.error.capstoneTaken" is not here: with one main branch
+ * the keystone of another one is refused as keystoneOnlyMain before the game counts keystones. */
 export const BUY_ERRORS = [
   "paths.error.unknown",
   "paths.error.maxRank",
   "paths.error.points",
+  "paths.error.chooseLevel",
   "paths.error.level",
   "paths.error.need",
+  "paths.error.bridgeOnly",
+  "paths.error.bridgeMax",
+  "paths.error.otherDirection",
+  "paths.error.touchUsed",
+  "paths.error.touchRows",
+  "paths.error.keystoneOnlyMain",
+  "paths.error.polishNeedsKeystone",
+  "paths.error.sideRows",
+  "paths.error.sideMax",
   "paths.error.choice",
-  "skills.error.capstoneTaken",
-  "paths.error.upgrade",
 ] as const;
 /** Reason keys of Logic/Paths.canRefund. */
 export const REFUND_ERRORS = ["paths.error.unknown", "paths.error.noRank", "paths.error.needAbove"] as const;
@@ -146,8 +172,8 @@ export function nextRankLevel(skill: { rankLevels: number[] }, rank: number): nu
 
 /** Skill points of one pool at `level` (rules.skillPointsByLevel). */
 export const skillPointsAt = (rules: PlanRules, level: number): number => byLevel(rules.skillPointsByLevel, level);
-/** Direction (talent) points at `level` (rules.pathPointsByLevel). */
-export const pathPointsAt = (rules: PlanRules, level: number): number => byLevel(rules.pathPointsByLevel, level);
+/** Direction (talent) points at `level` (rules.trees[].pathPointsByLevel). */
+export const pathPointsAt = (rules: PlanRules, level: number): number => byLevel(rules.tree.pathPointsByLevel, level);
 
 /** The raw bought rank as a whole number >= 0 (Paths.boughtIn). */
 export function bought(build: PlanBuild, poolId: string, skillId: string): number {
@@ -290,98 +316,226 @@ export function setChoice(build: PlanBuild, skillId: string, rank: number, optio
   return { ...build, bp };
 }
 
-// Directions (mirror of Logic/Paths) -----------------------------------------------------------------------------------
+// Directions (mirror of the tree rules of Logic/Paths) -----------------------------------------------------------------------------------
 
-const rowRanks = (nodes: Record<string, number>, path: RulePath, row: number): number =>
-  (path.rows[row - 1]?.nodes ?? []).reduce((n, node) => n + (nodes[node.id] ?? 0), 0);
+const rankIn = (nodes: Record<string, number>, id: string): number => Math.max(0, nodes[id] ?? 0);
+const isBridgeFor = (node: RuleNode, dir: string | null | undefined): boolean => !!dir && !!node.bridge?.includes(dir);
+/** The branch the direction has in the character, or its trunk. */
+type Part = string | undefined;
 
-const ranksBelow = (nodes: Record<string, number>, path: RulePath, row: number): number => {
+const rowPoints = (nodes: Record<string, number>, row: RuleRow): number =>
+  row.nodes.reduce((n, node) => n + rankIn(nodes, node.id) * node.cost, 0);
+
+/** Points (rank x cost) in the trunk (part undefined) or a branch, rows with `at` < below only. `skip` leaves out the
+ * bridge nodes open to that direction, "*" every bridge node (Paths.partPoints). */
+function partPoints(nodes: Record<string, number>, path: RulePath, part: Part, below = Infinity, skip?: string): number {
   let total = 0;
-  for (let r = 1; r < row; r++) total += rowRanks(nodes, path, r);
-  return total;
-};
-
-/** Ranks bought in a direction. */
-export const pathPoints = (path: RulePath, nodes: Record<string, number>): number => ranksBelow(nodes, path, path.rows.length + 1);
-
-/** Sum of node ranks (only known nodes with rank > 0, as the game). */
-export function pathSpent(paths: RulePath[], build: PlanBuild): number {
-  let total = 0;
-  for (const [id, rank] of Object.entries(build.nodes)) if (rank > 0 && findNode(paths, id)) total += rank;
+  for (const row of path.rows) {
+    if (row.branch !== part || row.at >= below) continue;
+    for (const node of row.nodes) {
+      if (isBridgeFor(node, skip) || (skip === "*" && node.bridge)) continue;
+      total += rankIn(nodes, node.id) * node.cost;
+    }
+  }
   return total;
 }
+
+/** Points a row's requirement is compared with (Paths.treeHave). */
+const rowHave = (nodes: Record<string, number>, path: RulePath, row: RuleRow): number =>
+  row.scope === "branch"
+    ? partPoints(nodes, path, row.branch, row.at)
+    : partPoints(nodes, path, undefined, row.branch === undefined ? row.at : Infinity);
+
+/** Points spent in a direction. */
+export const pathPoints = (path: RulePath, nodes: Record<string, number>): number =>
+  path.rows.reduce((n, row) => n + rowPoints(nodes, row), 0);
+
+/** Points of every known node (rank x cost). */
+export const pathSpent = (paths: RulePath[], build: PlanBuild): number => paths.reduce((n, p) => n + pathPoints(p, build.nodes), 0);
 
 /** Free direction points (negative when the build has more than the level gives). */
 export const pathFree = (ctx: PlanCtx, build: PlanBuild): number => pathPointsAt(ctx.rules, build.level) - pathSpent(ctx.paths, build);
 
-const hasCapstone = (nodes: Record<string, number>, path: RulePath): boolean =>
-  path.rows.some((row) => row.kind === "capstone" && rowRanks(nodes, path, row.row) > 0);
+const byOrder = (ctx: PlanCtx): RulePath[] => [...ctx.paths].sort((a, b) => a.order - b.order);
 
-/** Why a row of a direction is closed (Paths.rowOpen order: level, requirement), null when open. */
-export function rowClosed(path: RulePath, build: PlanBuild, row: number): "level" | "need" | null {
-  const def = path.rows[row - 1];
-  if (build.level < def.level) return "level";
-  if (ranksBelow(build.nodes, path, row) < def.required) return "need";
-  return null;
+/** The direction of the character, its main branch and the direction it touches. */
+export interface TreeState {
+  dir: string | null;
+  branch: string | null;
+  touch: string | null;
 }
 
-/** Buying one node rank (Paths.canBuy): unknown, maxRank, points, level, need, choice, capstoneTaken, upgrade. */
-export function canBuyNode(ctx: PlanCtx, build: PlanBuild, nodeId: string): Result<BuyError> {
-  const found = findNode(ctx.paths, nodeId);
-  if (!found) return { ok: false, reason: "paths.error.unknown" };
-  if ((build.nodes[nodeId] ?? 0) >= found.node.maxRank) return { ok: false, reason: "paths.error.maxRank" };
-  if (pathFree(ctx, build) < 1) return { ok: false, reason: "paths.error.points" };
-  const closed = rowClosed(found.path, build, found.row);
-  if (closed) return { ok: false, reason: closed === "level" ? "paths.error.level" : "paths.error.need" };
-  const row = found.path.rows[found.row - 1];
-  if (row.choice && row.nodes.some((other) => other.id !== nodeId && (build.nodes[other.id] ?? 0) > 0)) {
-    return { ok: false, reason: "paths.error.choice" };
-  }
-  if (row.kind === "capstone") {
-    const others = ctx.paths.filter((p) => p.id !== found.path.id && hasCapstone(build.nodes, p)).length;
-    if (others >= ctx.rules.capstonesMax) return { ok: false, reason: "skills.error.capstoneTaken" };
-  }
-  if (row.kind === "upgrade" && !hasCapstone(build.nodes, found.path)) return { ok: false, reason: "paths.error.upgrade" };
-  return { ok: true };
-}
+const EMPTY_TREE: TreeState = { dir: null, branch: null, touch: null };
 
-/** Refunding one node rank (Paths.canRefund): every higher row with ranks keeps its requirement, an upgrade its
- * capstone. */
-export function canRefundNode(ctx: PlanCtx, build: PlanBuild, nodeId: string): Result<RefundError> {
-  const found = findNode(ctx.paths, nodeId);
-  if (!found) return { ok: false, reason: "paths.error.unknown" };
-  const rank = build.nodes[nodeId] ?? 0;
-  if (rank <= 0) return { ok: false, reason: "paths.error.noRank" };
-  const nodes = { ...build.nodes, [nodeId]: rank - 1 };
-  const path = found.path;
-  for (let r = found.row + 1; r <= path.rows.length; r++) {
-    const has = rowRanks(nodes, path, r) > 0;
-    if (has && ranksBelow(nodes, path, r) < path.rows[r - 1].required) return { ok: false, reason: "paths.error.needAbove" };
-    if (has && path.rows[r - 1].kind === "upgrade" && !hasCapstone(nodes, path)) return { ok: false, reason: "paths.error.needAbove" };
-  }
-  return { ok: true };
-}
-
-/** The leading direction (Paths.mainOf): the most ranks, at least mainMinPoints; a tie goes to the lower order. */
-export function leadingOf(ctx: PlanCtx, nodes: Record<string, number>): string | null {
-  let best: string | null = null;
-  let bestRanks = ctx.rules.mainMinPoints - 1;
-  for (const path of [...ctx.paths].sort((a, b) => a.order - b.order)) {
-    const ranks = pathPoints(path, nodes);
-    if (ranks > bestRanks) {
-      best = path.id;
-      bestRanks = ranks;
-    }
+/** Paths.deriveDir: the direction with branch points, else the most trunk points (a tie: the lower order). */
+function deriveDir(ctx: PlanCtx, nodes: Record<string, number>): RulePath | null {
+  const paths = byOrder(ctx);
+  const deep = paths.find((p) => p.branches.some((b) => partPoints(nodes, p, b.id, Infinity, "*") > 0));
+  if (deep) return deep;
+  let best: RulePath | null = null;
+  let most = 0;
+  for (const path of paths) {
+    const points = partPoints(nodes, path, undefined, Infinity, "*");
+    if (points > most) [best, most] = [path, points];
   }
   return best;
 }
 
-/** The direction whose capstone is bought (the leading one first, Paths.capstoneOf), or null. */
-export function capstoneOf(ctx: PlanCtx, nodes: Record<string, number>): string | null {
-  const lead = leadingOf(ctx, nodes);
-  const with_ = [...ctx.paths].sort((a, b) => a.order - b.order).filter((p) => hasCapstone(nodes, p));
-  return with_.find((p) => p.id === lead)?.id ?? with_[0]?.id ?? null;
+/** Paths.deriveBranch: keystone and polish points first, then points above the side rows, then the most points. */
+function deriveBranch(ctx: PlanCtx, path: RulePath, nodes: Record<string, number>): string | null {
+  const { sideRows } = ctx.rules.tree;
+  let best: string | null = null;
+  let most = 0;
+  for (const branch of path.branches) {
+    let score = 0;
+    for (const row of path.rows) {
+      if (row.branch !== branch.id) continue;
+      const points = rowPoints(nodes, row);
+      if (points <= 0) continue;
+      if (row.kind === "keystone" || row.kind === "polish") score += 1e6;
+      else if (sideRows !== undefined && row.at > sideRows) score += 1e3;
+      score += points;
+    }
+    if (score > most) [best, most] = [branch.id, score];
+  }
+  return best;
 }
+
+const touchOf = (ctx: PlanCtx, nodes: Record<string, number>, dir: string): string | null =>
+  byOrder(ctx).find((p) => p.id !== dir && partPoints(nodes, p, undefined, Infinity, dir) > 0)?.id ?? null;
+
+/** The tree state of a node map (Paths.settle without a stored one: a build code has only the nodes). */
+export function treeState(ctx: PlanCtx, nodes: Record<string, number>): TreeState {
+  const path = deriveDir(ctx, nodes);
+  if (!path) return EMPTY_TREE;
+  return { dir: path.id, branch: deriveBranch(ctx, path, nodes), touch: touchOf(ctx, nodes, path.id) };
+}
+
+/** Bought nodes that `pick` accepts, in tree order before `stopAt` (null = all), `skip` left out. */
+function countBefore(ctx: PlanCtx, nodes: Record<string, number>, pick: (node: RuleNode, row: RuleRow) => boolean, stopAt: string | null, skip: string | null): number {
+  let count = 0;
+  for (const path of byOrder(ctx)) {
+    for (const row of path.rows) {
+      for (const node of row.nodes) {
+        if (node.id === stopAt) return count;
+        if (node.id !== skip && pick(node, row) && rankIn(nodes, node.id) > 0) count++;
+      }
+    }
+  }
+  return count;
+}
+
+/** Paths.treeRule: the tree rules of one node without points, maxRank and the choice row. adding = may one more rank
+ * be bought (st = the state before), else may the bought node stay. */
+function treeRule(ctx: PlanCtx, level: number, nodes: Record<string, number>, st: TreeState, found: Found, adding: boolean): BuyError | null {
+  const tree = ctx.rules.tree;
+  const { node, path } = found;
+  const row = path.rows[found.row - 1];
+  if (level < tree.chooseLevel) return "paths.error.chooseLevel";
+  if (level < row.level) return "paths.error.level";
+  // the first trunk point picks the direction
+  const dir = st.dir ?? (adding && row.branch === undefined ? path.id : null);
+  if (dir === null) return "paths.error.need";
+  let need = row.required;
+  let have: number;
+  if (node.bridge) {
+    if (dir === path.id || !isBridgeFor(node, dir)) return "paths.error.bridgeOnly";
+    const open = (n: RuleNode): boolean => isBridgeFor(n, dir);
+    const before = !adding ? countBefore(ctx, nodes, open, node.id, null) : rankIn(nodes, node.id) > 0 ? 0 : countBefore(ctx, nodes, open, null, node.id);
+    if (before >= tree.bridgeMax) return "paths.error.bridgeMax";
+    const own = ctx.paths.find((p) => p.id === dir);
+    have = own ? partPoints(nodes, own, undefined) : 0;
+  } else if (dir !== path.id) {
+    const touch = tree.touch;
+    if (row.branch !== undefined || !touch) return "paths.error.otherDirection";
+    if (st.touch !== null && st.touch !== path.id) return "paths.error.touchUsed";
+    if (!adding && st.touch === null) return "paths.error.touchUsed";
+    if (row.at < touch.fromRow || row.at >= touch.fromRow + touch.rows) return "paths.error.touchRows";
+    const cost = adding ? node.cost : 0;
+    if (touch.maxPoints !== undefined && partPoints(nodes, path, undefined, Infinity, dir) + cost > touch.maxPoints) return "paths.error.touchRows";
+    const first = path.rows[touch.fromRow - 1];
+    if (first && first.branch === undefined) need -= first.required;
+    have = partPoints(nodes, path, undefined, row.at, dir);
+  } else {
+    if (row.branch !== undefined) {
+      // the first point in a branch makes it the main one
+      const main = st.branch ?? (adding ? row.branch : null);
+      if (main !== row.branch) {
+        if (row.kind === "keystone") return "paths.error.keystoneOnlyMain";
+        if (row.kind === "polish") return "paths.error.polishNeedsKeystone";
+        if (tree.sideRows !== undefined && row.at > tree.sideRows) return "paths.error.sideRows";
+        if (!adding || partPoints(nodes, path, row.branch) <= 0) {
+          let others = 0;
+          for (const branch of path.branches) {
+            if (branch.id === row.branch && !adding) break;
+            if (branch.id !== main && branch.id !== row.branch && partPoints(nodes, path, branch.id) > 0) others++;
+          }
+          if (others >= tree.sideMax) return "paths.error.sideMax";
+        }
+      } else if (row.kind === "polish") {
+        const keystone = path.rows.some((r) => r.branch === row.branch && r.kind === "keystone" && rowPoints(nodes, r) > 0);
+        if (!keystone) return "paths.error.polishNeedsKeystone";
+      }
+    }
+    have = rowHave(nodes, path, row);
+  }
+  return have < need ? "paths.error.need" : null;
+}
+
+/** Whether every bought node may stay (Paths.treeProblem gives nothing). */
+function treeFits(ctx: PlanCtx, level: number, nodes: Record<string, number>, st: TreeState): boolean {
+  for (const path of ctx.paths) {
+    for (const row of path.rows) {
+      const own = row.nodes.filter((node) => rankIn(nodes, node.id) > 0);
+      if (row.choice && own.length > 1) return false;
+      if (own.some((node) => treeRule(ctx, level, nodes, st, { path, row: row.row, node }, false) !== null)) return false;
+    }
+  }
+  return true;
+}
+
+/** Buying one node rank (Paths.canBuy): unknown, maxRank, points, the tree rules, choice. */
+export function canBuyNode(ctx: PlanCtx, build: PlanBuild, nodeId: string): Result<BuyError> {
+  const found = findNode(ctx.paths, nodeId);
+  if (!found) return { ok: false, reason: "paths.error.unknown" };
+  if (rankIn(build.nodes, nodeId) >= found.node.maxRank) return { ok: false, reason: "paths.error.maxRank" };
+  if (pathFree(ctx, build) < found.node.cost) return { ok: false, reason: "paths.error.points" };
+  const reason = treeRule(ctx, build.level, build.nodes, treeState(ctx, build.nodes), found, true);
+  if (reason) return { ok: false, reason };
+  const row = found.path.rows[found.row - 1];
+  if (row.choice && row.nodes.some((other) => other.id !== nodeId && rankIn(build.nodes, other.id) > 0)) {
+    return { ok: false, reason: "paths.error.choice" };
+  }
+  return { ok: true };
+}
+
+/** Refunding one node rank (Paths.canRefund): every node that stays keeps its rules; a build already broken may shrink. */
+export function canRefundNode(ctx: PlanCtx, build: PlanBuild, nodeId: string): Result<RefundError> {
+  const found = findNode(ctx.paths, nodeId);
+  if (!found) return { ok: false, reason: "paths.error.unknown" };
+  const rank = rankIn(build.nodes, nodeId);
+  if (rank <= 0) return { ok: false, reason: "paths.error.noRank" };
+  const nodes = { ...build.nodes, [nodeId]: rank - 1 };
+  const st = treeState(ctx, build.nodes);
+  // Paths.refundOneState: the direction stays while its trunk has points, the main branch while it has points
+  const dirPath = ctx.paths.find((p) => p.id === st.dir);
+  let after = EMPTY_TREE;
+  if (dirPath && partPoints(nodes, dirPath, undefined) > 0) {
+    const touched = ctx.paths.find((p) => p.id === st.touch);
+    after = {
+      dir: dirPath.id,
+      branch: st.branch !== null && partPoints(nodes, dirPath, st.branch) > 0 ? st.branch : null,
+      touch: touched && partPoints(nodes, touched, undefined, Infinity, dirPath.id) > 0 ? touched.id : touchOf(ctx, nodes, dirPath.id),
+    };
+  }
+  if (!treeFits(ctx, build.level, nodes, after) && treeFits(ctx, build.level, build.nodes, st)) {
+    return { ok: false, reason: "paths.error.needAbove" };
+  }
+  return { ok: true };
+}
+
+/** The direction of the character (Paths.mainOf), or null before the first point. */
+export const leadingOf = (ctx: PlanCtx, nodes: Record<string, number>): string | null => treeState(ctx, nodes).dir;
 
 /** A new build with one node rank more / less (no check: call canBuyNode / canRefundNode first). A skill node refunded
  * to 0 takes its skill's ranks from every pool and every bar (Paths.cleanRanks). */
@@ -593,8 +747,6 @@ export interface NodeView {
   invalid: boolean;
   buy: Result<BuyError>;
   refund: Result<RefundError>;
-  /** A team node of rows 1..dipRows working at its dipScale (fewer than teamFullPoints ranks in the direction). */
-  dip: boolean;
 }
 
 export interface RowView {
@@ -607,33 +759,46 @@ export interface RowView {
   nodes: NodeView[];
 }
 
+/** How the character uses a branch: its main one, a side one, or not yet. */
+export type BranchUse = "main" | "side" | null;
+
 export interface PathView {
   points: number;
-  leading: boolean;
-  capstone: boolean;
+  /** The character's own direction, or the one it touches. */
+  use: "main" | "touch" | null;
+  /** Points of the trunk and of every branch. */
+  trunkPoints: number;
+  branches: Record<string, { points: number; use: BranchUse }>;
   rows: RowView[];
 }
 
-/** A direction: rows with their requirement and why they are closed, nodes with state, purchase / refund and the
- * reduced strength of team nodes (Paths.nodeScale). */
+/** A direction: rows with their requirement and why they are closed, nodes with state and purchase / refund. */
 export function pathView(ctx: PlanCtx, path: RulePath, build: PlanBuild, unreached?: Set<string>): PathView {
   const missing = unreached ?? new Set(validate(ctx, build).unreached);
-  const points = pathPoints(path, build.nodes);
+  const st = treeState(ctx, build.nodes);
+  const own = st.dir === path.id;
+  const branches: PathView["branches"] = {};
+  for (const branch of path.branches) {
+    const points = partPoints(build.nodes, path, branch.id);
+    branches[branch.id] = { points, use: points <= 0 ? null : own && st.branch === branch.id ? "main" : "side" };
+  }
   return {
-    points,
-    leading: leadingOf(ctx, build.nodes) === path.id,
-    capstone: hasCapstone(build.nodes, path),
+    points: pathPoints(path, build.nodes),
+    use: own ? "main" : st.touch === path.id ? "touch" : null,
+    trunkPoints: partPoints(build.nodes, path, undefined),
+    branches,
     rows: path.rows.map((row) => {
-      const reason = rowClosed(path, build, row.row);
+      const have = rowHave(build.nodes, path, row);
+      const reason = build.level < row.level ? "level" : have < row.required ? "need" : null;
       return {
         row: row.row,
         level: row.level,
         required: row.required,
-        have: ranksBelow(build.nodes, path, row.row),
+        have,
         open: reason === null,
         reason,
         nodes: row.nodes.map((node) => {
-          const rank = build.nodes[node.id] ?? 0;
+          const rank = rankIn(build.nodes, node.id);
           const buy = canBuyNode(ctx, build, node.id);
           const state: TileState = rank >= node.maxRank ? "max" : rank > 0 ? "partial" : buy.ok || buy.reason === "paths.error.points" ? "available" : "locked";
           return {
@@ -644,7 +809,6 @@ export function pathView(ctx: PlanCtx, path: RulePath, build: PlanBuild, unreach
             invalid: rank > 0 && missing.has(node.id),
             buy,
             refund: canRefundNode(ctx, build, node.id),
-            dip: node.dipScale !== undefined && row.row <= ctx.rules.dipRows && points < ctx.rules.teamFullPoints,
           };
         }),
       };
@@ -664,7 +828,7 @@ export function pathView(ctx: PlanCtx, path: RulePath, build: PlanBuild, unreach
 // row order) = its rank, trailing zeros of every group and empty groups at the end cut. <breakpoints> = one character
 // 0-3 per active skill of the class (pools in data order, each pool's skills in code order, every skill once; bit 1 = B
 // at rank 5, bit 2 = B at rank 10), trailing zeros cut. Empty trailing segments are left out ("3MAGE34",
-// "3MAGE34.FIRE:3211", "3MAGE60.FIRE:A5.21-1.1"). Letter case and spaces do not matter. The code does not check the
+// "3MAGE34.FIRE:3211", "3MAGE60.FIRE:A5.11-1.1"). Letter case and spaces do not matter. The code does not check the
 // game rules (validate does). A v2 code ("2MAGE34…", planner v2, S82) or a v1 code ("MAGE34-…") is "old"; any other
 // text without the "3<CLASS>" head is "format".
 
@@ -844,7 +1008,11 @@ export interface PlannerNode extends RuleNode {
   modify: { skill: string; at?: number; option?: string } | null;
   /** Own weapon requirement as base type names, or null. */
   weapon: string | null;
-  ranks: { desc: string; dipDesc: string | null }[];
+  /** The price of a keystone. */
+  drawback: string | null;
+  /** Another text with these weapons (weapon null: the text itself says when). */
+  variants: { weapon: string | null; descs: string[] }[];
+  ranks: { desc: string }[];
 }
 
 export interface PlannerPath extends RulePath {
@@ -852,6 +1020,7 @@ export interface PlannerPath extends RulePath {
   desc: string;
   role: string;
   roleName: string;
+  branches: { id: string; name: string; desc: string; glyph: string; weapon: string | null }[];
   rows: (RuleRow & { nodes: PlannerNode[] })[];
 }
 
@@ -865,7 +1034,6 @@ export interface PlannerPool extends RulePool {
 }
 
 export interface PlannerRules extends PlanRules {
-  pathPointsEvery: number;
   freeRespecLevel: number;
 }
 
@@ -878,6 +1046,8 @@ export interface PlannerData {
   defaultPool: string;
   paths: PlannerPath[];
   rules: PlannerRules;
+  /** The rules of the class's trees in sentences. */
+  treeRules: string[];
   labels: Record<string, string>;
   scroll: { name: string; href: string | null };
 }

@@ -1,0 +1,58 @@
+---
+title: Fishing
+description: "Rods and their upgrades, fishing spots, finds, shoals with legendary fish, the fish atlas and the Master Angler's orders."
+key: fishing
+order: 17
+updated: 2026-12-27
+tags: [Fishing, Crafting]
+---
+
+<Callout kind="tip" title="In short">
+- All you need is a rod in the backpack. Walk up to a fishing spot and press <Key action="interact" />.
+- Every rod fishes at every spot, but only a rod that reaches its water brings up finds and better fish.
+- <Npc id="angler_master" /> sells and upgrades the better rods. A rod changes only fishing and costs gold.
+</Callout>
+
+## How to fish
+
+Cast at a fishing spot and wait for a bite. It takes from <Stat path="fish.rules.biteMin" format="s" /> to <Stat path="fish.rules.biteMax" format="s" />, less with a better rod. Then a marker runs along a bar. Click, tap or press Space while it is in the green zone.
+
+The fish is yours after <Stat path="fish.rules.hits" /> hits. After each one the zone narrows a little and the marker speeds up. You may miss <Stat path="fish.rules.misses" /> times; the next miss lets the fish go. You have <Stat path="fish.rules.timeLimit" format="s" /> for all of it. Walking away and taking damage interrupt fishing.
+
+Sometimes a chest comes up with the fish. It holds essences and gold: <Stat path="fish.chest.gold" format="gold" /> for every character level. Any rod can bring it up at any spot.
+
+## Rods
+
+Ordinary merchants sell the simple rod. The better ones come only from the Master Angler, found in this land: <Region id="coast" />. A wider green zone is easier to hit, and a shorter time to a bite means more fish.
+
+<FishingTable part="rods" />
+
+An upgrade never fails. You pay with gold and fish, and the upgrade level belongs to the character. A new, better rod starts with half the upgrades of the best of your weaker rods, rounded down.
+
+Gold alone does not buy the <Item id="rod_leviathan" />. First upgrade your <Item id="rod_master" /> all the way, then hand over one legendary fish when you buy.
+
+## Fishing spots
+
+<FishingTable part="spots" />
+
+When the rod reaches the spot's water, a find may come up instead of a fish: a material for the jeweller or the alchemist, or a chest. Shards of rare materials (<Item id="find_ember_shard" /> and <Item id="find_frost_shard" />) share a limit of <Stat path="fish.rules.shardDaily" /> a day per character.
+
+## Shoals
+
+Every <Stat path="fish.rules.shoalEveryMin" /> to <Stat path="fish.rules.shoalEveryMax" /> min a shoal appears at one of the fishing spots. The server announces it in the chat and the map shows the place. The shoal stays for <Stat path="fish.rules.shoalMinutes" /> min, and in that time:
+
+- fish bite twice as fast,
+- the chance of a find is doubled,
+- every bite has a <Stat path="fish.rules.shoalLegend" format="frac" /> chance of the legendary fish of that water. You cannot catch it anywhere else.
+
+## Orders and the atlas
+
+The Master Angler has <Stat path="fish.rules.orders" /> orders a day for every character. They ask for fish and finds from the waters your best rod reaches, and pay in gold and <Item id="essence_dust" />, with no experience. Free swaps of an order a day: <Stat path="fish.rules.orderSwaps" />.
+
+The fish atlas is in the achievements window (<Key action="win_achievements" />). It keeps every species and your record weight. All the species of one spot give a title.
+
+## What next
+
+- <Link to="mechanics" id="cauldron">Experiment Cauldron: fish as ingredients</Link>
+- <Link to="mechanics" id="pets">Pets: treats from fishing chests</Link>
+- <Link to="crafting">Crafting and alchemy</Link>

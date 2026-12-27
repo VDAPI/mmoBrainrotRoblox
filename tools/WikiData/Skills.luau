@@ -25,6 +25,11 @@
 -- * wiki/test-fixtures/planner.json (Skills.plannerFixture): the same records for the test paths of
 --   tests/fixtures/paths.luau, so the TypeScript rules are checked before any path is published. Never in
 --   wiki/src/data.
+-- 2026-12-27 (drzewka 2.0, docs/zespol/drzewka/KONTRAKT.md): every class is a tree now, so the wiki has only the tree
+--   model: a direction has `branches`, a row its `branch` / `at` / `scope`, a node its `cost`, `bridge`, `drawback` and
+--   weapon `variants` (only those with their own text); `rules.trees` = the layout and the direction points of every
+--   class. The old rules (capstonesMax, mainMinPoints, teamFullPoints, rows, dipRows, dipScale) and the test paths of
+--   tests/fixtures/paths.luau are gone from the export; the planner test file uses tests/fixtures/tree.luau.
 -- Never exported: PathDef.reference, itemWeights, statPlan.
 
 local AccountSchema = require("../../src/shared/Logic/AccountSchema")
@@ -62,7 +67,6 @@ local SkillPathNodeRank = rec("SkillPathNodeRank", {
 	rank = "int",
 	values = map("number"),
 	desc = "name",
-	["dipDesc?"] = "name",
 })
 local SkillPathNode = rec("SkillPathNode", {
 	id = "string",
@@ -74,7 +78,11 @@ local SkillPathNode = rec("SkillPathNode", {
 	["skillB?"] = arr("int"),
 	["weapon?"] = SkillPathWeapon,
 	["modify?"] = rec("SkillPathModify", { skill = "ref:skills", ["at?"] = "int", ["option?"] = "string" }),
-	["dipScale?"] = "number",
+	cost = "int", -- direction points per rank
+	["bridge?"] = arr("string"), -- directions that may buy this node of another direction
+	["drawback?"] = "name", -- keystone
+	-- another text with these weapons (one per rank)
+	["variants?"] = arr(rec("SkillPathNodeVariant", { weapon = SkillPathWeapon, descs = arr("name") })),
 	ranks = arr(SkillPathNodeRank),
 })
 local SkillPathRow = rec("SkillPathRow", {
@@ -83,6 +91,9 @@ local SkillPathRow = rec("SkillPathRow", {
 	required = "int",
 	kind = "string",
 	choice = "bool",
+	["branch?"] = "string", -- nil = the trunk
+	at = "int", -- index inside the trunk / the branch
+	scope = "string", -- "trunk" | "branch": where `required` points are counted
 	nodes = arr(SkillPathNode),
 })
 local SkillPath = rec("SkillPath", {
@@ -93,7 +104,26 @@ local SkillPath = rec("SkillPath", {
 	name = "name",
 	desc = "name",
 	["title?"] = "ref:titles",
+	branches = arr(rec("SkillPathBranch", {
+		id = "string",
+		name = "name",
+		desc = "name",
+		glyph = "string",
+		["weaponLabel?"] = "name",
+	})),
 	rows = arr(SkillPathRow),
+})
+-- Data/Paths Layout: the rules of a class's tree and its direction points per level
+local SkillTreeRules = rec("SkillTreeRules", {
+	class = enum("ClassId"),
+	chooseLevel = "int",
+	keystoneMax = "int",
+	sideMax = "int",
+	["sideRows?"] = "int",
+	["touch?"] = rec("SkillTreeTouch", { rows = "int", fromRow = "int", ["maxPoints?"] = "int" }),
+	bridgeMax = "int",
+	pointsEvery = "int",
+	pathPointsByLevel = arr("int"),
 })
 local SkillPathVectorState = rec("SkillPathVectorState", {
 	class = enum("ClassId"),
@@ -144,6 +174,7 @@ local SkillPointVectors = rec("SkillPointVectors", {
 })
 
 Skills.PlannerFixture = rec("SkillPlannerFixture", {
+	tree = SkillTreeRules,
 	paths = arr(SkillPath),
 	vectors = SkillPathVectors,
 	game = SkillPathVectors, -- S148: the published directions of the game (was skills.json rules.vectors)
@@ -231,29 +262,14 @@ S.file(
 			ranks = rec("SkillRankRules", { step = "int", capLevel = "int" }),
 			breakpointsEnabled = "bool",
 			breakpointLevels = arr("int"),
-			-- S82: path rules of Logic/Paths (pathPointsByLevel so the wiki repeats no formula); S138: no mainPathLevel
 			pathPointsEvery = "int",
-			pathPointsByLevel = arr("int"),
-			-- S138 (DESIGN-18 §3, §7): directions and skill points
-			capstonesMax = "int",
-			mainMinPoints = "int",
-			teamFullPoints = "int",
+			trees = arr(SkillTreeRules),
 			skillPointsByLevel = arr("int"),
 			freeRespecLevel = "int",
 			ladder = arr(
 				rec("SkillLadderRung", { code = "string", level = "int", common = "bool", ["passive?"] = "bool" })
 			),
 			barSlots = "int", -- S148: Data/Skills.HOTBAR_SLOTS (one bar per pool)
-			rows = arr(rec("SkillRowRule", {
-				row = "int",
-				level = "int",
-				required = "int",
-				kind = "string",
-				choice = "bool",
-				["twoPathExtra?"] = "bool",
-			})),
-			dipRows = "int",
-			dipScale = "number",
 		}),
 	})
 )
@@ -434,22 +450,19 @@ local function weaponOf(req: any): any
 	return out
 end
 
-local function sameName(a: any, b: any): boolean
-	return a.pl == b.pl and a.en == b.en
-end
-
--- One path as the wiki shows it (pure; publication is the caller's choice). `api` = Logic/Paths or
+-- One direction as the wiki shows it (pure; publication is the caller's choice). `api` = Logic/Paths or
 -- Paths.withSource(...); `text(key, args)` gives a { pl, en } text; `skillDesc(skillId)` the description of a skill at
--- rank 1. Rows: level, requirement and kind from api.rowsFor, choice and nodes from the PathDef. Node values from
--- api.nodeValues, descriptions from api.nodeArgs (the skill window's way); dipScale for team nodes of rows 1..DIP_ROWS
--- (api.isTeamNode, as nodeScale). Never `reference`, `itemWeights` or `statPlan`; `title` is set by the caller.
+-- rank 1. Rows (trunk, then every branch): level, requirement and kind from api.rowsFor. Node values from
+-- api.nodeValues, descriptions from api.nodeArgs (the skill window's way). Never `reference`, `itemWeights` or
+-- `statPlan`; `title` is set by the caller.
 function Skills.pathEntry(
 	api: any,
 	path: any,
 	text: (key: string, args: { [string]: any }?) -> any,
 	skillDesc: (skillId: string) -> any
 ): any
-	local info = api.rowsFor(path.class)
+	assert(path.tree, `Skills.pathEntry: {path.id} is not a tree direction`)
+	local info = api.rowsFor(path.class, path.id)
 	local rows = {}
 	for i, row in path.rows do
 		local nodes = {}
@@ -459,39 +472,46 @@ function Skills.pathEntry(
 				kind = node.kind,
 				maxRank = node.maxRank,
 				glyph = node.glyph,
+				cost = node.cost or 1,
 				weapon = if node.weapon then weaponOf(node.weapon) else nil,
+				bridge = if node.bridge then table.clone(node.bridge["for"]) else nil,
+				drawback = if node.drawbackKey then text(node.drawbackKey, api.nodeArgs(node, 1)) else nil,
 			}
-			if node.kind == "skill" and node.skill then
-				local skill = api.source.skill(node.skill)
-				assert(skill, `Skills.pathEntry: {node.id} gives an unknown skill {node.skill}`)
+			entry.name = text(node.nameKey)
+			local skill = if node.kind == "skill" and node.skill then api.source.skill(node.skill) else nil
+			if skill then
 				entry.skill = node.skill
 				entry.name = text(skill.nameKey)
 				local with = Skills.ranksWithB(skill)
 				entry.skillB = if #with > 0 then with else nil
 				entry.ranks = { { rank = 1, values = Json.object({}), desc = skillDesc(node.skill) } }
 			else
-				entry.name = text(node.nameKey)
 				if node.modify then
 					entry.modify = { skill = node.modify.skill, at = node.modify.at, option = node.modify.option }
 				end
-				local scale = if i <= api.DIP_ROWS and api.isTeamNode(node) then node.dipScale or api.DIP_SCALE else nil
-				entry.dipScale = scale
 				local ranks = {}
 				for r = 1, node.maxRank do
 					local values = Json.object({})
 					for field, v in api.nodeValues(node, r) do
 						values[field] = v
 					end
-					local desc = text(node.descKey, api.nodeArgs(node, r))
-					local dip = if scale then text(node.descKey, api.nodeArgs(node, r, scale)) else nil
-					table.insert(ranks, {
-						rank = r,
-						values = values,
-						desc = desc,
-						dipDesc = if dip and not sameName(dip, desc) then dip else nil,
-					})
+					table.insert(ranks, { rank = r, values = values, desc = text(node.descKey, api.nodeArgs(node, r)) })
 				end
 				entry.ranks = ranks
+				local variants = {}
+				for _, variant in node.variants or {} do
+					if variant.descKey then
+						local own = table.clone(node)
+						own.values = variant.values or node.values
+						own.modify = variant.modify or node.modify
+						local descs = {}
+						for r = 1, node.maxRank do
+							table.insert(descs, text(variant.descKey, api.nodeArgs(own, r)))
+						end
+						table.insert(variants, { weapon = weaponOf(variant.weapon), descs = descs })
+					end
+				end
+				entry.variants = if #variants > 0 then variants else nil
 			end
 			table.insert(nodes, entry)
 		end
@@ -500,8 +520,21 @@ function Skills.pathEntry(
 			level = info[i].level,
 			required = info[i].need,
 			kind = info[i].kind,
-			choice = row.choice == true,
+			choice = info[i].choice == true,
+			branch = info[i].branch,
+			at = info[i].at,
+			scope = info[i].scope,
 			nodes = nodes,
+		})
+	end
+	local branches = {}
+	for _, branch in path.branches do
+		table.insert(branches, {
+			id = branch.id,
+			name = text(branch.nameKey),
+			desc = text(branch.descKey),
+			glyph = branch.glyph,
+			weaponLabel = if branch.weaponLabel then text(branch.weaponLabel) else nil,
 		})
 	end
 	return {
@@ -511,7 +544,34 @@ function Skills.pathEntry(
 		role = path.role,
 		name = text(path.nameKey),
 		desc = text(path.descKey),
+		branches = branches,
 		rows = rows,
+	}
+end
+
+-- The layout of a class's tree and its direction points per level (Paths.pointsFor).
+function Skills.treeRules(api: any, classId: string): any
+	local tree = api.source.tree(classId)
+	assert(tree, `Skills.treeRules: {classId} has no tree`)
+	local layout = tree.layout
+	assert(layout.branchPick == "firstPoint", `Skills.treeRules: branchPick {layout.branchPick} is not on the wiki yet`)
+	local points = {}
+	for level = 1, Config.MaxLevel do
+		table.insert(points, api.pointsFor(classId, level))
+	end
+	local touch = layout.touch
+	return {
+		class = classId,
+		chooseLevel = layout.chooseLevel,
+		keystoneMax = layout.keystoneMax,
+		sideMax = layout.side.max,
+		sideRows = layout.side.maxRows,
+		touch = if touch
+			then { rows = touch.rows, fromRow = touch.fromRow or 1, maxPoints = touch.maxPoints }
+			else nil,
+		bridgeMax = layout.bridgeMax or 1,
+		pointsEvery = layout.pointsEvery or Progression.pathPointsEvery,
+		pathPointsByLevel = points,
 	}
 end
 
@@ -566,25 +626,6 @@ local function character(classId: string, level: number, nodes: { [string]: numb
 	return c
 end
 
--- Puts up to `count` ranks into a row (node order; a choice row only its first node); returns the ranks left.
-local function fillRow(nodes: { [string]: number }, path: any, row: number, count: number): number
-	local def = path.rows[row]
-	for _, node in def.nodes do
-		if count <= 0 then
-			break
-		end
-		local add = math.min(node.maxRank - rankIn(nodes, node.id), count)
-		if add > 0 then
-			nodes[node.id] = rankIn(nodes, node.id) + add
-			count -= add
-		end
-		if def.choice then
-			break
-		end
-	end
-	return count
-end
-
 -- Buys through api.canBuy, row by row up to `upto`, every node as far as it goes.
 local function greedy(api: any, c: any, path: any, upto: number)
 	for r = 1, math.min(upto, #path.rows) do
@@ -608,10 +649,38 @@ local function nodeList(classPaths: { any }): { string }
 	return out
 end
 
-local function rowIndexOfKind(api: any, classId: string, kind: string): number?
-	for _, info in api.rowsFor(classId) do
-		if info.kind == kind then
-			return info.index
+-- Buys through api.canBuy only what the next row of the list needs (one rank in the last row), so points stay free.
+local function minimal(api: any, c: any, path: any, rows: { number })
+	local nodes = c.path.nodes
+	for i, r in rows do
+		local nextRow = rows[i + 1]
+		for _, node in path.rows[r].nodes do
+			while
+				(if nextRow
+					then api.ranksIn(c, path.id, nextRow) < path.rows[nextRow].need
+					else rankIn(nodes, path.rows[r].nodes[1].id) == 0) and api.canBuy(c, node.id)
+			do
+				nodes[node.id] = rankIn(nodes, node.id) + 1
+			end
+		end
+	end
+end
+
+-- Row indexes of a direction's trunk and, with `branch`, of its branch up to its `upto`-th row (default all).
+local function rowsOf(path: any, branch: string?, upto: number?): { number }
+	local out = {}
+	for r, row in path.rows do
+		if row.branch == nil or (row.branch == branch and row.index <= (upto or math.huge)) then
+			table.insert(out, r)
+		end
+	end
+	return out
+end
+
+local function rowOfKind(path: any, branch: string, kind: string): number?
+	for r, row in path.rows do
+		if row.branch == branch and row.kind == kind then
+			return r
 		end
 	end
 	return nil
@@ -619,7 +688,7 @@ end
 
 -- Whether a new character of `level` reaches `nodes` (id -> rank): it buys in a loop while anything changes: paths by
 -- order, rows ascending, nodes in row order, each `while rank < target and canBuy`. The order is the TypeScript
--- contract (B3). S138: no main path (directions and one capstone per set, Logic/Paths.canBuy).
+-- contract (B3).
 function Skills.pathAchievable(
 	api: any,
 	paths: { any },
@@ -653,8 +722,8 @@ function Skills.pathAchievable(
 	return true
 end
 
--- { states, builds } for `paths` (PathDefs of one or more classes): canBuy / canRefund of every node of the class
--- (plus "<first path>_missing") in edge states and random walks, and target builds with pathAchievable.
+-- { states, builds } for `paths` (tree directions of one or more classes): canBuy / canRefund of every node of the
+-- class (plus "<first path>_missing") in edge states and random walks, and target builds with pathAchievable.
 function Skills.pathVectors(api: any, paths: { any }, seed: number): any
 	local rng = Rng.new(seed)
 	local states = {}
@@ -663,10 +732,9 @@ function Skills.pathVectors(api: any, paths: { any }, seed: number): any
 	for _, classId in classOrder(paths) do
 		local classPaths = pathsOfClass(paths, classId)
 		local ids = nodeList(classPaths)
-		local missing = `{classPaths[1].id}_missing`
 		local probe = table.clone(ids)
-		table.insert(probe, missing)
-		local info = api.rowsFor(classId)
+		table.insert(probe, `{classPaths[1].id}_missing`)
+		local layout = api.source.tree(classId).layout
 
 		local function addState(level: number, nodes: { [string]: number })
 			local c = character(classId, level, copyNodes(nodes))
@@ -692,106 +760,72 @@ function Skills.pathVectors(api: any, paths: { any }, seed: number): any
 			})
 		end
 
-		local p1 = classPaths[1]
-		local p2 = classPaths[2]
 		-- edge states
-		addState(1, {})
-		addState(9, {})
-		addState(10, {})
-		local row1 = {}
-		fillRow(row1, p1, 1, math.huge)
-		local short = {}
-		fillRow(short, p1, 1, math.max(0, info[2].need - 1))
-		for _, level in { 14, 15 } do
-			addState(level, row1)
-			addState(level, short)
+		for _, level in { 1, layout.chooseLevel - 1, layout.chooseLevel, maxLevel } do
+			addState(level, {})
 		end
-		local r12 = table.clone(row1)
-		fillRow(r12, p1, 2, 4)
-		addState(19, r12)
-		addState(20, r12)
+		local p1, p2, p3 = classPaths[1], classPaths[2], classPaths[3]
+		local main, side = p1.branches[1].id, p1.branches[2].id
+		local function built(steps: { { any } }, level: number?): any
+			local c = character(classId, level or maxLevel, {})
+			for _, step in steps do
+				minimal(api, c, step[1], step[2])
+			end
+			return c
+		end
+		-- the trunk, then the main branch up to its keystone and up to its first polish row
+		addState(maxLevel, built({ { p1, rowsOf(p1) } }).path.nodes)
+		local keystoneRow = rowOfKind(p1, main, "keystone") :: number
+		local toKeystone = rowsOf(p1, main, p1.rows[keystoneRow].index)
+		local c = built({ { p1, toKeystone } })
+		addState(maxLevel, c.path.nodes)
+		addState(p1.rows[keystoneRow].level - 1, c.path.nodes)
+		-- the same without the keystone (a polish row needs it)
+		local bare = copyNodes(c.path.nodes)
+		for _, node in p1.rows[keystoneRow].nodes do
+			bare[node.id] = nil
+		end
+		addState(maxLevel, bare)
+		-- the main branch and one rank in the side branch (a third branch and deep side rows stay closed)
+		local sideFirst = {}
+		for r, row in p1.rows do
+			if row.branch == side and row.index == 1 then
+				table.insert(sideFirst, r)
+			end
+		end
+		c = built({ { p1, rowsOf(p1, main, 3) }, { p1, sideFirst } })
+		addState(maxLevel, c.path.nodes)
+		-- a touch of a second direction (and the third one next to it)
 		if p2 then
-			local both = table.clone(r12)
-			fillRow(both, p2, 1, math.huge)
-			addState(20, both)
-		end
-		-- a choice row with one node bought (rows below at exactly the requirement)
-		local choiceRow = rowIndexOfKind(api, classId, "choice")
-		if choiceRow then
-			local nodes = {}
-			local left = info[choiceRow].need
-			for r = 1, choiceRow - 1 do
-				left = fillRow(nodes, p1, r, left)
+			for _, r in { 1, 2 } do
+				c = built({ { p1, rowsOf(p1, main, 2) }, { p2, { r } } })
+				addState(maxLevel, c.path.nodes)
 			end
-			nodes[p1.rows[choiceRow].nodes[1].id] = 1
-			addState(info[choiceRow].level, nodes)
-			addState(info[choiceRow].level + 10, nodes)
-		end
-		-- every point spent
-		local spent = character(classId, 30, {})
-		greedy(api, spent, p1, #p1.rows)
-		addState(30, spent.path.nodes)
-		if p2 then
-			local other = character(classId, 26, {})
-			greedy(api, other, p2, #p2.rows)
-			addState(26, other.path.nodes)
-		end
-		-- the capstone, one level before and at its level
-		local cap = rowIndexOfKind(api, classId, "capstone")
-		if cap then
-			local capLevel = info[cap].level
-			local before = character(classId, capLevel - 1, {})
-			greedy(api, before, p1, cap - 1)
-			addState(capLevel - 1, before.path.nodes)
-			addState(capLevel, before.path.nodes)
-			-- S138: the capstone of a second direction while the first one has it (one per set) and the upgrade rule
-			-- (rows below each capstone filled to exactly its requirement, so points are left)
-			if p2 then
-				local two = {}
-				for _, path in { p1, p2 } do
-					local left = info[cap].need
-					for r = 1, cap - 1 do
-						left = fillRow(two, path, r, left)
-					end
-				end
-				two[p1.rows[cap].nodes[1].id] = 1
-				addState(maxLevel, two)
-			end
-			-- S148: the upgrade row reached on points without the capstone ("paths.error.upgrade")
-			local upgrade = rowIndexOfKind(api, classId, "upgrade")
-			if upgrade then
-				local bare = {}
-				local left = info[upgrade].need
-				for r = 1, upgrade - 1 do
-					if r ~= cap then
-						left = fillRow(bare, p1, r, left)
-					end
-				end
-				addState(maxLevel, bare)
+			if p3 then
+				c = built({ { p1, rowsOf(p1, main, 2) } })
+				c.path.nodes[p2.rows[2].nodes[1].id] = 1
+				c.path.nodes[p3.rows[2].nodes[1].id] = 1
+				addState(maxLevel, c.path.nodes)
 			end
 		end
-		-- a whole direction at the top level
-		local full = character(classId, maxLevel, {})
-		greedy(api, full, p1, #p1.rows)
-		addState(maxLevel, full.path.nodes)
+		-- every direction bought as far as the points go
+		for _, path in classPaths do
+			local full = character(classId, maxLevel, {})
+			greedy(api, full, path, #path.rows)
+			addState(maxLevel, full.path.nodes)
+		end
 
-		-- random walks: a level, purchases through canBuy (half of them on a node already bought)
+		-- random walks: a level, purchases through canBuy, mostly in one direction
 		local function walk(level: number): { [string]: number }
-			local c = character(classId, level, {})
-			local attempts = rng:int(0, api.pointsAt(level) * 3 + 3)
-			for _ = 1, attempts do
-				local bought = {}
-				for _, id in ids do
-					if rankIn(c.path.nodes, id) > 0 then
-						table.insert(bought, id)
-					end
-				end
-				local id = if #bought > 0 and rng:chance(0.5) then rng:pick(bought) else rng:pick(ids)
-				if api.canBuy(c, id) then
-					c.path.nodes[id] = rankIn(c.path.nodes, id) + 1
+			local own = character(classId, level, {})
+			local mostly = nodeList({ rng:pick(classPaths) })
+			for _ = 1, rng:int(0, api.pointsFor(classId, level) * 6 + 3) do
+				local id = if rng:chance(0.85) then rng:pick(mostly) else rng:pick(ids)
+				if api.canBuy(own, id) then
+					own.path.nodes[id] = rankIn(own.path.nodes, id) + 1
 				end
 			end
-			return c.path.nodes
+			return own.path.nodes
 		end
 		for _ = 1, Skills.RANDOM_STATES do
 			local level = rng:int(1, maxLevel)
@@ -808,9 +842,8 @@ function Skills.pathVectors(api: any, paths: { any }, seed: number): any
 			})
 		end
 		addBuild(1, {})
-		local deepLevel = info[api.DIP_ROWS + 1].level -- the first row past the team-node rows
 		for i = 1, Skills.RANDOM_BUILDS do
-			local level = rng:int(deepLevel, maxLevel)
+			local level = rng:int(20, maxLevel)
 			local nodes = walk(level)
 			local kind = i % 8
 			if kind == 2 then
@@ -820,38 +853,30 @@ function Skills.pathVectors(api: any, paths: { any }, seed: number): any
 			elseif kind == 3 then
 				level = math.max(1, level - rng:int(1, 20))
 			elseif kind == 4 then
-				-- a rank taken from a lower row so a higher row loses its requirement
+				-- the first trunk row emptied under the rest
 				for _, path in classPaths do
-					local top = 0
-					for r, row in path.rows do
-						for _, node in row.nodes do
-							if rankIn(nodes, node.id) > 0 then
-								top = r
-							end
-						end
-					end
-					local done = false
-					for r = 1, top - 1 do
-						for _, node in path.rows[r].nodes do
-							if not done and rankIn(nodes, node.id) > 0 then
-								nodes[node.id] -= 1
-								done = true
-							end
-						end
-					end
-					if done then
-						break
+					for _, node in path.rows[1].nodes do
+						nodes[node.id] = nil
 					end
 				end
-			elseif kind == 5 and p2 and cap then
-				-- S138: the capstones of two directions (one per set: never achievable)
-				nodes[p1.rows[cap].nodes[1].id] = 1
-				nodes[p2.rows[cap].nodes[1].id] = 1
+			elseif kind == 5 then
+				-- the keystones of two branches
+				for _, branch in { main, side } do
+					local r = rowOfKind(p1, branch, "keystone")
+					if r then
+						nodes[p1.rows[r].nodes[1].id] = 1
+					end
+				end
 			elseif kind == 6 then
-				level = deepLevel - 1
-			elseif kind == 7 and choiceRow then
-				for _, node in p1.rows[choiceRow].nodes do
-					nodes[node.id] = math.max(1, rankIn(nodes, node.id))
+				level = layout.chooseLevel - 1
+			elseif kind == 7 then
+				for _, row in p1.rows do
+					if row.choice then
+						for _, node in row.nodes do
+							nodes[node.id] = math.max(1, rankIn(nodes, node.id))
+						end
+						break
+					end
 				end
 			end
 			addBuild(level, nodes)
@@ -985,7 +1010,6 @@ function Skills.skillVectors(paths: { any }, seed: number, hidden: { [string]: b
 			table.sort(probe)
 			table.insert(probe, `{classId}_missing`)
 			local classPaths = pathsOfClass(paths, classId)
-			local nodeIds = nodeList(classPaths)
 			local poolIds = {}
 			for _, def in own.pools do
 				table.insert(poolIds, def.id)
@@ -1021,11 +1045,12 @@ function Skills.skillVectors(paths: { any }, seed: number, hidden: { [string]: b
 				return false
 			end
 			local function walkNodes(c: any)
-				if #nodeIds == 0 then
+				if #classPaths == 0 then
 					return
 				end
-				for _ = 1, rng:int(0, PathLogic.pointsAt(c.level) * 2) do
-					local id = rng:pick(nodeIds)
+				local mostly = nodeList({ rng:pick(classPaths) })
+				for _ = 1, rng:int(0, PathLogic.pointsFor(classId, c.level) * 3) do
+					local id = rng:pick(mostly)
 					if PathLogic.canBuy(c, id) then
 						c.path.nodes[id] = rankIn(c.path.nodes, id) + 1
 					end
@@ -1057,9 +1082,9 @@ function Skills.skillVectors(paths: { any }, seed: number, hidden: { [string]: b
 				for r, row in path.rows do
 					for _, node in row.nodes do
 						if node.kind == "skill" and node.skill and visible(node.skill) then
-							local level = row.level or PathData.ROWS[r].level -- drzewka 2.0: a tree row has its own level
+							local level = row.level
 							local c = make(maxLevel, {})
-							greedy(PathLogic, c, path, r - 1)
+							minimal(PathLogic, c, path, rowsOf(path, row.branch, if row.branch then row.index else nil))
 							c.path.nodes[node.id] = 1
 							c.level = level
 							buy(c, poolIds[#poolIds], node.skill)
@@ -1107,14 +1132,13 @@ function Skills.skillVectors(paths: { any }, seed: number, hidden: { [string]: b
 	return { states = states, plans = plans }
 end
 
--- wiki/test-fixtures/planner.json: the test paths of tests/fixtures/paths.luau (never on the wiki) through the same
--- pathEntry and pathVectors, texts as their keys (no Names); S148: `skills` = Skills.skillVectors on the game data with
--- the published directions and `game` = the path vectors of the published directions (S82 kept them in skills.json
--- rules.vectors; with every direction published they are 1 MB of test data, so they moved here). Not in wiki/src/data.
+-- wiki/test-fixtures/planner.json: the test tree of tests/fixtures/tree.luau (never on the wiki) through the same
+-- pathEntry and pathVectors, texts as their keys (no Names); `game` = the path vectors of the published directions and
+-- `skills` = Skills.skillVectors, both on the game data. Not in wiki/src/data.
 function Skills.plannerFixture(): any
-	local Fixture = require("../../tests/fixtures/paths") :: any
+	local Fixture = require("../../tests/fixtures/tree") :: any
 	local api = PathLogic.withSource(Fixture.source)
-	local defs = sortedPaths(Fixture.paths)
+	local defs = Fixture.source.pathsOf("Warrior")
 	-- the same published directions and hidden skills as Skills.build (ctx.hiddenPaths, ctx.hidden)
 	local published = publishedPaths(Visibility.collectPaths())
 	local list = {}
@@ -1129,6 +1153,7 @@ function Skills.plannerFixture(): any
 		)
 	end
 	return {
+		tree = Skills.treeRules(api, "Warrior"),
 		paths = list,
 		vectors = Skills.pathVectors(api, defs, Skills.VECTOR_SEED),
 		game = Skills.pathVectors(PathLogic, published, Skills.VECTOR_SEED),
@@ -1137,21 +1162,6 @@ function Skills.plannerFixture(): any
 end
 
 -- Rules -------------------------------------------------------------------------------------------------------------
-
-local function rowRules(): { any }
-	local out = {}
-	for i, row in PathData.ROWS do
-		table.insert(out, {
-			row = i,
-			level = row.level,
-			required = row.need,
-			kind = row.kind,
-			choice = row.kind == "choice",
-			twoPathExtra = if row.twoPathExtra then true else nil,
-		})
-	end
-	return out
-end
 
 function Skills.build(ctx: any): any
 	local list = {}
@@ -1177,10 +1187,8 @@ function Skills.build(ctx: any): any
 		end
 		table.insert(paths, entry)
 	end
-	local pointsByLevel = {}
 	local skillPointsByLevel = {}
 	for level = 1, Config.MaxLevel do
-		table.insert(pointsByLevel, PathLogic.pointsAt(level))
 		table.insert(skillPointsByLevel, PathLogic.skillPointsAt(level))
 	end
 	-- S138: the shared ladder (school, then common rungs) and the pools of every class
@@ -1213,6 +1221,12 @@ function Skills.build(ctx: any): any
 			})
 		end
 	end
+	local trees = {}
+	for _, classId in Classes.order do
+		if #pathsOfClass(published, classId) > 0 then
+			table.insert(trees, Skills.treeRules(PathLogic, classId))
+		end
+	end
 	return {
 		skills = list,
 		paths = paths,
@@ -1223,17 +1237,11 @@ function Skills.build(ctx: any): any
 			breakpointsEnabled = Config.Skills.breakpoints == true,
 			breakpointLevels = Clean.clean(SkillLogic.BREAKPOINT_LEVELS),
 			pathPointsEvery = Progression.pathPointsEvery,
-			pathPointsByLevel = pointsByLevel,
-			capstonesMax = PathData.CAPSTONES_MAX,
-			mainMinPoints = PathData.MAIN_MIN_POINTS,
-			teamFullPoints = PathData.TEAM_FULL_POINTS,
+			trees = trees,
 			skillPointsByLevel = skillPointsByLevel,
 			freeRespecLevel = Progression.freeRespecLevel,
 			ladder = ladder,
 			barSlots = SkillData.HOTBAR_SLOTS,
-			rows = rowRules(),
-			dipRows = PathData.DIP_ROWS,
-			dipScale = PathData.DIP_SCALE,
 		},
 	}
 end
