@@ -4,6 +4,7 @@
 
 local Areas = require("../src/shared/Data/Areas")
 local Companion = require("../src/shared/Logic/Companion")
+local Npcs = require("../src/shared/Data/Npcs")
 local QuestPlace = require("../src/shared/Logic/QuestPlace")
 local QuestPlaces = require("../src/shared/Data/QuestPlaces")
 local QuestSpawns = require("../src/shared/Logic/QuestSpawns")
@@ -286,5 +287,25 @@ describe("Quest data on named places", function()
 		-- 17 reach + 11 escorts + 7 encounters + 25 hints + 12 companion starts at the move onto names, + the hint of
 		-- wolfAlpha and the companion start of portal (Q-pierwsza-godzina, joined at the merge)
 		expect(steps >= 74).toBe(true)
+	end)
+
+	it("leads every step to a map without a point to a place (2026-12-27: `portal` showed no way)", function()
+		local steps = 0
+		eachQuest(function(quest: any)
+			for _, o in quest.objectives do
+				local _, x = QuestPlace.point(o)
+				if o.type == "reach" and not x then
+					steps += 1
+					local entry = assert(QuestPlace.entry(o.map, quest.turnIn), quest.id)
+					local cave = Areas.caves.get(o.map)
+					expect(entry.map).toBe(if cave then cave.region else o.map)
+				end
+			end
+		end)
+		expect(steps > 20).toBe(true)
+		local mira = assert(Npcs.get("scout_meadows"))
+		local entry = assert(QuestPlace.entry("meadows", "scout_meadows"))
+		expect({ entry.map, entry.x, entry.z }).toEqual({ "meadows", mira.position.x, mira.position.z })
+		expect(QuestPlace.entry(nil, nil)).toBeNil()
 	end)
 end)

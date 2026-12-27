@@ -382,7 +382,13 @@ local function objectiveTarget(objective: Objective, used: { string }, turnIn: s
 		return npcTarget(objectiveNpc(objective.npc) or turnIn)
 	elseif t == "reach" and (objective.map or objective.at) then
 		local map, x, z = QuestPlace.point(objective) -- Q-otwarty-swiat: the named place first
-		return { map = map :: string, x = x, z = z }
+		if x and z then
+			return { map = map :: string, x = x, z = z }
+		end
+		-- only a map: the way to it all the same (Logic/QuestPlace.entry), named after the map
+		local entry = QuestPlace.entry(map, turnIn)
+		local to = Maps.get(map or "")
+		return if entry then { map = entry.map, x = entry.x, z = entry.z, place = to and to.nameKey } else nil
 	elseif (t == "kill" or t == "collect") and objective.area then
 		return areaTarget(objective.area)
 	elseif t == "track" or t == "mechanic" then
@@ -432,8 +438,10 @@ function QuestText.target(
 	if led then
 		return led
 	end
+	-- 2026-12-27: an open objective without a place (loot, learn, upgrade) leaves the marker to the next open one that
+	-- has a place, instead of showing no way at all
 	for i, objective in quest.objectives do
-		if (progress[i] or 0) < objective.n then
+		if (progress[i] or 0) < objective.n and not SideQuests.waiting(objective, progress, quest.objectives) then
 			if objective.type == "escort" then
 				return escortTarget(quest, objective)
 			end
@@ -464,7 +472,6 @@ function QuestText.target(
 					end
 				end
 			end
-			return nil
 		end
 	end
 	return nil
@@ -616,6 +623,17 @@ function QuestText.contractOrder(
 		return a.contract.id < b.contract.id
 	end)
 	return list
+end
+
+-- 2026-12-27: the contract a led contract key means: the named one while it is active; without an id (or once the named
+-- one ended) the first unfinished, and only when all are finished the first of the list, to hand in.
+function QuestText.contractLed(state: Contracts.State, focusId: string?, currentMap: string?): Contracts.Taken?
+	local list = QuestText.contractOrder(state, focusId)
+	local first = list[1]
+	if first and focusId and first.contract.id == focusId then
+		return first
+	end
+	return Contracts.firstOpen(list, currentMap) or first
 end
 
 -- S134k: the player's position on the current map (relative to its offset), nil without a character or map.

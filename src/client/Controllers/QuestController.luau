@@ -189,6 +189,58 @@ local function refreshMarkers()
 	end
 end
 
+-- 2026-12-27: the walk / trail "Idź do" started to the led quest's target (the very table given to NavController): while
+-- it is still the one going on, it follows the target when a goal is done.
+local guided: NavTarget.Target? = nil
+local REAIM_DIST = 40 -- studs the target moves before the trail is laid again (an escorted NPC moves all the time)
+-- the led contract that was unfinished at the last look (its finish passes the lead on)
+local openLead: string? = nil
+
+local function navTargetOf(target: QuestText.Target): NavTarget.Target
+	local npc = if target.npc then Npcs.get(target.npc) else nil
+	return {
+		map = target.map,
+		x = target.x or 0,
+		z = target.z or 0,
+		npc = target.npc,
+		kind = if npc then "npc" else nil,
+		id = target.npc,
+		labelKey = if npc then npc.nameKey else "quest.tracker",
+	}
+end
+
+local function sameSpot(a: { map: string, x: number?, z: number?, npc: string? }, b: NavTarget.Target): boolean
+	return a.map == b.map
+		and a.npc == b.npc
+		and math.abs((a.x or 0) - b.x) < REAIM_DIST
+		and math.abs((a.z or 0) - b.z) < REAIM_DIST
+end
+
+-- Sets where the led quest points and moves a running "Idź do" of it along.
+local function setTarget(target: QuestTrack.Target?)
+	QuestTrack.Target:set(target)
+	local going = guided
+	if not going then
+		return
+	end
+	local Nav = Registry and Registry.Get("NavController")
+	if not Nav or Fusion.peek(NavTarget.Target) ~= going then
+		guided = nil -- reached, closed or replaced by the player
+	elseif not target or not target.x then
+		guided = nil
+		Nav.Clear()
+	elseif not sameSpot(target, going) then
+		local walking = Fusion.peek(NavTarget.Walking)
+		local to = navTargetOf(target)
+		guided = to
+		if walking then
+			Nav.Walk(to)
+		else
+			Nav.Guide(to)
+		end
+	end
+end
+
 local function refreshTarget()
 	local quests = State.Get({ "character", "quests" })
 	local level = State.Get({ "character", "level" }) or 1
@@ -198,10 +250,22 @@ local function refreshTarget()
 		-- S99: the active hunting contract; none active (handed in and waiting) gives the arrow back to the story.
 		-- S134k: the tracked one (focus.id) while it is active, else the first the tracker shows
 		local map = State.Get({ "character", "location", "map" })
-		local x, z = QuestText.mapPosition()
-		local first = QuestText.contractOrder(Contracts.stateOf(quests), focus.id, map, x, z)[1]
+		local state = Contracts.stateOf(quests)
+		local first = QuestText.contractLed(state, focus.id, map)
 		if first then
-			QuestTrack.Target:set(QuestText.contractTarget(first.contract, first.entry, level, map))
+			-- the led contract was just finished and another one is not: the marker goes on to that one (a finished
+			-- contract the player picks themselves still leads to its hand-in)
+			local done = Contracts.isTakenComplete(first)
+			local finished = done and openLead == first.contract.id
+			openLead = if done then nil else first.contract.id
+			local following = if finished then Contracts.firstOpen(QuestText.contractOrder(state, nil), map) else nil
+			if following then
+				openLead = following.contract.id
+				setTarget(QuestText.contractTarget(following.contract, following.entry, level, map))
+				QuestController.Track({ kind = "contract", id = following.contract.id })
+				return
+			end
+			setTarget(QuestText.contractTarget(first.contract, first.entry, level, map))
 			return
 		end
 		QuestTrack.Focus:set(nil)
@@ -209,16 +273,14 @@ local function refreshTarget()
 		local side = Quests.npcQuest(focus.id or "")
 		local entry = SideQuests.activeOf(quests)[focus.id or ""]
 		if side and type(entry) == "table" then
-			QuestTrack.Target:set(QuestText.sideTarget(side, entry, level, quests))
+			setTarget(QuestText.sideTarget(side, entry, level, quests))
 			return
 		end
 		QuestTrack.Focus:set(nil)
 	end
 	local main = if type(quests) == "table" then quests.main else nil
 	local quest = if type(main) == "table" then Quests.Main.get(main.id) else nil
-	QuestTrack.Target:set(
-		if quest and main then QuestText.target(quest, main.progress or {}, level, quests, main.used) else nil
-	)
+	setTarget(if quest and main then QuestText.target(quest, main.progress or {}, level, quests, main.used) else nil)
 end
 
 -- Owner 2026-12-10 (the first hour): the story quests 1-10 follow each other at the same NPC (the captain, then
@@ -353,16 +415,11 @@ function QuestController.Init(registry)
 	local Nav = registry.Get("NavController")
 	-- Audit R01 P2 (2026-12-15): "Idź do" of the tracker and the journal (the walk along the whole route)
 	walkToQuest = function(target: QuestText.Target)
-		local npc = if target.npc then Npcs.get(target.npc) else nil
-		Nav.Walk({
-			map = target.map,
-			x = target.x or 0,
-			z = target.z or 0,
-			npc = target.npc,
-			kind = if npc then "npc" else nil,
-			id = target.npc,
-			labelKey = if npc then npc.nameKey else "quest.tracker",
-		})
+		local to = navTargetOf(target)
+		local led = Fusion.peek(QuestTrack.Target)
+		Nav.Walk(to)
+		-- the led quest's own target: the walk follows it (setTarget); another quest's stays where it was sent
+		guided = if led and sameSpot(led, to) then to else nil
 	end
 	-- owner 2026-10-21: hidden under the loading / select screen (UI/HudGate)
 	local hud = HudGate.Layer(UIController.GetLayer("Screens"))

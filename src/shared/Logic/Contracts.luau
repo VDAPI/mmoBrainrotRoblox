@@ -189,6 +189,22 @@ function Contracts.isTakenComplete(taken: Taken): boolean
 	return QuestLogic.isComplete(taken.entry.progress, taken.contract.objectives)
 end
 
+-- 2026-12-27 (tester: "the marker always leads to the boars though they are dead and the rabbits are left"): where the
+-- guide goes among `list` (active contracts in the tracker's order): the first unfinished one, on `map` first; nil when
+-- every one is finished.
+function Contracts.firstOpen(list: { Taken }, map: string?): Taken?
+	local other: Taken? = nil
+	for _, taken in list do
+		if not Contracts.isTakenComplete(taken) then
+			if map == nil or taken.contract.map == map then
+				return taken
+			end
+			other = other or taken
+		end
+	end
+	return other
+end
+
 -- The active contracts ready to hand in, by level.
 function Contracts.complete(state: State): { Taken }
 	local out: { Taken } = {}

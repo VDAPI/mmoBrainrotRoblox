@@ -5,6 +5,8 @@
 -- so the old bare coordinates keep working while the open-world thread moves the places (docs/zespol/swiat/PLAN.md).
 
 local Areas = require("../Data/Areas")
+local Maps = require("../Data/Maps")
+local Npcs = require("../Data/Npcs")
 local QuestPlaces = require("../Data/QuestPlaces")
 local Town = require("../Data/Town")
 
@@ -131,6 +133,27 @@ function QuestPlace.point(step: { at: string?, map: string?, x: number?, z: numb
 		return point.map, point.x, point.z
 	end
 	return step.map, step.x, step.z
+end
+
+-- Where a step "reach <map>" without a point of its own leads (nil: it has no map). Such a step counts on entering the
+-- map, so any point there does; without one no arrow, trail or diamond showed until the player crossed over by
+-- themselves (a tester 2026-12-27, the quest `portal`). The turn-in NPC when they stand on that map, a cave's mouth
+-- on its region, else the map's spawn.
+function QuestPlace.entry(mapId: string?, turnIn: string?): Point?
+	local map = Maps.get(mapId or "")
+	if not map then
+		return nil
+	end
+	local npc = Npcs.get(turnIn or "")
+	if npc and npc.map == map.id then
+		return { map = map.id, x = npc.position.x, z = npc.position.z }
+	end
+	local cave = Areas.caves.get(map.id)
+	local mouth = if cave then Areas.arrivalOf(map.id) else nil
+	if cave and mouth then
+		return { map = cave.region, x = mouth.x, z = mouth.z }
+	end
+	return { map = map.id, x = map.spawn.x, z = map.spawn.z }
 end
 
 -- The waypoints of an escort: its named `route` when it resolves, else its own `via` (nil: none).
