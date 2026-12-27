@@ -9358,5 +9358,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## 2026-12-27 Inwazja co 4 godziny (właściciel: „za szybko się farmi”)
 - Inwazja o 0:40, 4:40, 8:40, 12:40, 16:40 i 20:40, Wędrowny czempion godzinę później (czas polski, `Data/WorldEvents.schedule.hours`).
   Losowania rodzaju już nie ma: dawało to samo wydarzenie całymi dniami.
-- Boss świata raz dziennie o 19:00 czasu polskiego (właściciel: „Raz dziennie 19”), bez 18:00, 22:00 i weekendowego 10:00. Zostaje do 45 minut
-  (było 90), szał po 30 (było 60), żeby zniknął przed Krwawym Księżycem i turniejem o 20:00. Nagroda za walkę bez zmian.
+- Boss świata co drugi dzień o 19:00 czasu polskiego (właściciel; ostateczna z trzech wersji tego dnia). Dni liczone od
+  27.12.2026 (`Data/WorldBoss.schedule.fromDay`), te same na każdym serwerze. Zostaje do 45 minut (było 90), szał po 30 (było 60), żeby
+  zniknął przed Krwawym Księżycem i turniejem o 20:00; godziny według regionu gracza może kiedyś, na razie jeden termin. Nagroda za walkę bez zmian. Minutnik, karta
+  na mapie i okno nagrody pokazują dzień tygodnia, gdy start jest dalej niż 20 h.

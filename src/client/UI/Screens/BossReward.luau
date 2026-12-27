@@ -445,7 +445,7 @@ local function BossReward(scope: Scope, props: Props): Instance
 			label(
 				5,
 				Text.T(scope, "worldboss.rewardCard.next", {
-					time = ClockText.hhmm(WorldBoss.next(Clock.now()).startsAt),
+					time = ClockText.withDay(WorldBoss.next(Clock.now()).startsAt, Clock.now(), Text.now),
 				}),
 				Theme.Paper.TextMuted,
 				Theme.TextSize.Small,

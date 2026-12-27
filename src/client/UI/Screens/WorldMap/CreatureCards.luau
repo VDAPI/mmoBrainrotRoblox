@@ -532,7 +532,8 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 	)
 	local stateLine: DetailCard.Line
 	if card.state == "sleeps" then
-		stateLine = ln(T("worldboss.card.sleeps", { time = ClockText.hhmm(card.at or now) }), Theme.Paper.Text, true)
+		stateLine =
+			ln(T("worldboss.card.sleeps", { time = ClockText.withDay(card.at or now, now, T) }), Theme.Paper.Text, true)
 	elseif card.state == "wakes" then
 		stateLine = ln(
 			T("worldboss.card.wakes", { time = Time.format(Time.remaining(card.at or now, now)) }),

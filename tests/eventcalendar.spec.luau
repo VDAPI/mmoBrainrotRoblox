@@ -11,7 +11,7 @@ local WorldBoss = require("../src/shared/Logic/WorldBoss")
 local DAY = 86400
 local HOUR = 3600
 -- Tuesday 2026-12-15 00:00 UTC (winter: Polish time = UTC + 1); the Blood Moon at 19:00 UTC, the world boss (45 min)
--- at 18:00 UTC (19:00 Polish time)
+-- at 18:00 UTC (19:00 Polish time), every other day: this Tuesday, not Wednesday
 local TUESDAY = Time.fromCivil(2026, 12, 15) * DAY
 
 local function at(hour: number, minute: number): number
@@ -62,18 +62,18 @@ T.describe("EventCalendar: world event slots", function()
 		-- Blood Moon 19:00-19:30 UTC, quiet from 18:50: 18:40 (up to 18:55) is skipped, 19:40 runs
 		T.expect(EventCalendar.slotBlocked(slotOf(18))).toBe(true)
 		T.expect(EventCalendar.slotBlocked(slotOf(19))).toBe(false)
-		-- Wednesday has no Blood Moon: the boss alone (up to 18:45) skips 18:40
-		T.expect(EventCalendar.slotBlocked(slotOf(24 + 18))).toBe(true)
-		T.expect(EventCalendar.slotBlocked(slotOf(24 + 19))).toBe(false)
+		-- Saturday has no Blood Moon: the boss alone (up to 18:45) skips 18:40
+		T.expect(EventCalendar.slotBlocked(slotOf(4 * 24 + 18))).toBe(true)
+		T.expect(EventCalendar.slotBlocked(slotOf(4 * 24 + 19))).toBe(false)
 	end)
 
 	T.it("frees the rest of the boss's window once it ended on the server (audit R01 P8)", function()
-		local occ = WorldBoss.list(at(24 + 17, 0), at(24 + 19, 0))[1] -- Wednesday
-		T.expect(occ.startsAt).toBe(at(24 + 18, 0))
+		local occ = WorldBoss.list(at(4 * 24 + 17, 0), at(4 * 24 + 19, 0))[1] -- Saturday
+		T.expect(occ.startsAt).toBe(at(4 * 24 + 18, 0))
 		local done = { [occ.id] = true }
-		T.expect(EventCalendar.slotBlocked(slotOf(24 + 18), done)).toBe(false)
-		T.expect(EventCalendar.bossBlocks(at(24 + 18, 35), at(24 + 18, 55), done)).toBe(false)
-		T.expect(EventCalendar.bossBlocks(at(24 + 18, 35), at(24 + 18, 55), nil)).toBe(true)
+		T.expect(EventCalendar.slotBlocked(slotOf(4 * 24 + 18), done)).toBe(false)
+		T.expect(EventCalendar.bossBlocks(at(4 * 24 + 18, 35), at(4 * 24 + 18, 55), done)).toBe(false)
+		T.expect(EventCalendar.bossBlocks(at(4 * 24 + 18, 35), at(4 * 24 + 18, 55), nil)).toBe(true)
 	end)
 
 	T.it("gives the next start not passed and not skipped", function()
@@ -132,6 +132,6 @@ T.describe("EventCalendar: the list", function()
 			end
 		end
 		T.expect(moons).toBe(2) -- Tuesday and Thursday
-		T.expect(bosses).toBe(7) -- once a day
+		T.expect(bosses).toBe(4) -- every other day
 	end)
 end)
