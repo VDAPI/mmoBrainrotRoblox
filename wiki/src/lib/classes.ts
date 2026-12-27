@@ -10,6 +10,7 @@ import type { Lang } from "../i18n/routes";
 import { artFor } from "./art";
 import { getItem, load } from "./data";
 import { formatNumber } from "./format";
+import { uiIcon } from "./gamepics";
 import { name, t } from "./i18n";
 import { iconFor } from "./icons";
 import { sectionHref } from "./sections";
@@ -190,7 +191,7 @@ export function plannerSkill(s: Skill, lang: Lang, pathName: Map<string, string>
     name: name(s.name, lang),
     short: name(s.short, lang),
     glyph: s.glyph,
-    pic: artFor("skill", s.id),
+    pic: uiIcon("skill", s.id) ?? artFor("skill", s.id),
     color: skillColor(s),
     resource: s.resource ?? null,
     range: s.range ?? null,
@@ -249,6 +250,7 @@ export function plannerPath(p: SkillPath, lang: Lang): PlannerPath {
         ...(node.bridge ? { bridge: [...node.bridge] } : {}),
         name: name(node.name, lang),
         glyph: node.glyph,
+        pic: uiIcon("node", node.id),
         modify: node.modify ? { ...node.modify } : null,
         weapon: node.weapon ? weaponNames(node.weapon, lang).join(", ") || null : null,
         drawback: node.drawback ? name(node.drawback, lang) : null,

@@ -13,6 +13,7 @@ import ItemUpgradeView from "../islands/ItemUpgradeView.svelte";
 import { href, type Lang } from "../i18n/routes";
 import { getItem, items, load, meta, rarities } from "../lib/data";
 import { formatDate, formatNumber } from "../lib/format";
+import { weaponPics } from "../lib/gamepics";
 import { name, t } from "../lib/i18n";
 import { defaultRarityOf } from "../lib/item-model";
 import type { ItemState } from "../lib/itemState";
@@ -111,6 +112,7 @@ const searchLine = [rarityText(rarity), name(d.typeName, lang), t(lang, "level",
 const searchTip = JSON.stringify(itemTooltip(id, { lang, rarity }));
 // S44: items that share a name (blessings of one line in several rarities) get the rarity in the <title>.
 const sameName = items().filter((x) => name(x.name, lang) === title).length > 1;
+const pics = weaponPics(id);
 const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
 ---
 <Base
@@ -137,6 +139,20 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
         </div>
         <p class="lead">{sentences.join(" ")}</p>
         {d.desc && <p class="flavor">„{name(d.desc, lang)}”</p>}
+
+        {pics && (
+          <section>
+            <SectionTitle>{t(lang, "item.model")}</SectionTitle>
+            <div class="models">
+              {([["common", pics.common], ["mythic", pics.mythic]] as const).map(([key, src]) => src && (
+                <figure class={`model model--${key}`}>
+                  <img src={src} alt={`${title}: ${t(lang, `item.model.${key}`)}`} width="320" height="320" loading="lazy" decoding="async" />
+                  <figcaption>{t(lang, `item.model.${key}`)}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         <ItemUpgradeView client:load detail={d} lang={lang} initial={initial} labels={upgradeLabels} calcHref={sectionHref(lang, "upgrading")} scrollHref={sectionHref(lang, "items", load("upgrade").protection)} />
 
@@ -247,6 +263,12 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
   .left { position: sticky; top: 90px; }
   .right { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
   .h1 { margin: 0; font: 800 54px/1.05 var(--vw-font-ui); color: var(--ct); text-shadow: 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); }
+  .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 320px)); gap: 16px; }
+  .model { margin: 0; background: #14161b radial-gradient(ellipse 60% 45% at 50% 60%, color-mix(in srgb, var(--mc) 26%, transparent), transparent); border: 2px solid var(--mc); }
+  .model--common { --mc: var(--vw-r-common); }
+  .model--mythic { --mc: var(--vw-r-mythic); }
+  .model img { display: block; width: 100%; height: auto; aspect-ratio: 1; padding: 10px; box-sizing: border-box; }
+  .model figcaption { padding: 6px 12px; text-align: center; font: 700 14px/1.4 var(--vw-font-ui); color: #f3efe4; background: #0d0f13; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .lead { margin: 0; max-width: 760px; font-size: 19px; line-height: 1.6; color: var(--vw-text-soft); }
   .flavor { margin: -8px 0 0; font-style: italic; color: var(--vw-parchment); }

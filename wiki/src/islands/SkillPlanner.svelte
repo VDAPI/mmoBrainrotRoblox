@@ -529,8 +529,9 @@
   {@const pv = views.get(hit.path.id)}
   {@const view = pv?.rows[hit.row - 1].nodes.find((x) => x.id === n.id)}
   {@const rank = build.nodes[n.id] ?? 0}
+  {@const nodePic = n.pic ?? (n.skill ? (skillById.get(n.skill)?.pic ?? null) : null)}
   <div class="sp-detail__head">
-    <span class="sp-detail__icon" aria-hidden="true"><span style={`color: ${classColor}`}>{n.glyph}</span></span>
+    <span class="sp-detail__icon" aria-hidden="true">{#if nodePic}<img src={`${nodePic}-64.webp`} srcset={`${nodePic}-64.webp 1x, ${nodePic}-128.webp 2x`} alt="" width="62" height="62" />{:else}<span style={`color: ${classColor}`}>{n.glyph}</span>{/if}</span>
     <div class="sp-detail__title">
       <h3 id="sp-detail-name">{n.name}</h3>
       <span class="sp-detail__meta">{[L[`kind.${n.kind}`] ?? n.kind, hit.path.name, n.cost > 1 ? T("nodeCost", { n: n.cost }) : ""].filter(Boolean).join(" · ")}</span>
@@ -759,7 +760,7 @@
                     <div class="sp-node" data-node={n.id}>
                       <SkillNode
                         glyph={n.glyph}
-                        pic={n.skill ? (skillById.get(n.skill)?.pic ?? null) : null}
+                        pic={n.pic ?? (n.skill ? (skillById.get(n.skill)?.pic ?? null) : null)}
                         color={n.skill ? (skillById.get(n.skill)?.color ?? classColor) : classColor}
                         state={nv.state}
                         invalid={nv.invalid}

@@ -1,11 +1,12 @@
 ---
-// Cosmetics by kind (S43): a colour swatch (pets: their render), name and a description built from the kind, parts
+// Cosmetics by kind (S43): the game's own picture of the look (pets: their render; without one a colour swatch), name and a description built from the kind, parts
 // and flying. No prices, no buy buttons: the game sells them, the wiki only shows them. S132: a class outfit says which
 // class wears it.
 import MonsterImage from "../MonsterImage.astro";
 import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
+import { uiIcon } from "../../lib/gamepics";
 import { name, t, type Key } from "../../lib/i18n";
 import { renderSrc } from "../../lib/renders";
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
@@ -29,7 +30,9 @@ const describe = (c: (typeof file.cosmetics)[number]) => {
         {list.map((c) => (
           <li>
             {c.kind === "pet" && renderSrc(c.id, "normal", "thumb") ? (
-              <MonsterImage id={c.id} kind="pet" stage="portrait" size="thumb" alt={name(c.name, lang)} class="pet" />
+              <MonsterImage id={c.id} kind="pet" stage="portrait" size="full" alt={name(c.name, lang)} class="pet" />
+            ) : uiIcon("cosmetic", c.id) ? (
+              <img class="pic" src={`${uiIcon("cosmetic", c.id)}-128.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />
             ) : (
               <span class="sw" style={`--c1: ${c.color}; --c2: ${c.color2 ?? c.color}`} aria-hidden="true"><span>{c.icon}</span></span>
             )}
@@ -45,7 +48,8 @@ const describe = (c: (typeof file.cosmetics)[number]) => {
   .vw-cos ul { margin: 0 0 8px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
   .vw-cos li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .sw { flex-shrink: 0; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--c1) 0 55%, var(--c2) 55% 100%); border: 2px solid var(--vw-gold-dark); font-size: 22px; color: #fff; text-shadow: 0 1px 2px #000; }
-  .vw-cos li :global(.pet) { flex-shrink: 0; width: 56px; height: 56px; }
+  .vw-cos li :global(.pet) { flex-shrink: 0; width: 96px; height: 96px; }
+  .pic { flex-shrink: 0; width: 96px; height: 96px; object-fit: contain; background: #14161b; border: 2px solid var(--vw-gold-dark); }
   .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
 </style>

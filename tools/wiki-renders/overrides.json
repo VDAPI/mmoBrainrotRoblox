@@ -14,5 +14,10 @@
   "pet_wisp": { "fixed": true },
   "pet_cat": { "fixed": true },
   "pet_frog": { "fixed": true },
-  "pet_hound": { "fixed": true }
+  "pet_hound": { "fixed": true },
+  "shoreCrab": { "fixed": true },
+  "gargoyle": { "fixed": true },
+  "spectralStag": { "fixed": true },
+  "iceWraith": { "fixed": true },
+  "tombScarab": { "fixed": true }
 }

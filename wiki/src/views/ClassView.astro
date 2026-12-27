@@ -31,6 +31,7 @@ import {
 } from "../lib/classes";
 import { getItem } from "../lib/data";
 import { formatNumber } from "../lib/format";
+import { uiIcon } from "../lib/gamepics";
 import { name, t, type Key } from "../lib/i18n";
 import { sectionHref } from "../lib/sections";
 
@@ -207,7 +208,7 @@ const portrait = artImg("portrait", c.id, 300, 88);
                 return (
                   <tr id={`s-${s.id}`}>
                     <th scope="row" class="name"><div class="name__in">
-                      <SkillNode glyph={s.glyph} pic={artFor("skill", s.id)} color={r.color} state="available" max={s.maxLevel} active={!s.passiveSkill} label={r.name} size={40} tabindex={-1} aria-hidden="true" />
+                      <SkillNode glyph={s.glyph} pic={uiIcon("skill", s.id) ?? artFor("skill", s.id)} color={r.color} state="available" max={s.maxLevel} active={!s.passiveSkill} label={r.name} size={40} tabindex={-1} aria-hidden="true" />
                       <span>
                         <b>{r.name}</b>
                         <small>{[roleLabel(r.role), t(lang, s.passiveSkill ? "planner.passive" : "planner.active"), s.elementNote ? name(s.elementNote, lang) : "", r.pathName ? t(lang, "skills.path", { name: r.pathName }) : ""].filter(Boolean).join(" · ")}</small>

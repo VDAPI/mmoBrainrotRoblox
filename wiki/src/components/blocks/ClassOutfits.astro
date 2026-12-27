@@ -5,6 +5,7 @@
 import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
+import { uiIcon } from "../../lib/gamepics";
 import { name, t, type Key } from "../../lib/i18n";
 
 interface Props {
@@ -33,7 +34,7 @@ const classes = new Map(load("classes").classes.map((c) => [c.id, c]));
           const c = cosmetics.get(o.id);
           return c && (
             <li>
-              <span class="sw" style={`--c1: ${c.color}; --c2: ${c.color2 ?? c.color}; --c3: ${c.color2 ?? c.color}`} aria-hidden="true"><span>{c.icon}</span></span>
+              {uiIcon("cosmetic", c.id) ? <img class="pic" src={`${uiIcon("cosmetic", c.id)}-128.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" /> : <span class="sw" style={`--c1: ${c.color}; --c2: ${c.color2 ?? c.color}; --c3: ${c.color2 ?? c.color}`} aria-hidden="true"><span>{c.icon}</span></span>}
               <span class="txt"><strong>{name(c.name, lang)}</strong><span>{t(lang, `cos.source.${o.source}` as Key)}</span></span>
             </li>
           );
@@ -49,6 +50,7 @@ const classes = new Map(load("classes").classes.map((c) => [c.id, c]));
   .vw-look ul { margin: 0 0 8px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
   .vw-look li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .sw { flex-shrink: 0; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--c1) 0 50%, var(--c2) 50% 80%, var(--c3) 80% 100%); border: 2px solid var(--vw-gold-dark); font-size: 22px; color: #fff; text-shadow: 0 1px 2px #000; }
+  .pic { flex-shrink: 0; width: 96px; height: 96px; object-fit: contain; background: #14161b; border: 2px solid var(--vw-gold-dark); }
   .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
 </style>

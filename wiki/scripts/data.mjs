@@ -12,7 +12,8 @@ for (const tool of ["tools/wikidump.luau", "tools/wikimap.luau"]) {
 if (!extra.includes("--check")) {
   // 2026-12-09: relief pictures of the region maps (Logic/MapRelief, like the game's world map)
   // S40: item icons from the S35 atlases (no atlases = empty manifest, glyphs)
-  for (const script of ["scripts/map-relief.mjs", "scripts/item-icons.mjs"]) {
+  // 2026-12-27: pictures of cosmetics, skills and tree nodes from the interface atlases
+  for (const script of ["scripts/map-relief.mjs", "scripts/item-icons.mjs", "scripts/ui-icons.mjs"]) {
     const run = spawnSync(process.execPath, [script], { stdio: "inherit" });
     if (run.status !== 0) process.exit(run.status ?? 1);
   }

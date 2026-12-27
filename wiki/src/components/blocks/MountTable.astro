@@ -8,6 +8,7 @@ import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { getBoss, load } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
+import { uiIcon } from "../../lib/gamepics";
 import { name, t } from "../../lib/i18n";
 import { sectionHref } from "../../lib/sections";
 interface Props {
@@ -88,6 +89,7 @@ const bossName = (id: string) => {
   <ul class="vw-mounts">
     {file.skins.map((s) => (
       <li>
+        {uiIcon("cosmetic", s.id) && <img class="pic" src={`${uiIcon("cosmetic", s.id)}-128.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />}
         <span class="txt">
           <strong>{name(s.name, lang)}</strong>
           <span>
@@ -107,6 +109,7 @@ const bossName = (id: string) => {
   .vw-mounts { margin: 0 0 8px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
   .vw-mounts li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .sw { flex-shrink: 0; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--c1) 0 55%, var(--c2) 55% 100%); border: 2px solid var(--vw-gold-dark); font-size: 26px; color: #fff; text-shadow: 0 1px 2px #000; }
+  .pic { flex-shrink: 0; width: 96px; height: 96px; object-fit: contain; background: #14161b; border: 2px solid var(--vw-gold-dark); }
   .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
   .mat { display: inline-block; margin-right: 10px; white-space: nowrap; }

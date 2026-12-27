@@ -1005,6 +1005,8 @@ export interface PlannerSkill extends RuleSkill {
 export interface PlannerNode extends RuleNode {
   name: string;
   glyph: string;
+  /** Base URL of the node's picture (files -64 / -128), or null: the glyph (or the picture of its skill). */
+  pic: string | null;
   modify: { skill: string; at?: number; option?: string } | null;
   /** Own weapon requirement as base type names, or null. */
   weapon: string | null;

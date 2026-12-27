@@ -64,11 +64,12 @@
   aria-label={label}
   {style}
 >
-  {#if state === "locked"}
+  {#if img}
+    <img class="pic" src={img.src} srcset={img.srcset} alt="" width="64" height="64" loading="lazy" decoding="async" />
+    {#if state === "locked" && lockText}<span class="lock-text lock-text--pic" aria-hidden="true">{lockText}</span>{/if}
+  {:else if state === "locked"}
     <span class="lock" aria-hidden="true"></span>
     {#if lockText}<span class="lock-text" aria-hidden="true">{lockText}</span>{/if}
-  {:else if img}
-    <img class="pic" src={img.src} srcset={img.srcset} alt="" width="64" height="64" loading="lazy" decoding="async" />
   {:else}
     <span class="glyph" aria-hidden="true">{glyph}</span>
   {/if}
@@ -101,6 +102,8 @@
   .glyph { font-size: 28px; line-height: 1; color: var(--node-glyph, var(--vw-gold-bright)); }
   .vw-node--capstone .glyph { font-size: 34px; }
   .pic { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: cover; pointer-events: none; }
+  .vw-node[data-state="locked"] .pic { filter: grayscale(1); }
+  .lock-text--pic { position: relative; padding: 3px 5px; background: var(--vw-bg-sunken); }
   .lock { position: relative; width: 14px; height: 11px; margin-top: 8px; background: var(--vw-text-muted); }
   .lock::before { content: ""; position: absolute; left: 2px; top: -8px; width: 6px; height: 7px; border: 2px solid var(--vw-text-muted); border-bottom: 0; }
   .mark { position: absolute; top: 2px; right: 3px; font: 800 12px/1 var(--vw-font-ui); color: var(--vw-text-soft); }

@@ -9388,3 +9388,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Po uwagach krytyka do kafelków także w grze: korona `aura_arena_crown` wyżej (obręcz nad głową), jaśniejsza chmura
   `aura_arena_storm`, róże `aura_vip_bloodrose` w dwóch tonach.
 - 2026-12-27 (wiki, właściciel: „aktualizować i naprawiać”): wiki odświeżona z danych gry (drzewka klas w planerze, przejścia krain, liczniki pecha bossów, strony łowienia, zwierzaków, kotła i łowisk drużynowych). Przepisy kotła zostają poza wiki (`docs/WIKI.md` → „Decyzje”).
+- 2026-12-27 (wiki, właściciel: modele nieodnowione): obrazki potworów, bossów i broni powstają z modeli gry, a garderoby, umiejętności i drzewek z atlasów gry; nie z generatora brył (`docs/WIKI.md` → „Obrazy potworów”).
