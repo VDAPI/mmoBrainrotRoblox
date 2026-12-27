@@ -20,8 +20,6 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Loot = require(ReplicatedStorage.Shared.Logic.Loot)
 local NetCall = require(script.Parent.Parent.NetCall)
-local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
-local ItemText = require(script.Parent.Parent.ItemText)
 local State = require(script.Parent.Parent.State)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GroupLuck = require(script.Parent.Parent.GroupLuck)
@@ -38,6 +36,8 @@ local Window = require(script.Parent.Parent.Components.Window)
 local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
+
+local VALUE_X = 190 -- where the values of the odds' lines start
 
 export type Props = {
 	Region: Fusion.UsedAs<string?>,
@@ -90,11 +90,12 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 
 	local bossRuns = State.Value({ "character", "bossRuns" })
 	local bossPity = State.Value({ "character", "bossPity" }) -- audit lochy-R01 (P2)
-	local grind = scope:Computed(function(use): string
+	-- UI review 2: a label and its value each, neutral and left-aligned (the group's Fortune keeps its own line)
+	local grind = scope:Computed(function(use): { { label: string, value: string } }
 		local region = use(props.Region)
 		local boss = if region then Bosses.forRegion(region) else nil
 		if not boss then
-			return ""
+			return {}
 		end
 		local runs = use(bossRuns)
 		local t = use(now)
@@ -108,18 +109,62 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			pity
 		)
 		-- P7: "Attempts today 1/3", after the last one "next attempt tomorrow"
-		local runsLine = Text.get(
-			use,
-			if done >= Config.Boss.dailyRuns then "worldmap.card.runsDone" else "worldmap.card.runsToday",
-			{ n = done, limit = Config.Boss.dailyRuns }
-		)
-		local chanceLine = Text.get(use, "worldmap.card.bossChances", {
-			leg = math.floor(chances.legendary * 100 + 0.5),
-			myth = math.floor(chances.mythic * 100 + 0.5),
-		})
+		local limit = Config.Boss.dailyRuns
+		local rows = {
+			{
+				label = Text.get(use, "dungeon.row.runs"),
+				value = if done >= limit
+					then Text.get(use, "dungeon.row.tomorrow", { n = done, limit = limit })
+					else `{done}/{limit}`,
+			},
+			{
+				label = Text.get(use, "dungeon.row.legend"),
+				value = `{math.floor(chances.legendary * 100 + 0.5)}%`,
+			},
+			{ label = Text.get(use, "dungeon.row.myth"), value = `{math.floor(chances.mythic * 100 + 0.5)}%` },
+			{
+				label = Text.get(use, "dungeon.row.pity"),
+				value = Text.get(use, "dungeon.row.pityValue", { n = pity.leg, max = Loot.pityGoal(boss.id).leg }),
+			},
+		}
 		local luckLine = GroupLuck.line(use, luck)
-		local pityLine = Text.get(use, "worldmap.card.pity", { n = pity.leg, max = Loot.pityGoal(boss.id).leg })
-		return runsLine .. "\n" .. chanceLine .. "\n" .. pityLine .. (if luckLine then "\n" .. luckLine else "")
+		if luckLine then
+			table.insert(rows, { label = luckLine, value = "" })
+		end
+		return rows
+	end)
+	local grindRows = scope:Computed(function(use, s: Scope): { Instance }
+		local out: { Instance } = {}
+		local function text(name: string, x: number, value: string, font: Font, color: Color3): Instance
+			return s:New("TextLabel")({
+				Name = name,
+				Position = UDim2.fromOffset(x, 0),
+				Size = UDim2.new(1, -x, 1, 0),
+				BackgroundTransparency = 1,
+				Text = value,
+				FontFace = font,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = color,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+			})
+		end
+		for i, row in use(grind) do
+			table.insert(
+				out,
+				s:New("Frame")({
+					Name = `Row{i}`,
+					LayoutOrder = i,
+					Size = UDim2.new(1, 0, 0, 22),
+					BackgroundTransparency = 1,
+					[Children] = {
+						text("Label", 0, row.label, Theme.Fonts.Body, Theme.Paper.TextMuted),
+						text("Value", VALUE_X, row.value, Theme.Fonts.BodyBold, Theme.Paper.Text),
+					},
+				})
+			)
+		end
+		return out
 	end)
 
 	local members = scope:Computed(function(use, s: Scope): { Instance }
@@ -344,26 +389,26 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			Font = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Body,
 		}) :: any,
-		scope:New("TextLabel")({
-			Name = "Grind",
-			Position = UDim2.fromOffset(0, 140),
-			Size = UDim2.new(1, 0, 0, 66),
-			BackgroundTransparency = 1,
-			Text = grind,
-			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Small,
-			TextColor3 = ItemText.rarityName(Rarities.LEGENDARY, "paper"),
-			TextWrapped = true,
-		}),
-		-- the party under the lines: as tall as its rows, the window's scroll takes the rest
+		-- the odds and the party under them: as tall as their rows, the window's scroll takes the rest
 		scope:New("Frame")({
 			Name = "Members",
-			Position = UDim2.fromOffset(0, 212),
+			Position = UDim2.fromOffset(0, 140),
 			Size = UDim2.fromScale(1, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+				scope:New("Frame")({
+					Name = "Grind",
+					LayoutOrder = 0,
+					Size = UDim2.fromScale(1, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
+					BackgroundTransparency = 1,
+					[Children] = {
+						scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
+						grindRows :: any,
+					},
+				}),
 				members :: any,
 			},
 		}),

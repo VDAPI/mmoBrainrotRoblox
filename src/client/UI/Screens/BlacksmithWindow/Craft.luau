@@ -5,7 +5,7 @@
 -- level filters stand in the window's Footer (the view gives them to BlacksmithWindow), so the recipes take the rest
 -- of the body under the slot tabs (Logic/GearLayout.tabsTop) on a phone too.
 -- Review 2026-11-11 (UI plan L10: two rows of a list on a phone): a list lower than two 70-px rows (a phone under
--- Roblox's 58-px top bar showed 1.8) takes compact 58-px rows, a 44-px item and a 44-px "Wykuj"
+-- Roblox's 58-px top bar showed 1.8) takes compact 62-px rows, a 48-px item and a 44-px "Wykuj"
 -- (Logic/GearLayout.smithCraft from the view's measured size, UI/ViewSize). The gold stands left of "Wykuj" on the
 -- name's line (red when short, like a missing material), so the materials keep one line on a 667-px phone.
 -- Owner 2026-12-10: recipes make Unique, Heroic (12-11: Legendary, Mythic) items with random bonuses (Data/Crafting).
@@ -33,6 +33,7 @@ local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
+local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Parent.Components.Tabs)
@@ -180,7 +181,8 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 		end
 		local list = {}
 		for _, rarity in Crafting.RARITIES do
-			if found[rarity] then
+			-- a phone has no headers (two whole rows fit): the rows' colour and frame say the rarity
+			if found[rarity] and not use(PhoneLayout.Compact) then
 				table.insert(list, header(s, rarity, #list + 1))
 			end
 			for _, recipe in found[rarity] or ({} :: { Crafting.Recipe }) do
@@ -412,7 +414,7 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({
 				SortOrder = Enum.SortOrder.LayoutOrder,

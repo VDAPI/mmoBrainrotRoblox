@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local PanelHeader = require(script.Parent.PanelHeader)
@@ -41,7 +42,8 @@ local function StackChip(scope: Scope): Instance
 	local compact = PhoneLayout.Compact
 	local row = PanelHeader.Height(scope)
 	local shown = scope:Computed(function(use): boolean
-		return use(chip) ~= nil and #use(hidden) > 0
+		-- UI review 2: nothing of the column stands under a phone's death screen (HudCover.covered)
+		return use(chip) ~= nil and #use(hidden) > 0 and not (use(HudCover.Dead) and use(compact))
 	end)
 	-- nothing left to bring: the list closes with the chip
 	scope:Observer(shown):onChange(function()

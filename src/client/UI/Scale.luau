@@ -40,6 +40,12 @@ Scale.Value = scope:Computed(function(use): number
 	return UiScale.factor(size.X, size.Y, use(Device.Touch) == true)
 end)
 
+-- UI review 2 (2026-12-27): a small HUD text of `size` virtual pixels, at least about 12 real ones on a laptop, where the
+-- whole layout draws at 0.79 (at most 16, so it still fits its line).
+function Scale.text(use: Fusion.Use, size: number): number
+	return math.max(size, math.min(16, math.round(12 / use(Scale.Value))))
+end
+
 -- Size of the screen in virtual pixels (what layouts inside a Root frame see).
 Scale.VirtualSize = scope:Computed(function(use): Vector2
 	return use(viewport) / use(Scale.Value)

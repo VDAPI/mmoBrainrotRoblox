@@ -181,7 +181,7 @@ local function header(scope: Scope, order: number, key: string): Instance
 end
 
 -- A panel holding rows one under another.
-local function panel(scope: Scope, order: number, children: { any }): Instance
+local function panel(scope: Scope, order: number, children: { any }, visible: Fusion.UsedAs<boolean>?): Instance
 	local list: { any } = {
 		scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 		scope:New("UIPadding")({
@@ -201,6 +201,7 @@ local function panel(scope: Scope, order: number, children: { any }): Instance
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Theme.Paper.Raised,
 		BackgroundTransparency = 0.2,
+		Visible = visible,
 		[Children] = list :: any,
 	})
 end
@@ -412,6 +413,7 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 			invoke("VipRecall")
 		end,
 	})
+	-- UI review 2: today's lines say nothing to a player without VIP
 	local today = panel(scope, 2, {
 		header(scope, 1, "vip.today"),
 		label(scope, {
@@ -437,7 +439,7 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 				return use(active) and use(inCity) and use(recallLeft) <= 0
 			end),
 		}),
-	})
+	}, active)
 
 	-- Right column: the cosmetic of the month and the VIP cosmetics owned.
 	local monthKey = scope:Computed(function(use): string
@@ -621,7 +623,7 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,

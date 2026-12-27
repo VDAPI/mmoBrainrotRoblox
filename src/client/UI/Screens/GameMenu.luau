@@ -630,7 +630,7 @@ local function page(scope: Scope, id: string, selected: Fusion.Value<string>, ro
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		Visible = scope:Computed(function(use): boolean
 			return use(selected) == id
 		end),

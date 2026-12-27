@@ -90,7 +90,7 @@ PhoneHud.MINIMAP = table.freeze({ w = 264, h = 266 })
 -- and resource potions right behind the arc (the potion next to it ~190 pt from the attack's centre, was ~290), the
 -- page button "1/2" and the target button beside it, the further ring (sprint, mount, cloak) over the potions. A
 -- shorter layer (Roblox's top bar on an 844 x 390 or 667 x 375 phone) has no room for that arc under the minimap:
--- its `short` arc keeps 80 / 52 on radius 128 (gaps 6.7, were 2) and its jump button between the second and third
+-- its `short` arc keeps 76 / 52 on radius 130 (gaps 7.6, were 2) and its jump button between the second and third
 -- skill, GAP_TOUCH from the attack's rim (package telefon's PhoneControls.jumpPlace, moved here by uklad-2). The constants
 -- below are the short arc, which fits every layer: Hud/MobileSkills draws them until package telefon reads
 -- PhoneHud.arc(h) (the places of a layer, `places`, already do).
@@ -103,7 +103,7 @@ PhoneHud.ARCS = table.freeze({
 		angles = { 184, 159.25, 134.5, 109.75, 85 },
 		from = 400,
 	}),
-	short = table.freeze({ attack = 80, skill = 52, radius = 128, angles = { 188, 161.5, 135, 108.5, 82 } }),
+	short = table.freeze({ attack = 76, skill = 52, radius = 130, angles = { 188, 161.5, 135, 108.5, 82 } }),
 } :: { tall: Arc, short: Arc })
 PhoneHud.ATTACK = PhoneHud.ARCS.short.attack
 PhoneHud.SKILL = PhoneHud.ARCS.short.skill
@@ -116,7 +116,8 @@ PhoneHud.MIN_TOUCH_PT = 44
 PhoneHud.GAP_TOUCH = 8
 -- The game's own jump button (package telefon, Roblox's is hidden): 52, inside the tall arc at `angle`, `radius` from
 -- the attack's centre; inside the short arc halfway between its second and third skill, GAP_TOUCH off the attack.
-PhoneHud.JUMP = table.freeze({ size = 52, angle = 147, radius = 76 })
+-- UI review 2: it stands 8 real pixels off them (`gap` virtual ones on the short arc, was 8 virtual).
+PhoneHud.JUMP = table.freeze({ size = 52, angle = 146, radius = 78, gap = 9 })
 -- walka-G: drag aiming from a skill button (SkillController.AimMove, Hud/MobileSkills), in points of the screen: the
 -- drag starts aiming at `start` (releasing closer cancels), the full range at `full` (it was 150: a thumb by the
 -- screen's edge reached 20-50 % of it).
@@ -150,22 +151,17 @@ PhoneHud.CHIP = table.freeze({ w = 52, h = 52 }) -- walka-G: 44 pt on the screen
 -- thumb's cluster (HUD R02; it was the mail icon). Its parts top down: the target's effect icons, the cast line, the
 -- guide bar (only while M reaches M_BOTTOM).
 PhoneHud.M_LEFT = 284 -- walka-G: 12 to the left (the stack ends at 276) for the 52-wide "⋯"
-PhoneHud.M_TOP = 104
+PhoneHud.M_TOP = 80 -- UI review 2, round 2: right under the 68-px target frame (was 104)
 PhoneHud.M_BOTTOM = 222 -- walka-G: the guide bar 52 high (44 pt), right under the cast line
 PhoneHud.M_RIGHT = 74 -- past the minimap's width: the drawer button (52), its gap (14) and 8
 
 -- Widths of the elements that change on a phone.
 PhoneHud.TARGET_WIDTH = 220
--- Final UI review 2026-11-10: the target's effect icons (Hud/TargetFrame, Hud/EffectIcons). In their place
--- (`targetEffects`, 36 tall): `size`-px icons with their seconds under them (14), at most `max` and the '+N' chip, so
--- the row ends 4 px over the cast line (26-px icons from the frame reached 6 px into it). While the dungeon's boss
--- strip stands at M's top (Logic/TopBand.bossBar) they go into the frame in place of the level line (`inside`: `y`
--- under the padded top, no seconds; the tooltip keeps the names), so nothing lies under the strip.
-PhoneHud.TARGET_ICONS = table.freeze({
-	size = 22,
-	max = 8,
-	inside = table.freeze({ y = 28, size = 20, max = 7 }),
-})
+-- UI review 2, round 2: a monster's frame (no "⋯" beside it) takes up to this much of M, so its name stays on one line.
+PhoneHud.MONSTER_WIDTH = 296
+-- With a dungeon boss the boss comes first: his strip at the top of the centre column (`y`, `h`), the target as one low
+-- line under it (`target` tall), then its effect icons over the cast line.
+PhoneHud.BOSS = table.freeze({ y = 8, h = 34, gap = 4, target = 36 })
 PhoneHud.CASTBAR_WIDTH = 220
 PhoneHud.NAVBAR_WIDTH = 236
 -- Every item of the stack ends 6 px left of the '+N' chip, so it can stand beside the chip in the stack's last line:
@@ -292,7 +288,7 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 			stack = true,
 		},
 		-- centre
-		target = { edge = "tl", x = left, y = 8, w = PhoneHud.TARGET_WIDTH, h = 92 },
+		target = { edge = "tl", x = left, y = 8, w = PhoneHud.TARGET_WIDTH, h = 68 },
 		-- the player menu's "⋯" right of the frame (4 px: the drawer button of the narrowest phone starts 48 px on)
 		targetActions = { edge = "tl", x = left + PhoneHud.TARGET_WIDTH + 2, y = 8, w = 52, h = 52, touch = true },
 		targetEffects = { edge = "tl", x = left, y = top, w = math.min(236, mWidth), h = 36 },
@@ -364,7 +360,7 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 		local a, radius = math.rad(j.angle), j.radius
 		if arc ~= PhoneHud.ARCS.tall then
 			a = math.rad((arc.angles[2] + arc.angles[3]) / 2)
-			radius = arc.attack / 2 + PhoneHud.GAP_TOUCH + j.size / 2
+			radius = arc.attack / 2 + j.gap + j.size / 2
 		end
 		local jx = PhoneHud.CORNER.x + arc.attack / 2 - math.cos(a) * radius
 		local jy = PhoneHud.CORNER.y + arc.attack / 2 + math.sin(a) * radius

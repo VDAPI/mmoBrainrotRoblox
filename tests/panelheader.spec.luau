@@ -25,6 +25,7 @@ T.describe("HUD panel headers (package A review, owner 2026-11-10)", function()
 		graph.stubs["src/client/UI/Components/InfoTip"] = {}
 		graph.stubs["src/client/UI/Components/ArtIcon"] = {}
 		graph.stubs["src/client/UI/Sounds"] = {}
+		graph.stubs["src/client/UI/Scale"] = {}
 		graph.stubs["src/client/UI/Components/Tooltip"] = {}
 		graph.stubs["src/client/UI/TextMeasure"] = {}
 		graph.stubs["src/client/UI/Theme"] = { Size = { MinTouch = 44 } }

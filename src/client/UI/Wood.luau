@@ -23,6 +23,7 @@ local Sounds = require(script.Parent.Sounds)
 local TextMeasure = require(script.Parent.TextMeasure)
 local Theme = require(script.Parent.Theme)
 local UiArtState = require(script.Parent.UiArtState)
+local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -429,6 +430,31 @@ function Wood.frame(scope: Scope, props: FrameProps): { Instance }
 			end),
 		})
 	end
+	-- UI review 2 (2026-12-27): the picture has a bright line round its inner edge, which ran under the × and the title
+	-- band's buttons and ended in a stub beside the board: a dark line covers it, the board's own rim is the brass one.
+	local edgeWood = scope:Computed(function(use): number
+		return if use(props.Compact) then WindowFrame.WOOD_COMPACT else WindowFrame.WOOD
+	end)
+	local innerEdge = scope:New("Frame")({
+		Name = "InnerEdge",
+		Position = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(use(edgeWood), use(edgeWood))
+		end),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, -2 * use(edgeWood), 1, -2 * use(edgeWood))
+		end),
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return not use(drawn)
+		end),
+		ZIndex = z,
+		Interactable = false,
+		[Children] = scope:New("UIStroke")({
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			Thickness = Theme.Stroke.Normal,
+			Color = T.BrassEdge,
+		}),
+	})
 	local out: { Instance } = {
 		artImage(
 			scope,
@@ -452,6 +478,7 @@ function Wood.frame(scope: Scope, props: FrameProps): { Instance }
 				stile(scope, true, props.Inset, z),
 			},
 		}),
+		innerEdge,
 		midRivet(Vector2.new(0, 0)),
 		midRivet(Vector2.new(1, 0)),
 		midRivet(Vector2.new(0, 1)),

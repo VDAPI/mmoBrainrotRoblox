@@ -39,8 +39,8 @@ TabBar.HEIGHT_TOUCH = 50
 type Entry = { id: string, name: string, state: string?, stateColor: Color3?, icon: Instance, badge: string? }
 
 function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
-	-- the selected card's frame line is drawn outside it and the strip clips: that much room on top and at the left
-	local height = (if touch then TabBar.HEIGHT_TOUCH else TabBar.HEIGHT) - Theme.Stroke.Normal
+	-- the selected card's frame line is drawn outside it and the strip clips: that much room round it
+	local height = (if touch then TabBar.HEIGHT_TOUCH else TabBar.HEIGHT) - 2 * Theme.Stroke.Normal
 
 	-- S119: with `key` the picture (class emblem) replaces the glyph once loaded.
 	local function glyph(s: Scope, text: string, color: Color3, key: string?): Instance
@@ -86,7 +86,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 			AutomaticSize = Enum.AutomaticSize.X,
 			AutoButtonColor = false,
 			BackgroundColor3 = s:Computed(function(use): Color3
-				return if use(selected) then Theme.Paper.Surface else Theme.Paper.Sunken
+				return if use(selected) then Theme.Paper.Raised else Theme.Paper.Sunken
 			end),
 			Text = "",
 			[OnEvent("Activated")] = function()
@@ -100,7 +100,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 					Color = Theme.Brass.Frame,
 					Enabled = selected,
 				}),
-				s:New("UISizeConstraint")({ MinSize = Vector2.new(150, height) }),
+				s:New("UISizeConstraint")({ MinSize = Vector2.new(if touch then 0 else 150, height) }),
 				s:New("Frame")({
 					Name = "Content",
 					BackgroundTransparency = 1,
@@ -118,7 +118,8 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 							SortOrder = Enum.SortOrder.LayoutOrder,
 							Padding = UDim.new(0, 8),
 						}),
-						entry.icon,
+						-- UI review 2: a phone's strip beside the header holds the three names, not their pictures
+						if touch then nil :: any else entry.icon,
 						s:New("Frame")({
 							LayoutOrder = 2,
 							BackgroundTransparency = 1,
@@ -158,17 +159,6 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 							},
 						}),
 					},
-				}),
-				-- the open bottom of the selected card (joins the page under it)
-				s:New("Frame")({
-					Name = "Join",
-					AnchorPoint = Vector2.new(0, 0),
-					Position = UDim2.new(0, 0, 1, -Theme.Stroke.Normal),
-					Size = UDim2.new(1, 0, 0, Theme.Stroke.Normal * 2 + 1),
-					BackgroundColor3 = Theme.Paper.Surface,
-					BorderSizePixel = 0,
-					ZIndex = 2,
-					Visible = selected,
 				}),
 				if badge
 					then s:New("TextLabel")({
@@ -301,7 +291,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 
 	return scope:New("ScrollingFrame")({
 		Name = "Tabs",
-		Size = UDim2.new(1, 0, 0, height + Theme.Stroke.Normal),
+		Size = UDim2.new(1, 0, 0, height + 2 * Theme.Stroke.Normal),
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		ScrollingDirection = Enum.ScrollingDirection.X,

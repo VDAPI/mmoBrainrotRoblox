@@ -101,6 +101,29 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 	local animatedFlash = scope:Tween(flash, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
 	local anvil: Frame? = nil
 
+	-- the tab opens on the worn weapon (else the first worn piece that can still go up): a board with a result, a chance
+	-- and a price instead of "pick an item"
+	do
+		local worn = Fusion.peek(equipment)
+		if not resolve(Fusion.peek(props.Target), Fusion.peek(inventory), worn) and type(worn) == "table" then
+			local slots: { string } = {}
+			for slot in worn do
+				if slot ~= "weapon" and slot ~= "backpack" then
+					table.insert(slots, slot)
+				end
+			end
+			table.sort(slots)
+			table.insert(slots, 1, "weapon")
+			for _, slot in slots do
+				local candidate = worn[slot]
+				if candidate and Upgrade.canUpgrade(candidate) then
+					props.Target:set({ location = "eq", key = slot })
+					break
+				end
+			end
+		end
+	end
+
 	local item = scope:Computed(function(use): Types.ItemInstance?
 		return resolve(use(props.Target), use(inventory), use(equipment))
 	end)
@@ -249,7 +272,7 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIGridLayout")({
 						CellSize = UDim2.fromOffset(56, 56),
@@ -297,7 +320,7 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				ZIndex = 2,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),

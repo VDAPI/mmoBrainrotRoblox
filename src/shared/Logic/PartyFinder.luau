@@ -14,6 +14,7 @@ local Areas = require("../Data/Areas")
 local Bosses = require("../Data/Bosses")
 local Classes = require("../Data/Classes")
 local Config = require("../Config")
+local LevelLock = require("./LevelLock")
 local Maps = require("../Data/Maps")
 local Spawns = require("../Data/Spawns")
 
@@ -80,13 +81,14 @@ local function clampLevel(level: number): number
 	return math.clamp(math.floor(level), 1, Config.MaxLevel)
 end
 
--- The level band of a target: boss = from the entry level (BossScaling.requiredLevel) to level + bossAbove; Elite II =
+-- The level band of a target: boss = from the entry level (BossScaling.requiredLevel) to the
+-- highest level its gate lets in (LevelLock.maxLevel: the range of the dungeon window); Elite II =
 -- level - eliteBelow .. + eliteAbove; ground = lowest - groundBelow .. highest (`top`) + groundAbove; Invasion =
 -- level +- invasionBand; world boss = its reward's lowest level (`level`) .. `top`.
 function PartyFinder.bandFor(kind: Kind, level: number, top: number?): (number, number)
 	local lo, hi
 	if kind == "boss" then
-		lo, hi = BossScaling.requiredLevel(level), level + CFG.bossAbove
+		lo, hi = BossScaling.requiredLevel(level), LevelLock.maxLevel(level)
 	elseif kind == "elite2" then
 		lo, hi = level - CFG.eliteBelow, level + CFG.eliteAbove
 	elseif kind == "ground" then

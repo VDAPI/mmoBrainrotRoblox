@@ -36,7 +36,7 @@ export type Props = {
 
 local Rules = GuildSkills.Rules
 
-local CARD_H = 150
+local CARD_H = 166 -- 14 px between the checklist, the button and the card's edge (UI review 2)
 local ROW_H = 72
 
 local function card(scope: Scope, position: UDim2, children: { any }): Instance
@@ -51,7 +51,7 @@ local function card(scope: Scope, position: UDim2, children: { any }): Instance
 				PaddingLeft = UDim.new(0, 12),
 				PaddingRight = UDim.new(0, 12),
 				PaddingTop = UDim.new(0, 8),
-				PaddingBottom = UDim.new(0, 8),
+				PaddingBottom = UDim.new(0, 14),
 			}),
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 			children :: any,
@@ -132,8 +132,14 @@ local function NoGuild(scope: Scope, props: Props): Instance
 				return (use(gold) or 0) >= Rules.createCost
 			end)
 		),
-		Button(scope, {
+		scope:New("Frame")({
+			Name = "Gap",
 			LayoutOrder = 4,
+			Size = UDim2.new(1, 0, 0, 6), -- with the list's 4 + 4: 14
+			BackgroundTransparency = 1,
+		}),
+		Button(scope, {
+			LayoutOrder = 5,
 			Size = UDim2.fromOffset(200, Theme.Size.MinTouch),
 			TextSize = Theme.TextSize.Small,
 			Text = Text.T(scope, "guild.none.showWay"),
@@ -376,13 +382,23 @@ local function NoGuild(scope: Scope, props: Props): Instance
 						})
 					),
 				}),
-				TextInput(scope, {
+				-- UI review 2: nothing to search on an empty board
+				scope:New("Frame")({
+					Name = "Search",
 					AnchorPoint = Vector2.new(1, 0),
 					Position = UDim2.fromScale(1, 0),
 					Size = UDim2.fromOffset(220, 44),
-					Text = search,
-					MaxLength = 20,
-					Placeholder = Text.T(scope, "guild.board.search"),
+					BackgroundTransparency = 1,
+					Visible = scope:Computed(function(use): boolean
+						local list = use(board)
+						return list ~= nil and #list > 0
+					end),
+					[Children] = TextInput(scope, {
+						Size = UDim2.fromOffset(220, 44),
+						Text = search,
+						MaxLength = 20,
+						Placeholder = Text.T(scope, "guild.board.search"),
+					}),
 				}),
 			},
 		}),

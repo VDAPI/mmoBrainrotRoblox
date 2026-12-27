@@ -116,7 +116,7 @@ function DetailCard.new(scope: Scope, props: Props): Api
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 5,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		Position = scope:Computed(function(use): UDim2
 			if use(touch) then

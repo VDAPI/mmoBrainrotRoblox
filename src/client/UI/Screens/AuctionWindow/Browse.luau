@@ -39,6 +39,7 @@ local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local ViewSize = require(script.Parent.Parent.Parent.ViewSize)
+local Wood = require(script.Parent.Parent.Parent.Wood)
 
 local Children = Fusion.Children
 
@@ -256,7 +257,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 	end
 
 	-- Chips ---------------------------------------------------------------------------------------
-	-- A button as wide as its label, touch high; primary while selected.
+	-- A chip as wide as its label, touch high, in the tabs' look (amber stays for "Szukaj" alone).
 	local function chip(
 		s: Scope,
 		order: number,
@@ -265,18 +266,45 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		onClick: () -> (),
 		pad: number? -- both sides together
 	): Instance
-		return Button(s, {
+		local size = s:Computed(function(use): UDim2
+			local width = TextMeasure.width(use, use(label), Theme.Fonts.BodyBold, Theme.TextSize.Small)
+			return UDim2.fromOffset(math.max(TOUCH, width + (pad or 32)), TOUCH)
+		end)
+		local on = s:Computed(selected)
+		return s:New("TextButton")({
+			Name = "Chip",
 			LayoutOrder = order,
-			Size = s:Computed(function(use): UDim2
-				local width = TextMeasure.width(use, use(label), Theme.Fonts.BodyBold, Theme.TextSize.Small)
-				return UDim2.fromOffset(math.max(TOUCH, width + (pad or 32)), TOUCH)
-			end),
-			TextSize = Theme.TextSize.Small,
-			Variant = s:Computed(function(use): any
-				return if selected(use) then "primary" else "secondary"
+			Size = size,
+			AutoButtonColor = true,
+			BackgroundColor3 = s:Computed(function(use): Color3
+				return if use(on) then Wood.Tokens.Raised else Wood.stoneFace(false, false)
 			end),
 			Text = label,
-			OnClick = onClick,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = s:Computed(function(use): Color3
+				return if use(on) then Wood.Tokens.Heading else Theme.Stone.TextMuted
+			end),
+			[Fusion.OnEvent("Activated")] = function()
+				Sounds.play("click")
+				onClick()
+			end,
+			[Children] = {
+				s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				s:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Thickness = Theme.Stroke.Thin,
+					Color = Theme.Stone.Edge,
+				}),
+				s:New("Frame")({
+					Name = "Mark",
+					Size = UDim2.new(1, 0, 0, 3),
+					BackgroundColor3 = Wood.Tokens.Amber,
+					BorderSizePixel = 0,
+					Visible = on,
+					[Children] = s:New("UICorner")({ CornerRadius = UDim.new(0, 2) }),
+				}),
+			},
 		})
 	end
 
@@ -291,6 +319,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 4,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				s:New("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
@@ -774,6 +803,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
 					scope:New("UIPadding")({
@@ -809,6 +839,9 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 						Button(scope, {
 							Size = UDim2.new(0, GearLayout.BROWSE.pageButton, 1, 0),
 							Text = "◀",
+							Disabled = scope:Computed(function(use): boolean
+								return use(page) <= 1
+							end),
 							OnClick = function()
 								run(math.max(1, Fusion.peek(page) - 1))
 							end,
@@ -843,6 +876,10 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 							Position = UDim2.fromScale(1, 0),
 							Size = UDim2.new(0, GearLayout.BROWSE.pageButton, 1, 0),
 							Text = "▶",
+							Disabled = scope:Computed(function(use): boolean
+								local data = use(result)
+								return type(data) ~= "table" or use(page) >= data.pages
+							end),
 							OnClick = function()
 								local data = Fusion.peek(result)
 								local pages = if type(data) == "table" then data.pages else 1

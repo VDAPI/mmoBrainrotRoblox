@@ -4,7 +4,7 @@
 -- S119: optional `ArtKey` (Logic/UiArt): the white silhouette in the glyph colour replaces the glyph once loaded.
 -- R02 F0b-2 (family A, hud.minimapa): navy iron with an amber rim that lights up on hover; `Active` (its window is
 -- open) adds the glow of readiness. One mark in the top-right corner, by priority: `Urgent` / `Badge` a red "!",
--- `Count` a number on an amber badge (something waits: 9+ above nine), `Spark` an amber ✽ (something new).
+-- `Count` a number on an amber badge (something waits: 9+ above nine), `Spark` a quiet amber dot (something new).
 -- `KeyInTip` moves the hotkey from the corner plaque into the tooltip ("Backpack (B)").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +14,6 @@ local LongPress = require(script.Parent.Parent.LongPress)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Theme = require(script.Parent.Parent.Theme)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.UiArtState)
 local Tooltip = require(script.Parent.Tooltip)
 
@@ -48,6 +47,7 @@ export type Props = {
 
 local MARK = 16 -- the corner mark's side (px)
 local MARK_WIDE = 22 -- "9+"
+local MARK_DOT = 10 -- UI review 2: five loud marks on the HUD at once; something new is a dot
 
 -- The corner mark now: "urgent", "count", "spark" or nil.
 local function markOf(use: Fusion.Use, props: Props): string?
@@ -196,17 +196,25 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 			scope:New("TextLabel")({
 				Name = "Badge",
 				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, 4, 0, -4),
+				Position = scope:Computed(function(use): UDim2
+					local out = if markOf(use, props) == "spark" then 2 else 4
+					return UDim2.new(1, out, 0, -out)
+				end),
 				-- a two-character count ("9+") gets a wider plate
 				Size = scope:Computed(function(use): UDim2
-					local count = if markOf(use, props) == "count" and props.Count ~= nil then use(props.Count) else nil
+					local mark = markOf(use, props)
+					if mark == "spark" then
+						return UDim2.fromOffset(MARK_DOT, MARK_DOT)
+					end
+					local count = if mark == "count" and props.Count ~= nil then use(props.Count) else nil
 					return UDim2.fromOffset(if (count or 0) > 9 then MARK_WIDE else MARK, MARK)
 				end),
 				BackgroundColor3 = scope:Computed(function(use): Color3
-					return if markOf(use, props) == "count" then Theme.Badge.Waiting else Theme.Badge.Urgent
-				end),
-				BackgroundTransparency = scope:Computed(function(use): number
-					return if markOf(use, props) == "spark" then 1 else 0
+					local mark = markOf(use, props)
+					if mark == "spark" then
+						return Theme.Badge.New
+					end
+					return if mark == "count" then Theme.Badge.Waiting else Theme.Badge.Urgent
 				end),
 				Text = scope:Computed(function(use): string
 					local mark = markOf(use, props)
@@ -219,43 +227,18 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Tiny,
 				TextColor3 = scope:Computed(function(use): Color3
-					local mark = markOf(use, props)
-					if mark == "count" then
-						return Theme.Badge.WaitingText
-					end
-					return if mark == "spark" then Theme.Badge.New else Theme.Badge.UrgentText
-				end),
-				TextStrokeColor3 = Theme.Shade,
-				TextStrokeTransparency = scope:Computed(function(use): number
-					return if markOf(use, props) == "spark" then 0.2 else 1
+					return if markOf(use, props) == "count" then Theme.Badge.WaitingText else Theme.Badge.UrgentText
 				end),
 				ZIndex = 3,
 				Visible = scope:Computed(function(use): boolean
 					return markOf(use, props) ~= nil
 				end),
 				[Children] = {
-					-- something new: a spark, a picture (2026-12-24)
-					ArtIcon(scope, {
-						Name = "Spark",
-						Key = UiArt.hudIcon("fx_sparkle"),
-						Glyph = "✽",
-						GlyphColor = Theme.Badge.New,
-						GlyphStroke = 0.2,
-						Size = UDim2.fromScale(1, 1),
-						Visible = scope:Computed(function(use): boolean
-							return markOf(use, props) == "spark"
-						end),
-						ZIndex = 3,
-						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
-					}) :: any,
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 						Thickness = 1,
 						Color = Theme.Shade,
-						Transparency = scope:Computed(function(use): number
-							return if markOf(use, props) == "spark" then 1 else 0
-						end),
 					}),
 				},
 			}),

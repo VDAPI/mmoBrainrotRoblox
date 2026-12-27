@@ -27,7 +27,9 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local BarStrip = {}
 
 BarStrip.HEIGHT = 50 -- PC
-BarStrip.HEIGHT_TOUCH = 52 -- phone (cells of MinTouch: 52 less the 6 + 2 padding)
+-- phone (UI review 2): two rows of five in the column right of the tree
+BarStrip.CELL_TOUCH = 58
+BarStrip.HEIGHT_TOUCH = 128 -- the cells, the gap and the 6 + 2 padding
 local GAP = 4
 local CLEAR = 22
 
@@ -91,7 +93,9 @@ function BarStrip.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 		local cell = scope:New("TextButton")({
 			Name = `Slot{index}`,
 			LayoutOrder = index,
-			Size = UDim2.new(1 / SkillData.HOTBAR_SLOTS, -GAP, 1, 0),
+			Size = if touch
+				then UDim2.fromOffset(BarStrip.CELL_TOUCH, BarStrip.CELL_TOUCH)
+				else UDim2.new(1 / SkillData.HOTBAR_SLOTS, -GAP, 1, 0),
 			AutoButtonColor = true,
 			BackgroundColor3 = Theme.Paper.Raised,
 			Text = "",
@@ -200,13 +204,20 @@ function BarStrip.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 				PaddingLeft = UDim.new(0, GAP),
 				PaddingRight = UDim.new(0, GAP),
 			}),
-			scope:New("UIListLayout")({
-				FillDirection = Enum.FillDirection.Horizontal,
-				HorizontalAlignment = Enum.HorizontalAlignment.Center,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, GAP),
-			}),
+			if touch
+				then scope:New("UIGridLayout")({
+					CellSize = UDim2.fromOffset(BarStrip.CELL_TOUCH, BarStrip.CELL_TOUCH),
+					CellPadding = UDim2.fromOffset(GAP, GAP),
+					FillDirectionMaxCells = 5,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+				})
+				else scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					HorizontalAlignment = Enum.HorizontalAlignment.Center,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, GAP),
+				}),
 			cells :: any,
 		},
 	})

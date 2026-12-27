@@ -177,7 +177,7 @@ HudZones.WAITING_MAX = 4
 -- this wide, bottom-aligned; the height of each kind's one-line summary. Final UI review 2026-11-10: 318 (it was 330),
 -- so the slot starts where the centred backpack window (1240 wide) ends on a 16:9 screen: at 330 a legendary card
 -- met that window by 12 px and waited while the player looked at the new item (tests/hudzones.spec).
-HudZones.CARD_W = 318
+HudZones.CARD_W = 286 -- UI review 2: the column's width (HudStack.PANEL_PC)
 -- HUD R02 (audit uklad problem 2: the card slot lay over the PvP toggle's and the mail's corner spots): the buttons of
 -- the corner a PC really draws. PvP is the dot of the portrait there (UI/PvpSwitch) and the mail sits in the row under
 -- the minimap (Hud/WaitingRow), so none: HudStack.fixed's PC spots only bound the column. `cornerButtons`.

@@ -820,7 +820,7 @@ end
 
 -- Opens the area picker for a region map; `go(areaId)` does the travel and returns (ok, errorKey?).
 function WorldController.OpenAreaPicker(mapId: string, warnings: { string }, go: (areaId: string) -> (boolean, string?))
-	local first = AreaAdvice.default(mapId)
+	local first = AreaAdvice.firstChoice(mapId, State.Get({ "character", "level" }) or 1)
 	pickerMap:set(mapId)
 	pickerWarnings:set(warnings)
 	pickerSelected:set(if first then first.id else nil)

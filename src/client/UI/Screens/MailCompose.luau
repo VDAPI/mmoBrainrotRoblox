@@ -315,7 +315,7 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 		label(scope, "mail.compose.body", 6),
 		scope:New("Frame")({
 			LayoutOrder = 7,
-			Size = UDim2.new(1, 0, 0, 130),
+			Size = UDim2.new(1, 0, 0, 76), -- a row of attachments stands whole over the footer
 			BackgroundColor3 = Theme.Paper.Raised,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),

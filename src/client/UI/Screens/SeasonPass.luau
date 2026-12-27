@@ -100,6 +100,14 @@ local function date(t: number): string
 	return string.format("%02d.%02d.%04d", day, month, year)
 end
 
+-- The Cloak of Luring's time: "1 h", not "1 h 0 min".
+local function lureTime(use: Fusion.Use, seconds: number): string
+	if seconds >= 3600 and seconds < 86400 and seconds % 3600 == 0 then
+		return Text.get(use, "lure.left.hour", { h = seconds // 3600 })
+	end
+	return Text.get(use, Lure.timeKey(seconds))
+end
+
 -- The reward's name (a cosmetic, n items, Cloak of Luring time).
 local function rewardName(use: Fusion.Use, reward: Reward): string
 	if reward.kind == "cosmetic" and reward.id then
@@ -108,8 +116,7 @@ local function rewardName(use: Fusion.Use, reward: Reward): string
 	elseif reward.kind == "item" and reward.id then
 		return Text.get(use, "season.reward.item", { item = ItemText.get(use, reward.id), n = reward.n or 1 })
 	end
-	local key, args = Lure.timeKey(reward.seconds or 0)
-	return Text.get(use, "season.reward.lure", { time = Text.get(use, key, args) })
+	return Text.get(use, "season.reward.lure", { time = lureTime(use, reward.seconds or 0) })
 end
 
 -- The tooltip of a reward (iron): its name, what it is, and the state of the cell.
@@ -214,14 +221,12 @@ type Ctx = {
 	choose: (def: SeasonDef, tier: number, track: Seasons.Track) -> (),
 }
 
--- What a cell's state line says.
+-- What a phone row's state line says; a premium reward not unlocked has the padlock instead of words.
 local function stateText(use: Fusion.Use, state: SeasonView.Cell): string
 	if state == "claimable" then
 		return Text.get(use, "season.cell.claim")
 	elseif state == "claimed" then
 		return Text.get(use, "season.cell.claimed")
-	elseif state == "noPremium" then
-		return Text.get(use, "season.cell.premium")
 	end
 	return ""
 end
@@ -234,8 +239,7 @@ local function shortName(use: Fusion.Use, reward: Reward): string
 	elseif reward.kind == "item" then
 		return `×{reward.n or 1}`
 	end
-	local key, args = Lure.timeKey(reward.seconds or 0)
-	return Text.get(use, key, args)
+	return lureTime(use, reward.seconds or 0)
 end
 
 -- One cell of the strip (PC: the picture over a short name, the state as the edge, a ✓ or a lock in the corner; phone
@@ -274,15 +278,15 @@ local function cell(
 	local textLeft = iconSize + 16
 	local corner: Instance = scope:New("TextLabel")({
 		Name = "Corner",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -3, 0, 3),
+		AnchorPoint = Vector2.new(1, if wide then 0.5 else 0),
+		Position = if wide then UDim2.new(1, -10, 0.5, 0) else UDim2.new(1, -3, 0, 3),
 		Size = UDim2.fromOffset(20, 20),
 		BackgroundColor3 = scope:Computed(function(use): Color3
 			return if use(state) == "claimed" then Theme.Paper.Success else Theme.Paper.Sunken
 		end),
 		Visible = scope:Computed(function(use): boolean
 			local st = use(state)
-			return not wide and (st == "claimed" or st == "noPremium")
+			return st == "noPremium" or (st == "claimed" and not wide)
 		end),
 		Text = scope:Computed(function(use): string
 			return if use(state) == "claimed" then "✓" else ""
@@ -308,8 +312,14 @@ local function cell(
 	local label: Instance = scope:New("TextLabel")({
 		Name = "Name",
 		AnchorPoint = if wide then Vector2.new(0, 0) else Vector2.new(0.5, 1),
-		Position = if wide then UDim2.fromOffset(textLeft, 4) else UDim2.new(0.5, 0, 1, -4),
-		Size = if wide then UDim2.new(1, -(textLeft + 6), 0, 22) else UDim2.new(1, -8, 0, 20),
+		-- a phone row without a state line has its name in the middle of the row's height
+		Position = if wide
+			then scope:Computed(function(use): UDim2
+				local alone = stateText(use, use(state) :: SeasonView.Cell) == ""
+				return UDim2.new(0, textLeft, if alone then 0.5 else 0, if alone then -11 else 4)
+			end)
+			else UDim2.new(0.5, 0, 1, -4),
+		Size = if wide then UDim2.new(1, -(textLeft + 34), 0, 22) else UDim2.new(1, -8, 0, 20),
 		BackgroundTransparency = 1,
 		Text = scope:Computed(function(use): string
 			return if wide then rewardName(use, reward0) else shortName(use, reward0)
@@ -542,7 +552,7 @@ local function strip(scope: Scope, ctx: Ctx, def: SeasonDef, focus: number): Ins
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 8,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		-- explicit (not AutomaticCanvasSize): scrollTo runs before the first layout pass and would be clamped to 0
 		CanvasSize = UDim2.fromOffset(def.tiers * (STRIP.col + GAP) + 4, 0),
@@ -620,7 +630,7 @@ local function list(scope: Scope, ctx: Ctx, def: SeasonDef, focus: number, layou
 					return Text.get(use, "season.track.free")
 				end
 				local owned = use(ctx.view).state.premium
-				return Text.get(use, if owned then "season.track.premiumOwned" else "season.track.premiumLocked")
+				return Text.get(use, if owned then "season.track.premiumOwned" else "season.track.premium")
 			end),
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Small,
@@ -642,7 +652,7 @@ local function list(scope: Scope, ctx: Ctx, def: SeasonDef, focus: number, layou
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.fromOffset(0, def.tiers * (rowHeight + GAP) + 4), -- explicit, as in strip()
 		[OnChange("CanvasPosition")] = function()
@@ -747,7 +757,7 @@ local function preview(scope: Scope, ctx: Ctx, sheet: boolean): Instance
 					Size = UDim2.fromOffset(big + 16, big + 16),
 					BackgroundColor3 = Theme.Paper.Sunken,
 					[Children] = {
-						s:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }), -- the pictures are square
 						s:New("UIStroke")({
 							Color = if p.track == "premium" then Theme.Brass.Bright else Theme.Paper.Border,
 							Thickness = Theme.Stroke.Thick,
@@ -1100,7 +1110,7 @@ local function challengesTab(scope: Scope, ctx: Ctx): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		[Children] = {
@@ -1265,7 +1275,7 @@ local function howTab(scope: Scope, ctx: Ctx): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		[Children] = {
@@ -1601,8 +1611,9 @@ local function header(scope: Scope, ctx: Ctx, layout: Fusion.Computed<WorldLayou
 			}),
 			Bar(scope, {
 				Name = "PointsPhone",
-				Position = UDim2.fromOffset(0, 32),
-				Size = UDim2.new(1, 0, 0, 6),
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, 0, 0, 32),
+				Size = UDim2.fromOffset(160, 6), -- under the tier it fills
 				Visible = phone,
 				Value = barValue,
 				Max = barMax,
@@ -1702,7 +1713,7 @@ local function footer(scope: Scope, ctx: Ctx, layout: Fusion.Computed<WorldLayou
 					Button(scope, {
 						Name = "Unlock",
 						LayoutOrder = 2,
-						Size = UDim2.fromOffset(230, Theme.Size.MinTouch),
+						Size = UDim2.fromOffset(224, Theme.Size.MinTouch), -- the label and its price, no empty middle
 						Variant = "secondary",
 						TextSize = Theme.TextSize.Small,
 						Text = Text.T(scope, "season.unlock"),
@@ -1804,6 +1815,10 @@ local function SeasonPass(scope: Scope, props: Props): Instance
 	local footerHeight = scope:Computed(function(use): number
 		return use(layout).footer
 	end)
+	local phoneButtons = scope:Computed(function(use): boolean
+		local v = use(view)
+		return use(layout).footer == 0 and (SeasonView.claimCount(v) > 0 or SeasonView.canBuy(v, use(SeasonState.Now)))
+	end)
 	local toolbar = scope:New("Frame")({
 		Name = "Toolbar",
 		Position = scope:Computed(function(use): UDim2
@@ -1831,21 +1846,53 @@ local function SeasonPass(scope: Scope, props: Props): Instance
 					return UDim2.new(0, use(layout).tabsWidth, 1, 0)
 				end),
 			}),
-			-- a phone (no footer): "Claim (n)" here instead of today's points
-			Button(scope, {
-				Name = "ClaimPhone",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.fromScale(1, 0.5),
-				Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
-				Variant = "primary",
-				TextSize = Theme.TextSize.Small,
-				Text = scope:Computed(function(use): string
-					return Text.get(use, "season.claimAll", { n = SeasonView.claimCount(use(view)) })
+			-- a phone (no footer): "Unlock" and "Claim (n)" here instead of today's points
+			scope:New("Frame")({
+				Name = "PhoneButtons",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, -(use(layout).tabsWidth + 12), 1, 0)
 				end),
-				Visible = scope:Computed(function(use): boolean
-					return use(layout).footer == 0 and SeasonView.claimCount(use(view)) > 0
-				end),
-				OnClick = props.ClaimAll,
+				BackgroundTransparency = 1,
+				Visible = phoneButtons,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						HorizontalAlignment = Enum.HorizontalAlignment.Right,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, GAP),
+					}),
+					Button(scope, {
+						Name = "UnlockPhone",
+						LayoutOrder = 1,
+						Size = UDim2.fromOffset(160, Theme.Size.MinTouch),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						Text = Text.T(scope, "season.unlock.short"),
+						Price = Format.number(Products.seasonPass.price),
+						PriceCurrency = "dragon",
+						Visible = scope:Computed(function(use): boolean
+							return SeasonView.canBuy(use(view), use(SeasonState.Now))
+						end),
+						OnClick = props.Buy,
+					}),
+					Button(scope, {
+						Name = "ClaimPhone",
+						LayoutOrder = 2,
+						Size = UDim2.fromOffset(150, Theme.Size.MinTouch),
+						Variant = "primary",
+						TextSize = Theme.TextSize.Small,
+						Text = scope:Computed(function(use): string
+							return Text.get(use, "season.claimAll", { n = SeasonView.claimCount(use(view)) })
+						end),
+						Visible = scope:Computed(function(use): boolean
+							return SeasonView.claimCount(use(view)) > 0
+						end),
+						OnClick = props.ClaimAll,
+					}),
+				},
 			}),
 			scope:New("TextLabel")({
 				Name = "Today",
@@ -1856,8 +1903,7 @@ local function SeasonPass(scope: Scope, props: Props): Instance
 				end),
 				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
-					return use(view).mode == "running"
-						and not (use(layout).footer == 0 and SeasonView.claimCount(use(view)) > 0)
+					return use(view).mode == "running" and not use(phoneButtons)
 				end),
 				Text = scope:Computed(function(use): string
 					return Text.get(use, "season.today", {

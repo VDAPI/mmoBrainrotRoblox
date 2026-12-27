@@ -39,6 +39,7 @@ local SlotMarks = require(script.Parent.Parent.SlotMarks)
 local State = require(script.Parent.Parent.State)
 local TeleportStone = require(ReplicatedStorage.Shared.Logic.TeleportStone)
 local Text = require(script.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
 local Trade = require(ReplicatedStorage.Shared.Logic.Trade)
@@ -168,7 +169,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 	local backpack = string.sub(props.SlotId, 1, 4) == "inv:"
 	local surface = props.Surface or "paper"
 	local roles = Theme.surface(surface)
-	local unusableBg = Theme.mix(roles.Raised, roles.Danger, 0.3)
+	local unusableBg = Theme.mix(roles.Raised, roles.Danger, 0.12)
 	local level = State.Value({ "character", "level" })
 	local classId = State.Value({ "character", "class" })
 
@@ -239,14 +240,25 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 		end
 		return TeleportStone.restShare(i, use(RestClock.Now))
 	end)
-	-- R02: why it cannot be used, for the strip at the slot's bottom ("Lv 42" / "×")
+	-- R02: why it cannot be used, for the strip at the slot's bottom ("Lv 42" / "Inna klasa", "×" on a small slot)
+	local otherClass = scope:Computed(function(use): { text: string, size: number }
+		local text = Text.get(use, "slot.otherClass")
+		local least = Theme.TextSize.Tiny - 3
+		if TextMeasure.width(use, text, Theme.Fonts.BodyBold, least) > size then
+			return { text = "×", size = Theme.TextSize.Tiny }
+		end
+		return {
+			text = text,
+			size = TextMeasure.fitSize(use, text, Theme.Fonts.BodyBold, Theme.TextSize.Tiny, least, size),
+		}
+	end)
 	local blocked = scope:Computed(function(use): string
 		local i = use(item)
 		local why = if i then blocker(i, use(level), use(classId)) else nil
 		if why == "level" and i then
 			return Text.get(use, "hud.level", { level = ItemRoll.requiredLevel(i) })
 		end
-		return if why == "class" then "×" else ""
+		return if why == "class" then use(otherClass).text else ""
 	end)
 	local hovered = scope:Value(false)
 	-- R02: the state of the ring outside the slot (drop hint > selection > hover)
@@ -491,18 +503,17 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 					},
 				})
 			end) :: any,
-			-- R02: cannot be used yet: a dark veil over the icon and a red strip "Lv 42" / "×" at the bottom
+			-- R02: cannot be used yet: only a red strip says so ("Lv 42" / "Inna klasa"); the picture stays bright
+			-- (UI review 2026-12-27: a dark weapon under a veil could not be seen)
 			scope:New("Frame")({
 				Name = "Blocked",
 				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Theme.Shade,
-				BackgroundTransparency = 0.7, -- the picture stays recognisable (2026-12-27)
+				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
 					return use(blocked) ~= ""
 				end),
 				ZIndex = 3,
 				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("TextLabel")({
 						Name = "Req",
 						AnchorPoint = Vector2.new(0, 1),
@@ -512,7 +523,10 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 						BackgroundTransparency = 0.1,
 						Text = blocked,
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Tiny,
+						TextSize = scope:Computed(function(use): number
+							local class = use(otherClass)
+							return if use(blocked) == class.text then class.size else Theme.TextSize.Tiny
+						end),
 						TextColor3 = Theme.Badge.ReqText,
 						ZIndex = 3,
 						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),

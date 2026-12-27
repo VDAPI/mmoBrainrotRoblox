@@ -155,7 +155,7 @@ local function grid(scope: Scope, props: GridProps): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIGridLayout")({
 				CellSize = UDim2.fromOffset(SLOT, SLOT),

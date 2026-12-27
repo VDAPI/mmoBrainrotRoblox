@@ -21,7 +21,7 @@
 -- `dungeonExit`, LeaveDungeon), the gate window gets "Find a party" (PartyController.OpenFinder with this boss).
 -- Audit lochy R01 (P6, Logic/BossClock): the HP bar carries a mark at each phase threshold (70 %, 35 %; a passed one
 -- dims) and the clock counts to the enrage ("Enrage in 2:10"), then to the fury, then the limit; a phone's strip is
--- TopBand.PHONE_BOSS_H (20) tall.
+-- TopBand.PHONE_BOSS_H (34) tall.
 -- Audit lochy R01 round 2 (boss świata P1): the world boss stands on the same bar (WorldBossService sets the state
 -- `boss` with `world` for a player near him: his HP, phase marks, the enrage clock, the channel and "👥 8" in the title).
 -- lochy-R01 (Grimrok / Morvane audit): a note line under the bar (UI-ZASADY: one line, an icon and a few words): the
@@ -56,6 +56,7 @@ local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.UI.NetCall)
 local Notify = require(script.Parent.Parent.UI.Notify)
+local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.UI.PhoneLayout)
 local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
@@ -108,6 +109,7 @@ local note = scope:Value(nil :: string?)
 local noteWarns = scope:Value(false) -- the note is a threat: the warning picture before it
 local noteToken = 0
 local NOTE_SECONDS = 5
+local PHONE_LINE = PhoneHud.BOSS.gap + PhoneHud.BOSS.target -- a phone: the target's line under the boss strip
 local NOTE_ICON = 20 -- the warning picture on it
 local SPEAK_ICON = 26 -- the picture of the "speak her name" button
 local HINT_SECONDS = 4
@@ -242,7 +244,7 @@ local function bossBar(): Instance
 		Name = "Note",
 		Parent = root,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 1, 6),
+		Position = pick(UDim2.new(0.5, 0, 1, 6), UDim2.new(0.5, 0, 1, 6 + PHONE_LINE)),
 		Size = pick(UDim2.new(1, -120, 0, 30), UDim2.new(1, 0, 0, 22)),
 		Visible = scope:Computed(function(use): boolean
 			return use(note) ~= nil
@@ -284,7 +286,7 @@ local function bossBar(): Instance
 		Name = "SpeakName",
 		Parent = root,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = pick(UDim2.new(0.5, 0, 1, 42), UDim2.new(0.5, 0, 1, 32)),
+		Position = pick(UDim2.new(0.5, 0, 1, 42), UDim2.new(0.5, 0, 1, 32 + PHONE_LINE)),
 		Size = UDim2.fromOffset(280, 36),
 		Visible = canSpeak,
 		BackgroundColor3 = Theme.Iron.Sunken,
@@ -342,7 +344,8 @@ local function exitBar(): Instance
 		Name = "DungeonExit",
 		Position = scope:Computed(function(use): UDim2
 			local r = use(rect)
-			return UDim2.fromOffset(r.left, r.top)
+			-- a phone: under the target frame, not on it
+			return UDim2.fromOffset(r.left, if use(phone) then PhoneHud.M_TOP else r.top)
 		end),
 		Size = scope:Computed(function(use): UDim2
 			local r = use(rect)

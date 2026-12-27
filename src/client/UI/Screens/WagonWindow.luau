@@ -54,7 +54,6 @@ export type Props = {
 
 local GAP = Theme.Padding.Small
 local MAP_W = 300 -- PC: the route column
-local MAP_H_PHONE = 120 -- phone: the route strip
 local NOTE_W = 150 -- a row's short reason at its right
 local ARROW_ROOM = 34
 local DOT = 12
@@ -383,26 +382,13 @@ local function routeMap(
 					Size = UDim2.fromOffset(size, size),
 					BackgroundColor3 = color,
 					BackgroundTransparency = if open or isHere then 0 else 0.4,
-					ZIndex = if isHere then 4 else 3, -- its name over the other dots
+					ZIndex = if isHere then 4 else 3,
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-						s:New("UIStroke")({ Color = Theme.Paper.Sunken, Thickness = Theme.Stroke.Normal }),
-						if isHere
-							then s:New("TextLabel")({
-								Name = "Here",
-								AnchorPoint = Vector2.new(0.5, 0),
-								Position = UDim2.new(0.5, 0, 1, 2),
-								Size = UDim2.fromOffset(120, Theme.TextSize.Small + 4),
-								BackgroundTransparency = 1,
-								Text = Text.get(use, "wagon.row.here"),
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = Theme.Accent.Top,
-								TextStrokeColor3 = Theme.Paper.Sunken,
-								TextStrokeTransparency = 0,
-								ZIndex = 4,
-							})
-							else nil :: any,
+						s:New("UIStroke")({
+							Color = if isHere then Theme.Paper.Text else Theme.Paper.Sunken,
+							Thickness = Theme.Stroke.Normal,
+						}),
 					},
 				})
 			)
@@ -421,6 +407,23 @@ local function routeMap(
 				PaddingBottom = UDim.new(0, GAP + Theme.TextSize.Small),
 				PaddingLeft = UDim.new(0, GAP),
 				PaddingRight = UDim.new(0, GAP),
+			}),
+			-- the legend under the map (on the map the name covered borders and dots)
+			scope:New("TextLabel")({
+				Name = "Here",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.fromScale(0.5, 1),
+				Size = UDim2.new(1, 0, 0, Theme.TextSize.Small),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					return `● {Text.get(use, "wagon.row.here")}`
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return use(here) ~= nil
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Accent.Top,
 			}),
 			scope:New("Frame")({
 				Name = "Box",
@@ -703,22 +706,22 @@ local function WagonWindow(scope: Scope, props: Props): Window.Parts
 			scope:New("Frame")({
 				Name = "RouteHolder",
 				BackgroundTransparency = 1,
-				Size = scope:Computed(function(use): UDim2
-					return if use(phone) then UDim2.new(1, 0, 0, MAP_H_PHONE) else UDim2.new(0, MAP_W, 1, 0)
+				-- a phone has no room for a map that can be read: the list takes the page
+				Visible = scope:Computed(function(use): boolean
+					return not use(phone)
 				end),
+				Size = UDim2.new(0, MAP_W, 1, 0),
 				[Children] = route,
 			}),
 			scope:New("Frame")({
 				Name = "ListHolder",
 				BackgroundTransparency = 1,
 				Position = scope:Computed(function(use): UDim2
-					return if use(phone)
-						then UDim2.fromOffset(0, MAP_H_PHONE + GAP)
-						else UDim2.fromOffset(MAP_W + Theme.Padding.Medium, 0)
+					return if use(phone) then UDim2.new() else UDim2.fromOffset(MAP_W + Theme.Padding.Medium, 0)
 				end),
 				Size = scope:Computed(function(use): UDim2
 					return if use(phone)
-						then UDim2.new(1, 0, 1, -(MAP_H_PHONE + GAP))
+						then UDim2.fromScale(1, 1)
 						else UDim2.new(1, -(MAP_W + Theme.Padding.Medium), 1, 0)
 				end),
 				[Children] = list(scope, "Outposts", wagonRows),

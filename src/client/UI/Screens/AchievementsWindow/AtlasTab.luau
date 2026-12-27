@@ -573,7 +573,7 @@ function AtlasTab.list(scope: Scope, ctx: Context.Ctx, atlas: Atlas, device: Wor
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		Visible = visible(scope, ctx),
 		[Children] = kids,
 	})
@@ -625,7 +625,7 @@ local function details(s: Scope, atlas: Atlas, top: number): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 			label(s, {

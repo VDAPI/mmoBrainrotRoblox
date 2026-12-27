@@ -41,12 +41,14 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local Header = {}
 
 Header.HEIGHT = 44
-Header.HEIGHT_TOUCH = 46
 
 local CONFIRM_W = 150
 local CANCEL_W = 100
 local SUGGEST_W = 150
 local RESET_W = 150
+-- UI review 2: on a phone the header is the top of the column right of the tree: two rows
+Header.HEIGHT_WRAPPED = 2 * Theme.Size.MinTouch + 8
+local HALF_TOUCH = 160
 local SET_W = 80 -- the set switch's buttons here ("Zestaw 1", "Kopiuj"), 96 elsewhere
 
 function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): Instance
@@ -92,7 +94,7 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 				out,
 				Button(s, {
 					LayoutOrder = 2,
-					Size = UDim2.fromOffset(SUGGEST_W, buttonHeight),
+					Size = UDim2.fromOffset(if touch then HALF_TOUCH else SUGGEST_W, buttonHeight),
 					Variant = "secondary",
 					TextSize = Theme.TextSize.Small,
 					Text = Text.get(use, "skills.points.suggest"),
@@ -104,7 +106,7 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 				out,
 				Button(s, {
 					LayoutOrder = 3,
-					Size = UDim2.fromOffset(RESET_W, buttonHeight),
+					Size = UDim2.fromOffset(if touch then HALF_TOUCH else RESET_W, buttonHeight),
 					Variant = "ghost",
 					TextSize = Theme.TextSize.Small,
 					Text = Text.get(use, if free then "skills.points.resetFree" else "skills.points.resetScroll"),
@@ -188,14 +190,15 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 	end)
 	return scope:New("Frame")({
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, if touch then Header.HEIGHT_TOUCH else Header.HEIGHT),
+		Size = UDim2.new(1, 0, 0, if touch then Header.HEIGHT_WRAPPED else Header.HEIGHT),
 		BackgroundTransparency = 1,
 		[Children] = {
 			scope:New("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
-				VerticalAlignment = Enum.VerticalAlignment.Center,
+				VerticalAlignment = if touch then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Center,
 				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, 14),
+				Wraps = touch,
+				Padding = UDim.new(0, if touch then 8 else 14),
 			}),
 			BuildSetSwitch(scope, {
 				ShowModal = ctx.props.ShowModal,

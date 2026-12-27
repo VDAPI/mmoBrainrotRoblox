@@ -23,8 +23,8 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
--- The icons' sides: about 85 % of the mock-up's (bad 34 / good 28 / capsule 40), PC's row is 34 tall.
-local PC = table.freeze({ bad = 30, good = 24, long = 30, guild = 18 })
+-- The icons' sides; PC's row is 34 tall (UI review 2: good ones 30, were 24 and read as dots).
+local PC = table.freeze({ bad = 32, good = 30, long = 32, guild = 18 })
 -- A phone's row (Logic/PhoneHud "effects", 220 x 52): the capsule, three bad ones and the good counter fit.
 local PHONE = table.freeze({ bad = 36, good = 30, long = 36, guild = 30 })
 local GAP = 6
@@ -66,6 +66,7 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 			Size = spec.bad,
 			Good = spec.good,
 			FoldGood = phone,
+			Times = not phone,
 			Width = scope:Computed(function(use): number
 				local w = use(size).X.Offset
 				if use(longShown) then

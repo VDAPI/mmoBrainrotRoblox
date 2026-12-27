@@ -58,7 +58,7 @@ export type Props = {
 }
 
 local UNDO_SECONDS = 5
-local TILE = 72
+local TILE = 66
 local BAR_H = 48
 
 -- The subject: a player's own (filtered) one, else the key with its arguments; `short` = the list's version.
@@ -525,10 +525,12 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollBarThickness = 4,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			BorderSizePixel = 0,
 			BackgroundTransparency = 1,
 			[Children] = {
-				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
+				-- close rows: a phone shows "Collect" whole under the parcel
+				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
 				s:New("UIPadding")({ PaddingRight = UDim.new(0, 6) }),
 				s:New("TextLabel")({
 					LayoutOrder = 0,
@@ -760,6 +762,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 					BackgroundTransparency = 1,
 					BorderSizePixel = 0,
 					ScrollBarThickness = 6,
+					ScrollBarImageColor3 = Theme.Brass.Frame,
 					[Children] = {
 						scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
 						scope:New("UIPadding")({

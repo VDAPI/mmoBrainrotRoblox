@@ -48,6 +48,7 @@ export type Props = {
 	Buy: (entry: Entry, name: string) -> (),
 	ErrorText: (key: string) -> string,
 	Preview: ((cosmeticId: string) -> ())?,
+	Low: Fusion.UsedAs<boolean>, -- a phone: no goal row (the card keeps its star), so the shelf shows a row of cards
 }
 
 local WEEK_LINE = 22 -- the week line's height
@@ -151,7 +152,7 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 		return goalOf(use(ownedSet), use(goalKey))
 	end)
 	local head = scope:Computed(function(use): number
-		return WEEK_LINE + GAP + (if use(goal) then GOAL_ROW + GAP else 0)
+		return WEEK_LINE + GAP + (if use(goal) and not use(props.Low) then GOAL_ROW + GAP else 0)
 	end)
 	-- the week changes once a week, so the shelf is not rebuilt by the clock
 	local week = scope:Computed(function(use): number
@@ -306,11 +307,14 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 	-- the week line: the tokens of the week, the daily bonus left, when the limits start over
 	local weekLine = scope:New("TextLabel")({
 		Name = "Week",
-		Size = UDim2.new(1, 0, 0, WEEK_LINE),
+		Size = UDim2.new(1, -110, 0, WEEK_LINE), -- the wallet stands at its right end
 		BackgroundTransparency = 1,
 		RichText = true,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		Text = scope:Computed(function(use): string
+			if not use(props.AtMaster) then
+				return Text.get(use, "arena.shop.atMaster")
+			end
 			local a = use(props.Arena)
 			local t = use(props.Clock)
 			local parts = {
@@ -326,14 +330,16 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 		end),
 		FontFace = Theme.Fonts.Body,
 		TextSize = Theme.TextSize.Small,
-		TextColor3 = Theme.Paper.Text,
+		TextColor3 = scope:Computed(function(use): Color3
+			return if use(props.AtMaster) then Theme.Paper.Text else Theme.Paper.Warning
+		end),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
 	-- the goal row: the look, a bar of the tokens against its price
 	local goalRow = scope:Computed(function(use, s: Scope): Instance?
 		local entry = use(goal)
-		if entry == nil then
+		if entry == nil or use(props.Low) then
 			return nil
 		end
 		local e = entry :: Entry
@@ -386,8 +392,15 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 		})
 	end)
 
+	local wallet = scope:Computed(function(use): { VendorShop.Price }
+		return { { currency = "token", amount = tonumber(use(props.Arena).tokens) or 0 } }
+	end)
 	return {
 		weekLine,
+		VendorShop.wallet(scope, wallet, {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, 0, 0, WEEK_LINE / 2),
+		}),
 		goalRow :: any,
 		scope:New("Frame")({
 			Name = "Vendor",
@@ -401,13 +414,8 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 			[Children] = VendorShop.new(scope, {
 				Groups = groups,
 				Entries = entries,
-				Wallet = scope:Computed(function(use): { VendorShop.Price }
-					return { { currency = "token", amount = tonumber(use(props.Arena).tokens) or 0 } }
-				end),
-				Line = scope:Computed(function(use): string?
-					return if use(props.AtMaster) then nil else Text.get(use, "arena.shop.atMaster")
-				end),
-				LineColor = Theme.Paper.Warning,
+				Wallet = wallet,
+				Bare = true,
 			}),
 		}),
 	}

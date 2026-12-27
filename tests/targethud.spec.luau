@@ -29,7 +29,7 @@ T.describe("TargetHud", function()
 		local sizes = {
 			{ w = HudZones.FRAME_PC.target.w, h = HudZones.FRAME_PC.target.h },
 			{ w = HudZones.TARGET.w, h = HudZones.TARGET.h },
-			{ w = PhoneHud.TARGET_WIDTH, h = 92 },
+			{ w = PhoneHud.TARGET_WIDTH, h = 68 },
 		}
 		for _, size in sizes do
 			local f = TargetHud.frame(size.w, size.h)
@@ -51,7 +51,7 @@ T.describe("TargetHud", function()
 			{
 				{ w = HudZones.FRAME_PC.target.w, h = HudZones.FRAME_PC.target.h },
 				{ w = HudZones.TARGET.w, h = HudZones.TARGET.h },
-				{ w = PhoneHud.TARGET_WIDTH, h = 92 },
+				{ w = PhoneHud.TARGET_WIDTH, h = 68 },
 			}
 		do
 			local f = TargetHud.frame(size.w, size.h)

@@ -1,6 +1,8 @@
 --!strict
 -- Player profile (S15): name, class, level, guild, PvP kills/deaths and duels won/lost, and the equipped
 -- items with tooltips (inspect). Opened from the player menu (right click or the "⋯" button by the target).
+-- UI review 2 (2026-12-27): two columns: the gear with the framed portrait on the left (always whole, on a phone too),
+-- the name, power, numbers and achievements scroll on the right.
 -- S123: a 64 px portrait tile with the player's portrait frame (`frame` of the profile) and the class emblem, left of
 -- the name and the level / class / title line.
 -- S151b, powroty-kronika: the Kronika section (Glory, deeds earned / total, the proudest deeds in their rank's colour
@@ -27,7 +29,6 @@ local StatInsight = require(ReplicatedStorage.Shared.Logic.StatInsight)
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
-local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local PortraitFrame = require(script.Parent.Parent.Components.PortraitFrame)
@@ -44,13 +45,14 @@ local Children = Fusion.Children
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local TILE = 64
--- the portrait ring and glow reach outside the tile; the scroll would cut them (owner 2026-12-09)
-local REACH = CosmeticRules.frameReach(TILE)
 local SLOT = 56
-local SLOT_GAP = 8
-local DOLL_MIDDLE = 120 -- the class emblem between the two slot columns
+local SLOT_GAP = 6
+local DOLL_MIDDLE = 120 -- the portrait (class emblem in the player's frame) between the two slot columns
+local DOLL_WIDTH = 2 * SLOT + 2 * SLOT_GAP + DOLL_MIDDLE
+local COLUMN_GAP = 16
 local POWER_HEIGHT = 64
-local CARD_HEIGHT = 84
+local CARD_HEIGHT = 62
+local CARD_HEIGHT_COMPARE = 80 -- with the own number under the tile's
 local TOGGLE_WIDTH = 220
 
 -- The glyph of an empty slot until its picture loads: the plain shapes of the own window (CharacterWindow/Equipment;
@@ -178,10 +180,10 @@ local function vals(p: any): ProfileCompare.Vals
 	return { atk = n(v.atk), armor = n(v.armor), maxHp = n(v.maxHp), crit = n(v.crit), magic = v.magic == true }
 end
 
--- A tile's number as shown ("1 240", "−21%").
+-- A tile's number as shown ("1 240", "21%").
 local function tileText(id: string, value: number, mark: string): string
 	if id == "armor" then
-		return `−{StatInsight.short(value, mark)}%`
+		return `{StatInsight.short(value, mark)}%`
 	end
 	return StatInsight.whole(value)
 end
@@ -266,7 +268,7 @@ local function powerCard(s: Scope, use: Fusion.Use, p: any, mine: Mine?, order: 
 	})
 	local titles: { [string]: string } = {
 		damage = "character.card.damage",
-		armor = "character.card.defense",
+		armor = "profile.tile.armor", -- UI review 2: "Less damage 48,1%", not "Armour −48,1%"
 		life = "character.card.life",
 	}
 	local theirs = ProfileCompare.tiles(vals(p), level)
@@ -319,7 +321,7 @@ local function powerCard(s: Scope, use: Fusion.Use, p: any, mine: Mine?, order: 
 			s:New("Frame")({
 				Name = "Tiles",
 				LayoutOrder = 2,
-				Size = UDim2.new(1, 0, 0, CARD_HEIGHT),
+				Size = UDim2.new(1, 0, 0, if mine then CARD_HEIGHT_COMPARE else CARD_HEIGHT),
 				BackgroundTransparency = 1,
 				[Children] = {
 					s:New("UIGridLayout")({
@@ -336,10 +338,10 @@ end
 
 -- P6: the equipment as in the own window (GearSlots: left and right columns, the backpack under the emblem); while
 -- comparing ▲ / ▼ at a slot's bottom left.
-local function equipment(s: Scope, use: Fusion.Use, p: any, mine: Mine?, order: number): Instance
+local function equipment(s: Scope, use: Fusion.Use, p: any, mine: Mine?): Instance
 	local class = Classes.get(p.class)
 	local gear = if type(p.equipment) == "table" then p.equipment else {}
-	local width = 2 * SLOT + 2 * SLOT_GAP + DOLL_MIDDLE
+	local width = DOLL_WIDTH
 	local height = GearSlots.ROWS * SLOT + (GearSlots.ROWS - 1) * SLOT_GAP
 	local children: { Instance } = {}
 	local function slotAt(slotId: string, x: number, y: number)
@@ -387,29 +389,30 @@ local function equipment(s: Scope, use: Fusion.Use, p: any, mine: Mine?, order: 
 	end
 	table.insert(
 		children,
-		ArtIcon(s, {
-			Key = if class then UiArt.classEmblem(class.id) else nil,
-			Glyph = if class then class.icon else "",
-			GlyphColor = if class then Theme.readable(class.color, "paper") else Theme.Paper.Heading,
-			ImageScale = 0.9,
-			Position = UDim2.fromOffset(SLOT + SLOT_GAP, SLOT),
-			Size = UDim2.fromOffset(DOLL_MIDDLE, DOLL_MIDDLE),
-			Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Hero },
+		PortraitFrame(s, {
+			Name = "Portrait",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(width / 2, height / 2 - SLOT / 2),
+			Size = TILE,
+			FrameId = if type(p.frame) == "string" then p.frame else nil,
+			-- S135: on the dark portrait tile (PortraitFrame), so readable on iron
+			ClassColor = if class then Theme.readable(class.color, "iron") else Theme.Iron.Heading,
+			Content = ArtIcon(s, {
+				Key = if class then UiArt.classEmblem(class.id) else nil,
+				Glyph = if class then class.icon else "",
+				GlyphColor = if class then Theme.readable(class.color, "iron") else Theme.Iron.Heading,
+				ImageScale = 0.8,
+				Size = UDim2.fromScale(1, 1),
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
+			}),
 		})
 	)
 	return s:New("Frame")({
 		Name = "Equipment",
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, height),
+		Position = UDim2.fromOffset(Theme.Stroke.Room, Theme.Stroke.Room),
+		Size = UDim2.fromOffset(width, height),
 		BackgroundTransparency = 1,
-		[Children] = s:New("Frame")({
-			Name = "Doll",
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.fromScale(0.5, 0),
-			Size = UDim2.fromOffset(width, height),
-			BackgroundTransparency = 1,
-			[Children] = children,
-		}),
+		[Children] = children,
 	})
 end
 
@@ -466,14 +469,16 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 				then Text.get(use, "profile.saved", { time = stamp.time })
 				else Text.get(use, "profile.savedDay", { day = stamp.day, time = stamp.time })
 		end
-		return s:New("ScrollingFrame")({
-			Size = UDim2.fromScale(1, 1),
+		local details = s:New("ScrollingFrame")({
+			Name = "Details",
+			Position = UDim2.fromOffset(DOLL_WIDTH + COLUMN_GAP, 0),
+			Size = UDim2.new(1, -(DOLL_WIDTH + COLUMN_GAP), 1, 0),
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.Paper.Label,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				-- the cards' frame lines are drawn outside them and the scroll clips
@@ -484,33 +489,17 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 				}),
 				s:New("Frame")({
 					LayoutOrder = 1,
-					Size = UDim2.new(1, 0, 0, TILE + 2 * REACH),
+					Size = UDim2.fromScale(1, 0),
+					AutomaticSize = Enum.AutomaticSize.Y,
 					BackgroundTransparency = 1,
 					[Children] = {
-						PortraitFrame(s, {
-							Name = "Portrait",
-							Position = UDim2.fromOffset(REACH, REACH),
-							Size = TILE,
-							FrameId = if type(p.frame) == "string" then p.frame else nil,
-							-- S135: on the dark portrait tile (PortraitFrame), so readable on iron
-							ClassColor = if class then Theme.readable(class.color, "iron") else Theme.Iron.Heading,
-							Content = ArtIcon(s, {
-								Key = if class then UiArt.classEmblem(class.id) else nil,
-								Glyph = if class then class.icon else "",
-								GlyphColor = if class then Theme.readable(class.color, "iron") else Theme.Iron.Heading,
-								ImageScale = 0.8,
-								Size = UDim2.fromScale(1, 1),
-								Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
-							}),
-						}),
 						s:New("Frame")({
-							Position = UDim2.fromOffset(TILE + 2 * REACH + 6, 0),
-							Size = UDim2.new(1, -(TILE + 2 * REACH + 6), 1, 0),
+							Size = UDim2.fromScale(1, 0),
+							AutomaticSize = Enum.AutomaticSize.Y,
 							BackgroundTransparency = 1,
 							[Children] = {
 								s:New("UIListLayout")({
 									SortOrder = Enum.SortOrder.LayoutOrder,
-									VerticalAlignment = Enum.VerticalAlignment.Center,
 								}),
 								line(1, p.name, Theme.Paper.Heading, Theme.TextSize.Large),
 								line(
@@ -545,7 +534,6 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 						end,
 					}) :: any,
 				powerCard(s, use, p, mine, 5),
-				equipment(s, use, p, mine, 6),
 				line(7, Text.get(use, "profile.guild", { guild = p.guild or Text.get(use, "profile.noGuild") })),
 				line(
 					8,
@@ -559,6 +547,12 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 				),
 				achievements(s, use, p, 10, props) :: any,
 			},
+		})
+		return s:New("Frame")({
+			Name = "Profile",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			[Children] = { equipment(s, use, p, mine), details },
 		})
 	end)
 	return content :: any

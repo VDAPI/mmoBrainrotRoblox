@@ -105,40 +105,49 @@ T.describe("Backpack window sections", function()
 		T.expect(string.find(list, "TextWrapped = true", 1, true) ~= nil).toBe(true)
 	end)
 
-	T.it("a stat is one line with its effect behind the i; the buttons and the points only with free points", function()
-		local alloc = read("src/client/UI/Screens/CharacterWindow/StatAllocator.luau")
-		-- no second line under the name: what a stat raises is behind the (i)
-		T.expect(string.find(alloc, 'Name = "Desc"', 1, true)).toBeNil()
-		T.expect(string.find(alloc, "InfoTip.new(", 1, true) ~= nil).toBe(true)
-		-- the -/+ controls and "Wolne punkty" follow the free points
-		T.expect(string.find(alloc, "Visible = hasPoints", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(alloc, "local controlsOn = hasPoints", 1, true) ~= nil).toBe(true)
-		local _, steps = string.gsub(alloc, "\n%s*controlsOn\n%s*%)", "")
-		T.expect(steps).toBe(2) -- the - and the + button
-		-- review 2026-11-10: in a wide column the name, the controls and the value fill the row in both states, so the
-		-- name starts at the row's edge (without points it stood 116 px in): the controls' width is the parts' own
-		local R = CharacterSections.STAT_ROW
-		for _, points in { true, false } do
-			local parts = if points then { R.button, R.value, R.button } else { R.value }
-			local taken = 0
-			for _, width in parts do
-				taken += R.gap + width
+	T.it(
+		"a stat is one line with its effect in its tooltip; the buttons and the points only with free points",
+		function()
+			local alloc = read("src/client/UI/Screens/CharacterWindow/StatAllocator.luau")
+			-- no second line under the name: what a stat raises is its tooltip, and the section's (i) (UI review 2)
+			T.expect(string.find(alloc, 'Name = "Desc"', 1, true)).toBeNil()
+			T.expect(string.find(alloc, "Tooltip.attach(", 1, true) ~= nil).toBe(true)
+			T.expect(string.find(read(WINDOW), "`stat.{id}.short`", 1, true) ~= nil).toBe(true)
+			-- the -/+ controls and "Wolne punkty" follow the free points
+			T.expect(string.find(alloc, "Visible = hasPoints", 1, true) ~= nil).toBe(true)
+			T.expect(string.find(alloc, "local controlsOn = hasPoints", 1, true) ~= nil).toBe(true)
+			local _, steps = string.gsub(alloc, "\n%s*controlsOn\n%s*%)", "")
+			T.expect(steps).toBe(2) -- the - and the + button
+			-- review 2026-11-10: in a wide column the name, the controls and the value fill the row in both states, so the
+			-- name starts at the row's edge (without points it stood 116 px in): the controls' width is the parts' own
+			local R = CharacterSections.STAT_ROW
+			for _, points in { true, false } do
+				local parts = if points then { R.button, R.value, R.button } else { R.value }
+				local taken = 0
+				for _, width in parts do
+					taken += R.gap + width
+				end
+				T.expect({ points, CharacterSections.statControls(points) }).toEqual({ points, taken })
 			end
-			T.expect({ points, CharacterSections.statControls(points) }).toEqual({ points, taken })
+			T.expect(CharacterSections.statControls(true)).toBe(214)
+			local theme = read("src/client/UI/Theme.luau")
+			local at = assert(string.find(theme, "Theme.Padding = {", 1, true))
+			T.expect(tonumber(string.match(theme, "Small = (%d+)", at))).toBe(R.gap)
+			T.expect(
+				string.find(alloc, "CharacterSections.statControls(use(controlsOn), compact, touch)", 1, true) ~= nil
+			)
+				.toBe(true)
+			-- the narrow column's row: the same parts, smaller, and a 100-px name beside them on a 240-px column
+			T.expect(CharacterSections.statControls(true, true)).toBe(2 * 30 + 44 + 3 * 4)
+			T.expect(CharacterSections.statControls(true, true, true)).toBe(2 * 40 + 44 + 3 * 4)
+			-- on touch the buttons under the stats are touch targets (the window passes Touch)
+			T.expect(string.find(alloc, "if props.Touch then Theme.Size.MinTouch", 1, true) ~= nil).toBe(true)
+			T.expect(string.find(read(WINDOW), "Touch = touch }", 1, true) ~= nil).toBe(true)
+			-- the backpack's overflow line is Small 17, never scaled
+			local panel = read("src/client/UI/Screens/BackpackPanel.luau")
+			T.expect(string.find(panel, "TextScaled", 1, true)).toBeNil()
 		end
-		T.expect(CharacterSections.statControls(true)).toBe(214)
-		local theme = read("src/client/UI/Theme.luau")
-		local at = assert(string.find(theme, "Theme.Padding = {", 1, true))
-		T.expect(tonumber(string.match(theme, "Small = (%d+)", at))).toBe(R.gap)
-		T.expect(string.find(alloc, "CharacterSections.statControls(use(controlsOn))", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(alloc, "if compact then Enum.HorizontalAlignment.Right else", 1, true) ~= nil).toBe(true)
-		-- on touch the buttons under the stats are touch targets (the window passes Touch)
-		T.expect(string.find(alloc, "if props.Touch then Theme.Size.MinTouch", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(read(WINDOW), "Touch = touch }", 1, true) ~= nil).toBe(true)
-		-- the backpack's overflow line is Small 17, never scaled
-		local panel = read("src/client/UI/Screens/BackpackPanel.luau")
-		T.expect(string.find(panel, "TextScaled", 1, true)).toBeNil()
-	end)
+	)
 
 	T.it("no tabs: one view with the equipment, the backpack and both sections", function()
 		local src = read(WINDOW)

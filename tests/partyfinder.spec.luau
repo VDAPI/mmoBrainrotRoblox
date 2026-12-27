@@ -2,6 +2,7 @@
 -- S134f: the party finder board (Logic/PartyFinder).
 local BossScaling = require("../src/shared/Logic/BossScaling")
 local Config = require("../src/shared/Config")
+local LevelLock = require("../src/shared/Logic/LevelLock")
 local PartyFinder = require("../src/shared/Logic/PartyFinder")
 local T = require("./Test")
 
@@ -34,10 +35,10 @@ local function listing(over: { [string]: any }?): Listing
 end
 
 T.describe("PartyFinder.bandFor", function()
-	T.it("boss: from the entry level up to level + bossAbove", function()
+	T.it("boss: from the entry level up to the gate's highest level", function()
 		local lo, hi = PartyFinder.bandFor("boss", 40)
 		T.expect(lo).toBe(BossScaling.requiredLevel(40))
-		T.expect(hi).toBe(40 + CFG.bossAbove)
+		T.expect(hi).toBe(LevelLock.maxLevel(40))
 	end)
 
 	T.it("elite2, ground and invasion follow their offsets", function()

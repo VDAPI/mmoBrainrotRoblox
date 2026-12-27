@@ -396,7 +396,7 @@ local function Effect(scope: Scope, props: Props): { View: Instance, Footer: Fus
 		BackgroundTransparency = 0.6,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		ClipsDescendants = true,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
@@ -502,7 +502,7 @@ local function Effect(scope: Scope, props: Props): { View: Instance, Footer: Fus
 						BackgroundTransparency = 1,
 						BorderSizePixel = 0,
 						ScrollBarThickness = 5,
-						ScrollBarImageColor3 = Theme.Paper.Rule,
+						ScrollBarImageColor3 = Theme.Brass.Frame,
 						[Children] = {
 							scope:New("UIListLayout")({
 								Padding = UDim.new(0, 2),
@@ -549,7 +549,7 @@ local function Effect(scope: Scope, props: Props): { View: Instance, Footer: Fus
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIGridLayout")({
 						CellSize = UDim2.fromOffset(56, 56),

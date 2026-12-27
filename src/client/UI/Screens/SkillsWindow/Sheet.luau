@@ -48,8 +48,8 @@ function Sheet.reserving(use: Fusion.Use, ctx: Context.Ctx): boolean
 	return use(ctx.onPools) and next(use(ctx.reserve)) ~= nil
 end
 
--- The height the window's reservation bar takes: 0 while nothing is reserved, and while the sheet is open (its own
--- bar carries both buttons then).
+-- More than 0 while the window's reservation bar shows: not while nothing is reserved, nor while the sheet is open (its
+-- own bar carries both buttons then).
 function Sheet.reserveHeight(use: Fusion.Use, ctx: Context.Ctx): number
 	return if Sheet.reserving(use, ctx) and not use(ctx.sheet) then Sheet.RESERVE_BAR else 0
 end
@@ -182,7 +182,7 @@ function Sheet.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions): In
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Label,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				Visible = scope:Computed(function(use): boolean
 					return not use(ctx.previewOpen)
 				end),

@@ -19,7 +19,6 @@ local Guild = require(ReplicatedStorage.Shared.Logic.Guild)
 local GuildBanners = require(ReplicatedStorage.Shared.Data.GuildBanners)
 local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
-local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local Sounds = require(script.Parent.Parent.Sounds)
@@ -36,6 +35,12 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 local Rules = GuildSkills.Rules
+
+local INPUT_ROW = 74 -- the box and the error line under it
+local TAG_WIDTH = 170
+local PREVIEW_WIDTH = 240
+local PREVIEW_HEIGHT = 220
+local BANNER = 110
 
 local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 	local name = scope:Value("")
@@ -145,8 +150,10 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 					[Children] = {
 						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 						scope:New("UIStroke")({
+							-- the button's border, not its (empty) text's: without it the mark never showed
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 							Thickness = 3,
-							Color = Theme.Paper.Heading,
+							Color = Theme.Paper.Text,
 							Transparency = scope:Computed(function(use): number
 								return if use(selected) == item.id then 0 else 1
 							end),
@@ -182,7 +189,71 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 		})
 	end
 
-	local content = {
+	-- UI review 2: the banner and the name as others will see them, live on the right
+	local bannerColour = scope:Computed(function(use): Color3
+		return Theme.tint(GuildBanners.colour(use(colour)).hex)
+	end)
+	local preview = scope:New("Frame")({
+		Name = "Preview",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromOffset(PREVIEW_WIDTH, PREVIEW_HEIGHT),
+		BackgroundColor3 = Theme.Paper.Sunken,
+		BackgroundTransparency = 0.35,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Theme.Paper.Rule,
+				Thickness = 1,
+			}),
+			scope:New("Frame")({
+				Name = "Banner",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 22),
+				Size = UDim2.fromOffset(BANNER, BANNER),
+				BackgroundColor3 = bannerColour,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					ArtIcon(scope, {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromScale(0.75, 0.75),
+						Key = scope:Computed(function(use): string?
+							return UiArt.banner(use(emblem))
+						end),
+						Glyph = "◆",
+						GlyphColor = Theme.Paper.Surface,
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Hero },
+					}),
+				},
+			}),
+			scope:New("TextLabel")({
+				Name = "Tag",
+				Position = UDim2.fromOffset(10, 22 + BANNER + 10),
+				Size = UDim2.new(1, -20, 0, 56),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					local t = string.upper(use(tag))
+					local n = use(name)
+					return Text.get(use, "guild.found.preview", {
+						tag = if t ~= "" then t else "TAG",
+						name = if n ~= "" then n else Text.get(use, "guild.found.sample"),
+					})
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Body, -- the longest name fits a line
+				TextColor3 = bannerColour,
+				TextTransparency = scope:Computed(function(use): number
+					return if use(tag) ~= "" or use(name) ~= "" then 0 else 0.4
+				end),
+				TextWrapped = true,
+				TextYAlignment = Enum.TextYAlignment.Top,
+			}),
+		},
+	})
+
+	local form = {
 		scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
 		-- 2026-10-21: one short line, where the tag shows behind the "i"
 		InfoLine.new(scope, {
@@ -192,51 +263,30 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			TextSize = Theme.TextSize.Body,
 			Color = Theme.Paper.TextMuted,
 		}),
-		TextInput(scope, {
+		scope:New("Frame")({
+			Name = "Names",
 			LayoutOrder = 2,
-			Size = UDim2.new(1, 0, 0, 74),
-			Text = name,
-			MaxLength = Rules.nameMax,
-			Placeholder = Text.T(scope, "guild.found.name"),
-			Error = nameError,
+			Size = UDim2.new(1, 0, 0, INPUT_ROW),
+			BackgroundTransparency = 1,
+			[Children] = {
+				TextInput(scope, {
+					Size = UDim2.new(1, -(TAG_WIDTH + 8), 0, INPUT_ROW),
+					Text = name,
+					MaxLength = Rules.nameMax,
+					Placeholder = Text.T(scope, "guild.found.name"),
+					Error = nameError,
+				}),
+				TextInput(scope, {
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.fromScale(1, 0),
+					Size = UDim2.fromOffset(TAG_WIDTH, INPUT_ROW),
+					Text = tag,
+					MaxLength = Rules.tagMax,
+					Placeholder = Text.T(scope, "guild.found.tag"),
+					Error = tagError,
+				}),
+			},
 		}),
-		TextInput(scope, {
-			LayoutOrder = 3,
-			Size = UDim2.new(0.5, 0, 0, 74),
-			Text = tag,
-			MaxLength = Rules.tagMax,
-			Placeholder = Text.T(scope, "guild.found.tag"),
-			Error = tagError,
-		}),
-		LeadIcon(
-			scope,
-			scope:New("TextLabel")({
-				LayoutOrder = 4,
-				Size = UDim2.new(1, 0, 0, 30),
-				BackgroundTransparency = 1,
-				Text = scope:Computed(function(use): string
-					local t = string.upper(use(tag))
-					local n = use(name)
-					return if t ~= "" and n ~= ""
-						then Text.get(use, "guild.found.preview", { tag = t, name = n })
-						else ""
-				end),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Large,
-				TextColor3 = scope:Computed(function(use): Color3
-					return Theme.tint(GuildBanners.colour(use(colour)).hex)
-				end),
-				TextXAlignment = Enum.TextXAlignment.Left,
-			}),
-			{
-				Key = scope:Computed(function(use): string?
-					return if use(tag) ~= "" and use(name) ~= "" then UiArt.banner(use(emblem)) else nil
-				end),
-				Color = scope:Computed(function(use): Color3
-					return Theme.tint(GuildBanners.colour(use(colour)).hex)
-				end),
-			}
-		),
 		scope:New("TextLabel")({
 			LayoutOrder = 5,
 			Size = UDim2.new(1, 0, 0, 22),
@@ -251,6 +301,16 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 		choices(7, GuildBanners.COLOURS, colour, true),
 		requirement(8, "guild.found.level", { level = Rules.createLevel }, levelOk),
 		requirement(9, "guild.found.cost", { cost = Format.number(Rules.createCost) }, goldOk),
+	}
+	local content = {
+		scope:New("Frame")({
+			Name = "Form",
+			Size = UDim2.new(1, -(PREVIEW_WIDTH + 24), 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			[Children] = form,
+		}),
+		preview,
 	}
 	return {
 		Content = content,

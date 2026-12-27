@@ -55,6 +55,7 @@ local TargetHud = require(ReplicatedStorage.Shared.Logic.TargetHud)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TopBandState = require(script.Parent.Parent.Parent.TopBandState)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local VariantMark = require(script.Parent.Parent.Parent.Components.VariantMark)
 
@@ -66,7 +67,6 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local PHONE_TARGET = assert(PhoneHud.place("target"))
 local PHONE_ACTIONS = assert(PhoneHud.place("targetActions"))
 local PHONE_EFFECTS = assert(PhoneHud.place("targetEffects"))
-local ICONS = PhoneHud.TARGET_ICONS
 
 local boss = State.Value({ "boss" }) -- DungeonController's boss bar (a phone: the strip at M's top)
 
@@ -380,7 +380,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 	local compact = scope:Computed(function(use): boolean
 		return use(PhoneLayout.Compact) == true
 	end)
-	-- a phone under the dungeon's boss strip: the effect icons in the frame
+	-- a phone under the dungeon's boss strip: one low line (Logic/PhoneHud.BOSS), its effect icons under it
 	local strip = scope:Computed(function(use): boolean
 		return use(compact) and type(use(boss)) == "table"
 	end)
@@ -398,7 +398,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		end
 		return HudZones.frameScale((use(Scale.HudSize) :: Vector2).X, false)
 	end)
-	local size = PhoneLayout.Size(
+	local placed = PhoneLayout.Size(
 		scope,
 		"target",
 		scope:Computed(function(use): UDim2
@@ -410,6 +410,21 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			return UDim2.fromOffset((r.right - r.left) / k, (r.bottom - r.top) / k)
 		end)
 	)
+	-- a phone: a monster's frame takes the room of the "⋯" a player's has beside it
+	local size = scope:Computed(function(use): UDim2
+		local own: UDim2 = use(placed)
+		if not use(compact) then
+			return own
+		end
+		local i = use(info)
+		local w = own.X.Offset
+		if i == nil or not i.isPlayer then
+			local hud: Vector2 = use(Scale.HudSize)
+			local left, _, right = PhoneHud.mZone(hud.X, hud.Y)
+			w = math.clamp(right - left, w, PhoneHud.MONSTER_WIDTH)
+		end
+		return UDim2.fromOffset(w, if use(strip) then PhoneHud.BOSS.target else own.Y.Offset)
+	end)
 	-- the frame with a one-line name: what the name's own measures read (`layout` follows them, below)
 	local plain = scope:Computed(function(use): TargetHud.FrameLayout
 		local s: UDim2 = use(size)
@@ -535,6 +550,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 	layout = scope:Computed(function(use): TargetHud.FrameLayout
 		local s: UDim2 = use(size)
 		local long = use(suffix) == ""
+			and not use(compact)
 			and TextMeasure.width(use, use(nameText), Theme.Fonts.Display, Theme.TextSize.Caption) > use(nameRoom)
 		return TargetHud.frame(s.X.Offset, s.Y.Offset, long)
 	end)
@@ -546,7 +562,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		if use(twoLines) then
 			return Theme.TextSize.Caption
 		end
-		if use(suffix) ~= "" and not use(plain).low then
+		if use(suffix) ~= "" and not (use(plain).low or use(compact)) then
 			return use(nameSize)
 		end
 		local tag = use(tagW)
@@ -570,11 +586,15 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		return Text.get(use, if use(expanded) then "target.less" else "target.more")
 	end)
 	local hasMore = scope:Computed(function(use): boolean
-		return use(isElite) and not use(strip) and not use(layout).low
+		return use(isElite) and not use(layout).low
+	end)
+	-- UI review 2, round 2: a phone has no "More" on the frame, a tap on the frame itself opens the lines
+	local moreShown = scope:Computed(function(use): boolean
+		return use(hasMore) and not use(compact)
 	end)
 	local moreBox = scope:Computed(function(use): TargetHud.Box
 		local text = TextMeasure.width(use, use(moreText), Theme.Fonts.BodyBold, Theme.TextSize.Tiny)
-		return TargetHud.more(use(layout), if use(hasMore) then math.ceil(text) else 0)
+		return TargetHud.more(use(layout), if use(moreShown) then math.ceil(text) else 0)
 	end)
 	-- a low frame's cast line lies over its name row
 	local nameRow = scope:Computed(function(use): boolean
@@ -603,18 +623,22 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		end
 	end
 
+	local ownPosition = PhoneLayout.Position(
+		scope,
+		"target",
+		scope:Computed(function(use): UDim2
+			local r = use(zoneRect)
+			return if r then UDim2.fromOffset(r.left, r.top) else UDim2.new()
+		end)
+	)
 	local frame = scope:New("Frame")({
 		Name = "TargetFrame",
 		-- W29: narrower, right of the portrait on a phone in landscape (Logic/PhoneHud)
 		AnchorPoint = PhoneLayout.Anchor(scope, "target", Vector2.zero),
-		Position = PhoneLayout.Position(
-			scope,
-			"target",
-			scope:Computed(function(use): UDim2
-				local r = use(zoneRect)
-				return if r then UDim2.fromOffset(r.left, r.top) else UDim2.new()
-			end)
-		),
+		Position = scope:Computed(function(use): UDim2
+			local own: UDim2 = use(ownPosition)
+			return if use(strip) then own + UDim2.fromOffset(0, PhoneHud.BOSS.h + PhoneHud.BOSS.gap) else own
+		end),
 		Size = size,
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
@@ -711,10 +735,10 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					if rest == "" then
 						return name
 					end
-					-- a low frame's level gives way to a name that needs the room
+					-- a low frame's (UI review 2: and a phone's) level gives way to a name that needs the room
 					local need = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, use(fittedSize))
 						+ TextMeasure.width(use, ` {rest}`, Theme.Fonts.Display, Theme.TextSize.Tiny)
-					if use(plain).low and need > use(nameRoom) then
+					if (use(plain).low or use(compact)) and need > use(nameRoom) then
 						return name
 					end
 					local muted = Theme.hex(Theme.Iron.TextMuted)
@@ -1003,7 +1027,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				end),
 				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
-					return use(hasMore) and use(cast) == nil
+					return use(moreShown) and use(cast) == nil
 				end),
 				Text = moreText,
 				FontFace = Theme.Fonts.BodyBold,
@@ -1012,6 +1036,19 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextYAlignment = Enum.TextYAlignment.Bottom,
 				ZIndex = 3,
+				[Fusion.OnEvent("Activated")] = function()
+					expanded:set(not Fusion.peek(expanded))
+				end,
+			}),
+			scope:New("TextButton")({
+				Name = "MoreTap",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Text = "",
+				Visible = scope:Computed(function(use): boolean
+					return use(hasMore) and use(compact)
+				end),
+				ZIndex = 6,
 				[Fusion.OnEvent("Activated")] = function()
 					expanded:set(not Fusion.peek(expanded))
 				end,
@@ -1072,35 +1109,28 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					return not use(compact) and p ~= nil and use(HudSlots.Zones).topLeft ~= true
 				end),
 			}),
-			-- a phone: in its own place, or in the frame on the cast row under the boss strip
+			-- a phone: in its own place, under the boss strip right under the target's low line
 			EffectIcons(scope, {
 				Model = props.Target,
-				Position = UDim2.fromOffset(PHONE_EFFECTS.x - PHONE_TARGET.x, PHONE_EFFECTS.y - PHONE_TARGET.y),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(
+						PHONE_EFFECTS.x - PHONE_TARGET.x,
+						if use(strip) then PhoneHud.BOSS.target + 2 else PHONE_EFFECTS.y - PHONE_TARGET.y
+					)
+				end),
 				Size = PHONE_ICON,
 				Good = PHONE_SMALL,
 				Width = PHONE_EFFECTS.w,
 				Target = true,
-				Visible = scope:Computed(function(use): boolean
-					return use(compact) and not use(strip)
-				end),
-			}),
-			EffectIcons(scope, {
-				Model = props.Target,
-				Position = at("cast"),
-				Size = ICONS.inside.size,
-				Good = ICONS.inside.size,
-				Target = true,
-				-- as many as the cast row holds beside the medallion, then the '+N' chip
-				Max = scope:Computed(function(use): number
-					return TargetHud.insideIcons(use(layout), ICONS.inside.size, ICONS.inside.max)
-				end),
-				Caption = false,
-				Visible = strip,
+				Visible = compact,
 			}),
 		},
 	}) :: Frame
 	root = frame
 	HudSlots.bind(scope, "target", frame)
+	scope:Observer(info):onBind(function()
+		TopBandState.Target:set(peek(info) ~= nil)
+	end)
 	return frame
 end
 

@@ -46,17 +46,19 @@ local Children = Fusion.Children
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local SLOTS = 12
-local SLOT = 48
+local SLOT = 46
 local PER_ROW = 6
--- one side: title, 2 rows of slots (40..148), the gold line (152), my gold field (180) and quick amounts (226), the
--- value line (272)
-local COLUMN = 302
-local GOLD_Y, FIELD_Y, QUICK_Y, VALUE_Y = 152, 180, 226, 272
+-- one side: title, 2 rows of slots (34..138), the gold line (140), my gold field (164) and quick amounts (210), the
+-- value line (254). UI review 2: a phone shows a side down to its quick amounts above the footer
+local COLUMN = 294
+local GOLD_Y, FIELD_Y, QUICK_Y, VALUE_Y = 140, 164, 210, 254
 local ROW = Theme.Size.ButtonHeightSmall -- the field and the quick buttons (40; a finger on a phone)
 -- a side's frame line: drawn outside the side, so the sides stand this far in from the scroll's edge, which clips
 local STROKE = 3
--- the footer's buttons ("Akceptuj", "Potwierdź"); on touch the value warning takes the row's room left of them
-local ACCEPT, CONFIRM = 200, 220
+-- the footer's buttons ("1. Akceptuj", "2. Potwierdź"); on touch what I get and give and the warning take the row's room
+-- left of them
+local ACCEPT, CONFIRM = 180, 200
+local QUICK_GAP = 8
 local WIDTH = PER_ROW * (SLOT + 6) + 10
 -- the quick gold amounts (P2) and their labels
 local QUICK: { { add: number?, key: string } } = {
@@ -179,7 +181,7 @@ local function grid(scope: Scope, sideKey: string, editable: boolean): Instance
 	end
 	return scope:New("Frame")({
 		Name = "Grid",
-		Position = UDim2.fromOffset(0, 40),
+		Position = UDim2.fromOffset(0, 34),
 		Size = UDim2.fromOffset(PER_ROW * (SLOT + 6), SLOTS / PER_ROW * (SLOT + 6)),
 		BackgroundTransparency = 1,
 		[Children] = {
@@ -228,12 +230,12 @@ local function goldControls(scope: Scope): { Instance }
 		end
 	end
 	local quick = {}
-	local w = (WIDTH - 16 - 3 * 4) / 4
+	local w = (WIDTH - 16 - 3 * QUICK_GAP) / 4
 	for i, q in QUICK do
 		table.insert(
 			quick,
 			Button(scope, {
-				Position = UDim2.fromOffset((i - 1) * (w + 4), QUICK_Y),
+				Position = UDim2.fromOffset((i - 1) * (w + QUICK_GAP), QUICK_Y),
 				Size = UDim2.fromOffset(w, ROW),
 				Variant = "secondary",
 				TextSize = Theme.TextSize.Small,
@@ -521,6 +523,9 @@ local function TradeWindow(scope: Scope): Window.Parts
 			Name = "Summary",
 			LayoutOrder = 3,
 			Size = UDim2.new(1, -2 * STROKE, 0, 30),
+			Visible = scope:Computed(function(use): boolean
+				return not use(touch) -- UI review 2: a phone has it in the footer, it was below the fold
+			end),
 			BackgroundColor3 = Theme.Paper.Raised,
 			BackgroundTransparency = scope:Computed(function(use): number
 				return if use(phase) == "edit" then 1 else 0.2
@@ -598,24 +603,59 @@ local function TradeWindow(scope: Scope): Window.Parts
 			end,
 		}),
 	}
+	local function dealLine(order: number, color: Color3, text: (use: Fusion.Use) -> string): Instance
+		local shown = scope:Computed(text)
+		return scope:New("TextLabel")({
+			Name = `Line{order}`,
+			LayoutOrder = order,
+			Size = UDim2.new(1, 0, 0, Theme.TextSize.Caption + 3),
+			BackgroundTransparency = 1,
+			Visible = scope:Computed(function(use): boolean
+				return use(shown) ~= ""
+			end),
+			Text = shown,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Caption,
+			TextColor3 = color,
+			TextXAlignment = Enum.TextXAlignment.Left,
+		})
+	end
 	return {
 		Content = content,
 		Scroll = true,
-		-- the footer's row (right-aligned): on touch the value warning (two lines of Small 17), accept, then confirm
+		-- the footer's row: on touch what I get, what I give and the value warning (a line each), accept, then confirm
 		-- after the countdown
 		Footer = {
-			scope:New("TextLabel")({
-				Name = "Warning",
+			scope:New("Frame")({
+				Name = "Deal",
 				LayoutOrder = 0,
 				Size = UDim2.new(1, -(ACCEPT + CONFIRM + 2 * Theme.Padding.Small), 1, 0),
 				BackgroundTransparency = 1,
 				Visible = touch,
-				TextWrapped = true,
-				Text = warning,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Paper.Warning,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				[Children] = {
+					scope:New("UIListLayout")({
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+					}),
+					dealLine(1, Theme.Paper.Text, function(use)
+						return Text.get(
+							use,
+							"trade.summary.got",
+							{ got = offerText(use, sideOf(use(trade), "theirs")) }
+						)
+					end),
+					dealLine(2, Theme.Paper.Text, function(use)
+						return Text.get(
+							use,
+							"trade.summary.gave",
+							{ gave = offerText(use, sideOf(use(trade), "mine")) }
+						)
+					end),
+					dealLine(3, Theme.Paper.Warning, function(use)
+						return use(warning)
+					end),
+				},
 			}),
 			Button(scope, {
 				LayoutOrder = 1,

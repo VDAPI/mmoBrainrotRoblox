@@ -112,6 +112,17 @@ function AreaAdvice.default(mapId: string): Area?
 	return AreaAdvice.sorted(mapId)[1]
 end
 
+-- UI review 2: the area "Where to?" opens on: the first recommended one (★) the level may enter, else the default.
+function AreaAdvice.firstChoice(mapId: string, level: number): Area?
+	local best = AreaAdvice.bestByProfile(level, mapId)
+	for _, area in AreaAdvice.sorted(mapId) do
+		if best[area.profile or "none"] == area and not AreaAdvice.locked(area, level) then
+			return area
+		end
+	end
+	return AreaAdvice.default(mapId)
+end
+
 -- Area to send a quest for monster `kind` to: on the given maps (all region maps when nil), the area with that
 -- kind whose range covers the level, the lowest such area otherwise. Returns the map id too.
 function AreaAdvice.forKind(kind: string, level: number, mapIds: { string }?): (Area?, string?)

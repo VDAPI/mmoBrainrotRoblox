@@ -280,7 +280,7 @@ function Search.new(scope: Scope, props: Props): Api
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 5,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3) }),
 			scope:New("TextLabel")({

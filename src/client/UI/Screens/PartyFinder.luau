@@ -334,8 +334,10 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 		Size = UDim2.new(1, 0, 0, CELL.button),
 		BackgroundTransparency = 1,
 		[Children] = {
+			hlist(scope, 10),
 			Button(scope, {
 				Name = "Here",
+				LayoutOrder = 1,
 				Size = UDim2.fromOffset(220, CELL.button),
 				Variant = "primary",
 				TextSize = Theme.TextSize.Small,
@@ -345,15 +347,17 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 				OnClick = postNow,
 			}),
 			small(scope, {
-				Position = UDim2.fromOffset(230, 0),
-				Size = UDim2.new(1, -230 - 128, 1, 0),
+				Name = "Target",
+				LayoutOrder = 2,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
 				Text = targetText,
-				TextColor3 = Theme.Paper.TextMuted,
+				TextColor3 = Theme.Paper.Text,
+				[Children :: any] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
 			}),
 			Button(scope, {
 				Name = "Set",
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.fromScale(1, 0),
+				LayoutOrder = 3, -- UI review 2: right after the target it sets
 				Size = UDim2.fromOffset(118, CELL.button),
 				TextSize = Theme.TextSize.Small,
 				Text = scope:Computed(function(use): string
@@ -569,7 +573,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Label,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				Visible = scope:Computed(function(use): boolean
 					local k = use(formKind)
 					return k ~= "invasion" and k ~= "worldboss"
@@ -924,7 +928,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
 			-- room at the edges for a chosen button's frame (owner 2026-12-09: "Wszystkie" was cut at the left)
@@ -945,7 +949,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 4,
-				ScrollBarImageColor3 = Theme.Paper.Label,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					hlist(scope, 6),
 					-- the chosen chip's frame is drawn outside it: room at the strip's ends

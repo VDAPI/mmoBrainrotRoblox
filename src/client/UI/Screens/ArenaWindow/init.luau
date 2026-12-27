@@ -44,6 +44,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local RewardChips = require(script.RewardChips)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local TierCrest = require(script.Parent.Parent.Components.TierCrest)
@@ -517,6 +518,16 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		})
 	end
 
+	-- the same with the party's own reason in 3 vs 3
+	local function blocked(use: Use, mode: string): string?
+		local reason = reasonFor(use, mode)
+		if reason == nil and mode == "3v3" then
+			local _, err = team3(use)
+			return err
+		end
+		return reason
+	end
+
 	-- S127: the scope of the queue (all servers, or this server only) from the queue entry or the window's status
 	local function queueScope(use: Use): string
 		local q = use(liveValue).queue
@@ -584,7 +595,10 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		if bracket and waiting then
 			scopeText ..= ` · {Text.get(use, "arena.waiting", { n = waiting })}`
 		end
-		table.insert(items, label(s, nextOrder(), scopeText, nil, Theme.Paper.Heading))
+		local queued = type(q) == "table" and q.mode == chosen
+		if queued or not blocked(use, chosen) then
+			table.insert(items, label(s, nextOrder(), scopeText, nil, Theme.Paper.Heading))
+		end
 		if type(q) == "table" and q.mode == chosen and tonumber(q.typical) then
 			-- audit 2026-12-15 (P5): how long it usually takes (not the rating window); "searching wider" later
 			local n = ArenaWait.minutes(tonumber(q.typical) or 0)
@@ -655,16 +669,19 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 					)
 				end
 			else
-				local reason = reasonFor(use, mode.id)
+				local reason = blocked(use, mode.id)
 				-- review 2026-11-10: the button only puts the player in a queue, so it says so with the mode's name, as
 				-- the 3v3 one does: "Do kolejki 1 na 1" (arena.join.<mode>; "Graj" is entering the world)
 				local joinText: string
 				if mode.id == "3v3" then
-					local key, err = team3(use)
-					joinText = Text.get(use, key)
-					reason = reason or err
+					joinText = Text.get(use, (team3(use)))
 				else
 					joinText = Text.get(use, `arena.join.{mode.id}`)
+				end
+				-- why not over the button, in place of the queue's line (under it a phone cut it off)
+				if reason then
+					use(now) -- the penalty countdown ticks
+					table.insert(items, label(s, nextOrder(), props.ErrorText(reason), nil, Theme.Paper.Warning))
 				end
 				table.insert(
 					items,
@@ -679,10 +696,6 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 						end,
 					})
 				)
-				if reason then
-					use(now) -- the penalty countdown ticks
-					table.insert(items, label(s, nextOrder(), props.ErrorText(reason), nil, Theme.Paper.Warning))
-				end
 			end
 		end
 		-- the fight on the sand now (a ranked match or a duel) and the spectators' seats
@@ -917,6 +930,9 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 	-- shows them)
 	local view = ViewSize.new(scope)
 	local shopHead = Theme.Stroke.Room + WindowFrame.tabStrip(true).height + 12 + 8
+	local low = scope:Computed(function(use): boolean
+		return use(touch) and use(PhoneLayout.Compact)
+	end)
 	local shopPage = scope:New("Frame")({
 		Name = "shop",
 		LayoutOrder = 4,
@@ -925,7 +941,8 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			-- the week line and the goal row stand over the vendor (ArenaWindow/Shop)
 			local least = VendorShop.MIN_HEIGHT + ArenaShop.HEAD
 			local h = if size then size.h - shopHead else least
-			return UDim2.new(1, 0, 0, math.max(least, h))
+			-- a phone has only the shelf's own scroll: the page is never higher than the view
+			return UDim2.new(1, 0, 0, if use(low) then h else math.max(least, h))
 		end),
 		BackgroundTransparency = 1,
 		Visible = scope:Computed(function(use): boolean
@@ -940,6 +957,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 			Buy = props.Buy,
 			ErrorText = props.ErrorText,
 			Preview = props.Preview,
+			Low = low,
 		}),
 	})
 
@@ -1238,7 +1256,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,

@@ -182,6 +182,7 @@ HudCover.Open = scope:Computed(function(use): boolean
 end)
 
 -- Whether an open window covers `item` now (for the life of `s`). Bind the item's Visible to `not covered`.
+-- UI review 2: a phone's death screen fills the layer, so it covers every one of them.
 function HudCover.covered(s: Scope, item: GuiObject): Fusion.Computed<boolean>
 	local last = s:Value(nil :: HudStack.Rect?)
 	local function measure()
@@ -196,6 +197,9 @@ function HudCover.covered(s: Scope, item: GuiObject): Fusion.Computed<boolean>
 	task.defer(measure)
 	return s:Computed(function(use): boolean
 		use(moved)
+		if use(HudCover.Dead) and use(PhoneLayout.Compact) then
+			return true
+		end
 		local rect = use(last)
 		if not rect then
 			return false

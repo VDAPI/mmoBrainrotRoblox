@@ -293,7 +293,7 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 4,
-			ScrollBarImageColor3 = Theme.Paper.Label,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				scope:New("UIPadding")({
@@ -313,7 +313,7 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.Paper.Label,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIPadding")({
 					PaddingRight = UDim.new(0, 8),

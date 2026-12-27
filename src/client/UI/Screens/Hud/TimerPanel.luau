@@ -80,11 +80,11 @@ local FAR = 20 * 3600 -- a start this far ahead shows its weekday
 -- (audit R01 P8, the server's rule in Logic/EventCalendar.bossBlocks)
 local bossDone: { [string]: boolean } = {}
 
--- "0:52" under a day, "2d 5h" for longer
+-- "0:52" under a day, "2 d 5 h" for longer
 local function countdown(left: number): string
 	left = math.max(0, left)
 	if left >= 86400 then
-		return `{math.floor(left / 86400)}d {math.floor((left % 86400) / 3600)}h`
+		return `{math.floor(left / 86400)} d {math.floor((left % 86400) / 3600)} h`
 	end
 	return string.format("%d:%02d", math.floor(left / 3600), math.floor((left % 3600) / 60))
 end

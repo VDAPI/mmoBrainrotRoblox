@@ -31,6 +31,7 @@ local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
+local Scale = require(script.Parent.Parent.Scale)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
@@ -234,6 +235,17 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 		return #(use(props.Warnings) or {}) > 0
 	end)
 
+	local function startAt(): number
+		local chosen = Fusion.peek(props.Selected)
+		for i, area in AreaAdvice.sorted(Fusion.peek(props.MapId) or "") do
+			if area.id == chosen then
+				local height = if Fusion.peek(compact) then A.compactRow else A.row
+				return math.max(0, i - 3) * (height + A.rowGap) * Fusion.peek(Scale.Value) -- screen pixels
+			end
+		end
+		return 0
+	end
+
 	local content = {
 		scope:New("Frame")({
 			Name = "AreaPicker",
@@ -281,12 +293,14 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 					LayoutOrder = 3,
 					-- the rest of the body above the footer, whatever the warnings take
 					Size = UDim2.fromScale(1, 0),
+					-- UI review 2: opens with the preselected area in view, two rows over it
+					CanvasPosition = Vector2.new(0, startAt()),
 					CanvasSize = UDim2.new(),
 					AutomaticCanvasSize = Enum.AutomaticSize.Y,
 					BackgroundTransparency = 1,
 					BorderSizePixel = 0,
 					ScrollBarThickness = 6,
-					ScrollBarImageColor3 = Theme.Paper.Label,
+					ScrollBarImageColor3 = Theme.Brass.Frame,
 					[Children] = {
 						scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
 						scope:New("UIListLayout")({

@@ -99,13 +99,17 @@ function BackpackSlots.new(scope: Scope, props: Props, free: Fusion.Computed<num
 			scope:New("TextLabel")({
 				Name = "Count",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(1, -6, 0, 6),
-				Size = UDim2.fromOffset(22, 22),
+				Position = UDim2.new(1, -3, 0, 3),
+				-- UI review 2: full = the red rim and a red dot, the number only while there is room left
+				Size = scope:Computed(function(use): UDim2
+					local side = if use(full) then 10 else 20
+					return UDim2.fromOffset(side, side)
+				end),
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(full) then Theme.Badge.Urgent else Theme.Iron.Sunken
 				end),
 				Text = scope:Computed(function(use): string
-					return if use(full) then "!" else tostring(use(free) or "")
+					return if use(full) then "" else tostring(use(free) or "")
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,

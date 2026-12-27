@@ -930,7 +930,10 @@ function SkillController.Usable(skillId: string): (boolean, boolean, boolean)
 			perMana or 0
 		) ~= nil
 	end
-	local inRange = skill.target ~= "enemy" or SkillController.TargetDistance() <= (def.range or 10) + 2
+	-- UI review 2: with no target nothing is out of range (the bar was half red at rest)
+	local inRange = skill.target ~= "enemy"
+		or targetModel() == nil
+		or SkillController.TargetDistance() <= (def.range or 10) + 2
 	-- S143: a base skill with its own weapon (Shield Bash: a shield) too
 	local pathOk = (skill.path == nil and skill.weapon == nil)
 		or Paths.skillUsable(c, skill.id, Paths.weaponTypesOf(c.equipment))

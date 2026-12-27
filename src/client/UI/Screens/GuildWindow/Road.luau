@@ -265,7 +265,7 @@ function Road.new(scope: Scope, guild: Fusion.Value<any>, order: number): Instan
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = BAR,
-				ScrollBarImageColor3 = Theme.Paper.Border,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					s:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,

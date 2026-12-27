@@ -47,6 +47,7 @@ local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 local Toggle = require(script.Parent.Parent.Parent.Components.Toggle)
+local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -57,18 +58,15 @@ type PlanInfo = { plan: StatPlan.Plan, pathKey: string? }
 export type Props = {
 	-- { str, dex, int, vit } points reserved but not yet confirmed.
 	Pending: Fusion.Value<{ [string]: number }>,
-	Compact: boolean?, -- a narrow column: the controls under the name
+	Compact: boolean?, -- a narrow column: smaller buttons and name, still one line
 	Touch: boolean?, -- touch targets: the buttons under the stats 44 high (UI-ZASADY: ButtonHeightSmall only on PC)
 	Preview: StatPreview.Preview?, -- the derived values with the reservation (the effect line, P4)
 }
 
 local HOLD_DELAY = 0.35
-local ROW = CharacterSections.STAT_ROW
-local ROW_HEIGHT = ROW.button -- a row with free points: the − / + buttons are square
-local VALUE_WIDTH = ROW.value
 local HEAD_HEIGHT = 24
 local LINE_HEIGHT = 32 -- a stat's row without free points: the name and the value on one line (Theme PanelLine)
-local STAR_WIDTH = 18 -- P4: the ★ slot before every name
+local STAR_WIDTH = 14 -- P4: the ★ slot before every name
 local ROW_PAD = 6 -- the derived list's rows' side room (DerivedList ROW_PAD): the values end in one line
 local EFFECT_LIMIT = 4 -- P4: the most rows the effect line lists (and the power)
 
@@ -97,6 +95,7 @@ local function stepButton(
 	scope: Scope,
 	glyph: string,
 	layoutOrder: number,
+	size: Vector2,
 	step: () -> boolean,
 	enabled: Fusion.UsedAs<boolean>,
 	visible: Fusion.UsedAs<boolean>
@@ -128,7 +127,7 @@ local function stepButton(
 		Name = glyph,
 		LayoutOrder = layoutOrder,
 		Visible = visible,
-		Size = UDim2.fromOffset(ROW_HEIGHT, ROW_HEIGHT),
+		Size = UDim2.fromOffset(size.X, size.Y),
 		AutoButtonColor = false,
 		BackgroundColor3 = Theme.Paper.Raised,
 		BackgroundTransparency = scope:Computed(function(use): number
@@ -258,6 +257,11 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 		return CharacterSections.suggestShown(if type(n) == "number" then n else nil, use(planInfo) ~= nil)
 	end)
 	local compact = props.Compact == true
+	local touch = props.Touch == true
+	-- the row's parts: the − / + buttons, the value between them
+	local parts = CharacterSections.statRow(compact, touch)
+	local rowHeight = parts.height
+	local stepSize = Vector2.new(parts.button, parts.height)
 	local buttonHeight = if props.Touch then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
 	-- the share of the row: Cancel, the suggestion, Confirm (without the suggestion, or with it on its own line in a
 	-- compact column, Cancel and Confirm take it all)
@@ -374,91 +378,82 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 		local weak = scope:Computed(function(use): boolean
 			return use(mark) == "weak" and use(controlsOn)
 		end)
-		-- the name with its "i" on one line (compact: the controls under it while there are points); in a wide column it
-		-- takes what the controls leave, so the row is filled and the name starts at its left edge with or without them
+		-- the name (the ★ of the plan's stats before it) takes what the controls leave, so the row is filled and the name
+		-- starts at its left edge with or without them; what the stat raises, with the numbers, is its tooltip on PC and
+		-- the section's "i" everywhere (UI review 2: one line and no "i" per stat)
+		local tip = scope:Computed(function(use): string
+			local lines = {
+				Text.get(use, `stat.{id}`),
+				Text.get(use, `stat.{id}.short`),
+				Text.get(use, `stat.{id}.desc`, descArgs[id]),
+			}
+			local m = use(mark)
+			if m == "main" then
+				table.insert(lines, Text.get(use, "character.points.main"))
+			elseif m == "weak" then
+				table.insert(lines, Text.get(use, `character.weak.{id}`))
+			end
+			return table.concat(lines, "\n")
+		end)
 		local label = scope:New("Frame")({
 			Name = "Label",
 			LayoutOrder = 1,
-			Size = if compact
-				then UDim2.new(1, 0, 0, HEAD_HEIGHT)
-				else scope:Computed(function(use): UDim2
-					return UDim2.new(1, -CharacterSections.statControls(use(controlsOn)), 1, 0)
-				end),
+			Size = scope:Computed(function(use): UDim2
+				return UDim2.new(1, -CharacterSections.statControls(use(controlsOn), compact, touch), 1, 0)
+			end),
 			BackgroundTransparency = 1,
+			Active = true,
 			[Children] = {
-				scope:New("Frame")({
-					Name = "Head",
-					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.fromScale(0, 0.5),
-					Size = UDim2.new(1, 0, 0, HEAD_HEIGHT),
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 4),
+				}),
+				-- P4: the slot stays empty on the other stats, so the names start in one line
+				ArtIcon(scope, {
+					Name = "Star",
+					LayoutOrder = 0,
+					Size = UDim2.fromOffset(STAR_WIDTH, STAR_WIDTH),
+					Key = scope:Computed(function(use): string?
+						return if use(mark) == "main" then UiArt.hudIcon("star") else nil
+					end),
+					Glyph = scope:Computed(function(use): string
+						return if use(mark) == "main" then "★" else ""
+					end),
+					GlyphColor = Theme.Paper.Accent,
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Caption },
+				}),
+				scope:New("TextLabel")({
+					Name = "Name",
+					LayoutOrder = 1,
+					Size = UDim2.new(1, -(STAR_WIDTH + 4), 0, HEAD_HEIGHT),
 					BackgroundTransparency = 1,
-					[Children] = {
-						scope:New("UIListLayout")({
-							FillDirection = Enum.FillDirection.Horizontal,
-							VerticalAlignment = Enum.VerticalAlignment.Center,
-							SortOrder = Enum.SortOrder.LayoutOrder,
-							Padding = UDim.new(0, 6),
-						}),
-						-- P4: the ★ of the plan's stats; the slot stays empty on the others, so the names start in one line
-						ArtIcon(scope, {
-							Name = "Star",
-							LayoutOrder = 0,
-							Size = UDim2.fromOffset(STAR_WIDTH, STAR_WIDTH),
-							Key = scope:Computed(function(use): string?
-								return if use(mark) == "main" then UiArt.hudIcon("star") else nil
-							end),
-							Glyph = scope:Computed(function(use): string
-								return if use(mark) == "main" then "★" else ""
-							end),
-							GlyphColor = Theme.Paper.Accent,
-							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
-						}),
-						scope:New("TextLabel")({
-							Name = "Name",
-							LayoutOrder = 1,
-							Size = UDim2.fromScale(0, 1),
-							AutomaticSize = Enum.AutomaticSize.X,
-							BackgroundTransparency = 1,
-							Text = Text.T(scope, `stat.{id}`),
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Body,
-							-- a stat the weapon does not use is grey while points wait (its note under the row)
-							TextColor3 = scope:Computed(function(use): Color3
-								return if use(weak) then Theme.Paper.TextMuted else Theme.Paper.Text
-							end),
-							TextXAlignment = Enum.TextXAlignment.Left,
-						}),
-						-- owner 2026-10-21 / 2026-11-10: what the stat raises and what one point gives, with the numbers
-						InfoTip.new(scope, {
-							LayoutOrder = 2,
-							Title = Text.T(scope, `stat.{id}`),
-							Text = scope:Computed(function(use): string
-								local raises = Text.get(use, `stat.{id}.short`)
-								local text = `{raises}\n{Text.get(use, `stat.{id}.desc`, descArgs[id])}`
-								if use(mark) == "main" then
-									return `{Text.get(use, "character.points.main")}\n{text}`
-								end
-								return text
-							end),
-						}),
-					},
+					Text = Text.T(scope, `stat.{id}`),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = if compact then Theme.TextSize.Small else Theme.TextSize.Body,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					-- a stat the weapon does not use is grey while points wait
+					TextColor3 = scope:Computed(function(use): Color3
+						return if use(weak) then Theme.Paper.TextMuted else Theme.Paper.Text
+					end),
+					TextXAlignment = Enum.TextXAlignment.Left,
 				}),
 			},
 		})
-		-- in a wide column the name is in this list too (from the left); a compact row's controls have their own frame,
-		-- on the right under the name
+		Tooltip.attach(scope, label :: GuiObject, tip)
 		local controls: { Instance } = {
 			scope:New("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
-				HorizontalAlignment = if compact then Enum.HorizontalAlignment.Right else Enum.HorizontalAlignment.Left,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, ROW.gap),
+				Padding = UDim.new(0, parts.gap),
 			}),
 			stepButton(
 				scope,
 				"−",
 				2,
+				stepSize,
 				function()
 					return change(id, -1)
 				end,
@@ -471,7 +466,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				Name = "Value",
 				LayoutOrder = 3,
 				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(VALUE_WIDTH, if use(controlsOn) then ROW_HEIGHT else LINE_HEIGHT)
+					return UDim2.fromOffset(parts.value, if use(controlsOn) then rowHeight else LINE_HEIGHT)
 				end),
 				BackgroundTransparency = 1,
 				RichText = true,
@@ -483,7 +478,9 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 						elseif type(base) == "table" then base[id]
 						else 0
 					local plus = use(added)
-					if plus > 0 then
+					if plus > 0 and compact then
+						return `<font color="{Theme.hex(Theme.Paper.Success)}">{shown + plus}</font>`
+					elseif plus > 0 then
 						return `{shown + plus} <font color="{Theme.hex(Theme.Paper.Success)}">(+{plus})</font>`
 					end
 					return tostring(shown)
@@ -491,12 +488,16 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Large,
 				TextColor3 = Theme.Paper.Heading,
-				TextXAlignment = Enum.TextXAlignment.Right, -- owner 2026-12-15: the numbers end in one line
+				-- owner 2026-12-15: the numbers end in one line; between narrow buttons they stand in the middle
+				TextXAlignment = scope:Computed(function(use): Enum.TextXAlignment
+					return if compact and use(controlsOn) then Enum.TextXAlignment.Center else Enum.TextXAlignment.Right
+				end),
 			}),
 			stepButton(
 				scope,
 				"+",
 				4,
+				stepSize,
 				function()
 					return change(id, 1)
 				end,
@@ -506,44 +507,15 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				controlsOn
 			),
 		}
-		local row = if compact
-			then scope:New("Frame")({
-				Name = "Row",
-				LayoutOrder = 1,
-				Size = scope:Computed(function(use): UDim2
-					-- the controls under the name only while there are points; else the value on the name's line
-					return UDim2.new(
-						1,
-						0,
-						0,
-						if use(controlsOn) then HEAD_HEIGHT + Theme.Padding.Tiny + ROW_HEIGHT else LINE_HEIGHT
-					)
-				end),
-				BackgroundTransparency = 1,
-				[Children] = {
-					label,
-					scope:New("Frame")({
-						Name = "Controls",
-						AnchorPoint = Vector2.new(0, 1),
-						Position = UDim2.fromScale(0, 1),
-						Size = scope:Computed(function(use): UDim2
-							return UDim2.new(1, 0, 0, if use(controlsOn) then ROW_HEIGHT else LINE_HEIGHT)
-						end),
-						BackgroundTransparency = 1,
-						[Children] = controls,
-					}),
-				},
-			})
-			else scope:New("Frame")({
-				Name = "Row",
-				LayoutOrder = 1,
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 0, if use(controlsOn) then ROW_HEIGHT else LINE_HEIGHT)
-				end),
-				BackgroundTransparency = 1,
-				[Children] = { label, controls :: any },
-			})
-		-- the row, and under it while points wait the note of a stat the weapon does not use (P4)
+		local row = scope:New("Frame")({
+			Name = "Row",
+			LayoutOrder = 1,
+			Size = scope:Computed(function(use): UDim2
+				return UDim2.new(1, 0, 0, if use(controlsOn) then rowHeight else LINE_HEIGHT)
+			end),
+			BackgroundTransparency = 1,
+			[Children] = { label, controls :: any },
+		})
 		table.insert(
 			rows,
 			scope:New("Frame")({
@@ -553,29 +525,11 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
 				[Children] = {
-					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
 					scope:New("UIPadding")({
 						PaddingLeft = UDim.new(0, ROW_PAD),
 						PaddingRight = UDim.new(0, ROW_PAD),
 					}),
 					row,
-					scope:New("TextLabel")({
-						Name = "Note",
-						LayoutOrder = 2,
-						Visible = weak,
-						Size = UDim2.fromScale(1, 0),
-						AutomaticSize = Enum.AutomaticSize.Y,
-						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							return if use(weak) then Text.get(use, `character.weak.{id}`) else ""
-						end),
-						TextWrapped = true,
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Paper.Warning,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						[Children] = scope:New("UIPadding")({ PaddingLeft = UDim.new(0, STAR_WIDTH + 6) }),
-					}),
 				},
 			})
 		)
@@ -610,7 +564,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 			rows :: any,
 			scope:New("TextLabel")({
 				Name = "Points",
-				LayoutOrder = 9,
+				LayoutOrder = 0, -- UI review 2: over the stats they are for
 				Size = UDim2.new(1, 0, 0, 30),
 				BackgroundTransparency = 1,
 				Visible = hasPoints, -- owner 2026-11-10: "Wolne punkty" only with points to spend

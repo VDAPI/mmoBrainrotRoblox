@@ -301,18 +301,18 @@ export type SmithCraft = {
 }
 
 GearLayout.CRAFT = table.freeze({
-	row = 70,
-	icon = 56,
+	row = 74,
+	icon = 60,
 	button = 48,
-	compactRow = 58,
-	compactIcon = 44,
+	compactRow = 62,
+	compactIcon = 48,
 	gap = 6, -- between the rows
 	inset = 10, -- the list's right padding, clear of its scroll bar
 	forge = 130, -- "Wykuj", `edge` in from the row's right end
 	edge = 8,
 	gold = 104, -- the gold, left of "Wykuj" on the name's line (2026-12-11: six digits, Mythic recipes)
 	-- 2026-12-10: a material chip under the name: its small slot, 3 px, "have/need" (Small 17), `chipGap` apart
-	chipIcon = 22,
+	chipIcon = 28,
 	chipText = 64, -- 2026-12-11: the widest "have/need" a chip takes (chips size to their text)
 	chipGap = 8,
 	-- owner 2026-12-27: every rarity in one list, a header of this height over each one's rows
@@ -495,7 +495,7 @@ GearLayout.WARDROBE = table.freeze({
 	leftTablet = 380,
 	leftShare = 0.2625, -- of a phone's width (262 of 998)
 	turnLift = 12, -- the half-turn button over the row of sets
-	setsButton = 98,
+	setsButton = 78, -- UI review 2: narrow and at the view's edge, off the figure's legs
 	card = 112,
 	cardCompact = 64,
 	room = 4, -- a tile's frame is drawn outside it
@@ -559,7 +559,7 @@ function GearLayout.wardrobe(area: Size, touch: boolean, compact: boolean): Ward
 		swatches = rect(column.left, column.top + hit + gap, column.left + hit, turn.top - gap),
 		sets = sets,
 		setsButton = if compact
-			then rect(column.right - W.setsButton, column.bottom - hit, column.right, column.bottom)
+			then rect(column.right + 5 - W.setsButton, column.bottom - hit, column.right + 5, column.bottom)
 			else nil,
 		control = control,
 		shelf = shelf,

@@ -48,6 +48,7 @@ local Scale = require(script.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Sounds)
 local InfoTip = require(script.Parent.InfoTip)
 local Theme = require(script.Parent.Parent.Theme)
+local TouchPad = require(script.Parent.TouchPad)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
 local Wood = require(script.Parent.Parent.Wood)
 
@@ -114,7 +115,11 @@ export type Props = {
 
 -- Owner 2026-12-09: the room kept for a header action (the phone's switch to and from the backpack) on each side of the
 -- centred title plaque, and the gap between the plaque and the buttons.
-local ACTION_ROOM = 140
+local ACTION_ROOM = 152
+-- UI review 2: a button in the left corner is this tall, inside the band (its touch area stays 44), and stands this far
+-- past the frame's plank.
+local ACTION_HEIGHT = 30
+local ACTION_INSET = 4
 local PLAQUE_GAP = 12
 -- HUD R02: the (?) disc's drawn diameter (the mock-up's 30 at ~85% of 1080p; its target is the ×'s 44).
 local HELP_SIZE = 30
@@ -122,14 +127,18 @@ local HELP_SIZE = 30
 local PLAQUE_MARGIN = 6
 
 -- A title bar button (a stone face, as wide as its one line of text).
-local function headerButton(scope: Scope, action: HeaderAction, compact: Fusion.StateObject<boolean>): Instance
+local function headerButton(scope: Scope, action: HeaderAction): Instance
 	local hovered = scope:Value(false)
 	local pressed = scope:Value(false)
-	return scope:New("TextButton")({
+	local function click()
+		Sounds.play("click")
+		action.OnClick()
+	end
+	local button = scope:New("TextButton")({
 		Name = action.Name or "HeaderAction",
 		LayoutOrder = 1,
 		Visible = action.Visible,
-		Size = UDim2.fromOffset(0, WindowFrame.CLOSE),
+		Size = UDim2.fromOffset(0, ACTION_HEIGHT),
 		AutomaticSize = Enum.AutomaticSize.X,
 		AutoButtonColor = false,
 		BackgroundColor3 = scope:Computed(function(use): Color3
@@ -137,9 +146,7 @@ local function headerButton(scope: Scope, action: HeaderAction, compact: Fusion.
 		end),
 		Text = action.Text,
 		FontFace = Theme.Fonts.BodyBold,
-		TextSize = scope:Computed(function(use): number
-			return if use(compact) then Theme.TextSize.Small else Theme.TextSize.Body
-		end),
+		TextSize = Theme.TextSize.Small,
 		TextColor3 = Theme.Stone.Text,
 		TextWrapped = false,
 		ZIndex = 2,
@@ -156,10 +163,7 @@ local function headerButton(scope: Scope, action: HeaderAction, compact: Fusion.
 		[OnEvent("MouseButton1Up")] = function()
 			pressed:set(false)
 		end,
-		[OnEvent("Activated")] = function()
-			Sounds.play("click")
-			action.OnClick()
-		end,
+		[OnEvent("Activated")] = click,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
@@ -176,6 +180,8 @@ local function headerButton(scope: Scope, action: HeaderAction, compact: Fusion.
 			scope:New("UISizeConstraint")({ MinSize = Vector2.new(WindowFrame.CLOSE, 0) }),
 		},
 	})
+	TouchPad.attach(scope, button, click)
+	return button
 end
 
 -- The light of a scene's board: the board's own navy, a little lighter at two thirds (where a figure stands), darker at
@@ -541,12 +547,16 @@ local function Window(scope: Scope, props: Props): Instance
 								Padding = UDim.new(0, Theme.Padding.Small),
 							}),
 							scope:New("UIPadding")({
-								PaddingLeft = UDim.new(0, WindowFrame.CLOSE_INSET),
+								PaddingLeft = scope:Computed(function(use): UDim
+									if props.HeaderAction == nil and props.Corner == nil then
+										return UDim.new(0, WindowFrame.CLOSE_INSET)
+									end
+									local wood = if use(compact) then WindowFrame.WOOD_COMPACT else WindowFrame.WOOD
+									return UDim.new(0, wood + ACTION_INSET)
+								end),
 							}),
 							props.Corner :: any,
-							(
-									if props.HeaderAction then headerButton(scope, props.HeaderAction, compact) else {}
-								) :: any,
+							(if props.HeaderAction then headerButton(scope, props.HeaderAction) else {}) :: any,
 							(if props.Help
 								then scope:New("Frame")({
 									Name = "Help",

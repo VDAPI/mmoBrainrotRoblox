@@ -26,6 +26,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Button = require(script.Parent.Parent.Components.Button)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -142,6 +143,7 @@ type Item = {
 	now: string?, -- the "TERAZ" box's line (nil: no box)
 	nowCaption: string?,
 	target: QuestText.Target?,
+	place: (QuestText.Target | false)?, -- the row's place when it is not the target (false: none, the line names it)
 	focus: QuestTrack.Focus,
 	leadable: boolean,
 	rows: QuestRows.List?,
@@ -187,6 +189,16 @@ end
 local function npcTarget(npcId: string?): QuestText.Target?
 	local npc = Npcs.get(npcId or "")
 	return if npc then { map = npc.map, x = npc.position.x, z = npc.position.z, npc = npc.id } else nil
+end
+
+-- The middle of a hunting ground (nil: "any ground").
+local function areaTarget(areaId: string?): QuestText.Target?
+	local area, mapId = Areas.areaById(areaId or "")
+	if not area or not mapId then
+		return nil
+	end
+	local x, z = AreaAdvice.centre(area)
+	return { map = mapId, x = x, z = z }
 end
 
 -- An NPC's name ("?" when unknown).
@@ -557,7 +569,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				kind = quest.category or "side",
 				level = if quest.category == "boss" then at else quest.level,
 				active = false,
-				muted = true,
+				muted = not available,
 				title = Text.get(use, `quest.{quest.id}.title`),
 				line = if available then from else waits,
 				lineTone = "muted",
@@ -678,7 +690,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						caption = Text.get(use, `quest.journal.kind.{prefix}`),
 						now = if entry.claimed then nil else QuestGoal.format(goal),
 						nowCaption = Text.get(use, if done then "quest.journal.turnIn" else "quest.journal.now"),
-						target = if done and not entry.claimed then npcTarget(Contracts.BOARD) else nil,
+						target = if entry.claimed
+							then nil
+							elseif done then npcTarget(Contracts.BOARD)
+							else areaTarget((entry.objective :: any).area),
+						place = false,
 						focus = nil,
 						leadable = false,
 						rows = rows,
@@ -779,6 +795,9 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		for _, contract in Contracts.eligible(state, lvl) do
 			local here = atGiver and npcId ~= nil and Contracts.isGiver(npcId, contract)
 			local giver = npcId
+			-- the scout of the ground's own land when the player is there, else the Huntmaster in the city
+			local scout = Npcs.get(QuestText.contractScout(contract))
+			local from = if scout and scout.map == map then scout.id else Contracts.HUNTMASTER
 			table.insert(
 				huntOffers,
 				register({
@@ -786,20 +805,19 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					kind = "contract",
 					level = contract.level,
 					active = false,
-					muted = true,
 					title = QuestText.contractMonster(lookup, contract),
 					line = killCount(contract),
 					lineTone = "muted",
 					progress = Text.get(use, "quest.card.level", { level = contract.level }),
 					caption = Text.get(use, "quest.journal.kind.contract"),
-					now = kill(contract),
+					now = Text.get(use, "quest.getFrom", { npc = npcName(use, from) }),
 					nowCaption = Text.get(use, "quest.journal.take"),
-					target = QuestText.contractTarget(contract, nil, lvl, map),
+					target = npcTarget(from),
+					place = QuestText.contractTarget(contract, nil, lvl, map),
 					focus = nil,
 					leadable = false,
-					rows = QuestText.rows(use, contract.objectives, nil),
 					reward = contract.reward,
-					where = Text.get(use, "contract.whereTurnIn.short"),
+					where = QuestText.contractObjective(lookup, contract),
 					primary = if here and giver
 						then {
 							text = Text.get(use, "contract.accept"),
@@ -831,8 +849,9 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					progress = Text.get(use, "quest.card.level", { level = contract.level }),
 					caption = Text.get(use, "quest.journal.kind.contract"),
 					status = Text.get(use, "quest.card.level", { level = contract.level }),
-					now = objective,
+					now = Text.get(use, "quest.nextAt", { level = contract.level }),
 					nowCaption = Text.get(use, "quest.journal.take"),
+					where = objective,
 					focus = nil,
 					leadable = false,
 					reward = contract.reward,
@@ -1409,7 +1428,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 	local function build(scope: Scope, phone: boolean): { Instance }
 		-- the list of the open tab
 		local function rowOf(s: Scope, use: Fusion.Use, item: Item, order: number): Instance
-			local target = item.target
+			local target = if item.place ~= nil then item.place or nil else item.target
 			return QuestCard.row(s, {
 				Title = item.title,
 				Line = item.line,
@@ -1527,6 +1546,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 					scope:New("UIPadding")({
@@ -1550,7 +1570,8 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				end
 			end
 			-- the chapter / arc and the title (its "Lv N" at the right while out of reach)
-			if item.caption then
+			-- (a phone: the open tab names it, the buttons need the height)
+			if item.caption and not phone then
 				add(QuestCard.caption(s, item.caption, QuestCard.kindColor(item.kind)))
 			end
 			add(s:New("Frame")({
@@ -1838,6 +1859,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
 					scope:New("UIPadding")({
@@ -1901,7 +1923,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				end),
 				Text = if phone
 					then scope:Computed(function(use): string
-						return if use(tabArtShown) then "" else TAB_GLYPH[id] or "•"
+						-- the open tab says its name in the picture's place
+						return if use(isSelected)
+							then use(label)
+							elseif use(tabArtShown) then ""
+							else TAB_GLYPH[id] or "•"
 					end)
 					else label,
 				FontFace = Theme.Fonts.BodyBold,
@@ -1945,6 +1971,9 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 							Size = UDim2.fromOffset(22, 22),
 							Position = UDim2.fromScale(0.5, 0),
 							AnchorPoint = Vector2.new(0.5, 0),
+							Visible = scope:Computed(function(use): boolean
+								return not use(isSelected)
+							end),
 						}) :: any
 						else nil,
 					if phone
@@ -1991,6 +2020,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				ScrollBarThickness = 4,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 					scope:New("UIPadding")({

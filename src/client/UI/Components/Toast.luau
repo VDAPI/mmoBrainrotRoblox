@@ -12,7 +12,7 @@
 -- HUD R02 komunikaty P1 ("four volumes": a toast is the SPEECH volume): a pill as wide as its line (at most
 -- Logic/TopBand.TOAST_WIDTH, was 520 for every toast) with the kind's round sign at its left (success a drawn tick,
 -- warning "!", error a drawn cross, info "i"), so the kind does not hang on the edge's colour alone (colour-blind
--- players); the edge keeps the kind's colour.
+-- players). UI review 2: only the sign keeps the kind's colour; the plate is dark with a thin quiet brass edge.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -52,7 +52,7 @@ local Toast = {}
 
 local HINT_WAIT = 1.5 -- seconds a hint looks for its place (the window opens with a motion)
 
--- S135: an iron toast with a brass edge; the kind colours the edge (roles of the iron surface).
+-- S135: an iron toast with a brass edge; the kind colours its sign (roles of the iron surface).
 local ACCENT: { [Kind]: Color3 } = {
 	info = Theme.Brass.Line,
 	success = Theme.Iron.Success,
@@ -70,7 +70,6 @@ local INFO_WIDTH = 460
 local SIGN = 26
 local SIGN_GAP = 10
 local PILL_PAD = 10
-local PILL_RADIUS = UDim.new(0, 22)
 
 -- W28: callers toast a failed request as Text.now(err); "too fast" / "already done" answers
 -- (RequestGuard.SILENT: a merged double click, a rate limit, a slot the click before already emptied) show nothing.
@@ -201,7 +200,7 @@ end
 -- HUD R02 P1: the pill's width for `text` (Logic/TextCaps' generous model of the drawn line, the sign, the "i" and
 -- UI/Notify's padding), between TopBand.TOAST_MIN and TopBand.TOAST_WIDTH: a short line gets a short pill.
 function Toast.widthOf(text: string, info: boolean?): number
-	local line = TextCaps.width(TextCaps.plain(text), Theme.TextSize.Body) * 1.12
+	local line = TextCaps.width(TextCaps.plain(text), Theme.TextSize.Body)
 	local inset = SIGN + SIGN_GAP + (if info then ICON + ICON_GAP else 0)
 	local width = math.ceil(line + inset + 2 * Theme.Padding.Large)
 	return math.clamp(width, TopBand.TOAST_MIN, TopBand.TOAST_WIDTH)
@@ -216,11 +215,12 @@ local function view(text: string, kind: Kind, info: string?): (Scope, Live) -> I
 		local lead = SIGN + SIGN_GAP
 		local inset = if info then ICON + ICON_GAP else 0
 		local children: { Instance } = {
-			s:New("UICorner")({ CornerRadius = if live.phone then Theme.Corner.Small else PILL_RADIUS }),
+			s:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
 			s:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Normal,
-				Color = ACCENT[kind],
+				Thickness = Theme.Stroke.Thin,
+				Color = Theme.Brass.Line,
+				Transparency = 0.35,
 			}),
 			s:New("UIPadding")({
 				PaddingLeft = UDim.new(0, padL),
@@ -252,7 +252,7 @@ local function view(text: string, kind: Kind, info: string?): (Scope, Live) -> I
 			Name = "Toast",
 			Size = UDim2.fromScale(1, 1),
 			BackgroundColor3 = Theme.Iron.Surface,
-			BackgroundTransparency = 0.08,
+			BackgroundTransparency = 0.04,
 			[Children] = children,
 		}
 		if info == nil then

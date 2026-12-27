@@ -34,6 +34,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local BackpackPanel = require(script.Parent.BackpackPanel)
+local Button = require(script.Parent.Parent.Components.Button)
 local BuildSetSwitch = require(script.Parent.Parent.Components.BuildSetSwitch)
 local CharacterSections = require(ReplicatedStorage.Shared.Logic.CharacterSections)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
@@ -50,6 +51,7 @@ local Section = require(script.Parent.Parent.Components.Section)
 local StatAllocator = require(script.StatAllocator)
 local StatInsight = require(ReplicatedStorage.Shared.Logic.StatInsight)
 local StatPreview = require(script.StatPreview)
+local Stats = require(ReplicatedStorage.Shared.Data.Stats)
 local StatsJump = require(script.Parent.Parent.StatsJump)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -74,6 +76,10 @@ local GUTTER = LAYOUT.gutter
 local NARROW_GUTTER = LAYOUT.narrowGutter
 local TOUCH_SLOT = GearLayout.BACKPACK.touchSlot
 local TOUCH_GAP = 8
+-- UI review 2: a phone's left column: a short header with the way to the statistics, and all five rows of gear under it
+-- without a scroll
+local NARROW_SLOT = 50
+local NARROW_GAP = 4
 
 type Chooser = { open: Fusion.Value<boolean>, state: TitleChooser.ChooserState }
 
@@ -163,11 +169,66 @@ local function heroHeader(scope: Scope, touch: boolean, order: number): Instance
 	})
 end
 
-local function equipment(scope: Scope, props: Props, touch: boolean, order: number): Instance
+-- A phone's header: the name over the class and level, and the button that scrolls to the statistics under the gear.
+local function narrowHeader(scope: Scope, order: number, onStats: () -> ()): Instance
+	local name = State.Value({ "character", "name" })
+	local classId = State.Value({ "character", "class" })
+	local level = State.Value({ "character", "level" })
+	local statsWidth = 118
+	local function line(props: { [string]: any }): Instance
+		props.BackgroundTransparency = 1
+		props.TextXAlignment = Enum.TextXAlignment.Left
+		props.TextTruncate = Enum.TextTruncate.AtEnd
+		return scope:New("TextLabel")(props)
+	end
+	return scope:New("Frame")({
+		Name = "Header",
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+		BackgroundTransparency = 1,
+		[Children] = {
+			line({
+				Name = "CharName",
+				Size = UDim2.new(1, -(statsWidth + 6), 0, 24),
+				Text = scope:Computed(function(use): string
+					return use(name) or ""
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Body,
+				TextColor3 = Theme.Paper.Heading,
+			}),
+			line({
+				Name = "ClassLevel",
+				Position = UDim2.fromOffset(0, 24),
+				Size = UDim2.new(1, -(statsWidth + 6), 0, 20),
+				Text = scope:Computed(function(use): string
+					local class = Classes.get(use(classId) or "")
+					local className = if class then Text.get(use, class.nameKey) else ""
+					return Text.get(use, "charSelect.classLevel", { class = className, level = use(level) or 1 })
+				end),
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Text,
+			}),
+			Button(scope, {
+				Name = "ToStats",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.fromOffset(statsWidth, Theme.Size.MinTouch),
+				Variant = "secondary",
+				TextSize = Theme.TextSize.Small,
+				Text = Text.T(scope, "character.section.stats"),
+				OnClick = onStats,
+			}),
+		},
+	})
+end
+
+local function equipment(scope: Scope, props: Props, touch: boolean, order: number, narrow: boolean?): Instance
 	return Equipment(scope, {
 		LayoutOrder = order,
-		SlotSize = if touch then TOUCH_SLOT else nil,
-		Gap = if touch then TOUCH_GAP else nil,
+		SlotSize = if narrow then NARROW_SLOT elseif touch then TOUCH_SLOT else nil,
+		Gap = if narrow then NARROW_GAP elseif touch then TOUCH_GAP else nil,
 		Unequip = props.Unequip,
 	})
 end
@@ -215,10 +276,18 @@ local function statsSection(scope: Scope, ctx: StatsCtx, compact: boolean, touch
 		Info = scope:Computed(function(use): string
 			local L = use(level)
 			local price = StatInsight.resetPrice(if type(L) == "number" then L else 1) or 0
-			return Text.get(use, "character.stats.info", {
-				points = Progression.statPointsPerLevel,
-				price = StatInsight.whole(price),
-			})
+			local lines = {}
+			for _, id in Stats.primary do
+				table.insert(lines, `<b>{Text.get(use, `stat.{id}`)}</b>: {Text.get(use, `stat.{id}.short`)}`)
+			end
+			table.insert(
+				lines,
+				Text.get(use, "character.stats.info", {
+					points = Progression.statPointsPerLevel,
+					price = StatInsight.whole(price),
+				})
+			)
+			return table.concat(lines, "\n")
 		end),
 		Children = {
 			scope:New("Frame")({
@@ -343,7 +412,7 @@ local function column(
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({
 				SortOrder = Enum.SortOrder.LayoutOrder,
@@ -434,8 +503,8 @@ local function narrowLayout(
 				return UDim2.new(0, c.left.right, 1, 0)
 			end),
 			{
-				heroHeader(scope, true, 1),
-				equipment(scope, props, true, 2),
+				narrowHeader(scope, 1, StatsJump.request),
+				equipment(scope, props, true, 2, true),
 				powerCard(scope, ctx, compact, 3),
 				statsSection(scope, ctx, compact, true, 4),
 				derivedSections(scope, ctx, true, 4) :: any, -- 5..8, "Pokaż wszystkie" 9
@@ -555,16 +624,9 @@ local function CharacterWindow(scope: Scope, props: Props): Fusion.Child
 			local col = root:FindFirstChild(name)
 			local stats = col and col:FindFirstChild("Stats")
 			if col and col:IsA("ScrollingFrame") and stats and stats:IsA("GuiObject") then
-				local scale = 1
-				local node: Instance? = col
-				while node do
-					local uiScale = node:FindFirstChildOfClass("UIScale")
-					if uiScale then
-						scale *= uiScale.Scale
-					end
-					node = node.Parent
-				end
-				local y = (stats.AbsolutePosition.Y - col.AbsolutePosition.Y) / math.max(scale, 0.01)
+				-- CanvasPosition is in screen pixels, as the absolute positions are (divided by the UI's scale, a phone
+				-- scrolled past the first statistic)
+				local y = stats.AbsolutePosition.Y - col.AbsolutePosition.Y
 				col.CanvasPosition = Vector2.new(0, math.max(0, col.CanvasPosition.Y + y - Theme.Padding.Small))
 			end
 		end

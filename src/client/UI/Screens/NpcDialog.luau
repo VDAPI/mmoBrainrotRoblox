@@ -31,6 +31,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Net = require(ReplicatedStorage.Shared.Net)
+local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
 local NpcQuests = require(script.Parent.Parent.NpcQuests)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
@@ -76,7 +77,8 @@ local GOSSIP_LINES = 3
 local SIDE_ROW = 56 -- a matter in the side column: its title on two lines
 local NAME_LINE = 26 -- a further line of a long name, and of a long role, under the bust
 local ROLE_LINE = 18
-local HOME_BUTTON = 380 -- a service of the home on PC
+local LATER_ORDER = 300 -- "Później" stands under the services
+local SERVICE_ROW = 56 -- a service of the home on PC
 local HIDDEN_SERVICES: { [string]: boolean } = { story = true, talk = true }
 local FLASH_TIME = 1.6 -- seconds the reward of a hand-in stays over the next matter
 local CONTINUE_WAIT = 1.5 -- seconds to wait for the state of an accept / hand-in before moving on anyway
@@ -204,7 +206,8 @@ local function listRow(
 	title: string,
 	muted: boolean,
 	strong: boolean,
-	onClick: () -> ()
+	onClick: () -> (),
+	textSize: number?
 ): Instance
 	return s:New("TextButton")({
 		Name = "Matter",
@@ -245,7 +248,7 @@ local function listRow(
 					then `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{tag}</font>  {title}`
 					else title,
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = if tag == "" then Theme.TextSize.Small else Theme.TextSize.Body,
+				TextSize = textSize or if tag == "" then Theme.TextSize.Small else Theme.TextSize.Body,
 				TextColor3 = if muted then Theme.Paper.TextMuted else Theme.Paper.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
@@ -449,17 +452,18 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	end)
 
 	-- The NPC's matters as list rows (talk steps, then the quests of UI/NpcQuests), without the one on show.
-	-- `side`: the narrow column's rows, without the category.
-	local function matterRows(use: Fusion.Use, s: Scope, first: number, side: boolean?): { Instance }
+	-- `side`: the narrow column's rows, without the category. Second: whether any of them can be done now.
+	local function matterRows(use: Fusion.Use, s: Scope, first: number, side: boolean?): ({ Instance }, boolean)
 		local height = if side then SIDE_ROW else Theme.Size.RowHeight
 		local d = use(def)
 		local list: { Instance } = {}
-		-- owner 2026-12-27: only what can be done here now; what comes later is folded under it, the lowest level first
+		-- owner 2026-12-27: only what can be done here now; what comes later is folded at the end, the lowest level first
 		local later: { Instance } = {}
 		if not d then
-			return list
+			return list, false
 		end
 		local lvl = use(level) or 1
+		local ready = false
 		local current = use(matter)
 		local order = first
 		local cls = use(class)
@@ -469,6 +473,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				continue
 			end
 			order += 1
+			ready = true
 			local category = Quests.categoryOf(step.quest) or step.kind
 			table.insert(
 				list,
@@ -500,6 +505,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				continue
 			end
 			order += 1
+			ready = ready or row.mode ~= "later"
 			local style = MARK[row.mode]
 			local contract = if row.kind == "contract" then Quests.Contracts.get(row.id) else nil
 			-- S134k: several hunting contracts in one row ("Hunting contracts: 4")
@@ -521,6 +527,16 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			-- final UI review 2026-11-11: the quest's category, the word its window, the map's card and the journal's tab
 			-- use ("GŁÓWNE", never "FABUŁA" here and "GŁÓWNE" one tap later)
 			local tag = if side then "" else TextCase.upper(Text.get(use, `quest.tab.{row.category}`))
+			-- a title a little too long for the side column's one line gets there a step smaller, a longer one wraps
+			local label = `{title}{suffix}`
+			local fit: number? = nil
+			if side then
+				local room = use(layout).side - Theme.Stroke.Room - 10 - 42
+				local least = Theme.TextSize.Small - 2
+				if TextMeasure.width(use, label, Theme.Fonts.BodyBold, least) <= room then
+					fit = TextMeasure.fitSize(use, label, Theme.Fonts.BodyBold, Theme.TextSize.Small, least, room)
+				end
+			end
 			table.insert(
 				if row.mode == "later" then later else list,
 				listRow(
@@ -530,7 +546,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					style.glyph,
 					style.color,
 					tag,
-					`{title}{suffix}`,
+					label,
 					row.mode == "later",
 					row.mode == "turnIn" or row.mode == "offer",
 					function()
@@ -539,7 +555,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 						else
 							show(m)
 						end
-					end
+					end,
+					fit
 				)
 			)
 		end
@@ -550,41 +567,64 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					Id = "npcLater",
 					Title = Text.get(use, "quest.later.title", { n = #later }),
 					Children = later,
-					LayoutOrder = order + 1,
+					LayoutOrder = LATER_ORDER,
 				})
 			)
 		end
-		return list
+		return list, ready
 	end
 
-	-- `width`: the home's pane on PC lists them narrower than itself.
-	local function serviceButtons(
-		use: Fusion.Use,
-		s: Scope,
-		first: number,
-		primaryFirst: boolean,
-		width: number?
-	): { Instance }
+	local function serviceButton(s: Scope, service: ServiceRow, order: number, size: UDim2, primary: boolean): Instance
+		return Button(s, {
+			LayoutOrder = order,
+			Text = Text.T(s, service.key, service.args),
+			Variant = if primary then "primary" else "secondary",
+			Size = size,
+			Disabled = service.soon == true,
+			Reason = if service.soon then Text.T(s, Voyages.SOON_KEY) else nil,
+			OnClick = function()
+				if not service.soon then
+					props.OnService(service.id)
+				end
+			end,
+		})
+	end
+	-- The side column's services, one under another.
+	local function serviceButtons(use: Fusion.Use, s: Scope, first: number): { Instance }
 		local list: { Instance } = {}
 		for i, service in use(services) do
+			table.insert(list, serviceButton(s, service, first + i, UDim2.new(1, 0, 0, Theme.Size.ButtonHeight), false))
+		end
+		return list
+	end
+	-- The pane's services, two in a row (an odd first one the whole width), so a phone shows them all at once.
+	local function serviceRows(use: Fusion.Use, s: Scope, first: number, primaryFirst: boolean): { Instance }
+		local rows = use(services)
+		local list: { Instance } = {}
+		local height = if use(phone) then Theme.Size.ButtonHeight else SERVICE_ROW
+		local i = 1
+		while i <= #rows do
+			local pair = (#rows - i) % 2 == 1
+			local size = if pair then UDim2.new(0.5, -Theme.Padding.Small / 2, 1, 0) else UDim2.fromScale(1, 1)
 			table.insert(
 				list,
-				Button(s, {
+				s:New("Frame")({
+					Name = "Services",
 					LayoutOrder = first + i,
-					Text = Text.T(s, service.key, service.args),
-					Variant = if primaryFirst and i == 1 then "primary" else "secondary",
-					Size = if width
-						then UDim2.fromOffset(width, Theme.Size.ButtonHeight)
-						else UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
-					Disabled = service.soon == true,
-					Reason = if service.soon then Text.T(s, Voyages.SOON_KEY) else nil,
-					OnClick = function()
-						if not service.soon then
-							props.OnService(service.id)
-						end
-					end,
+					Size = UDim2.new(1, 0, 0, height),
+					BackgroundTransparency = 1,
+					[Children] = {
+						s:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+							Padding = UDim.new(0, Theme.Padding.Small),
+						}),
+						serviceButton(s, rows[i], 1, size, primaryFirst and i == 1),
+						if pair then serviceButton(s, rows[i + 1], 2, size, false) else nil :: any,
+					},
 				})
 			)
+			i += if pair then 2 else 1
 		end
 		return list
 	end
@@ -604,7 +644,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			return list
 		end
 		local l = use(visitLine)
-		local bubble = QuestDialog.bubble(s, 10, if l then lineText(use, l.key, l.args) else "", use(layout).bubble)
+		local bubble = QuestDialog.bubble(s, 10, if l then lineText(use, l.key, l.args) else "")
 		-- owner 2026-10-21: a greeting shortened to its first sentence keeps the rest behind an "i" (`<key>.info`)
 		if l and Locale.has(`{l.key}.info`, use(Text.Lang)) then
 			InfoTip.new(s, {
@@ -616,7 +656,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				bubble
 		end
 		table.insert(list, bubble)
-		local rows = matterRows(use, s, 20)
+		local rows, ready = matterRows(use, s, 20)
 		for _, row in rows do
 			table.insert(list, row)
 		end
@@ -635,7 +675,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				})
 			)
 		end
-		for _, button in serviceButtons(use, s, 200, #rows == 0, if use(phone) then nil else HOME_BUTTON) do
+		for _, button in serviceRows(use, s, 200, not ready) do
 			table.insert(list, button)
 		end
 		return list
@@ -651,7 +691,9 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		local reply = use(talkReply)
 		local said = reply ~= nil and reply.quest == step.quest
 		local category = Quests.categoryOf(step.quest) or step.kind
-		table.insert(list, QuestDialog.head(s, use, 10, category, Text.get(use, `quest.{step.quest}.title`), nil))
+		if not use(phone) then
+			table.insert(list, QuestDialog.head(s, use, 10, category, Text.get(use, `quest.{step.quest}.title`), nil))
+		end
 		local line: string
 		if said and reply then
 			local texts: { string } = {}
@@ -662,7 +704,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		else
 			line = Text.get(use, QuestTalk.openOf(step))
 		end
-		table.insert(list, QuestDialog.bubble(s, 11, line, use(layout).bubble))
+		table.insert(list, QuestDialog.bubble(s, 11, line))
 		if said then
 			return list
 		end
@@ -730,7 +772,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			return list
 		end
 		local rows = matterRows(use, s, 101)
-		local buttons = serviceButtons(use, s, 200, false)
+		local buttons = serviceRows(use, s, 200, false)
 		if #rows + #buttons == 0 then
 			return list
 		end
@@ -749,7 +791,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		if use(phone) or use(matter) == nil then
 			return {}
 		end
-		local list = serviceButtons(use, s, 0, false)
+		local list = serviceButtons(use, s, 0)
 		local rows = matterRows(use, s, 101, true)
 		if #rows > 0 then
 			table.insert(list, QuestDialog.caption(s, 100, Text.get(use, "quest.dialog.others")))
@@ -784,6 +826,31 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		return if suffix then Text.get(use, `npc.{d.id}.{suffix}`) else Text.get(use, d.nameKey)
 	end
 
+	-- the matter a phone's head row names in place of the NPC (the pane then starts with the line)
+	local phoneMatter = scope:Computed(function(use): { title: string, category: string, level: number?, low: boolean }?
+		local m = use(matter)
+		if not use(phone) or not m then
+			return nil
+		end
+		local row = m.row
+		if m.kind == "quest" and row then
+			return {
+				title = Text.get(use, `quest.{row.id}.title`),
+				category = row.category :: string,
+				level = row.level,
+				low = row.mode == "offer" and NpcMarks.isLow(row.level, tonumber(use(level)) or 1),
+			}
+		end
+		local step = use(talkStep)
+		return if step
+			then {
+				title = Text.get(use, `quest.{step.quest}.title`),
+				category = (Quests.categoryOf(step.quest) or step.kind) :: string,
+				level = nil :: number?,
+				low = false,
+			}
+			else nil
+	end)
 	-- the role; a phone also says what the NPC sells (shop audit 2026-12-15 P1: "Lekarka · Mikstury"), on PC the
 	-- service buttons say it
 	local roleText = scope:Computed(function(use): string
@@ -791,9 +858,19 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		if not d then
 			return ""
 		end
+		-- a phone names the open matter in the head row: its title over the NPC, the category and the level
+		local shown = use(phoneMatter)
+		if shown then
+			local category = `<font color="{Theme.hex(QuestDialog.categoryColor(shown.category))}">{TextCase.upper(
+				Text.get(use, `quest.tab.{shown.category}`)
+			)}</font>`
+			local at = if shown.level then `  {Text.get(use, "quest.dialog.level", { level = shown.level })}` else ""
+			return `{category}{at}  ·  {npcText(use)}`
+		end
 		local role = npcText(use, "role")
-		-- "Kowal Dorgan" says the role already
-		if string.find(string.lower(npcText(use)), string.lower(role), 1, true) then
+		-- "Kowal Dorgan", "Mistrz Areny" and a board say the role already
+		local name, low = string.lower(npcText(use)), string.lower(role)
+		if d.body == "board" or string.find(name, low, 1, true) or string.find(low, name, 1, true) then
 			role = ""
 		end
 		if d.offer and use(phone) then
@@ -882,7 +959,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			end),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
-				return npcText(use)
+				local shown = use(phoneMatter)
+				return if shown then shown.title else npcText(use)
 			end),
 			FontFace = Theme.Fonts.Display,
 			TextSize = scope:Computed(function(use): number
@@ -912,6 +990,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					else UDim2.fromOffset(l.side, 20 + math.max(0, use(nameFit).role))
 			end),
 			BackgroundTransparency = 1,
+			RichText = true,
 			Text = roleText,
 			TextWrapped = scope:Computed(function(use): boolean
 				return use(nameFit).role > 0
@@ -924,6 +1003,18 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			end),
 			TextTruncate = Enum.TextTruncate.AtEnd,
 		}),
+		-- S98: an offer far below the character pays less than hunting at its level
+		scope:Computed(function(use, s: Scope): Instance?
+			local shown = use(phoneMatter)
+			return if shown and shown.low
+				then InfoTip.new(s, {
+					Name = "LowInfo",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -Theme.Padding.Small, 0, Theme.Padding.Small),
+					Text = Text.get(use, "quest.lowLevel"),
+				})
+				else nil
+		end) :: any,
 		scope:New("ScrollingFrame")({
 			Name = "Others",
 			Visible = scope:Computed(function(use): boolean
@@ -946,6 +1037,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollBarThickness = 4,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIListLayout")({
 					SortOrder = Enum.SortOrder.LayoutOrder,
@@ -954,7 +1046,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				scope:New("UIPadding")({
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
-					PaddingRight = UDim.new(0, Theme.Stroke.Room),
+					PaddingRight = UDim.new(0, 10),
 				}),
 				sideRows :: any,
 			},
@@ -974,6 +1066,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIListLayout")({
 					SortOrder = Enum.SortOrder.LayoutOrder,

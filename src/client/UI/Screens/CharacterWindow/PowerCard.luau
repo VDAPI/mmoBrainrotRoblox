@@ -60,10 +60,10 @@ local TILES: { TileDef } = {
 		title = "character.card.defense",
 		-- armour: most monster hits are physical (magic resistance has its own row and the folded defence line)
 		value = function(values, level, _magic, mark)
-			return `−{StatInsight.short(CharacterPower.reduction("armor", values.armor or 0, level), mark)}%`
+			return `{StatInsight.short(CharacterPower.reduction("armor", values.armor or 0, level), mark)}%`
 		end,
-		sub = function(use, _values, level)
-			return Text.get(use, "character.card.defense.sub", { level = level })
+		sub = function(use)
+			return Text.get(use, "character.card.defense.sub")
 		end,
 	},
 	{

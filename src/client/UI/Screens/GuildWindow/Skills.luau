@@ -157,7 +157,7 @@ local function Skills(scope: Scope): Instance
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.Paper.Label,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				s:New("UIListLayout")({
 					SortOrder = Enum.SortOrder.LayoutOrder,

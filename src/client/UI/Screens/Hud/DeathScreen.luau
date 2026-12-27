@@ -417,7 +417,7 @@ type TileProps = {
 	OnClick: () -> (),
 }
 
--- One place tile: an iron face with a brass rim, the picked one in amber with "picked"; the key badge only where a
+-- One place tile: an iron face with a brass rim, the picked one in amber with a tick; the key badge only where a
 -- keyboard is.
 local function tile(scope: Scope, props: TileProps): Instance
 	local hovered = scope:Value(false)
@@ -477,14 +477,17 @@ local function tile(scope: Scope, props: TileProps): Instance
 			label(scope, {
 				Name = "Picked",
 				Visible = props.Selected,
+				-- UI review 2: a small tick in the corner (the word crowded the title)
 				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, -6, 0, 5),
-				Size = UDim2.fromOffset(80, 16),
-				TextXAlignment = Enum.TextXAlignment.Right,
-				Text = Text.T(scope, "death.tile.picked"),
+				Position = UDim2.new(1, -6, 0, 6),
+				Size = UDim2.fromOffset(18, 18),
+				BackgroundTransparency = 0,
+				BackgroundColor3 = Theme.Accent.Top,
+				Text = "✓",
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Tiny,
-				TextColor3 = Theme.Accent.Top,
+				TextColor3 = NAVY_SHADE,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			}),
 			label(scope, {
 				Name = "Title",
@@ -1218,10 +1221,21 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 								Size = UDim2.new(0.5, 0, 0, 24),
 								TextXAlignment = Enum.TextXAlignment.Right,
 								Text = scope:Computed(function(use): string
-									return Text.get(use, "death.owned", {
-										shards = Format.number(use(shards) or 0),
-										gold = Format.number(use(gold) or 0),
-									})
+									-- UI review 2: only the currency a price on the screen asks for
+									if use(canSkip) and not use(vipFree) and use(cost) > 0 then
+										return Text.get(
+											use,
+											"death.owned.shards",
+											{ shards = Format.number(use(shards) or 0) }
+										)
+									elseif use(hereCost) > 0 then
+										return Text.get(
+											use,
+											"death.owned.gold",
+											{ gold = Format.number(use(gold) or 0) }
+										)
+									end
+									return ""
 								end),
 								TextSize = Theme.TextSize.Tiny,
 								TextColor3 = FOOT_TEXT,

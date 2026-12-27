@@ -84,23 +84,26 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Fusion.Child
 
 	return {
 		scope:New("TextLabel")({
-			Size = UDim2.new(1, 0, 0, 30),
+			-- UI review 2: what a click costs and gives (it works at once)
+			Size = UDim2.new(1, 0, 0, 44),
 			BackgroundTransparency = 1,
-			Text = Text.T(scope, "scroll.unbind.pick"),
+			TextWrapped = true,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			Text = Text.T(scope, "scroll.unbind.pick_info"),
 			FontFace = Theme.Fonts.Body,
-			TextSize = Theme.TextSize.Body,
+			TextSize = Theme.TextSize.Small,
 			TextColor3 = Theme.Paper.Text,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		}),
 		scope:New("ScrollingFrame")({
-			Position = UDim2.fromOffset(0, 40),
-			Size = UDim2.new(1, 0, 1, -40),
+			Position = UDim2.fromOffset(0, 50),
+			Size = UDim2.new(1, 0, 1, -50),
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.Paper.Label,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIGridLayout")({
 					CellSize = UDim2.fromOffset(64, 64),

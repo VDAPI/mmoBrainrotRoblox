@@ -34,6 +34,9 @@ export type Props = {
 	-- HUD R02 (audit hud.pasek P2): the character lacks the resource now: a red plate with a light number (the one
 	-- state channel of "no mana / energy"; the slot dims its picture)
 	Short: Fusion.UsedAs<boolean>?,
+	-- UI review 2 (a bar slot: the cost and the key were two equal plates over the picture's lower third): the bare
+	-- outlined number, its plate only while the resource is short
+	Plain: boolean?,
 }
 
 -- Mana and health a touch lighter (towards the HUD text), so the number reads on the dark plate.
@@ -103,7 +106,7 @@ function CostBadge.new(scope: Scope, props: Props): Instance
 			return if use(short) then Theme.Badge.Urgent else Theme.Iron.Sunken
 		end),
 		BackgroundTransparency = scope:Computed(function(use): number
-			return if use(short) then 0 else Theme.BadgeAlpha
+			return if use(short) then 0 elseif props.Plain then 1 else Theme.BadgeAlpha
 		end),
 		Visible = scope:Computed(function(use): boolean
 			return use(badge) ~= nil
@@ -114,6 +117,9 @@ function CostBadge.new(scope: Scope, props: Props): Instance
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Thin,
+				Transparency = scope:Computed(function(use): number
+					return if props.Plain and not use(short) then 1 else 0
+				end),
 				Color = scope:Computed(function(use): Color3
 					local b = use(badge)
 					if use(short) then
@@ -137,7 +143,7 @@ function CostBadge.new(scope: Scope, props: Props): Instance
 				end),
 				TextColor3 = color,
 				TextStrokeColor3 = Theme.Shade,
-				TextStrokeTransparency = 0.1,
+				TextStrokeTransparency = if props.Plain then 0 else 0.1,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = size,
 				ZIndex = 5,

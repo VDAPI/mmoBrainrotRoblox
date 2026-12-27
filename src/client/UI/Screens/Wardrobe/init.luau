@@ -30,6 +30,7 @@ local Shelf = require(script.Shelf)
 local Text = require(script.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
+local TouchPad = require(script.Parent.Parent.Components.TouchPad)
 local ViewSize = require(script.Parent.Parent.ViewSize)
 local WardrobeStart = require(script.Parent.Parent.WardrobeStart)
 local Window = require(script.Parent.Parent.Components.Window)
@@ -44,6 +45,7 @@ export type Props = Model.Props
 -- Until the content is measured: the PC window under its title band.
 local AREA_PC: GearLayout.Size = { w = WindowFrame.WARDROBE.w, h = WindowFrame.WARDROBE.h - WindowFrame.HEADER }
 local PLATE_PAD = 10
+local CORNER_H = 30 -- the balance and its + stand inside the title band (UI review 2)
 
 local function Wardrobe(scope: Scope, props: Props?): Window.Parts
 	local startKind = WardrobeStart.kind
@@ -80,16 +82,28 @@ local function Wardrobe(scope: Scope, props: Props?): Window.Parts
 	local plate = scope:Computed(function(use): number
 		return 16 + 4 + TextMeasure.width(use, use(balance), Theme.Fonts.BodyBold, Theme.TextSize.Small) + 2 * PLATE_PAD
 	end)
-	local tall = scope:Computed(function(use): number
-		return if use(compact) then WindowFrame.HEADER_COMPACT else GearLayout.TOUCH
-	end)
 	local openShop = given.OpenShop
+	local function topUp()
+		if openShop then
+			openShop()
+		end
+	end
+	local plus = Button(scope, {
+		Name = "TopUp",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.fromScale(1, 0.5),
+		Size = UDim2.fromOffset(CORNER_H + 4, CORNER_H),
+		Text = "+",
+		Visible = openShop ~= nil,
+		OnClick = topUp,
+	})
+	TouchPad.attach(scope, plus, topUp)
 	local corner = scope:New("Frame")({
 		Name = "Balance",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.fromScale(0, 0.5),
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(use(plate) + 6 + use(tall), use(tall))
+			return UDim2.fromOffset(use(plate) + 6 + CORNER_H + 4, WindowFrame.CLOSE)
 		end),
 		BackgroundTransparency = 1,
 		[Children] = {
@@ -98,7 +112,7 @@ local function Wardrobe(scope: Scope, props: Props?): Window.Parts
 				AnchorPoint = Vector2.new(0, 0.5),
 				Position = UDim2.fromScale(0, 0.5),
 				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(use(plate), 34)
+					return UDim2.fromOffset(use(plate), CORNER_H)
 				end),
 				BackgroundColor3 = Theme.Paper.Sunken,
 				[Children] = {
@@ -122,21 +136,7 @@ local function Wardrobe(scope: Scope, props: Props?): Window.Parts
 					}),
 				},
 			}),
-			Button(scope, {
-				Name = "TopUp",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.fromScale(1, 0.5),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(use(tall), use(tall))
-				end),
-				Text = "+",
-				Visible = openShop ~= nil,
-				OnClick = function()
-					if openShop then
-						openShop()
-					end
-				end,
-			}),
+			plus,
 		},
 	})
 
@@ -152,7 +152,7 @@ local function Wardrobe(scope: Scope, props: Props?): Window.Parts
 		end),
 		Corner = corner,
 		CornerRoom = scope:Computed(function(use): number
-			return use(plate) + 6 + use(tall) + Theme.Padding.Small
+			return use(plate) + 6 + CORNER_H + 4 + 2 * Theme.Padding.Small
 		end),
 		Scene = {
 			Band = scope:Computed(function(use): number

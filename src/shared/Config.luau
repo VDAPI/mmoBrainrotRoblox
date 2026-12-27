@@ -1280,7 +1280,6 @@ local Config = {
 	-- S134f: party finder board (Logic/PartyFinder, PartyFinderService): level bands per target kind (the leader
 	-- may only narrow them), listing lifetime (s), per-server cap, publish throttle (s). Not balance.
 	PartyFinder = {
-		bossAbove = 10,
 		eliteBelow = 12,
 		eliteAbove = 5,
 		groundBelow = 3,

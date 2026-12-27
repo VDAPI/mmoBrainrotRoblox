@@ -346,7 +346,13 @@ local function headerCells(use: Use, format: string, touch: boolean, week: boole
 		table.insert(cells, { text = Text.get(use, "leaderboard.col.class"), width = w.class, color = muted })
 		table.insert(cells, { text = Text.get(use, "leaderboard.col.guild"), width = w.guild, color = muted })
 	end
-	table.insert(cells, { text = Text.get(use, "leaderboard.col.level"), width = w.level, color = muted, right = true })
+	-- the level board writes "42 (17%)" over the level and the score column: its heading ends where the numbers do
+	table.insert(cells, {
+		text = Text.get(use, "leaderboard.col.level"),
+		width = if format == "level" then w.level + w.score else w.level,
+		color = muted,
+		right = true,
+	})
 	if format ~= "level" then
 		local key = if format == "rating" then "leaderboard.col.rating" else "leaderboard.col.points"
 		table.insert(cells, { text = Text.get(use, key), width = w.score, color = muted, right = true })
@@ -983,10 +989,11 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 		Text = scope:Computed(function(use): string
 			local tab = use(selected)
 			if tab == "week" then
-				return Text.get(
+				local name = Text.get(
 					use,
 					if use(weekView) == WEEK_GUILD then "leaderboard.week.view.guild" else "leaderboard.week.view.all"
 				)
+				return `{name} ▼`
 			end
 			return ""
 		end),
@@ -1232,7 +1239,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 		Name = "WeekCard",
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -1284,6 +1291,10 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			}),
 			small(scope, {
 				LayoutOrder = 4,
+				-- UI review 2: with no points the "0" above and the list's own row say it already
+				Visible = scope:Computed(function(use): boolean
+					return standing(use) ~= Text.get(use, "leaderboard.week.unranked")
+				end),
 				Text = scope:Computed(standing),
 				FontFace = Theme.Fonts.BodyBold,
 			}),
@@ -1489,13 +1500,23 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 				s = use(myScore),
 				mine = true,
 			}
+			-- UI review 2: the columns of the list, the reward's too; "Your week" says the standing (no place, "Top 12%",
+			-- the level gate), so the row has only "You"
+			local w = widths(isTouch)
 			local cells = rowCells(use, row, "points", isTouch, false)
-			cells[1] = { text = rank, width = widths(isTouch).rank, bold = true }
-			cells[2] = {
-				text = `{escape(Text.get(use, "leaderboard.week.you"))} · {escape(standing(use))}`,
-				bold = true,
-				rich = true,
-			}
+			cells[1] = { text = rank, width = w.rank, bold = true }
+			cells[2] = { text = Text.get(use, "leaderboard.week.you"), bold = true }
+			if row.s <= 0 then
+				cells[#cells].text = "–"
+			end
+			if w.reward > 0 then
+				table.insert(cells, {
+					text = if me and me.r then rewardText(use, me.r) else "",
+					width = w.reward,
+					color = Theme.Paper.Heading,
+					right = true,
+				})
+			end
 			return line(s, cells, height, 1, Theme.Paper.Selected)
 		end
 		local text = if snap then meText(use, snap) else ""
@@ -1624,7 +1645,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 							BackgroundTransparency = 1,
 							BorderSizePixel = 0,
 							ScrollBarThickness = 6,
-							ScrollBarImageColor3 = Theme.Paper.Rule,
+							ScrollBarImageColor3 = Theme.Brass.Frame,
 							CanvasSize = UDim2.new(),
 							AutomaticCanvasSize = Enum.AutomaticSize.Y,
 							ScrollingDirection = Enum.ScrollingDirection.Y,

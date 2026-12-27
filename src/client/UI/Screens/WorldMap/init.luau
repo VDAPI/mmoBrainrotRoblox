@@ -1594,7 +1594,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				ScrollBarThickness = 5,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				Visible = scope:Computed(function(use): boolean
 					return not use(search.active)
 				end),
@@ -1649,6 +1649,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 
 	-- S3: the level buttons (World / Region / Nearby) on the view's side; the active level is lit.
+	-- UI review 2: they stand with + and −: in the bar under the map on PC, left of the side buttons on a phone.
+	local levels: Instance
 	do
 		local function levelButton(
 			order: number,
@@ -1662,7 +1664,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			return scope:New("TextButton")({
 				Name = `Level{order}`,
 				LayoutOrder = order,
-				Size = if phone then UDim2.fromOffset(0, Theme.Size.MinTouch) else UDim2.fromOffset(112, 34),
+				Size = if phone then UDim2.fromOffset(0, Theme.Size.MinTouch) else UDim2.fromOffset(88, 34),
 				AutomaticSize = if phone then Enum.AutomaticSize.X else Enum.AutomaticSize.None,
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(active) then Theme.Iron.Raised else Theme.Iron.Surface
@@ -1695,17 +1697,25 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				} :: any,
 			})
 		end
-		scope:New("Frame")({
+		levels = scope:New("Frame")({
 			Name = "Levels",
-			Parent = view,
-			AnchorPoint = if phone then Vector2.new(0, 0.5) else Vector2.new(1, 0),
-			Position = if phone then UDim2.new(0, 8, 0.5, 0) else UDim2.new(1, -8, 0, 8),
+			LayoutOrder = 8,
+			Parent = if phone then view else nil,
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -(8 + SIDE + 6), 0.5, 0),
 			Size = UDim2.new(),
 			AutomaticSize = Enum.AutomaticSize.XY,
 			BackgroundTransparency = 1,
 			ZIndex = 26,
 			[Children] = {
-				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
+				scope:New("UIListLayout")({
+					FillDirection = if phone then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal,
+					HorizontalAlignment = if phone
+						then Enum.HorizontalAlignment.Right
+						else Enum.HorizontalAlignment.Left,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, 6),
+				}),
 				levelButton(1, Text.T(scope, "worldmap.level.world"), 1, showWorld),
 				levelButton(2, Text.T(scope, "worldmap.level.region"), 2, function()
 					jumpTo(Fusion.peek(regionNow))
@@ -1810,6 +1820,24 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		return use(selected) == WORLD
 	end)
 	if not phone then
+		-- P8: the Mark button; as wide as its flag and its word, so they stand in its middle
+		local markButton = scope:New("TextButton")({
+			Name = "MarkButton",
+			LayoutOrder = 10,
+			Size = UDim2.fromOffset(0, 34),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = markOnColor,
+			Text = Text.T(scope, "worldmap.mark.button"),
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = Theme.Paper.Text,
+			[OnEvent("Activated")] = toggleMarkMode,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
+				markStroke :: any,
+				signedPadding(scope, 14, { key = UiArt.mark("flag"), glyph = "▲" }, Theme.Paper.Text) :: any,
+			} :: any,
+		})
 		local out: { any } = {
 			left :: Instance,
 			view,
@@ -1827,24 +1855,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				Size = UDim2.new(1, -listWidth, 0, 40),
 				ZoomBy = zoomStep,
 				CentreOnMe = centreOnMe,
-			}),
-			-- P8: the Mark button right of the bar's + − "Centre on me" (34 + 34 + CENTRE_W px and the gaps)
-			scope:New("TextButton")({
-				Name = "MarkButton",
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(0, listWidth + 34 + 34 + Panels.CENTRE_W + 3 * 6, 1, -20),
-				Size = UDim2.fromOffset(140, 34),
-				BackgroundColor3 = markOnColor,
-				Text = Text.T(scope, "worldmap.mark.button"),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Paper.Text,
-				[OnEvent("Activated")] = toggleMarkMode,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
-					markStroke :: any,
-					signedPadding(scope, 10, { key = UiArt.mark("flag"), glyph = "▲" }, Theme.Paper.Text) :: any,
-				} :: any,
+				Levels = levels,
+				Mark = markButton,
 			}),
 		}
 		if regionRow then

@@ -70,6 +70,14 @@ function SlotMarks.seen(uid: string?)
 	end
 end
 
+-- UI review 2: the backpack was open and closed again: everything in it has been seen, the next star is a new item's.
+function SlotMarks.seenAll()
+	if next(tracker.fresh) ~= nil then
+		tracker.fresh = {}
+		fresh:set(tracker.fresh)
+	end
+end
+
 -- Upgrades -----------------------------------------------------------------------------------------------------------
 
 local level = State.Value({ "character", "level" })

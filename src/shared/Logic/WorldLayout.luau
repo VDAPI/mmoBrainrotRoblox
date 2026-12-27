@@ -162,13 +162,13 @@ WorldLayout.SEASON_STRIP = table.freeze({ col = 88, tierRow = 28, cell = 84, sid
 
 function WorldLayout.season(content: Size, device: Device): Season
 	local phone = device == "phone"
-	local header = if phone then 40 else 72
+	local header = if phone then 46 else 72 -- a phone: the line, the thin bar under the tier and 8 to the toolbar
 	local toolbar, gap = TABS, 8 -- Theme.Padding.Small
 	local heads = if phone then 24 else 28
-	local footer = if phone then 0 else 56 -- a phone: "Claim" in the toolbar, "Unlock" in the preview sheet
+	local footer = if phone then 0 else 56 -- a phone: "Claim" and "Unlock" in the toolbar
 	local top = header + toolbar + gap + heads + 4 + 4
 	local strip = WorldLayout.SEASON_STRIP
-	local row = if phone then 50 else 96
+	local row = if phone then 48 else 96
 	local preview = if device == "pc" then 260 else 0
 	return {
 		header = header,
@@ -296,10 +296,10 @@ export type QuestBoard = {
 
 WorldLayout.BOARD = table.freeze({
 	status = 64,
-	statusPhone = 84,
+	statusPhone = 40, -- one line: the set, the series, the time
 	side = 300,
 	card = 124, -- three rows (five notices) in the NPC window without scrolling
-	cardPhone = 128,
+	cardPhone = 116, -- two notices side by side, the next row in sight
 	gap = 8,
 })
 
@@ -312,7 +312,7 @@ function WorldLayout.questBoard(content: Size, device: Device): QuestBoard
 	return {
 		status = status,
 		top = top,
-		columns = if phone then 1 else 2,
+		columns = 2,
 		card = card,
 		side = if phone then 0 else B.side,
 		list = { top = top, height = content.h - top, row = card, gap = B.gap },
@@ -566,7 +566,7 @@ export type Friends = {
 function WorldLayout.friends(content: Size, device: Device): Friends
 	local phone = device == "phone"
 	local tabs = TABS + 6
-	local status = if phone then 0 else 22 + 4
+	local status = if phone then 0 else 4 + 22 + 6
 	local header = status + 44 + 6
 	local top = tabs + header
 	return {

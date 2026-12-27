@@ -669,7 +669,7 @@ local function Members(scope: Scope, showModal: (spec: any) -> (), actions: Acti
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					Common.list(scope, 6),
 					scope:New("UIPadding")({

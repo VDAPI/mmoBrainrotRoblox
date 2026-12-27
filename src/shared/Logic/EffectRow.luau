@@ -225,13 +225,17 @@ function EffectRow.wipe(entry: Entry): number
 end
 
 -- The seconds on an icon: "" until its last SECONDS_SHOWN, then whole seconds rounded up; a counter's "7/10".
-function EffectRow.seconds(entry: Entry): string
+-- `always` (the player's own row on PC): the time all along, whole minutes ("3m") from 100 s up.
+function EffectRow.seconds(entry: Entry, always: boolean?): string
 	local count = entry.count
 	if count then
 		return if entry.max then `{count}/{entry.max}` else tostring(count)
 	end
-	if not timed(entry) or entry.left > EffectRow.SECONDS_SHOWN then
+	if not timed(entry) or (always ~= true and entry.left > EffectRow.SECONDS_SHOWN) then
 		return ""
+	end
+	if entry.left >= 100 then
+		return `{math.ceil(entry.left / 60)}m`
 	end
 	return tostring(math.max(1, math.ceil(entry.left)))
 end

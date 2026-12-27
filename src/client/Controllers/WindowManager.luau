@@ -293,7 +293,11 @@ local function pairOffsets(serviceId: string): (Vector2, Vector2)
 	local service = defs[serviceId]
 	local bag = if inventory then inventory.size else Vector2.zero
 	local other = if service then service.size else Vector2.zero
-	local left, right = WindowFrame.pair({ w = other.X, h = other.Y }, { w = bag.X, h = bag.Y })
+	local left, right = WindowFrame.pair(
+		{ w = other.X, h = other.Y },
+		{ w = bag.X, h = bag.Y },
+		Fusion.peek(Scale.VirtualSize).X
+	)
 	return Vector2.new(left.x, left.y), Vector2.new(right.x, right.y)
 end
 

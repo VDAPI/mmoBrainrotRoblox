@@ -109,11 +109,24 @@ end
 -- while there are free points, or the value alone without them, `gap` apart. The name takes what the controls leave, so
 -- the parts fill the row and the name starts at its left edge in both states (review 2026-11-10: without points the
 -- names stood 116 px in, pushed right with the value).
-CharacterSections.STAT_ROW = table.freeze({ button = 50, value = 90, gap = 8 })
+CharacterSections.STAT_ROW = table.freeze({ button = 50, height = 50, value = 90, gap = 8 })
+-- UI review 2 (2026-12-27): a narrow column keeps the row on one line too, with smaller buttons (PC; a finger's height on
+-- touch); its value shows the new number alone, not "(+3)".
+CharacterSections.STAT_ROW_NARROW = table.freeze({ button = 30, height = 32, value = 44, gap = 4 })
+CharacterSections.STAT_ROW_NARROW_TOUCH = table.freeze({ button = 40, height = 44, value = 44, gap = 4 })
+
+export type StatRow = { button: number, height: number, value: number, gap: number }
+
+function CharacterSections.statRow(compact: boolean?, touch: boolean?): StatRow
+	if not compact then
+		return CharacterSections.STAT_ROW
+	end
+	return if touch then CharacterSections.STAT_ROW_NARROW_TOUCH else CharacterSections.STAT_ROW_NARROW
+end
 
 -- The width a stat's controls take beside its name, the gap before them included (`points`: the − / + buttons show).
-function CharacterSections.statControls(points: boolean): number
-	local R = CharacterSections.STAT_ROW
+function CharacterSections.statControls(points: boolean, compact: boolean?, touch: boolean?): number
+	local R = CharacterSections.statRow(compact, touch)
 	return if points then 2 * R.button + R.value + 3 * R.gap else R.value + R.gap
 end
 

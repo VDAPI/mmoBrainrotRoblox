@@ -465,7 +465,7 @@ local function blessView(scope: Scope, props: Props, ctxOf: (use: Fusion.Use) ->
 					Size = UDim2.new(1 / #ROMAN, -GearLayout.GAP, 1, 0),
 					AutoButtonColor = true,
 					BackgroundColor3 = look.color,
-					BackgroundTransparency = if chosen then 0.15 else 0.85,
+					BackgroundTransparency = if chosen then 0 else 0.85,
 					Text = if open
 						then label
 						else Text.get(
@@ -475,7 +475,8 @@ local function blessView(scope: Scope, props: Props, ctxOf: (use: Fusion.Use) ->
 						),
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Small,
-					TextColor3 = if chosen then Theme.Paper.DangerText else look.nightColor,
+					-- the chosen pill is filled with its bright colour: dark letters
+					TextColor3 = if chosen then Theme.Paper.Sunken else look.nightColor,
 					TextTransparency = if open or chosen then 0 else 0.35,
 					[Fusion.OnEvent("Activated")] = function()
 						Sounds.play("click")
@@ -620,7 +621,7 @@ local function listView(
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIListLayout")({
 						SortOrder = Enum.SortOrder.LayoutOrder,
@@ -795,7 +796,7 @@ local function queuePanel(scope: Scope, props: Props, layout: Layout): ({ Instan
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.Paper.Rule,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIListLayout")({
 					SortOrder = Enum.SortOrder.LayoutOrder,

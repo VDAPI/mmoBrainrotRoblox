@@ -93,10 +93,10 @@ local function ExpFreezeWindow(scope: Scope, props: Props): Fusion.Child
 			table.insert(out, {
 				Key = option.id,
 				Group = "buy",
-				Name = Text.get(use, "expfreeze.card", { time = Text.get(use, `expfreeze.option.{option.id}`) }),
+				Name = Text.get(use, `expfreeze.option.{option.id}`),
+				Line = hour,
 				Price = { currency = "gold", amount = price },
 				Icon = icon("∞"),
-				Badge = Text.get(use, `expfreeze.option.{option.id}`), -- the cards share one picture
 				Dim = not ok,
 				-- why not in red (too long, the top level, too little gold), else the price of one hour
 				Note = if ok then hour else VendorShop.red(Text.get(use, err or "error.internal")),

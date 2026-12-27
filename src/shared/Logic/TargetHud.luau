@@ -5,7 +5,6 @@
 --                               the cast line; a low frame (the add frame under the boss bar, h < LOW_H) has a small
 --                               medallion and the cast line over its name row
 --   more, aggroMax              the Elite's "More" and the fought one's name share a full frame's cast row
---   insideIcons(layout, size, max)  effect icons on a frame's cast row (a phone's frame under the boss strip)
 --   bossBar(w, h)               the boss bar's parts: the boss medallion (left), the enrage clock (right), the plate
 --                               between them and its rows (name, HP, cast line), the hard limit's line under the clock
 --   rank(variant, player, hostile, locked)   the frame's rank: normal | elite | elite2 | boss | pvp | locked
@@ -110,11 +109,6 @@ end
 
 function TargetHud.aggroMax(layout: FrameLayout, more: Box): number
 	return math.max(0, layout.cast.w - (if more.w > 0 then more.w + 8 else 0))
-end
-
--- How many effect icons of `size` (4 apart, then the '+N' chip) fit on a frame's cast row, at most `max`, at least 1.
-function TargetHud.insideIcons(layout: FrameLayout, size: number, max: number): number
-	return math.clamp(math.floor(layout.cast.w / (size + 4)) - 1, 1, max)
 end
 
 export type BossLayout = {

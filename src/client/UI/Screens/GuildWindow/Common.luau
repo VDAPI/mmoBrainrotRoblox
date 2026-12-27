@@ -177,7 +177,7 @@ function Common.page(scope: Scope, padding: number, children: { any }): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			Common.list(scope, padding),
 			scope:New("UIPadding")({

@@ -160,9 +160,10 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 					then { currency = "dragon", amount = entry.perm }
 					else { currency = "gold", amount = entry.gold },
 				Icon = stoneIcon(itemId),
-				Badge = if carried > 0 then `×{carried}` else nil,
+				Badge = if carried > 0 then Text.get(use, "portalshop.have", { n = carried }) else nil,
 				Dim = not can,
-				Note = Text.get(use, "portalshop.carry", { n = carried }),
+				Line = VendorShop.itemLine(use, ItemRoll.makeStack(itemId, 1, `preview:{itemId}`)),
+				Note = Text.get(use, "portalshop.have", { n = carried }),
 				Max = if perm then nil else Data.MAX_PIECES,
 				Afford = if perm then nil else math.clamp(math.floor(purse.gold / entry.gold), 1, Data.MAX_PIECES),
 				Actions = {

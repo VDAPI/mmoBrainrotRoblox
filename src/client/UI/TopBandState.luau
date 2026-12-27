@@ -18,6 +18,9 @@ local scope = Fusion.scoped(Fusion)
 -- The tile the band keeps clear of; nil: none.
 TopBandState.Keep = scope:Value(nil :: Rect?)
 
+-- Whether the target frame shows (Hud/TargetFrame): without it a phone's messages stand at the top.
+TopBandState.Target = scope:Value(false)
+
 -- Sets the tile the band keeps clear of (nil: none), only when it changed.
 function TopBandState.keep(rect: Rect?)
 	local now = Fusion.peek(TopBandState.Keep)

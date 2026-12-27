@@ -439,6 +439,7 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 						Position = UDim2.new(0, 2, 1, -2),
 						AnchorPoint = Vector2.new(0, 1),
 						TextSize = PLATE_TEXT,
+						Plain = true,
 					})
 					else nil :: any,
 				-- Kaplan A I1 (Roll after Roll): charges ready, bottom left (the key is bottom right, the cost on the top

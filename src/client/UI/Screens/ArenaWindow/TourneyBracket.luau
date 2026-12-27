@@ -238,7 +238,7 @@ local function TourneyBracket(scope: Scope, props: Props): Instance
 		BackgroundColor3 = Theme.Paper.Surface,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 8,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		ScrollingDirection = Enum.ScrollingDirection.XY,
 		CanvasSize = scope:Computed(function(use): UDim2
 			local c = use(canvas)

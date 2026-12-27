@@ -29,11 +29,15 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local InfoTip = require(script.Parent.InfoTip)
+local Items = require(ReplicatedStorage.Shared.Data.Items)
+local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Tooltip)
+local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
+local Types = require(ReplicatedStorage.Shared.Types)
 local ViewSize = require(script.Parent.Parent.ViewSize)
 
 local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
@@ -61,6 +65,7 @@ export type Entry = {
 	Group: string, -- the id of its group (Props.Groups)
 	Name: string, -- the bar's first line
 	NameColor: Color3?, -- a rarity's colour
+	Line: string?, -- what it does: a wide card's line (default Note), and the bar's while there is no Note
 	Price: Price?, -- under the icon: one piece's price
 	-- builds the icon in a box GearLayout.VENDOR.icon wide (an ItemSlot with its tooltip, ItemIcon centred, ArtIcon)
 	Icon: (s: Scope, size: number) -> Instance,
@@ -87,16 +92,23 @@ export type Props = {
 	LineColor: UsedAs<Color3?>?, -- Theme.Paper.Warning while the player is not at the vendor
 	Info: UsedAs<string?>?, -- the rules behind the line's "i"
 	Empty: UsedAs<string?>?, -- shown when there is nothing to buy
+	Bare: boolean?, -- no top row: the window shows the line and the wallet itself (the arena)
 }
 
 local VendorShop = {}
+
+-- A shop with up to this many goods shows them as wide cards, two in a row: icon, name, what it does, price.
+VendorShop.WIDE_MAX = 6
+local WIDE_H = 92
+-- A group of up to this many cards stands beside its neighbours; a larger one takes the whole width.
+local GROUP_MAX = 6
 
 -- The bar's width until it is measured: an NPC window's content on PC (WindowFrame.NPC less its padding).
 VendorShop.WIDTH = 1036
 -- The bar's height (the wardrobe places its own bar under its shelf).
 VendorShop.BAR = V.bar
--- The least height of a whole vendor (VendorShop.new): the top row, one group's header over a row of cards, the bar.
-VendorShop.MIN_HEIGHT = V.top + V.header + 4 + V.card.h + 10 + V.gap + V.bar
+-- The least height of a bare vendor's (Props.Bare): one group's header over a row of cards, the bar.
+VendorShop.MIN_HEIGHT = V.header + 4 + V.card.h + 10 + V.gap + V.bar
 
 local RED = Theme.hex(Theme.Paper.Danger)
 -- R02: the card's price plaque (height, how far it lies over the icon's lower edge, side padding, coin size)
@@ -244,6 +256,49 @@ local function pickOn(s: Scope, gui: GuiObject, pick: () -> ())
 	)
 end
 
+-- A wide card's texts: the name, then what it does on up to two lines.
+local function wideText(s: Scope, entry: Entry): Instance
+	local left = 12 + V.icon + 12
+	return s:New("Frame")({
+		Name = "Text",
+		Position = UDim2.fromOffset(left, 8),
+		Size = UDim2.new(1, -left - 10, 1, -14),
+		BackgroundTransparency = 1,
+		ZIndex = 2,
+		[Children] = {
+			s:New("TextLabel")({
+				Name = "CardName",
+				-- the badge stands at the right end of this line
+				Size = UDim2.new(1, if entry.Badge then -86 else 0, 0, 22),
+				BackgroundTransparency = 1,
+				Text = entry.Name,
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = entry.NameColor or Theme.Paper.Text,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				ZIndex = 2,
+			}),
+			s:New("TextLabel")({
+				Name = "CardLine",
+				Position = UDim2.fromOffset(0, 24),
+				Size = UDim2.new(1, -96, 1, -24), -- the price stands at the right
+				BackgroundTransparency = 1,
+				RichText = true,
+				TextWrapped = true,
+				Text = entry.Line or entry.Note or "",
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Paper.TextMuted,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextYAlignment = Enum.TextYAlignment.Top,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				ZIndex = 2,
+			}),
+		},
+	})
+end
+
 -- One card of the shelf: the icon, the price under it, the corner badge; lit while picked, dimmed when it cannot be
 -- bought now.
 local function card(
@@ -252,7 +307,8 @@ local function card(
 	entry: Entry,
 	order: number,
 	picked: Fusion.Value<string?>,
-	wallet: { Price }?
+	wallet: { Price }?,
+	wide: boolean?
 ): Instance
 	local isPicked = s:Computed(function(use2): boolean
 		return use2(picked) == entry.Key
@@ -290,7 +346,7 @@ local function card(
 	local root = s:New("Frame")({
 		Name = entry.Key,
 		LayoutOrder = order,
-		Size = UDim2.fromOffset(V.card.w, V.card.h),
+		Size = if wide then UDim2.new(0.5, 0, 0, WIDE_H) else UDim2.fromOffset(V.card.w, V.card.h),
 		BackgroundColor3 = s:Computed(function(use2): Color3
 			return if use2(isPicked) then Theme.Paper.Selected else Theme.Paper.Sunken
 		end),
@@ -308,7 +364,9 @@ local function card(
 			hit,
 			s:New("Frame")({
 				Name = "IconBox",
-				Position = UDim2.fromOffset((V.card.w - V.icon) / 2, 6),
+				Position = if wide
+					then UDim2.fromOffset(12, (WIDE_H - V.icon) / 2)
+					else UDim2.fromOffset((V.card.w - V.icon) / 2, 6),
 				Size = UDim2.fromOffset(V.icon, V.icon),
 				BackgroundTransparency = 1,
 				ZIndex = 2,
@@ -328,12 +386,13 @@ local function card(
 						else nil :: any,
 				} :: any,
 			}),
+			if wide then wideText(s, entry) else nil :: any,
 			-- the price under the icon: a dark plaque (R02), red while short
 			if price
 				then s:New("Frame")({
 					Name = "Price",
-					AnchorPoint = Vector2.new(0.5, 0),
-					Position = UDim2.new(0.5, 0, 0, 6 + V.icon - PLAQUE_OVER),
+					AnchorPoint = if wide then Vector2.new(1, 1) else Vector2.new(0.5, 0),
+					Position = if wide then UDim2.new(1, -8, 1, -7) else UDim2.new(0.5, 0, 0, 6 + V.icon - PLAQUE_OVER),
 					Size = UDim2.fromOffset(VendorShop.plaqueWidth(priceWidth), PLAQUE_H),
 					BackgroundColor3 = Theme.Iron.Sunken,
 					BackgroundTransparency = 0.08,
@@ -369,7 +428,7 @@ local function card(
 						}),
 					},
 				})
-				elseif entry.Caption then s:New("TextLabel")({
+				elseif entry.Caption and not wide then s:New("TextLabel")({
 					Name = "Caption",
 					Position = UDim2.fromOffset(3, 6 + V.icon + 4),
 					Size = UDim2.new(1, -6, 0, 22),
@@ -438,6 +497,7 @@ function VendorShop.shelf(
 		table.insert(list, entry)
 	end
 	local out: { Instance } = {}
+	local wide = #entries <= VendorShop.WIDE_MAX
 	for order, group in groups do
 		local list = byGroup[group.Id]
 		if not list or #list == 0 then
@@ -445,15 +505,20 @@ function VendorShop.shelf(
 		end
 		local cards: { Instance } = {}
 		for i, entry in list do
-			table.insert(cards, card(s, use, entry, i, picked, wallet))
+			table.insert(cards, card(s, use, entry, i, picked, wallet, wide))
 		end
 		local title = group.Title
+		local titleWidth = TextMeasure.width(use, title, Theme.Fonts.Display, Theme.TextSize.Body)
+		local cardsWidth = #list * V.card.w + (#list - 1) * V.gap
+		local width = if wide or #list > GROUP_MAX
+			then UDim2.fromScale(1, 0)
+			else UDim2.fromOffset(math.max(cardsWidth, titleWidth + (if group.Info then 44 else 0)), 0)
 		table.insert(
 			out,
 			s:New("Frame")({
 				Name = `Group_{group.Id}`,
 				LayoutOrder = order,
-				Size = UDim2.fromScale(1, 0),
+				Size = width,
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -473,12 +538,7 @@ function VendorShop.shelf(
 							s:New("TextLabel")({
 								Name = "Title",
 								LayoutOrder = 1,
-								Size = UDim2.new(
-									0,
-									TextMeasure.width(use, title, Theme.Fonts.Display, Theme.TextSize.Body),
-									1,
-									0
-								),
+								Size = UDim2.new(0, titleWidth, 1, 0),
 								BackgroundTransparency = 1,
 								Text = title,
 								FontFace = Theme.Fonts.Display,
@@ -497,7 +557,9 @@ function VendorShop.shelf(
 						BackgroundTransparency = 1,
 						[Children] = {
 							s:New("UIGridLayout")({
-								CellSize = UDim2.fromOffset(V.card.w, V.card.h),
+								CellSize = if wide
+									then UDim2.new(0.5, -V.gap / 2, 0, WIDE_H)
+									else UDim2.fromOffset(V.card.w, V.card.h),
 								CellPadding = UDim2.fromOffset(V.gap, V.gap),
 								SortOrder = Enum.SortOrder.LayoutOrder,
 							}),
@@ -508,7 +570,27 @@ function VendorShop.shelf(
 			})
 		)
 	end
-	if #out == 0 and empty then
+	if #out > 0 then
+		-- small groups side by side, so a vendor of many kinds is not a long column of headers
+		return {
+			s:New("Frame")({
+				Name = "Groups",
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Top,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Wraps = true,
+						Padding = UDim.new(0, 20),
+					}),
+					out :: any,
+				},
+			}),
+		}
+	elseif empty then
 		table.insert(
 			out,
 			s:New("TextLabel")({
@@ -539,6 +621,67 @@ function VendorShop.find(entries: { Entry }, key: string?): Entry?
 		end
 	end
 	return nil
+end
+
+-- What an item does in one short line for a wide card (TooltipModel.statLine, else its use or its description).
+function VendorShop.itemLine(use: Use, item: Types.ItemInstance): string?
+	local def = Items.get(item.id)
+	local lang = use(Text.Lang)
+	local stat = TooltipModel.statLine(item, def, lang)
+	if stat or not def then
+		return stat
+	end
+	local target = if def.use then def.use.target else nil
+	local keys = { `item.{item.id}.short` }
+	if target then
+		local at = if def.use and def.use.kind == "teleport" then `teleport.{target}` else target
+		table.insert(keys, `tooltip.effect.{at}.short`)
+		table.insert(keys, `tooltip.effect.{at}`)
+	end
+	table.insert(keys, def.descKey or `item.{item.id}.desc`)
+	for _, key in keys do
+		if Locale.has(key, lang) then
+			return Text.get(use, key)
+		end
+	end
+	return nil
+end
+
+-- The card a shop opens with (UI review 2026-12-27: the bar never starts as an empty instruction): the first that can be
+-- bought now, else the first one (the bar says why not).
+function VendorShop.first(groups: { Group }, entries: { Entry }, wallet: { Price }?): string?
+	local fallback: string? = nil
+	for _, group in groups do
+		for _, entry in entries do
+			if entry.Group ~= group.Id then
+				continue
+			end
+			fallback = fallback or entry.Key
+			local main = entry.Actions[#entry.Actions]
+			local price = entry.Price
+			local poor = price ~= nil and short(wallet, price.currency, price.amount)
+			if main and not main.Disabled and price and not entry.Short and not poor then
+				return entry.Key
+			end
+		end
+	end
+	return fallback
+end
+
+-- Keeps a card picked: the first one (VendorShop.first) while none is, or once the picked one left the shelf.
+function VendorShop.preselect(scope: Scope, picked: Fusion.Value<string?>, choose: (use: Use) -> (string?, boolean))
+	local want = scope:Computed(function(use): string?
+		local first, kept = choose(use)
+		return if kept then nil else first
+	end)
+	local function apply()
+		local key = Fusion.peek(want)
+		if key and Fusion.peek(picked) ~= key then
+			picked:set(key)
+		end
+	end
+	apply()
+	scope:Observer(want):onChange(apply)
 end
 
 -- The bar's content for the picked card (`entry`; nil: the hint "pick an item"). `amount` is the shop's own value, so
@@ -670,7 +813,7 @@ function VendorShop.bar(
 					Size = UDim2.fromScale(1, 1),
 					BackgroundTransparency = 1,
 					RichText = true,
-					Text = entry.Note or "",
+					Text = entry.Note or entry.Line or "",
 					FontFace = Theme.Fonts.BodyMedium,
 					TextSize = Theme.TextSize.Small,
 					TextColor3 = Theme.Paper.TextMuted,
@@ -799,57 +942,64 @@ function VendorShop.new(scope: Scope, props: Props): { Instance }
 	end)
 	-- the bar's own width (UI/ViewSize: without the window's opening motion), for GearLayout.vendorBar
 	local view = ViewSize.new(scope)
-	local top: { Instance } = {
-		scope:New("Frame")({
-			Name = "Line",
-			Size = UDim2.new(0.4, 0, 0, V.top - V.gap),
-			BackgroundTransparency = 1,
-			[Children] = {
-				scope:New("UIListLayout")({
-					FillDirection = Enum.FillDirection.Horizontal,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 6),
-				}),
-				scope:New("TextLabel")({
-					LayoutOrder = 1,
-					Size = UDim2.fromScale(1, 1),
-					BackgroundTransparency = 1,
-					RichText = true,
-					TextWrapped = true,
-					Text = scope:Computed(function(use): string
-						return if props.Line then use(props.Line) or "" else ""
-					end),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = scope:Computed(function(use): Color3
-						return (if props.LineColor then use(props.LineColor) else nil) or Theme.Paper.Heading
-					end),
-					TextXAlignment = Enum.TextXAlignment.Left,
-					[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
-				}),
-				scope:Computed(function(use, s: Scope): Instance?
-					local info = if props.Info then use(props.Info) else nil
-					return if info then InfoTip.new(s, { Text = info, LayoutOrder = 2 }) else nil
-				end) :: any,
-			},
-		}),
-		VendorShop.wallet(scope, props.Wallet),
-	}
+	local topH = if props.Bare then 0 else V.top
+	local top: { Instance } = if props.Bare
+		then {}
+		else {
+			scope:New("Frame")({
+				Name = "Line",
+				Size = UDim2.new(0.4, 0, 0, V.top - V.gap),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 6),
+					}),
+					scope:New("TextLabel")({
+						LayoutOrder = 1,
+						Size = UDim2.fromScale(1, 1),
+						BackgroundTransparency = 1,
+						RichText = true,
+						TextWrapped = true,
+						Text = scope:Computed(function(use): string
+							return if props.Line then use(props.Line) or "" else ""
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = scope:Computed(function(use): Color3
+							return (if props.LineColor then use(props.LineColor) else nil) or Theme.Paper.Heading
+						end),
+						TextXAlignment = Enum.TextXAlignment.Left,
+						[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
+					}),
+					scope:Computed(function(use, s: Scope): Instance?
+						local info = if props.Info then use(props.Info) else nil
+						return if info then InfoTip.new(s, { Text = info, LayoutOrder = 2 }) else nil
+					end) :: any,
+				},
+			}),
+			VendorShop.wallet(scope, props.Wallet),
+		}
 	local entries = scope:Computed(function(use): { Entry }
 		return use(props.Entries)
 	end)
+	VendorShop.preselect(scope, picked, function(use): (string?, boolean)
+		local list = use(entries)
+		return VendorShop.first(use(props.Groups), list, use(props.Wallet)), VendorShop.find(list, use(picked)) ~= nil
+	end)
 	local shelf = scope:New("ScrollingFrame")({
 		Name = "Shelf",
-		Position = UDim2.fromOffset(0, V.top),
-		Size = UDim2.new(1, 0, 1, -(V.top + V.bar + V.gap)),
+		Position = UDim2.fromOffset(0, topH),
+		Size = UDim2.new(1, 0, 1, -(topH + V.bar + V.gap)),
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 10) }),
 			scope:New("UIPadding")({
@@ -889,7 +1039,7 @@ function VendorShop.new(scope: Scope, props: Props): { Instance }
 		},
 	})
 	view.watch(bar)
-	return { top[1], top[2], shelf, bar }
+	return if props.Bare then { shelf, bar } else { top[1], top[2], shelf, bar }
 end
 
 return VendorShop

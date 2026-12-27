@@ -1,6 +1,6 @@
 --!strict
 -- A row of the wardrobe's small choices (mock-up R03): the kinds of a department, the outfit filter. The chosen one is
--- the board's lighter navy with the heading's gold and an amber line under it; gold itself stays with the main button.
+-- the board's lighter navy with the heading's gold and an amber line over it (as every tab, UI review 2); gold itself stays with the main button.
 -- `Joined`: no gaps (the filter). A row wider than its room scrolls sideways, the chosen one in view.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -114,8 +114,8 @@ function Pills.new(scope: Scope, props: Props): Instance
 								}),
 								s:New("Frame")({
 									Name = "Mark",
-									AnchorPoint = Vector2.new(0.5, 1),
-									Position = UDim2.fromScale(0.5, 1),
+									AnchorPoint = Vector2.new(0.5, 0),
+									Position = UDim2.fromScale(0.5, 0),
 									Size = UDim2.new(1, -4, 0, 3),
 									BackgroundColor3 = Theme.Accent.Top,
 									BorderSizePixel = 0,

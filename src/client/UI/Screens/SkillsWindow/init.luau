@@ -82,7 +82,7 @@ local function scroller(
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = children,
 	})
 end
@@ -259,6 +259,24 @@ end
 
 local function desktop(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions): Instance
 	local top = Header.HEIGHT + 6 + TabBar.HEIGHT + 6
+	-- UI review 2: the details panel is never empty: with nothing selected yet, the pool's first skill
+	local function preselect()
+		if Fusion.peek(ctx.selected) or not Fusion.peek(ctx.onPools) then
+			return
+		end
+		local view = Fusion.peek(ctx.poolView)
+		if not view then
+			return
+		end
+		for _, row in view.rows do
+			local first = row.tiles[1]
+			if first then
+				ctx.selected:set({ kind = "skill", id = first.skillId })
+				return
+			end
+		end
+	end
+	scope:Observer(ctx.poolView):onBind(preselect)
 	return scope:New("Frame")({
 		Name = "Desktop",
 		Size = UDim2.fromScale(1, 1),
@@ -301,7 +319,7 @@ local function desktop(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions)
 	})
 end
 
--- Phone: the reservation's "Cancel" / "Confirm (+N)" pinned to the bottom of the screen; while the sheet is open its
+-- Phone: the reservation's "Cancel" / "Confirm (+N)" at the bottom of the column right of the tree; while the sheet is open its
 -- own bar carries them (Sheet.reserveHeight is 0 then, so this bar hides).
 local function reserveBar(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions): Instance
 	local count = scope:Computed(function(use): number
@@ -347,18 +365,20 @@ local function reserveBar(scope: Scope, ctx: Context.Ctx, actions: Actions.Actio
 	})
 end
 
+-- UI review 2 (2026-12-27): the tree (the PC's width) with its tabs over it takes the whole height; the build sets, the
+-- spending, the bar and the reservation stand in the column right of it (they left the tree one row and a half). The
+-- directions tab has no bar: its tree is as wide as the window, under the tabs and the set switch.
 local function touchLayout(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions): Instance
-	local top = Header.HEIGHT_TOUCH + 4 + TabBar.HEIGHT_TOUCH + 4
+	local top = TabBar.HEIGHT_TOUCH + 4
+	local left = PathTab.LIST_WIDTH
 	return scope:New("Frame")({
 		Name = "Touch",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		[Children] = {
-			Header.new(scope, ctx, actions, true),
 			scope:New("Frame")({
 				Name = "TabRow",
-				Position = UDim2.fromOffset(0, Header.HEIGHT_TOUCH + 4),
-				Size = UDim2.new(1, 0, 0, TabBar.HEIGHT_TOUCH),
+				Size = UDim2.fromOffset(left, TabBar.HEIGHT_TOUCH),
 				BackgroundTransparency = 1,
 				[Children] = TabBar.new(scope, ctx, true),
 			}),
@@ -367,23 +387,29 @@ local function touchLayout(scope: Scope, ctx: Context.Ctx, actions: Actions.Acti
 				"List",
 				UDim2.fromOffset(0, top),
 				scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 1, -(top + BarStrip.HEIGHT_TOUCH + Sheet.reserveHeight(use, ctx)))
+					return if use(ctx.onPools) then UDim2.new(0, left, 1, -top) else UDim2.new(1, 0, 1, -top)
 				end),
 				list(scope, ctx, actions, true)
 			),
-			-- audit R01 P3: the shown pool's bar under the tree, over the reservation's bar (the sheet covers both)
 			scope:New("Frame")({
-				Name = "Bar",
-				AnchorPoint = Vector2.new(0, 1),
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.new(0, 0, 1, -Sheet.reserveHeight(use, ctx))
-				end),
-				Size = UDim2.new(1, 0, 0, BarStrip.HEIGHT_TOUCH),
+				Name = "Side",
+				Position = UDim2.fromOffset(left + GAP * 2, 0),
+				Size = UDim2.new(1, -(left + GAP * 2), 1, 0),
 				BackgroundTransparency = 1,
-				[Children] = BarStrip.new(scope, ctx, actions, true),
+				[Children] = {
+					Header.new(scope, ctx, actions, true),
+					-- audit R01 P3: the shown pool's bar
+					scope:New("Frame")({
+						Name = "Bar",
+						Position = UDim2.fromOffset(0, Header.HEIGHT_WRAPPED + GAP),
+						Size = UDim2.new(1, 0, 0, BarStrip.HEIGHT_TOUCH),
+						BackgroundTransparency = 1,
+						[Children] = BarStrip.new(scope, ctx, actions, true),
+					}),
+					reserveBar(scope, ctx, actions),
+				},
 			}),
 			Sheet.new(scope, ctx, actions),
-			reserveBar(scope, ctx, actions),
 		},
 	})
 end

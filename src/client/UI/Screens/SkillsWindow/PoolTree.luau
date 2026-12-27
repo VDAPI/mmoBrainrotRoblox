@@ -49,11 +49,11 @@ PoolTree.ROLE_ICON = table.freeze({
 
 type Geometry = { tile: number, column: number, level: number, row: number, empty: number, head: number }
 
--- The PC column heads: one text size (Caption) for every role name. The names are wider than a column, so the heads
--- take two lines in turn (odd columns on top, with a tick down to their column; even ones below), which gives each
--- head two columns of room (HEAD_WIDTH; uifit.spec checks every role name fits it).
-local HEAD_LINE = 18
-PoolTree.HEAD_WIDTH = 120 -- two PC columns (2 x 64) less a gap
+-- The PC column heads: one line, one text size (Caption). The two names wider than a column have a short form there
+-- (the tooltip and the details panel keep the full name). uifit.spec checks that every head fits HEAD_WIDTH.
+local HEAD_LINE = 20
+PoolTree.HEAD_WIDTH = 68 -- one PC column (heads may touch: the texts are centred in them)
+PoolTree.SHORT_ROLE = table.freeze({ S = "skills.role.short.S", U = "skills.role.short.U" }) :: { [string]: string }
 
 local PC: Geometry = {
 	tile = Tile.SIZE,
@@ -61,7 +61,7 @@ local PC: Geometry = {
 	level = 36,
 	row = Tile.SIZE + Tile.CAPTION + 10,
 	empty = 24,
-	head = 2 * HEAD_LINE,
+	head = HEAD_LINE,
 }
 local TOUCH: Geometry = {
 	tile = Tile.SIZE_TOUCH,
@@ -255,22 +255,25 @@ function PoolTree.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Fusion.Co
 				table.insert(extra, row)
 			end
 		end
-		-- The column heads: one text size for all (no TextScaled per head); on the PC in two lines in turn (HEAD_LINE).
+		-- The column heads: one text size for all (no TextScaled per head).
 		local heads: { Instance } = {}
 		for i, column in view.columns do
 			local roleName = Text.get(use, `skills.role.{column}`)
 			local x = geometry.level + (i - 0.5) * geometry.column
-			local lower = not touch and i % 2 == 0
 			local roleIcon = if touch then PoolTree.ROLE_ICON[column] else nil
 			local head = s:New("TextLabel")({
 				Name = column,
 				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.fromOffset(x, if lower then HEAD_LINE else 0),
+				Position = UDim2.fromOffset(x, 0),
 				Size = if touch
 					then UDim2.fromOffset(geometry.column - 4, geometry.head)
 					else UDim2.fromOffset(PoolTree.HEAD_WIDTH, HEAD_LINE),
 				BackgroundTransparency = 1,
-				Text = if roleIcon then "" elseif touch then column else roleName,
+				Text = if roleIcon
+					then ""
+					elseif touch then column
+					elseif PoolTree.SHORT_ROLE[column] then Text.get(use, PoolTree.SHORT_ROLE[column])
+					else roleName,
 				TextSize = if touch then Theme.TextSize.Body else Theme.TextSize.Caption,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				FontFace = Theme.Fonts.BodyBold,
@@ -289,20 +292,6 @@ function PoolTree.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Fusion.Co
 			})
 			Tooltip.attach(s, head :: GuiObject, roleName)
 			table.insert(heads, head)
-			if not touch and not lower then
-				-- the top line's tick down past the lower heads, so the name reads as its column's
-				table.insert(
-					heads,
-					s:New("Frame")({
-						Name = `{column}Tick`,
-						AnchorPoint = Vector2.new(0.5, 0),
-						Position = UDim2.fromOffset(x, HEAD_LINE + 3),
-						Size = UDim2.fromOffset(1, HEAD_LINE - 6),
-						BackgroundColor3 = Theme.Paper.Rule,
-						BorderSizePixel = 0,
-					})
-				)
-			end
 		end
 		add(s:New("Frame")({
 			Name = "Columns",

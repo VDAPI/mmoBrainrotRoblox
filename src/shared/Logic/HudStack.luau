@@ -112,7 +112,7 @@ end
 
 -- Widths of the column's elements (Hud/WorldBossPanel and the other panels, Hud/QuestTracker, Hud/Elite2Timer,
 -- Hud/ArenaPanel's queue pill).
-HudStack.PANEL_PC = 280
+HudStack.PANEL_PC = 286 -- UI review 2: one width and left edge with the tracker and the corner's card (was 280)
 HudStack.PANEL_TOUCH = 240
 -- HUD R02 uklad-2 (WPISY kolumna): one width for the column, the tracker as wide as the panels (PanelHeader.width:
 -- ~87% of the mock-up's 320); a tablet draws both at PANEL_TOUCH, its lane stays the wider of the two.

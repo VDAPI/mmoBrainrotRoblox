@@ -50,7 +50,7 @@ export type Props = {
 	Name: string?,
 	-- HUD R02 (optional):
 	Glyph: string?, -- the letter on the disc (default "i"; a window's help "?")
-	Ring: boolean?, -- a navy disc in a brass ring with a light letter (a window's title band), not the brass disc
+	Ring: boolean?, -- a navy disc in a brass ring with a light letter (a window's title band), not the quiet small one
 	Rarity: UsedAs<number?>?, -- the popover's frame and corners in this rarity's colour (Data/Rarities id)
 }
 
@@ -144,12 +144,12 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 	local drawn = scope:Computed(function(use): number
 		return if use(Device.Touch) then size + TOUCH_EXTRA else size
 	end)
-	-- iron: a gold circle with a dark letter (as the item tooltip's "i"); owner 2026-12-09: the window board is dark as
-	-- well, so the "i" is that brass disc with a dark letter on both surfaces
-	-- HUD R02: `Ring` = a navy disc in a brass ring with a light letter (the (?) of a window's title band)
+	-- UI review 2 (2026-12-27): a quiet navy disc with a thin brass line and a brass letter; the full brass disc drew the
+	-- eye before the text it explains (up to eight of them in one window)
+	-- HUD R02: `Ring` = a thicker brass ring with a light letter (the (?) of a window's title band)
 	local ring = props.Ring == true
-	local base = if ring then Wood.Tokens.Plaque else Theme.Brass.Bright
-	local letter = if ring then Wood.Tokens.PlaqueText else Theme.Iron.Surface
+	local base = Wood.Tokens.Plaque
+	local letter = if ring then Wood.Tokens.PlaqueText else Theme.Brass.Bright
 
 	local hit: GuiObject
 	hit = scope:New("TextButton")({
@@ -222,21 +222,20 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 		end),
 		BackgroundColor3 = scope:Computed(function(use): Color3
 			if use(isOpen) then
-				return Theme.mix(base, Theme.Shade, 0.3)
+				return Theme.mix(base, Theme.Brass.Frame, 0.45)
 			elseif use(hovered) then
-				return Theme.mix(base, Theme.Shade, 0.15)
+				return Theme.mix(base, Theme.Brass.Frame, 0.25)
 			end
 			return base
 		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-			(if ring
-				then scope:New("UIStroke")({
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Thickness = Theme.Stroke.Normal,
-					Color = Wood.Tokens.BrassMid,
-				})
-				else {}) :: any,
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = if ring then Theme.Stroke.Normal else Theme.Stroke.Thin,
+				Color = Wood.Tokens.BrassMid,
+				Transparency = if ring then 0 else 0.3,
+			}),
 			scope:New("TextLabel")({
 				Name = "Letter",
 				BackgroundTransparency = 1,

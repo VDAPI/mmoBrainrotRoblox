@@ -220,12 +220,12 @@ end
 
 local QuestDialog = {}
 
--- The NPC's line in a bubble at least `height` tall (it holds the longest line, so nothing jumps between matters).
-function QuestDialog.bubble(s: Scope, order: number, text: string, height: number): Instance
+-- The NPC's line in a bubble as high as its text (UI review 2026-12-27: no empty line under a short sentence).
+function QuestDialog.bubble(s: Scope, order: number, text: string): Instance
 	return s:New("Frame")({
 		Name = "Bubble",
 		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, height),
+		Size = UDim2.fromScale(1, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Theme.Paper.Raised,
 		[Children] = {
@@ -635,48 +635,26 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 		local id = quest.id
 		local charLevel = use(level) or 1
 		local q = use(quests)
-		table.insert(
-			list,
-			QuestDialog.head(
-				s,
-				use,
-				10,
-				v.row.category,
-				Text.get(use, `quest.{id}.title`),
-				v.row.level,
-				v.mode == "offer" and NpcMarks.isLow(v.row.level, charLevel)
+		-- a phone names the quest beside the NPC's portrait (NpcDialog), so the goal and the reward stand over the fold
+		if layout.side > 0 then
+			table.insert(
+				list,
+				QuestDialog.head(
+					s,
+					use,
+					10,
+					v.row.category,
+					Text.get(use, `quest.{id}.title`),
+					v.row.level,
+					v.mode == "offer" and NpcMarks.isLow(v.row.level, charLevel)
+				)
 			)
-		)
+		end
 		local line = if v.line
 			then Text.get(use, v.line)
 			elseif v.lineText then Text.get(use, v.lineText, resolveWith(use, v.lineArgs))
 			else ""
-		table.insert(list, QuestDialog.bubble(s, 11, line, layout.bubble))
-		-- the rest of the story, folded (at most Dialogue.STORY_PAGES paragraphs)
-		if #v.story > 0 then
-			local inside: { Instance } = {}
-			for i, page in v.story do
-				local texts: { string } = {}
-				for _, key in page do
-					table.insert(texts, Text.get(use, key))
-				end
-				table.insert(
-					inside,
-					textLine(s, i, table.concat(texts, " "), Theme.Fonts.Body, Theme.TextSize.Small, Theme.Paper.Text)
-				)
-			end
-			table.insert(
-				list,
-				Details.new(s, {
-					Key = `quest.dialog.story.{id}`,
-					MoreText = Text.get(use, "quest.card.story"),
-					LessText = Text.get(use, "quest.card.storyOpen"),
-					Children = inside,
-					Padding = 6,
-					LayoutOrder = 12,
-				})
-			)
-		end
+		table.insert(list, QuestDialog.bubble(s, 11, line))
 		-- the goal and the reward, side by side when the pane is wide
 		local two = layout.cards == 2
 		local cardSize = if two then UDim2.new(0.5, -4, 0, 0) else UDim2.fromScale(1, 0)
@@ -774,6 +752,10 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 				[Children] = {
 					s:New("UIListLayout")({
 						FillDirection = if two then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical,
+						-- both cards as high as the higher one
+						ItemLineAlignment = if two
+							then Enum.ItemLineAlignment.Stretch
+							else Enum.ItemLineAlignment.Automatic,
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						Padding = UDim.new(0, 8),
 					}),
@@ -782,17 +764,42 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 				},
 			})
 		)
+		-- the rest of the story, folded under what decides (at most Dialogue.STORY_PAGES paragraphs)
+		if #v.story > 0 then
+			local inside: { Instance } = {}
+			for i, page in v.story do
+				local texts: { string } = {}
+				for _, key in page do
+					table.insert(texts, Text.get(use, key))
+				end
+				table.insert(
+					inside,
+					textLine(s, i, table.concat(texts, " "), Theme.Fonts.Body, Theme.TextSize.Small, Theme.Paper.Text)
+				)
+			end
+			table.insert(
+				list,
+				Details.new(s, {
+					Key = `quest.dialog.story.{id}`,
+					MoreText = Text.get(use, "quest.card.story"),
+					LessText = Text.get(use, "quest.card.storyOpen"),
+					Children = inside,
+					Padding = 6,
+					LayoutOrder = 14,
+				})
+			)
+		end
 		-- the questions: optional, each once, the reply under it
 		local page = v.say
 		if page then
-			table.insert(list, QuestDialog.caption(s, 14, Text.get(use, "quest.dialog.ask")))
+			table.insert(list, QuestDialog.caption(s, 15, Text.get(use, "quest.dialog.ask")))
 			local waiting = use(saying)
 			for i, option in page.options do
 				local said = Dialogue.hasSaid(q, id, option.id)
 				table.insert(
 					list,
 					QuestDialog.choiceRow(s, {
-						Order = 14 + i,
+						Order = 15 + i,
 						Number = i,
 						Text = `„{Text.get(use, `quest.{id}.say.{option.id}`)}”`,
 						Badge = badgeText(use, option),

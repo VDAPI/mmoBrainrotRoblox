@@ -189,6 +189,7 @@ local function Mine(scope: Scope, showModal: (spec: any) -> ()): { View: Instanc
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 5) }),
 					scope:New("UIPadding")({

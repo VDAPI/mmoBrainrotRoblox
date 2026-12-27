@@ -7,7 +7,7 @@
 -- their tooltips (ItemSlot). The pinned footer: today's field and the flame on top, the next chest and the calendar's
 -- cosmetic under it (the chest's and the claiming character's details behind its "i"), and "Odbierz"; once claimed,
 -- tomorrow's field and the countdown to the next UTC day.
--- Phone (PhoneLayout.Compact): one week at a time (4 + 3 cards), "Tydzień 2 z 4" with ◀ ▶; the week of today first.
+-- Phone (PhoneLayout.Compact): one week at a time (its seven cards in one row, UI review 2), "Tydzień 2 z 4" with ◀ ▶; the week of today first.
 -- Every number + label pair keeps a fixed column (the value centred under the icon, TextTruncate), so nothing drifts.
 -- Reads narrow state branches only (account.login, the character's level, class and name).
 
@@ -475,7 +475,7 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 				CellPadding = UDim2.fromOffset(CELL_GAP, CELL_GAP),
 				CellSize = scope:Computed(function(use): UDim2
 					if use(compact) then
-						return UDim2.new(0.25, -CELL_GAP, 0, CELL_HEIGHT_PHONE)
+						return UDim2.new(1 / LoginReward.DAYS, -CELL_GAP, 0, CELL_HEIGHT_PHONE)
 					end
 					return UDim2.new(1 / LoginReward.DAYS, -CELL_GAP, 0, CELL_HEIGHT)
 				end),

@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Button = require(script.Parent.Parent.Parent.Components.Button)
+local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -38,8 +39,10 @@ export type Props = {
 local ROW = 36 -- the middle row: the reward's slots (title 24 + line 20 + row 36 + gaps fit over the 44-px buttons in 152)
 local TITLE = 24
 local LINE = 20
+local CLOSE_PC = 28
 
 local function EntryCard(scope: Scope, props: Props): Instance
+	local touch = Fusion.peek(Device.Touch) == true
 	local buttons: { Instance } = {}
 	for i, b in props.Buttons do
 		table.insert(
@@ -83,7 +86,7 @@ local function EntryCard(scope: Scope, props: Props): Instance
 			IconLabel(scope, {
 				Name = "Line",
 				LayoutOrder = 2,
-				Size = UDim2.new(1, -Theme.Size.MinTouch, 0, LINE),
+				Size = UDim2.new(1, if touch then -Theme.Size.MinTouch else 0, 0, LINE), -- a mouse's × ends over it
 				Key = props.LineArt,
 				Glyph = "◆",
 				Icon = LINE,
@@ -152,8 +155,13 @@ local function EntryCard(scope: Scope, props: Props): Instance
 				Name = "Close",
 				Surface = "iron",
 				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, 0, 0, -4),
-				Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
+				-- UI review 2: as UI/Notify's cards: in the top corner under a mouse, a finger's size on touch
+				Position = if touch
+					then UDim2.new(1, 0, 0, -4)
+					else UDim2.new(1, Theme.Padding.Small - 2, 0, 2 - Theme.Padding.Small),
+				Size = if touch
+					then UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch)
+					else UDim2.fromOffset(CLOSE_PC, CLOSE_PC),
 				Variant = "ghost",
 				Text = "×",
 				OnClick = props.Close,

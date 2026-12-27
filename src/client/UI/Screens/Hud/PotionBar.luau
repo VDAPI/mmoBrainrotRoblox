@@ -42,6 +42,7 @@ local Items = require(ReplicatedStorage.Shared.Data.Items)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
 local LureSlot = require(script.Parent.LureSlot)
 local PotionFeedback = require(script.Parent.Parent.Parent.PotionFeedback)
+local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local PotionPress = require(ReplicatedStorage.Shared.Logic.PotionPress)
 local Potions = require(ReplicatedStorage.Shared.Logic.Potions)
 local State = require(script.Parent.Parent.Parent.State)
@@ -90,6 +91,7 @@ local GLEAM = NumberSequence.new({
 	NumberSequenceKeypoint.new(1, 1),
 })
 
+local BOTTLE: { [string]: string } = { hp = "it_potion_hp", mana = "it_potion_mp" } -- energy: the flask's silhouette in its colour
 local LOW_COUNT = 10 -- walka-E: the count turns yellow under this many potions
 local FLASH = 0.45 -- walka-E: seconds of a drink's flash on the flask
 local AUTO_SHOWN = 1.2 -- walka-E: seconds the "A" of Auto Potions stays on the flask
@@ -329,7 +331,10 @@ local function PotionBar(scope: Scope, props: Props): Instance
 
 		local slot = scope:New("TextButton")({
 			Name = `Potion_{entry.kind}`,
-			LayoutOrder = index,
+			-- UI review 2: on a phone the health flask stands last, next to the attack button
+			LayoutOrder = scope:Computed(function(use): number
+				return if entry.kind == "hp" and use(PhoneLayout.Compact) then #KINDS + 2 else index
+			end),
 			Size = UDim2.fromOffset(SIZE, SIZE),
 			Visible = if entry.kind == "hp"
 				then true
@@ -392,7 +397,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 					Size = UDim2.fromScale(1, 1),
 					BackgroundColor3 = liquidColor,
 					BackgroundTransparency = scope:Computed(function(use): number
-						return if use(full) then 0.45 else 0
+						return if use(full) then 0.6 else 0.25
 					end),
 					BorderSizePixel = 0,
 					Visible = scope:Computed(function(use): boolean
@@ -421,19 +426,41 @@ local function PotionBar(scope: Scope, props: Props): Instance
 						scope:New("UIGradient")({ Rotation = 90, Transparency = GLEAM }),
 					},
 				}),
-				-- S119: nothing assigned (or none left): the empty flask's silhouette in the potion colour
+				-- UI review 2: the potion's bottle over the liquid (the disc said only a number), pale when none is left
 				ArtIcon(scope, {
 					Name = "Icon",
-					Key = UiArt.hud("potion_empty"),
+					Key = scope:Computed(function(use): string
+						local bottle = BOTTLE[entry.kind]
+						return if bottle and not use(isElixir) then UiArt.hudIcon(bottle) else UiArt.hud("potion_empty")
+					end),
 					Glyph = "◊",
 					GlyphColor = entry.color,
-					ImageScale = 0.6,
+					ImageScale = 0.72,
 					Size = UDim2.fromScale(1, 1),
 					Visible = scope:Computed(function(use): boolean
-						return use(fill) <= 0
+						return use(assigned) ~= nil
 					end),
-					Transparency = 0.5,
+					Transparency = scope:Computed(function(use): number
+						return if use(none) then 0.55 else 0
+					end),
+					ZIndex = 2,
 					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Title },
+				}),
+				-- nothing assigned: the same small "+" as an empty skill slot
+				scope:New("TextLabel")({
+					Name = "Empty",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.45),
+					Size = UDim2.fromOffset(PLATE_H, PLATE_H),
+					BackgroundTransparency = 1,
+					Text = "+",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = PLATE_TEXT,
+					TextColor3 = Theme.Iron.TextMuted,
+					TextTransparency = 0.35,
+					Visible = scope:Computed(function(use): boolean
+						return use(assigned) == nil
+					end),
 				}),
 				-- walka-E: the drink's flash in the potion's colour, over the liquid and under the cooldown
 				scope:New("Frame")({
@@ -463,9 +490,9 @@ local function PotionBar(scope: Scope, props: Props): Instance
 				CooldownDial(scope, { Fraction = cooldown, Round = true, ZIndex = 3 }),
 				scope:New("TextLabel")({
 					Name = "Seconds",
-					AnchorPoint = Vector2.new(0.5, 0),
-					Position = UDim2.fromScale(0.5, 0.06),
-					Size = UDim2.new(1, 0, 0, PLATE_H),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.new(1, 0, 0, Theme.TextSize.Large),
 					BackgroundTransparency = 1,
 					Text = scope:Computed(function(use): string
 						local w = use(wait)
@@ -474,18 +501,18 @@ local function PotionBar(scope: Scope, props: Props): Instance
 							else ""
 					end),
 					FontFace = Theme.Fonts.BodyBold,
-					TextSize = PLATE_TEXT,
+					TextSize = Theme.TextSize.Body,
 					TextColor3 = Theme.Glow.Hot,
 					TextStrokeColor3 = Theme.Shade,
 					TextStrokeTransparency = 0.1,
 					ZIndex = 5,
 				}),
-				-- how many are left on a plate over the liquid; "0" red
+				-- how many are left on a plate in the upper right corner (the key stands at the bottom); "0" red
 				scope:New("TextLabel")({
 					Name = "Count",
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.52),
-					Size = UDim2.fromOffset(PLATE_H + 4, PLATE_H),
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, 4, 0, -4),
+					Size = UDim2.fromOffset(PLATE_H, PLATE_H),
 					AutomaticSize = Enum.AutomaticSize.X,
 					BackgroundColor3 = scope:Computed(function(use): Color3
 						return if use(none) then Theme.Badge.Urgent else Theme.Iron.Sunken

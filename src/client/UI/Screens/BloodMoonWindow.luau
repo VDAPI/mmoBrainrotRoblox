@@ -27,6 +27,7 @@ local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local ScheduledEvents = require(ReplicatedStorage.Shared.Data.ScheduledEvents)
 local Section = require(script.Parent.Parent.Components.Section)
+local SectionLabel = require(script.Parent.Parent.Components.SectionLabel)
 local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
@@ -276,9 +277,26 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 		{ key = "bloodmoon.rules.blocked", args = {} },
 	}
 	local ruleLines: { Instance } = {}
+	local openLines: { Instance } = {}
 	for i, rule in rules do
 		table.insert(ruleLines, line(scope, i, Text.T(scope, rule.key, rule.args), Theme.Paper.Text))
+		table.insert(openLines, line(scope, i, Text.T(scope, rule.key, rule.args), Theme.Paper.Text))
 	end
+	-- UI review 2: between the moons there is no board: the regions and the rules stand open instead of empty tabs
+	local hasBoard = scope:Computed(function(use): boolean
+		return type(use(board)) == "table"
+	end)
+	local noBoard = scope:Computed(function(use): boolean
+		return not use(hasBoard)
+	end)
+	local regionNames = scope:Computed(function(use): string
+		local names = {}
+		for _, region in RULES.regions do
+			local def = Maps.get(region)
+			table.insert(names, if def then Text.get(use, def.nameKey) else region)
+		end
+		return table.concat(names, "  ·  ")
+	end)
 
 	-- the player's own place or points, over the list; hidden until a board exists (the list says so itself)
 	local own = scope:New("TextLabel")({
@@ -306,8 +324,8 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 				2,
 				header,
 				Theme.Paper.Heading,
-				Theme.TextSize.Body,
-				Theme.Fonts.BodyBold,
+				Theme.TextSize.Large,
+				Theme.Fonts.Display,
 				scope:Computed(function(use): boolean
 					return use(header) ~= ""
 				end)
@@ -318,11 +336,32 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 				Info = Text.T(scope, "bloodmoon.desc"),
 				Color = Theme.Paper.TextMuted,
 			}),
-			Tabs(scope, {
-				Tabs = tabs,
-				Selected = selected,
+			line(scope, 4, regionNames, Theme.Paper.Text, Theme.TextSize.Body, Theme.Fonts.BodyBold, noBoard),
+			scope:New("Frame")({
+				Name = "Tabs",
 				LayoutOrder = 4,
-				Scroll = true,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Visible = hasBoard,
+				[Children] = Tabs(scope, {
+					Tabs = tabs,
+					Selected = selected,
+					Scroll = true,
+				}),
+			}),
+			scope:New("Frame")({
+				Name = "RulesOpen",
+				LayoutOrder = 8,
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+				Visible = noBoard,
+				[Children] = {
+					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
+					SectionLabel(scope, { LayoutOrder = 0, Text = Text.T(scope, "bloodmoon.window.rules") }),
+					openLines :: any,
+				},
 			}),
 			own,
 			scope:New("Frame")({
@@ -348,6 +387,7 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 				Id = "bloodMoonRules",
 				Title = Text.T(scope, "bloodmoon.window.rules"),
 				LayoutOrder = 20,
+				Visible = hasBoard,
 				Children = ruleLines,
 			}),
 		},

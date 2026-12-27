@@ -131,6 +131,9 @@ local function ingredientSlot(scope: Scope, index: number): Instance
 	})
 end
 
+-- The brewing column's height: the head, the slots, the status, the bar and the button.
+local BREW_H = 52 + SLOT + 90 + Theme.Size.ButtonHeight + 6
+
 local function pickList(scope: Scope): Instance
 	local inventory = State.Value({ "character", "inventory" })
 	local tiles = scope:Computed(function(use, s: Scope): { Instance }
@@ -252,7 +255,7 @@ local function pickList(scope: Scope): Instance
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIGridLayout")({
 						CellSize = UDim2.fromOffset(PICK, PICK),
@@ -315,6 +318,8 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 				Size = UDim2.new(0.5, -14, 1, 0),
 				BackgroundTransparency = 1,
 				[Children] = {
+					-- a tall window: "Warz" stands under the slots, not at the far bottom
+					scope:New("UISizeConstraint")({ MaxSize = Vector2.new(math.huge, BREW_H) }),
 					scope:New("Frame")({
 						Name = "Head",
 						Size = UDim2.new(1, 0, 0, 32),
@@ -328,7 +333,8 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 							}),
 							label(scope, {
 								LayoutOrder = 1,
-								Size = UDim2.fromOffset(260, 32),
+								Size = UDim2.fromScale(0, 1),
+								AutomaticSize = Enum.AutomaticSize.X,
 								Text = Text.T(scope, "cauldron.ingredients"),
 								FontFace = Theme.Fonts.Display,
 								TextSize = Theme.TextSize.Large,
@@ -612,7 +618,7 @@ local function bookTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIListLayout")({
 						SortOrder = Enum.SortOrder.LayoutOrder,

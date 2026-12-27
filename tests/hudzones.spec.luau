@@ -460,10 +460,10 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(busy.menuBar).toEqual(rect(1556, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
 		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
-		-- uklad-2: the lane as wide as the panels and the tracker (280)
-		T.expect(busy.column).toEqual(rect(1618, 356 + 52 + 52, 1898, 830))
+		-- uklad-2: the lane as wide as the panels and the tracker (286, UI review 2: the card too)
+		T.expect(busy.column).toEqual(rect(1612, 356 + 52 + 52, 1898, 830))
 		-- final UI review 2026-11-10: 12 px narrower than the plan's 1568, beside the centred backpack window
-		T.expect(busy.card).toEqual(rect(1580, 838, 1898, 990))
+		T.expect(busy.card).toEqual(rect(1612, 838, 1898, 990))
 		T.expect(busy.actionBar).toEqual(rect(479, h - 84, 1441, h - 28))
 		-- audit uklad problem 7: the EXP bar as wide as the action bar, no longer edge to edge
 		T.expect(busy.expBar).toEqual(rect(479, h - 12, 1441, h - 2))

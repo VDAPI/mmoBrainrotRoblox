@@ -220,6 +220,8 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 		local i = Fusion.peek(selectedItem)
 		SlotMarks.seen(if i then i.uid else nil)
 	end)
+	-- UI review 2: closing the backpack clears the stars, so a star is always an item from after the last look
+	table.insert(scope, SlotMarks.seenAll)
 
 	-- S134f: a slot listens to its own key only (a diff of slot "17" does not touch slot "5"); a sort or a
 	-- snapshot replaces the whole inventory and refreshes every slot once.
@@ -570,7 +572,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 				AutomaticCanvasSize = Enum.AutomaticSize.X,
 				ScrollingDirection = Enum.ScrollingDirection.X,
 				ScrollBarThickness = 4,
-				ScrollBarImageColor3 = Theme.Paper.Label,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Children] = {
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
@@ -993,7 +995,7 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.Paper.Label,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIGridLayout")({
 					CellSize = scope:Computed(function(use): UDim2

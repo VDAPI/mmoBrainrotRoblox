@@ -821,7 +821,7 @@ local function Preview(scope: Scope, props: Props): Instance
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = 3,
-		ScrollBarImageColor3 = Theme.Paper.Border,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		BorderSizePixel = 0,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),

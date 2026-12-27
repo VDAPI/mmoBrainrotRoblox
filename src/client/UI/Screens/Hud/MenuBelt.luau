@@ -498,7 +498,10 @@ local function menuButtons(
 			ArtKey = UiArt.hudIcon(if inDrawer then "more" else "drawer"),
 			Tooltip = Text.T(scope, "hud.bar.more"),
 			Active = model.open,
-			Count = count,
+			-- UI review 2: a dot, the number stays with the skills' free points alone
+			Spark = scope:Computed(function(use): boolean
+				return use(count) > 0
+			end),
 			-- on the belt always (the gear's neighbour); in a drawer while its list holds anything
 			Visible = if inDrawer
 				then scope:Computed(function(use): boolean

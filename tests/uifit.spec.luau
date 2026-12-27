@@ -186,7 +186,11 @@ describe("uifit", function()
 		local count = 0
 		for _, tbl in { pl, en } do
 			for key, text in tbl :: { [string]: string } do
-				if string.match(key, "^skills%.role%.%u$") then
+				local column = string.match(key, "^skills%.role%.(%u)$")
+					or string.match(key, "^skills%.role%.short%.(%u)$")
+				local short = string.find(key, ".short.", 1, true) ~= nil
+				-- PoolTree.SHORT_ROLE: these two columns show their short name
+				if column and short == (column == "S" or column == "U") then
 					count += 1
 					if width(text, TEXT.Caption) > room then
 						expect(`{key} "{text}"`).toBe("fits")

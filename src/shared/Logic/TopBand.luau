@@ -153,6 +153,7 @@ export type Context = {
 	card: HudZones.CardKind?,
 	cardH: number?, -- the card's own height (its content's), at most its kind's
 	bark: boolean?,
+	noTarget: boolean?, -- a phone: the target's place at the top is free
 }
 
 -- What the client knows when it lays the band out (UI/Notify): the Toasts layer's root in real pixels, the UI scale,
@@ -167,6 +168,7 @@ export type Facts = {
 	boss: boolean?,
 	arena: HudZones.ArenaState?,
 	party: number?,
+	target: boolean?, -- the target frame shows (nil: taken as shown)
 }
 
 -- Review 2026-11-10 of package B: the context `slots` lays out, from the client's facts. The size is the Toasts
@@ -183,6 +185,7 @@ function TopBand.context(f: Facts): Context
 		device = f.device,
 		hud = { bossBar = f.boss == true, arena = f.arena, party = f.party },
 		items = {},
+		noTarget = f.target == false,
 	}
 end
 
@@ -254,7 +257,9 @@ end
 -- the HP fills it, the name, the phase and the time stand in it, the channel to break covers it while it runs; M starts
 -- under it. Review 2026-11-10: min(720, w - 16) wide and 64 tall it stood over the portrait, the Auto toggles, the
 -- minimap, ≡ and PvP, and left M 24 px on an 844 x 390 phone.
-TopBand.PHONE_BOSS_H = 20 -- audit lochy R01 (P6) tried 28: the M message zone under it got shorter than a HUD line (noticequeue.spec)
+-- UI review 2, round 2: 20 under a far bigger target frame read as less than the target; now the boss's strip is the top
+-- of the column and the target one line under it (Logic/PhoneHud.BOSS).
+TopBand.PHONE_BOSS_H = PhoneHud.BOSS.h
 function TopBand.bossBar(device: Device, w: number, h: number): Rect
 	if device ~= "phone" then
 		local r = HudZones.pc(w, h, { bossBar = true, touch = device == "tablet" }).bossBar
@@ -263,7 +268,8 @@ function TopBand.bossBar(device: Device, w: number, h: number): Rect
 		end
 	end
 	local m = TopBand.phoneZone(w, h)
-	return { left = m.left, top = m.top, right = m.right, bottom = m.top + TopBand.PHONE_BOSS_H }
+	local top = PhoneHud.BOSS.y
+	return { left = m.left, top = top, right = m.right, bottom = top + TopBand.PHONE_BOSS_H }
 end
 
 -- The message zone (PC, tablet) or M (phone) in the whole screen's pixels, never closer than GAP to Roblox's top bar.
@@ -272,11 +278,14 @@ function TopBand.zone(ctx: Context): Rect
 	local zone: Rect
 	if ctx.device == "phone" then
 		zone = TopBand.phoneZone(ctx.w, hh)
-		-- a phone's boss bar stands under the target row: M starts under it
+		-- the target's line stands under a phone's boss bar: M starts under it
 		if ctx.hud and ctx.hud.bossBar then
 			local boss = TopBand.bossBar("phone", ctx.w, hh)
-			zone.top = math.max(zone.top, boss.bottom + TopBand.PHONE_M.gap)
+			zone.top = math.max(zone.top, boss.bottom + PhoneHud.BOSS.gap + PhoneHud.BOSS.target + TopBand.PHONE_M.gap)
 			zone.bottom = math.max(zone.bottom, zone.top)
+		elseif ctx.noTarget then
+			-- UI review 2: with no target its place is the messages', clear of the hero in the middle
+			zone.top = PhoneHud.BOSS.y
 		end
 	else
 		local r = HudZones.messageZone(ctx.w, hh, hudState(ctx))
@@ -365,12 +374,12 @@ function TopBand.slots(ctx: Context): Placed
 		end
 		return under, window
 	end
-	-- beside the tile, as toastShift moves a column centred on the screen (here: on the zone), inside the zone
+	-- beside the tile, as toastShift moves a column centred on the screen (here: on its own middle), inside the zone
 	local function beside(rect: Rect): Rect?
 		if not tile then
 			return nil
 		end
-		local off = (zone.left + zone.right - ctx.w) / 2
+		local off = (rect.left + rect.right - ctx.w) / 2
 		local w = rect.right - rect.left
 		local moved = { left = tile.left - off, top = tile.top, right = tile.right - off, bottom = tile.bottom }
 		local shift = TopBand.toastShift(ctx.w, w, rect.top, moved)
@@ -388,7 +397,7 @@ function TopBand.slots(ctx: Context): Placed
 	local bandUsed = hud.bossBar == true or hud.arena == "match" or hud.arena == "return"
 	local above = if phone or bandUsed then math.huge else ctx.bar + TopBand.GAP
 	local low = math.huge
-	local function toastPlace(item: Item, left: number, w: number, h: number): Rect?
+	local function toastPlace(item: Item, left: number, w: number, h: number): (Rect?, boolean)
 		local lane = { left = left, top = zone.top, right = left + w, bottom = math.max(limit, zone.top + h) }
 		local top: number, bottom: number = math.huge, -math.huge
 		local under = -math.huge
@@ -400,7 +409,7 @@ function TopBand.slots(ctx: Context): Placed
 			end
 		end
 		if top == math.huge then
-			return nil
+			return nil, false
 		end
 		local function ok(r: Rect): boolean
 			if onModal(r) or (tile and meets(r, tile)) then
@@ -416,30 +425,38 @@ function TopBand.slots(ctx: Context): Placed
 		local over = { left = left, top = above, right = left + w, bottom = above + h }
 		if over.bottom + TopBand.GAP <= top and ok(over) then
 			above = over.bottom + TopBand.GAP
-			return over
+			return over, false
+		end
+		-- UI review 2: one place for all of them: after one over the window the next waits, not over its footer
+		if item.toast and above > ctx.bar + TopBand.GAP and above < math.huge then
+			return nil, true
 		end
 		if item.clear then
-			return nil
+			return nil, false
 		end
 		local floor = math.min(bottom - TopBand.WINDOW_FOOTER, screenFloor, low)
 		local inside = { left = left, top = floor - h, right = left + w, bottom = floor }
 		if inside.top >= under + TopBand.GAP and ok(inside) then
 			low = inside.top - TopBand.GAP
-			return inside
+			return inside, false
 		end
-		return nil
+		return nil, false
 	end
 	local held = ctx.held or {}
 	for _, item in ctx.items do
 		local w = math.min(item.w, width)
 		local h = math.min(item.h, tallest)
-		local left = (zone.left + zone.right) / 2 - w / 2
+		-- UI review 2: in the middle of the screen, moved only as far as the zone needs (it was the zone's middle, which is
+		-- beside the screen's where the HUD takes more of one side)
+		local left = math.clamp(ctx.w / 2 - w / 2, zone.left, math.max(zone.left, zone.right - w))
 		local top = TopBand.holdTop(cursor, held[item.id], held[item.id] ~= nil)
 		local placed: Rect? = nil
 		if #windows > 0 and (item.toast or item.clear) then
-			local own = toastPlace(item, left, w, h)
+			local own, waits = toastPlace(item, left, w, h)
 			if own then
 				rects[item.id] = own
+			end
+			if own or waits then
 				continue
 			end
 		end
@@ -501,7 +518,7 @@ end
 -- w x h (virtual pixels): FEED.lines lines FEED.line tall, FEED.w wide, GAP over the tallest card's place
 -- (HudZones.CARDS), never above the corner's top (the column's floor: then it stands at the corner's top); nil on a
 -- tablet and a phone (their corner holds touch buttons: the client says it there with one short toast).
-TopBand.FEED = table.freeze({ w = 300, line = 22, lines = 2, seconds = 3 })
+TopBand.FEED = table.freeze({ w = HudZones.CARD_W, line = 22, lines = 2, seconds = 3 })
 function TopBand.lootFeed(device: Device, w: number, h: number): Rect?
 	if device ~= "pc" then
 		return nil

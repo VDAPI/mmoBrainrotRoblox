@@ -664,7 +664,7 @@ function BestiaryTab.list(scope: Scope, ctx: Context.Ctx, device: WorldLayout.De
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Label,
+				ScrollBarImageColor3 = Theme.Brass.Frame,
 				[Out("AbsoluteSize")] = measured,
 				[Children] = {
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, B.gap) }),
@@ -1112,7 +1112,7 @@ local function scroller(scope: Scope, ctx: Context.Ctx, top: number, bottom: Fus
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, GAP) }),
 			scope:New("UIPadding")({

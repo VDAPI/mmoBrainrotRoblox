@@ -140,6 +140,10 @@ local function packCard(
 			)
 		)
 	end
+	local buy = Cards.robuxButton(scope, pack.productId, `R$ {pack.robux}`, function()
+		Cards.invoke("BuyProduct", pack.key)
+	end);
+	(buy :: GuiObject).Position = UDim2.new(1, -10, 0.5, 0) -- the middle of this taller card
 	return scope:New("Frame")({
 		LayoutOrder = order,
 		Size = UDim2.fromScale(1, 0),
@@ -216,9 +220,7 @@ local function packCard(
 					}),
 				},
 			}),
-			Cards.robuxButton(scope, pack.productId, `R$ {pack.robux}`, function()
-				Cards.invoke("BuyProduct", pack.key)
-			end),
+			buy,
 		},
 	})
 end

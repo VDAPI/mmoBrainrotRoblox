@@ -29,6 +29,7 @@ local EffectTip = require(script.Parent.Parent.Parent.EffectTip)
 local EffectRow = require(ReplicatedStorage.Shared.Logic.EffectRow)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Scale = require(script.Parent.Parent.Parent.Scale)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
@@ -49,6 +50,7 @@ export type Props = {
 	Good: number?, -- a good icon's side (default 80 % of Size)
 	Max: Fusion.UsedAs<number>?, -- at most this many icons' room, then '+N' (nil: the room of 8)
 	Width: Fusion.UsedAs<number>?, -- the row's width (wins over Max)
+	Times: boolean?, -- the time on every icon that has one, not only in its last seconds (the own row on PC)
 	Caption: boolean?, -- false: no seconds on the icons (the tiny icons in a phone's target frame)
 	Visible: Fusion.UsedAs<boolean>?,
 	Target: boolean?, -- a target's row: my bad ones first and big, everyone else's small and dimmed
@@ -260,7 +262,7 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 		end)
 		local seconds = scope:Computed(function(use): string
 			local e = use(entry)
-			return if e and caption then EffectRow.seconds(e) else ""
+			return if e and caption then EffectRow.seconds(e, props.Times) else ""
 		end)
 		local stacks = scope:Computed(function(use): string
 			local e = use(entry)
@@ -452,13 +454,17 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 					Name = "Seconds",
 					AnchorPoint = Vector2.new(0.5, 1),
 					Position = UDim2.new(0.5, 0, 1, 5),
-					Size = UDim2.fromOffset(0, 14),
+					Size = scope:Computed(function(use): UDim2
+						return UDim2.fromOffset(0, Scale.text(use, Theme.TextSize.Tiny) + 1)
+					end),
 					AutomaticSize = Enum.AutomaticSize.X,
 					BackgroundColor3 = Theme.Shade,
 					BackgroundTransparency = 0.15,
 					Text = seconds,
 					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Tiny,
+					TextSize = scope:Computed(function(use): number
+						return Scale.text(use, Theme.TextSize.Tiny)
+					end),
 					TextColor3 = scope:Computed(function(use): Color3
 						return if use(full) then Theme.Brass.Bright else Theme.Iron.Text
 					end),

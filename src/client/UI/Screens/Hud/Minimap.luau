@@ -1990,7 +1990,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 				FontFace = Theme.Fonts.Display,
 				TextSize = Theme.TextSize.Caption,
 				TextColor3 = Theme.Iron.Heading,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				TextXAlignment = Enum.TextXAlignment.Center, -- the plate fits its text
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			}),
 			-- the levels on a chip ringed in the band's colour
@@ -2104,6 +2104,8 @@ local function Minimap(scope: Scope, props: Props): Instance
 	end)
 	local clock = GameClock.new(scope, {
 		Hidden = labelsCovered,
+		-- UI review 2: one shape with the area's plate beside it
+		Height = PhoneLayout.Pick(scope, GameClock.HEIGHT, PLATE_H),
 		AnchorPoint = scope:Computed(function(use): Vector2
 			return if use(PhoneLayout.Compact) then Vector2.new(0, 1) else Vector2.new(1, 0.5)
 		end),

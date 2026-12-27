@@ -651,11 +651,11 @@ T.describe("Window sizes (HUD R02)", function()
 			local share = (size.w * size.h) / (canvas.w * canvas.h)
 			T.expect({ class, share <= 0.4 }).toEqual({ class, true })
 		end
-		-- the mock-up's pair: the lower backpack's bottom on the service's bottom, both under the top bar
+		-- UI review 2: the pair's tops on one line, both under the top bar
 		local left, right = WindowFrame.pair(WindowFrame.SIZES.L, WindowFrame.BACKPACK)
 		local bag = WindowFrame.rect(canvas, WindowFrame.BACKPACK, left, false, bar).window
 		local service = WindowFrame.rect(canvas, WindowFrame.SIZES.L, right, false, bar).window
-		T.expect(bag.bottom).toBe(service.bottom)
+		T.expect(bag.top).toBe(service.top)
 		T.expect(service.left - bag.right).toBe(WindowFrame.PAIR_GAP)
 		T.expect(inside(bag, layer) and inside(service, layer)).toBe(true)
 		-- the narrowest PC (1024 px: 1707 virtual) still takes the pair

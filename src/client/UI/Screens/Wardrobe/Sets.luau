@@ -309,7 +309,7 @@ function Sets.shelf(scope: Scope, m: Model.Model, layout: Fusion.StateObject<Gea
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Rule,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = tiles :: any,
 	})
 end

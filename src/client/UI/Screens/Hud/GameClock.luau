@@ -27,6 +27,7 @@ export type Props = {
 	Position: Fusion.UsedAs<UDim2>?,
 	AnchorPoint: Fusion.UsedAs<Vector2>?,
 	ZIndex: number?,
+	Height: Fusion.UsedAs<number>?, -- default GameClock.HEIGHT
 	Hidden: Fusion.UsedAs<boolean>?, -- e.g. while an open window covers the minimap
 }
 
@@ -133,20 +134,22 @@ function GameClock.new(scope: Scope, props: Props?): Instance
 		Position = p.Position,
 		ZIndex = p.ZIndex,
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(PAD + SIGN + 4 + use(textW) + PAD, GameClock.HEIGHT)
+			return UDim2.fromOffset(
+				PAD + SIGN + 4 + use(textW) + PAD,
+				if p.Height ~= nil then use(p.Height) else GameClock.HEIGHT
+			)
 		end),
-		BackgroundColor3 = Theme.Iron.Sunken,
-		BackgroundTransparency = 0.1,
+		BackgroundColor3 = Theme.Iron.Surface,
+		BackgroundTransparency = Theme.HudAlpha,
 		Visible = scope:Computed(function(use): boolean
 			return cycles(use(mapId)) and not (p.Hidden ~= nil and use(p.Hidden) == true)
 		end),
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = 1,
-				Color = Theme.Brass.Frame,
-				Transparency = 0.35,
+				Thickness = Theme.Stroke.Thin,
+				Color = Theme.Brass.Line,
 			}),
 			sign(scope, period),
 			scope:New("TextLabel")({

@@ -140,7 +140,12 @@ local function rewardToast()
 	for _, entry in TutorialData.REWARD.items do
 		table.insert(parts, `{entry.n}× {ItemText.name(entry.id)}`)
 	end
-	Toast.push(Text.now("tutorial.reward", { items = table.concat(parts, ", ") }), "success", 8)
+	Toast.push(
+		Text.now("tutorial.reward"),
+		"success",
+		8,
+		Text.now("tutorial.reward.info", { items = table.concat(parts, ", ") })
+	)
 end
 
 -- start-R02 (P8): the closing card's next goal: the level reward while it waits ("At level 5: a title and 10

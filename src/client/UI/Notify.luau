@@ -153,7 +153,8 @@ end
 function Notify.textHeight(text: string, width: number, phone: boolean): number
 	local size = if phone then Theme.TextSize.Small else Theme.TextSize.Body
 	local inner = width - 2 * (if phone then Theme.Padding.Small else Theme.Padding.Large)
-	return 2 * TOAST_PAD + lines(text, size, inner) * (size + LINE)
+	-- UI review 2: at most two lines on PC (the "i" holds the rest)
+	return 2 * TOAST_PAD + math.min(lines(text, size, inner), if phone then 3 else 2) * (size + LINE)
 end
 
 -- Review 2026-11-10: a server announcement's text size, one for its height here and for its look
@@ -276,6 +277,7 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 		boss = type(State.Get({ "boss" })) == "table",
 		arena = TopBand.arenaState(State.Get({ "arenaLive" })),
 		party = Fusion.peek(PhoneLayout.Others),
+		target = Fusion.peek(TopBandState.Target),
 	})
 	ctx.windows = windows
 	ctx.keep = if keep then toLayer(keep, at, k) else nil
@@ -824,6 +826,7 @@ local function cardSheet(card: Card): (Scope, () -> (), boolean) -> Instance
 	end
 end
 
+local CLOSE_PC = 28 -- a card's × under a mouse
 local OPEN_MARK = 16 -- the › at the end of a phone's line that opens on a tap
 
 -- The card summary: on PC the title, a line, 'Szczegóły' and × in HudZones.cardSlot (a tablet: under the toasts); on a
@@ -854,12 +857,18 @@ function Notify.card(card: Card): Handle?
 				end)
 			)
 		end
+		local touch = Fusion.peek(Device.Touch) == true
 		local close = Button(s, {
 			Name = "Close",
 			Surface = "iron", -- on the card's iron
 			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.fromScale(1, 0),
-			Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
+			-- UI review 2: a mouse's × sits in the card's top corner (over its paddings), a finger's keeps its size
+			Position = if touch
+				then UDim2.fromScale(1, 0)
+				else UDim2.new(1, Theme.Padding.Small - 2, 0, 2 - Theme.Padding.Small),
+			Size = if touch
+				then UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch)
+				else UDim2.fromOffset(CLOSE_PC, CLOSE_PC),
 			Variant = "ghost",
 			Text = "×",
 			OnClick = live.close,
@@ -1033,8 +1042,8 @@ function Notify.card(card: Card): Handle?
 		local inner = HudZones.CARD_W - Theme.Padding.Medium - Theme.Padding.Small
 		local lead = if card.art then CARD_ICON + CARD_ICON_GAP else 0
 		local size = Theme.TextSize
-		-- a line of at most 40 characters fits (docs/UI-ZASADY.md §2); the width model is wider than the font
-		local lineCount = if (utf8.len(card.line or "") or 99) <= 40
+		-- a line of at most 34 characters fits the card; the width model is wider than the font
+		local lineCount = if (utf8.len(card.line or "") or 99) <= 34
 			then 1
 			else lines(card.line or "", size.Small, inner)
 		plain = 2 * Theme.Padding.Small
@@ -1226,7 +1235,15 @@ function Notify.mount(s: Scope, parent: Instance)
 		end)
 	)
 	for _, state in
-		{ Scale.VirtualSize, Scale.TopBar, HudCover.Rects, HudCover.Modals, HudCover.Death, TopBandState.Keep } :: { any }
+		{
+			Scale.VirtualSize,
+			Scale.TopBar,
+			HudCover.Rects,
+			HudCover.Modals,
+			HudCover.Death,
+			TopBandState.Keep,
+			TopBandState.Target,
+		} :: { any }
 	do
 		s:Observer(state):onChange(schedule)
 	end

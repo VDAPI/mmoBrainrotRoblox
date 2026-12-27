@@ -338,7 +338,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			Text = text,
 			FontFace = Theme.Fonts.Display,
 			TextSize = Theme.TextSize.Large,
-			TextColor3 = Theme.Paper.Text,
+			TextColor3 = Theme.Paper.Heading,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
 	end
@@ -703,7 +703,8 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		end),
 		[Children] = {
 			scope:New("TextLabel")({
-				Size = UDim2.new(1, 0, 0, 22),
+				Position = UDim2.fromOffset(2, 4),
+				Size = UDim2.new(1, -2, 0, 22),
 				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
 					return not use(phone)
@@ -913,7 +914,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
-			ScrollBarImageColor3 = Theme.Paper.Label,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIListLayout")({
 					SortOrder = Enum.SortOrder.LayoutOrder,

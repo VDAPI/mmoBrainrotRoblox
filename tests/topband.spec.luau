@@ -447,72 +447,99 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 		fail(problems)
 	end)
 
-	T.it("package B: the dungeon boss bar stands in the target band, on a phone a strip under it", function()
-		local problems: { string } = {}
-		for _, s in screens() do
-			if s.device ~= "phone" then
-				local r = TopBand.bossBar(s.device, s.hudW, s.hudH)
-				local state: HudZones.State = { bossBar = true, touch = s.device == "tablet" }
-				local band = HudZones.targetBand(s.hudW, state)
-				local zones = HudZones.pc(s.hudW, s.hudH, state)
-				local own = zones.bossBar
-				if own == nil then
-					table.insert(problems, `{s.name}: HudZones has no boss bar`)
-				elseif r.left ~= own.left or r.top ~= own.top or r.right ~= own.right or r.bottom ~= own.bottom then
-					table.insert(problems, `{s.name}: the boss bar is not HudZones' place`)
-				end
-				if r.left < band.left - EPS or r.right > band.right + EPS or r.top < band.top - EPS then
-					table.insert(problems, `{s.name}: the boss bar leaves the target band`)
-				end
-				if math.abs((r.left + r.right) / 2 - s.hudW / 2) > EPS or r.right - r.left ~= HudZones.BOSS_BAR.w then
-					table.insert(problems, `{s.name}: the boss bar is not centred at its width`)
-				end
-			else
-				-- review 2026-11-10: a strip PHONE_BOSS_H tall across M's width (the centre column), never over the
-				-- portrait, the toggles, the minimap, ☰ or PvP
-				local r = TopBand.bossBar("phone", s.hudW, s.hudH)
-				local place = PhoneHud.place("target", s.hudW, s.hudH)
-				local target = PhoneHud.rect(assert(place, "PhoneHud has no target place"), s.hudW, s.hudH)
-				local m = TopBand.phoneZone(s.hudW, s.hudH)
-				if math.abs(r.left - m.left) > EPS or math.abs(r.right - m.right) > EPS then
-					table.insert(problems, `{s.name}: the boss bar is not as wide as M`)
-				end
-				-- final UI review 2026-11-10 (known item 1): the band's M is the HUD's (Logic/PhoneHud.mZone) on every
-				-- layer; it was 26 px narrower under 420 high
-				local left, top, right, bottom = PhoneHud.mZone(s.hudW, s.hudH)
-				if m.left ~= left or m.top ~= top or m.right ~= right or m.bottom ~= bottom then
-					table.insert(problems, `{s.name}: M {m.left}..{m.right} x {m.top}..{m.bottom} is not the HUD's`)
-				end
-				if r.top ~= target.bottom + TopBand.PHONE_M.gap or r.bottom - r.top ~= TopBand.PHONE_BOSS_H then
-					table.insert(problems, `{s.name}: the boss bar is not a strip under the target row`)
-				end
-				-- package A's phone grid: one Auto button (Lure, Auto Hunt, Auto Potion in its popover) and the
-				-- effects in the row under the portrait
-				for _, name in { "portrait", "auto", "effects", "minimap", "menuToggle", "pvp" } do
-					local other = PhoneHud.rect(assert(PhoneHud.place(name, s.hudW, s.hudH), name), s.hudW, s.hudH)
-					if TopBand.meets(r, other) then
-						table.insert(problems, `{s.name}: the boss bar meets {name}`)
+	T.it("UI review 2: a phone's messages stand at the top while there is no target, under it otherwise", function()
+		local w, h = PhoneHud.area(PhoneHud.DEVICES[1])
+		local function top(target: boolean?, boss: boolean?): number
+			return TopBand.zone(TopBand.context({
+				layerW = w,
+				layerH = h,
+				scale = 1,
+				topBar = 0,
+				device = "phone",
+				target = target,
+				boss = boss,
+			})).top
+		end
+		T.expect(top(false)).toBe(PhoneHud.BOSS.y)
+		T.expect(top(true)).toBe(PhoneHud.M_TOP)
+		T.expect(top(nil)).toBe(PhoneHud.M_TOP)
+		T.expect(top(false, true) >= PhoneHud.M_TOP).toBe(true)
+	end)
+
+	T.it(
+		"package B: the dungeon boss bar stands in the target band, on a phone a strip on top of the centre column",
+		function()
+			local problems: { string } = {}
+			for _, s in screens() do
+				if s.device ~= "phone" then
+					local r = TopBand.bossBar(s.device, s.hudW, s.hudH)
+					local state: HudZones.State = { bossBar = true, touch = s.device == "tablet" }
+					local band = HudZones.targetBand(s.hudW, state)
+					local zones = HudZones.pc(s.hudW, s.hudH, state)
+					local own = zones.bossBar
+					if own == nil then
+						table.insert(problems, `{s.name}: HudZones has no boss bar`)
+					elseif r.left ~= own.left or r.top ~= own.top or r.right ~= own.right or r.bottom ~= own.bottom then
+						table.insert(problems, `{s.name}: the boss bar is not HudZones' place`)
+					end
+					if r.left < band.left - EPS or r.right > band.right + EPS or r.top < band.top - EPS then
+						table.insert(problems, `{s.name}: the boss bar leaves the target band`)
+					end
+					if
+						math.abs((r.left + r.right) / 2 - s.hudW / 2) > EPS
+						or r.right - r.left ~= HudZones.BOSS_BAR.w
+					then
+						table.insert(problems, `{s.name}: the boss bar is not centred at its width`)
+					end
+				else
+					-- review 2026-11-10: a strip PHONE_BOSS_H tall across M's width (the centre column), never over the
+					-- portrait, the toggles, the minimap, ☰ or PvP
+					local r = TopBand.bossBar("phone", s.hudW, s.hudH)
+					local place = PhoneHud.place("target", s.hudW, s.hudH)
+					local target = PhoneHud.rect(assert(place, "PhoneHud has no target place"), s.hudW, s.hudH)
+					local m = TopBand.phoneZone(s.hudW, s.hudH)
+					if math.abs(r.left - m.left) > EPS or math.abs(r.right - m.right) > EPS then
+						table.insert(problems, `{s.name}: the boss bar is not as wide as M`)
+					end
+					-- final UI review 2026-11-10 (known item 1): the band's M is the HUD's (Logic/PhoneHud.mZone) on every
+					-- layer; it was 26 px narrower under 420 high
+					local left, top, right, bottom = PhoneHud.mZone(s.hudW, s.hudH)
+					if m.left ~= left or m.top ~= top or m.right ~= right or m.bottom ~= bottom then
+						table.insert(problems, `{s.name}: M {m.left}..{m.right} x {m.top}..{m.bottom} is not the HUD's`)
+					end
+					-- UI review 2: the boss first, at least ~28 real pixels high, the target's one line under it
+					if r.top ~= target.top or r.bottom - r.top ~= TopBand.PHONE_BOSS_H then
+						table.insert(problems, `{s.name}: the boss bar is not the top strip of the column`)
+					end
+					-- package A's phone grid: one Auto button (Lure, Auto Hunt, Auto Potion in its popover) and the
+					-- effects in the row under the portrait
+					for _, name in { "portrait", "auto", "effects", "minimap", "menuToggle", "pvp" } do
+						local other = PhoneHud.rect(assert(PhoneHud.place(name, s.hudW, s.hudH), name), s.hudW, s.hudH)
+						if TopBand.meets(r, other) then
+							table.insert(problems, `{s.name}: the boss bar meets {name}`)
+						end
+					end
+					-- M starts under it while it shows
+					local zone = TopBand.zone({
+						w = s.w,
+						h = s.h,
+						bar = s.bar,
+						device = "phone",
+						hud = { bossBar = true },
+						items = {},
+					})
+					local under = r.bottom + PhoneHud.BOSS.gap + PhoneHud.BOSS.target
+					if zone.top < under + s.bar + TopBand.PHONE_M.gap - EPS then
+						table.insert(problems, `{s.name}: M at {zone.top} meets the boss bar ending {r.bottom + s.bar}`)
 					end
 				end
-				-- M starts under it while it shows
-				local zone = TopBand.zone({
-					w = s.w,
-					h = s.h,
-					bar = s.bar,
-					device = "phone",
-					hud = { bossBar = true },
-					items = {},
-				})
-				if zone.top < r.bottom + s.bar + TopBand.PHONE_M.gap - EPS then
-					table.insert(problems, `{s.name}: M at {zone.top} meets the boss bar ending {r.bottom + s.bar}`)
-				end
 			end
+			fail(problems)
+			-- the client reads the place from TopBand.bossBar (no number of its own)
+			local dungeon = fs.readFile("src/client/Controllers/DungeonController.luau")
+			T.expect(string.find(dungeon, "return TopBand.bossBar(device, size.X, size.Y)", 1, true) ~= nil).toBe(true)
 		end
-		fail(problems)
-		-- the client reads the place from TopBand.bossBar (no number of its own)
-		local dungeon = fs.readFile("src/client/Controllers/DungeonController.luau")
-		T.expect(string.find(dungeon, "return TopBand.bossBar(device, size.X, size.Y)", 1, true) ~= nil).toBe(true)
-	end)
+	)
 end)
 
 T.describe("HUD R02 komunikaty: smaller looks and the loot chronicle", function()

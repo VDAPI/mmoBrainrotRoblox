@@ -416,23 +416,24 @@ function QuestCard.row(s: Scope, spec: RowSpec): Instance
 			),
 			if spec.Line and spec.Line ~= ""
 				then s:New("TextLabel")({
-					Name = "Line",
-					AnchorPoint = Vector2.new(0, 1),
-					Position = UDim2.new(0, QuestCard.PAD + 2, 1, -5),
-					Size = UDim2.new(
-						1,
-						-(QuestCard.PAD + 8 + (if hasRight then right else 0)),
-						0,
-						Theme.TextSize.Small + 2
-					),
-					BackgroundTransparency = 1,
-					Text = spec.Line,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = toneColor(spec.LineTone, Theme.Paper.TextMuted),
-					TextXAlignment = Enum.TextXAlignment.Left,
-				}) :: any
+						Name = "Line",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.new(0, QuestCard.PAD + 2, 1, -5),
+						-- the count is on the row above: only a place takes room beside the line
+						Size = UDim2.new(
+							1,
+							-(QuestCard.PAD + 8 + (if spec.Place then right else 0)),
+							0,
+							Theme.TextSize.Small + 2
+						),
+						BackgroundTransparency = 1,
+						Text = spec.Line,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						FontFace = Theme.Fonts.BodyMedium,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = toneColor(spec.LineTone, Theme.Paper.TextMuted),
+						TextXAlignment = Enum.TextXAlignment.Left,
+					}) :: any
 				else nil,
 			if spec.Progress and spec.Progress ~= ""
 				then s:New("TextLabel")({

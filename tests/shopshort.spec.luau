@@ -40,7 +40,6 @@ local LINES = {
 	"smith.effect.pick",
 	"shop.pick",
 	"shop.sellHint",
-	"shop.markedNone",
 	"auction.sell.costs",
 	"auction.sell.pick",
 	"auction.sell.pick.info",

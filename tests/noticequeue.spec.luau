@@ -1008,7 +1008,7 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 				bar = bar,
 				device = "phone",
 				hud = { bossBar = true },
-				items = { { id = "line", w = 900, h = 90 } },
+				items = { { id = "line", w = 900, h = 900 } },
 			}
 			local m = TopBand.zone(ctx)
 			local r = TopBand.slots(ctx).rects.line

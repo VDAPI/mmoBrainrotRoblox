@@ -845,7 +845,7 @@ function TitleChooser.Panel(scope: Scope, props: PanelProps): Instance
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = if touch then 6 else 4,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder }),
 			scope:New("UIPadding")({ PaddingRight = UDim.new(0, if touch then 8 else 6) }),

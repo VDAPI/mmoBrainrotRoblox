@@ -65,6 +65,7 @@ local INPUT_H = 28
 local PAD = 4
 local LINE_TEXT = Theme.TextSize.Caption -- 15 virtual px: 14 px at 1080p
 local SMALL_TEXT = Theme.TextSize.Tiny -- 13 virtual px: 12 px at 1080p
+local PILL_TEXT = Theme.TextSize.Caption -- UI review 2: the folded line and the floating ones (12 px on a laptop)
 local TICK = 0.25 -- s: the fade and fold clock (only while something floats or the panel is open)
 -- Background transparency of the open panel: nearly clear until the mouse is over it or the input has focus.
 local IDLE_ALPHA = 0.8
@@ -356,7 +357,7 @@ end
 local function lastPlain(lines: { Line }): (string, Color3)
 	local line = lines[#lines]
 	if not line then
-		return "", Theme.Iron.TextMuted
+		return "", Theme.Iron.Text
 	end
 	return ChatChannels.plain(line.text), COLORS[line.kind] or Theme.Iron.Text
 end
@@ -506,7 +507,7 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 		end),
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = scope:Computed(function(use): number
-			return if use(hovered) then HOT_ALPHA else Theme.HudAlpha + 0.25
+			return if use(hovered) then HOT_ALPHA else Theme.HudAlpha
 		end),
 		AutoButtonColor = false,
 		Text = "",
@@ -536,7 +537,7 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 					AnchorPoint = Vector2.new(0, 0.5),
 					Position = UDim2.new(0, 6, 0.5, 0),
 					Size = UDim2.fromOffset(18, 18),
-					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = SMALL_TEXT },
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = PILL_TEXT },
 				} :: any
 			),
 			scope:New("TextLabel")({
@@ -548,7 +549,7 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 					if n > 0 then
 						right += badgeWidth(use, n) + 4
 					end
-					right += TextMeasure.width(use, Text.get(use, "chat.pill.key"), Theme.Fonts.BodyBold, SMALL_TEXT)
+					right += TextMeasure.width(use, Text.get(use, "chat.pill.key"), Theme.Fonts.BodyBold, PILL_TEXT)
 					return UDim2.new(1, -(30 + right + 8), 1, 0)
 				end),
 				BackgroundTransparency = 1,
@@ -561,7 +562,7 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 					return text
 				end),
 				FontFace = Theme.Fonts.BodyMedium,
-				TextSize = SMALL_TEXT,
+				TextSize = PILL_TEXT,
 				TextColor3 = scope:Computed(function(use): Color3
 					local _, color = lastPlain(use(ChatPanel.Lines))
 					return color
@@ -573,7 +574,7 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 				Name = "Unread",
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = scope:Computed(function(use): UDim2
-					local key = TextMeasure.width(use, Text.get(use, "chat.pill.key"), Theme.Fonts.BodyBold, SMALL_TEXT)
+					local key = TextMeasure.width(use, Text.get(use, "chat.pill.key"), Theme.Fonts.BodyBold, PILL_TEXT)
 					return UDim2.new(1, -(key + 10), 0.5, 0)
 				end),
 				Size = scope:Computed(function(use): UDim2
@@ -588,7 +589,7 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 					return if n > 99 then "99+" else tostring(n)
 				end),
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = SMALL_TEXT,
+				TextSize = PILL_TEXT,
 				TextColor3 = Theme.Badge.WaitingText,
 				[Children] = { scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }) },
 			}),
@@ -597,14 +598,15 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = UDim2.new(1, -6, 0.5, 0),
 				Size = scope:Computed(function(use): UDim2
-					local w = TextMeasure.width(use, Text.get(use, "chat.pill.key"), Theme.Fonts.BodyBold, SMALL_TEXT)
+					local w = TextMeasure.width(use, Text.get(use, "chat.pill.key"), Theme.Fonts.BodyBold, PILL_TEXT)
 					return UDim2.fromOffset(w, 18)
 				end),
 				BackgroundTransparency = 1,
 				Text = Text.T(scope, "chat.pill.key"),
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = SMALL_TEXT,
-				TextColor3 = Theme.Iron.TextMuted,
+				TextSize = PILL_TEXT,
+				TextColor3 = Theme.Iron.Text,
+				TextTransparency = 0.2,
 			}),
 		},
 	})
@@ -635,7 +637,7 @@ function ChatPanel.new(scope: Scope, props: Props): Instance
 					TextWrapped = true,
 					Text = line.text,
 					FontFace = Theme.Fonts.BodyMedium,
-					TextSize = SMALL_TEXT,
+					TextSize = PILL_TEXT,
 					TextColor3 = Theme.Iron.Text,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextTransparency = s:Computed(function(u): number

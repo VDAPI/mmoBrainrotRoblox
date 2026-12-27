@@ -33,10 +33,14 @@ WindowFrame.CLOSE_INSET = 6 -- Components/Window: the × from the title bar's ri
 WindowFrame.FOOTER = 52 -- Theme.Size.ButtonHeight
 -- UI package C: a window's pinned footer (Components/Window's Footer) stands this far under the rest of its content.
 WindowFrame.FOOTER_GAP = 8 -- Theme.Padding.Small
--- Owner 2026-12-09 ("Ruszaj" hung over the wooden frame's bottom plank): the footer's buttons sit this much lower, in the
--- content's bottom padding, on one plank under the board, the same wood above and under them (PC, phone).
-WindowFrame.FOOTER_DROP = 12
-WindowFrame.FOOTER_DROP_COMPACT = 6
+-- How far the footer's buttons reach into the content's bottom padding (PC, phone). UI review 2 (2026-12-27): the frame
+-- picture has a plank WOOD thick under the footer's tray; the buttons stand in the tray, clear of that plank (12 and 6
+-- put them on it).
+WindowFrame.FOOTER_DROP = 0
+WindowFrame.FOOTER_DROP_COMPACT = 2
+-- The planks of the frame picture round the title band and the footer's tray (Wood.ART.frame drawn 26 / 13 wide).
+WindowFrame.WOOD = 16
+WindowFrame.WOOD_COMPACT = 8
 WindowFrame.MODAL_W = 520 -- Components/Modal, Theme.Size.ModalWidth
 -- Components/Window: a dragged window keeps this much of its width on the screen.
 WindowFrame.KEEP = 80
@@ -44,6 +48,10 @@ WindowFrame.KEEP = 80
 WindowFrame.TOP_GAP = 8
 -- WindowManager: a service and its companion backpack stand this far apart.
 WindowFrame.PAIR_GAP = 12
+-- The minimap's column at the screen's right edge (Logic/HudZones.MINIMAP_W and a gap), kept free by a pair of windows
+-- where the screen is wide enough; the pair's left edge stays KEEP_LEFT from the screen's.
+WindowFrame.MAP_ROOM = 272
+WindowFrame.KEEP_LEFT = 12
 
 -- Owner 2026-12-07 ("NPC windows jump and keep changing size when the windows change; they may be fairly large, and
 -- scroll when there is no room"): every window of an NPC (WindowRules.NPC: the dialogue, quests, shops, forge,
@@ -162,14 +170,20 @@ function WindowFrame.clampDrag(screen: Size, size: Size, offset: Point, topBar: 
 end
 
 -- The offsets of the companion backpack and of a service window opened next to it (WindowManager): side by side,
--- PAIR_GAP apart, the backpack on the left, the pair centred together. HUD R02 (the mock-up's pair): a lower backpack
--- stands with its bottom on the service's bottom, the service stays centred vertically.
-function WindowFrame.pair(service: Size, backpack: Size): (Point, Point)
-	local half = (backpack.w + service.w + WindowFrame.PAIR_GAP) / 2
-	-- the shorter of the two drops so the bottoms align (the merged backpack, 660, is taller than an L service)
-	local drop = math.max(0, service.h - backpack.h) / 2
-	local serviceDrop = math.max(0, backpack.h - service.h) / 2
-	return { x = -half + backpack.w / 2, y = drop }, { x = half - service.w / 2, y = serviceDrop }
+-- PAIR_GAP apart, the backpack on the left, the pair centred together. UI review 2 (2026-12-27): their title bars stand
+-- on one line (the taller window is centred vertically), and on a screen `screenW` wide the pair moves left of the
+-- minimap's column (MAP_ROOM) as far as KEEP_LEFT allows.
+function WindowFrame.pair(service: Size, backpack: Size, screenW: number?): (Point, Point)
+	local width = backpack.w + service.w + WindowFrame.PAIR_GAP
+	local half = width / 2
+	local shift = 0
+	if screenW then
+		local over = screenW / 2 + half - (screenW - WindowFrame.MAP_ROOM)
+		shift = math.clamp(over, 0, math.max(0, screenW / 2 - half - WindowFrame.KEEP_LEFT))
+	end
+	local rise = math.min(0, backpack.h - service.h) / 2
+	local serviceRise = math.min(0, service.h - backpack.h) / 2
+	return { x = -half + backpack.w / 2 - shift, y = rise }, { x = half - service.w / 2 - shift, y = serviceRise }
 end
 
 -- The PC offset of an NPC window (WindowFrame.NPC). Owner 2026-12-09 ("menus from NPCs don't show in the centre";
@@ -177,11 +191,11 @@ end
 -- one): an NPC window without the companion backpack (the dialogue, a quest page, the vault, the Huntmaster's shop)
 -- stands in the centre; a service that brings the backpack (`withBackpack`) stands on its side of the pair, which is
 -- centred as a whole (WindowManager slides it there from the centre, so the frame glides aside instead of jumping).
-function WindowFrame.npcPlace(backpack: Size, withBackpack: boolean?): Point
+function WindowFrame.npcPlace(backpack: Size, withBackpack: boolean?, screenW: number?): Point
 	if not withBackpack then
 		return { x = 0, y = 0 }
 	end
-	local _, service = WindowFrame.pair(WindowFrame.NPC, backpack)
+	local _, service = WindowFrame.pair(WindowFrame.NPC, backpack, screenW)
 	return service
 end
 

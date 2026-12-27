@@ -111,22 +111,34 @@ local function sourceText(use: Fusion.Use, def: MountData.MountDef): string
 	return ""
 end
 
+-- Each kind of mount's picture on the shop sheet (its plainest mount skin): a warg, a lion and a dragon under one horse
+-- head read as the same animal. A mount without one keeps the horse head.
+local PICTURE: { [string]: string } = {
+	mount_horse = "mountskin_meadow",
+	mount_grimrok = "mountskin_warg_raider",
+	mount_morvane = "mountskin_shade",
+	mount_azgor = "mountskin_lion_war",
+	mount_vaelgrath = "mountskin_drake_rider",
+	mount_royal = "mountskin_griffin_wild",
+}
+
 local function swatch(s: Scope, def: MountData.MountDef, dim: boolean): Instance
+	local picture = PICTURE[def.id]
 	return s:New("Frame")({
 		Position = UDim2.fromOffset(8, 8),
 		Size = UDim2.fromOffset(ROW - 16, ROW - 16),
-		BackgroundColor3 = Theme.tint(def.look.colors.base),
-		BackgroundTransparency = if dim then 0.5 else 0,
+		BackgroundColor3 = if picture then Theme.Paper.Hover else Theme.tint(def.look.colors.base),
+		BackgroundTransparency = if dim and not picture then 0.5 else 0,
 		[Children] = {
 			s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			s:New("UIStroke")({ Color = Theme.tint(def.look.colors.accent), Thickness = Theme.Stroke.Thick }),
 			-- R02b: the mount picture of the HUD sheet ("»" until it loads), no colour emoji
 			ArtIcon(s, {
-				Key = UiArt.hudIcon("mount"),
+				Key = if picture then UiArt.cosmetic(picture) else UiArt.hudIcon("mount"),
 				Glyph = "»",
 				GlyphColor = Theme.readable(def.look.colors.accent, "paper"),
 				GlyphStroke = 0.4,
-				ImageScale = 0.8,
+				ImageScale = if picture then 1.15 else 0.8,
 				Size = UDim2.fromScale(1, 1),
 				Label = { TextScaled = true, FontFace = Theme.Fonts.BodyBold },
 			}),
@@ -696,6 +708,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				scope:New("UIPadding")({
@@ -714,6 +727,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = Theme.Brass.Frame,
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				scope:New("UIPadding")({

@@ -602,7 +602,7 @@ function Stats.page(scope: Scope, ctx: Context.Ctx, device: WorldLayout.Device):
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		Visible = scope:Computed(function(use): boolean
 			return use(ctx.tab) ~= StatsBook.BESTIARY
 		end),

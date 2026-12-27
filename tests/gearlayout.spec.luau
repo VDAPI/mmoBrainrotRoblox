@@ -266,7 +266,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			-- fold while they stood pinned), at most two lines of Small 17 in the row
 			local at = assert(string.find(source, "\t\tFooter = {", 1, true))
 			local footer = string.sub(source, at)
-			for _, needle in { 'Name = "Warning"', "Visible = touch,", "Text = warning," } do
+			-- UI review 2: with what the player gets and gives, a line of Caption 14 each
+			for _, needle in { 'Name = "Deal"', "Visible = touch,", '"trade.summary.got"', "use(warning)" } do
 				T.expect({ needle, string.find(footer, needle, 1, true) ~= nil }).toEqual({ needle, true })
 			end
 			local accept, confirm = string.match(source, "local ACCEPT, CONFIRM = (%d+), (%d+)")
@@ -274,9 +275,9 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			for _, case in cases("trade", nil, true) do
 				if case.touch then
 					for _, lang in { "pl", "en" } do
-						for _, key in { "trade.preview", "trade.warnEmpty", "trade.warnValue" } do
+						for _, key in { "trade.warnEmpty", "trade.warnValue" } do
 							local text = Locale.T(key, nil, lang)
-							T.expect({ case.name, lang, key, TextCaps.lines(text, 17, case.area.w - buttons) <= 2 })
+							T.expect({ case.name, lang, key, TextCaps.lines(text, 14, case.area.w - buttons) <= 1 })
 								.toEqual({ case.name, lang, key, true })
 						end
 					end
@@ -417,7 +418,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 	T.it("the PC directions header fits every direction, its points whole; the capstone under the switch", function()
 		local header = fs.readFile("src/client/UI/Screens/SkillsWindow/Header.luau")
 		local setW = assert(tonumber(string.match(header, "local SET_W = (%d+)")))
-		local gap = assert(tonumber(string.match(header, "Padding = UDim.new%(0, (%d+)%)")))
+		local gap = assert(tonumber(string.match(header, "Padding = UDim.new%(0, if touch then %d+ else (%d+)%)")))
 		local infoTip =
 			assert(tonumber(string.match(fs.readFile("src/client/UI/Components/InfoTip.luau"), "DEFAULT_SIZE = (%d+)")))
 		-- Components/BuildSetSwitch with "Kopiuj" (ShowModal): three buttons

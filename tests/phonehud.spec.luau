@@ -12,7 +12,6 @@ local fs = require("@lune/fs")
 local HudStack = require("../src/shared/Logic/HudStack")
 local PhoneHud = require("../src/shared/Logic/PhoneHud")
 local T = require("./Test")
-local TargetHud = require("../src/shared/Logic/TargetHud")
 local TopBand = require("../src/shared/Logic/TopBand")
 
 type Rect = { left: number, top: number, right: number, bottom: number }
@@ -250,25 +249,19 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 		end
 	)
 	T.it(
-		"a target's effect icons hold their place over the cast line, and go into the frame under the boss strip",
+		"a target's effect icons hold their place over the cast line, and under the boss strip's target line",
 		function()
 			-- final UI review 2026-11-10: 26-px icons under the frame (y 110..150) reached 6 px into the cast line and lay
 			-- under the dungeon's boss strip (Logic/TopBand.bossBar), and no spec saw the row
-			local icons = PhoneHud.TARGET_ICONS
-			local inside = icons.inside
 			local frame = fs.readFile("src/client/UI/Screens/Hud/TargetFrame.luau")
 			for _, literal in
 				{
-					"PHONE_EFFECTS.x - PHONE_TARGET.x, PHONE_EFFECTS.y - PHONE_TARGET.y",
+					"PHONE_EFFECTS.x - PHONE_TARGET.x,",
+					"if use(strip) then PhoneHud.BOSS.target + 2 else PHONE_EFFECTS.y - PHONE_TARGET.y",
 					-- HUD R02 efekty: the row takes its place's width, PHONE_ICON-px bad icons (the seconds on the icon)
 					"Size = PHONE_ICON,",
 					"Width = PHONE_EFFECTS.w,",
 					"local PHONE_ICON = 30",
-					'Position = at("cast"),',
-					"Size = ICONS.inside.size,",
-					"TargetHud.insideIcons(use(layout), ICONS.inside.size, ICONS.inside.max)",
-					"Caption = false,",
-					"Visible = strip,",
 				}
 			do
 				if not string.find(frame, literal, 1, true) then
@@ -292,25 +285,13 @@ T.describe("Phone HUD grid (UI plan package A)", function()
 						bottom = place.top + 30 + 5,
 					}
 					T.expect({ where, within(row, place), row.bottom + 4 <= cast.top }).toEqual({ where, true, true })
-					-- the strip lies on that place, so under it the icons stand in the frame on its cast row (HUD R02 cel:
-					-- Logic/TargetHud.frame), under the HP bar, inside the frame and clear of the strip
+					-- UI review 2: with a boss the strip is on top, the target's line under it, then the icons, all over the
+					-- cast line
 					local strip = TopBand.bossBar("phone", w, h)
-					T.expect({ where, PhoneHud.overlaps(place, strip) }).toEqual({ where, true })
-					local rows = TargetHud.frame(target.right - target.left, target.bottom - target.top)
-					local into = {
-						left = target.left + rows.cast.x,
-						top = target.top + rows.cast.y,
-						right = target.left
-							+ rows.cast.x
-							+ (TargetHud.insideIcons(rows, inside.size, inside.max) + 1) * (inside.size + 4),
-						bottom = target.top + rows.cast.y + inside.size,
-					}
-					T.expect({
-						where,
-						within(into, target),
-						PhoneHud.overlaps(into, strip),
-						rows.cast.y >= rows.bar.y + rows.bar.h,
-					}).toEqual({ where, true, false, true })
+					local boss = PhoneHud.BOSS
+					local line = strip.bottom + boss.gap + boss.target
+					T.expect({ where, strip.top, strip.bottom - strip.top }).toEqual({ where, target.top, boss.h })
+					T.expect({ where, line + 2 + 30 + 5 <= cast.top }).toEqual({ where, true })
 				end
 			end
 		end
@@ -464,11 +445,11 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 						local far = PhoneHud.points(math.sqrt((px - ax) ^ 2 + (py - ay) ^ 2))
 						T.expect({ where, far <= 200 }).toEqual({ where, true })
 					else
-						-- uklad-2: the short arc's jump between skills 2 and 3, GAP_TOUCH off the attack's rim
+						-- uklad-2: the short arc's jump between skills 2 and 3, JUMP.gap off the attack's rim
 						local jump = PhoneHud.rect(assert(places.jump, where), w, h)
 						local off = gap(jump, PhoneHud.rect(places.attack, w, h))
-						T.expect({ where, math.abs(off - PhoneHud.GAP_TOUCH) < 1e-6 }).toEqual({ where, true })
-						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 80, 52 })
+						T.expect({ where, math.abs(off - PhoneHud.JUMP.gap) < 1e-6 }).toEqual({ where, true })
+						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 76, 52 })
 					end
 				end
 			end

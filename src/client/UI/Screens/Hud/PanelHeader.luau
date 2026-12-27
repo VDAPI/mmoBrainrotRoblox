@@ -34,6 +34,7 @@ local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
+local Scale = require(script.Parent.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -74,6 +75,8 @@ PanelHeader.CAPTION_PC = 20
 PanelHeader.STRIP = 4
 PanelHeader.PAD_LEFT = 10
 PanelHeader.PAD_RIGHT = 8
+-- UI review 2: the column's plates are denser than the other HUD tiles (small text over the busiest ground)
+PanelHeader.ALPHA = 0.06
 local MEDALLION_MAX = 30
 local ARROW = 14
 local VALUE = 76
@@ -354,7 +357,23 @@ export type PlateProps = {
 -- HUD R02 (audit P1): the forged iron plate of a column element: navy iron, a dark outer line with a lit top edge, a
 -- brass rivet in each corner and the kind's strip down the left edge; `Content` fills it.
 function PanelHeader.plate(scope: Scope, props: PlateProps): Instance
-	local kindLook = look(props.Kind)
+	return scope:New("Frame")({
+		Name = props.Name or "Plate",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Theme.Iron.Surface,
+		BackgroundTransparency = PanelHeader.ALPHA,
+		[Children] = {
+			round(scope, Theme.Corner.Small),
+			PanelHeader.trim(scope, props.Kind) :: any,
+			props.Content,
+		},
+	})
+end
+
+-- The plate's trim on a frame of its own (the quest tracker, UI review 2): the outer line, the lit top edge, the kind's
+-- strip and the rivets.
+function PanelHeader.trim(scope: Scope, kind: Kind?): { Instance }
+	local kindLook = look(kind)
 	local function rivet(x: number, y: number): Instance
 		return scope:New("Frame")({
 			Name = "Rivet",
@@ -370,39 +389,31 @@ function PanelHeader.plate(scope: Scope, props: PlateProps): Instance
 			},
 		})
 	end
-	return scope:New("Frame")({
-		Name = props.Name or "Plate",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
-		[Children] = {
-			round(scope, Theme.Corner.Small),
-			scope:New("UIStroke")({ Color = Theme.Iron.Sunken, Thickness = Theme.Stroke.Thin }),
-			scope:New("Frame")({
-				Name = "TopEdge",
-				Position = UDim2.fromOffset(PanelHeader.STRIP + 2, 0),
-				Size = UDim2.new(1, -(PanelHeader.STRIP + 4), 0, 1),
-				BackgroundColor3 = Theme.Iron.Hover,
+	return {
+		scope:New("UIStroke")({ Color = Theme.Iron.Sunken, Thickness = Theme.Stroke.Thin }),
+		scope:New("Frame")({
+			Name = "TopEdge",
+			Position = UDim2.fromOffset(PanelHeader.STRIP + 2, 0),
+			Size = UDim2.new(1, -(PanelHeader.STRIP + 4), 0, 1),
+			BackgroundColor3 = Theme.Iron.Hover,
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		}),
+		if kindLook
+			then scope:New("Frame")({
+				Name = "KindStrip",
+				Size = UDim2.new(0, PanelHeader.STRIP, 1, 0),
+				BackgroundColor3 = kindLook.strip,
 				BorderSizePixel = 0,
 				ZIndex = 2,
-			}),
-			if kindLook
-				then scope:New("Frame")({
-					Name = "KindStrip",
-					Size = UDim2.new(0, PanelHeader.STRIP, 1, 0),
-					BackgroundColor3 = kindLook.strip,
-					BorderSizePixel = 0,
-					ZIndex = 2,
-					[Children] = round(scope, UDim.new(0, 2)),
-				}) :: any
-				else nil,
-			rivet(0, 0),
-			rivet(1, 0),
-			rivet(0, 1),
-			rivet(1, 1),
-			props.Content,
-		},
-	})
+				[Children] = round(scope, UDim.new(0, 2)),
+			}) :: any
+			else nil,
+		rivet(0, 0),
+		rivet(1, 0),
+		rivet(0, 1),
+		rivet(1, 1),
+	}
 end
 
 -- ------------------------------------------------------------------------------------------------ the caption
@@ -420,6 +431,9 @@ export type CaptionProps = {
 -- capitals in muted cream, a thin rule after them, its value and a small fold arrow; the whole line folds the rows.
 function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 	local valueProp = props.Value
+	local size = scope:Computed(function(use): number
+		return Scale.text(use, Theme.TextSize.Caption)
+	end)
 	return scope:New("TextButton")({
 		Name = props.Name or "Caption",
 		LayoutOrder = props.LayoutOrder,
@@ -450,9 +464,8 @@ function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 					return TextCase.upper(use(props.Title))
 				end),
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
+				TextSize = size,
 				TextColor3 = Theme.Iron.Text,
-				TextTransparency = 0.2,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
 			scope:New("Frame")({
@@ -473,8 +486,8 @@ function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 					return if valueProp then use(valueProp) or "" else ""
 				end),
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
-				TextColor3 = Theme.Iron.TextMuted,
+				TextSize = size,
+				TextColor3 = Theme.Iron.Text,
 			}),
 			scope:New("TextLabel")({
 				Name = "Arrow",

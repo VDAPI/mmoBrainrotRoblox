@@ -330,23 +330,7 @@ local function gloryCard(s: Scope, ctx: Context.Ctx, order: number): Instance
 	})
 end
 
--- The category chips (the picture, the name, done / total); the chosen one stands out. The glyphs are the fallback.
-local CAT_GLYPH: { [string]: string } = {
-	combat = "▲",
-	bestiary = "◆",
-	explore = "◎",
-	craft = "■",
-	journey = "»",
-}
-local CAT_ART: { [string]: string } = {
-	combat = UiArt.hudIcon("attack"),
-	bestiary = UiArt.hudIcon("bestiary"),
-	explore = UiArt.hudIcon("map"),
-	craft = UiArt.hudIcon("craft"),
-	journey = UiArt.hudIcon("glory"),
-}
-local CAT_SIDE = 20
-
+-- The category chips (the name, done / total); the chosen one stands out.
 local function chips(s: Scope, ctx: Context.Ctx, cat: Fusion.Value<string>, order: number): Instance
 	local list: { Instance } = {}
 	for i, id in AchData.CATEGORIES do
@@ -355,48 +339,45 @@ local function chips(s: Scope, ctx: Context.Ctx, cat: Fusion.Value<string>, orde
 		end)
 		table.insert(
 			list,
-			LeadIcon(
-				s,
-				s:New("TextButton")({
-					Name = id,
-					LayoutOrder = i,
-					Size = UDim2.fromOffset(0, CHIP_H),
-					AutomaticSize = Enum.AutomaticSize.X,
-					AutoButtonColor = false,
-					BackgroundColor3 = s:Computed(function(use): Color3
-						return if use(selected) then Theme.Paper.Selected else Theme.Paper.Raised
-					end),
-					Text = s:Computed(function(use): string
-						local sum = AchievementView.summary(use(ctx.st)).byCat[id] or { done = 0, total = 0 }
-						return `{Text.get(use, `ach.cat.{id}`)}  {sum.done}/{sum.total}`
-					end),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextColor3 = s:Computed(function(use): Color3
-						return if use(selected) then Theme.Paper.Heading else Theme.Paper.Text
-					end),
-					[OnEvent("Activated")] = function()
-						Sounds.play("click")
-						cat:set(id)
-					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("UIStroke")({
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-							Thickness = Theme.Stroke.Thin,
-							Color = s:Computed(function(use): Color3
-								return if use(selected) then Theme.Brass.Bright else Theme.Paper.Border
-							end),
-						}),
-						s:New("UIPadding")({
-							PaddingLeft = UDim.new(0, Theme.Padding.Medium + CAT_SIDE + 4), -- the picture's room
-							PaddingRight = UDim.new(0, Theme.Padding.Medium),
-						}),
-					},
-				}),
-				{ Key = CAT_ART[id], Glyph = CAT_GLYPH[id] or "◆", Side = CAT_SIDE }
-			)
+			-- UI review 2: words alone, on one row: a filter of the deeds, not a second copy of the left tabs
+			s:New("TextButton")({
+				Name = id,
+				LayoutOrder = i,
+				Size = UDim2.fromOffset(0, CHIP_H),
+				AutomaticSize = Enum.AutomaticSize.X,
+				AutoButtonColor = false,
+				BackgroundColor3 = s:Computed(function(use): Color3
+					return if use(selected) then Theme.Paper.Selected else Theme.Paper.Raised
+				end),
+				Text = s:Computed(function(use): string
+					local sum = AchievementView.summary(use(ctx.st)).byCat[id] or { done = 0, total = 0 }
+					return `{Text.get(use, `ach.cat.{id}`)}  {sum.done}/{sum.total}`
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextColor3 = s:Computed(function(use): Color3
+					return if use(selected) then Theme.Paper.Heading else Theme.Paper.Text
+				end),
+				[OnEvent("Activated")] = function()
+					Sounds.play("click")
+					cat:set(id)
+				end,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					s:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = Theme.Stroke.Thin,
+						Color = s:Computed(function(use): Color3
+							return if use(selected) then Theme.Brass.Bright else Theme.Paper.Border
+						end),
+					}),
+					s:New("UIPadding")({
+						PaddingLeft = UDim.new(0, 8),
+						PaddingRight = UDim.new(0, 8),
+					}),
+				},
+			})
 		)
 	end
 	return s:New("Frame")({
@@ -479,7 +460,7 @@ function Chronicle.page(scope: Scope, ctx: Context.Ctx, _device: WorldLayout.Dev
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Theme.Paper.Label,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		Visible = scope:Computed(function(use): boolean
 			return use(ctx.tab) == Chronicle.TAB
 		end),

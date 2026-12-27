@@ -451,9 +451,9 @@ function Cards.sectionHeader(scope: Scope, order: number, textKey: string): Inst
 		Size = UDim2.new(1, 0, 0, 30),
 		BackgroundTransparency = 1,
 		Text = Text.T(scope, textKey),
-		FontFace = Theme.Fonts.BodyBold,
+		FontFace = Theme.Fonts.Display,
 		TextSize = Theme.TextSize.Body,
-		TextColor3 = Theme.Paper.TextMuted,
+		TextColor3 = Theme.Paper.Heading,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Bottom,
 	})

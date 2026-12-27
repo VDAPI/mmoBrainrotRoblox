@@ -807,6 +807,8 @@ export type BarProps = {
 	Size: UDim2,
 	ZoomBy: (delta: number) -> (),
 	CentreOnMe: () -> (),
+	Levels: Instance, -- the closeness buttons, right of + − (UI review 2: one group)
+	Mark: Instance,
 }
 
 Panels.CENTRE_W = 164 -- "Wyśrodkuj na mnie" in BodyBold Small with room on both sides
@@ -852,7 +854,9 @@ function Panels.bar(scope: Scope, props: BarProps): Instance
 			smallButton(7, "−", function()
 				props.ZoomBy(-1)
 			end),
-			smallButton(8, Text.T(scope, "worldmap.center"), props.CentreOnMe),
+			props.Levels, -- LayoutOrder 8
+			smallButton(9, Text.T(scope, "worldmap.center"), props.CentreOnMe),
+			props.Mark, -- LayoutOrder 10
 		},
 	})
 end

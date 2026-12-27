@@ -544,12 +544,15 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		local pips = ""
 		for i = 1, pr.need do
 			local color = if i <= pr.claimed then GREEN else Theme.Paper.Rule
-			pips ..= `<font color="{Theme.hex(color)}">■■</font> `
+			pips ..= `<font color="{Theme.hex(color)}">■</font> `
 		end
 		local key = if t == "weekly" then "board.set.week" else "board.set.today"
-		return `{Text.get(use, key, { done = pr.claimed, total = pr.need, offer = pr.total })}\n{pips}`
+		return `{Text.get(use, key, { done = pr.claimed, total = pr.need, offer = pr.total })}{if use(phone)
+			then "  "
+			else "\n"}{pips}`
 	end)
-	local streakLine = scope:Computed(function(use): string
+	-- the series in short, and this week's days with the protection (behind the "i")
+	local function streakOf(use: Fusion.Use): (string, string)
 		local today = Time.dayNumber(use(now))
 		local s = use(series)
 		local count = DayStreak.current(s, today)
@@ -569,21 +572,24 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			boxes ..= `<font color="{Theme.hex(color)}">{mark}</font> `
 		end
 		local shield = Text.get(use, "board.shield", { n = DayStreak.shields(s, today) })
-		return `<font color="{Theme.hex(Theme.Brass.Bright)}"><b>{head}</b></font>   {boxes}  `
-			.. `<font color="{Theme.hex(MUTED)}">{shield}</font>`
+		return `<b>{head}</b>`, `{boxes} · {shield}`
+	end
+	local streakLine = scope:Computed(function(use): string
+		return (streakOf(use))
 	end)
 	local statusRight = scope:Computed(function(use): string
 		local t = use(now)
 		local which = use(tab)
+		local gap = if use(phone) then " " else "\n"
 		if which == "weekly" then
 			local days, hours = Time.split(Time.weekStart(Time.weekNumber(t) + 1) - t)
 			local left = Text.get(use, "board.newInWeek", { days = days, hours = hours })
-			return `{Text.get(use, "board.newIn")}\n<b>{left}</b>`
+			return `{Text.get(use, "board.newIn")}{gap}<b>{left}</b>`
 		elseif which == "hunt" then
 			return Text.get(use, "board.marks", { n = Contracts.stateOf(use(quests)).marks })
 		end
 		local today = Time.dayNumber(t)
-		return `{Text.get(use, "board.newIn")}\n<b>{Time.format((today + 1) * 86400 - t)}</b>`
+		return `{Text.get(use, "board.newIn")}{gap}<b>{Time.format((today + 1) * 86400 - t)}</b>`
 	end)
 	local status = panel(scope, {
 		Position = UDim2.fromOffset(0, Theme.Size.TabHeight + 4),
@@ -600,7 +606,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		}),
 		label(scope, {
 			Size = scope:Computed(function(use): UDim2
-				return if use(phone) then UDim2.new(0.6, 0, 0, 42) else UDim2.new(0, 230, 1, 0)
+				return if use(phone) then UDim2.new(0.4, 0, 1, 0) else UDim2.new(0, 230, 1, 0)
 			end),
 			RichText = true,
 			TextWrapped = true,
@@ -616,10 +622,10 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 				return use(tab) ~= "hunt"
 			end),
 			Position = scope:Computed(function(use): UDim2
-				return if use(phone) then UDim2.fromOffset(0, 44) else UDim2.fromOffset(240, 0)
+				return if use(phone) then UDim2.fromScale(0.42, 0) else UDim2.fromOffset(240, 0)
 			end),
 			Size = scope:Computed(function(use): UDim2
-				return if use(phone) then UDim2.new(1, 0, 0, 30) else UDim2.new(1, -(240 + 190), 1, 0)
+				return if use(phone) then UDim2.fromScale(0.28, 1) else UDim2.new(1, -(240 + 190), 1, 0)
 			end),
 			BackgroundTransparency = 1,
 			[Children] = {
@@ -635,6 +641,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 					Size = UDim2.fromScale(0, 1),
 					RichText = true,
 					TextTruncate = Enum.TextTruncate.None,
+					TextColor3 = Theme.Brass.Bright,
 					Text = streakLine,
 				}),
 				InfoTip.new(scope, {
@@ -644,7 +651,8 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 						local streak = Text.get(use, "board.streakInfo", {
 							milestones = table.concat(Quests.Daily.STREAK_MILESTONES, ", "),
 						})
-						return `{streak}\n\n{rules}`
+						local _, week = streakOf(use)
+						return `{week}\n{streak}\n\n{rules}`
 					end),
 					LayoutOrder = 2,
 				}),
@@ -654,7 +662,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.fromScale(1, 0),
 			Size = scope:Computed(function(use): UDim2
-				return if use(phone) then UDim2.new(0.4, 0, 0, 42) else UDim2.new(0, 180, 1, 0)
+				return if use(phone) then UDim2.new(0.3, 0, 1, 0) else UDim2.new(0, 180, 1, 0)
 			end),
 			RichText = true,
 			TextWrapped = true,
@@ -1184,6 +1192,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
 		[Children] = {
 			scope:New("UIListLayout")({
 				FillDirection = scope:Computed(function(use): Enum.FillDirection

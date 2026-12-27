@@ -101,7 +101,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local KIND = 18 -- the picture of an entry's kind
 
-local WIDTH = 300
+local WIDTH = HudStack.TRACKER -- UI review 2: the column's width
 -- S156: the frame of the tracker around its scrolling body (PC; touch: `header` in the function)
 local HEADER = 28
 local GAP = 3
@@ -439,17 +439,22 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		end
 	end
 
-	-- Q-cele: the content of the "Now" line: "TERAZ · 84 m" over the text and its count, the compass on the right.
+	-- Q-cele: the content of the "Now" line: the led quest's name and the metres (UI review 2: the name first, was
+	-- "TERAZ") over what to do now and its count, the compass on the right.
 	-- PC / tablet: the first line of the body; phone: the header line itself (the pill).
 	local function nowContent(s: Scope): { Instance }
 		local caption = s:Computed(function(use): string
 			local m = use(metres)
-			local head = Text.get(use, "tracker.now")
-			return if m then `{head} · {Text.get(use, "tracker.metres", { n = m })}` else head
+			return if m then Text.get(use, "tracker.metres", { n = m }) else ""
 		end)
 		local textColor = s:Computed(function(use): Color3
 			local n = use(now)
 			return if n then n.color else Theme.Iron.Text
+		end)
+		-- the action in cream, in the goal's colour once it is done
+		local actionColor = s:Computed(function(use): Color3
+			local n = use(now)
+			return if n and n.color == Theme.Mark.Ready then n.color else Theme.Iron.Text
 		end)
 		local compassShown = s:Computed(function(use): boolean
 			return use(arrow) ~= nil and use(QuestTrack.Tracked)
@@ -466,19 +471,48 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				BackgroundColor3 = textColor,
 				BorderSizePixel = 0,
 			}),
-			s:New("TextLabel")({
+			s:New("Frame")({
 				Name = "Caption",
 				Position = UDim2.fromOffset(9, 3),
 				Size = s:Computed(function(use): UDim2
-					return UDim2.new(1, -use(textInset), 0, 16)
+					return UDim2.new(1, -use(textInset), 0, 18)
 				end),
 				BackgroundTransparency = 1,
-				Text = caption,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Caption,
-				TextColor3 = Theme.Iron.TextMuted,
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextTruncate = Enum.TextTruncate.AtEnd,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, 8),
+					}),
+					s:New("TextLabel")({
+						Name = "Quest",
+						LayoutOrder = 1,
+						Size = UDim2.fromScale(0, 1),
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use): string
+							local n = use(now)
+							return if n then n.title else ""
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = textColor,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+					}),
+					s:New("TextLabel")({
+						Name = "Metres",
+						LayoutOrder = 2,
+						Size = UDim2.fromScale(0, 1),
+						AutomaticSize = Enum.AutomaticSize.X,
+						BackgroundTransparency = 1,
+						Text = caption,
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Iron.TextMuted,
+					}),
+				},
 			}),
 			s:New("Frame")({
 				Name = "Line",
@@ -504,9 +538,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							local n = use(now)
 							return if n then n.text else ""
 						end),
-						FontFace = Theme.Fonts.BodyBold,
+						FontFace = Theme.Fonts.BodyMedium,
 						TextSize = Theme.TextSize.Small,
-						TextColor3 = textColor,
+						TextColor3 = actionColor,
 						TextStrokeTransparency = 0.4,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
@@ -524,7 +558,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Small,
-						TextColor3 = textColor,
+						TextColor3 = actionColor,
 						TextStrokeTransparency = 0.4,
 					}),
 				},
@@ -1168,7 +1202,12 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		-- the entries: the story first, then every other quest under way (QuestTrack.Shown), one line each
 		if revealed("quests") then
 			local story = storyEntry()
-			if story then
+			-- UI review 2: a story quest to take stands once, in the "Now" line, while that line shows it
+			local lead = QuestFocus.parse(use(QuestTrack.Lead))
+			local inNow = story ~= nil
+				and string.sub(story.key, 1, 5) == "next:"
+				and (lead == nil or lead.kind == "main")
+			if story and not inNow then
 				entry(story)
 			end
 			for _, key in use(QuestTrack.Shown) do
@@ -1337,9 +1376,24 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return UDim2.fromOffset(use(width), height)
 		end),
 		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = PanelHeader.ALPHA,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			-- UI review 2: the same frame as the column's other plates, over the paddings below
+			scope:New("Frame")({
+				Name = "Trim",
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(-10, -use(padTop))
+				end),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, 20, 1, use(padTop) + use(padBottom))
+				end),
+				BackgroundTransparency = 1,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					PanelHeader.trim(scope, "quests") :: any,
+				},
+			}),
 			scope:New("UIPadding")({
 				PaddingTop = scope:Computed(function(use): UDim
 					return UDim.new(0, use(padTop))
@@ -1398,6 +1452,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						end),
 						BackgroundTransparency = 1,
 						[Children] = PanelHeader.new(scope, {
+							Kind = "quests", -- UI review 2: the medallion of the column's other plates
 							Title = Text.T(scope, "tracker.title"),
 							-- Q-cele: the legend of the marks (cele.md §7)
 							Info = Text.T(scope, "questTracker.legend"),
@@ -1530,7 +1585,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				end),
 				AnchorPoint = Vector2.new(1, 1),
 				Position = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 8, 1, use(padBottom))
+					return UDim2.new(1, 3, 1, use(padBottom) - 4)
 				end),
 				Size = UDim2.fromOffset(18, 18),
 				BackgroundTransparency = 1,

@@ -960,7 +960,7 @@ local function phoneTile(
 				Name = "Hp",
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.new(0.5, 0, 0, 34),
-				Size = UDim2.new(1, -6, 0, 7),
+				Size = UDim2.new(1, -6, 0, 12),
 				Value = m.number("hp"),
 				Max = m.number("maxHp"),
 				Color = Theme.Resource.Hp,
@@ -971,7 +971,7 @@ local function phoneTile(
 			Bar(s, {
 				Name = "Mana",
 				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 44),
+				Position = UDim2.new(0.5, 0, 0, 47),
 				Size = s:Computed(function(use): UDim2
 					return UDim2.new(1, -6, 0, if use(maxMana) > 0 and use(alive) then 3 else 0)
 				end),
