@@ -360,7 +360,8 @@ def ground_z(x, y):
         z = (7.0 + 2.5 * smooth((y - 10) / 30)) * smooth(d / 6.0) + (6.0 + 3.0 * smooth((y - 5) / 30)) * smooth((d - 12) / 5.5)
         z = z * (0.42 + 0.58 * f) + 0.8 * n * smooth(d / 6)
         z *= 1 - smooth((k - 0.82) / 0.18) * (0.95 if y < 20 else 0.95 - 0.5 * smooth((y - 20) / 25))
-        z -= 0.75 * smooth((k - 0.88) / 0.12) if y < 32 else 0.0      # (2026-12-27: the outline dips under the forest's ground, no disc's edge over it)
+    # (2026-12-27: the outline dips under the forest's ground, no disc's edge over it)
+    z -= 0.75 * smooth((edge_k(x, y) - 0.88) / 0.12) if y < 32 else 0.0
     for cx, cy, r, h, bl in FLATS:
         q = math.hypot(x - cx, y - cy)
         if q < r + bl:
