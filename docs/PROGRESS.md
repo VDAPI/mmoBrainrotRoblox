@@ -58,6 +58,9 @@
 
 ## Niedokończone (kod)
 
+- UI-przeglad-2 (2026-12-27): zmiany oglądane tylko w `tools/uiview`, nie w Studio. Poniżej 4 u krytyka zostały: pasek bossa
+  i kciuk na telefonie, umiejętności, handel, mapa, znajomi, alchemia (3,8). Rozmowy bez zadania mają na PC dużo pustego miejsca.
+
 - **Łowiska dla drużyny (2026-12-25):** mechanika gotowa (pole `party` w `Data/Areas`), żadne żywe łowisko jej nie używa: Twierdza Kultu w Borze
   (35–40) czeka na teren świata, wpis według `docs/JAK-DODAC.md`. Nieobejrzane w Studio.
 - **Skład potworów (2026-12-25):** `mix` łowisk, więcej stad, przemytnik na Wybrzeżu, krab skalny wyłączony do importu modelu; nieobejrzane w Studio, model

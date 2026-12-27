@@ -19112,3 +19112,7 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 ## 2026-12-27 Wiki: naprawa budowy i odświeżenie przed premierą
 - Budowa padała, bo eksport, planer i teksty nie znały nowych systemów gry. Eksport: `tools/WikiData/{Skills,World,Bosses,Monsters,Items,Basics,ClassLooks,Activities}.luau`; strona: `wiki/src/lib/skills.ts`, `SkillPlanner.svelte`, widoki klasy, krainy, bossa i 4 nowe tematy PL/EN; poradniki, mechaniki, bossy i aktualizacje poprawione.
 - Rendery 5 nowych potworów (`npm run renders`); Widmowy Jeleń zostaje bez obrazka, bo stara bryła rysuje go jak dzika. Testy: `wikidump.spec`, vitest, Playwright.
+
+## 2026-12-27 UI-przeglad-2: cały interfejs z krytykiem
+- Podgląd prawdziwych okien bez Studio: `tools/uiview/` (`docs/JAK-DODAC.md` → „Podgląd interfejsu bez Studio”). Cztery tury: HUD (`Screens/Hud/*`, `PartyFrames`, `Notify`, `HudCover`, `BossBar`, `Toast`, `Logic/{HudZones,PhoneHud,TargetHud,TopBand,HudStack,EffectRow,NoticeQueue,UiScale}`), sklepy i rozmowy (`VendorShop`, `ItemSlot`, `ShopWindow`, `NpcDialog`, `QuestDialog`, `QuestBoard`, `QuestJournal`, kowal, alchemia, arena, aukcja, poczta, wierzchowce), pozostałe okna (`Window`, `Button`, `WindowFrame`, umiejętności, handel, sezon, profil, rankingi, lochy, gildia i inne).
+- Nowe pliki: `Components/{TouchPad,EmptyState,ScrollFade}`, `UI/TimeText`.

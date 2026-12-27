@@ -604,7 +604,7 @@ local function tile(scope: Scope, props: TileProps): Instance
 			scope:New("Frame")({
 				Name = "Timer",
 				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 6, 1, -4),
+				Position = UDim2.new(0, 6, 1, -1),
 				Size = scope:Computed(function(use): UDim2
 					local s: number = if props.Share ~= nil then use(props.Share) else 0
 					return UDim2.new(s, -12 * s, 0, 3)

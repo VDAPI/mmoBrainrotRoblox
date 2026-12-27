@@ -352,6 +352,10 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 				return if use(isGood) then Theme.Iron.Surface else DEBUFF_FACE
 			end),
 			BackgroundTransparency = scope:Computed(function(use): number
+				-- the painted bad frame has cut corners: a square ground would look out of them
+				if framed and not use(isGood) then
+					return 1
+				end
 				return if use(dim) then 0.5 else Theme.HudAlpha
 			end),
 			Text = scope:Computed(function(use): string

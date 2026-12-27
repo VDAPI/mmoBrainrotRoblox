@@ -76,7 +76,7 @@ local P = table.freeze({
 	rest = 16, -- walka-E's mark after the name (Hud/RestMark)
 	vip = { h = 16, pad = 10, gap = 6 },
 })
-local NUMBER_GROUND = 0 -- the soft dark ground under the life's digits
+local NUMBER_GROUND = 0.6 -- the soft dark ground under the life's digits (the fill's edge must show through it)
 local WINDOW_OVER = 12 -- screen px of the life bar a window may touch before the portrait steps out of sight
 local OUTLINE = 1.5 -- the dark outline of a text without a panel
 -- A worn frame cosmetic (Components/PortraitFrame draws it 1.4 times its tile) is scaled to the bust's place.

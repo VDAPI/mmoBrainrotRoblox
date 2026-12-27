@@ -591,14 +591,10 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			)
 		end
 		local pr = setCount(use, t)
-		local pips = ""
-		for i = 1, pr.need do
-			local color = if i <= pr.claimed then GREEN else MUTED
-			pips ..= `<font color="{Theme.hex(color)}">■</font> `
-		end
+		local count = `{math.min(pr.claimed, pr.need)}/{pr.need}`
+		local color = if pr.claimed >= pr.need then GREEN else Theme.Paper.Heading
 		local key = if t == "weekly" then "board.set.week" else "board.set.today"
-		-- the squares are the count (a full one is a finished notice)
-		return `{Text.get(use, key, { total = pr.need, offer = pr.total })}  {pips}`
+		return `{Text.get(use, key, { total = pr.need, offer = pr.total })}  <b><font color="{Theme.hex(color)}">{count}</font></b>`
 	end)
 	-- the series in short, and this week's days with the protection (behind the "i")
 	local function streakOf(use: Fusion.Use): (string, string)

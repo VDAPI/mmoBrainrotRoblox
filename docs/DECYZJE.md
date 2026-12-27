@@ -9389,3 +9389,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `aura_arena_storm`, róże `aura_vip_bloodrose` w dwóch tonach.
 - 2026-12-27 (wiki, właściciel: „aktualizować i naprawiać”): wiki odświeżona z danych gry (drzewka klas w planerze, przejścia krain, liczniki pecha bossów, strony łowienia, zwierzaków, kotła i łowisk drużynowych). Przepisy kotła zostają poza wiki (`docs/WIKI.md` → „Decyzje”).
 - 2026-12-27 (wiki, właściciel: modele nieodnowione): obrazki potworów, bossów i broni powstają z modeli gry, a garderoby, umiejętności i drzewek z atlasów gry; nie z generatora brył (`docs/WIKI.md` → „Obrazy potworów”).
+- 2026-12-27 (UI-przeglad-2, właściciel: „HUD musi być jak najczytelniejszy i najlepszy”; cel krytyka 4,3–4,5, cztery tury): cały interfejs przejrzany na zrzutach z `tools/uiview`. Końcowe oceny nowych krytyków: HUD 4,21, sklepy i rozmowy 4,18, pozostałe okna 4,25 (na początku większość 3–4).
+- Karta „Nowe…” czeka na koniec walki, zamknięcie okna i ekranu śmierci na każdym urządzeniu; zaczęta walka ją chowa z resztą czasu. Telefon pokazuje najpierw toast, potem kartę.
+- Pod otwartym oknem minimapa i Odliczanie znikają całe; ramka gracza znika tylko wtedy, gdy okno ją zasłania. Odliczanie: tylko wydarzenia z najbliższych 24 h, w walce ukryte.
+- Telefon, boss: pasek bossa na górze (portret, fazy, szał), cel w jednej niższej linii. Zwykły cel zostaje przy portrecie gracza (decyzja 2026-12-16).
+- Rozwiązywanie: klik w przedmiot tylko go wybiera, zwój zużywa dopiero przycisk „Rozwiąż”.
+- Przycisk z ceną: napis na środku, cena na ciemnym polu (`Components/Button`). Puste listy: `Components/EmptyState`; ucięty wiersz listy gaśnie (`Components/ScrollFade`).

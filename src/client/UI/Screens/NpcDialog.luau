@@ -1181,12 +1181,12 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					if m == nil then
 						return Text.get(use, "quest.dialog.close")
 					elseif use(phone) and use(othersLeft) > 0 then
-						-- the NPC's main service by name, the rest as a number
+						-- one matter by its name, more of them as a count ("Ulepszanie +1" read as an upgrade)
 						local main = use(services)[1]
 						local n = use(othersLeft)
-						if main and not main.soon then
+						if n == 1 and main and not main.soon then
 							local name = string.gsub(Text.get(use, main.key, main.args), " ›$", "")
-							return if n > 1 then `{name} +{n - 1}` else name
+							return name
 						end
 						return Text.get(use, "quest.dialog.othersCount", { n = n })
 					end
