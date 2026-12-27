@@ -44,6 +44,12 @@ export type Horizon = {
 	-- The `far` vistas (and `vista` landmarks) stand at this share of their distance from the camera, at this share of
 	-- their size, and move along with it: the same picture, but inside what the client still draws (HorizonGen.pull).
 	pull: number?,
+	-- 2026-12-27: how many times further out than drawn the `far` vistas really stand: they hardly turn while the
+	-- player walks a map across, as mountains past the world's end would (nil = 1; Logic/HorizonGen.drift)
+	reach: number?,
+	-- 2026-12-27 (owner: the mountains round the city vanished on the Meadows): the map whose `far` vistas this one
+	-- shows too; a walk between the two leaves them standing
+	vistas: string?,
 }
 
 local Horizons: { [string]: Horizon } = {
@@ -54,6 +60,8 @@ local Horizons: { [string]: Horizon } = {
 		groundY = -4,
 		-- 2026-12-25 (shots in the game): from the Rynek the mountains 1500+ studs off were missing or cut to shards
 		pull = 0.7,
+		-- (the Meadows see the same mountains: at their east edge, 2616 studs from the city, still past what streams in)
+		reach = 8,
 		ground = { 640, 1200 },
 		groundColor = "#6E8743",
 		arcs = {
@@ -150,6 +158,7 @@ local Horizons: { [string]: Horizon } = {
 	-- east is closed by the map's own mountains, beyond them higher grey rock.
 	-- 2026-12-08: pushed out ~260 studs past the free edge of the land and its mountains (Logic/MapRim)
 	meadows = {
+		vistas = "city",
 		groundY = -2,
 		ground = { 1080, 1760 },
 		groundColor = "#7C8F45",
