@@ -8898,7 +8898,7 @@ local M = {
 			},
 			{
 				session = "2026-12-27",
-				why = "owner: once a day at 19:00; 90 -> 45 min so he is gone before the Blood Moon and the tournament at 20:00 (a fight takes 6-23 min)",
+				why = "90 -> 45 min with the 19:00 start: gone before the Blood Moon and the tournament at 20:00 (a fight takes 6-23 min)",
 			},
 		},
 		["Rarities:get.f(1).frame.thickness"] = {
@@ -8961,7 +8961,7 @@ local M = {
 			},
 			{
 				session = "2026-12-27",
-				why = 'owner ("Raz dziennie 19"): one start a day, 19:00 Polish time (was 18:00, 22:00 and 10:00 at the weekend)',
+				why = "owner: one start every other day (`everyDays`, `fromDay`), 19:00 Polish time (was 18:00 and 22:00 daily, 10:00 at the weekend)",
 			},
 		},
 		["WorldBoss:reward*"] = {

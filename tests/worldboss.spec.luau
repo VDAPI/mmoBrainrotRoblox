@@ -5,7 +5,7 @@
 -- S149b: the view (map marker, map card, HUD panel, safe-zone note), the arena as a reserved place, the search.
 -- S149c: Polish time all year (Europe/Warsaw, EU summer time), the HUD line through the fight, the contribution factor,
 -- the named items with their pity, the rarity table and the parcel part of an absent winner.
--- Audit lochy R01: 19:00 once a day, 45 min, warnings from 30 min (P7, P3); the crowd colours (P2);
+-- Audit lochy R01: 19:00 every other day, 45 min, warnings from 30 min (P7, P3); the crowd colours (P2);
 -- the gathering across servers (P1, Logic/WorldBossGather); the card's named items and luck (P4); no duplicate named
 -- item; the boss heals in an empty circle.
 -- Audit lochy R01 round 2: P3 the HP of the crowd and the consolation by phase, P4 EXP and gold by the factor and the 1 %
@@ -128,7 +128,7 @@ T.describe("World boss: data (S149)", function()
 end)
 
 T.describe("World boss: schedule (S149, S149c)", function()
-	T.it("starts once a day at 19:00 Polish time (owner 2026-12-27)", function()
+	T.it("starts every other day at 19:00 Polish time (owner 2026-12-27)", function()
 		T.expect(WorldBoss.timesText()).toBe("19:00")
 		-- the EU switches: 2026-03-29 and 2026-10-25 at 01:00 UTC, 2027-03-28 and 2027-10-31
 		local function at(y: number, m: number, d: number, h: number): number
@@ -146,12 +146,16 @@ T.describe("World boss: schedule (S149, S149c)", function()
 		for _, case in
 			{
 				{ 2026, 10, 24, { 17 } }, -- the last summer day, a Saturday
-				{ 2026, 10, 25, { 18 } }, -- the switch day (Sunday): after 01:00 UTC
+				{ 2026, 10, 25, {} }, -- the switch day (Sunday)
 				{ 2026, 10, 26, { 18 } }, -- the first winter Monday
-				{ 2026, 12, 24, { 18 } }, -- a Thursday
+				{ 2026, 12, 27, { 18 } }, -- the day the count starts from
+				{ 2026, 12, 28, {} },
+				{ 2026, 12, 29, { 18 } },
+				{ 2026, 12, 31, { 18 } },
+				{ 2027, 1, 2, { 18 } }, -- over the turn of the year
 				{ 2027, 3, 27, { 18 } }, -- Saturday, winter
-				{ 2027, 3, 28, { 17 } }, -- Sunday, summer
-				{ 2027, 7, 1, { 17 } }, -- a Thursday in summer
+				{ 2027, 3, 28, {} }, -- Sunday, summer
+				{ 2027, 3, 29, { 17 } },
 			}
 		do
 			local day = Time.fromCivil(case[1], case[2], case[3])
@@ -173,7 +177,7 @@ T.describe("World boss: schedule (S149, S149c)", function()
 				end
 			end
 		end
-		-- every day of two years: one start, ids unique, always on the Polish clock
+		-- every day of two years: a start every other day, ids unique, always on the Polish clock
 		local seen: { [string]: boolean } = {}
 		local perDay: { [number]: number } = {}
 		local d0 = Time.fromCivil(2026, 1, 1)
@@ -190,14 +194,14 @@ T.describe("World boss: schedule (S149, S149c)", function()
 			perDay[day] = (perDay[day] or 0) + 1
 		end
 		for day = d0 + 1, d0 + 728 do
-			T.expect({ day, perDay[day] }).toEqual({ day, 1 })
+			T.expect({ day, perDay[day] }).toEqual({ day, if (day - Data.schedule.fromDay) % 2 == 0 then 1 else nil })
 		end
-		local occ = WorldBoss.list(tuesday(), tuesday() + DAY)[1]
-		T.expect(occ.id).toBe(`wb{Schedule.dateKey(tuesday())}17`)
+		local occ = WorldBoss.list(tuesday(), tuesday() + 2 * DAY)[1]
+		T.expect(occ.id).toBe(`wb{Schedule.dateKey(tuesday() + DAY)}17`)
 	end)
 
 	T.it("an occurrence runs from the 30 min warning to the end of the marker; next and phase", function()
-		local occ = WorldBoss.list(tuesday(), tuesday() + DAY)[1] -- 19:00 Polish time
+		local occ = WorldBoss.list(tuesday(), tuesday() + 2 * DAY)[1] -- 19:00 Polish time
 		local s = Data.schedule
 		T.expect(s.warn).toEqual({ 1800, 600, 120 })
 		T.expect((WorldBoss.occurrenceAt(occ.startsAt - 1800) :: any).id).toBe(occ.id)
@@ -205,7 +209,7 @@ T.describe("World boss: schedule (S149, S149c)", function()
 		T.expect((WorldBoss.occurrenceAt(occ.endsAt + s.linger) :: any).id).toBe(occ.id)
 		T.expect(WorldBoss.occurrenceAt(occ.endsAt + s.linger + 1)).toBeNil()
 		T.expect(WorldBoss.next(occ.startsAt - 1)).toEqual({ id = occ.id, startsAt = occ.startsAt })
-		T.expect(WorldBoss.next(occ.startsAt).startsAt).toBe(occ.startsAt + DAY)
+		T.expect(WorldBoss.next(occ.startsAt).startsAt).toBe(occ.startsAt + 2 * DAY)
 		T.expect(WorldBoss.phase(occ, occ.startsAt - 1)).toBe("warn")
 		T.expect(WorldBoss.phase(occ, occ.startsAt)).toBe("active")
 		T.expect(WorldBoss.phase(occ, occ.endsAt - 1)).toBe("active")
@@ -339,7 +343,7 @@ end)
 
 T.describe("World boss: client state (S149)", function()
 	T.it("publicOf carries the spot, the times, the rounded HP and the levels; mineOf the own line", function()
-		local occ = WorldBoss.list(tuesday(), tuesday() + DAY)[1]
+		local occ = WorldBoss.list(tuesday(), tuesday() + 2 * DAY)[1]
 		local p = WorldBoss.publicOf(occ, { phase = "active", hp = 0.4567, bossPhase = 2 })
 		local spot = WorldBoss.spot()
 		T.expect(p.id).toBe(occ.id)
@@ -472,7 +476,7 @@ T.describe("World boss: the boss (S149)", function()
 end)
 
 T.describe("World boss: the view (S149b)", function()
-	local occ = WorldBoss.list(tuesday(), tuesday() + DAY)[1]
+	local occ = WorldBoss.list(tuesday(), tuesday() + 2 * DAY)[1]
 	local function public(phase: string, hp: number?, mine: any?): any
 		local p: any = WorldBoss.publicOf(occ, { phase = phase :: any, hp = hp or 1, bossPhase = 1 })
 		p.mine = mine
@@ -966,7 +970,7 @@ T.describe("World boss: audit lochy R01", function()
 		T.expect({ WorldBoss.crowdLevel(0), WorldBoss.crowdLevel(7) }).toEqual({ "low", "low" })
 		T.expect({ WorldBoss.crowdLevel(8), WorldBoss.crowdLevel(9) }).toEqual({ "near", "near" })
 		T.expect({ WorldBoss.crowdLevel(10), WorldBoss.crowdLevel(25) }).toEqual({ "ok", "ok" })
-		local occ = WorldBoss.list(tuesday(), tuesday() + DAY)[1]
+		local occ = WorldBoss.list(tuesday(), tuesday() + 2 * DAY)[1]
 		local p = WorldBoss.publicOf(occ, { phase = "active", hp = 1, bossPhase = 1, crowd = 8 })
 		T.expect({ p.crowd, p.gather }).toEqual({ 8, nil })
 		T.expect(WorldBoss.publicOf(occ, { phase = "warn", hp = 1, bossPhase = 1 }).crowd).toBe(0)
@@ -980,7 +984,7 @@ T.describe("World boss: audit lochy R01", function()
 	end)
 
 	T.it("P4 card: the class's droppable named items, the luck and the gathering for the reward's level", function()
-		local occ = WorldBoss.list(tuesday(), tuesday() + DAY)[1]
+		local occ = WorldBoss.list(tuesday(), tuesday() + 2 * DAY)[1]
 		local p: any = WorldBoss.publicOf(occ, { phase = "warn", hp = 1, bossPhase = 1 })
 		p.gather = 14
 		local card = WorldBoss.cardOf(p, { level = 90, now = occ.startsAt - 60, class = "Warrior", pity = 12 })

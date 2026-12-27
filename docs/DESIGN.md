@@ -1044,12 +1044,12 @@ wyników z menu. Liczby: `Data/ScheduledEvents`, `docs/BALANS.md` → „Krwawy 
 
 ### 15.6 Boss świata (S149)
 
-Dla graczy późnej gry: raz dziennie o 19:00 czasu polskiego (właściciel 2026-12-27) na każdym serwerze świata naraz (każdy liczy terminy sam z
+Dla graczy późnej gry: co drugi dzień o 19:00 czasu polskiego (właściciel 2026-12-27; dni liczone od 27.12.2026) na każdym serwerze świata naraz (każdy liczy terminy sam z
 zegara; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe Szczyty) budzi się Hrimvald, Praojciec
 Olbrzymów. **Zbiórka między serwerami:** od 15 min przed startem do odejścia bossa publiczne serwery świata mówią sobie
 (MessagingService), ilu mają graczy z poziomem nagrody; „Dołącz do walki” (karta na mapie, panel HUD) zapisuje postać
 i przenosi ją na serwer z największą ich liczbą (do 25, potem następny), prosto do przedsionka kurhanu; w Studio nic
-nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald 19:00 · Szczęście 12/30”, karta
+nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald wt 19:00 · Szczęście 12/30”, karta
 na mapie przedmioty Hrimvalda dla klasy i licznik szczęścia. Ogłoszenia 30, 10 i 2 minuty przed i przy pojawieniu się; walka na
 otwartym świecie dla 10–20 graczy z ciosami do unikania, wspólnym ciosem, trzema piętnami naraz i zaklęciem do
 przerwania (zasady §16); **HP bossa zależy od liczby walczących** (audyt lochy R01 P3: 5 = 45%, 10 = 63%, 20 = 100%,

@@ -94,13 +94,9 @@ type Group = { id: string, title: string, value: string, rows: { (s: Scope, orde
 
 -- "14:40" in the player's own time; "Tue 20:00" when far ahead.
 local function whenText(use: Fusion.Use, startsAt: number, t: number): string
-	local clock = ClockText.hhmm(startsAt)
-	if startsAt - t < FAR then
-		return clock
-	end
-	local wday = (os.date("*t", math.floor(startsAt)) :: any).wday :: number -- 1 = Sunday
-	local iso = (wday + 5) % 7 + 1
-	return `{Text.get(use, `day.short.{iso}`)} {clock}`
+	return ClockText.withDay(startsAt, t, function(key)
+		return Text.get(use, key)
+	end)
 end
 
 local function TimerPanel(scope: Scope, props: Props?): Instance
@@ -385,8 +381,8 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			local marker = WorldBoss.markerOf(use(worldBoss), t)
 			local when = if marker.state == "active"
 				then Text.get(use, "worldboss.timer.now")
-				elseif marker.state == "idle" or marker.state == "warn" then ClockText.hhmm(marker.at or t)
-				else ClockText.hhmm(WorldBoss.next(t).startsAt)
+				elseif marker.state == "idle" or marker.state == "warn" then whenText(use, marker.at or t, t)
+				else whenText(use, WorldBoss.next(t).startsAt, t)
 			local p = use(pity)
 			local luck = Text.get(use, "worldboss.timer.luck", {
 				n = math.clamp(if type(p) == "number" then math.floor(p) else 0, 0, WorldBoss.Data.reward.named.pityAt),

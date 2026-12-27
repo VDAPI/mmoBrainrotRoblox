@@ -1,5 +1,5 @@
 --!strict
--- The world boss (S149, DESIGN §15.6): once a day at 19:00 Polish time (owner 2026-12-27) each world server (Arena/ServerMode.isWorld) wakes the same boss on the same spot of a late map (the
+-- The world boss (S149, DESIGN §15.6): every other day at 19:00 Polish time (owner 2026-12-27) each world server (Arena/ServerMode.isWorld) wakes the same boss on the same spot of a late map (the
 -- times from the clock; audit R01 P1: the servers only tell each other how many may come, `gather`); 10-20 players fight it in the open,
 -- everyone with enough contribution (Logic/Contribution, the S101 rule) and level gets one reward per account and
 -- occurrence. Logic/WorldBoss reads it, WorldBossService runs it; the boss itself (attacks, HP, `minLevel`, the time
@@ -29,10 +29,14 @@ return table.freeze({
 	boss = "hrimvald", -- Data/Bosses id (world = true)
 	map = "frostpeak", -- the Frost Peaks (70-100)
 	schedule = table.freeze({
-		-- owner 2026-12-27 ("Raz dziennie 19"): 19:00 every day, Polish time (Europe/Warsaw: CET = UTC+1, CEST = UTC+2 from
-		-- the last Sunday of March 01:00 UTC to the last Sunday of October 01:00 UTC, Logic/WorldBoss.utcOffset); before:
-		-- 18:00 and 22:00, 10:00 at the weekend. He leaves after 45 min (Data/Bosses timeLimit), so he is gone before the
-		-- Blood Moon (Tue / Thu 19:00 UTC with its quiet 10 min) and the tournament (Sat 20:00), tests/worldboss.spec
+		-- owner 2026-12-27: 19:00 every `everyDays` days counted from `fromDay` (the zone's calendar day as days since
+		-- 1970-01-01: 2026-12-27, so 29, 31 December, 2 January...), Polish time (Europe/Warsaw: CET = UTC+1, CEST = UTC+2
+		-- from the last Sunday of March 01:00 UTC to the last Sunday of October 01:00 UTC, Logic/WorldBoss.utcOffset);
+		-- before: 18:00 and 22:00 daily, 10:00 at the weekend. The boss days pass every weekday, so the 45 min window
+		-- (Data/Bosses timeLimit) keeps him clear of the Blood Moon (Tue / Thu 19:00 UTC with its quiet 10 min) and the
+		-- tournament (Sat 20:00), tests/worldboss.spec
+		everyDays = 2,
+		fromDay = 20814,
 		times = table.freeze({
 			table.freeze({ h = 19, m = 0 } :: Start),
 		}), -- local time, ascending
@@ -101,7 +105,7 @@ return table.freeze({
 	reward = table.freeze({
 		-- EXP = expKills x Exp.monsterExp(character level, "normal"), gold = goldKills x MonsterStats.gold(character
 		-- level, "normal", 0.5) (like S101, from the character's level); S149c (owner 2026-10-20): x2 when he came
-		-- twice a day, kept at once a day since 2026-12-27 (one fight ~25 % of a level at 80-99, tests/Balance S149.exp.*)
+		-- twice a day, kept since 2026-12-27 (one fight ~25 % of a level at 80-99, tests/Balance S149.exp.*)
 		-- walka-E (2026-12-15): 32 -> 157 (expToNext x4.9: one fight stays ~25 % of a level at 80-99) and 48 -> 160 (the
 		-- same gold after Combat.goldVariantMultiplier.normal 1 -> 0.3)
 		expKills = 157,

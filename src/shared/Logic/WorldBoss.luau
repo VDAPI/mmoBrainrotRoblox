@@ -115,9 +115,12 @@ function WorldBoss.utcOffset(t: number): number
 	return Schedule.utcOffset(t, Data.schedule.tz)
 end
 
--- Every start on local day `day` (the zone's calendar day with the UTC day number `day`), ascending, in UTC seconds.
+-- Every start on local day `day`, none on a day the boss sleeps (`everyDays`) (the zone's calendar day with the UTC day number `day`), ascending, in UTC seconds.
 function WorldBoss.startsOn(day: number): { number }
 	local out: { number } = {}
+	if (day - Data.schedule.fromDay) % Data.schedule.everyDays ~= 0 then
+		return out
+	end
 	for _, hm in Data.schedule.times do
 		local naive = day * DAY + hm.h * 3600 + hm.m * 60
 		-- the offset near that instant (no start falls near the 01:00 UTC switch)
@@ -127,7 +130,7 @@ function WorldBoss.startsOn(day: number): { number }
 	return out
 end
 
--- S149c: the local start times of every day as text ("19:00"), the map card and the wiki.
+-- S149c: the local start times of a boss day as text ("19:00"), the map card and the wiki.
 function WorldBoss.timesText(): string
 	local parts: { string } = {}
 	for _, hm in Data.schedule.times do

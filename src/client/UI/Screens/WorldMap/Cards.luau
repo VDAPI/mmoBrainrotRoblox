@@ -920,7 +920,10 @@ function Cards.hint(kind: string, id: string, level: number, extra: any?): (stri
 			elseif card.state == "wakes" then T("worldboss.map.soon", {
 				time = Time.format(Time.remaining(card.at or 0, Clock.now())),
 			})
-			elseif card.state == "sleeps" then T("worldboss.map.next", { time = ClockText.hhmm(card.at or 0) })
+			elseif card.state == "sleeps" then T(
+				"worldboss.map.next",
+				{ time = ClockText.withDay(card.at or 0, Clock.now(), T) }
+			)
 			else T(if card.state == "slain" then "worldboss.card.slain" else "worldboss.card.left")
 		return T(card.nameKey), `{T(card.placeKey)} · {stateText}`
 	elseif kind == "dungeon" then
