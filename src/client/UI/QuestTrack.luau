@@ -3,7 +3,8 @@
 -- quest is tracked (S27: the story or one side quest) and where its current objective points (QuestController
 -- writes, the tracker, the minimap and the world map read).
 -- Q-fundament (SPOJNE §4, Logic/QuestFocus): `Focus` is the one LED quest ("Prowadź": arrow, diamond, path), kept in
--- character.quests.focus.lead and set through QuestController.Track; `Shown` = every quest under way, for the tracker.
+-- character.quests.focus.lead and set through QuestController.Track; `Shown` = every quest under way the
+-- player did not take off the tracker (QuestController.Hide).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -41,7 +42,7 @@ local lead = scope:Computed(function(use): string
 end)
 
 -- the parts of character.quests the tracker's list follows (not the daily set: every kill moves its counts)
-local LISTED = { "main", "side", "contract" }
+local LISTED = { "main", "side", "contract", "focus" }
 
 return {
 	Tracked = scope:Value(true),
@@ -53,7 +54,8 @@ return {
 		for _, part in LISTED do
 			use(State.Value({ "character", "quests", part }))
 		end
-		return QuestFocus.tracker(use(lead), State.Get({ "character", "quests" }))
+		local q = State.Get({ "character", "quests" })
+		return QuestFocus.tracker(use(lead), q, QuestFocus.read(if type(q) == "table" then q.focus else nil))
 	end),
 	-- Q-cele: for the tracker's "Now" line and its highlighted entry
 	Lead = lead,

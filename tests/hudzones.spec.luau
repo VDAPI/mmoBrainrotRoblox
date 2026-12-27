@@ -427,7 +427,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		end
 		local busy = HudZones.pc(w, h, { target = "player", party = 4, guide = true, waiting = 4, autoPopover = true })
 		-- owner 2026-12-16 (changes HUD R02's P2 console): the portrait in the top left corner with the Auto button in
-		-- the medallion, its effects row and the Auto popover under it; the target frame right of it, top-aligned, its
+		-- its row of discs (owner 2026-12-27, the frame without a panel: 280 x 98), its effects row and the Auto popover under it; the target frame right of it, top-aligned, its
 		-- effects and 'Actions' under it; only the cast line stays over the action bar (479..1441, HUD R02 pasek: 962)
 		-- owner 2026-12-16 after testing R02 ("very small"): the corner at HudZones.FRAME_BOOST (1.18) of FRAME_PC
 		T.expect(busy.topLeft).toBe(true)
@@ -439,17 +439,17 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 				T.expect((r :: any)[key]).toBeNear((want :: any)[key], 0.01)
 			end
 		end
-		near(busy.portrait, rect(22, 22, 376, 132.92))
-		near(busy.auto, rect(99.88, 85.72, 142.36, 128.2))
+		near(busy.portrait, rect(22, 22, 352.4, 137.64))
+		near(busy.auto, rect(171.86, 96.34, 209.62, 134.1))
 		T.expect(inside(busy.auto, busy.portrait)).toBe(true)
-		near(busy.effects, rect(22, 140.92, 376, 181.04))
-		near(busy.autoPopover, rect(22, 189.04, 192, 261.04))
-		near(busy.target, rect(384, 22, 738, 99.88))
-		near(busy.targetEffects, rect(384, 107.88, 615.28, 148))
-		near(busy.targetActions, rect(624.72, 107.88, 738, 148))
+		near(busy.effects, rect(22, 145.64, 352.4, 185.76))
+		near(busy.autoPopover, rect(22, 193.76, 192, 265.76))
+		near(busy.target, rect(360.4, 22, 714.4, 99.88))
+		near(busy.targetEffects, rect(360.4, 107.88, 591.68, 148))
+		near(busy.targetActions, rect(601.12, 107.88, 714.4, 148))
 		-- the narrowest PC (1024 x 600 at the 0.6 floor) keeps about FRAME_PC
 		local nw = HudZones.layer(1024, 600, false, 58)
-		T.expect(HudZones.frameScale(nw) < 1.02).toBe(true)
+		T.expect(HudZones.frameScale(nw) < 1.05).toBe(true)
 		T.expect(busy.castLine).toEqual(rect(810, 908, 1110, 930))
 		-- the party rows (hud.grupa at ~80%) from eye height on the left edge, the bark under the last
 		T.expect(busy.party[4]).toEqual(rect(22, 436, 334, 508))

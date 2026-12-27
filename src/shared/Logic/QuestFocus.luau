@@ -3,12 +3,14 @@
 --   Lead   ("Prowadź") always exactly ONE quest: the target of the arrow, the diamond, the path and the phone's "Now"
 --          pill. Default (and fallback when the led quest ends): the story.
 --   The tracker lists EVERY quest under way (owner's tester 2026-12-27; "Śledź", which picked up to three, is gone:
---   a quest taken after another one pushed that one out of the tracker).
+--   a quest taken after another one pushed that one out of the tracker), but those the player took off it in the
+--   journal (owner 2026-12-27: `hidden`; the quest itself goes on). Leading a hidden quest puts it back.
 -- A quest is named by a key: "main" (the story, whichever quest of it is active), "side:<id>" (any quest taken at an
 -- NPC, Data/Quests.npcQuest), "contract:<id>" (a hunting contract, "contract_<level>") or "contract" (the first
 -- active hunting contract, the S99 focus without an id).
--- Saved in character.quests.focus = { lead = key? } (nil = the story; an old save's `follow` list is ignored and goes
--- with the next change). The key of a quest that ended stays in the save until the next change and is skipped when read
+-- Saved in character.quests.focus = { lead = key?, hidden = { key }? } (nil = the story, nothing hidden; an old save's
+-- `follow` list is ignored and goes with the next change). In `hidden` a story quest is "main:<id>", so the next one
+-- shows again; a side quest or contract taken again shows too (`forget`). The key of a quest that ended stays in the save until the next change and is skipped when read
 -- (`lead`). Pure (Lune).
 
 local Contracts = require("./Contracts")
@@ -24,7 +26,7 @@ local KEY_MAX = 80
 
 export type Kind = "main" | "side" | "contract"
 export type Ref = { kind: Kind, id: string? }
-export type Saved = { lead: string? }
+export type Saved = { lead: string?, hidden: { string } }
 
 -- The client's legacy focus (UI/QuestTrack.Focus, S27/S99): nil = the story.
 export type Legacy = { kind: "side" | "contract", id: string? }?
@@ -78,18 +80,38 @@ function QuestFocus.toLegacy(key: string?): Legacy
 	return { kind = ref.kind :: any, id = ref.id }
 end
 
--- The saved choice, cleaned: a missing or broken save reads as the default (the story led).
+-- The key a quest is hidden under: the story's by its quest ("main:<id>"); nil when it is not under way.
+function QuestFocus.hiddenKey(key: string, quests: any): string?
+	if key == QuestFocus.CONTRACT or not QuestFocus.isActive(key, quests) then
+		return nil
+	end
+	return if key == QuestFocus.MAIN then `main:{quests.main.id}` else key
+end
+
+-- The saved choice, cleaned: a missing or broken save reads as the default (the story led, nothing hidden).
 function QuestFocus.read(raw: any): Saved
 	local lead = if type(raw) == "table" then raw.lead else nil
-	if QuestFocus.parse(lead) ~= nil and lead ~= QuestFocus.MAIN then
-		return { lead = lead }
+	local hidden: { string } = {}
+	local list = if type(raw) == "table" then raw.hidden else nil
+	if type(list) == "table" then
+		for _, key in list do
+			if type(key) == "string" and #key <= KEY_MAX and table.find(hidden, key) == nil then
+				table.insert(hidden, key)
+			end
+		end
 	end
-	return { lead = nil }
+	if QuestFocus.parse(lead) == nil or lead == QuestFocus.MAIN then
+		lead = nil
+	end
+	return { lead = lead, hidden = hidden }
 end
 
 -- The save form of a choice (nil = the default, nothing to keep).
-function QuestFocus.write(saved: Saved): { lead: string }?
-	return if saved.lead then { lead = saved.lead } else nil
+function QuestFocus.write(saved: Saved): { lead: string?, hidden: { string }? }?
+	if saved.lead == nil and #saved.hidden == 0 then
+		return nil
+	end
+	return { lead = saved.lead, hidden = if #saved.hidden > 0 then saved.hidden else nil }
 end
 
 -- Whether the quest of a key is under way for character.quests `quests` (the story: a story quest accepted).
@@ -129,16 +151,57 @@ function QuestFocus.setLead(saved: Saved, key: string, quests: any): (boolean, s
 	if key ~= QuestFocus.MAIN and not QuestFocus.isActive(key, quests) then
 		return false, "quest.focus.inactive", saved
 	end
-	return true, nil, { lead = if key == QuestFocus.MAIN then nil else key }
+	local _, _, shown = QuestFocus.setHidden(saved, key, false, quests)
+	return true, nil, { lead = if key == QuestFocus.MAIN then nil else key, hidden = shown.hidden }
 end
 
--- The quests the tracker shows: every one under way. The story first (while a story quest is accepted), the led quest
+-- Whether the player took the quest of `key` off the tracker.
+function QuestFocus.isHidden(saved: Saved, key: string, quests: any): boolean
+	local own = QuestFocus.hiddenKey(key, quests)
+	return own ~= nil and table.find(saved.hidden, own) ~= nil
+end
+
+-- Takes a quest under way off the tracker (`hide`) or puts it back. (ok, errorKey?, new saved choice); the input is not
+-- changed. Hiding the led quest leads back to the story. Keys of quests that ended go.
+function QuestFocus.setHidden(saved: Saved, key: string, hide: boolean, quests: any): (boolean, string?, Saved)
+	if QuestFocus.parse(key) == nil then
+		return false, "quest.focus.unknown", saved
+	end
+	local own = QuestFocus.hiddenKey(key, quests)
+	if own == nil then
+		return false, "quest.focus.inactive", saved
+	end
+	local story = QuestFocus.hiddenKey(QuestFocus.MAIN, quests)
+	local hidden: { string } = {}
+	for _, old in saved.hidden do
+		if old ~= own and (old == story or (QuestFocus.parse(old) ~= nil and QuestFocus.isActive(old, quests))) then
+			table.insert(hidden, old)
+		end
+	end
+	if hide then
+		table.insert(hidden, own)
+	end
+	return true, nil, { lead = if hide and saved.lead == key then nil else saved.lead, hidden = hidden }
+end
+
+-- The saved choice without the hidden mark of `key` (that quest is being taken anew), nil when it has none.
+function QuestFocus.forget(saved: Saved, key: string): Saved?
+	local at = table.find(saved.hidden, key)
+	if at == nil then
+		return nil
+	end
+	local hidden = table.clone(saved.hidden)
+	table.remove(hidden, at)
+	return { lead = saved.lead, hidden = hidden }
+end
+
+-- The quests the tracker shows: every one under way that is not hidden (`saved`; nil = none is). The story first (while a story quest is accepted), the led quest
 -- (`lead`, a key; nil = the story), then the side quests and the hunting contracts, each from the highest level down
 -- (owner 2026-12-10).
-function QuestFocus.tracker(lead: string?, quests: any): { string }
+function QuestFocus.tracker(lead: string?, quests: any, saved: Saved?): { string }
 	local out: { string } = {}
 	local function add(key: string)
-		if table.find(out, key) == nil then
+		if table.find(out, key) == nil and not (saved and QuestFocus.isHidden(saved, key, quests)) then
 			table.insert(out, key)
 		end
 	end

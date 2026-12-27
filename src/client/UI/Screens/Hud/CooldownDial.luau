@@ -24,6 +24,8 @@ export type Props = {
 	Corner: UDim?, -- the square's corner (the slot's)
 	Hand: boolean?, -- the bright hand at the wedge's edge
 	ZIndex: number?,
+	Color: Color3?, -- the wedge (default Theme.Shade)
+	Alpha: number?, -- its transparency (default SkillSlotState.DIAL_ALPHA; Hud/PetRing: a solid ring)
 }
 
 -- A half disc's picture must cover the corners of a square slot: its diameter is the square's diagonal.
@@ -38,6 +40,8 @@ local HALF = NumberSequence.new({
 
 local function CooldownDial(scope: Scope, props: Props): Instance
 	local z = props.ZIndex or 3
+	local color = props.Color or Theme.Shade
+	local alpha = props.Alpha or SkillSlotState.DIAL_ALPHA
 	local dial = scope:Computed(function(use): SkillSlotState.Dial
 		return SkillSlotState.dial(use(props.Fraction))
 	end)
@@ -67,8 +71,8 @@ local function CooldownDial(scope: Scope, props: Props): Instance
 				Image = art,
 				ImageRectOffset = Vector2.new(region.x, region.y),
 				ImageRectSize = Vector2.new(region.w, region.h),
-				ImageColor3 = Theme.Shade,
-				ImageTransparency = SkillSlotState.DIAL_ALPHA,
+				ImageColor3 = color,
+				ImageTransparency = alpha,
 				Rotation = rotation,
 				ZIndex = z,
 			})
@@ -79,8 +83,8 @@ local function CooldownDial(scope: Scope, props: Props): Instance
 				Name = "Square",
 				Position = UDim2.fromScale(if right then -1 else 0, 0),
 				Size = UDim2.fromScale(2, 1),
-				BackgroundColor3 = Theme.Shade,
-				BackgroundTransparency = SkillSlotState.DIAL_ALPHA,
+				BackgroundColor3 = color,
+				BackgroundTransparency = alpha,
 				BorderSizePixel = 0,
 				ZIndex = z,
 				[Children] = {

@@ -1149,6 +1149,20 @@ local function lead(player: Player, key: string): (boolean, string?)
 	return true, nil
 end
 
+-- (key, hide) -> (ok, errKey?): takes one active quest off the tracker or puts it back.
+local function hide(player: Player, key: string, on: boolean): (boolean, string?)
+	local chr = character(player)
+	if not chr then
+		return false, "error.internal"
+	end
+	local ok, err, saved = QuestFocus.setHidden(QuestFocus.read(chr.quests.focus), key, on, chr.quests)
+	if not ok then
+		return false, err
+	end
+	saveFocus(player, saved)
+	return true, nil
+end
+
 function QuestService.Init(registry)
 	SeasonService = registry.Get("SeasonService")
 	PlayerStateService = registry.Get("PlayerStateService")
@@ -1179,6 +1193,7 @@ function QuestService.Start()
 	Net.Handle("QuestSay", say)
 	Net.Handle("CutsceneDone", cutsceneDone)
 	Net.Handle("QuestLead", lead)
+	Net.Handle("QuestHide", hide)
 
 	QuestEvents.Fired:Connect(function(player: Player, kind: string, data: { [string]: any })
 		handle(player, kind, data)

@@ -19077,6 +19077,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## 2026-12-27 Miasto: ogródek alchemików
 - `art/zespol/miasto/drzwi-alchemikow/ogrod.py`, `Data/Town/Models/city_alchemy_01`, `Data/Town/floors`. Do importu: `city_alchemy_01.glb`. Droga wokół Areny sprawdzona w danych i na podglądzie: pełne koło.
 
+## 2026-12-27 HUD: ramka gracza bez tła i zwierzak z pyszczkiem
+- `Hud/Portrait` (nowy układ `P`), `Hud/PetRing`, `Components/Bar` (`Under`), `Components/PortraitFrame` (`Slim`), `Hud/CooldownDial` (`Color`, `Alpha`), `Hud/AutoGroup` (zgłasza, czy przycisk widać), `HudZones.FRAME_PC`, `PhoneHud.PORTRAIT`, `Data/PetFaces` + `tests/petfaces.spec`. Projekty i oceny: `art/zespol/hud/ramka/`. Bez Studio.
+
 ## 2026-12-27 Droga w misji, znacznik celu, patrole
 - Droga: `Logic/QuestPlace.entry`, `UI/QuestText`, `StoryGuideController`, `TutorialController`. Znacznik: `Contracts.firstOpen`, `QuestText.contractLed`, `QuestController` (`setTarget`), `Hud/QuestTracker`. Patrole: `FieldWatchController`, `Logic/NpcMotion`.
 - Testy: `questplace`, `contracts`, `npcmotion`. Bez Studio.
@@ -19095,3 +19098,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 Mira idzie do miejsca prawdziwej Miry
 - `Logic/Companion` (`walksOn`, `meetOf`, faza „meet”), `CompanionService.moveMap`, `Data/Quests/Main` (portal), `Config.Companion.meet*`. Test `companion`. Bez Studio.
+
+## 2026-12-27 Ukrywanie questów w panelu „Cele”
+- `Logic/QuestFocus` (`hidden`, `setHidden`, `forget`), remote `QuestHide`, `QuestService`, `SideQuestService`, `ContractService`, `QuestController.Hide`, `QuestJournal`, `Hud/QuestTracker`. Test `questfocus`. Bez Studio.

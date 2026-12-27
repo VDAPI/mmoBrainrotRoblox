@@ -335,7 +335,7 @@ export type CharacterData = {
 		said: { [string]: string },
 		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") as a quest key; nil = the story (no migration,
 		-- QuestFocus.read cleans it)
-		focus: { lead: string? }?,
+		focus: { lead: string?, hidden: { string }? }?, -- hidden: the quests taken off the tracker
 		-- Q-dziennik: when each story / side / boss quest was first handed in (quest id -> unix seconds), for the
 		-- journal's chronicle; written on hand-in only (no migration: older hand-ins have no date)
 		chronicle: { [string]: number }?,

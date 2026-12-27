@@ -412,6 +412,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local main = q.main
 		local quest = if type(main) == "table" then Quests.Main.get(main.id) else nil
 		if quest and main then
+			if QuestFocus.isHidden(QuestFocus.read(q.focus), QuestFocus.MAIN, q) then
+				return nil -- the player took the story off the tracker (the journal)
+			end
 			local title = Text.get(use, `quest.{quest.id}.title`)
 			local rowList = QuestText.rows(use, quest.objectives, main.progress, quest.turnIn)
 			return fromLine(title, QuestText.goalLine(use, quest, main.progress, q), Theme.Mark.Story, rowList)
@@ -1045,7 +1048,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		end
 		local function storyEntry(): Entry?
 			if mainQuest and main then
-				if not use(QuestTrack.Tracked) then
+				if not use(QuestTrack.Tracked) or not table.find(use(QuestTrack.Shown), QuestFocus.MAIN) then
 					return nil
 				end
 				local key = `main:{mainQuest.id}`

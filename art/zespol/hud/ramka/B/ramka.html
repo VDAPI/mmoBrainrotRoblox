@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf8"><title>Ramka gracza B: Szyld</title><link rel="stylesheet" href="ramka.css">
+<style>body{margin:0;width:1280px;height:900px;background:#20262f;color:#cfd5df;font:14px Inter,sans-serif;position:relative;overflow:hidden}
+#gra{position:absolute;left:0;top:0;width:1280px;height:414px;overflow:hidden;background:url(tlo_bez_ramki.jpg) 0 -20px/1290px auto}
+.k{position:absolute}.k>.r{transform-origin:0 0}.k>p{margin:0;position:absolute;white-space:nowrap;top:-23px}
+#gra p{color:#fff;background:#10151dcc;padding:2px 8px;border-radius:4px;top:-28px}</style><div id="gra"></div><div id="z"></div><script src="ramka.js"></script><script>
+const put=(el,x,y,k,o,l)=>el.insertAdjacentHTML('beforeend',`<div class="k" style="left:${x}px;top:${y}px">${l?`<p>${l}</p>`:''}${ramka(o).replace('class="r"',`class="r" style="transform:scale(${k})"`)}</div>`);
+const fox={img:'pet_fox_b',lvl:12,p:.35,y:-5},wolf={img:'pet_s2_duskwolf',flip:1,x:1,lvl:27,p:.8};
+put(gra,30,62,3,{},'W grze, x3. Zwykły stan: kapłan, mana, smok poz. 3');
+put(gra,900,62,1.18,{},'PC, x1,18'); put(gra,900,236,.75,{},'Telefon, x0,75');
+put(z,60,446,2,{nick:'Ragnar',klasa:'warrior',lvl:58,hp:438,hpm:3120,low:1,res:'energy',mp:61,mpm:100,pet:fox,pvp:1,auto:2},'Wojownik: energia, mało życia, PvP włączone, Auto działa');
+put(z,680,446,2,{nick:'Elowen',klasa:'mage',lvl:31,hp:1480,hpm:1980,shield:320,mp:512,mpm:760,pet:wolf},'Tarcza (jasny odcinek za życiem)');
+put(z,60,684,2,{nick:'VDaPi',klasa:'hunter',lvl:42,hp:2194,hpm:2194,mp:143,mpm:143,pet:null},'Bez zwierzaka');
+put(z,680,684,2,{nick:'WładcaPółnocnejBramy',ns:13,vip:1,klasa:'cleric',lvl:100,hp:18420,hpm:21960,mp:3180,mpm:4200,pet:{img:'pet_dragon_b',lvl:50,p:.9}},'20 znaków w nicku (skrócony przed VIP), poziom 100');
+</script>

@@ -4,7 +4,9 @@
 -- (several hits in a row add up first); `Pulse` makes the fill breathe (the player's HP when it is low).
 -- R02 F0b-2 (family A): the ghost holds Theme.Anim.BarGhostHold (0.6 s); `Shield` (an absorb, same units as Value)
 -- draws a pale blue segment after the fill, `Heal` (an incoming heal) a translucent green one after that, both clamped
--- to the bar; `Pill` writes the numbers on a small dark pill in the middle (readable on any fill, 13 px).
+-- to the bar; `Under` (the HUD portrait without a panel, owner 2026-12-27): the bar's first px lie under the portrait,
+-- so its 0..100 % runs over the rest, and it stands on the open sky: a dark contour, a deep fill with a bright end,
+-- outlined numbers; `Pill` writes the numbers on a small dark pill in the middle (readable on any fill, 13 px).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -36,12 +38,14 @@ export type Props = {
 	Shield: UsedAs<number>?, -- R02: absorb amount after the fill
 	Heal: UsedAs<number>?, -- R02: incoming heal after the fill and the shield
 	Pill: boolean?, -- R02: the numbers on a dark pill
+	Under: number?, -- px of the bar hidden at its left (Hud/Portrait); also the look without a panel
 }
 
 local GHOST_MIX = 0.55 -- how far the ghost goes from the bar colour towards bright brass
 -- The "cur / max" numbers need a bar at least this tall: a thinner strip (guild level, goals, achievements) clipped
 -- them, and its caller already writes them beside it. `ShowNumbers = true` still forces them.
 local NUMBERS_MIN = Theme.TextSize.Small + 2
+local OUTLINE = 1.5 -- the numbers' dark outline on a bar without a panel (`Under`)
 local PULSE_PEAK = 0.72 -- transparency of the light veil over the fill at the top of a breath
 
 local function Bar(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
@@ -54,6 +58,13 @@ local function Bar(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 		return math.clamp(value / max, 0, 1)
 	end)
 	local animated = scope:Spring(ratio, Theme.Anim.BarSpeed, 1)
+	local under = props.Under or 0
+	local open = props.Under ~= nil
+	-- a share of the visible part as a width, and a point of it as a position
+	local function along(r: number): UDim
+		return UDim.new(r, under * (1 - r))
+	end
+	local corner = if open then UDim.new(0, 1) else Theme.Corner.Small
 
 	-- R02: a share of the bar for an extra amount (shield, heal), clamped to what is left after `from`
 	local function share(amount: UsedAs<number>?): Fusion.Computed<number>
@@ -81,11 +92,12 @@ local function Bar(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 			BackgroundTransparency = transparency,
 			BorderSizePixel = 0,
 			Position = scope:Computed(function(use): UDim2
-				return UDim2.fromScale(math.clamp(at(use), 0, 1), 0)
+				return UDim2.new(along(math.clamp(at(use), 0, 1)), UDim.new(0, 0))
 			end),
 			Size = scope:Computed(function(use): UDim2
 				local start = math.clamp(at(use), 0, 1)
-				return UDim2.fromScale(math.clamp(width(use), 0, 1 - start), 1)
+				local w = math.clamp(width(use), 0, 1 - start)
+				return UDim2.new(w, -under * w, 1, 0)
 			end),
 			Visible = scope:Computed(function(use): boolean
 				return width(use) > 0
@@ -150,10 +162,10 @@ local function Bar(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 			end),
 			Visible = draining,
 			Size = scope:Computed(function(use): UDim2
-				return UDim2.fromScale(math.clamp(use(shown), 0, 1), 1)
+				return UDim2.new(along(math.clamp(use(shown), 0, 1)), UDim.new(1, 0))
 			end),
 			ZIndex = 1,
-			[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			[Children] = scope:New("UICorner")({ CornerRadius = corner }),
 		})
 	end
 
@@ -167,7 +179,7 @@ local function Bar(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 			BackgroundColor3 = Theme.Plain,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
-			[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			[Children] = scope:New("UICorner")({ CornerRadius = corner }),
 		}) :: Frame
 		veil = frame
 		local tween: Tween? = nil
@@ -208,38 +220,72 @@ local function Bar(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 		Position = props.Position,
 		AnchorPoint = props.AnchorPoint,
 		LayoutOrder = props.LayoutOrder,
-		BackgroundColor3 = Theme.Resource.Track,
+		BackgroundColor3 = if open then Theme.Iron.Surface else Theme.Resource.Track,
 		ClipsDescendants = true,
 
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UICorner")({ CornerRadius = corner }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Color = Theme.Brass.Line,
-				Thickness = Theme.Stroke.Thin,
+				Color = if open then Theme.Resource.Track else Theme.Brass.Line,
+				Thickness = if open then Theme.Stroke.Normal else Theme.Stroke.Thin,
 			}),
 			ghost :: any,
 			scope:New("Frame")({
 				Name = "Fill",
 				BackgroundColor3 = props.Color,
 				Size = scope:Computed(function(use): UDim2
-					return UDim2.fromScale(math.clamp(use(animated), 0, 1), 1)
+					return UDim2.new(along(math.clamp(use(animated), 0, 1)), UDim.new(1, 0))
 				end),
 				ZIndex = 2,
 				[Children] = {
 					veil :: any,
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UICorner")({ CornerRadius = corner }),
 					scope:New("UIGradient")({
 						Rotation = 90,
-						Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.3)),
+						Color = if open
+							then ColorSequence.new({
+								ColorSequenceKeypoint.new(0, Theme.Plain),
+								ColorSequenceKeypoint.new(0.3, Theme.mix(Theme.Plain, Theme.Shade, 0.06)),
+								ColorSequenceKeypoint.new(0.6, Theme.mix(Theme.Plain, Theme.Shade, 0.12)),
+								ColorSequenceKeypoint.new(1, Theme.mix(Theme.Plain, Theme.Shade, 0.5)),
+							})
+							else ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.3)),
 					}),
+					-- the bright end of a fill that is not full
+					if open
+						then scope:New("Frame")({
+							Name = "End",
+							AnchorPoint = Vector2.new(1, 0),
+							Position = UDim2.fromScale(1, 0),
+							Size = UDim2.new(0, 2, 1, 0),
+							BackgroundColor3 = Theme.Plain,
+							BackgroundTransparency = 0.2,
+							BorderSizePixel = 0,
+							Visible = scope:Computed(function(use): boolean
+								return use(ratio) < 1
+							end),
+							ZIndex = 2,
+						})
+						else nil :: any,
 				},
 			}),
 			extras :: any,
+			-- the light along the top edge
+			if open
+				then scope:New("Frame")({
+					Name = "Shine",
+					Size = UDim2.new(1, 0, 0, 1),
+					BackgroundColor3 = Theme.Plain,
+					BackgroundTransparency = 0.6,
+					BorderSizePixel = 0,
+					ZIndex = 2,
+				})
+				else nil :: any,
 			scope:New("TextLabel")({
 				Name = "Label",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
+				Position = UDim2.new(0.5, under / 2, 0.5, 0),
 				BackgroundColor3 = Theme.Iron.Sunken,
 				BackgroundTransparency = if props.Pill then 0.25 else 1,
 				Size = if props.Pill
@@ -254,12 +300,15 @@ local function Bar(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 					else UDim2.fromScale(1, 1),
 				Text = labelText,
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = if props.Pill then Theme.TextSize.Tiny else Theme.TextSize.Small,
+				TextSize = if props.Pill or open then Theme.TextSize.Tiny else Theme.TextSize.Small,
 				TextColor3 = Theme.Iron.Text,
 				TextStrokeColor3 = Theme.Iron.Surface,
-				TextStrokeTransparency = 0.3,
+				TextStrokeTransparency = if open then 1 else 0.3,
 				ZIndex = 3,
-				[Children] = if props.Pill then scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }) else nil,
+				[Children] = if open
+					then scope:New("UIStroke")({ Thickness = OUTLINE, Color = Theme.Resource.Track })
+					elseif props.Pill then scope:New("UICorner")({ CornerRadius = Theme.Corner.Round })
+					else nil,
 			}),
 		},
 	})

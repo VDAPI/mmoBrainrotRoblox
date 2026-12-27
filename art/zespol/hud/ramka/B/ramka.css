@@ -1,0 +1,13 @@
+@import url("../../_kit/fonts/fonts.css");
+@font-face{font-family:"Open Sans";font-weight:700;src:url(open-sans-latin-700-normal.woff2);unicode-range:U+0-FF}
+@font-face{font-family:"Open Sans";font-weight:700;src:url(open-sans-latin-ext-700-normal.woff2);unicode-range:U+100-2AF}
+@font-face{font-family:"Open Sans";font-weight:800;src:url(open-sans-latin-800-normal.woff2);unicode-range:U+0-FF}
+@font-face{font-family:"Open Sans";font-weight:800;src:url(open-sans-latin-ext-800-normal.woff2);unicode-range:U+100-2AF}
+.r{position:relative;width:270px;height:104px;font-family:"Open Sans",Inter,sans-serif}
+.r .s,.r i{position:absolute;display:block}
+.t{fill:#fff6e4;stroke:#120805;stroke-width:1.9px;paint-order:stroke;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+.t[fill]{fill:#ffd98f}
+.v .t{fill:#241204;stroke:none}
+.r .nk{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.n{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 2px;line-height:21px;font-family:Merriweather,serif;font-weight:900;color:#f8e6bd;-webkit-text-stroke:2px #150b06;paint-order:stroke fill}
+.v{position:relative;flex:none;top:1px;width:25px;height:13.4px}

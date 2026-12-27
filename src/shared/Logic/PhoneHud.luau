@@ -66,10 +66,10 @@ export type Place = {
 }
 
 -- Element scales: the portrait, and the minimap's two sizes (`minimapScale`).
--- HUD R02 uklad-2 (WPISY postac): Hud/Portrait draws 300 x 94 (Logic/HudZones.FRAME_PC.portrait; kept here because
+-- HUD R02 uklad-2 (WPISY postac): Hud/Portrait draws 280 x 98 (Logic/HudZones.FRAME_PC.portrait; kept here because
 -- HudZones stands above this module, tests/phonehud.spec checks the two agree) and scales to its place. At 0.85 its
 -- mana and energy pills (Theme.TextSize.Tiny 13) stay >= 11 virtual px, the phone's least (was 0.7 of 340 x 110).
-PhoneHud.PORTRAIT = table.freeze({ w = 300, h = 94 })
+PhoneHud.PORTRAIT = table.freeze({ w = 280, h = 98 })
 PhoneHud.PORTRAIT_SCALE = 0.85
 PhoneHud.MINIMAP_SCALE = 0.6
 PhoneHud.MINIMAP_SMALL = 0.5
@@ -271,7 +271,7 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 	local mWidth = right - left
 	local out: { [string]: Place } = {
 		-- left
-		-- HUD R02 uklad-2: Hud/Portrait's 300 x 94 at PORTRAIT_SCALE (255 x 80, 5 over the Auto row)
+		-- HUD R02 uklad-2: Hud/Portrait's 280 x 98 at PORTRAIT_SCALE (238 x 83, 2 over the Auto row)
 		portrait = {
 			edge = "tl",
 			x = 8,

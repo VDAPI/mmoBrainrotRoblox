@@ -301,6 +301,8 @@ local Definitions: { [string]: Definition } = {
 	-- Q-fundament (Logic/QuestFocus, character.quests.focus): lead the world guide to one quest (key, "main" = the
 	-- story): (key) -> (ok, errKey?)
 	QuestLead = { kind = "function", dir = "c2s", rate = 4, args = { "string" } },
+	-- owner 2026-12-27: (key, hide) take a quest off the tracker or put it back (it stays under way) -> (ok, errKey?)
+	QuestHide = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" } },
 	-- (npcId, choiceIndex?) Q-nagrody: the index of the chosen reward item of a story quest with reward.choice
 	QuestTurnIn = { kind = "function", dir = "c2s", rate = 2, args = { "string", "integer?" } },
 	-- (contract index) powroty: a done contract the backpack had no room for, paid anywhere (done ones pay at once)

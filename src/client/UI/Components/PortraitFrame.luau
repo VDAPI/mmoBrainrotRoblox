@@ -40,6 +40,7 @@ export type Props = {
 	Visible: UsedAs<boolean>?,
 	Content: any, -- what sits inside (the class emblem)
 	Ring: boolean?, -- HUD R02: the iron medallion ring round the tile (hidden while a frame cosmetic is worn)
+	Slim: boolean?, -- owner 2026-12-27 (the HUD frame without a panel): a thin brass ring in a dark contour instead of the iron
 	Warn: UsedAs<boolean>?, -- HUD R02: the ring reddens (low health)
 }
 
@@ -73,7 +74,7 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 			return 0
 		end
 		if not f then
-			return CosmeticRules.FRAME_PLAIN
+			return if props.Slim then 0 else CosmeticRules.FRAME_PLAIN
 		end
 		return math.max(1, f.thickness * size / BASE)
 	end
@@ -169,7 +170,57 @@ local function PortraitFrame(scope: Scope, props: Props): Instance
 
 	-- HUD R02: the medallion ring (only with `Ring`, never with a frame cosmetic)
 	local ring: Instance? = nil
-	if props.Ring then
+	if props.Slim then
+		local hot = scope:Computed(function(use): boolean
+			return props.Warn ~= nil and use(props.Warn) == true
+		end)
+		local function band(name: string, grow: number, width: number, z: number, color: any, inside: any): Instance
+			return scope:New("Frame")({
+				Name = name,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, grow, 1, grow),
+				BackgroundTransparency = 1,
+				ZIndex = z,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({ Thickness = width, Color = color, [Children] = inside }),
+				},
+			})
+		end
+		ring = scope:New("Frame")({
+			Name = "Ring",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ZIndex = 3,
+			Visible = scope:Computed(function(use): boolean
+				return use(frame) == nil
+			end),
+			[Children] = {
+				band("Contour", 0, 4.5, 3, Theme.Resource.Track, nil),
+				band(
+					"Brass",
+					2,
+					2,
+					4,
+					Theme.Plain,
+					scope:New("UIGradient")({
+						Rotation = 45,
+						Color = scope:Computed(function(use): ColorSequence
+							if use(hot) then
+								return ColorSequence.new(Theme.mix(Theme.Zone.Red, Theme.Plain, 0.25), Theme.Zone.Red)
+							end
+							return ColorSequence.new({
+								ColorSequenceKeypoint.new(0, Theme.Brass.Light),
+								ColorSequenceKeypoint.new(0.5, Theme.Brass.Frame),
+								ColorSequenceKeypoint.new(1, Theme.Brass.Dark),
+							})
+						end),
+					})
+				),
+			},
+		})
+	elseif props.Ring then
 		local ringShown = scope:Computed(function(use): boolean
 			return use(frame) == nil
 		end)

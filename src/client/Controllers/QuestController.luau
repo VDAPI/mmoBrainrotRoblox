@@ -20,6 +20,7 @@ local QuestJournal = require(script.Parent.Parent.UI.Screens.QuestJournal)
 local QuestRewardBanner = require(script.Parent.Parent.UI.QuestRewardBanner)
 local QuestText = require(script.Parent.Parent.UI.QuestText)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
+local NetCall = require(script.Parent.Parent.UI.NetCall)
 local QuestFocus = require(ReplicatedStorage.Shared.Logic.QuestFocus)
 local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
@@ -144,6 +145,11 @@ function QuestController.Track(focus: QuestTrack.Focus)
 			end
 		end)
 	end
+end
+
+-- Owner 2026-12-27: takes a quest off the tracker (`hide`; it stays under way, in the journal) or puts it back.
+function QuestController.Hide(focus: QuestTrack.Focus, hide: boolean)
+	NetCall.invoke("QuestHide", QuestFocus.fromLegacy(focus), hide)
 end
 
 local function refreshMarkers()
@@ -332,6 +338,7 @@ function QuestController.Init(registry)
 				Tracked = QuestTrack.Tracked,
 				Focus = QuestTrack.Focus,
 				Track = QuestController.Track,
+				Hide = QuestController.Hide,
 				ShowModal = WindowManager.ShowModal,
 				Tab = journalTab, -- S134k
 				OpenShop = function()
