@@ -19101,3 +19101,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 Ukrywanie questów w panelu „Cele”
 - `Logic/QuestFocus` (`hidden`, `setHidden`, `forget`), remote `QuestHide`, `QuestService`, `SideQuestService`, `ContractService`, `QuestController.Hide`, `QuestJournal`, `Hud/QuestTracker`. Test `questfocus`. Bez Studio.
+
+## Aury v3 (2026-12-27)
+- 24 wpisy `aura_*` w `Data/CosmeticStyles` (4 drugie kolory w `Data/Cosmetics`), `Util/CosmeticLook`, `Vfx/TextureLoad`, `Vfx/PreviewFx`, `SettingsController`, kadr w `Wardrobe/Preview`; podgląd wielu aur `tools/postac/aury/przeglad.py`. Ikony aur w sklepie pokazują stary wygląd (nowy arkusz wymaga zgody). Nieobejrzane w Play.

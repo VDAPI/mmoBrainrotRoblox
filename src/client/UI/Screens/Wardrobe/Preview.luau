@@ -64,6 +64,7 @@ local FOV = 40
 local HALF = 2.1
 local HALF_LIGHT = 3.2
 local HALF_RIBBONS = 3.7
+local AURA_TOP = 4.6 -- studs over the root: the top of an aura's sign (Data/CosmeticStyles, 2026-12-27)
 local DAIS = 1.8 -- the radius under a figure
 local DRUM = 3 -- studs: the dais's height under a tried gesture (its foot is out of the frame)
 local GROUND = PreviewOrbit.SOLE
@@ -424,8 +425,11 @@ local function Preview(scope: Scope, props: Props): Instance
 		aim.x, aim.z, aim.top, aim.near, aim.whole = 0, 0, high.Y, 0, false
 		aim.half = if aura and aura.ribbons
 			then HALF_RIBBONS
-			elseif look.light and LightLook.ready(look.light) then HALF_LIGHT
+			elseif aura or (look.light and LightLook.ready(look.light)) then HALF_LIGHT
 			else HALF
+		if aura then
+			aim.top = math.max(aim.top, AURA_TOP)
+		end
 		if def and def.kind == "levelup" then
 			-- a level-up reaches far over the head: the whole scene stays in the frame
 			local room = LevelUpScene.VIEW
