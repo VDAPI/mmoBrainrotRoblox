@@ -4,6 +4,7 @@
 -- everything that stands there, the streets, ramps, water and terrace walls. tools/town_slopes.luau writes the result
 -- to Data/Town/slopes.luau; Logic/TownGen/Slopes draws it. Pure.
 
+local ModelFrame = require("./ModelFrame")
 local Rng = require("./Rng")
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
@@ -107,6 +108,48 @@ local function standing(builds: { any }): (x: number, z: number, r: number) -> b
 	end
 end
 
+-- The Blender models' floors, steps and walls near a height: bushes on the bank under the Square of the Four Paths grew up
+-- through its paving and on its stairs (owner 2026-12-27).
+local function inModel(x: number, z: number, h: number, r: number): boolean
+	for _, model in Town.models do
+		local geo = Town.geo(model.model)
+		if not geo or (model.x - x) ^ 2 + (model.z - z) ^ 2 > 110 ^ 2 then
+			continue
+		end
+		local bx, by = ModelFrame.toLocal(model, x, z)
+		for _, solid: any in geo.collide do
+			if model.y + solid.z[2] < h - 0.5 then
+				continue
+			end
+			if solid.r then
+				if (bx - solid.c[1]) ^ 2 + (by - solid.c[2]) ^ 2 < (solid.r + r) ^ 2 then
+					return true
+				end
+			else
+				local dx = math.max(solid.x[1] - bx, bx - solid.x[2], 0)
+				local dy = math.max(solid.y[1] - by, by - solid.y[2], 0)
+				if dx * dx + dy * dy < r * r then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+local function onPaving(city: any, x: number, z: number, r: number): boolean
+	for _, p in city.paving do
+		if p.poly then
+			if p.mat ~= "Ground" and (TownGeom.inPoly(p.poly, x, z) or TownGeom.edgeDist(p.poly, x, z) < r) then
+				return true
+			end
+		elseif TownGeom.lineDist(p.pts, x, z) < p.w / 2 + r then
+			return true
+		end
+	end
+	return false
+end
+
 function TownSlopes.place(city: any, builds: { any }): { Item }
 	local taken = standing(builds)
 	local people: { { number } } = {}
@@ -155,6 +198,10 @@ function TownSlopes.place(city: any, builds: { any }): { Item }
 			for _, dx in { -clear, clear } do
 				free = free and not TownTerrain.rampAt(x + dx, z) and not TownTerrain.rampAt(x, z + dx)
 			end
+			-- (a bush reaches farther than a boulder's foot)
+			free = free
+				and not onPaving(city, x, z, clear)
+				and not inModel(x, z, TownTerrain.heightAt(x, z), clear + 0.6)
 			if not free then
 				continue
 			end

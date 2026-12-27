@@ -424,6 +424,7 @@ MODELS = [
     dict(id="plac", model="city_pathsquare_01", x=-236, z=-60, rot=180, blend=8, y=15,
          note="the Square of the Four Paths at the foot of the castle, its stairs south down to the lower town"),
     dict(id="tablica", model="city_huntboard_01", x=176, z=-36, rot=0, blend=4, y=3.6, props=["questboard"],
+         moved=dict(x=163),  # owner 2026-12-27: the Huntmaster's hides stood on the way north off the Rynek
          noSign=True, note="the Board under the Antlers on the north side of the market"),
     # 2026-12-17 (owner: "Mistrz Portali Teodor powinien być na głównym dziedzińcu"; the Rynek "przestrzenny i pusty"):
     # the Ring of the Waystones with Teodor moves from the Merchants' Gate to the Rynek's east side, its stairs west
@@ -839,11 +840,17 @@ APPROACHES = [
         (16, [(-283, -60), (-291, -62)]),
         (12, [(-236, 4), (-236, 41), (-268, 48)]),
         (11, [(133, -132), (133, -120)]),  # the Hall of Fame
+        (16, [(-182, -60), (-182, -79)]),  # Zamkowa turns into Katedralna (owner 2026-12-27: grass between them)
     ]
+] + [
+    dict(mat="Pavement", w=10, pts=[(-68, -80), (-59, -78)]),  # ... and Katedralna meets Nadbrzeżna
 ] + [
     # the arena's forecourt: from its porch to the street and east of it, where the crowd waits (clears the greens)
     dict(mat="Cobblestone", poly=[(222, -147), (304, -147), (304, -98), (292, -90), (256, -90), (244, -98), (222, -104)],
          court=True),
+    # ... and an even trodden road all the way round its walls (owner 2026-12-27; it was a square under an octagon)
+    dict(mat="Ground", poly=[(260 + x, -200 + z) for x, z in ((-82, -36), (-36, -82), (36, -82), (82, -36), (82, 36),
+                                                             (36, 82), (-36, 82), (-82, 36))], court=True),
     # R26: the barracks' forecourt: from the foot of its stairs to Koszarowa and the Trial Yard's walk
     dict(mat="Cobblestone", poly=[(-366, -129.5), (-315, -129.5), (-315, -125.5), (-331, -117), (-338, -112), (-362, -112)],
          court=True),

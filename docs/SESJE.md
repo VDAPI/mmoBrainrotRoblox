@@ -19055,3 +19055,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `tools/mountgear/lew_popiol.py`, `art/mounts/gear/gear_mountskin_cinder.glb`, `Logic/UiArt` (`REDRAWN`), `art/ui/ui_shop_14.png`, `ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`.
 - `tools/mountgear/lew_wagi.py`, `lew_wagi_studio.luau`, `lew_wagi_obraz.py` (wagi lwa). `import_ui.py --only` gubi z `UiArtSheets` arkusze kreatora i zmienia ramkę `city`: po nim dopisać tylko nowy arkusz.
 - Paczka poza repo: `garderoba/do_importu/R26-lew-popiol`, `CO-WGRAC-R26.txt`. Bez Studio.
+
+## 2026-12-27 Miasto: siedem uwag właściciela z gry
+- Ulice i place: `docs/miasto/tools/plan.py` (Katedralna do bruku Zamkowej, droga wokół Areny, tablica Dalibora poza ścieżką), `Logic/TownTerrain`, `Logic/TownSlopes`, zejścia Placu Czterech Ścieżek w `tools/kit/town_models.py`.
+- Szyldy i domy: `Logic/KitSeat`, `Util/KitAssets`, kotwice `prop:shop*` w `Data/Kit` (26 szyldów zmierzonych, każdy dotyka ściany).
+- Modele do importu: `art/zespol/miasto/krata-mostu/podnies.py`, `drzwi-alchemikow/postaw.py`. Test `tests/cityways.spec.luau`. Bez Studio.

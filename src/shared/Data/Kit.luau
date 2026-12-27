@@ -1110,12 +1110,12 @@ Kit.slots = {
 	["prop:waresPottery"] = filler("city_wares_pottery_01", 2.28, { -0.022, 0.101 }, 0),
 	["prop:waresSpices"] = filler("city_wares_spices_01", 2.22, { -0.048, 0.104 }, 0),
 	-- miasto R33: the trades' signs on the townhouses' fronts (Logic/TownGen/HouseSigns): the pivot under the wall plate,
-	-- the wall in the slot's z 0
-	["prop:shopBeer"] = filler("city_shopsign_beer_01", 3.575, { 0, -1.474 }, 0),
-	["prop:shopAnvil"] = filler("city_shopsign_anvil_01", 3.715, { 0, -1.474 }, 0),
-	["prop:shopHerbs"] = filler("city_shopsign_herbs_01", 3.71, { 0, -1.474 }, 0),
-	["prop:shopAntlers"] = filler("city_shopsign_antlers_01", 3.735, { 0, -1.474 }, 0),
-	["prop:shopBread"] = filler("city_shopsign_bread_01", 3.715, { 0, -1.474 }, 0),
+	-- the wall in the slot's z 0 (the box measured with its marker cube, Data/KitMarks: -1.224, a hair into the wall)
+	["prop:shopBeer"] = filler("city_shopsign_beer_01", 3.575, { 0, -1.2 }, 0),
+	["prop:shopAnvil"] = filler("city_shopsign_anvil_01", 3.715, { 0, -1.2 }, 0),
+	["prop:shopHerbs"] = filler("city_shopsign_herbs_01", 3.71, { 0, -1.2 }, 0),
+	["prop:shopAntlers"] = filler("city_shopsign_antlers_01", 3.735, { 0, -1.2 }, 0),
+	["prop:shopBread"] = filler("city_shopsign_bread_01", 3.715, { 0, -1.2 }, 0),
 	-- 2026-12-22 (miasto R14, art/zespol/miasto/szyldy v3, owner 100/100): the stall signs (Kit.stallSign), 1:1 like
 	-- the furniture, the pivot the ridge's apex (the saddle feet hang 0.51 under it), front (Blender -Y) to the stall's
 	-- counter; client detail, no collision
