@@ -1,0 +1,368 @@
+"""outfit_mage_frostpeak, "Szept Lodowca": the mage who took Vaelgrath's mane. The ashen archmage's robe without its mask and
+brass, painted anew: a frost-grey robe with blades of ice grown up from its hem, a mantle of large dark steel scales with
+rimed edges; behind the collar the dragon's frill, five great spikes of ice with a dark skin between them, on the breast the dragon's eye.
+Read by nagrody_stroje.boss_sets."""
+
+import math
+
+import numpy as np
+
+import barwniki as D
+from nagrody import SIZE, Ornament, cells, fbm, grid, noise, smooth, step
+
+L = D.hex_lin
+FROST, STEEL, DARK = "#B0BDC9", "#33414F", "#141C26"
+DEEP, ICE, PALE, WHITE = "#0F3A66", "#4793C4", "#9CD3EE", "#F2FAFF"
+# the squares of the source's map (x0, y0, x1, y1)
+SKIRT, SKIRT_IN = (0, 0, 826, 226), (0, 226, 580, 384)
+BODICE, SLEEVES = (0, 590, 455, 767), ((684, 696, 862, 820), (684, 820, 862, 942))
+COLLAR, COLLAR_IN = (0, 384, 512, 467), (0, 963, 361, 1024)
+MANTLE, CAPE, CAPE_IN = (512, 383, 1000, 462), (0, 467, 500, 591), ((496, 465, 750, 534), (748, 465, 998, 510))
+UNDER, PLASTRON = (576, 224, 1010, 357), (0, 803, 385, 965)
+
+
+def square(p, layer, r):
+    """The square's texels and their place in it: u along its rows (each row stretched to 0..1), v down it."""
+    x0, y0, x1, y1 = r
+    on = np.zeros((SIZE, SIZE), bool)
+    on[y0:y1, x0:x1] = True
+    on &= p.pl.of(layer)
+    y, x = np.mgrid[0:SIZE, 0:SIZE].astype(float)
+    a, b = np.full(SIZE, float(x0)), np.full(SIZE, float(x1))
+    for k in range(y0, y1):
+        s = np.where(on[k])[0]
+        if len(s):
+            a[k], b[k] = s[0], s[-1] + 1
+    return on, (x + 0.5 - a[:, None]) / (b - a)[:, None], (y + 0.5 - y0) / (y1 - y0)
+
+
+def scales(u, v, count, rows, seed=0, long=1.62):
+    """Overlapping pointed scales, `count` round and `rows` down: (inside, along 0 top..1 tip, from the middle 0..1 the rim,
+    who 0..1). The upper row lies over the lower one."""
+    a, b = u * count, v * rows + 0.55
+    inside, along = np.zeros(u.shape, bool), np.zeros(u.shape)
+    rim, who = np.ones(u.shape), np.zeros(u.shape)
+    for up in (1, 0):
+        r = np.floor(b) - up
+        t = (b - r) / long
+        q = a + 0.5 * (r % 2)
+        c = np.floor(q)
+        half = 0.50 * (1 - np.clip((t - 0.42) / 0.58, 0, 1) ** 1.9)
+        d = np.abs(q - c - 0.5) / np.maximum(half, 1e-4)
+        hit = ~inside & (t <= 1) & (d <= 1)
+        inside |= hit
+        along = np.where(hit, t, along)
+        rim = np.where(hit, np.maximum(d, t), rim)
+        name = np.sin((c % count) * 12.9898 + r * 78.233 + seed * 3.7) * 43758.5453
+        who = np.where(hit, name - np.floor(name), who)
+    return inside, along, rim, who
+
+
+def hide(p, u, v, count, rows, body, edge, gap=DARK, seed=0, crack=5.0):
+    """The dragon's hide: every scale rises to its tip, a ridge down its middle, a rimed edge, cracks like old ice."""
+    inside, along, rim, who = scales(u, v, count, rows, seed)
+    _, e, _ = cells(p.P, crack, seed + 2)
+    k = (0.42 + 0.85 * along) * (0.78 + 0.44 * who) * (0.72 + 0.56 * fbm(p.P, 9, seed, 4)) * (1 - 0.40 * step(0.07, 0.01, e))
+    c = L(body) * k[..., None]
+    rime = step(0.80, 0.96, rim) * step(0.30, 0.75, along)
+    c = c * (1 - rime)[..., None] + L(edge) * ((0.75 + 0.5 * fbm(p.P, 14, seed + 5)) * rime)[..., None]
+    return np.where(inside[..., None], c, L(gap) * 0.9)
+
+
+def folds(p, on, u):
+    """The source's painted folds of a square as a profile along its rows, without its damask."""
+    lum = smooth(D.lum(p.old), 2)
+    n = 160
+    k = np.clip((u * n).astype(int), 0, n - 1)
+    ys = np.where(on.any(1))[0]
+    use = on & (np.arange(SIZE)[:, None] < ys[0] + (ys[-1] - ys[0]) * 0.62)
+    f = np.bincount(k[use], lum[use], n) / np.maximum(np.bincount(k[use], minlength=n), 1)
+    pad = np.concatenate([f[-9:], f, f[:9]])
+    f = np.convolve(pad, np.ones(5) / 5, "same")[9:-9]
+    wide = np.convolve(np.concatenate([f[-20:], f, f[:20]]), np.ones(41) / 41, "same")[20:-20]
+    return np.interp(np.clip(u, 0, 1) * n - 0.5, np.arange(n), np.clip(f / wide, 0.55, 1.5) ** 1.5)
+
+
+def shards(p, u, up, fold, layers, seed=3):
+    """Ice grown up from the hem, the mane's own shape: rows of tall blades, each with a lit and a dark side, deep at its foot
+    and white at its tip; `up`: the height over the hem 0..1, `layers`: (blades round, height, light) from the back row on.
+    Returns (colour, mask)."""
+    c, on = np.zeros((SIZE, SIZE, 3)), np.zeros((SIZE, SIZE))
+    n = fbm(p.P, 7, seed, 4)
+    for i, (count, high, light) in enumerate(layers):
+        for odd in (0.0, 0.5):  # neighbours overlap
+            a = u * count + 0.31 * i + odd
+            k = np.floor(a)
+            r = np.sin((k % count) * 12.9898 + (i + odd) * 47.1 + seed) * 43758.5453
+            r = r - np.floor(r)
+            h = high * (0.62 + 0.55 * r)
+            t = up / h
+            x = a - k - 0.5 - (r - 0.5) * 0.30 * t  # leaning
+            half = 0.47 * np.where(t < 0.35, 0.80 + 0.57 * t, np.clip((1 - t) / 0.65, 0, 1))
+            m = step(0.0, 0.05, half - np.abs(x)) * (t < 1)
+            q = np.clip(t + 0.14 * (n - 0.5), 0, 1)
+            col = L(DEEP) * step(0.42, 0.0, q)[..., None] + L(ICE) * (step(0.0, 0.42, q) * step(0.80, 0.42, q))[..., None]
+            col = col + L(PALE) * (step(0.42, 0.80, q) * step(1.05, 0.82, q))[..., None] + L(WHITE) * step(0.82, 1.05, q)[..., None]
+            ridge = 0.05 * (r - 0.5)
+            col = col * (np.where(x > ridge, 0.66, 1.18) * light * (0.72 + 0.56 * n) * (0.6 + 0.4 * fold))[..., None]
+            rim = step(0.085, 0.03, half - np.abs(x)) * step(0.15, 0.5, t) * 0.6 + 0.35 * step(0.05, 0.015, np.abs(x - ridge)) * step(0.1, 0.4, t)
+            col = col * (1 - rim)[..., None] + L("#DDF3FF") * rim[..., None]
+            c = c * (1 - 0.45 * step(0.16, 0.0, np.abs(x) - half) * (t < 1.05))[..., None]  # its shadow on those behind
+            c = c * (1 - m)[..., None] + col * m[..., None]
+            on = np.maximum(on, m)
+    return c, on
+
+
+def soften(p, on, u):
+    """The skirt's square widens to the hem, so upright lines lie aslant at its sides and would show as a saw: every row there
+    blurred along itself by as much as it is shifted from the next one."""
+    wide = on.sum(1).astype(float)
+    grow = np.abs(np.gradient(np.convolve(np.pad(wide, 3, "edge"), np.ones(7) / 7, "valid")))
+    slant = np.abs(u - 0.5) * grow[:, None]
+    out, w = p.c.copy(), on.astype(float)
+    for rad in (1, 2, 3, 4):
+        def row(a, rad=rad):
+            t = np.pad(a, ((0, 0), (rad + 1, rad)), "edge").cumsum(1)
+            return t[:, 2 * rad + 1:] - t[:, :-2 * rad - 1]
+        n = np.maximum(row(w), 1e-6)
+        got = np.stack([row(row(p.c[..., k] * w) / n * w) / n for k in range(3)], -1)
+        out = np.where((on & (slant > rad * 0.8 - 0.3))[..., None], got, out)
+    p.c = out
+
+
+def paint(p):
+    robe, mantle = "L2_Szata", "L3_Plaszcz"
+    grain = 0.84 + 0.32 * fbm(p.P, 16, 3, 4)
+    worn = 1 - 0.20 * step(0.50, 0.75, fbm(p.P, 1.7, 8, 4))
+    # the robe: frost-grey wool with a ghost of scales woven in, blades of ice grown up from its hem
+    turn = np.arctan2(p.x, -p.y) / (2 * math.pi) + 0.5
+    for r in (SKIRT, SKIRT_IN, BODICE, *SLEEVES):
+        on, u, v = square(p, robe, r)
+        f = folds(p, on, u) if r is not SKIRT_IN else np.ones_like(u)
+        if r in (SKIRT, SKIRT_IN, BODICE):
+            inside, along, rim, _ = scales(turn, v, 14 if r is BODICE else 16, 4.2 if r is BODICE else 5.5, 9)
+            weave = np.where(inside, 0.84 + 0.26 * along, 0.80) * (1 + 0.22 * step(0.84, 0.95, rim) * inside)
+        else:
+            weave = 1.0
+        p.lay(L(FROST) * (f * grain * worn * weave)[..., None], on.astype(float))
+        p.m = np.where(on, 1.0, p.m)
+        if r in (SKIRT, SKIRT_IN):
+            up = 1 - v
+            p.shade(0.60, on * step(0.80, 0.25, up))
+            c, m = shards(p, turn, up, f, ((13, 0.74, 0.80), (17, 0.40, 1.0)))
+            p.lay(c, on * m)
+            p.lay(L(DEEP) * f[..., None], on * step(0.09, 0.05, up) * (1 - m))
+            p.lay(L(WHITE) * (0.95 * grain)[..., None], on * step(0.045, 0.02, up + 0.03 * (fbm(p.P, 9, 6) - 0.5)))
+            soften(p, on, u)
+            if r is SKIRT_IN:  # its front lies on the outer cloth and shows through in places: there it is painted alike
+                p.lay(p.c * L("#7C93AB"), on * step(-0.25, -0.15, p.y))
+        elif r in SLEEVES:
+            p.lay(hide(p, u, v, 7, 5.0, STEEL, PALE, seed=4), on * step(0.60, 0.62, v))
+            p.lay(L(WHITE) * 0.8, on * step(0.03, 0.01, np.abs(v - 0.60)))
+        p.even = np.maximum(p.even, on)
+    # the mantle: two tiers of large scales
+    for r, count, rows, body, edge, seed in ((CAPE, 12, 2.7, "#3C4C5C", PALE, 1), (MANTLE, 14, 2.0, "#A3ADB5", WHITE, 2)):
+        on, u, v = square(p, mantle, r)
+        p.lay(hide(p, u, v, count, rows, body, edge, seed=seed), on.astype(float))
+        p.shade(0.45, on * step(0.10, 0.0, v))
+        p.lay(L(WHITE) * 0.85 * grain[..., None], on * step(0.945, 0.965, v))
+        p.even = np.maximum(p.even, on)
+    for r in CAPE_IN:
+        on, u, v = square(p, mantle, r)
+        p.lay(L("#16283B") * grain[..., None], on.astype(float))
+        p.even = np.maximum(p.even, on)
+    # the collar: dark hide outside, a wall of ice within, its burnt teeth now rimed
+    on, u, v = square(p, mantle, COLLAR)
+    p.lay(hide(p, u, 1 - v, 15, 2.4, "#2A3848", ICE, seed=6), on.astype(float))
+    p.lay(L(WHITE) * grain[..., None], on * step(0.17, 0.10, v + 0.06 * (fbm(p.P, 6, 2) - 0.5)))
+    p.even = np.maximum(p.even, on)
+    on, u, v = square(p, mantle, COLLAR_IN)
+    p.lay(L("#123356") * grain[..., None], on.astype(float))
+    c, m = shards(p, u, v * 0 + np.clip(1.02 - v, 0, 1), np.ones_like(u), ((15, 1.05, 0.75),), 5)
+    p.lay(c, on * m)
+    p.lay(L(WHITE) * grain[..., None], on * step(0.14, 0.07, v))
+    p.even = np.maximum(p.even, on)
+    # under it all: the belly's plates, dark
+    for r, rows in ((UNDER, 6), (PLASTRON, 8)):
+        on, u, v = square(p, "L1_Spodnia", r)
+        t = (v * rows) % 1
+        p.lay(L("#27435E") * ((0.45 + 0.9 * t) * grain)[..., None], on.astype(float))
+        p.even = np.maximum(p.even, on)
+    p.swap(["L1_Spodnia"], [("#24211F #1A1817 #2E2A28", None), ("#8E8E8A #B0B0AA #6E6E6A", "#7F8B96")], g=0.9)
+    p.swap(["L6_Buty"], [("#24211F #3D3836 #161413", "#27323E"), ("#8E8E8A #B8B6B0 #6E6E6A", "#8C98A4"), ("#B07A2A #8A6A30 #5E4A20", "#8FA3B4"), ("#C0522A #FF8A3C", ICE)])
+    p.swap(["L4_Pas"], [("#8E8E8A #B8B6B0 #6E6E6A #D0CEC8", "#3E4F62"), ("#5A2018 #7A3226 #3A1410 #401A10", "#22303E"), ("#24211F #161413", "#18222C"),
+                        ("#B07A2A #8A6A30 #5E4A20 #D0A040", "#A9BAC8"), ("#C0522A #FF8A3C #FFB35C #E06A20 #A2442F", ICE), ("#D8CFB0 #B8AE8C", "#C6D3DC")], g=0.9)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+
+def sail(w, h):
+    """The frill's skin: dark, thin ice, veins fanning up, its hollowed edge rimed white."""
+    u, v, q = grid(w, h)
+    c = L("#0A1D34") * step(0.55, 0.0, v)[..., None] + L("#22587F") * step(0.0, 0.75, v)[..., None]
+    c = c * (0.55 + 0.9 * fbm(q * (16, 2, 1), 1.0, 2, 4))[..., None]
+    k4 = np.clip(u * 4, 0, 3.999)
+    i = k4.astype(int)
+    at = np.array([1, 0.72, 0.62, 0.72, 1])
+    edge = at[i] * (1 - k4 + i) + at[i + 1] * (k4 - i)  # where `mane` cuts it
+    vein = np.min([np.abs(u - 0.5 - (x - 0.5) * (0.55 + 0.45 * v)) for x in (0.17, 0.39, 0.61, 0.83)], 0)
+    k = np.maximum(step(0.10, 0.03, edge - v), 0.45 * step(0.016, 0.004, vein) * step(0.0, 0.4, v))
+    return c * (1 - k)[..., None] + L("#D5F0FF") * k[..., None]
+
+
+def mane(worn):
+    o = Ornament()
+    o.sharp = 28
+
+    def foot(a, z, out=0.0):
+        d = np.array([math.sin(a), math.cos(a), 0.0])
+        q = worn._ray(d * 5 + (0, 0, z), -d, 0)
+        return np.array(q) + d * out if q is not None else d * 0.8 + (0, 0, z)
+
+    def spike(a, z, tip, wide, thick, bend, root=0.10):
+        """A blade of ice of five facets from the collar's foot, swept back and up again like the mane: broad across, a sharp
+        ridge outside. Returns the line of its middle."""
+        out = np.array([math.sin(a), math.cos(a), 0.0])
+        side = np.array([math.cos(a), -math.sin(a), 0.0])
+        b, tip = foot(a, z, root), np.array(tip, float)
+        line = lambda t: b + (tip - b) * t + out * bend * math.sin(math.pi * t) ** 0.8 - np.array([0, 0, 0.5 * bend]) * math.sin(math.pi * t)  # noqa: E731
+        cuts = ((0.0, 0.70), (0.30, 1.0), (0.68, 0.62))
+        rings = []
+        for t, k in cuts:
+            ax = line(min(t + 0.05, 1)) - line(max(t - 0.05, 0))
+            ax /= np.linalg.norm(ax)
+            n = out - ax * out.dot(ax)
+            n /= np.linalg.norm(n)
+            s = np.cross(ax, n)
+            s *= 1 if s.dot(side) > 0 else -1
+            c, w, h = line(t), wide * k, thick * k
+            rings.append([c + s * w, c + s * w * 0.30 + n * h, c - s * w * 0.42 + n * h * 0.72, c - s * w, c - n * h * 0.55])
+        for i in range(5):
+            j = (i + 1) % 5
+            u0, u1 = i / 5, (i + 1) / 5
+            for k in range(2):
+                v0, v1 = cuts[k][0], cuts[k + 1][0]
+                o.face([rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]], "lod", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+            o.face([rings[2][i], rings[2][j], tip], "lod", [(u0, 0.68), (u1, 0.68), ((u0 + u1) / 2, 1)])
+        return line
+
+    r = math.radians
+    # the great ones, uneven as grown ice; smaller between them and low at the sides
+    great = {0: spike(r(4), 1.72, (0.10, 1.70, 3.52), 0.27, 0.19, 0.24)}
+    for s, k in ((1, 1.0), (-1, 0.88)):
+        great[s] = spike(s * r(40), 1.72, (1.16 * s * k, 1.56, 3.36 * (0.5 + 0.5 * k)), 0.25, 0.18, 0.24)
+        great[2 * s] = spike(s * r(74), 1.74, (1.92 * s * k, 0.86, 3.02 * (0.55 + 0.45 * k)), 0.22, 0.16, 0.20)
+        spike(s * r(100), 1.74, (1.50 * s, 0.02, 2.36), 0.12, 0.09, 0.06)
+    # the frill: a skin of ice between the blades, hollowed at its edge
+    for i in range(-2, 2):
+        p, q = great[i], great[i + 1]
+        hem = [p(0.80), p(0.58) * 0.62 + q(0.58) * 0.38, p(0.50) * 0.5 + q(0.50) * 0.5, p(0.58) * 0.38 + q(0.58) * 0.62, q(0.80)]
+        low = [p(0.04) * (1 - t) + q(0.04) * t for t in (0, 0.33, 0.5, 0.67, 1)]
+        for k in range(4):
+            u0, u1 = k / 4, (k + 1) / 4
+            v0, v1 = (1, 0.72, 0.62, 0.72, 1)[k:k + 2]
+            o.both([low[k], low[k + 1], hem[k + 1], hem[k]], "zagiel", [(u0, 0), (u1, 0), (u1, v1), (u0, v0)])
+    # raised scales over their roots
+    for i, a in enumerate((-66, -40, -14, 14, 40, 66)):
+        plate(o, foot, r(a), i)
+    eye(o, worn)
+    tiles = {"lod": (120, 144, ice), "luska": (72, 88, scale), "stal": (32, 48, steel), "oko": (96, 64, pupil), "zagiel": (112, 112, sail)}
+    return o, tiles
+
+
+def plate(o, foot, a, i):
+    """One large scale standing off the mantle: a ridge down its middle, its tip out and down."""
+    out, side = np.array([math.sin(a), math.cos(a), 0.0]), np.array([math.cos(a), -math.sin(a), 0.0])
+    w = 0.25
+    top, low = foot(a, 1.92, 0.08), foot(a, 1.50, 0.05 + 0.03 * (i % 2))
+    top[2], low[2] = 1.96, 1.47
+    n = np.cross(side, low - top)
+    n /= np.linalg.norm(n) * (1 if n.dot(out + (0, 0, 0.5)) > 0 else -1)
+    m = top * 0.45 + low * 0.55 + n * 0.06
+    v = [top - side * w * 0.7, top + side * w * 0.7, m + side * w, low, m - side * w]
+    ridge = m + n * 0.10
+    uv = [(0.15, 1), (0.85, 1), (1, 0.45), (0.5, 0), (0, 0.45)]
+    for k in range(5):
+        j = (k + 1) % 5
+        o.face([v[k], v[j], ridge], "luska", [uv[k], uv[j], (0.5, 0.5)])
+        q = [v[j], v[k], v[k] - n * 0.05, v[j] - n * 0.05]
+        o.face(q, "luska", [(0.3, 0.72), (0.7, 0.72), (0.7, 0.62), (0.3, 0.62)])
+
+
+def eye(o, worn):
+    """The dragon's eye on the breast: an almond under two lids of steel, claws of ice round it."""
+    c = np.array(worn.front(0, 1.27, 0.06))
+    n = 14
+    w, h = 0.30, 0.185
+
+    def ring(kw, kh, y):
+        q = []
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            x = math.cos(t)
+            q.append(c + (w * kw * x, y, h * kh * math.sin(t) * (1 - 0.35 * abs(x) ** 3)))
+        return q
+    outer, lid, rim = ring(1.42, 1.62, 0.05), ring(1.24, 1.36, -0.09), ring(0.98, 0.92, -0.07)
+    ball = ring(0.55, 0.60, -0.125)
+    flat = lambda q: [(0.5 + (v[0] - c[0]) / (2 * w), 0.5 + (v[2] - c[2]) / (2 * h)) for v in q]  # noqa: E731
+    for k in range(n):
+        j = (k + 1) % n
+        o.face([outer[k], outer[j], lid[j], lid[k]], "stal", [(0, 0), (1, 0), (1, 0.5), (0, 0.5)])
+        o.face([lid[k], lid[j], rim[j], rim[k]], "stal", [(0, 0.5), (1, 0.5), (1, 1), (0, 1)])
+        a, b = flat([rim[k], rim[j]]), flat([ball[k], ball[j]])
+        o.face([rim[k], rim[j], ball[j], ball[k]], "oko", [a[0], a[1], b[1], b[0]])
+    o.face([*ball], "oko", flat(ball))
+    for x, z, dx, dz in ((-0.24, 0.20, -0.14, 0.18), (0, 0.27, 0, 0.24), (0.24, 0.20, 0.14, 0.18), (-0.17, -0.20, -0.05, -0.19), (0.17, -0.20, 0.05, -0.19), (0, -0.23, 0, -0.30)):
+        a = c + (x, -0.02, z)
+        o.tube([a - (dx * 0.2, 0, dz * 0.2), a + (dx, -0.05, dz)], [0.062, 0], 4, "lod", caps=False, v0=0.35, v1=1.0)
+
+
+def ice(w, h):
+    """The mane's ice: five facets side by side, each with its own light; deep at the root, white at the tip and on the edges."""
+    u, v, q = grid(w, h)
+    side = np.floor(u * 5).astype(int)
+    light = np.array([1.05, 1.45, 0.72, 0.62, 0.55])[np.clip(side, 0, 4)]
+    n = fbm(q * (7, 5, 1), 1.0, 3, 4)
+    t = np.clip(v + 0.16 * (n - 0.5), 0, 1)
+    c = L("#0E3C70") * step(0.32, 0.0, t)[..., None] + L("#3C95D2") * (step(0.0, 0.32, t) * step(0.60, 0.32, t))[..., None]
+    c = c + L("#B4E3F7") * (step(0.32, 0.60, t) * step(0.88, 0.62, t))[..., None] + L(WHITE) * step(0.62, 0.88, t)[..., None]
+    c = c * (light * (0.75 + 0.5 * n))[..., None]
+    edge = np.minimum((u * 5) % 1, 1 - (u * 5) % 1)
+    c = c + L("#CDEEFF") * (0.55 * step(0.12, 0.02, edge) * step(0.05, 0.4, v))[..., None]
+    crack = np.abs(((v * 6 + 1.2 * noise(q * (3, 3, 1), 1.0, 5) + 0.8 * np.sin(side * 2.1)) % 1) - 0.5)
+    return c + L(WHITE) * (0.10 * step(0.06, 0.01, crack) * step(0.15, 0.4, v))[..., None]
+
+
+def scale(w, h):
+    """A pale cracked scale with a rimed tip."""
+    u, v, q = grid(w, h)
+    _, e, who = cells(q * (4, 5, 1), 1.0, 3)
+    n = fbm(q * (6, 6, 1), 1.0, 2, 4)
+    c = L("#AEB8C0") * ((0.55 + 0.7 * n) * (0.82 + 0.36 * who) * (0.70 + 0.35 * step(0.45, 0.55, u)))[..., None]
+    c = c * (1 - 0.6 * step(0.09, 0.02, e))[..., None]
+    c = c * (1 - 0.45 * step(0.75, 1.0, v))[..., None]
+    rim = np.maximum(step(0.30, 0.05, v), step(0.07, 0.0, np.minimum(u, 1 - u)))
+    return c * (1 - 0.8 * rim)[..., None] + L(WHITE) * (0.8 * rim)[..., None]
+
+
+def steel(w, h):
+    _, v, q = grid(w, h)
+    c = L("#4C5E70") * (0.45 + 0.9 * fbm(q * (3, 10, 1), 1.0, 7, 4))[..., None]
+    return c + L("#BFD6E6") * (0.7 * step(0.12, 0.0, np.abs(v - 0.5)))[..., None]
+
+
+def pupil(w, h):
+    """The dragon's eye: a cold blue iris in rays, a black slit, one glint."""
+    u, v, _ = grid(w, h)
+    x, y = (u - 0.5) * w / h, v - 0.5
+    r, t = np.hypot(x, y), np.arctan2(y, x)
+    ray = noise(np.stack([np.cos(t) * 5, np.sin(t) * 5, r * 2], -1), 1.6, 2)
+    c = L("#1E7FD8") * step(0.62, 0.20, r)[..., None] + L("#8FEBFF") * (step(0.42, 0.08, r) * (0.5 + 0.9 * ray))[..., None] + L("#06182C") * step(0.42, 0.66, r)[..., None]
+    slit = step(0.0, 0.03, np.abs(x) - 0.095 * np.clip(1 - (np.abs(y) / 0.46) ** 2, 0, 1))
+    c = c * slit[..., None] + L("#02060C") * (1 - slit)[..., None]
+    return np.where((np.hypot(x + 0.17, y - 0.17) < 0.07)[..., None], L("#FFFFFF"), c)
+
+
+OUTFIT = ("outfit_mage_frostpeak", {
+    "look": "nag_smok_mag", "name": "Szept Lodowca", "base": "popielny_arcymag", "off": ["L5_Maska", "L5_Ozdoby"], "paint": paint, "ornament": mane,
+    "gloss": {"lod": (0.0, 0.22), "luska": (0.0, 0.6), "stal": (0.75, 0.42), "oko": (0.0, 0.12)}})
