@@ -114,10 +114,11 @@ def shards(p, u, up, fold, layers, seed=3):
     return c, on
 
 
-def blades(P, rows):
+def blades(P, rows, foot=0.0):
     """Broad blades of ice at the skirt's hem by the place on the figure, so they stand upright and straight whatever the map does:
     each a lit and a dark side with a hard ridge between, deep at its foot, white along its edges. `rows` from the back one on:
-    (blades round, turn, lowest tip, highest tip, light). Returns (colour, mask, the shadow on the cloth behind)."""
+    (blades round, turn, lowest tip, highest tip, light). `foot`: see `fine`. Returns (colour, mask, the shadow on the
+    cloth behind)."""
     x, y, z = (P[..., k] for k in range(3))
     turn = np.arctan2(x / 1.30, -(y - 0.05) / 0.95) / (2 * math.pi) + 0.5
     foot = -2.05 + 0.30 * step(0.1, 0.6, y)  # the torn hem is shorter behind: the ice stands higher there
@@ -139,7 +140,7 @@ def blades(P, rows):
             lit = d < ridge
             col = L("#0B2B52") * step(0.45, 0.0, t)[..., None] + L("#2F7FBE") * (step(0.0, 0.45, t) * step(1.0, 0.55, t))[..., None]
             col = (col + L("#7CC4EA") * step(0.55, 1.0, t)[..., None]) * (np.where(lit, 1.45, 0.50) * light)[..., None]
-            col = np.where(((edge < np.where(lit, 0.036, 0.018) * step(0.10, 0.45, t)))[..., None], L("#E4F6FF") * light, col)
+            col = np.where(((edge < np.maximum(np.where(lit, 0.036, 0.018), 1.2 * foot) * step(0.10, 0.45, t)))[..., None], L("#E4F6FF") * light, col)
             m = (edge > 0) & (t < 1)
             near = step(0.09, 0.0, -edge) * (t < 1.03) * ~m
             c = np.where(m[..., None], col, c * (1 - 0.55 * near)[..., None])
@@ -154,9 +155,10 @@ def ghost(u, v, count, rows):
     return np.where(inside, 0.80 + 0.30 * along, 0.78) * (1 + 0.24 * step(0.84, 0.95, rim) * inside)
 
 
-def fine(P, on, draw, across=3, down=6):
-    """`draw(P)` (a tuple of arrays) averaged over each texel's own patch of the figure: hard edges without a saw, also where the
-    skirt's square is squeezed and an upright line lies almost along its rows (so the patch is almost two rows high)."""
+def fine(P, on, draw, across=5, down=15):
+    """`draw(P, foot)` (a tuple of arrays) averaged over each texel's own patch of the figure, weighted as the game blends texels (a tent
+    some three texels wide): hard edges without a saw, also where the skirt's square is squeezed and an upright line lies almost along
+    its rows. `foot`: how far round the figure one texel reaches there, in studs: a line thinner than that breaks into dots."""
     d = []
     for ax in (1, 0):
         a, b = np.roll(P, -1, ax), np.roll(P, 1, ax)
@@ -164,15 +166,18 @@ def fine(P, on, draw, across=3, down=6):
         g = np.where(ha[..., None], a - P, 0) + np.where(hb[..., None], P - b, 0)
         d.append(g / np.maximum(ha.astype(float) + hb, 1)[..., None])
     use = np.where(on)
-    out = None
-    for i in range(across):
-        for j in range(down):
-            got = draw(P[use] + d[0][use] * (((i + 0.5) / across - 0.5) * 1.2) + d[1][use] * (((j + 0.5) / down - 0.5) * 1.7))
-            out = [np.asarray(v, float) for v in got] if out is None else [o + v for o, v in zip(out, got)]
+    foot = np.hypot(d[1][use][:, 0], d[1][use][:, 1])
+    out, total = None, 0.0
+    for i in np.linspace(-1, 1, across + 2)[1:-1]:
+        for j in np.linspace(-1, 1, down + 2)[1:-1]:
+            w = (1 - abs(i)) * (1 - abs(j))
+            got = [np.asarray(v, float) * w for v in draw(P[use] + d[0][use] * i * 1.4 + d[1][use] * j * 2.0, foot)]
+            out = got if out is None else [o + v for o, v in zip(out, got)]
+            total += w
     back = []
     for v in out:
         full = np.zeros(on.shape + v.shape[1:])
-        full[use] = v / (across * down)
+        full[use] = v / total
         back.append(full)
     return back
 
@@ -215,14 +220,16 @@ def book(p):
     for x0, y0 in ((506, 541), (586, 541)):  # the outer faces: slanted squares, 48 x 68
         v = (y + 0.5 - y0) / 68
         u = (x + 0.5 - x0 - 11.5 * v) / 48
-        p.lay(cover((u - 0.5) * 0.62, (0.5 - v) * 0.75), belt & (u > -0.14) & (u < 1.14) & (v > -0.10) & (v < 1.10))
+        face = belt & (u > -0.14) & (u < 1.14) & (v > -0.10) & (v < 1.10)
+        where = np.stack([(u - 0.5) * 0.62, (0.5 - v) * 0.75, u * 0], -1)
+        p.lay(fine(where, face, lambda q, _: (cover(q[..., 0], q[..., 1]),), 9, 13)[0], face)
     out = np.array([-0.84, 0.43, 0.33])
     out /= np.linalg.norm(out)
     up = np.array([0, 0, 1.0]) - out * out[2]
     up /= np.linalg.norm(up)
     q = p.P - (-1.375, 0.635, -0.995)
     clasp = belt & (p.x < -1.2) & ((x >= 934) & (x < 979) & (y >= 613) & (y < 649) | (x >= 990) & (y >= 638) & (y < 651))
-    p.lay(cover(q @ np.cross(out, up), q @ up), clasp)
+    p.lay(fine(q, clasp, lambda w, _: (cover(w @ np.cross(out, up), w @ up),), 5, 5)[0], clasp)
     p.lay("#2C4458", clasp & (x >= 990))  # the claw's knuckle
     p.lay("#4E6274", belt & (x >= 991) & (y >= 612) & (y < 634))  # the corners
 
@@ -245,7 +252,7 @@ def paint(p):
             have = np.bincount(row, minlength=200)
             outer = (np.where(have > 0)[0] + 0.5) / 200, (np.bincount(row, f[top], 200) / np.maximum(have, 1))[have > 0]
         if r in (SKIRT, SKIRT_IN):
-            weave = fine(p.P, on, lambda q: (ghost(np.arctan2(q[..., 0], -q[..., 1]) / (2 * math.pi) + 0.5, (0.56 - q[..., 2]) / 2.45, 16, 4.5),))[0]
+            weave = fine(p.P, on, lambda q, _: (ghost(np.arctan2(q[..., 0], -q[..., 1]) / (2 * math.pi) + 0.5, (0.56 - q[..., 2]) / 2.45, 16, 4.5),))[0]
         elif r is BODICE:
             weave = ghost(turn, v, 14, 4.2)
         else:
@@ -254,7 +261,7 @@ def paint(p):
         p.m = np.where(on, 1.0, p.m)
         if r in (SKIRT, SKIRT_IN):
             up = 1 - v
-            c, m, dark = fine(p.P, on, lambda q: blades(q, ((9, 0.5, -1.35, -1.12, 0.62), (9, 0.0, -1.08, -0.72, 1.0))))
+            c, m, dark = fine(p.P, on, lambda q, foot: blades(q, ((9, 0.5, -1.35, -1.12, 0.62), (9, 0.0, -1.08, -0.72, 1.0)), foot))
             p.shade(0.42, on * dark)
             c = c / np.maximum(m, 1e-3)[..., None] * (0.86 + 0.14 * f + 0.30 * (fbm(p.P, 5, 3, 4) - 0.5))[..., None]
             p.lay(c, on * m)
@@ -298,6 +305,11 @@ def paint(p):
     p.swap(["L4_Pas"], [("#8E8E8A #B8B6B0 #6E6E6A #D0CEC8", "#3E4F62"), ("#5A2018 #7A3226 #3A1410 #401A10", "#22303E"), ("#24211F #161413", "#18222C"),
                         ("#B07A2A #8A6A30 #5E4A20 #D0A040", "#A9BAC8"), ("#C0522A #FF8A3C #FFB35C #E06A20 #A2442F", ICE), ("#D8CFB0 #B8AE8C", "#C6D3DC")], g=0.9)
     book(p)
+    # nothing warm is left of the ashen robe (the cuffs' red piping, the brown trousers with their sparks): the same shade, cold
+    y = D.lum(p.c)
+    warm = step(-0.06, 0.02, (p.c[..., 0] - p.c[..., 2]) / np.maximum(y, 1e-4)) * p.pl.on
+    cold = L("#8295A8") / D.lum(L("#8295A8"))
+    p.c = p.c * (1 - warm)[..., None] + cold * (y * warm)[..., None]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -386,7 +398,7 @@ def mane(worn):
     for i, a in enumerate((-66, -40, -14, 14, 40, 66)):
         plate(o, foot, r(a), i)
     eye(o, worn)
-    tiles = {"lod": (120, 144, ice), "luska": (72, 88, scale), "stal": (32, 48, steel), "oko": (96, 64, pupil), "zagiel": (112, 112, sail)}
+    tiles = {"lod": (120, 144, ice), "luska": (72, 88, scale), "luska_c": (48, 60, dark_scale), "stal": (32, 48, steel), "oko": (96, 64, pupil), "zagiel": (112, 112, sail)}
     return o, tiles
 
 
@@ -421,10 +433,11 @@ def plate(o, foot, a, i):
 
 
 def eye(o, worn):
-    """The dragon's eye on the breast: an almond under two lids of steel, claws of ice round it."""
-    c = np.array(worn.front(0, 1.27, 0.06))
+    """The dragon's eye on the breast: an almond under two lids of steel, set in a shield of the same dark hide as the
+    cape: a crest of scales standing over it, rows of them under it with their tips down, all lying on the breast."""
+    c = np.array(worn.front(0, 1.27, 0.035))
     n = 14
-    w, h = 0.30, 0.185
+    w, h = 0.255, 0.157
 
     def ring(kw, kh, y):
         q = []
@@ -433,8 +446,8 @@ def eye(o, worn):
             x = math.cos(t)
             q.append(c + (w * kw * x, y, h * kh * math.sin(t) * (1 - 0.35 * abs(x) ** 3)))
         return q
-    outer, lid, rim = ring(1.42, 1.62, 0.05), ring(1.24, 1.36, -0.09), ring(0.98, 0.92, -0.07)
-    ball = ring(0.55, 0.60, -0.125)
+    outer, lid, rim = ring(1.30, 1.42, 0.02), ring(1.18, 1.24, -0.065), ring(0.98, 0.92, -0.045)
+    ball = ring(0.55, 0.60, -0.090)
     flat = lambda q: [(0.5 + (v[0] - c[0]) / (2 * w), 0.5 + (v[2] - c[2]) / (2 * h)) for v in q]  # noqa: E731
     for k in range(n):
         j = (k + 1) % n
@@ -443,9 +456,26 @@ def eye(o, worn):
         a, b = flat([rim[k], rim[j]]), flat([ball[k], ball[j]])
         o.face([rim[k], rim[j], ball[j], ball[k]], "oko", [a[0], a[1], b[1], b[0]])
     o.face([*ball], "oko", flat(ball))
-    for x, z, dx, dz in ((-0.24, 0.20, -0.14, 0.18), (0, 0.27, 0, 0.24), (0.24, 0.20, 0.14, 0.18), (-0.17, -0.20, -0.05, -0.19), (0.17, -0.20, 0.05, -0.19), (0, -0.23, 0, -0.30)):
-        a = c + (x, -0.02, z)
-        o.tube([a - (dx * 0.2, 0, dz * 0.2), a + (dx, -0.05, dz)], [0.062, 0], 4, "lod", caps=False, v0=0.35, v1=1.0)
+
+    def on_breast(x, z, off):
+        q = worn.front(c[0] + x, c[2] + z)
+        y = c[1] + 0.035 if q is None else min(max(q[1], c[1] - 0.02), c[1] + 0.16)
+        return np.array([c[0] + x, y - off, c[2] + z])
+
+    uv = [(0.2, 1), (0.8, 1), (1, 0.62), (0.86, 0.25), (0.5, 0), (0.14, 0.25), (0, 0.62)]
+    wide, long = 0.19, 0.20
+    for z, places in ((0.10, (-1.25, 1.25)), (0.15, (-0.62, 0.62)), (0.19, (0,)), (0.11, (-1.5, -0.5, 0.5, 1.5)), (0.01, (-2, -1, 1, 2)), (-0.09, (-1.5, -0.5, 0.5, 1.5)),
+                      (-0.19, (-1, 0, 1)), (-0.29, (-0.5, 0.5)), (-0.38, (0,))):
+        way = 1 if z > 0.12 or 1.25 in places else -1
+        for x in places:
+            at = lambda u, v: on_breast((x + (u - 0.5) * 1.08) * wide, z + way * (1 - v) * long, 0.008 + 0.030 * (1 - v))  # noqa: B023,E731
+            v, top = [at(*q) for q in uv], at(0.5, 0.55) - (0, 0.022, 0)
+            for i in range(7):
+                a, b = (i, (i + 1) % 7)[::way]
+                o.face([v[a], v[b], top], "luska_c", [uv[a], uv[b], (0.5, 0.55)])
+            for i in range(2, 6):  # its thickness
+                a, b = (i + 1, i)[::way]
+                o.face([v[a], v[b], v[b] + (0, 0.04, 0), v[a] + (0, 0.04, 0)], "luska_c", [(0.3, 0.1), (0.7, 0.1), (0.7, 0.02), (0.3, 0.02)])
 
 
 def ice(w, h):
@@ -464,16 +494,20 @@ def ice(w, h):
     return c + L(WHITE) * (0.10 * step(0.06, 0.01, crack) * step(0.15, 0.4, v))[..., None]
 
 
-def scale(w, h):
-    """A pale cracked scale with a rimed tip."""
+def scale(w, h, body="#AEB8C0", edge=WHITE, crack=(4, 5)):
+    """A cracked scale with a rimed tip."""
     u, v, q = grid(w, h)
-    _, e, who = cells(q * (4, 5, 1), 1.0, 3)
+    _, e, who = cells(q * (*crack, 1), 1.0, 3)
     n = fbm(q * (6, 6, 1), 1.0, 2, 4)
-    c = L("#AEB8C0") * ((0.55 + 0.7 * n) * (0.82 + 0.36 * who) * (0.70 + 0.35 * step(0.45, 0.55, u)))[..., None]
+    c = L(body) * ((0.55 + 0.7 * n) * (0.82 + 0.36 * who) * (0.70 + 0.35 * step(0.45, 0.55, u)))[..., None]
     c = c * (1 - 0.6 * step(0.09, 0.02, e))[..., None]
     c = c * (1 - 0.45 * step(0.75, 1.0, v))[..., None]
     rim = np.maximum(step(0.30, 0.05, v), step(0.07, 0.0, np.minimum(u, 1 - u)))
-    return c * (1 - 0.8 * rim)[..., None] + L(WHITE) * (0.8 * rim)[..., None]
+    return c * (1 - 0.8 * rim)[..., None] + L(edge) * (0.8 * rim)[..., None]
+
+
+def dark_scale(w, h):
+    return scale(w, h, "#46586A", PALE, (1.6, 2))
 
 
 def steel(w, h):
@@ -496,4 +530,4 @@ def pupil(w, h):
 
 OUTFIT = ("outfit_mage_frostpeak", {
     "look": "nag_smok_mag", "name": "Szept Lodowca", "base": "popielny_arcymag", "off": ["L5_Maska", "L5_Ozdoby"], "paint": paint, "ornament": mane,
-    "gloss": {"lod": (0.0, 0.22), "luska": (0.0, 0.6), "stal": (0.75, 0.42), "oko": (0.0, 0.12)}})
+    "gloss": {"lod": (0.0, 0.22), "luska": (0.0, 0.6), "luska_c": (0.0, 0.5), "stal": (0.75, 0.42), "oko": (0.0, 0.12)}})

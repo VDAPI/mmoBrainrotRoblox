@@ -73,7 +73,7 @@ def scales(u, z, w, h, seed=0):
     return light, edge
 
 
-def hide_of(p, u, z, w, h, seed=0, tone=SCALE):
+def hide_of(p, u, z, w, h, seed=0, tone=SCALE, rime=FROST):
     """The dragon's cracked scales for every texel."""
     a, e = scales(u, z, w, h, seed)
     n = fbm(p.P, 7, seed, 4)
@@ -81,7 +81,7 @@ def hide_of(p, u, z, w, h, seed=0, tone=SCALE):
     crack = step(0.030, 0.012, np.abs(fbm(p.P, 5, seed + 4, 3) - 0.5)) * 0.35
     c = c * (1 - crack)[..., None]
     e = e[..., None] * 0.85
-    return c * (1 - e) + L(FROST) * e
+    return c * (1 - e) + L(rime) * e
 
 
 def paint(p):
@@ -126,11 +126,11 @@ def paint(p):
     col, al0 = around(p, licks, lo, 0.0)
     p.lay(col * (0.80 + 0.35 * noise(p.P, 14, 3))[..., None], al0 * body * 0.92)
 
-    # the sleeves: the dragon's hide from the elbow down
+    # the sleeves: the dragon's hide from the elbow down, darker than the mantle so its points stand off them
     side = np.sign(p.x)
     bend = np.arctan2(p.y, (p.x - side * 1.0) * side)
     k = arm * step(0.98, 0.80, p.z + 0.10 * np.cos(bend * 3))
-    p.lay(hide_of(p, bend * 0.36, p.z, 0.283, 0.17, 3) * np.clip(fold, 0.6, 1.3)[..., None], k)
+    p.lay(hide_of(p, bend * 0.36, p.z, 0.283, 0.17, 3, "#78828B", "#A3B2BD") * np.clip(fold, 0.6, 1.3)[..., None], k)
     up = arm * (p.z > 0.2) * (1 - k)  # the row of coins above the elbow goes
     p.lay(L(STEEL) * (np.clip(fold, 0.7, 1.4) * grain)[..., None], up, cloth=True)
     p.m = np.maximum(p.m, up)
@@ -210,12 +210,12 @@ def eye(_worn):
         g = math.radians(lean)
         d = np.array((math.sin(g), 0.30, math.cos(g)))
         o.shard(at - d * 0.05, at + d * long, wide, "lod", 5, twist=0.0, waist=0.30, wide=1.25, flat=0.75)
-    # the flame, small and quiet
+    # the flame: the outfit's name, read from the player's camera; it leans with the frame
     foot, n = C - B * 0.42, 8
     path, r = [], []
     for t in np.linspace(0, 1, n):
-        path.append((0.07 * (math.sin(t * 5.0) + 0.4 * t), far(foot) + 0.10, foot + 0.86 * t))
-        r.append(0.135 * (0.45 + 0.75 * math.sin(math.pi * min(t * 1.6 + 0.12, 1)) if t < 0.32 else 1.18 * (1 - (t - 0.32) / 0.68) ** 0.85))
+        path.append((0.07 * (math.sin(t * 5.0) + 0.4 * t), far(foot + 1.12 * t) + 0.10, foot + 1.12 * t))
+        r.append(0.176 * (0.45 + 0.75 * math.sin(math.pi * min(t * 1.6 + 0.12, 1)) if t < 0.32 else 1.18 * (1 - (t - 0.32) / 0.68) ** 0.85))
     r[-1] = 0.0
     o.tube(path, r, 6, "plomien", flat=0.65, caps=False)
     # the bowl it burns in: a scale of steel on the frame's foot
@@ -281,11 +281,12 @@ def out(q, k):
 
 
 def frame(w, h):
-    """Dark steel with a cold light edge."""
+    """Dark steel, its edges rimed: they part it from the mantle behind."""
     u, v, q = grid(w, h)
     c = L("#8293A1") * (0.6 + 0.8 * fbm(q * (5, 14, 1), 1.0, 2, 4))[..., None]
-    k = (step(0.12, 0.05, np.abs(u - 0.25)) * 0.7)[..., None]
-    return c * (1 - k) + L("#D3E2EC") * k
+    ragged = 0.05 * (fbm(q * (3, 16, 1), 1.0, 9, 3) - 0.5)
+    k = np.maximum(step(0.12, 0.05, np.abs(u - 0.25)) * 0.7, step(0.125, 0.065, np.abs((u * 5 + 0.5) % 1 - 0.5) / 5 * 2 + ragged) * 0.75)[..., None]
+    return c * (1 - k) + L("#DCE9F1") * k
 
 
 def claw(w, h):
@@ -303,16 +304,19 @@ def knuckle(w, h):
     u, v, q = grid(w, h)
     a, e = scales(u * 4, v * 2.2, 1.0, 0.7)
     c = L("#5B6670") * (a * (0.7 + 0.6 * fbm(q, 9, 3, 3)))[..., None]
-    return c * (1 - 0.6 * e[..., None]) + L(FROST) * 0.6 * e[..., None]
+    return c * (1 - 0.8 * e[..., None]) + L(FROST) * 0.8 * e[..., None]
 
 
 def flame(w, h):
-    """Cold fire: white low down, ice, a deep blue point; streaks that rise."""
+    """Cold fire: a white heart on the side away from the back (u = 0.75), narrowing upwards, in a coat of saturated ice."""
     u, v, q = grid(w, h)
-    t = v + 0.22 * (fbm(q * (9, 2.2, 1), 1.0, 6, 3) - 0.5)
-    c = L("#F4FCFF") * np.ones((h, w, 1))
-    for a, b, col in ((0.22, 0.45, "#B9ECFF"), (0.45, 0.72, "#5CC4F5"), (0.74, 0.98, "#2B86CF")):
-        k = step(a, b, t)[..., None]
+    n = fbm(q * (9, 2.2, 1), 1.0, 6, 3) - 0.5
+    k = step(0.45, 0.95, v + 0.2 * n)[..., None]
+    c = L("#4CC3FA") * (1 - k) + L("#1F82D6") * k
+    wide = 0.105 * np.clip(1 - np.clip(v - 0.22, 0, 1) / 0.50, 0, 1) ** 0.7 + 0.05 * n
+    away = np.abs(u - 0.75)
+    for reach, col in ((0.050, "#A6E8FF"), (0.0, "#FFFFFF")):
+        k = (step(0.035, -0.005, away - wide - reach) * step(0.80, 0.62, v))[..., None]
         c = c * (1 - k) + L(col) * k
     return c
 

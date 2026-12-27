@@ -9,6 +9,7 @@ import math
 import os
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 import barwniki as D
 from nagrody import Ornament, cells, fbm, grid, noise, step
@@ -17,6 +18,13 @@ L = D.hex_lin
 STEEL, STEEL_L, RIM, HIDE, BELLY = "#343D49", "#5A6775", "#9DB1C1", "#8B98A4", "#CBD3D6"
 ICE_D, ICE, ICE_L, RIME, DARK, EYE = "#2F6FA6", "#86BEE4", "#E6F5FD", "#DCE8EF", "#10151C", "#6FE4FF"
 LEAN = 12  # degrees
+# squares of the atlas: the faces of the shoulder plates and of the collar inside their rims (the source's waves run along them),
+# the inside of the right shoulder's plates, the cop with the lone buckle behind the elbow
+FACES = (((510, 100), (850, 100), (850, 123), (510, 123)), ((590, 142), (711, 142), (783, 187), (518, 187)), ((32, 678), (278, 678), (298, 705), (12, 705)),
+         ((14, 726), (282, 726), (286, 751), (12, 751)), ((636, 231), (752, 231), (786, 250), (799, 268), (799, 288), (588, 288), (588, 268), (600, 250)),
+         ((598, 449), (712, 449), (727, 474), (584, 474)))
+INSIDE = ((904, 828, 992, 852), (136, 1002, 232, 1020), (930, 474, 1022, 490))
+COP = (930, 442, 1022, 468)
 
 
 def scales(a, b, wide, high):
@@ -39,6 +47,26 @@ def scales(a, b, wide, high):
     lit = 0.50 + 0.62 * np.clip(ln, 0, 1) - 0.45 * side
     lit = lit + 0.30 * step(0.10, 0.02, edge) * top + 0.16 * step(0.05, 0.0, side)
     return lit, step(0.10, 0.0, -edge) * ~top, np.where(top, r1, r0)
+
+
+def plates(p):
+    """The faces of the shoulder plates and of the collar in two rows of steel scales with frosted tips, no relief of the source."""
+    im = Image.new("L", (1024, 1024))
+    for q in FACES:
+        ImageDraw.Draw(im).polygon(q, fill=255)
+    on = np.asarray(im) / 255.0
+    y, x = np.mgrid[0:1024, 0:1024].astype(float)
+    foot = np.zeros((1024, 1024))
+    for q in FACES:
+        (x0, y0), (x1, y1) = np.min(q, 0), np.max(q, 0)
+        foot[y0:y1 + 1, x0:x1 + 1] = y1
+    lit, line, r = scales(x, foot - y + 2, 20.0, 12.5)
+    tip = np.clip(lit - 0.95, 0, 0.35) / 0.35
+    c = L(STEEL) * (0.55 + 0.75 * lit * (0.65 + 0.7 * r))[..., None]
+    c = c * (1 - 0.35 * tip[..., None]) + L(RIM) * (0.35 * tip)[..., None]
+    p.lay(c * (1 - 0.75 * line)[..., None], on)
+    p.even = np.maximum(p.even, on)
+    return on
 
 
 def rime(p, mask, amount=1.0, seed=0):
@@ -109,7 +137,7 @@ def paint(p):
     # the plate: black steel, its big faces cut into scales, rime where snow would lie
     dome = p.pl.of(*steel)
     base = D.lum(p.c)
-    big = dome * step(0.70, 0.95, np.abs(p.x)) * (base < 0.12)
+    big = dome * step(0.70, 0.95, np.abs(p.x)) * (base < 0.12) * (1 - plates(p))
     lit, line, r = scales(np.arctan2(p.y, np.abs(p.x) - 0.78) * 0.50, p.z, 0.20, 0.17)
     p.shade(0.55 + 0.95 * lit * (0.7 + 0.6 * r), big)
     p.shade(0.35, big * line)
@@ -118,10 +146,21 @@ def paint(p):
     rime(p, dome * step(0.45, 0.95, p.N[..., 2]) * step(0.9, 1.4, p.z), 0.75, 9)
     rime(p, p.pl.of(*boots) * step(-1.80, -2.30, p.z), 0.75, 11)
     rime(p, p.pl.of(*arms) * step(0.22, 0.02, p.z) * (p.z > -0.12), 0.8, 12)
+    # the inside of the right shoulder's plates: worn steel under rime, not a black hole; the cop behind the elbow: plain mail
+    for x0, y0, x1, y1 in INSIDE:
+        n = fbm(p.P, 7, 21, 4)[y0:y1, x0:x1, None]
+        k = step(0.42, 0.62, n)
+        p.c[y0:y1, x0:x1] = L(STEEL_L) * (0.55 + 0.7 * n) * (1 - k) + L(RIME) * 0.75 * k
+        p.even[y0:y1, x0:x1] = 1
     # veins of ice in the greaves and the vambraces
     d, e, _ = cells(p.P, 3.4, 5)
     vein = step(0.055, 0.012, e) * step(0.40, 0.58, fbm(p.P, 2.6, 9))
     p.lay(L(ICE) * 1.05, p.pl.of(*arms, *boots) * vein * (p.metal > 0.3) * 0.9)
+    x0, y0, x1, y1 = COP
+    near = p.pl.of("L1_Kolczuga") * (np.abs(p.x) > 0.7) * (p.z > 0.65) * (p.z < 1.0) > 0
+    p.c[y0:y1, x0:x1] = p.c[near].mean(0) * (0.8 + 0.4 * fbm(p.P, 16, 22))[y0:y1, x0:x1, None]
+    p.m[y0:y1, x0:x1] = 0
+    p.even[y0:y1, x0:x1] = 1
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -266,6 +305,13 @@ def shoulder(o):
             scale(o, a, b, side, 0.245 - 0.015 * row, unit(m) * 0.075)
 
 
+def gorget(o):
+    """Three big scales from the collar over the right shoulder: they close the gap between the two."""
+    for g in (1, -1):
+        scale(o, (-0.47, 0.15 * g, 1.835), (-1.04, 0.38 * g, 1.755), (0.10, 1 * g, -0.42), 0.21, (0, 0.03 * g, 0.075))
+    scale(o, (-0.45, 0, 1.885), (-1.12, 0, 1.875), (0, 1, 0), 0.21, (0, 0, 0.07))
+
+
 def spine(o, worn, stand=False):
     """Kite plates down the back, three blades of ice on each: a long heavy one that stands off the back, two short ones to the sides."""
     zs = (1.50, 1.16, 0.80, 0.42, 0.04)
@@ -297,6 +343,7 @@ def ornament(worn):
     o.sharp = 32
     other = os.environ.get("NAG_SMOK") == "b"
     shoulder(o)
+    gorget(o)
     if other:
         head(o, (0.96, 0.10, 2.08), (0.16, -1, -0.12), 0.95)
     else:
