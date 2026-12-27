@@ -1,5 +1,5 @@
-"""Goblin Stalker (outfit_hunter_meadows), from Grimrok: rust plates, dirty linen with ochre war stripes, a heap of boar fur
-and great tusks on the left shoulder, a set wolf trap on the shoulder blade, three broad bone stripes across the back of the skirt.
+"""Goblin Stalker (outfit_hunter_meadows), from Grimrok: brown scrap plates, dirty linen with ochre war stripes, a heap of boar fur
+and great tusks on the left shoulder, a set wolf trap on the shoulder blade, three bone stripes over the left half of the skirt.
 
 The shoulder is the left one: the game's quiver (WeaponLooks.MOUNTS.quiver) stands behind the right one
 and hides the back down to the belt, so Grimrok's mark lies below it.
@@ -14,10 +14,18 @@ from nagrody import Ornament, cells, fbm, grid, noise, step
 from nagrody_stroje import swatch
 
 L = D.hex_lin
-BONE, OCHRE, RUST, IRON, MOSS = "#E6DCC0", "#80582A", "#5E3420", "#3A322D", "#46432A"
+BONE, OCHRE, RUST, IRON, MOSS = "#E6DCC0", "#80582A", "#5C4129", "#3A322D", "#46432A"
 
+# the flap with the mark: its top and hem, its sides at z = -0.2 (it leans with the stripes)
+FLAP = {"z0": 0.15, "z1": -0.21, "x0": 0.055, "x1": 0.845}
 # the trap: its middle, half its length and width; `turn`: its outer side stands off the back, so the arm swings by in the run
-TRAP = {"x": 0.525, "y": 0.70, "z": 1.24, "lean": 102, "turn": 12, "long": 0.41, "wide": 0.325}
+TRAP = {"x": 0.51, "y": 0.605, "z": 1.29, "lean": 102, "turn": 12, "long": 0.41, "wide": 0.325}
+
+
+
+def mark(x, z, k):
+    """How far (x, z) of the flap is from the middle of the mark's stripe `k` (-1, 0, 1), across it. They lean out to the hem."""
+    return (x - 0.45 - 0.265 * k + 0.38 * (z + 0.2)) * 0.935
 
 
 def plates(p, layer):
@@ -36,7 +44,7 @@ def plates(p, layer):
     old = np.clip(D.lum(p.c) / 0.075, 0.35, 1.5) ** 0.5
     t = step(0.30, 0.70, n + 0.7 * (who - 0.5))[..., None]
     c = L(IRON) * (1 - t) + L(RUST) * t
-    c = c + (L("#8E4C26") - c) * (0.60 * step(0.62, 0.78, fbm(p.P, 9, 12, 3)))[..., None]
+    c = c + (L("#7A5230") - c) * (0.60 * step(0.62, 0.78, fbm(p.P, 9, 12, 3)))[..., None]
     p.lay(c * (grain * old * (0.85 + 0.3 * who))[..., None], on)
     side = np.minimum(u, 1 - u) * 0.8
     edge = np.minimum(np.minimum(v, 1 - v) * 0.47, side)
@@ -79,22 +87,19 @@ def paint(p):
     linen = L("#A08B66") * (wool * (0.78 + 0.44 * fbm(p.P, 6, 7, 4)) * (0.72 + 0.36 * weave) * (1 - 0.34 * dirt))[..., None]
     p.c[dye] = linen[dye]
     p.m[dye] = 1
-    skirt = dye * step(-0.02, -0.10, p.z)  # the skirt's torn mossy half: green only here and in the rags
+    skirt = dye * step(-0.02, -0.10, p.z - 0.36 * (p.y > 0.0))  # the skirt's torn mossy half: green only here and in the rags
     turn = np.arctan2(p.x, p.y)
     wave = lambda k, s: np.abs((turn * k + s) % 1 - 0.5) * 2 - 0.5  # noqa: E731
     rag = p.z + 0.34 + 0.16 * wave(1.27, 0.1) + 0.34 * wave(3.02, 0.3) + 0.14 * wave(7.7, 0.2) + 0.08 * (fbm(p.P, 7, 9) - 0.5)
-    rag = rag - 0.42 * step(0.0, 0.30, p.y)  # behind it is mossy up to the plates: the dark ground of the mark
+    rag = rag - 0.42 * step(0.0, 0.30, p.y)  # behind it is all moss: the ground of the mark
     p.even[dye & (p.z < 0.0)] = 1  # the embroidered hem
     p.lay(L(MOSS) * (0.6 + 0.8 * fbm(p.P, 9, 4, 4))[..., None] * np.clip(wool, 0.6, 1.3)[..., None], skirt * step(0.012, -0.012, rag))
     p.lay("#1E2212", skirt * step(0.035, 0.0, np.abs(rag - 0.015)) * 0.75)
     plates(p, "Kubrak")
     shirt(p, dye)
-    # Grimrok's mark: three slanting stripes, bone with an ochre edge on the skirt's back and its plates, ochre on the right sleeve
+    # the skirt's back stays plain moss under the ornament's flap with Grimrok's mark; nothing on the jerkin's flaps: they share
+    # their texels all round the waist, a stripe there would come out in front too. Ochre stripes on the right sleeve
     for k in (-1, 0, 1):
-        for name in ("Kaftan", "Kubrak"):
-            q = np.where((p.y > 0.05) & (p.z < 0.30), p.x * 0.80 - (p.z + 0.16) * 0.60 - 0.42 * k, 9)
-            stripe(p, name, q - 0.035, OCHRE, 0.135, 0.05, 0.36, 15 + k)
-            stripe(p, name, q, BONE if name == "Kaftan" else "#C9BD9E", 0.108, 0.04, 0.40 if name == "Kaftan" else 0.47, 5 + k)
         q = p.z - 1.10 - 0.24 * k - 0.45 * p.y
         stripe(p, "Kaftan", np.where((p.x < -0.72) & (p.z > 0.6), q, 9), OCHRE, 0.066, 0.05, 0.50, 9 + k)
     p.swap(["Koszula"], [("#C8C0A8 #8A8470", "#8A7850")])
@@ -182,31 +187,51 @@ def ornament(worn):
             o.both([up[i], up[i + 1], low[i + 1], low[i]], "szmata", [uv[0], uv[3], uv[2], uv[1]])
     rag(0.34, 0.72, 1.70, 0.34, 0.05, 3)
 
-    # the trap, set: two jaws open into a ring, five teeth each, the pan on its cross bar between them. It leans as the quiver does
+    # the flap from under the belt over the skirt's left half with Grimrok's three stripes. On the torso, so the stripes stay in
+    # sight in the run, when the leg takes the skirt forward; it stands off the skirt for the leg that goes back and, at the side, for her hips
+    n, hem = 8, FLAP["z1"]
+    lie = lambda x, z: max(h[1] for h in (worn.back(min(max(x + e, 0.063), 0.79), max(z, -0.12) + 0.003) for e in (-0.05, 0, 0.05)) if h)  # noqa: E731
+    rows = []
+    for z, out in ((FLAP["z0"], 0.075), (-0.01, 0.12), (hem, 0.245)):
+        row = []
+        for i in range(n + 1):
+            x = FLAP["x0"] + (FLAP["x1"] - FLAP["x0"]) * i / n - 0.38 * (z + 0.2)
+            low = z + (0.035 * (i % 2) if z == hem else 0)
+            row.append((np.array([x, lie(x, z) + out + 0.30 * max(x - 0.45, 0) + (z == hem) * 0.4 * max(0.40 - x, 0), low]), (i / n, (low - hem) / (FLAP["z0"] - hem))))
+        rows.append(row)
+    for a, b in zip(rows, rows[1:]):
+        for i in range(n):
+            q = [a[i], a[i + 1], b[i + 1], b[i]]
+            o.both([k[0] for k in q][::-1], "znak", [k[1] for k in q][::-1])
+
+    # the trap, set: two jaws open into a ring, three great teeth each, the pan on its cross bar between them. It leans as the quiver does
     lean = math.radians(TRAP["lean"])
     ax, az = np.array([math.cos(lean), 0, math.sin(lean)]), unit((-math.sin(lean), -math.tan(math.radians(TRAP["turn"])), math.cos(lean)))  # from hinge to hinge | across
     mid = np.array([TRAP["x"], TRAP["y"], TRAP["z"]])
     R, wide = TRAP["long"], TRAP["wide"]
-    o.tube([(*mid[[0]], worn.back(mid[0], mid[2])[1] - 0.02, mid[2]), mid - (0, 0.05, 0)], 0.20, 8, "tlo", up=(1, 0, 0), caps=False)  # the pad it is tied on
+    # the fur roll it is tied on fills the gap to the back; narrow, for the arm swings by outside it
+    root = mid - ax * 0.03 - (0.05, 0, 0)
+    root[1] = worn.back(root[0], root[2])[1] - 0.03
+    o.tube([root, (root + mid) / 2 - (0.01, 0, 0), mid - (0.02, 0.05, 0)], [0.33, 0.38, 0.40], 10, "futro", 0.66, up=(1, 0, 0), caps=False)
     bed = [mid + ax * math.cos(q) * R + az * math.sin(q) * wide - (0, 0.045, 0) for q in np.arange(12) * math.pi / 6]
     o.both(bed if np.cross(bed[1] - bed[0], bed[2] - bed[0])[1] > 0 else bed[::-1], "tlo",
            [(0.5 + 0.45 * math.cos(q), 0.5 + 0.45 * math.sin(q)) for q in np.arange(12) * math.pi / 6])
     at = lambda q, s, y=0.0: mid + ax * math.cos(q) * R + az * s * (0.02 + math.sin(q) * wide) + (0, 0.02 + 0.03 * math.sin(q) + y, 0)  # noqa: E731
     for s in (1, -1):
         o.tube([at(math.radians(6 + 168 * i / 10), s) for i in range(11)], 0.088, 5, "zelazo", 0.8, up=(0, 1, 0))
-        for i in range(5):
-            q = math.radians(32 + 29 * i)
+        for i in range(3):
+            q = math.radians(42 + 48 * i)
             b, t = at(q, s), unit(at(q + 0.1, s) - at(q - 0.1, s))
-            tip = b - az * s * (0.05 + 0.185 * math.sin(q)) - ax * math.cos(q) * 0.15 + (0, 0.04, 0)
-            w, f = 0.104, np.array([0, 1.0, 0])
-            tri = [b + t * w - f * 0.01, b - t * w - f * 0.01, b + f * 0.052]
+            tip = b - az * s * (0.05 + 0.20 * math.sin(q)) - ax * math.cos(q) * 0.13 + (0, 0.04, 0)
+            w, f = 0.150, np.array([0, 1.0, 0])
+            tri = [b + t * w - f * 0.01, b - t * w - f * 0.01, b + f * 0.060]
             for u, v in ((0, 2), (2, 1), (1, 0)):
                 g = [tri[u], tri[v], tip]
                 if np.cross(g[1] - g[0], g[2] - g[0]) @ ((g[0] + g[1]) / 2 - sum(tri) / 3) < 0:
                     g = [g[1], g[0], g[2]]
                 o.face(g, "zab", [(0, 0), (1, 0), (0.5, 1)])
     o.tube([mid - ax * R * 0.95 - (0, 0.01, 0), mid + ax * R * 0.95 - (0, 0.01, 0)], 0.045, 4, "blacha", 0.6, up=(0, 1, 0), caps=False)
-    o.tube([mid, mid + (0, 0.05, 0)], 0.115, 8, "obrecz", up=(1, 0, 0))
+    o.tube([mid, mid + (0, 0.04, 0)], 0.10, 8, "zelazo", up=(1, 0, 0))
     for s in (1, -1):  # the hinges
         e = mid + ax * s * R
         o.tube([e - (0, 0.05, 0), e + (0, 0.11, 0)], 0.10, 6, "blacha", up=(1, 0, 0))
@@ -232,7 +257,7 @@ def ornament(worn):
         u, v, q = grid(w, h)
         n = fbm(q * (5, 4, 1), 1.0, 3, 4)
         t = step(0.40, 0.62, n)[..., None]
-        c = (L("#5A4C42") * (1 - t) + L("#6E3C22") * t) * (0.65 + 0.7 * fbm(q, 18, 5, 3))[..., None]
+        c = (L("#4E443C") * (1 - t) + L("#6A4A2C") * t) * (0.65 + 0.7 * fbm(q, 18, 5, 3))[..., None]
         c = c * (1 + 0.8 * step(0.10, 0.03, v))[..., None]
         d = np.hypot(((u * 7) % 1 - 0.5) / 7 * 1.6, v - 0.22)
         k = step(0.052, 0.040, d)[..., None]
@@ -246,27 +271,40 @@ def ornament(worn):
         c = c * (0.55 + 0.45 * step(0.0, 0.22, v))[..., None]
         return c * (0.6 + 0.4 * step(0.95, 0.6, v))[..., None]
 
+    def flag(w, h):  # moss like the skirt's, the three stripes across it
+        u, v, q = grid(w, h)
+        z = FLAP["z1"] + (FLAP["z0"] - FLAP["z1"]) * v
+        x = FLAP["x0"] + (FLAP["x1"] - FLAP["x0"]) * u - 0.38 * (z + 0.2)
+        at = np.stack([x, z, z * 0], -1)
+        c = L(MOSS) * (0.45 + 0.6 * fbm(at, 9, 4, 4))[..., None]
+        for k in (-1, 0, 1):
+            d = np.abs(mark(x, z, k) + 0.02 * (fbm(at, 9, 5 + k) - 0.5))
+            c = c * (1 - 0.5 * step(0.100, 0.088, d))[..., None]
+            on = (step(0.079, 0.069, d) * step(0.25, 0.33, fbm(at, 6, 12 + k, 4)))[..., None]
+            c = c * (1 - on) + L(BONE) * (0.82 + 0.25 * fbm(at, 14, 2))[..., None] * on
+        return c * (0.6 + 0.4 * step(1.0, 0.85, v))[..., None] * (0.35 + 0.65 * step(0.10, 0.17, v))[..., None]
+
     def tooth(w, h):
         u, v, q = grid(w, h)
         k = step(0.05, 0.55, v)[..., None]
-        return (L("#6A4028") * (1 - k) + L("#E8E2D2") * k) * (0.75 + 0.5 * fbm(q, 9, 2, 3))[..., None]
+        return (L("#8A744E") * (1 - k) + L(BONE) * k) * (0.75 + 0.5 * fbm(q, 9, 2, 3))[..., None]
 
-    def hoop(w, h):  # scoured iron, light on its ridge, rust eating in from the edges
+    def hoop(w, h):  # dark iron, a little ochre rust in few blots
         u, v, q = grid(w, h)
         n = fbm(q * (3, 9, 1), 1.0, 9, 4)
-        t = step(0.42, 0.60, n)[..., None]
-        return (L("#A48C6E") * (1 - t) + L("#8C4A26") * t) * (0.70 + 0.6 * fbm(q * (1, 2.5, 1), 12, 5, 3))[..., None]
+        t = step(np.quantile(n, 0.80), np.quantile(n, 0.92), n)[..., None]
+        return (L(IRON) * (1 - t) + L("#80582A") * t) * (0.75 + 0.5 * fbm(q * (1, 2.5, 1), 12, 5, 3))[..., None]
 
     def dark(w, h):
         u, v, q = grid(w, h)
-        return L("#1D1612") * (0.7 + 0.6 * fbm(q, 9, 7, 3))[..., None]
+        return L("#241E1A") * (0.7 + 0.6 * fbm(q, 9, 7, 3))[..., None]
     return o, {"tlo": (24, 24, dark), "futro": (48, 128, hide("#3A291C", "#80633F", 3)), "kosmyk": (28, 48, hide("#523A26", "#BFA274", 5)), "kiel": (48, 96, ivory),
-               "blacha": (128, 48, iron), "obrecz": (32, 12, swatch("#6A4228", 0.6, 1.4, 6, 1, rim=0.5)), "szmata": (80, 96, cloth),
+               "blacha": (128, 48, iron), "obrecz": (32, 12, swatch("#4A3E34", 0.6, 1.4, 6, 1, rim=0.5)), "szmata": (80, 96, cloth), "znak": (104, 56, flag),
                "zelazo": (24, 64, hoop), "zab": (24, 40, tooth)}
 
 
 OUTFIT = ("outfit_hunter_meadows", {
     "look": "nag_wodz_lowca", "name": "Goblini Tropiciel", "base": "straznik_lasu", "off": ["Peleryna", "Kolczan"], "paint": paint, "ornament": ornament,
-    "gloss": {"kiel": (0.0, 0.42), "blacha": (0.45, 0.6), "obrecz": (0.5, 0.55), "zelazo": (0.5, 0.5), "zab": (0.6, 0.38), "szmata": (0.0, 0.95), "tlo": (0.0, 0.95),
+    "gloss": {"kiel": (0.0, 0.42), "blacha": (0.45, 0.6), "obrecz": (0.5, 0.55), "zelazo": (0.35, 0.5), "zab": (0.0, 0.42), "szmata": (0.0, 0.95), "znak": (0.0, 0.95), "tlo": (0.0, 0.95),
               "kosmyk": (0.0, 0.95)},
 })

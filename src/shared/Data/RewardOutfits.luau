@@ -157,7 +157,7 @@ local list: { Reward } = {
 		cosmetic = "outfit_hunter_meadows",
 		base = "straznik_lasu",
 		off = { "peleryna", "kolczan" },
-		cloth = "#9F885D",
+		cloth = "#9F875D",
 		normal = true,
 	},
 	{

@@ -1051,7 +1051,7 @@ classOutfit("outfit_warrior_ashen", "Warrior", 0, "▲", {
 	wear("cape", "second"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
 classOutfit("outfit_warrior_frostpeak", "Warrior", 0, "✽", {
-	main = "#808E9B",
+	main = "#7E8C98",
 	second = "#3A4652",
 	trim = "#A9DDF5",
 	leather = "#2E343C",
@@ -1120,7 +1120,7 @@ classOutfit("outfit_cleric_ashen", "Cleric", 0, "▲", {
 	wear("glow_seams", "trim"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
 classOutfit("outfit_cleric_frostpeak", "Cleric", 0, "✽", {
-	main = "#3C4856",
+	main = "#424D58",
 	second = "#A9B6C2",
 	trim = "#8FD4F5",
 	leather = "#2A323C",
@@ -1147,7 +1147,7 @@ classOutfit("outfit_hunter_wolfpelt", "Hunter", 500, "↗", {
 	wear("boots", "leather"),
 }, { bodyB = "wilcza_skora" })
 classOutfit("outfit_hunter_meadows", "Hunter", 0, "◆", {
-	main = "#9F885D",
+	main = "#9F875D",
 	second = "#5E6A3A",
 	trim = "#E6DAB8",
 	leather = "#8A5A34",
@@ -1243,7 +1243,7 @@ classOutfit("outfit_mage_ashen", "Mage", 0, "▲", {
 	wear("shoulder_mantle", "second"),
 }, { obtain = { bossWin = ASHEN_BOSS } })
 classOutfit("outfit_mage_frostpeak", "Mage", 0, "✽", {
-	main = "#BBCBD9",
+	main = "#BAC9D7",
 	second = "#3A4652",
 	trim = "#6FC3F0",
 	leather = "#3A424C",
