@@ -44,7 +44,7 @@ T.describe("Look dump: wiki entries", function()
 		for _, def in Monsters.list do
 			expected += #Monsters.variantsOf(def)
 		end
-		expected += #Bosses.list
+		expected += #Bosses.all
 		for _, def in Cosmetics.list do
 			if def.kind == "pet" and def.wiki ~= false then -- S152: a pet off the wiki (wiki = false) has no render
 				expected += 1
@@ -99,7 +99,7 @@ T.describe("Look dump: wiki entries", function()
 				T.expect(e.scale).toBeNear(Monsters.sizeOf(def, v) * Combat.variants[v].scale, 1e-4)
 			end
 		end
-		for _, boss in Bosses.list do
+		for _, boss in Bosses.all do
 			local e = byFile[boss.id]
 			T.expect(e.kind).toBe("boss")
 			T.expect(e.scale).toBeNear(boss.look.size, 1e-4)

@@ -220,7 +220,7 @@ function WikiLooks.entries(): { Entry }
 			end
 		end
 	end
-	for _, boss in Bosses.list do
+	for _, boss in Bosses.all do
 		if visible(boss) then
 			local look = MonsterLooks.get(boss.id) :: any
 			local e = entry(boss.id, boss.id, "boss", "boss", look, boss.look.size)
