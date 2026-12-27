@@ -815,11 +815,11 @@ function CharacterService.Start()
 					elseif FallRescue.fell(at.Y, ground) then
 						local last = stood[player]
 						local now = os.clock()
-						local fall = falls[player]
-						if not fall or now - fall.at > FallRescue.AGAIN then
-							fall = { count = 0, at = now }
-							falls[player] = fall
-						end
+						local recent = falls[player]
+						local fall = if recent and now - recent.at <= FallRescue.AGAIN
+							then recent
+							else { count = 0, at = now }
+						falls[player] = fall
 						local away = if last then ((last - at) * Vector3.new(1, 0, 1)).Magnitude else nil
 						local way = FallRescue.back(away, fall.count)
 						fall.count += 1
@@ -832,7 +832,7 @@ function CharacterService.Start()
 							player.Name,
 							map.id,
 							tostring(at),
-							ground,
+							math.floor(ground),
 							way
 						)
 						if WorldService.IsBuildingAt(map.id, lx, lz) then
