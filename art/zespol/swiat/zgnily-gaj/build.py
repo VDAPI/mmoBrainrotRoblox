@@ -46,7 +46,7 @@ PREFIX = 'gaj_'
 PAL = {
     # leaf mould, trodden earth, black mud, moss; `trawa_b`: the forest's own floor along the outline
     'sciolka': '#3B312B', 'sciolka2': '#453930', 'ziemia': '#2E2725', 'ziemia2': '#383029', 'ciemny': '#121114', 'bloto': '#292320', 'slad': '#2C2521',
-    'sciezka': '#5E4F41', 'mech': '#526331', 'mech2': '#67773A', 'mech3': '#3E4A2D', 'trawa_b': '#46543A',
+    'sciezka': '#5E4F41', 'mech': '#526331', 'mech2': '#67773A', 'mech3': '#3E4A2D', 'trawa_b': '#36462B',
     # slate
     'skala': '#41443F', 'skala2': '#363936', 'skala3': '#4C4F48',
     # dead wood: brown-grey bark in three tones, bare worn wood, rot; roots
@@ -360,6 +360,7 @@ def ground_z(x, y):
         z = (7.0 + 2.5 * smooth((y - 10) / 30)) * smooth(d / 6.0) + (6.0 + 3.0 * smooth((y - 5) / 30)) * smooth((d - 12) / 5.5)
         z = z * (0.42 + 0.58 * f) + 0.8 * n * smooth(d / 6)
         z *= 1 - smooth((k - 0.82) / 0.18) * (0.95 if y < 20 else 0.95 - 0.5 * smooth((y - 20) / 25))
+        z -= 0.75 * smooth((k - 0.88) / 0.12) if y < 32 else 0.0      # (2026-12-27: the outline dips under the forest's ground, no disc's edge over it)
     for cx, cy, r, h, bl in FLATS:
         q = math.hypot(x - cx, y - cy)
         if q < r + bl:

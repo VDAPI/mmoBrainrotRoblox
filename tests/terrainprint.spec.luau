@@ -27,7 +27,7 @@ local BLOCK, N, BOTTOM, LAYERS = 64, 16, -24, 24
 local COLUMNS = 150
 
 local PRINTS: { [string]: string } = {
-	ashen = "cec2b4c34f6efee1", -- 2026-12-26: the basilisks' lair on a wider level round (r 97 -> 103) for its v02 model
+	ashen = "c487b7458fda2a4e", -- 2026-12-27: sand on the cut slip faces of the dunes; 2026-12-26: the basilisks' lair on a wider level round (r 97 -> 103) for its v02 model
 	ashen_cave = "8cbcf78dcef3ad4b",
 	ashen_lair = "33b1572d9126496d",
 	ashen_mine = "ad8349670255a682",

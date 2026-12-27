@@ -471,6 +471,8 @@ local shape: Types.Shape = {
 		{ minRim = 1, maxNoise = 0.3, mat = "Sand" },
 		{ minRim = 1, mat = "Ground" },
 		{ minSlope = 40, rock = true, mat = "@strata" }, -- mesa and spire walls
+		-- 2026-12-27: the slip faces of the dunes cut by the nests' level stay sand: their red stone read as stains on it
+		{ dune = true, minSlope = 38, maxSlope = 60, mat = "Sand" },
 		{ minSlope = 40, plateau = true, theme = "warcamp", mat = "Basalt" },
 		{ minSlope = 40, plateau = true, mat = "Sandstone" },
 		{ minSlope = 38, mat = "Rock" },

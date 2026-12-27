@@ -21,8 +21,8 @@ _src3 = open(__file__).read().rstrip()
 assert _src3.endswith('main()')
 exec(compile(_src3[:-len('main()')], __file__, 'exec'), globals())
 __file__, HERE = _file3, _here3
-PAL.update({'wegiel': '#1B1512', 'wegiel2': '#2B211B', 'bazalt': '#2D2929', 'bazalt2': '#221F20', 'kamien2': '#3B3634',
-            'kamien3': '#5F5851', 'popiol': '#8D8780', 'brod': '#8E8880', 'brod2': '#57524E', 'sadza': '#171415', 'gont': '#241E1C'})
+PAL.update({'wegiel': '#1B1512', 'wegiel2': '#2B211B', 'bazalt': '#3C3736', 'bazalt2': '#2E2A2A', 'kamien2': '#4F4843',
+            'kamien3': '#746B62', 'popiol': '#8D8780', 'brod': '#8E8880', 'brod2': '#57524E', 'sadza': '#171415', 'gont': '#241E1C'})
 ALLPAL.update(PAL)
 COLL = []
 AX, AY0, AY1 = 9.0, 34.5, 44.0      # the towers: half width; from the river's face to the ramp's

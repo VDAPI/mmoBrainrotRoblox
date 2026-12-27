@@ -915,3 +915,10 @@ Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world
   world_burnt_ford_01.glb      spalona wieża z bramą, pół łuku mostu nad rzeką, bród z szerokich płyt; 7 992 trójkąty
 Potem KONIECZNIE tools/studio/sort_imports.luau w nowej wersji (deski łodzi rysowane z obu stron) i zapis miejsca.
 Kolizje, światła i teren w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.
+----------------------------------------------------------------------------------------------------
+CO WGRAĆ (2026-12-27, poprawki po nocnych kadrach: Zgniły Gaj i Spalony Bród, dwie podmiany)
+
+Nowe modele zastępują te same nazwy, więc najpierw usunąć stare z Kit.world (bez dzielenia i skalowania, jeden wspólny początek):
+  world_rotting_grove_01.glb   brzeg podłogi schodzi pod ziemię lasu, ciemniejsza zieleń brzegu; 30 792 trójkąty, 47 siatek
+  world_burnt_ford_01.glb      ten sam kształt, jaśniejszy kamień; 7 992 trójkąty, 17 siatek
+Potem tools/studio/sort_imports.luau i zapis miejsca. Kolizje w kodzie są już z nowych modeli, więc kod i pliki wchodzą razem.
