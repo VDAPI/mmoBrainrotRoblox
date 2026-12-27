@@ -208,6 +208,7 @@ local PRIORITY: { [string]: number } = {
 	node = 10,
 }
 
+local AREA_FILL = 0.9 -- a hunting ground: its edge in the colour of its level, the painted land clear inside it
 local PREBUILD = 240 -- studs past the disc whose tiles load ahead
 local REGION_NAME_TIME = 3 -- s: the region's name at the top of the disc after walking into it
 local LABEL_LOW = 0.45 -- a name due east or west sits this much (of its way out) lower
@@ -809,9 +810,14 @@ local function Minimap(scope: Scope, props: Props): Instance
 			f.Position = UDim2.fromOffset(a1.X + 1, a1.Y + 1)
 			f.Size = UDim2.fromOffset(a2.X - a1.X - 2, a2.Y - a1.Y - 2)
 			f.BackgroundColor3 = color
-			f.BackgroundTransparency = 0.7
+			f.BackgroundTransparency = AREA_FILL
 			f.BorderSizePixel = 0
 			f.ZIndex = 1
+			local edge = Instance.new("UIStroke")
+			edge.Color = color
+			edge.Thickness = 1.5
+			edge.Transparency = 0.25
+			edge.Parent = f
 			f.Parent = canvas
 			table.insert(areaHints, { a1 = a1, a2 = a2, key = area.nameKey, range = `{area.lv[1]}–{area.lv[2]}` })
 			if closest and not phone then

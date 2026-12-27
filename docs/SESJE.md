@@ -19058,3 +19058,10 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Minimapa na malowanej mapie (2026-12-27)
 - „Mini mapa jest w połowie czarna”: szkic Łąk rysował pasy gór dawnej krawędzi mapy na wschodniej połowie miasta. `Hud/Minimap` w jednym świecie pokazuje teraz obraz z `WorldMap/Ground` (jak okno M) zamiast szkiców i rzeźby krain; pasy usunięte też z `World/RegionLayout` i `Layouts/meadows` (rysunek zastępczy okna M). Jaskinie i lochy bez zmian. Bez Studio.
+
+## 2026-12-27 Jeden ekran ładowania
+- `src/first/Gate` (bez `setNotice`, `setBackdrop`, poświaty), `Loading.client.luau`, `WorldController` (przejścia, odrodzenie), klucz `loading.world`. Bez Studio.
+
+## 2026-12-27 Myszka w oknach w pierwszej osobie
+- `Controllers/WindowManager.luau` (`CursorRelease`): okna i pytania zwalniają kursor. Bez Studio.
+- `Screens/NpcDialog.luau`, `Screens/QuestDialog.luau`: stopka rozmowy jako równa para przycisków.
