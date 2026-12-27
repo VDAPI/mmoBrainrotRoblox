@@ -13428,6 +13428,7 @@ return {
 	["hud.vip"] = "VIP", -- the plaque after the name on the HUD portrait
 	["hud.portrait.hp"] = "Życie",
 	["hud.portrait.shield"] = "Tarcza pochłonie jeszcze {value}",
+	["hud.auto.short"] = "AUTO",
 	["hud.auto.part.lure"] = "Przynęta",
 	["hud.auto.part.grind"] = "Łowy",
 	["hud.auto.part.potion"] = "Mikstury",
