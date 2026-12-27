@@ -38,6 +38,20 @@ function HorizonGen.pull(p: number, cam: number, share: number): number
 	return p * share + cam * (1 - share)
 end
 
+-- How far the pulled vistas of `def` move along with a camera at (x, y, z). Level: as if they stood `reach` times
+-- further out, so a walk hardly turns them; in height by `pull` alone (their feet stay by the ground band).
+function HorizonGen.drift(def: Horizons.Horizon, x: number, y: number, z: number): (number, number, number)
+	local pull = def.pull or 1
+	local level = pull / (def.reach or 1)
+	return HorizonGen.pull(0, x, level), HorizonGen.pull(0, y, pull), HorizonGen.pull(0, z, level)
+end
+
+-- The map whose `far` vistas a player on `mapId` sees (its own, or another's: Horizons `vistas`).
+function HorizonGen.vistasOf(mapId: string): string
+	local def = Horizons.get(mapId)
+	return if def and def.vistas then def.vistas else mapId
+end
+
 -- The yaw (degrees) that turns a part's -Z face toward the centre from compass degrees `deg` (its look vector
 -- (-sin yaw, -cos yaw) = the way back to the centre (-sin deg, cos deg)).
 local function facing(deg: number): number

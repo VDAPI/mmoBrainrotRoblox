@@ -107,4 +107,28 @@ describe("Horizon (W12)", function()
 			end
 		end
 	end)
+
+	it("shows the city's mountains on the Meadows too, past what streams in at their far ends", function()
+		expect(HorizonGen.vistasOf("meadows")).toBe("city")
+		expect(HorizonGen.vistasOf("city")).toBe("city")
+		expect(HorizonGen.vistasOf("duskwood")).toBe("duskwood")
+		local def = Horizons.get("city") :: any
+		local map = Maps.get("meadows") :: any
+		-- the Meadows' own square and the corners of their lands round the city (Data/Lands)
+		local east, half = map.offset.x + map.size.x / 2, map.size.z / 2
+		for _, eye in { { east, 0 }, { east, -half }, { east, half }, { 600, 2200 }, { -1000, 2200 }, { -1000, 600 } } do
+			local sx, _, sz = HorizonGen.drift(def, eye[1], 0, eye[2])
+			for _, mark in def.landmarks do
+				if mark.far then
+					local x, z = HorizonGen.at(mark.deg, mark.dist)
+					local dx, dz = x * def.pull + sx - eye[1], z * def.pull + sz - eye[2]
+					-- the model reaches up to 0.65 of its height toward the camera
+					local gap = math.sqrt(dx * dx + dz * dz) - mark.height * 0.65 * def.pull
+					expect(`{mark.deg} from {eye[1]},{eye[2]}: {gap > 512}`).toBe(
+						`{mark.deg} from {eye[1]},{eye[2]}: true`
+					)
+				end
+			end
+		end
+	end)
 end)
