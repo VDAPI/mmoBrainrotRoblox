@@ -27,7 +27,7 @@
 -- Audit lochy R01 round 2 (owner 2026-12-15): P1 while the top boss bar shows him (state `boss` with `world`, set by
 -- WorldBossService near the boss) the panel is "My contribution" only: no state line, HP, channel or crowd (they are on
 -- the bar); P2 one line "Wkład 3,2% · 7/18" (the place) and the bar of the way to the reward threshold
--- ("✓ Nagroda · szanse ×1,1" once reached, the reason when there is none), the Hrimvald item's luck "12/30" behind the header's "i".
+-- ("✓ Nagroda · szanse ×1,1" once reached, the reason when there is none), the Hrimvald item's luck "12/15" behind the header's "i".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

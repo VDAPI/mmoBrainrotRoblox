@@ -737,15 +737,15 @@ T.describe("World boss: contribution factor, named items and pity (S149c)", func
 		T.expect(mythics(0.5) < mythics(1)).toBe(true)
 	end)
 
-	T.it("named chance: 4 % x f, +1 % per fight without one, certain after 30", function()
+	T.it("named chance: 4 % x f, +1 % per fight without one, certain after 15", function()
 		local n = Data.reward.named
-		T.expect({ n.chance, n.step, n.pityAt }).toEqual({ 0.04, 0.01, 30 })
+		T.expect({ n.chance, n.step, n.pityAt }).toEqual({ 0.04, 0.01, 15 })
 		T.expect(WorldBoss.namedChance(1, 0)).toBeNear(0.04, 1e-9)
 		T.expect(WorldBoss.namedChance(2, 0)).toBeNear(0.08, 1e-9)
 		T.expect(WorldBoss.namedChance(0.5, 10)).toBeNear(0.12, 1e-9)
-		T.expect(WorldBoss.namedChance(1, 29)).toBeNear(0.33, 1e-9)
-		T.expect(WorldBoss.namedChance(0.5, 30)).toBe(1)
-		-- the roll: a hit resets the count, a miss adds one; never 31 fights in a row without one
+		T.expect(WorldBoss.namedChance(1, 14)).toBeNear(0.18, 1e-9)
+		T.expect(WorldBoss.namedChance(0.5, 15)).toBe(1)
+		-- the roll: a hit resets the count, a miss adds one; never 16 fights in a row without one
 		local rng = Rng.new(7)
 		local dry, longest, hits = 0, 0, 0
 		for _ = 1, 3000 do
@@ -989,7 +989,7 @@ T.describe("World boss: audit lochy R01", function()
 		p.gather = 14
 		local card = WorldBoss.cardOf(p, { level = 90, now = occ.startsAt - 60, class = "Warrior", pity = 12 })
 		T.expect(card.named).toEqual({ "unique_hrimvald_axe", "unique_hrimvald_helm" })
-		T.expect({ card.luck, card.pityAt, card.gather }).toEqual({ 12, 30, 14 })
+		T.expect({ card.luck, card.pityAt, card.gather }).toEqual({ 12, 15, 14 })
 		-- Hunter and Mage: the weapon and (audit lochy R01 P5) the ring / the amulet (the mantle and the robe are the
 		-- smith's)
 		T.expect(WorldBoss.cardOf(p, { level = 90, now = 0, class = "Hunter" }).named)
@@ -998,7 +998,7 @@ T.describe("World boss: audit lochy R01", function()
 			.toEqual({ "unique_hrimvald_staff", "unique_hrimvald_amulet" })
 		-- below the reward's level: no gathering; the luck is clamped
 		T.expect(WorldBoss.cardOf(p, { level = 60, now = 0 }).gather).toBeNil()
-		T.expect(WorldBoss.cardOf(p, { level = 90, now = 0, pity = 99 }).luck).toBe(30)
+		T.expect(WorldBoss.cardOf(p, { level = 90, now = 0, pity = 99 }).luck).toBe(15)
 		T.expect(WorldBoss.cardOf(WorldBoss.idleOf(0), { level = 90, now = 0 }).gather).toBeNil()
 	end)
 

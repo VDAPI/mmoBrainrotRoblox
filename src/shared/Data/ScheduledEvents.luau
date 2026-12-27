@@ -43,6 +43,8 @@ local BLOODMOON: EventDef = table.freeze({
 	key = "bloodmoon",
 	nameKey = "bloodmoon.name",
 	descKey = "bloodmoon.desc",
+	-- TODO before 2027-03-28 (summer time): these UTC slots move to 21:00 in Poland and skip the 20:40 Invasion
+	-- (Data/WorldEvents.schedule); like the tournament: slot(2, 20, 0), slot(4, 20, 0) with `tz`
 	slots = table.freeze({
 		slot(2, 19, 0), -- Tuesday 19:00 UTC (DESIGN-17 §7)
 		slot(4, 19, 0), -- Thursday 19:00 UTC

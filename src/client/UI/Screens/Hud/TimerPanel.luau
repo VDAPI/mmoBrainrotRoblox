@@ -12,7 +12,7 @@
 -- medallion, no glyph in the title) and its groups are thin captions (PanelHeader.caption: one level of folding), not
 -- a second row of panel headers.
 -- Audit lochy R01 P3 (owner 2026-12-15): a character of the world boss's reward level always has his one line
--- ("worldboss", no rows): "👑 Hrimvald" with the next start ("18:00", "now" during the fight) and the luck ("Luck 12/30",
+-- ("worldboss", no rows): "👑 Hrimvald" with the next start ("Tue 19:00", "now" during the fight) and the luck ("Luck 12/15",
 -- rewarded fights without one of his items, Data/WorldBoss.reward.named.pityAt).
 -- 2026-12-15 turniej_wdr (audit P3, the tournament seen all week): the group "tourney": "⚜ Turniej · sob 20:00" with
 -- the time to the start (the player's own clock), under it "✓ Zapisany (60–79)" with the signups of the bracket
