@@ -512,7 +512,7 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 	return button
 end
 
--- P2: the life's number over the bar (over the ghost and the shield too): the value in 15 px, the maximum in 13 px, no
+-- P2: the life's number over the bar (over the ghost and the shield too): the value in 17 px, the maximum in 13 px, no
 -- "HP" word; a dark outline instead of the pill it had on the panel.
 local function lifeNumber(scope: Scope, hp: Fusion.Computed<number>, maxHp: Fusion.Computed<number>): Instance
 	return scope:New("TextLabel")({
@@ -525,7 +525,7 @@ local function lifeNumber(scope: Scope, hp: Fusion.Computed<number>, maxHp: Fusi
 			return `{Format.number(use(hp))} <font size="{Theme.TextSize.Tiny}">/ {Format.number(use(maxHp))}</font>`
 		end),
 		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Caption,
+		TextSize = Theme.TextSize.Small,
 		TextColor3 = Theme.Iron.Text,
 		ZIndex = 6,
 		[Children] = scope:New("UIStroke")({ Thickness = OUTLINE, Color = INK }),
@@ -590,18 +590,25 @@ local function nameRow(scope: Scope): Instance
 		local n = use(name)
 		return if type(n) == "string" then n else ""
 	end)
+	local room = scope:Computed(function(use): number
+		return P.name.w - (if use(vip) then use(vipWidth) + P.vip.gap else 0) - (P.rest + P.vip.gap)
+	end)
+	-- a long name is written smaller before it is cut
+	local nameSize = scope:Computed(function(use): number
+		local width = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, Theme.TextSize.Caption)
+		return if width <= use(room) then Theme.TextSize.Caption else Theme.TextSize.Tiny
+	end)
 	local label = scope:New("TextLabel")({
 		Name = "CharName",
 		LayoutOrder = 1,
 		Size = scope:Computed(function(use): UDim2
-			local room = P.name.w - (if use(vip) then use(vipWidth) + P.vip.gap else 0) - (P.rest + P.vip.gap)
-			local width = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, Theme.TextSize.Caption)
-			return UDim2.new(0, math.min(width, room), 1, 0)
+			local width = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, use(nameSize))
+			return UDim2.new(0, math.min(width, use(room)), 1, 0)
 		end),
 		BackgroundTransparency = 1,
 		Text = nameText,
 		FontFace = Theme.Fonts.Display,
-		TextSize = Theme.TextSize.Caption,
+		TextSize = nameSize,
 		TextColor3 = Theme.Iron.Heading,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
@@ -707,7 +714,7 @@ local function classLevel(
 			return tostring(use(level))
 		end),
 		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Tiny,
+		TextSize = Theme.TextSize.Caption,
 		TextColor3 = Theme.Iron.Heading,
 		ZIndex = 3,
 	}).Parent =
