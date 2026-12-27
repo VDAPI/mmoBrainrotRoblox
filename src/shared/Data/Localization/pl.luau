@@ -738,8 +738,6 @@ return {
 	["item.rare_starmetal.desc"] = "Bardzo rzadki: tylko Elity II i bossy. Kowal kuje z niego mityczne zbroje.",
 	["announce.crafted"] = "{player} kuje {item}",
 	["smith.empty"] = "Brak przepisów na tym poziomie.",
-	["smith.empty.legendary"] = "Legendarne przedmioty wykuwa się od poziomu 10.",
-	["smith.empty.mythic"] = "Mityczne są tylko zbroje (od poziomu 20). Nie wypadają z potworów.",
 
 	-- Potions (DESIGN §9)
 	["item.potion_hp_1.name"] = "Mała Mikstura Życia",

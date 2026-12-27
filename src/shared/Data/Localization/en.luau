@@ -738,8 +738,6 @@ return {
 	["item.rare_starmetal.desc"] = "Very rare: only Elite IIs and bosses. The smith forges Mythic armour from it.",
 	["announce.crafted"] = "{player} made {item}",
 	["smith.empty"] = "No recipes at this level.",
-	["smith.empty.legendary"] = "Legendary items are forged from level 10.",
-	["smith.empty.mythic"] = "Mythic recipes are chest armour only (from level 20). It never drops.",
 
 	-- Potions (DESIGN §9)
 	["item.potion_hp_1.name"] = "Small Health Potion",

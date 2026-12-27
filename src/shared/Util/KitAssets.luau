@@ -372,7 +372,7 @@ function KitAssets.resolver(mapId: string, worldGround: ((x: number, z: number) 
 		-- (Logic/KitSeat.houseFit; the box height measures the template's unit), its front on the slot's front
 		local footprint = choice.variant.foot
 		local houseStretch: number? = nil
-		local back = 0
+		local back = 0 -- along the slot's local Z, its front (the street) at -Z
 		if footprint and footprint[3] and footprint[3] > 0 then
 			local quarter = math.floor((choice.yaw % 180) / 90 + 0.5) % 2 == 1
 			local fitScale, fitStretch, fitBack =

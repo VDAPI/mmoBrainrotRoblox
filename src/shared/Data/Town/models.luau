@@ -256,7 +256,7 @@ local models: { any } = {
 	{
 		id = "tablica",
 		model = "city_huntboard_01",
-		x = 176,
+		x = 163,
 		z = -36,
 		y = 3.6,
 		rot = 0,

@@ -9,7 +9,7 @@
   duże malowania terenu jako prostokąty `ground:<materiał>`. Czas budowy i liczba obiektów idą do Output (`[WorldMap]`).
 - **S20** Dekoracje klienta (`DecorController`): chunki 128 st., promień 250/400/600 wg opcji „Szczegółowość świata”,
   2 chunki na 0.25 s, części z puli. Serwer ich nie tworzy. Streaming: `StreamingTargetRadius` 512, `StreamingMinRadius`
-  128, `StreamingIntegrityMode` = MinimumRadiusPause (w `default.project.json`, liczby też w `Config`).
+  128, `StreamingIntegrityMode` = MinimumRadiusPause (od 2026-12-27 PauseOutsideLoadedArea: pauza tylko, gdy pod postacią nie ma wczytanej ziemi) (w `default.project.json`, liczby też w `Config`).
 - **S20** Filtr łupu działa na serwerze przy tworzeniu worka (ukryte przedmioty w ogóle nie powstają) i przy Auto-łupie
   (bierze tylko to, co filtr pozwala; reszta zostaje w worku). Dziennik łupu: tylko ekwipunek, 50 wpisów w danych postaci.
 - **S20** Timery Elit II: okno odrodzenia (min–max ze spawnera) w `character.e2timers` z `JobId` serwera; znikają, gdy ta
@@ -9345,6 +9345,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-27 (lew Azgora, wagi skóry): prawa przednia łapa wisiała do 58% na kości tylnej nogi, teraz trzyma się własnego nadgarstka i goleni jak lewa. Ogon nie ma kości, więc wisi na ciele, a kita bierze 22% obrotu obu ud. Zmienione tylko wagi (`tools/mountgear/lew_wagi.py`), modelu Tripo nie ma w repo.
 - 2026-12-27 (stroje z bossów, właściciel): każdy boss regionu daje własny strój, po jednym na klasę, pasujący klimatem do regionu i do jego uzbrojenia, za pewną wygraną daną klasą (`obtain.bossWin`). Komplet Boru jest teraz za Morvane (był za ostatnie zadanie rozdziału II). Grimrok i Vaelgrath: nowe komplety w robocie.
 - 2026-12-27 (minimapa): w jednym świecie ten sam malowany obraz co mapa M, łowiska z obwódką w kolorze poziomu i lekkim wypełnieniem, bez przyciemnionych sąsiadów, przerywanych granic i osobno rysowanych dróg. Nazwa sąsiedniej krainy na wschodzie i zachodzie stoi niżej, żeby nie zakrywać strzałki gracza.
+- 2026-12-27 (miasto, dom płytszy niż działka): `KitSeat.houseFit` zwraca przesunięcie wzdłuż lokalnej osi Z działki, front (ulica) to -Z, więc wartość jest ujemna. Wcześniej dom cofał się od ulicy, a szyld, latarnia i towary zostawały w powietrzu.
+- 2026-12-27 (miasto, zieleń stoków): `TownSlopes` nie stawia głazów ani krzaków na podłodze modelu i na bruku. Wokół Areny jeden ośmiokąt ubitej ziemi zamiast płatów; na ulicy nie stoi model, NPC ani mebel (`tests/cityways.spec.luau`).
 - 2026-12-27 (ekran ładowania, właściciel): każde ładowanie (start gry, wejście postacią, przejścia między mapami, odrodzenie) wygląda tak samo: metalowe logo, brama miasta w tle, żelazna ramka z paskiem. Nazwa mapy stoi pod logo (miasto bez nazwy, bo jest na logo); tło z nieba mapy i złoty napis z poświatą usunięte.
 - 2026-12-27 (właściciel, kursor w pierwszej osobie): dopóki otwarte jest okno albo pytanie, `WindowManager` trzyma widoczny przycisk z `Modal = true`, który zwalnia kursor zablokowany na środku (pierwsza osoba, shift lock). Dotyczy wszystkich okien, nie tylko rozmowy z NPC; po zamknięciu blokada wraca sama.
 - 2026-12-27 (właściciel, przyciski rozmowy): „Nie teraz” / „Wróć” / „Zamknij” i „Przyjmij” / „Oddaj” / „Dalej” to jedna para `Components/Button` tej samej wielkości (200 x 44): kamienny i bursztynowy, oba z obwódką; `QuestDialog.amber` usunięty.
+- 2026-12-27 (wytwarzanie, właściciel): u wszystkich rzemieślników kuźni (broń, zbroje, biżuteria) nie ma przełącznika rzadkości: przepisy poziomu są na jednej liście, pod nagłówkami Unikaty, Heroiki, Legendy, Mityki. Rzadkość bez przepisów na danym poziomie nie ma nagłówka. Zakładki części ekwipunku, klasa i poziom zostają.
