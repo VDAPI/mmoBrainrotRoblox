@@ -1,0 +1,13 @@
+@import url("../../../_kit/fonts/fonts.css");
+@font-face{font-family:OS;font-weight:600;src:url(open-sans-latin-600-normal.woff2)}
+@font-face{font-family:OS;font-weight:700;src:url(open-sans-latin-700-normal.woff2)}
+@font-face{font-family:OS;font-weight:800;src:url(open-sans-latin-800-normal.woff2)}
+@font-face{font-family:OSx;font-weight:600 800;src:url(open-sans-latin-ext-700-normal.woff2)}
+svg.ramka{display:block;overflow:visible}
+svg.ramka text{paint-order:stroke;stroke:#070B15;stroke-width:2.6px;stroke-linejoin:round;fill:#fff}
+.num{font-family:OS,OSx,sans-serif;font-weight:700}
+.hp{font-size:14.500px}.res{font-size:12px}.lvl{font-size:13.500px}.pet{font-size:12px}
+svg.ramka .lvl,svg.ramka .pet,svg.ramka .viptxt{stroke-width:0;fill:#FFF3D6}
+.of{font-weight:600;fill:#E4E8F2}
+.nick{font-family:Merriweather,serif;font-weight:700;fill:#FFF3D9!important}
+.viptxt{font:800 12px OS;fill:#FFD277!important}

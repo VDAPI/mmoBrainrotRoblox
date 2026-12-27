@@ -399,6 +399,7 @@ local M = {
 		["Data/AttackBody"] = "wygląd", -- 2026-12-07: the body layer of basic attacks (anticipation, lunge)
 		["Data/ClassKits"] = "wygląd", -- 2026-12-07: Blender class kits, colour roles and the block figure
 		["Data/ClassKitPieces"] = "wygląd", -- 2026-12-07: generated piece list of the Blender class kits
+		["Data/PetFaces"] = "wygląd", -- 2026-12-27: the head squares of the pets' pictures (Hud/PetRing)
 		["Data/PetModels"] = "wygląd", -- 2026-12-07: Blender pet models, mesh name scheme and fixed colours
 		["Data/PetRigs"] = "wygląd", -- 2026-12-11: skinned pets' bone motion (sit, flight, hops, blinks)
 		["Data/NpcLooks"] = "wygląd", -- W31: the outfits of the NPCs without the owner's model

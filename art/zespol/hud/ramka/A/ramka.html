@@ -1,0 +1,20 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><link rel="stylesheet" href="zrodla/ramka.css">
+<style>
+body{margin:0;width:1280px;height:900px;background:#0D1220;position:relative;overflow:hidden;font-family:OS,OSx}
+.box{position:absolute;overflow:hidden;background-size:cover}
+.z{position:absolute;transform-origin:0 0}
+.cap{position:absolute;color:#fff;font:600 13px OS,OSx;background:#0A0F1CD9;padding:3px 9px;border-radius:4px;right:8px;bottom:3px}
+</style><body><script src="zrodla/ramka.js"></script><script>
+const K="../../_kit/", D="zrodla/tlo_bez_ramki.jpg", G="../_wspolne/tlo_gra_dzien.jpg";
+const kaplan={nick:"Boo",lvl:3,cls:"cleric",hp:317,max:317,kind:"mana",res:170,resMax:170,pet:"dragon",petLvl:3,petExp:.4,auto:[1,0,1]};
+const box=(x,y,w,h,bg,size,pos,cap,frames)=>`<div class="box" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url(${bg});background-size:${size};background-position:${pos}">${frames.map(([o,fx,fy,s])=>`<div class="z" style="left:${fx}px;top:${fy}px;transform:scale(${s})">${frame(o)}</div>`).join("")}${cap}</div>`;
+const c=(t,s="")=>`<div class="cap" style="${s}">${t}</div>`;
+document.body.insertAdjacentHTML("beforeend",
+ box(0,0,1280,418,D,"1680px auto","0 -110px",c("W grze, ×3: kapłan, mana")+c("PC ×1,18","left:912px;right:auto;bottom:370px")+c("Telefon ×0,75","left:912px;right:auto;bottom:178px"),
+  [[kaplan,34,44,3],[kaplan,912,62,1.18],[kaplan,912,254,.75]])+
+ box(0,424,637,235,K+"tlo_brama.jpg","1100px auto","-60px -60px",c("Wojownik, energia, niskie życie"),[[{nick:"Rogan",lvl:24,cls:"warrior",hp:412,max:2380,kind:"energy",res:86,resMax:120,pet:"fox",petLvl:7,petExp:.35,pvp:1},38,3,2]])+
+ box(643,424,637,235,G,"2400px auto","-560px -30px",c("Z tarczą"),[[{nick:"Elwira",lvl:52,cls:"mage",hp:2610,max:3420,shield:560,kind:"mana",res:1730,resMax:1980,pet:"duskwolf",petLvl:12,petExp:.8},38,3,2]])+
+ box(0,665,637,235,G,"2400px auto","-420px -20px",c("Bez zwierzaka"),[[{nick:"Dziki Tropiciel",lvl:8,cls:"hunter",hp:540,max:640,kind:"energy",res:100,resMax:100,auto:[0,1,1]},38,3,2]])+
+ box(643,665,637,235,K+"tlo_lot.jpg","1000px auto","-150px -40px",c("Długi nick, VIP, poziom 100"),[[{nick:"WielkiMistrzAldorian",vip:1,lvl:100,cls:"cleric",hp:18640,max:18640,kind:"mana",res:6420,resMax:7200,pet:"dragon",petLvl:30,petExp:1,auto:[1,1,1]},38,3,2]]));
+document.fonts.ready.then(fit);
+</script></body></html>

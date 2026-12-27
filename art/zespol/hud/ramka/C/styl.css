@@ -1,0 +1,6 @@
+@import url(../../_kit/fonts/fonts.css);
+@font-face{font-family:'Open Sans';font-weight:600;src:url(fonts/open-sans-latin-600-normal.woff2)}
+@font-face{font-family:'Open Sans';font-weight:700;src:url(fonts/open-sans-latin-700-normal.woff2)}
+@font-face{font-family:'Open Sans';font-weight:800;src:url(fonts/open-sans-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{overflow:hidden}svg{display:block}
+.n{font-family:'Open Sans';font-weight:800}.m{font-family:Merriweather;font-weight:700}

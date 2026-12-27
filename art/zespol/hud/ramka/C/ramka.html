@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="styl.css"><style>
+body{width:1280px;height:900px;background:#0d1220;position:relative;font-family:'Open Sans';color:#c5cede}
+#g{position:absolute;inset:0 0 auto 0;height:378px;background:url(tlo.jpg) -10px -40px/1400px auto;overflow:hidden}
+#g>div{position:absolute;left:30px;top:20px}
+.s{position:absolute;overflow:hidden}.s b{position:absolute;left:8px;top:3px;font-size:13px;font-weight:600;color:#fff;background:#0b1120;padding:1px 7px;border-radius:3px}
+.f{position:absolute}
+.sky{background:linear-gradient(#69a9cd,#cfd9dc)}.dark{background:linear-gradient(#0c1220,#1b2233)}.stone{background:linear-gradient(#b9ab95,#8b8172)}
+</style><div id="g"><div></div></div><script src="ramka.js"></script><script>
+document.fonts.load('700 14px Merriweather','aó').then(()=>Promise.all(['600','700','800'].map(w=>document.fonts.load(w+' 14px "Open Sans"')))).then(()=>{
+ document.querySelector('#g>div').innerHTML=frame(S.zwykly,2.8);
+ const put=(x,y,w,h,c,t,fr)=>document.body.insertAdjacentHTML('beforeend',`<div class="s ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${fr.map(([l,t2,s])=>`<div class="f" style="left:${l}px;top:${t2}px">${s}</div>`).join('')}</div>`);
+ const y1=384,y2=644,h=254;
+ put(0,y1,424,h,'sky','',[[2,10,frame(S.zwykly,2)]]); put(428,y1,424,h,'dark','',[[8,10,frame(S.low,2)]]); put(856,y1,424,h,'stone','',[[2,10,frame(S.tarcza,2)]]);
+ put(0,y2,404,h,'dark','',[[2,10,frame(S.bez,2)]]); put(408,y2,486,h,'sky','',[[8,10,frame(S.dlugi,2)]]);
+ put(898,y2,382,h,'stone','',[[8,4,frame(S.zwykly,1.18)],[8,156,frame(S.zwykly,.75)]]);
+ const cap=(x,y,t)=>document.body.insertAdjacentHTML('beforeend',`<div style="position:absolute;right:${1280-x}px;top:${y}px;font-size:13px;font-weight:600;color:#fff;background:#0b1120d0;padding:1px 7px">${t}</div>`);
+ cap(1280,356,'w grze');cap(424,616,'zwykły');cap(852,616,'niskie życie');cap(1280,616,'tarcza');cap(404,876,'bez zwierzaka');cap(894,876,'długi nick, VIP');cap(1280,876,'PC i telefon');
+ document.title=[...document.querySelectorAll('svg')].map(s=>s.dataset.w).join();
+});</script>
