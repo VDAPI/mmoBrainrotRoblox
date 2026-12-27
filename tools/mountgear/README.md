@@ -43,6 +43,12 @@ AO, normal from the painted relief), 9-10k triangles, same bones and GLB contrac
   Pieces that `share` a canvas take the size of the first one added: build the big ones first.
   `fitted(baked, frames)` = a set's last corrections after the fit (`SunLion.rise_over`: a plate that no pose lets the leather under it over),
   `finish(paths)` = of the maps (one metal for everything painted gold). Dents wider than 0.1 with a weak relief read as metal, fine grain as wood.
+- `lew_popiol.py` (Azgor's cinders, the lion's boss look) sits on the war and the sun set. Take from it: `crust` (a broken slab of any outline on any surface, its picture seen
+  from above, a real thickness with a lit foot), `slabs` (cells of a mantle: each slab reaches half way to its neighbours less half a gap, drawn on the plane that touches the body at
+  its seed; an outline drawn in the shell's own `cr` coordinates came out stretched on the rump), `lay_seam` (fire under the edge of the plate above), `crack`, `lay_horn`.
+  Gaps read at 35 studs from 0.13 on; over the bend of the rump they open by 0.15 of themselves, so ask for 0 there. A soft dark vignette makes cushions of slabs: the cooled
+  edge has a border of its own. Horns that rise outside |x| 1.5 above y 5.7 show past every rider and cape, clear of both by 1.3 (tips |x| 1.76, y 6.9, z -1.2).
+  The lion's right front paw is bound half to its hind leg (`1_Right_Limb_1`, in the dump of the mount itself) and tears off its shin in the trot and the gallop: no gear can hide it.
 - `kon_kupiec.py`: the merchant's set on that base, without armour (a rug and a saddlebag hide the old stirrups).
 - `kon_kosc.py`: the ivory palfrey (net of gold cords over the bare croup, swan cantle) on that base and the merchant's cloth. Take from it: `haunch` +
   `on` + `hind_bind` (a free surface over the hindquarters, lifted till no pose of the walk, trot or gallop puts the thigh through it; anything hung
