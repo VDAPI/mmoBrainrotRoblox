@@ -9381,3 +9381,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-27 (aury, właściciel: „aury wydają się nic nie zmieniać”): działały, ale były za słabe (krycie 1–6 u aur arenowych) i niska grafika zostawiała 1/3 cząstek. Każda z 24 ma teraz duży znak w płaszczyźnie postaci, stały krąg na ziemi i własne drobiny (`docs/zespol/postac/BRIEF-AURY-V3.md`, krycie do 45); niska grafika zostawia aurze ≥ 70% (`CosmeticStyles.LEAST`), warstwy `keep` startują od razu (`TextureLoad`, `PreviewFx`), a warstwy przy stopach liczą się od prawdziwej ziemi. Nieudany obraz efektu próbuje się wczytać jeszcze po 1, 2, 5 i 10 min.
 
 - 2026-12-27 (krążki ramki gracza, właściciel): zakręconą strzałkę wziął za „reset”, więc przycisk Auto ma napis „AUTO” równo na środku i stoi ostatni w rzędzie (PvP, zwierzak, Auto); bez zwierzaka dosuwa się w lewo. PvP: skrzyżowane miecze = chęć walki (włączone), sama tarcza = brak chęci (wyłączone); tak samo na przycisku telefonu.
+
+## 2026-12-27 postac: kafelki aur na nowym arkuszu
+- 24 kafelki aur rysuje `tools/postac/aury/kafelki.py` wprost z `CosmeticStyles` (ten sam rysownik co arkusze aur), klucze `aura_*_b`
+  (`UiArt.REDRAWN`) na `ui_shop_16`; do wgrania arkusza sklep pokazuje stare obrazki.
+- Po uwagach krytyka do kafelków także w grze: korona `aura_arena_crown` wyżej (obręcz nad głową), jaśniejsza chmura
+  `aura_arena_storm`, róże `aura_vip_bloodrose` w dwóch tonach.

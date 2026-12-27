@@ -459,8 +459,32 @@ UiArt.STAND_IN = table.freeze({
 	outfit_hunter_frostpeak = "outfit_lc_shade_night_b",
 } :: { [string]: string })
 
--- R16-R26: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.
+-- R16-R27: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.
 UiArt.REDRAWN = table.freeze({
+	"aura_ancestorfrost",
+	"aura_arena_crown",
+	"aura_arena_diamond",
+	"aura_arena_ember",
+	"aura_arena_frost",
+	"aura_arena_moon",
+	"aura_arena_season",
+	"aura_arena_storm",
+	"aura_cauldron",
+	"aura_champion",
+	"aura_ember",
+	"aura_frost",
+	"aura_gladiator",
+	"aura_gold",
+	"aura_s1_frostmist",
+	"aura_s1_starfrost",
+	"aura_s1_winterheart",
+	"aura_s2_duskmist",
+	"aura_s2_nightheart",
+	"aura_s2_starnight",
+	"aura_shadow",
+	"aura_valor",
+	"aura_vip_bloodrose",
+	"aura_vip_hearth",
 	"levelup_embers",
 	"levelup_frost",
 	"levelup_gatherer",

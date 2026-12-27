@@ -686,7 +686,6 @@ local STYLES: { [string]: Style } = {
 				locked = true,
 				keep = true,
 				color = 3,
-				tone = "#E8609A",
 			},
 			{
 				at = "shell",
@@ -707,7 +706,6 @@ local STYLES: { [string]: Style } = {
 				locked = true,
 				keep = true,
 				color = 3,
-				tone = "#E8609A",
 			},
 			{
 				at = "feet",
@@ -1221,7 +1219,7 @@ local STYLES: { [string]: Style } = {
 				spin = 12,
 				locked = true,
 				keep = true,
-				tone = "#40318F",
+				tone = "#6450C4",
 			},
 			{
 				at = "back",
@@ -1368,7 +1366,7 @@ local STYLES: { [string]: Style } = {
 		layers = {
 			{
 				at = "back",
-				shift = { -0.7, 1.35, -0.95 },
+				shift = { -0.7, 1.7, -0.95 },
 				texture = "darkSpark",
 				rate = 0.235,
 				life = { 4.6, 4.6 },
@@ -1386,7 +1384,7 @@ local STYLES: { [string]: Style } = {
 			},
 			{
 				at = "back",
-				shift = { 0.7, 1.35, -0.95 },
+				shift = { 0.7, 1.7, -0.95 },
 				texture = "darkSpark",
 				rate = 0.235,
 				life = { 4.6, 4.6 },
@@ -1404,7 +1402,7 @@ local STYLES: { [string]: Style } = {
 			},
 			{
 				at = "back",
-				shift = { 0, 1.45, -0.9 },
+				shift = { 0, 1.8, -0.9 },
 				texture = "darkSpark",
 				rate = 0.235,
 				life = { 4.6, 4.6 },
@@ -1422,7 +1420,7 @@ local STYLES: { [string]: Style } = {
 			},
 			{
 				at = "back",
-				shift = { 0, 0.8, -1 },
+				shift = { 0, 1.15, -1 },
 				texture = "bandSoft",
 				rate = 0.235,
 				life = { 4.6, 4.6 },

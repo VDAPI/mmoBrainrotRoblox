@@ -3300,11 +3300,23 @@
    "i": 38,
    "src": "tylko_2d/kosmetyki/aura_ancestorfrost.png"
   },
+  "kosmetyki/aura_ancestorfrost_b": {
+   "atlas": "shop",
+   "h": "cee0a8fdb645",
+   "i": 960,
+   "src": "tylko_2d/kosmetyki/aura_ancestorfrost_b.png"
+  },
   "kosmetyki/aura_arena_crown": {
    "atlas": "shop",
    "h": "a416f3f00b37",
    "i": 768,
    "src": "tylko_2d/kosmetyki/aura_arena_crown.png"
+  },
+  "kosmetyki/aura_arena_crown_b": {
+   "atlas": "shop",
+   "h": "931df5ec4aaf",
+   "i": 961,
+   "src": "tylko_2d/kosmetyki/aura_arena_crown_b.png"
   },
   "kosmetyki/aura_arena_diamond": {
    "atlas": "shop",
@@ -3312,11 +3324,23 @@
    "i": 769,
    "src": "tylko_2d/kosmetyki/aura_arena_diamond.png"
   },
+  "kosmetyki/aura_arena_diamond_b": {
+   "atlas": "shop",
+   "h": "e2d27c8949b2",
+   "i": 962,
+   "src": "tylko_2d/kosmetyki/aura_arena_diamond_b.png"
+  },
   "kosmetyki/aura_arena_ember": {
    "atlas": "shop",
    "h": "efeab0bf6df0",
    "i": 770,
    "src": "tylko_2d/kosmetyki/aura_arena_ember.png"
+  },
+  "kosmetyki/aura_arena_ember_b": {
+   "atlas": "shop",
+   "h": "15a0dd7998cd",
+   "i": 963,
+   "src": "tylko_2d/kosmetyki/aura_arena_ember_b.png"
   },
   "kosmetyki/aura_arena_frost": {
    "atlas": "shop",
@@ -3324,11 +3348,23 @@
    "i": 771,
    "src": "tylko_2d/kosmetyki/aura_arena_frost.png"
   },
+  "kosmetyki/aura_arena_frost_b": {
+   "atlas": "shop",
+   "h": "d08a932ea715",
+   "i": 964,
+   "src": "tylko_2d/kosmetyki/aura_arena_frost_b.png"
+  },
   "kosmetyki/aura_arena_moon": {
    "atlas": "shop",
    "h": "4bd0f06e8ed3",
    "i": 772,
    "src": "tylko_2d/kosmetyki/aura_arena_moon.png"
+  },
+  "kosmetyki/aura_arena_moon_b": {
+   "atlas": "shop",
+   "h": "1b4b44265fd4",
+   "i": 965,
+   "src": "tylko_2d/kosmetyki/aura_arena_moon_b.png"
   },
   "kosmetyki/aura_arena_season": {
    "atlas": "shop",
@@ -3336,11 +3372,23 @@
    "i": 39,
    "src": "tylko_2d/kosmetyki/aura_arena_season.png"
   },
+  "kosmetyki/aura_arena_season_b": {
+   "atlas": "shop",
+   "h": "78ba741d1a59",
+   "i": 966,
+   "src": "tylko_2d/kosmetyki/aura_arena_season_b.png"
+  },
   "kosmetyki/aura_arena_storm": {
    "atlas": "shop",
    "h": "1c17fa417eda",
    "i": 773,
    "src": "tylko_2d/kosmetyki/aura_arena_storm.png"
+  },
+  "kosmetyki/aura_arena_storm_b": {
+   "atlas": "shop",
+   "h": "6efb1c3fa999",
+   "i": 967,
+   "src": "tylko_2d/kosmetyki/aura_arena_storm_b.png"
   },
   "kosmetyki/aura_cauldron": {
    "atlas": "shop",
@@ -3348,11 +3396,23 @@
    "i": 774,
    "src": "tylko_2d/kosmetyki/aura_cauldron.png"
   },
+  "kosmetyki/aura_cauldron_b": {
+   "atlas": "shop",
+   "h": "d65b34ea2cad",
+   "i": 968,
+   "src": "tylko_2d/kosmetyki/aura_cauldron_b.png"
+  },
   "kosmetyki/aura_champion": {
    "atlas": "shop",
    "h": "17329f5a68ae",
    "i": 40,
    "src": "tylko_2d/kosmetyki/aura_champion.png"
+  },
+  "kosmetyki/aura_champion_b": {
+   "atlas": "shop",
+   "h": "0862018fbf90",
+   "i": 969,
+   "src": "tylko_2d/kosmetyki/aura_champion_b.png"
   },
   "kosmetyki/aura_ember": {
    "atlas": "shop",
@@ -3360,11 +3420,23 @@
    "i": 0,
    "src": "tylko_2d/kosmetyki/aura_ember.png"
   },
+  "kosmetyki/aura_ember_b": {
+   "atlas": "shop",
+   "h": "bf01f9739a38",
+   "i": 970,
+   "src": "tylko_2d/kosmetyki/aura_ember_b.png"
+  },
   "kosmetyki/aura_frost": {
    "atlas": "shop",
    "h": "8adc349e341e",
    "i": 1,
    "src": "tylko_2d/kosmetyki/aura_frost.png"
+  },
+  "kosmetyki/aura_frost_b": {
+   "atlas": "shop",
+   "h": "e538cd3b9a5b",
+   "i": 971,
+   "src": "tylko_2d/kosmetyki/aura_frost_b.png"
   },
   "kosmetyki/aura_gladiator": {
    "atlas": "shop",
@@ -3372,11 +3444,23 @@
    "i": 41,
    "src": "tylko_2d/kosmetyki/aura_gladiator.png"
   },
+  "kosmetyki/aura_gladiator_b": {
+   "atlas": "shop",
+   "h": "8fb13f7cf44a",
+   "i": 972,
+   "src": "tylko_2d/kosmetyki/aura_gladiator_b.png"
+  },
   "kosmetyki/aura_gold": {
    "atlas": "shop",
    "h": "14b1967b4126",
    "i": 2,
    "src": "tylko_2d/kosmetyki/aura_gold.png"
+  },
+  "kosmetyki/aura_gold_b": {
+   "atlas": "shop",
+   "h": "ea69ed0b05b8",
+   "i": 973,
+   "src": "tylko_2d/kosmetyki/aura_gold_b.png"
   },
   "kosmetyki/aura_s1_frostmist": {
    "atlas": "shop",
@@ -3384,11 +3468,23 @@
    "i": 775,
    "src": "tylko_2d/kosmetyki/aura_s1_frostmist.png"
   },
+  "kosmetyki/aura_s1_frostmist_b": {
+   "atlas": "shop",
+   "h": "2d9d41fb0bb3",
+   "i": 974,
+   "src": "tylko_2d/kosmetyki/aura_s1_frostmist_b.png"
+  },
   "kosmetyki/aura_s1_starfrost": {
    "atlas": "shop",
    "h": "317f089ce855",
    "i": 776,
    "src": "tylko_2d/kosmetyki/aura_s1_starfrost.png"
+  },
+  "kosmetyki/aura_s1_starfrost_b": {
+   "atlas": "shop",
+   "h": "0da6acc28e51",
+   "i": 975,
+   "src": "tylko_2d/kosmetyki/aura_s1_starfrost_b.png"
   },
   "kosmetyki/aura_s1_winterheart": {
    "atlas": "shop",
@@ -3396,11 +3492,23 @@
    "i": 42,
    "src": "tylko_2d/kosmetyki/aura_s1_winterheart.png"
   },
+  "kosmetyki/aura_s1_winterheart_b": {
+   "atlas": "shop",
+   "h": "41b540d59e7d",
+   "i": 976,
+   "src": "tylko_2d/kosmetyki/aura_s1_winterheart_b.png"
+  },
   "kosmetyki/aura_s2_duskmist": {
    "atlas": "shop",
    "h": "22e470bdfadd",
    "i": 777,
    "src": "tylko_2d/kosmetyki/aura_s2_duskmist.png"
+  },
+  "kosmetyki/aura_s2_duskmist_b": {
+   "atlas": "shop",
+   "h": "cc87c464027f",
+   "i": 977,
+   "src": "tylko_2d/kosmetyki/aura_s2_duskmist_b.png"
   },
   "kosmetyki/aura_s2_nightheart": {
    "atlas": "shop",
@@ -3408,11 +3516,23 @@
    "i": 778,
    "src": "tylko_2d/kosmetyki/aura_s2_nightheart.png"
   },
+  "kosmetyki/aura_s2_nightheart_b": {
+   "atlas": "shop",
+   "h": "43945dbc4b3b",
+   "i": 978,
+   "src": "tylko_2d/kosmetyki/aura_s2_nightheart_b.png"
+  },
   "kosmetyki/aura_s2_starnight": {
    "atlas": "shop",
    "h": "b99eef53b7be",
    "i": 779,
    "src": "tylko_2d/kosmetyki/aura_s2_starnight.png"
+  },
+  "kosmetyki/aura_s2_starnight_b": {
+   "atlas": "shop",
+   "h": "6b030d0e8992",
+   "i": 979,
+   "src": "tylko_2d/kosmetyki/aura_s2_starnight_b.png"
   },
   "kosmetyki/aura_shadow": {
    "atlas": "shop",
@@ -3420,11 +3540,23 @@
    "i": 3,
    "src": "tylko_2d/kosmetyki/aura_shadow.png"
   },
+  "kosmetyki/aura_shadow_b": {
+   "atlas": "shop",
+   "h": "b198b26e8f20",
+   "i": 980,
+   "src": "tylko_2d/kosmetyki/aura_shadow_b.png"
+  },
   "kosmetyki/aura_valor": {
    "atlas": "shop",
    "h": "e5c39fe34b36",
    "i": 43,
    "src": "tylko_2d/kosmetyki/aura_valor.png"
+  },
+  "kosmetyki/aura_valor_b": {
+   "atlas": "shop",
+   "h": "7f6e84b117db",
+   "i": 981,
+   "src": "tylko_2d/kosmetyki/aura_valor_b.png"
   },
   "kosmetyki/aura_vip_bloodrose": {
    "atlas": "shop",
@@ -3432,11 +3564,23 @@
    "i": 44,
    "src": "tylko_2d/kosmetyki/aura_vip_bloodrose.png"
   },
+  "kosmetyki/aura_vip_bloodrose_b": {
+   "atlas": "shop",
+   "h": "6748b3604ebd",
+   "i": 982,
+   "src": "tylko_2d/kosmetyki/aura_vip_bloodrose_b.png"
+  },
   "kosmetyki/aura_vip_hearth": {
    "atlas": "shop",
    "h": "223836bd40ac",
    "i": 45,
    "src": "tylko_2d/kosmetyki/aura_vip_hearth.png"
+  },
+  "kosmetyki/aura_vip_hearth_b": {
+   "atlas": "shop",
+   "h": "ea3e4182a468",
+   "i": 983,
+   "src": "tylko_2d/kosmetyki/aura_vip_hearth_b.png"
   },
   "kosmetyki/chatframe_ember": {
    "atlas": "shop",
@@ -8164,9 +8308,9 @@
    "z0": -324
   },
   "city": {
-   "size": 800,
-   "x0": -400,
-   "z0": -400
+   "size": 1200,
+   "x0": -600,
+   "z0": -600
   },
   "dungeon_ashen": {
    "size": 300,
@@ -9171,6 +9315,7 @@
   "ui_shop_13.png": "f166c3911b76",
   "ui_shop_14.png": "45661bdd5213",
   "ui_shop_15.png": "cc8e06c10b74",
+  "ui_shop_16.png": "72e0f40591c3",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",

@@ -19104,3 +19104,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## Aury v3 (2026-12-27)
 - 24 wpisy `aura_*` w `Data/CosmeticStyles` (4 drugie kolory w `Data/Cosmetics`), `Util/CosmeticLook`, `Vfx/TextureLoad`, `Vfx/PreviewFx`, `SettingsController`, kadr w `Wardrobe/Preview`; podgląd wielu aur `tools/postac/aury/przeglad.py`. Ikony aur w sklepie pokazują stary wygląd (nowy arkusz wymaga zgody). Nieobejrzane w Play.
+
+## 2026-12-27 postac: kafelki 24 aur
+Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/CosmeticStyles`, `Data/UiArt*`, `Logic/UiArt`
+(REDRAWN). Po wgraniu arkusza: id do `Data/UiArtSheets` i wpis w `UPLOADED` (`tests/uiart.spec.luau`).
