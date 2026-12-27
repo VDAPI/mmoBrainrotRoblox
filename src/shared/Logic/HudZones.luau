@@ -159,8 +159,10 @@ HudZones.FRAME_PC = table.freeze({
 	portrait = table.freeze({ w = 280, h = 98 }),
 	target = table.freeze({ w = 300, h = 66 }),
 	effects = 34,
-	auto = 32,
-	autoAt = table.freeze({ x = 127, y = 63 }),
+	auto = 32, -- its height; as wide as its word "AUTO" needs (owner 2026-12-27 took the turning arrow for a reset)
+	autoW = 46,
+	autoNoPet = 48, -- how far left it moves without a pet, so the row has no hole
+	autoAt = table.freeze({ x = 174, y = 63 }),
 	targetEffectsW = 196,
 	actions = table.freeze({ w = 96, h = 34 }),
 })
@@ -617,7 +619,7 @@ local function topLeft(w: number, h: number): Corner
 	local bar = actionBar(w, h, false)
 	return {
 		portrait = portrait,
-		auto = box(portrait.left + c.autoAt.x * k, portrait.top + c.autoAt.y * k, c.auto * k, c.auto * k),
+		auto = box(portrait.left + c.autoAt.x * k, portrait.top + c.autoAt.y * k, c.autoW * k, c.auto * k),
 		effects = effects,
 		popover = box(portrait.left, effects.bottom + GAP, HudZones.AUTO_POPOVER.w, HudZones.AUTO_POPOVER.h),
 		cast = centred(w / 2, bar.top - GAP - cast.h, cast.w, cast.h),

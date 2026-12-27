@@ -13430,6 +13430,7 @@ return {
 	["hud.vip"] = "VIP", -- the plaque after the name on the HUD portrait
 	["hud.portrait.hp"] = "Health",
 	["hud.portrait.shield"] = "Shield absorbs {value} more",
+	["hud.auto.short"] = "AUTO",
 	["hud.auto.part.lure"] = "Lure",
 	["hud.auto.part.grind"] = "Hunt",
 	["hud.auto.part.potion"] = "Potions",

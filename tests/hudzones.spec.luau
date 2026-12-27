@@ -440,7 +440,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 			end
 		end
 		near(busy.portrait, rect(22, 22, 352.4, 137.64))
-		near(busy.auto, rect(171.86, 96.34, 209.62, 134.1))
+		near(busy.auto, rect(227.32, 96.34, 281.6, 134.1))
 		T.expect(inside(busy.auto, busy.portrait)).toBe(true)
 		near(busy.effects, rect(22, 145.64, 352.4, 185.76))
 		near(busy.autoPopover, rect(22, 193.76, 192, 265.76))

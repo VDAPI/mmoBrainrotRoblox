@@ -69,9 +69,9 @@ local P = table.freeze({
 	resource = { y = 44, h = 14, w = 168 }, -- without its point (half its height)
 	row = 79, -- the middle of the discs
 	disc = 36,
-	pvp = { x = 101, w = 18, h = 21 },
-	auto = 143, -- HudZones.FRAME_PC.autoAt + auto / 2
-	pet = 186,
+	pvp = { x = 101, sign = 23 },
+	pet = 143,
+	auto = 197, -- the last of the row (owner 2026-12-27): the middle of HudZones.FRAME_PC.autoAt + autoW
 	rest = 16, -- walka-E's mark after the name (Hud/RestMark)
 	vip = { h = 16, pad = 10, gap = 6 },
 })
@@ -342,9 +342,9 @@ local function point(scope: Scope, full: Fusion.Computed<boolean>, color: Fusion
 	}
 end
 
--- P5 (critic R01: a target of at least 32 px): the PvP shield, the first disc of the row. Its colour is the zone's
--- (green safe, amber where a click switches, red always on; orange while switching, grey locked); crossed swords
--- on it while PvP is on, a tick while it is off. UI plan phase 2: a click in a yellow zone
+-- P5 (critic R01: a target of at least 32 px): the PvP sign, the first disc of the row. Its colour is the zone's
+-- (green safe, amber where a click switches, red always on; orange while switching, grey locked); owner 2026-12-27: crossed
+-- swords = ready to fight (PvP on, a red rim), a plain shield = not (off, in the zone's colour). UI plan phase 2: a click in a yellow zone
 -- switches (UI/PvpSwitch, the same request as the touch screens' toggle). Owner 2026-11-10 ("too much text"): its
 -- tooltip is one line, the state or the countdown ("Switching PvP: 7 s"); the zone's rules and, in a yellow zone,
 -- that the shield is the switch are its details. Package A review: a touch held for that tooltip
@@ -385,28 +385,6 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 		local s = use(state)
 		return s == "on" or s == "forced"
 	end)
-	local iconKey = UiArt.hudIcon("pvp")
-	local iconShown = ArtIcon.Shown(scope, iconKey)
-	local off = scope:Computed(function(use): boolean
-		return not use(on)
-	end)
-	local blades = scope:Computed(function(use): boolean
-		return use(on) and not use(iconShown)
-	end)
-	-- the marks drawn in code: the tick, and two crossed blades until the swords' icon loads
-	local function stroke(name: string, x: number, y: number, length: number, rotation: number, shown: any): Instance
-		return scope:New("Frame")({
-			Name = name,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, x, 0.45, y),
-			Size = UDim2.fromOffset(2.5, length),
-			Rotation = rotation,
-			BackgroundColor3 = Theme.Iron.Text,
-			Visible = shown,
-			ZIndex = 7,
-			[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 1) }),
-		})
-	end
 	local pressedAt: number? = nil
 	local button = scope:New("TextButton")({
 		Name = "PvpSwitch",
@@ -443,50 +421,24 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 				end),
 				5
 			),
-			scope:New("Frame")({
-				Name = "Shield",
+			ArtIcon(scope, {
+				Name = "Sign",
+				Key = scope:Computed(function(use): string?
+					return UiArt.hud(if use(on) then "pvp" else "slot_offhand")
+				end),
+				Glyph = scope:Computed(function(use): string
+					return if use(on) then "×" else "⬢"
+				end),
+				GlyphColor = scope:Computed(function(use): Color3
+					return if use(on) then Theme.Iron.Text else use(color)
+				end),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(P.pvp.w, P.pvp.h),
-				BackgroundColor3 = color,
-				ZIndex = 6,
-				[Children] = {
-					-- a shield: a flat top over a rounded bottom
-					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-					scope:New("UIGradient")({
-						Rotation = 90,
-						Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.55)),
-					}),
-					scope:New("Frame")({
-						Name = "Top",
-						Size = UDim2.fromScale(1, 0.5),
-						BackgroundColor3 = color,
-						BorderSizePixel = 0,
-						ZIndex = 6,
-						[Children] = scope:New("UIGradient")({
-							Rotation = 90,
-							Color = ColorSequence.new(
-								Theme.mix(Theme.Plain, Theme.Brass.Light, 0.2),
-								Theme.mix(Theme.Plain, Theme.Shade, 0.27)
-							),
-						}),
-					}),
-					ArtIcon.Image(scope, {
-						Name = "Swords",
-						Key = iconKey,
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromScale(0.5, 0.45),
-						Size = UDim2.fromOffset(15, 15),
-						Visible = on,
-						ZIndex = 7,
-					}),
-					stroke("Blade", 0, 0, 12, 45, blades),
-					stroke("Blade", 0, 0, 12, -45, blades),
-					stroke("TickShort", -3, 1.5, 5.5, -45, off),
-					stroke("TickLong", 1.5, 0, 9.5, 40, off),
-				},
+				Size = UDim2.fromOffset(P.pvp.sign, P.pvp.sign),
+				ZIndex = 7,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
 			}),
-		},
+		} :: any,
 	})
 	Tooltip.attach(
 		scope,
@@ -744,8 +696,7 @@ local function Portrait(scope: Scope, props: Props?): Instance
 	local petShown = PetRing.shown(scope)
 	local low = lowHpPulse(scope, hp, maxHp)
 	local frameId = State.Value({ "account", "cosmetics", "equipped", "frame" })
-	-- the Auto button stands in the row only on PC, while it shows and the player did not move or hide it; without it the
-	-- pet takes its place, so the row has no hole
+	-- the Auto button stands in the row only on PC, while it shows and the player did not move or hide it
 	local autoEntry = HudSlots.entry(scope, "auto")
 	local autoHere = scope:Computed(function(use): boolean
 		local entry = use(autoEntry)
@@ -906,8 +857,10 @@ local function Portrait(scope: Scope, props: Props?): Instance
 			scope:New("Frame")({
 				Name = "AutoEdge",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromOffset(P.auto, P.row),
-				Size = UDim2.fromOffset(P.disc + 3, P.disc + 3),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(P.auto - (if use(petShown) then 0 else HudZones.FRAME_PC.autoNoPet), P.row)
+				end),
+				Size = UDim2.fromOffset(HudZones.FRAME_PC.autoW + 7, HudZones.FRAME_PC.auto + 7),
 				BackgroundColor3 = INK,
 				Visible = autoHere,
 				ZIndex = 4,
@@ -916,9 +869,7 @@ local function Portrait(scope: Scope, props: Props?): Instance
 			pvpSwitch(scope, props and props.ShowModal),
 			-- owner 2026-12-15 (pets variant A), 2026-12-27: the pet's face, level and PD at the end of the row
 			PetRing.new(scope, {
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(if use(autoHere) then P.pet else P.auto, P.row)
-				end),
+				Position = UDim2.fromOffset(P.pet, P.row),
 				Visible = petShown,
 				Open = function()
 					local open = props and props.OpenPet

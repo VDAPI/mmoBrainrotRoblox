@@ -4,7 +4,7 @@
 -- the account has any of them (each of the three still shows only while it has time or is owned, never a dead
 -- button); a click opens the three as they were (state, time left, tooltip, Auto Potions' own panel), a second click
 -- closes them.
--- HUD R02 postac (audit hud.postac P4): the button is round and stands in the portrait medallion's lower right (the
+-- HUD R02 postac (audit hud.postac P4): the button is a round-ended plate with the word "AUTO" in the portrait's row of discs (the
 -- zone map's `auto`, HudZones.INSIDE.auto = "portrait"); three pips in it say which of Lure, Hunt and Potions runs (a
 -- lamp-amber pip each), the rim turns amber while any runs or the panel is open, and its tooltip names the running
 -- ones. When the player moved the portrait (Układ HUD) and not the button, the button follows the portrait.
@@ -16,7 +16,6 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local AutoGrindButton = require(script.Parent.AutoGrindButton)
 local AutoPotionButton = require(script.Parent.AutoPotionButton)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -24,6 +23,7 @@ local HudLayout = require(ReplicatedStorage.Shared.Logic.HudLayout)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local LureButton = require(script.Parent.LureButton)
+local PetRing = require(script.Parent.PetRing)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Scale = require(script.Parent.Parent.Parent.Scale)
@@ -31,7 +31,6 @@ local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -132,7 +131,18 @@ local function AutoGroup(scope: Scope, buttonShown: Fusion.Value<boolean>?): { I
 		)
 		return { x = px + frame.autoAt.x * s * k, y = py + frame.autoAt.y * s * k, s = s }
 	end)
-	local builtIn = PhoneLayout.Position(scope, "auto", HudSlots.at(scope, "auto"))
+	-- without a pet the last disc of the portrait's row closes up to the PvP sign (PC, its built-in place)
+	local petShown = PetRing.shown(scope)
+	local closeUp = scope:Computed(function(use): number
+		if use(petShown) or use(PhoneLayout.Compact) or use(HudSlots.Zones).topLeft ~= true then
+			return 0
+		end
+		return frame.autoNoPet * HudZones.frameScale(use(Scale.HudSize).X, false)
+	end)
+	local zoneAt = PhoneLayout.Position(scope, "auto", HudSlots.at(scope, "auto"))
+	local builtIn = scope:Computed(function(use): UDim2
+		return use(zoneAt) - UDim2.fromOffset(use(closeUp), 0)
+	end)
 	local size = PhoneLayout.Size(scope, "auto", HudSlots.sizeOf(scope, "auto"))
 
 	-- the panel hangs from the button: PC at `autoPopover` (as an offset from `auto`), a phone right of the button
@@ -144,7 +154,7 @@ local function AutoGroup(scope: Scope, buttonShown: Fusion.Value<boolean>?): { I
 			return UDim2.fromOffset(auto.w + Theme.Padding.Small, 0)
 		end
 		local a, b = use(popoverAt), use(autoAt)
-		return UDim2.fromOffset(a.X.Offset - b.X.Offset, a.Y.Offset - b.Y.Offset)
+		return UDim2.fromOffset(a.X.Offset - b.X.Offset + use(closeUp), a.Y.Offset - b.Y.Offset)
 	end)
 	local zoneSize = HudSlots.sizeOf(scope, "autoPopover")
 	local panelSize = scope:Computed(function(use): UDim2
@@ -175,12 +185,11 @@ local function AutoGroup(scope: Scope, buttonShown: Fusion.Value<boolean>?): { I
 		)
 	end
 
-	local iconKey = UiArt.hudIcon("auto")
 	local button = scope:New("TextButton")({
 		Name = "AutoButton",
 		Position = scope:Computed(function(use): UDim2
 			local f = use(follow)
-			return if f then UDim2.fromOffset(f.x, f.y) else use(builtIn)
+			return if f then UDim2.fromOffset(f.x - use(closeUp) * f.s, f.y) else use(builtIn)
 		end),
 		Size = size,
 		BackgroundColor3 = Theme.Plain,
@@ -228,19 +237,16 @@ local function AutoGroup(scope: Scope, buttonShown: Fusion.Value<boolean>?): { I
 					return if use(hovered) then Theme.Brass.Bright else Theme.Brass.Line
 				end),
 			}),
-			ArtIcon(scope, {
-				Name = "Icon",
-				Key = iconKey,
-				Glyph = "A",
-				GlyphColor = Theme.Iron.Heading,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.42),
-				Size = UDim2.fromScale(0.56, 0.56),
-				Transparency = scope:Computed(function(use): number
-					return if use(lit) then 0 else 0.3
-				end),
+			-- its word instead of a picture: the turning arrow read as "reset" (owner 2026-12-27)
+			scope:New("TextLabel")({
+				Name = "Word",
+				Size = UDim2.fromScale(1, 1), -- in the very middle; the pips fit under it
+				BackgroundTransparency = 1,
+				Text = Text.T(scope, "hud.auto.short"),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Caption,
+				TextColor3 = Theme.Iron.Text,
 				ZIndex = 6,
-				Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Small },
 			}),
 			scope:New("Frame")({
 				Name = "Pips",

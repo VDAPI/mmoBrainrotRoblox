@@ -128,7 +128,7 @@ local function PvpToggle(scope: Scope, props: Props?): Instance
 		return if use(isOn) then Theme.Iron.Text else Theme.Iron.Heading
 	end)
 	local art = scope:Computed(function(use): string
-		return if use(novice) then SHIELD_ART else ART
+		return if use(isOn) then ART else SHIELD_ART -- owner 2026-12-27: swords = on, a shield = off
 	end)
 	local artShown = ArtIcon.Shown(scope, art)
 	local button = scope:New("TextButton")({
@@ -161,7 +161,7 @@ local function PvpToggle(scope: Scope, props: Props?): Instance
 			if use(artShown) or UiArtState.waiting(use, use(art)) then
 				return ""
 			end
-			return if use(novice) then "⬢" else "×"
+			return if use(isOn) then "×" else "⬢"
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Title,
