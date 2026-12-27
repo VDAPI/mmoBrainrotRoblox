@@ -6355,7 +6355,7 @@ return {
 	["calendar.now"] = "now",
 	["calendar.more"] = "ⓘ Week and news",
 	["calendar.week"] = "This week:",
-	["calendar.hourly"] = "Invasion and Wandering Champion: each every 4 hours, at :40",
+	["calendar.hourly"] = "Invasion, Champion: every 4 h",
 	["calendar.log"] = "Recent announcements:",
 	["calendar.merchant"] = "Radoslaw the merchant",
 	["calendar.place.bloodmoon"] = "Duskwood, Ashen, Frostpeak",

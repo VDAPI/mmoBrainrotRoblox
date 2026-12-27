@@ -6353,7 +6353,7 @@ return {
 	["calendar.now"] = "trwa",
 	["calendar.more"] = "ⓘ Tydzień i ogłoszenia",
 	["calendar.week"] = "Ten tydzień:",
-	["calendar.hourly"] = "Inwazja i Wędrowny czempion: każde co 4 godz., o :40",
+	["calendar.hourly"] = "Inwazja i czempion: co 4 godz.",
 	["calendar.log"] = "Ostatnie ogłoszenia:",
 	["calendar.merchant"] = "Kupiec Radosław",
 	["calendar.place.bloodmoon"] = "Bór, Pustkowia, Szczyty",
