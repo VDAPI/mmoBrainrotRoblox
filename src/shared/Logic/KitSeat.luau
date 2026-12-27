@@ -94,7 +94,8 @@ function KitSeat.houseFit(
 	end
 	local scale = math.min(front / fw, depth / fd)
 	local stretch = math.clamp(front / (fw * scale), 1, math.max(1, most or KitSeat.STRETCH_MAX))
-	return scale, stretch, (depth - fd * scale) / 2
+	-- 2026-12-27: was +, so a shallow house stood back from the street and its sign, lamp and goods hung in the air
+	return scale, stretch, -(depth - fd * scale) / 2
 end
 
 -- The lowest and the highest drawn ground under a round base of radius `r` at (x, z): its middle, half way out and

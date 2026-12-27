@@ -646,6 +646,7 @@ local CEMETERY: { Shape } = { { box = boxOf(city.cemetery, 0), poly = city.cemet
 -- W28: the Ristalle's square (sand + stands) plus `margin` studs around it. The colosseum stands on its own stone
 -- foundation there (Logic/TownGen/Specials arena); the ground around it is paved, so no grass, tufts or flowers grow
 -- through its floor or against its walls (DecorController skips the whole square with ARENA_MARGIN).
+local ARENA_CORNER = 98 -- |x| + |z| at its cut corners
 TownTerrain.ARENA_MARGIN = 4 -- the nearest gardens start 4.8 studs off the stands
 function TownTerrain.inArena(x: number, z: number, margin: number?): boolean
 	local a = city.arena
@@ -680,8 +681,13 @@ function TownTerrain.materialAt(
 	if math.abs(x - arena.x) <= arena.half and math.abs(z - arena.z) <= arena.half then
 		return "Sand"
 	end
-	if TownTerrain.inArena(x, z, TownTerrain.ARENA_MARGIN) then
-		return "Pavement" -- W28: the colosseum's forecourt (no grass against its walls)
+	-- W28: under the colosseum's walls and floor; the building is an octagon, so not at the square's corners (the road
+	-- round it is paving in Data/Town/city)
+	if
+		TownTerrain.inArena(x, z, TownTerrain.ARENA_MARGIN)
+		and math.abs(x - arena.x) + math.abs(z - arena.z) <= ARENA_CORNER
+	then
+		return "Pavement"
 	end
 	local inside = TownGeom.inPoly(city.wall, x, z)
 	if inside then

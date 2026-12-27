@@ -25,7 +25,7 @@ local spots: { [string]: Types.Spot } = {
 	-- S126: by the Ristalle's way out (south), off the spectators' path, facing the gate; no `at`
 	arenamaster = { x = 284, z = -108, facing = 135 },
 	-- S134k: the Huntmaster beside the contract board (the board's model spot, Town/models tablica)
-	huntmaster = { x = 188, z = -32, facing = 200 },
+	huntmaster = { x = 175, z = -32, facing = 200 },
 	-- S160k: the Portal Master in the Ring of the Waystones inside the Merchants' Gate (the model's spot)
 	portalmaster = { x = 404, z = 26, facing = 270 },
 	-- owner 2026-12-08 (POPRAWKI1 #14): the Monk of Oblivion across from the Portal Master; 2026-12-22 (miasto R14): on

@@ -5,8 +5,8 @@
 -- here in slices of a few milliseconds per frame, then shown from an EditableImage (moved into plain DataModel
 -- content when the engine allows, which frees the editable-memory budget). Until it is ready, or where the device
 -- refuses an EditableImage, the views keep the sketch.
--- One job runs at a time: the last map asked for first (the minimap asks for the map the character is on, the world
--- map for the map it shows, `urgent` = a bigger slice while the window waits). A picture starts at SIZES[1] pixels per
+-- One job runs at a time: the last map asked for first (the world map's drawn fallback, WorldMap/Ground: the map in the
+-- middle of its view, `urgent` = a bigger slice while the window waits). A picture starts at SIZES[1] pixels per
 -- side; on a device that rendered it fast (under SHARPEN[k] seconds of work per pixel) it is redrawn at the next size
 -- in the background and swapped in when done (a phone keeps the first, a PC goes on to 1024: crisp at the closest
 -- zooms). At most KEEP maps keep a picture (the least recently asked one goes first, never the one asked for last).

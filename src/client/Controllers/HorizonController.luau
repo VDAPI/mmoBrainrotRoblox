@@ -4,6 +4,8 @@
 -- landmarks, ReplicatedStorage.Assets.Kit) among them. Rebuilt when the map, the phase or the graphics level changes;
 -- the low level gets the coarse ring. Looks only. Open world S1: pieces over the neighbour map or a walked way are left
 -- out, and a walk across (no loading screen) swaps the ring at once.
+-- 2026-12-27: the far vistas are a set of their own (`buildFar`): a walk between two maps that see the same mountains
+-- (Horizons `vistas`: the city and the Meadows) swaps the ring and leaves them standing.
 -- Night perf pass: the ring is built over a few frames (BUILD_BUDGET seconds of part creation per frame; a ring is
 -- ~150-450 parts and a few landmark clones), so the walk across a seam does not build it in one frame.
 
@@ -24,8 +26,11 @@ HorizonController.Name = "HorizonController"
 HorizonController.Deps = { "WorldController" }
 
 local WorldController: any
-local folder: Folder
+local folder: Folder -- the map's ring
+local farFolder: Folder -- the far vistas, those on their way out too
 local shown: string? = nil -- "<map>|<low>" being shown
+local farShown: string? = nil -- the map whose far vistas stand
+local farModel: Folder? = nil
 
 local CHECK_EVERY = 1
 local BUILD_BUDGET = 0.002
@@ -39,7 +44,7 @@ local function low(): boolean
 end
 
 -- The vistas pulled toward the camera (Horizons `pull`): each part with its place for a camera at the world's origin.
-type Pulled = { root: Instance, share: number, parts: { BasePart }, home: { CFrame }, at: Vector3? }
+type Pulled = { root: Instance, def: Horizons.Horizon, parts: { BasePart }, home: { CFrame }, at: Vector3? }
 local pulled: { Pulled } = {}
 
 local function follow()
@@ -54,11 +59,7 @@ local function follow()
 			table.remove(pulled, i)
 		elseif #vista.parts > 0 and (not vista.at or (vista.at - eye).Magnitude >= PULL_STEP) then
 			vista.at = eye
-			local shift = Vector3.new(
-				HorizonGen.pull(0, eye.X, vista.share),
-				HorizonGen.pull(0, eye.Y, vista.share),
-				HorizonGen.pull(0, eye.Z, vista.share)
-			)
+			local shift = Vector3.new(HorizonGen.drift(vista.def, eye.X, eye.Y, eye.Z))
 			local places = table.create(#vista.home)
 			for k, home in vista.home do
 				places[k] = home + shift
@@ -161,18 +162,15 @@ local function fade(vista: Instance, out: boolean)
 end
 
 local function clear()
-	for _, child in folder:GetChildren() do
-		local vista = child:FindFirstChild("Far")
-		if vista then
-			vista.Name = "FarLeaving"
-			vista.Parent = folder
-			fade(vista, true)
-		end
-		if child.Name ~= "FarLeaving" then
-			child:Destroy()
-		end
-	end
+	folder:ClearAllChildren()
 	shown = nil
+end
+
+local function clearFar()
+	if farModel then
+		fade(farModel, true)
+	end
+	farModel, farShown = nil, nil
 end
 
 -- True when every `far` landmark's model is in the kit (else the far arcs' plain massifs stand in for them).
@@ -190,21 +188,28 @@ local function farModels(def: Horizons.Horizon): boolean
 	return any
 end
 
--- Builds the ring of `mapId` for the key `key` (= `shown`), yielding a frame whenever BUILD_BUDGET is spent; stops when
--- `shown` changes meanwhile (a clear).
-local function build(mapId: string, isLow: boolean, key: string)
-	local map = Maps.get(mapId)
-	local def = Horizons.get(mapId)
-	if not map or not def then
-		return
+-- A part already at `share` of its size joins the set `set`: its place moves with the camera from now on.
+local function pullPart(set: Pulled, p: BasePart)
+	if (set.def.pull or 1) < 1 then
+		table.insert(set.parts, p)
+		table.insert(set.home, p.CFrame)
+		set.at = nil
 	end
-	local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
-	local model = Instance.new("Model")
-	model.Name = `Horizon_{mapId}`
-	model.Parent = folder
+end
+
+local function pulledSet(root: Instance, def: Horizons.Horizon): Pulled
+	local set: Pulled = { root = root, def = def, parts = {}, home = {} }
+	if (def.pull or 1) < 1 then
+		table.insert(pulled, set)
+	end
+	return set
+end
+
+-- A pace for a build: call it after every piece; it yields a frame whenever BUILD_BUDGET is spent and answers whether
+-- the build should go on (`alive`). `done` ends it.
+local function pacer(alive: () -> boolean): (() -> boolean, () -> ())
 	local started = os.clock()
 	local probe = FrameProbe.start()
-	-- true when the build should go on (after a frame's yield when the budget is spent)
 	local function pace(): boolean
 		if os.clock() - started < BUILD_BUDGET then
 			return true
@@ -213,49 +218,35 @@ local function build(mapId: string, isLow: boolean, key: string)
 		task.wait()
 		started = os.clock()
 		probe = FrameProbe.start()
-		return shown == key and model.Parent == folder
+		return alive()
 	end
+	return pace, function()
+		FrameProbe.stop("Horizon.build", probe)
+	end
+end
+
+-- Builds the far vistas of `mapId` (the kit's massifs, or the far arcs' plain ones) and fades them in.
+local function buildFar(mapId: string)
+	local map = Maps.get(mapId)
+	local def = Horizons.get(mapId)
+	if not map or not def then
+		return
+	end
+	local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
 	local far = Instance.new("Folder")
 	far.Name = "Far"
-	far.Parent = model
-	local massifs = farModels(def)
+	far.Parent = farFolder
+	farModel = far
+	local pace, done = pacer(function()
+		return farModel == far
+	end)
 	local share = def.pull or 1
-	local vista: Pulled = { root = far, share = share, parts = {}, home = {} }
-	local near: Pulled = { root = model, share = share, parts = {}, home = {} }
-	if share < 1 then
-		table.insert(pulled, vista)
-		table.insert(pulled, near)
-	end
-	-- a part already at `share` of its size, its place still to be moved with the camera
-	local function pull(set: Pulled, p: BasePart)
-		if share < 1 then
-			table.insert(set.parts, p)
-			table.insert(set.home, p.CFrame)
-			set.at = nil
-		end
-	end
-	for _, piece in HorizonGen.pieces(mapId, isLow) do
-		if piece.far and massifs then
-			continue
-		end
-		-- open world S1: no painted land over the neighbour map or a walked way (Logic/WorldRegions.covered)
-		local pad = math.max(piece.sx, piece.sz) / 2 + COVER_PAD
-		if piece.far then
-			local p = part(piece, origin)
-			p.Transparency = 1
-			p.Size *= share
-			p.CFrame = p.CFrame.Rotation + p.Position * share
-			p.Parent = far
-			pull(vista, p)
-		elseif not WorldRegions.covered(origin.X + piece.x, origin.Z + piece.z, mapId, pad) then
-			part(piece, origin).Parent = model
-		end
-		if not pace() then
-			return
-		end
-	end
-	for _, mark in def.landmarks do
-		if mark.far and massifs then
+	local set = pulledSet(far, def)
+	if farModels(def) then
+		for _, mark in def.landmarks do
+			if not mark.far then
+				continue
+			end
 			local template, height = KitAssets.model(mark.model)
 			local copy = (template :: Model):Clone()
 			copy:ScaleTo(mark.height / height * share)
@@ -273,7 +264,7 @@ local function build(mapId: string, isLow: boolean, key: string)
 					p.CanTouch = false
 					p.CastShadow = false
 					p.Transparency = 1
-					pull(vista, p)
+					pullPart(set, p)
 				end
 			end
 			copy.Parent = far
@@ -281,24 +272,69 @@ local function build(mapId: string, isLow: boolean, key: string)
 				return
 			end
 		end
+	else
+		for _, piece in HorizonGen.pieces(mapId) do
+			if not piece.far then
+				continue
+			end
+			local p = part(piece, origin)
+			p.Transparency = 1
+			p.Size *= share
+			p.CFrame = p.CFrame.Rotation + p.Position * share
+			p.Parent = far
+			pullPart(set, p)
+			if not pace() then
+				return
+			end
+		end
 	end
-	if #far:GetChildren() > 0 then
-		fade(far, false)
+	fade(far, false)
+	done()
+end
+
+-- Builds the ring of `mapId` for the key `key` (= `shown`), without its far vistas; stops when `shown` changes meanwhile
+-- (a clear).
+local function build(mapId: string, isLow: boolean, key: string)
+	local map = Maps.get(mapId)
+	local def = Horizons.get(mapId)
+	if not map or not def then
+		return
+	end
+	local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
+	local model = Instance.new("Model")
+	model.Name = `Horizon_{mapId}`
+	model.Parent = folder
+	local pace, done = pacer(function()
+		return shown == key and model.Parent == folder
+	end)
+	local share = def.pull or 1
+	local near = pulledSet(model, def)
+	for _, piece in HorizonGen.pieces(mapId, isLow) do
+		if piece.far then
+			continue
+		end
+		-- open world S1: no painted land over the neighbour map or a walked way (Logic/WorldRegions.covered)
+		local pad = math.max(piece.sx, piece.sz) / 2 + COVER_PAD
+		if not WorldRegions.covered(origin.X + piece.x, origin.Z + piece.z, mapId, pad) then
+			part(piece, origin).Parent = model
+		end
+		if not pace() then
+			return
+		end
 	end
 	for _, mark in def.landmarks do
 		if mark.far then
 			continue
 		end
 		local template, height = KitAssets.model(mark.model)
-		local mx, mz = HorizonGen.at(mark.deg, mark.dist)
-		if template and height > 0 and WorldRegions.covered(origin.X + mx, origin.Z + mz, mapId, COVER_PAD) then
+		local x, z = HorizonGen.at(mark.deg, mark.dist)
+		if template and height > 0 and WorldRegions.covered(origin.X + x, origin.Z + z, mapId, COVER_PAD) then
 			template = nil
 		end
 		if template and height > 0 then
 			local copy = template:Clone()
 			local scale = if mark.vista then share else 1
 			copy:ScaleTo(mark.height / height * scale)
-			local x, z = HorizonGen.at(mark.deg, mark.dist)
 			copy:PivotTo(
 				CFrame.new((origin + Vector3.new(x, def.groundY - mark.height * 0.04, z)) * scale)
 					* CFrame.Angles(0, math.rad(mark.turn or 0), 0)
@@ -307,7 +343,7 @@ local function build(mapId: string, isLow: boolean, key: string)
 				for _, p in copy:GetDescendants() do
 					if p:IsA("BasePart") then
 						p.Anchored = true
-						pull(near, p)
+						pullPart(near, p)
 					end
 				end
 			end
@@ -320,7 +356,7 @@ local function build(mapId: string, isLow: boolean, key: string)
 			return
 		end
 	end
-	FrameProbe.stop("Horizon.build", probe)
+	done()
 end
 
 local function check()
@@ -329,8 +365,15 @@ local function check()
 	if type(mapId) ~= "string" or not playing or WorldController.IsLoading() or not Horizons.get(mapId) then
 		if shown then
 			clear()
+			clearFar()
 		end
 		return
+	end
+	local vistas = HorizonGen.vistasOf(mapId)
+	if vistas ~= farShown then
+		clearFar()
+		farShown = vistas
+		task.spawn(buildFar, vistas)
 	end
 	local isLow = low()
 	local key = `{mapId}|{isLow}`
@@ -347,6 +390,9 @@ function HorizonController.Init(registry)
 	folder = Instance.new("Folder")
 	folder.Name = "Vaelthorn_Horizon"
 	folder.Parent = Workspace
+	farFolder = Instance.new("Folder")
+	farFolder.Name = "Vaelthorn_HorizonFar"
+	farFolder.Parent = Workspace
 end
 
 function HorizonController.Start()

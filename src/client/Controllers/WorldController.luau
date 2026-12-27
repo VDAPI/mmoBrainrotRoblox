@@ -612,10 +612,10 @@ end
 -- Loading screen ---------------------------------------------------------------------------------
 
 -- start-R02 wczytywanie (audit P1-P8): the travel screen is the "Gate" of the join screen (ReplicatedFirst/Gate): the
--- map's name like a road sign, its levels and zone, the front face of its painted sky under the navy shade, a bar and,
--- on a longer trip only, a one-line tip (P6). While the join screen covers the entry it shows nothing of its own: the
+-- same logo, city gate and iron panel (owner 2026-12-27), with the map's name, its levels and zone and, on a longer trip
+-- only, a one-line tip (P6). While the join screen covers the entry it shows nothing of its own: the
 -- join screen takes the map's name and stays until the transition ends (P3, ScreenController). A death respawn is a
--- short dark "Respawning..." (P8). VaelInTransit (a local player attribute) is true from MapTransition(map) to
+-- short "Respawning..." under the logo (P8). VaelInTransit (a local player attribute) is true from MapTransition(map) to
 -- MapTransition(nil); ScreenController waits for it before the join screen goes.
 
 local TRANSIT_ATTRIBUTE = "VaelInTransit"
@@ -637,27 +637,15 @@ local function joinCovering(): boolean
 	return join ~= nil and join.isShown() and Players.LocalPlayer:GetAttribute("VaelUiReady") ~= true
 end
 
--- The front face of the map's painted sky (its night one first: the cool dusk), else the Gate's own backdrop.
-local function mapBackdrop(mapId: string): number
-	local look = MapLooks.of(mapId)
-	for _, key in { look.paintedNight or "", look.painted or "" } do
-		local sky = MapLooks.paintedSkies[key]
-		if sky and sky.ids.ft > 0 then
-			return sky.ids.ft
-		end
-	end
-	return if Gate.Data.BACKDROP > 0 then Gate.Data.BACKDROP else Gate.Data.FALLBACK_BACKDROP
-end
-
--- The map's name, its levels and zone, the zone's colour.
-local function mapHeadline(map: Maps.MapDef): (string, string, Color3)
+-- The map's name (none for the city: the logo above says "Vaelthorn"), its levels and zone, the zone's colour.
+local function mapHeadline(map: Maps.MapDef): (string?, string, Color3)
 	local zone = Text.now(`zone.{map.zone}`)
 	local sub = if map.id == "city" then zone else `{map.minLevel}–{map.maxLevel} · {zone}`
 	local color = if map.zone == "red"
 		then Theme.ZoneText.Red
 		elseif map.zone == "yellow" then Theme.ZoneText.Yellow
 		else Theme.ZoneText.Green
-	return Text.now(map.nameKey), sub, color
+	return if map.id == "city" then nil else Text.now(map.nameKey), sub, color
 end
 
 -- A tip of the character's pool (P4: beginner up to level 15), without PC keys on a touch screen.
@@ -719,23 +707,20 @@ local function showLoading(mapId: string?, reason: string?)
 	local title, sub, color = mapHeadline(map)
 	if joinCovering() then
 		if reason ~= "respawn" then
-			local join = Gate.join :: Gate.Gate
-			join.setMap(title, sub, color)
-			join.setBackdrop(mapBackdrop(map.id))
+			(Gate.join :: Gate.Gate).setMap(title, sub, color)
 		end
 		return
 	end
 	tipAt = nil
 	screen.setTip(nil)
 	if reason == "respawn" then
-		-- P8: no road sign for the same map; the map's name only when the respawn moves to another one
-		screen.setNotice(Text.now("loading.respawn"), if map.id ~= appliedMap then title else nil)
-		screen.setBackdrop(nil)
+		-- P8: the map's name only when the respawn moves to another one
+		screen.setMap(if map.id ~= appliedMap then title else nil, Text.now("loading.respawn"))
 		screen.setPanel(false, false)
 	else
 		screen.setMap(title, sub, color)
-		screen.setBackdrop(mapBackdrop(map.id))
-		screen.setPanel(true, false)
+		screen.setStatus(Text.now("loading.world"))
+		screen.setPanel(true, true)
 		local from = os.clock()
 		screen.setProgress(0.05)
 		screen.setGoal(function(): number

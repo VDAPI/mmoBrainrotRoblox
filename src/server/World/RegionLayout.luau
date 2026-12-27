@@ -192,14 +192,9 @@ function RegionLayout.build(ctx: Build.Context, options: Options)
 		Build.questAnchor(ctx, anchor.id, anchor.x, anchor.z, anchor.y)
 	end
 
-	-- Sketch: the cliffs and mountains of the free edge as broad bands past it, then the generator's terrain shapes
-	-- and buildings.
+	-- Sketch: the generator's terrain shapes and buildings. (2026-12-27: no bands for the mountains past the edge: with
+	-- the maps joined into one world they lay over the neighbours.)
 	if rim then
-		for _, band in { { 50, 100 }, { 140, 100 }, { 230, 100 }, { 320, 100 } } do
-			for _, line in rim.contour(band[1], 16) do
-				Build.sketchLine(ctx, line, band[2], "ravineWall")
-			end
-		end
 		rim.forget()
 	end
 	for _, shape in gen.sketch() do

@@ -8,16 +8,15 @@
 -- Roblox's 58-px top bar showed 1.8) takes compact 58-px rows, a 44-px item and a 44-px "Wykuj"
 -- (Logic/GearLayout.smithCraft from the view's measured size, UI/ViewSize). The gold stands left of "Wykuj" on the
 -- name's line (red when short, like a missing material), so the materials keep one line on a 667-px phone.
--- Owner 2026-12-10: recipes make Unique or Heroic items with random bonuses (Data/Crafting); the footer's rarity
--- button switches between the two lists, the name takes the rarity's colour.
--- Owner 2026-12-11 ("Heroic and Legendary at the smith too, make it nicer, expensive"): four rarity pills under the
--- slot tabs (Unique, Heroic, Legendary, Mythic) in their frame colours replace the footer toggle; a row wears its
--- rarity (accent bar, tinted gradient, stroke from Legendary up, the name in the rarity's bright colour on the dark
--- board); material chips size to their text (up to four on a row); an empty list says why (Legendary from level 10,
--- Mythic only chest armour from level 20).
+-- Owner 2026-12-10: recipes make Unique, Heroic (12-11: Legendary, Mythic) items with random bonuses (Data/Crafting).
+-- Owner 2026-12-11: a row wears its rarity (accent bar, tinted gradient, stroke from Legendary up, the name in the
+-- rarity's bright colour on the dark board); material chips size to their text (up to four on a row).
+-- Owner 2026-12-27 ("no switching between unique / heroic / legendary, all at once, sorted in the view"): one list, the
+-- recipes of the level under a header per rarity, lowest first; a rarity without recipes there has no header. Gold and
+-- materials recolour in place, so forging never rebuilds the longer list or moves its scroll.
 -- Owner 2026-12-15: the forge's crafters each show only their slots (Data/Crafting.CRAFTERS: the weaponsmith weapons
 -- and off-hands, the armourer helmet / chest / gloves / boots, the jeweller necklace / ring / talisman) as the slot
--- tabs, and only the rarity pills their slots have recipes of (the Mythic pill only at the armourer).
+-- tabs.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -49,10 +48,6 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- the smith's view on PC (under its tabs, above its footer) until it is measured
 local AREA_PC = { w = 816, h = 448 }
--- the rarity pills' strip under the slot tabs (GearLayout.smithCraft puts the list under it; on a low phone no strip
--- and the footer's button cycles the rarity)
-local STRIP = GearLayout.CRAFT.strip
-local PILL_W = 132
 
 type SlotGroup = { id: string, slots: { [string]: boolean } }
 
@@ -69,23 +64,9 @@ local function groupsOf(crafter: string): { SlotGroup }
 	return out
 end
 
--- the rarities the crafter has any recipe of, in Crafting.RARITIES order
-local function raritiesOf(groups: { SlotGroup }): { number }
-	local has: { [number]: boolean } = {}
-	for _, recipe in Crafting.list do
-		for _, group in groups do
-			if group.slots[recipe.slot] then
-				has[recipe.rarity] = true
-			end
-		end
-	end
-	local out = {}
-	for _, r in Crafting.RARITIES do
-		if has[r] then
-			table.insert(out, r)
-		end
-	end
-	return out
+-- the locale key of a slot tab's name (the ring group reads as one ring: slot.ring1)
+local function slotKey(group: string): string
+	return if group == "ring" then "slot.ring1" else `slot.{group}`
 end
 
 local function count(inv: any, itemId: string): number
@@ -98,9 +79,48 @@ local function count(inv: any, itemId: string): number
 	return n
 end
 
+-- a rarity's header over its recipes: the name and a rule in its colour
+local function header(scope: Scope, rarity: number, order: number): Instance
+	local look = Rarities.get(rarity)
+	return scope:New("Frame")({
+		Name = `Header_{look.key}`,
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, GearLayout.CRAFT.header),
+		BackgroundTransparency = 1,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 10),
+			}),
+			scope:New("TextLabel")({
+				LayoutOrder = 1,
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundTransparency = 1,
+				Text = Text.T(scope, look.shortKey),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = look.nightColor,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.None }),
+			}),
+			scope:New("Frame")({
+				Name = "Rule",
+				LayoutOrder = 2,
+				Size = UDim2.fromOffset(0, 1),
+				BackgroundColor3 = look.color,
+				BackgroundTransparency = 0.5,
+				BorderSizePixel = 0,
+				[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+			}),
+		},
+	})
+end
+
 local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: Fusion.Child }
 	local SLOT_GROUPS = groupsOf(crafter)
-	local RARITIES = raritiesOf(SLOT_GROUPS)
 	local classId = State.Value({ "character", "class" })
 	local level = State.Value({ "character", "level" })
 	local inventory = State.Value({ "character", "inventory" })
@@ -108,7 +128,6 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 	local mine = scope:Value(true)
 	local group = scope:Value(SLOT_GROUPS[1].id)
 	local tierIndex = scope:Value(1)
-	local rarity = scope:Value(Rarities.UNIQUE)
 
 	-- Start at the highest tier the character can use.
 	do
@@ -146,15 +165,24 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 				slots = g.slots
 			end
 		end
-		local list = {}
-		local order = 0
+		-- the level's recipes by rarity
+		local found: { [number]: { Crafting.Recipe } } = {}
 		for _, recipe in Crafting.list do
-			local fits = recipe.level == use(tier) and slots[recipe.slot] == true and recipe.rarity == use(rarity)
+			local fits = recipe.level == use(tier) and slots[recipe.slot] == true
 			if fits and use(mine) and recipe.classes then
 				fits = table.find(recipe.classes, use(classId) or "") ~= nil
 			end
 			if fits then
-				order += 1
+				found[recipe.rarity] = found[recipe.rarity] or {}
+				table.insert(found[recipe.rarity], recipe)
+			end
+		end
+		local list = {}
+		for _, rarity in Crafting.RARITIES do
+			if found[rarity] then
+				table.insert(list, header(s, rarity, #list + 1))
+			end
+			for _, recipe in found[rarity] or ({} :: { Crafting.Recipe }) do
 				local preview: Types.ItemInstance = {
 					uid = `craft:{recipe.id}`,
 					id = recipe.item,
@@ -171,17 +199,19 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 				local look = Rarities.get(recipe.rarity)
 				local top3 = recipe.rarity >= Rarities.LEGENDARY
 				local chips: { Instance } = {}
-				local poor = (use(gold) or 0) < recipe.gold
-				local missing = poor
-				local inv = use(inventory)
+				local poor = s:Computed(function(use): boolean
+					return (use(gold) or 0) < recipe.gold
+				end)
+				local haves: { Fusion.UsedAs<number> } = {}
 				for i, material in recipe.materials do
 					-- owner 2026-12-15: pearls (fishing finds) count toward jewellery parts (Logic/Ingredients)
-					local have = Ingredients.have(material, function(id: string): number
-						return count(inv, id)
+					local have = s:Computed(function(use): number
+						local inv = use(inventory)
+						return Ingredients.have(material, function(id: string): number
+							return count(inv, id)
+						end)
 					end)
-					if have < material.n then
-						missing = true
-					end
+					haves[i] = have
 					table.insert(
 						chips,
 						s:New("Frame")({
@@ -211,21 +241,34 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 									Size = UDim2.fromScale(0, 1),
 									AutomaticSize = Enum.AutomaticSize.X,
 									BackgroundTransparency = 1,
-									Text = `{Format.number(have)}/{Format.number(material.n)}`,
+									Text = s:Computed(function(use): string
+										return `{Format.number(use(have))}/{Format.number(material.n)}`
+									end),
 									FontFace = Theme.Fonts.BodyMedium,
 									TextSize = Theme.TextSize.Small,
-									TextColor3 = if have >= material.n then Theme.Paper.Success else Theme.Paper.Danger,
+									TextColor3 = s:Computed(function(use): Color3
+										return if use(have) >= material.n
+											then Theme.Paper.Success
+											else Theme.Paper.Danger
+									end),
 									TextXAlignment = Enum.TextXAlignment.Left,
 								}),
 							},
 						})
 					)
 				end
+				local missing = s:Computed(function(use): boolean
+					local short = use(poor)
+					for i, material in recipe.materials do
+						short = short or use(haves[i]) < material.n
+					end
+					return short
+				end)
 				table.insert(
 					list,
 					s:New("Frame")({
 						Name = recipe.id,
-						LayoutOrder = order,
+						LayoutOrder = #list + 1,
 						Size = UDim2.new(1, 0, 0, L.row),
 						BackgroundColor3 = Theme.Paper.Raised,
 						BackgroundTransparency = 0.25,
@@ -283,7 +326,9 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 									Text = Format.number(recipe.gold),
 									FontFace = Theme.Fonts.BodyBold,
 									TextSize = Theme.TextSize.Body,
-									TextColor3 = if poor then Theme.Paper.Danger else Theme.Paper.Heading,
+									TextColor3 = s:Computed(function(use): Color3
+										return if use(poor) then Theme.Paper.Danger else Theme.Paper.Heading
+									end),
 									TextXAlignment = Enum.TextXAlignment.Right,
 								}),
 								{ Currency = "gold" }
@@ -333,18 +378,13 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 			end
 		end
 		if #list == 0 then
-			local r = use(rarity)
-			local key = if r == Rarities.MYTHIC
-				then "smith.empty.mythic"
-				elseif r == Rarities.LEGENDARY then "smith.empty.legendary"
-				else "smith.empty"
 			table.insert(
 				list,
 				s:New("TextLabel")({
 					Name = "Empty",
 					Size = UDim2.new(1, 0, 0, 60),
 					BackgroundTransparency = 1,
-					Text = Text.get(use, key),
+					Text = Text.get(use, "smith.empty"),
 					TextWrapped = true,
 					FontFace = Theme.Fonts.BodyMedium,
 					TextSize = Theme.TextSize.Body,
@@ -355,51 +395,41 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 		return list
 	end)
 
-	-- the rarity pills (owner 2026-12-11): each in its frame colour, the chosen one filled
-	local pills: { Instance } = {}
-	for i, r in RARITIES do
-		local look = Rarities.get(r)
-		local chosen = scope:Computed(function(use): boolean
-			return use(rarity) == r
-		end)
-		table.insert(
-			pills,
-			scope:New("TextButton")({
-				Name = look.key,
-				LayoutOrder = i,
-				Size = UDim2.new(0, PILL_W, 1, 0),
-				AutoButtonColor = true,
-				BackgroundColor3 = look.color,
-				BackgroundTransparency = scope:Computed(function(use): number
-					return if use(chosen) then 0.15 else 0.85
-				end),
-				Text = Text.T(scope, look.nameKey),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = scope:Computed(function(use): Color3
-					return if use(chosen) then Theme.Paper.DangerText else look.nightColor
-				end),
-				[Fusion.OnEvent("Activated")] = function()
-					Sounds.play("click")
-					rarity:set(r)
-				end,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-					scope:New("UIStroke")({
-						Color = look.color,
-						Thickness = scope:Computed(function(use): number
-							return if use(chosen) then 2 else 1
-						end),
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					}),
-				},
-			})
-		)
-	end
-
 	local tabs = {}
 	for _, g in SLOT_GROUPS do
-		table.insert(tabs, { id = g.id, label = Text.T(scope, `slot.{g.id}`) })
+		table.insert(tabs, { id = g.id, label = Text.T(scope, slotKey(g.id)) })
+	end
+	local scroll = scope:New("ScrollingFrame")({
+		Position = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(0, use(layout).list.top)
+		end),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, 0, 1, -use(layout).list.top)
+		end),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Paper.Rule,
+		[Children] = {
+			scope:New("UIListLayout")({
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, GearLayout.CRAFT.gap),
+			}),
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, GearLayout.CRAFT.inset),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+				PaddingTop = UDim.new(0, Theme.Stroke.Room),
+			}),
+			rows :: any,
+		},
+	}) :: ScrollingFrame
+	-- another slot, level or class filter is another list: from its top
+	for _, filter in { group, tierIndex, mine } :: { any } do
+		scope:Observer(filter):onChange(function()
+			scroll.CanvasPosition = Vector2.zero
+		end)
 	end
 	local root = scope:New("Frame")({
 		Name = "Craft",
@@ -411,49 +441,7 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 				Selected = group,
 				Tabs = tabs,
 			}),
-			scope:New("Frame")({
-				Name = "Rarities",
-				Position = UDim2.fromOffset(Theme.Stroke.Room, GearLayout.tabsTop()),
-				Size = UDim2.new(1, -2 * Theme.Stroke.Room, 0, STRIP - 8),
-				Visible = scope:Computed(function(use): boolean
-					return use(layout).strip > 0
-				end),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UIListLayout")({
-						FillDirection = Enum.FillDirection.Horizontal,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 8),
-					}),
-					pills :: any,
-				},
-			}),
-			scope:New("ScrollingFrame")({
-				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(0, use(layout).list.top)
-				end),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 1, -use(layout).list.top)
-				end),
-				CanvasSize = UDim2.new(),
-				AutomaticCanvasSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				ScrollBarThickness = 6,
-				ScrollBarImageColor3 = Theme.Paper.Rule,
-				[Children] = {
-					scope:New("UIListLayout")({
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, GearLayout.CRAFT.gap),
-					}),
-					scope:New("UIPadding")({
-						PaddingRight = UDim.new(0, GearLayout.CRAFT.inset),
-						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
-						PaddingTop = UDim.new(0, Theme.Stroke.Room),
-					}),
-					rows :: any,
-				},
-			}),
+			scroll,
 		},
 	})
 	view.watch(root)
@@ -483,24 +471,6 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 					end),
 					OnClick = function()
 						mine:set(not Fusion.peek(mine))
-					end,
-				}),
-				-- a low phone: no pills, this button cycles the four rarities (owner 2026-12-11)
-				Button(scope, {
-					LayoutOrder = 5,
-					Size = UDim2.new(0, 130, 1, 0),
-					TextSize = Theme.TextSize.Small,
-					Variant = "secondary",
-					Visible = scope:Computed(function(use): boolean
-						return use(layout).strip == 0
-					end),
-					Text = scope:Computed(function(use): string
-						return Text.get(use, Rarities.get(use(rarity)).nameKey)
-					end),
-					OnClick = function()
-						local list = RARITIES
-						local i = table.find(list, Fusion.peek(rarity)) or 1
-						rarity:set(list[i % #list + 1])
 					end,
 				}),
 				Button(scope, {

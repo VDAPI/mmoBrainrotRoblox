@@ -7,7 +7,7 @@
 local Data = {}
 
 -- Hooks: 0 = not uploaded yet. LOGO is the owner's logo.png (docs/ASSETS.md "Ikona gry i miniatury"); LOGO_ASPECT its
--- width / height. BACKDROP is the style C render (the city gate in the evening, "C_wjazd"). Until they are uploaded the
+-- width / height. BACKDROP is the style C render (the city gate in the evening, "C_wjazd"). With 0 the
 -- title is drawn in the display font and the backdrop is FALLBACK_BACKDROP.
 Data.LOGO = 106293970572063
 Data.LOGO_ASPECT = 4
@@ -35,7 +35,6 @@ Data.COLOR = (
 		gold = "#E8C25A",
 		goldLight = "#FFF1C2",
 		goldDeep = "#B8862E",
-		halo = "#FFB547",
 		ember = "#FF9A3C",
 		emberLight = "#FFD27A",
 	}
@@ -45,10 +44,9 @@ Data.COLOR = (
 -- larger than 1280 x 720 scales the whole block up (Gate), a phone never goes under these.
 Data.SIZE = {
 	title = 72, -- VAELTHORN
-	mapTitle = 52, -- a map's name
+	mapTitle = 40, -- a map's name
 	titleMin = 30, -- a long name shrinks down to this
 	tagline = 22,
-	notice = 34, -- "Respawning..."
 	status = 20,
 	tip = 17,
 	panelWidth = 760,

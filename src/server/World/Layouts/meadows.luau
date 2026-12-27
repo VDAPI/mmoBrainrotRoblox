@@ -38,12 +38,6 @@ local log = Log.new("Meadows")
 local AREAS = Areas.square.meadows -- (the grounds on the Meadows' lands: World/LandWriter)
 
 local function sketch(ctx: Build.Context)
-	-- 2026-12-08: the cliffs and mountains of the edge (Logic/MapRim) as broad bands past it
-	for _, band in { { 50, 100 }, { 140, 100 }, { 230, 100 }, { 320, 100 } } do
-		for _, line in MeadowsTerrain.rim.contour(band[1], 16) do
-			Build.sketchLine(ctx, line, band[2], "ravineWall")
-		end
-	end
 	MeadowsTerrain.rim.forget()
 	-- terrain first (drawn under everything by MapSketch's order)
 	local m = TerrainShape.marsh

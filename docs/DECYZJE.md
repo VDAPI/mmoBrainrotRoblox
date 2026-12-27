@@ -9,7 +9,7 @@
   duże malowania terenu jako prostokąty `ground:<materiał>`. Czas budowy i liczba obiektów idą do Output (`[WorldMap]`).
 - **S20** Dekoracje klienta (`DecorController`): chunki 128 st., promień 250/400/600 wg opcji „Szczegółowość świata”,
   2 chunki na 0.25 s, części z puli. Serwer ich nie tworzy. Streaming: `StreamingTargetRadius` 512, `StreamingMinRadius`
-  128, `StreamingIntegrityMode` = MinimumRadiusPause (w `default.project.json`, liczby też w `Config`).
+  128, `StreamingIntegrityMode` = MinimumRadiusPause (od 2026-12-27 PauseOutsideLoadedArea: pauza tylko, gdy pod postacią nie ma wczytanej ziemi) (w `default.project.json`, liczby też w `Config`).
 - **S20** Filtr łupu działa na serwerze przy tworzeniu worka (ukryte przedmioty w ogóle nie powstają) i przy Auto-łupie
   (bierze tylko to, co filtr pozwala; reszta zostaje w worku). Dziennik łupu: tylko ekwipunek, 50 wpisów w danych postaci.
 - **S20** Timery Elit II: okno odrodzenia (min–max ze spawnera) w `character.e2timers` z `JobId` serwera; znikają, gdy ta
@@ -9346,3 +9346,20 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-27 (stroje z bossów, właściciel): każdy boss regionu daje własny strój, po jednym na klasę, pasujący klimatem do regionu i do jego uzbrojenia, za pewną wygraną daną klasą (`obtain.bossWin`). Komplet Boru jest teraz za Morvane (był za ostatnie zadanie rozdziału II). Grimrok i Vaelgrath: nowe komplety w robocie.
 - 2026-12-27 (stroje Grimroka i Vaelgratha, kod): 8 strojów `outfit_<klasa>_meadows` i `_frostpeak` w `Data/Cosmetics` i `Data/RewardOutfits` (razem 22). Kto oddał już zadanie z bossem, dostaje strój tej klasy przy wejściu do świata, jak przy Azgorze i Morvane.
   Światła źródła znikają razem ze zdjętymi częściami (także na księdze Szeptu Lodowca), oba końce szala Cienia też. Do arkusza `ui_shop_15` kafelek pokazuje strój źródłowy (`UiArt.STAND_IN`), do importu modeli stoi zestaw klasy.
+
+- 2026-12-27 (minimapa): w jednym świecie ten sam malowany obraz co mapa M, łowiska z obwódką w kolorze poziomu i lekkim wypełnieniem, bez przyciemnionych sąsiadów, przerywanych granic i osobno rysowanych dróg. Nazwa sąsiedniej krainy na wschodzie i zachodzie stoi niżej, żeby nie zakrywać strzałki gracza.
+- 2026-12-27 (miasto, dom płytszy niż działka): `KitSeat.houseFit` zwraca przesunięcie wzdłuż lokalnej osi Z działki, front (ulica) to -Z, więc wartość jest ujemna. Wcześniej dom cofał się od ulicy, a szyld, latarnia i towary zostawały w powietrzu.
+- 2026-12-27 (miasto, zieleń stoków): `TownSlopes` nie stawia głazów ani krzaków na podłodze modelu i na bruku. Wokół Areny jeden ośmiokąt ubitej ziemi zamiast płatów; na ulicy nie stoi model, NPC ani mebel (`tests/cityways.spec.luau`).
+- 2026-12-27 (ekran ładowania, właściciel): każde ładowanie (start gry, wejście postacią, przejścia między mapami, odrodzenie) wygląda tak samo: metalowe logo, brama miasta w tle, żelazna ramka z paskiem. Nazwa mapy stoi pod logo (miasto bez nazwy, bo jest na logo); tło z nieba mapy i złoty napis z poświatą usunięte.
+- 2026-12-27 (właściciel, kursor w pierwszej osobie): dopóki otwarte jest okno albo pytanie, `WindowManager` trzyma widoczny przycisk z `Modal = true`, który zwalnia kursor zablokowany na środku (pierwsza osoba, shift lock). Dotyczy wszystkich okien, nie tylko rozmowy z NPC; po zamknięciu blokada wraca sama.
+- 2026-12-27 (właściciel, przyciski rozmowy): „Nie teraz” / „Wróć” / „Zamknij” i „Przyjmij” / „Oddaj” / „Dalej” to jedna para `Components/Button` tej samej wielkości (200 x 44): kamienny i bursztynowy, oba z obwódką; `QuestDialog.amber` usunięty.
+- 2026-12-27 (wytwarzanie, właściciel): u wszystkich rzemieślników kuźni (broń, zbroje, biżuteria) nie ma przełącznika rzadkości: przepisy poziomu są na jednej liście, pod nagłówkami Unikaty, Heroiki, Legendy, Mityki. Rzadkość bez przepisów na danym poziomie nie ma nagłówka. Zakładki części ekwipunku, klasa i poziom zostają.
+- 2026-12-27 (miasto, trawa na tarasie): `hide = alch_trawa` chowało też trawnik ogródka alchemików, choć teren tam nie sięga, i widać było czarne wypełnienie. Trawa i ziemia tarasu mają własne części `alch_ogrod*`, `alch_grzadki` (`art/zespol/miasto/drzwi-alchemikow/ogrod.py`).
+- 2026-12-27 (droga w misji z towarzyszką): cel „dotrzyj na mapę” bez punktu prowadzi do NPC, któremu oddaje się misję, a bez niego do wejścia jaskini albo startu mapy (`QuestPlace.entry`). Mira dalej idzie za graczem, a drogę pokazuje szlak: gdyby to ona prowadziła, gracz biegnący przodem blokowałby misję. Na Łąkach towarzyszka znika celowo, bo prawdziwa Mira stoi na miejscu.
+- 2026-12-27 (znacznik celu): po ukończeniu prowadzonego zlecenia łowieckiego prowadzenie przechodzi na następne nieukończone (najpierw na tej mapie); dopiero gdy wszystkie są gotowe, prowadzi do oddania. „Idź do” prowadzonej misji zmienia cel razem z nią. Cel bez miejsca (łup, nauka, ulepszenie) oddaje znacznik następnemu, który ma miejsce.
+- 2026-12-27 (patrole): strażnik do 120 kroków od kamery rusza się w każdej klatce, a poza liczy się z wygładzonej prędkości (`NpcMotion`); idąc nie obraca się do gracza i nie robi gestów postoju.
+## 2026-12-27 Inwazja co 4 godziny (właściciel: „za szybko się farmi”)
+- Inwazja o 0:40, 4:40, 8:40, 12:40, 16:40 i 20:40, Wędrowny czempion godzinę później (czas polski, `Data/WorldEvents.schedule.hours`).
+  Losowania rodzaju już nie ma: dawało to samo wydarzenie całymi dniami.
+- Boss świata raz dziennie o 19:00 czasu polskiego (właściciel: „Raz dziennie 19”), bez 18:00, 22:00 i weekendowego 10:00. Zostaje do 45 minut
+  (było 90), szał po 30 (było 60), żeby zniknął przed Krwawym Księżycem i turniejem o 20:00. Nagroda za walkę bez zmian.

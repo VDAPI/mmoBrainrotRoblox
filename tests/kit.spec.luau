@@ -282,7 +282,8 @@ describe("Blender houses (miasto R10)", function()
 		-- a square corner house a quarter turned on a deep lot: its front on the slot's front, the rest behind
 		local s3, t3, b3 = KitSeat.houseFit({ 14, 14, 31.9 }, 12, 19, true, 1.1)
 		expect(math.abs(s3 - 12 / 14) < 1e-9 and t3 == 1).toBe(true)
-		expect(math.abs(b3 - (19 - 12) / 2) < 1e-9).toBe(true)
+		-- the slot's front is its -Z: the house's front edge lies on it (2026-12-27: it stood back, its sign in the air)
+		expect(math.abs(b3 - 14 * s3 / 2 - -19 / 2) < 1e-9).toBe(true)
 	end)
 
 	it("puts the narrow townhouse only on narrow fronts and the corner house on every corner lot", function()

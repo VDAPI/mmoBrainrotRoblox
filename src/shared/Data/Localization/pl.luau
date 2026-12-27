@@ -738,8 +738,6 @@ return {
 	["item.rare_starmetal.desc"] = "Bardzo rzadki: tylko Elity II i bossy. Kowal kuje z niego mityczne zbroje.",
 	["announce.crafted"] = "{player} kuje {item}",
 	["smith.empty"] = "Brak przepisów na tym poziomie.",
-	["smith.empty.legendary"] = "Legendarne przedmioty wykuwa się od poziomu 10.",
-	["smith.empty.mythic"] = "Mityczne są tylko zbroje (od poziomu 20). Nie wypadają z potworów.",
 
 	-- Potions (DESIGN §9)
 	["item.potion_hp_1.name"] = "Mała Mikstura Życia",
@@ -1952,6 +1950,7 @@ return {
 	["tip.start.8"] = "Expowiska mają poziomy. Szukaj tych dla siebie.",
 	["tip.start.9"] = "Mikstury pijesz w walce: Z życie, X manę lub energię.",
 	["loading.respawn"] = "Odradzasz się…",
+	["loading.world"] = "Wczytywanie świata…",
 
 	-- Admin (S08)
 	["admin.usage.maps"] = "/maps: lista map (✓ = zbudowana)",
@@ -2769,7 +2768,7 @@ return {
 	["season.soon.desc.short"] = "Data kolejnego sezonu jeszcze nieznana.",
 	["death.protectionNote.info"] = "Nikt cię nie zaatakuje, a twój pierwszy atak kończy ochronę.",
 	["best.bonus.short"] = "Premia: +{pct}% obrażeń przeciw: {family}",
-	["worldboss.card.every.short"] = "Budzi się o {times}, w weekend też o {weekend}",
+	["worldboss.card.every.short"] = "Budzi się codziennie o {times}",
 	["worldmap.card.group.short"] = "Dla 2–5 graczy, najlepiej 3",
 	-- koniec grupy 1 opisów
 	["guild.right.invite"] = "Zapraszanie",
@@ -6354,7 +6353,7 @@ return {
 	["calendar.now"] = "trwa",
 	["calendar.more"] = "ⓘ Tydzień i ogłoszenia",
 	["calendar.week"] = "Ten tydzień:",
-	["calendar.hourly"] = "Wydarzenie świata co godz. o :40",
+	["calendar.hourly"] = "Inwazja i czempion: co 4 godz.",
 	["calendar.log"] = "Ostatnie ogłoszenia:",
 	["calendar.merchant"] = "Kupiec Radosław",
 	["calendar.place.bloodmoon"] = "Bór, Pustkowia, Szczyty",
@@ -11830,7 +11829,7 @@ return {
 	["worldboss.card.fights"] = "Walczy: HP {pct}% · odejdzie za {time}",
 	["worldboss.card.slain"] = "Pokonany",
 	["worldboss.card.left"] = "Odszedł w zamieć",
-	["worldboss.card.every"] = "Budzi się codziennie o {times} czasu polskiego (w sobotę i niedzielę też o {weekend}), na każdym serwerze w tej samej chwili. Od 15 min przed startem „Dołącz do walki” przenosi na serwer, na którym zbiera się najwięcej graczy.",
+	["worldboss.card.every"] = "Budzi się codziennie o {times} czasu polskiego, na każdym serwerze w tej samej chwili. Od 15 min przed startem „Dołącz do walki” przenosi na serwer, na którym zbiera się najwięcej graczy.",
 	["worldboss.card.players"] = "Dla {min}–{max} graczy",
 	["worldboss.card.minLevel"] = "Nagroda od {level}. poziomu",
 	["worldboss.card.below"] = "Nagroda od {level}. poziomu: pomagasz bez łupu",
@@ -12473,7 +12472,7 @@ return {
 	["monster.youngFrostDragon.lore"] = "Młode smoki lodu uczą się latać nad szczytami. Już teraz ich oddech zamraża strumienie.",
 	["monster.frostWyrm.lore"] = "Wyrmy szronu są starsze niż góry, w których śpią. Budzi je tylko zapach krwi.",
 	["boss.vaelgrath.lore"] = "Vaelgrath, Smok Mrozu, skuł północ lodem na wieki. Jego upadek zakończy zimę.",
-	["boss.hrimvald.lore"] = "Hrimvald, Praojciec Olbrzymów, budzi się w swoim kurhanie dwa razy dziennie. Pokonać go mogą tylko liczni śmiałkowie naraz.",
+	["boss.hrimvald.lore"] = "Hrimvald, Praojciec Olbrzymów, budzi się w swoim kurhanie raz dziennie. Pokonać go mogą tylko liczni śmiałkowie naraz.",
 	-- owner 2026-12-09: the statistics book (the achievements window: Logic/StatsBook, AchievementsWindow)
 	["stats.tab.combat"] = "Walka",
 	["stats.tab.bestiary"] = "Bestiariusz",
@@ -12845,7 +12844,7 @@ return {
 	["changelog.skills2.title"] = "Umiejętności 2.0",
 	["changelog.skills2.body"] = "Każda klasa ma pule umiejętności związane z bronią: broń w ręku wybiera pulę. Rangi kupujesz punktami umiejętności, a ścieżki stały się kierunkami, które możesz łączyć.",
 	["changelog.worldBoss.title"] = "Boss świata: Hrimvald",
-	["changelog.worldBoss.body"] = "Co kilka godzin na płaskowyżu Lodowej Strażnicy budzi się Hrimvald, Praojciec Olbrzymów. Staje do niego wielu graczy naraz, a nagrodę dostaje każdy bohater późnej gry, który pomógł.",
+	["changelog.worldBoss.body"] = "Raz dziennie na płaskowyżu Lodowej Strażnicy budzi się Hrimvald, Praojciec Olbrzymów. Staje do niego wielu graczy naraz, a nagrodę dostaje każdy bohater późnej gry, który pomógł.",
 	["changelog.friends.title"] = "Znajomi 2.0",
 	["changelog.friends.body"] = "Na liście znajomych widzisz, na której mapie i na jakim serwerze gra znajomy, i możesz do niego dołączyć. Zaproszenia do grupy działają między serwerami, a tryb niewidoczny ukrywa Cię przed innymi.",
 	["changelog.achievements.title"] = "Osiągnięcia",

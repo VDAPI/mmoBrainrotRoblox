@@ -879,8 +879,8 @@ function Basics.worldEvents(): any
 		table.insert(regions, Names.of(map.nameKey))
 	end
 	return {
-		-- audit R01 P2: a fixed start every hour at :minute (Logic/EventCalendar), no random shift
-		intervalMin = 60,
+		-- owner 2026-12-27: fixed starts at :minute, each kind every 4 h (Logic/EventCalendar)
+		intervalMin = WorldEvents.schedule.hours.invasion.every * 60,
 		minute = WorldEvents.schedule.minute,
 		warnMin = WorldEvents.schedule.warn / 60,
 		kinds = kinds,

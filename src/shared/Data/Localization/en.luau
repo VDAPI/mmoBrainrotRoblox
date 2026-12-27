@@ -738,8 +738,6 @@ return {
 	["item.rare_starmetal.desc"] = "Very rare: only Elite IIs and bosses. The smith forges Mythic armour from it.",
 	["announce.crafted"] = "{player} made {item}",
 	["smith.empty"] = "No recipes at this level.",
-	["smith.empty.legendary"] = "Legendary items are forged from level 10.",
-	["smith.empty.mythic"] = "Mythic recipes are chest armour only (from level 20). It never drops.",
 
 	-- Potions (DESIGN §9)
 	["item.potion_hp_1.name"] = "Small Health Potion",
@@ -1952,6 +1950,7 @@ return {
 	["tip.start.8"] = "Hunting grounds have levels. Look for the ones that suit you.",
 	["tip.start.9"] = "Drink potions in a fight: Z for health, X for mana or energy.",
 	["loading.respawn"] = "Respawning…",
+	["loading.world"] = "Loading the world…",
 
 	-- Admin (S08)
 	["admin.usage.maps"] = "/maps: list maps (✓ = built)",
@@ -2769,7 +2768,7 @@ return {
 	["season.soon.desc.short"] = "The next season has no date yet.",
 	["death.protectionNote.info"] = "Nobody can attack you, and your first attack ends the protection.",
 	["best.bonus.short"] = "Bonus: +{pct}% damage against: {family}",
-	["worldboss.card.every.short"] = "Wakes at {times}, at the weekend also at {weekend}",
+	["worldboss.card.every.short"] = "Wakes every day at {times}",
 	["worldmap.card.group.short"] = "For 2–5 players, best with 3",
 	-- koniec grupy 1 opisów
 	["guild.right.invite"] = "Invite",
@@ -6356,7 +6355,7 @@ return {
 	["calendar.now"] = "now",
 	["calendar.more"] = "ⓘ Week and news",
 	["calendar.week"] = "This week:",
-	["calendar.hourly"] = "A world event every hour at :40",
+	["calendar.hourly"] = "Invasion, Champion: every 4 h",
 	["calendar.log"] = "Recent announcements:",
 	["calendar.merchant"] = "Radoslaw the merchant",
 	["calendar.place.bloodmoon"] = "Duskwood, Ashen, Frostpeak",
@@ -11832,7 +11831,7 @@ return {
 	["worldboss.card.fights"] = "Fighting: HP {pct}% · leaves in {time}",
 	["worldboss.card.slain"] = "Slain",
 	["worldboss.card.left"] = "Gone into the blizzard",
-	["worldboss.card.every"] = 'Wakes every day at {times} Polish time (on Saturday and Sunday also at {weekend}), on every server at the same moment. From 15 min before the start, "Join the fight" moves you to the server where most players gather.',
+	["worldboss.card.every"] = 'Wakes every day at {times} Polish time, on every server at the same moment. From 15 min before the start, "Join the fight" moves you to the server where most players gather.',
 	["worldboss.card.players"] = "For {min}–{max} players",
 	["worldboss.card.minLevel"] = "Reward from level {level}",
 	["worldboss.card.below"] = "Reward from level {level}: you help without loot",
@@ -12475,7 +12474,7 @@ return {
 	["monster.youngFrostDragon.lore"] = "Young frost dragons learn to fly above the peaks. Even now their breath freezes streams.",
 	["monster.frostWyrm.lore"] = "Frost wyrms are older than the mountains they sleep in. Only the scent of blood wakes them.",
 	["boss.vaelgrath.lore"] = "Vaelgrath, the Frost Dragon, bound the north in ice for ages. His fall will end the winter.",
-	["boss.hrimvald.lore"] = "Hrimvald, Forefather of Giants, wakes in his barrow twice a day. Only many heroes together can defeat him.",
+	["boss.hrimvald.lore"] = "Hrimvald, Forefather of Giants, wakes in his barrow once a day. Only many heroes together can defeat him.",
 	-- owner 2026-12-09: the statistics book (the achievements window: Logic/StatsBook, AchievementsWindow)
 	["stats.tab.combat"] = "Combat",
 	["stats.tab.bestiary"] = "Bestiary",
@@ -12847,7 +12846,7 @@ return {
 	["changelog.skills2.title"] = "Skills 2.0",
 	["changelog.skills2.body"] = "Every class has skill pools tied to weapons: the weapon in your hand picks the pool. You buy ranks with skill points, and paths have become directions you can mix.",
 	["changelog.worldBoss.title"] = "World boss: Hrimvald",
-	["changelog.worldBoss.body"] = "Every few hours Hrimvald, Forefather of Giants, wakes on the Ice Watch plateau. Many players face him at once, and every late-game hero who helped gets a reward.",
+	["changelog.worldBoss.body"] = "Once a day Hrimvald, Forefather of Giants, wakes on the Ice Watch plateau. Many players face him at once, and every late-game hero who helped gets a reward.",
 	["changelog.friends.title"] = "Friends 2.0",
 	["changelog.friends.body"] = "Your friends list shows which map and server a friend is on, and you can join them. Party invites work across servers, and appear-offline mode hides you from others.",
 	["changelog.achievements.title"] = "Achievements",

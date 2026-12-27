@@ -17,8 +17,8 @@ local CharacterLook = require(Shared.Logic.CharacterLook)
 local Config = require(Shared.Config)
 local Classes = require(Shared.Data.Classes)
 local StarterOutfits = require(Shared.Data.StarterOutfits)
+local FallRescue = require(Shared.Logic.FallRescue)
 local Log = require(Shared.Util.Log)
-local MapTerrain = require(Shared.Logic.MapTerrain)
 local Areas = require(Shared.Data.Areas)
 local Maps = require(Shared.Data.Maps)
 local NameGen = require(Shared.Logic.NameGen)
@@ -39,9 +39,9 @@ local SUGGEST_TRIES = 5
 -- id; the avatar is public anyway), made on request in the select phase and removed on entering the world or leaving
 local AVATAR_FOLDER = "VaelCreatorAvatars"
 
--- Fall rescue: a character this far under its map's ground (map-relative studs; maps without a height function
--- measure from y = 0) is put back on the ground instead of falling to its death.
-local FALL_RESCUE_DEPTH = 45
+-- Fall rescue (Logic/FallRescue): where each player last stood on the ground, and their rescues of late.
+local stood: { [Player]: Vector3 } = {}
+local falls: { [Player]: { count: number, at: number } } = {}
 
 local CharacterService = {
 	Name = "CharacterService",
@@ -792,9 +792,12 @@ function CharacterService.Start()
 
 	Net.On("GroundReady", Placement.OnReady)
 	Players.PlayerRemoving:Connect(Placement.Forget)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		stood[player], falls[player] = nil, nil
+	end)
 
 	-- Fall rescue: whatever let a character through the ground (a hole in the terrain, a stream that arrived too
-	-- late), it is put back on the ground at the same spot (or the map's spawn) instead of dying in the void.
+	-- late), it is put back where it last stood (Logic/FallRescue) instead of dying in the void.
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
@@ -805,14 +808,33 @@ function CharacterService.Start()
 				local map = character and Maps.get(character.location.map)
 				if character and model and root and map and not root.Anchored and not Placement.IsPlacing(player) then
 					local lx, lz = root.Position.X - map.offset.x, root.Position.Z - map.offset.z
-					-- in a walk-in cave's passage or hall the ground is its floor, not the cliff over it
-					local ground = MapTerrain.tunnelFloor(map.id, lx, lz) or MapTerrain.height(map.id, lx, lz) or 0
-					if root.Position.Y - map.offset.y < ground - FALL_RESCUE_DEPTH then
-						local inside = math.abs(lx) <= map.size.x / 2 and math.abs(lz) <= map.size.z / 2
-						local target = if inside
-							then WorldService.GroundCFrame(map.id, lx, lz)
+					local at = root.Position
+					local ground = FallRescue.ground(map.id, at.X, at.Z)
+					if FallRescue.stands(at.Y, ground) then
+						stood[player] = at
+					elseif FallRescue.fell(at.Y, ground) then
+						local last = stood[player]
+						local now = os.clock()
+						local recent = falls[player]
+						local fall = if recent and now - recent.at <= FallRescue.AGAIN
+							then recent
+							else { count = 0, at = now }
+						falls[player] = fall
+						local away = if last then ((last - at) * Vector3.new(1, 0, 1)).Magnitude else nil
+						local way = FallRescue.back(away, fall.count)
+						fall.count += 1
+						local target = if way == "stood" and last
+							then CFrame.new(last + Vector3.new(0, 1, 0)) * root.CFrame.Rotation
+							elseif way == "ground" then WorldService.GroundCFrame(map.id, lx, lz)
 							else WorldService.GetSpawnCFrame(map.id)
-						log:warn("%s fell under %s at %s, rescued", player.Name, map.id, tostring(root.Position))
+						log:warn(
+							"%s fell under %s at %s (ground %d), rescued to %s",
+							player.Name,
+							map.id,
+							tostring(at),
+							math.floor(ground),
+							way
+						)
 						if WorldService.IsBuildingAt(map.id, lx, lz) then
 							-- 2026-12-26: there is no ground to put it back on yet (it fell again every 10 s until the
 							-- region stood): home

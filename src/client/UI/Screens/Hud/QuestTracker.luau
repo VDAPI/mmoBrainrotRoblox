@@ -358,19 +358,14 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return Text.get(use, key, args)
 		end
 	end
-	-- the active hunting contract of a key ("contract:<id>", or "contract": the first in the tracker's order)
+	-- the active hunting contract of a key ("contract:<id>", or "contract": the first unfinished)
 	local function contractOf(use: Fusion.Use, q: any, key: string): Contracts.Taken?
 		local ref = QuestFocus.parse(key)
 		if ref == nil or ref.kind ~= "contract" then
 			return nil
 		end
-		local taken = QuestText.contractOrder(Contracts.stateOf(q), ref.id, use(mapValue))
-		for _, t in taken do
-			if ref.id == nil or t.contract.id == ref.id then
-				return t
-			end
-		end
-		return nil
+		local t = QuestText.contractLed(Contracts.stateOf(q), ref.id, use(mapValue))
+		return if t and (ref.id == nil or t.contract.id == ref.id) then t else nil
 	end
 
 	-- Q-cele: the "Now" line of the led quest (QuestTrack.Lead). The story waiting to be taken or waiting for a level

@@ -1,5 +1,5 @@
 --!strict
--- Audit R01 minimapa P1 / P2 / P7 (S3 open world): the minimap's pure part (Logic/MinimapWorld): maps in reach,
+-- Audit R01 minimapa P1 / P2 / P7 (S3 open world): the minimap's pure part (Logic/MinimapWorld):
 -- points across maps, the neighbours' edge names, the passes and the one budget for the edge arrows.
 
 local Maps = require("../src/shared/Data/Maps")
@@ -15,15 +15,6 @@ describe("MinimapWorld on", function()
 		expect(rect.x0).toBeNear(-size / 2)
 		expect(rect.x1).toBeNear(size / 2)
 		expect(MinimapWorld.rectOf("ashen_cave", true)).toBeNil()
-	end)
-
-	it("finds the Meadows in reach from the east gate, the current map first", function()
-		local list = MinimapWorld.inRange("city", 560, 0, 300, true)
-		expect(list[1]).toBe("city")
-		expect(table.find(list, "meadows") ~= nil).toBe(true)
-		expect(table.find(list, "frostpeak")).toBeNil()
-		-- a cave (outside the open world) has nothing in reach
-		expect(MinimapWorld.inRange("ashen_cave", 0, 0, 99999, true)).toEqual({ "ashen_cave" })
 	end)
 
 	it("moves a point between two open maps by their offsets", function()

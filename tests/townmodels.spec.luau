@@ -355,7 +355,8 @@ describe("The Founder's Monument", function()
 		-- to its middle, one from each side of the square at least
 		local ways = 0
 		for _, pv in city.paving do
-			if pv.pts and pv.mat == "Pavement" then
+			-- (a pavement of another quarter, as the one by the Cathedral, is not the Rynek's)
+			if pv.pts and pv.mat == "Pavement" and TownGeom.lineDist(pv.pts, m.x, m.z) < 100 then
 				expect(TownGeom.lineDist(pv.pts, m.x, m.z) < 0.1).toBe(true)
 				ways += 1
 			end

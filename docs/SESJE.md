@@ -19055,3 +19055,28 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `tools/mountgear/lew_popiol.py`, `art/mounts/gear/gear_mountskin_cinder.glb`, `Logic/UiArt` (`REDRAWN`), `art/ui/ui_shop_14.png`, `ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`.
 - `tools/mountgear/lew_wagi.py`, `lew_wagi_studio.luau`, `lew_wagi_obraz.py` (wagi lwa). `import_ui.py --only` gubi z `UiArtSheets` arkusze kreatora i zmienia ramkę `city`: po nim dopisać tylko nowy arkusz.
 - Paczka poza repo: `garderoba/do_importu/R26-lew-popiol`, `CO-WGRAC-R26.txt`. Bez Studio.
+
+## Minimapa na malowanej mapie (2026-12-27)
+- „Mini mapa jest w połowie czarna”: szkic Łąk rysował pasy gór dawnej krawędzi mapy na wschodniej połowie miasta. `Hud/Minimap` w jednym świecie pokazuje teraz obraz z `WorldMap/Ground` (jak okno M) zamiast szkiców i rzeźby krain; pasy usunięte też z `World/RegionLayout` i `Layouts/meadows` (rysunek zastępczy okna M). Jaskinie i lochy bez zmian. Bez Studio.
+
+
+## 2026-12-27 Miasto: siedem uwag właściciela z gry
+- Ulice i place: `docs/miasto/tools/plan.py` (Katedralna do bruku Zamkowej, droga wokół Areny, tablica Dalibora poza ścieżką), `Logic/TownTerrain`, `Logic/TownSlopes`, zejścia Placu Czterech Ścieżek w `tools/kit/town_models.py`.
+- Szyldy i domy: `Logic/KitSeat`, `Util/KitAssets`, kotwice `prop:shop*` w `Data/Kit` (26 szyldów zmierzonych, każdy dotyka ściany).
+- Modele do importu: `art/zespol/miasto/krata-mostu/podnies.py`, `drzwi-alchemikow/postaw.py`. Test `tests/cityways.spec.luau`. Bez Studio.
+## 2026-12-27 Jeden ekran ładowania
+- `src/first/Gate` (bez `setNotice`, `setBackdrop`, poświaty), `Loading.client.luau`, `WorldController` (przejścia, odrodzenie), klucz `loading.world`. Bez Studio.
+
+## 2026-12-27 Myszka w oknach w pierwszej osobie
+- `Controllers/WindowManager.luau` (`CursorRelease`): okna i pytania zwalniają kursor. Bez Studio.
+- `Screens/NpcDialog.luau`, `Screens/QuestDialog.luau`: stopka rozmowy jako równa para przycisków.
+
+## 2026-12-27 Wytwarzanie: wszystkie rzadkości na jednej liście
+- `BlacksmithWindow/Craft` (nagłówki rzadkości zamiast pigułek, liczby złota i materiałów zmieniają się bez przebudowy listy, zakładka „slot.ring” = „Pierścień”), `GearLayout.CRAFT.header` zamiast `strip`, klucze `smith.empty.legendary` / `.mythic` usunięte. Bez Studio.
+
+## 2026-12-27 Miasto: ogródek alchemików
+- `art/zespol/miasto/drzwi-alchemikow/ogrod.py`, `Data/Town/Models/city_alchemy_01`, `Data/Town/floors`. Do importu: `city_alchemy_01.glb`. Droga wokół Areny sprawdzona w danych i na podglądzie: pełne koło.
+
+## 2026-12-27 Droga w misji, znacznik celu, patrole
+- Droga: `Logic/QuestPlace.entry`, `UI/QuestText`, `StoryGuideController`, `TutorialController`. Znacznik: `Contracts.firstOpen`, `QuestText.contractLed`, `QuestController` (`setTarget`), `Hud/QuestTracker`. Patrole: `FieldWatchController`, `Logic/NpcMotion`.
+- Testy: `questplace`, `contracts`, `npcmotion`. Bez Studio.

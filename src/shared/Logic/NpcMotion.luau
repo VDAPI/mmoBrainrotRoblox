@@ -71,6 +71,9 @@ local PITCH_MAX = 0.45
 local TURN_W = 4.2
 local TURN_RATE = 2.6
 local ACCEL = 2.8
+-- Seconds the root's own speed (a patrol, FieldWatchController) is evened out over: a root moved on another beat than
+-- the poses read as standing and running in turns, and the walk started and stopped every frame.
+local ROOT_EASE = 0.1
 -- AnimLab's walk for a style without a beat of its own.
 local FORCED_PACE = { span = 2.6, every = { 5, 8 }, axis = "side" }
 -- A person this close gets looked at even from behind (studs), and how far the NPC looks at people at all.
@@ -291,6 +294,8 @@ export type Instance = {
 	bz: number,
 	vx: number,
 	vz: number,
+	rootVx: number, -- the root's own velocity, evened out (ROOT_EASE; root space)
+	rootVz: number,
 	yaw: number,
 	yawV: number,
 	goalYaw: number,
@@ -331,6 +336,7 @@ export type Instance = {
 local function newState(inst: Instance, now: number)
 	local seed = inst.seed
 	inst.bx, inst.bz, inst.vx, inst.vz = inst.centre[1], inst.centre[3], 0, 0
+	inst.rootVx, inst.rootVz = 0, 0
 	inst.yaw, inst.yawV, inst.goalYaw, inst.still = 0, 0, 0, 10
 	inst.sink, inst.sinkV = 0, 0
 	inst.last = nil
@@ -833,13 +839,20 @@ function NpcMotion.step(inst: Instance, input: Input): Posed
 		local d = math.sqrt(moved[1] * moved[1] + moved[2] * moved[2])
 		if d > 4 then
 			NpcSteps.reset(feet, inst.bx, inst.bz, inst.yaw)
+			inst.rootVx, inst.rootVz = 0, 0
 		elseif d > 1e-5 or math.abs(moved[3]) > 1e-5 then
 			NpcSteps.shift(feet, moved[1], moved[2], moved[3])
+			inst.rootVx, inst.rootVz = turnXZ(inst.rootVx, inst.rootVz, -moved[3])
 			if dt > 0 then
 				rootVx, rootVz = turnXZ(moved[1] / dt, moved[2] / dt, -moved[3])
 			end
 		end
 	end
+	local even = 1 - math.exp(-dt / ROOT_EASE)
+	inst.rootVx += (rootVx - inst.rootVx) * even
+	inst.rootVz += (rootVz - inst.rootVz) * even
+	-- its root walks (a patrol): no stretching on the way and no turning aside to a player near, the head looks
+	local carried = inst.rootVx * inst.rootVx + inst.rootVz * inst.rootVz > NpcSteps.WALK_FROM ^ 2
 
 	-- greetings: a player first coming close (the local one always, another now and then)
 	local people = input.people
@@ -1008,7 +1021,7 @@ function NpcMotion.step(inst: Instance, input: Input): Posed
 		goalYaw = headingYaw
 	elseif workBehind and ready then
 		goalYaw = math.pi
-	elseif target and lookedFor and lookedFor > 2.2 then
+	elseif target and lookedFor and lookedFor > 2.2 and not carried then
 		-- someone standing near for a while: the body turns part of the way
 		local toward = yawTo(target.x - inst.bx, target.z - inst.bz)
 		if math.abs(toward) > 0.9 then
@@ -1061,9 +1074,9 @@ function NpcMotion.step(inst: Instance, input: Input): Posed
 			z = inst.bz,
 			yaw = inst.yaw,
 			goalYaw = goalYaw,
-			vx = inst.vx + rootVx,
-			vz = inst.vz + rootVz,
-			room = if moved then nil else dist,
+			vx = inst.vx + inst.rootVx,
+			vz = inst.vz + inst.rootVz,
+			room = if moved or carried then nil else dist,
 		}, inst.still, style.tempo)
 	end
 	local walkW = feet.heel
@@ -1199,7 +1212,7 @@ function NpcMotion.step(inst: Instance, input: Input): Posed
 		end
 	end
 	local forcedFidget = input.force == "fidget"
-	if not inst.move and not talking and now >= inst.fidgetNext then
+	if not inst.move and not talking and not carried and now >= inst.fidgetNext then
 		if forcedFidget then
 			inst.forced += 1
 			local list = style.fidgets

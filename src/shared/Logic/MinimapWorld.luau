@@ -1,13 +1,11 @@
 --!strict
 -- The minimap of the open world (audit R01 minimapa P1, P2, P7; owner 2026-12-17 "S3"): the pure part of the HUD
 -- minimap (UI/Screens/Hud/Minimap) in the one world (Data/WorldLayout):
---   * which open maps lie within reach of the disc (their land layers stay built and only move: no rebuild, no flash
---     when the region watcher changes character.location.map on a walk),
 --   * a point of one map in another map's local studs (targets, party and bosses on the next map),
 --   * the neighbours' names on the disc's edge (towards the nearest point of their square, with an 8-way arrow),
 --   * the passes (ways from one region to the next) as `pass` symbols at the way's switch point,
 --   * one budget for the edge arrows: at most MAX_ARROWS, the more important first, then the nearest.
--- Off the one world (a cave, a dungeon) nothing is in reach but the current map and no point crosses maps. Pure (Lune).
+-- Off the one world (a cave, a dungeon) no point crosses maps. Pure (Lune).
 
 local Maps = require("../Data/Maps")
 local WorldLayout = require("../Data/WorldLayout")
@@ -16,8 +14,6 @@ local WorldRegions = require("./WorldRegions")
 local MinimapWorld = {}
 
 MinimapWorld.MAX_ARROWS = 5
--- studs past the disc's reach whose land is built ahead (so it is ready before it scrolls into view)
-MinimapWorld.PREBUILD = 240
 -- a neighbour is named on the edge while its square is within this many disc radii of the player
 MinimapWorld.LABEL_REACH = 2.5
 MinimapWorld.MAX_LABELS = 3
@@ -47,35 +43,6 @@ end
 function MinimapWorld.nearestPoint(rect: Rect, x: number, z: number): (number, number, number)
 	local px, pz = math.clamp(x, rect.x0, rect.x1), math.clamp(z, rect.z0, rect.z1)
 	return px, pz, math.sqrt((px - x) ^ 2 + (pz - z) ^ 2)
-end
-
--- The open maps whose square lies within `radius` studs of the world point (x, z), nearest first; the current map
--- always first. Off the one world: just the current map.
-function MinimapWorld.inRange(current: string, x: number, z: number, radius: number): { string }
-	local out = { current }
-	if MinimapWorld.rectOf(current) == nil then
-		return out
-	end
-	local found: { { id: string, d: number } } = {}
-	for _, sq in WorldRegions.squares() do
-		if sq.id ~= current then
-			local rect = MinimapWorld.rectOf(sq.id) :: Rect
-			local _, _, d = MinimapWorld.nearestPoint(rect, x, z)
-			if d <= radius then
-				table.insert(found, { id = sq.id, d = d })
-			end
-		end
-	end
-	table.sort(found, function(a, b): boolean
-		if a.d ~= b.d then
-			return a.d < b.d
-		end
-		return a.id < b.id
-	end)
-	for _, entry in found do
-		table.insert(out, entry.id)
-	end
-	return out
 end
 
 -- A point in `fromMap`'s local studs (relative to its centre) in `toMap`'s local studs: the same map always, two
