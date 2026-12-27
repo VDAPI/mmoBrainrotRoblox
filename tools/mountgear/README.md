@@ -16,6 +16,10 @@ client/Anim/QuadRig copies the body bones' Transforms onto it.
 - Output GLBs are copied to `art/mounts/gear/gear_<cosmetic id>.glb`; icons go through
   `tools/icons/import_ui.py --only kosmetyki` (restore MAP_FRAMES afterwards).
 
+- `lew_wagi.py` (+ `lew_wagi_studio.luau`, `lew_wagi_obraz.py`): mends the lion's skin weights (right front paw off the hind leg, tail off the
+  thighs) without touching anything else. It writes a Studio script with the new weights and, for way 2, a GLB that stays out of the public
+  repo. The dumps keep only the two strongest bones of a vertex: small tears at the chest and armpits on a board may be the dump's, not the game's.
+
 ## Richer kit (from 2026-12-23, pattern: Barwy Pogromcy Smoka)
 
 `lux*.py` builds a set to the standard of the outfits in `tools/postac/stroje/` (same painter: seams, wear, dents, baked
