@@ -10791,8 +10791,8 @@ return {
 	-- S134f: the low health warning, the ready check, the after-fight meter and the party finder board
 	["menu.lowHpWarn"] = "Low health warning",
 	["menu.fightCard"] = "After-fight summary",
-	["menu.petRing"] = "Pet ring",
-	["menu.petRing.info"] = "The pet's PXP ring by the portrait.",
+	["menu.petRing"] = "Pet by the portrait",
+	["menu.petRing.info"] = "Your pet, its level and PXP in the portrait frame.",
 	["menu.clickMove"] = "Click to move",
 	["menu.clickMove.info"] = "Left-click the ground and your character walks there. Moving with the keys stops the walk.",
 	["menu.autoGrindElite"] = "Auto Hunt fights Elites",

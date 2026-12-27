@@ -15,7 +15,7 @@
 local Players = game:GetService("Players")
 -- Merged with main 2026-12-16: 2026-12-15 pvp_ochrona (P2) the shield is blue while the novice shield holds and a click
 -- asks to take it off for good (UI/NoviceShield, WindowManager.ShowModal); owner 2026-12-15 (pets variant A) the pet's
--- PD ring (Hud/PetRing) at the right end of the name row.
+-- medallion (Hud/PetRing), since 2026-12-27 in the wedge's arrow, in the place of its rivet.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -59,7 +59,7 @@ local PORTRAIT = HudZones.FRAME_PC.portrait
 -- before the wedge's arrow (`wedge.cut`: the px of the atlas wedge kept for the body, before its brass mark).
 local P = table.freeze({
 	medallion = { x = 47, y = 47, tile = 49 },
-	badge = { x = 78, y = 16, side = 22 }, -- the class emblem on the ring's upper right (PvP, Auto, level: the others)
+	badge = { x = 78, y = 15, side = 28, face = 24 }, -- the class emblem on the ring's upper right (PvP, Auto, level: the others)
 	level = { x = 40, y = 85, h = 18, min = 44, pad = 18 },
 	pvp = { x = 0, y = 0, side = 32, w = 24, h = 28 },
 	wedge = { x = 52, h = 82, cut = 200, edge = 2, rivet = 13 },
@@ -68,6 +68,7 @@ local P = table.freeze({
 	hp = { y = 30, h = 22 },
 	-- walka-E (merged): one class resource bar (a class has mana or energy, never both) in the mana bar's place
 	resource = { y = 55, h = 14 },
+	pet = { x = 267, y = 47 }, -- the pet's medallion in the arrow, right of the bars
 	rest = 16, -- walka-E's ⚔ / ☾ mark after the name (Hud/RestMark)
 	vip = { h = 16, pad = 10, gap = 6 },
 })
@@ -190,7 +191,7 @@ end
 -- arrow mark and its tip, which a 9-slice would stretch tall at this height), its arrow a square turned 45 degrees in
 -- the same iron; all in code until the sheet has an id. The piece's body is 40 of its 64 px (12 transparent rows above
 -- and below), so the image stands taller than the body.
-local function wedge(scope: Scope, warn: Fusion.Computed<boolean>): Instance
+local function wedge(scope: Scope, warn: Fusion.Computed<boolean>, pet: Fusion.Computed<boolean>): Instance
 	local w = PORTRAIT.w - P.wedge.x
 	local tipSide = math.floor(P.wedge.h / math.sqrt(2) + 0.5)
 	local bodyW = w - P.wedge.h / 2 -- the body ends under the arrow's middle
@@ -277,6 +278,9 @@ local function wedge(scope: Scope, warn: Fusion.Computed<boolean>): Instance
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.new(1, -P.wedge.rivet, 0.5, 0),
 				Size = UDim2.fromOffset(7, 7),
+				Visible = scope:Computed(function(use): boolean
+					return not use(pet) -- the pet's medallion sits there
+				end),
 				BackgroundColor3 = Theme.Brass.Bright,
 				ZIndex = 2,
 				[Children] = {
@@ -711,7 +715,7 @@ local function classEmblem(scope: Scope, class: Fusion.Computed<Classes.ClassDef
 	return ArtIcon(scope, props :: any)
 end
 
--- The class's small badge on the ring while the medallion shows the character itself.
+-- The class's small brass badge on the ring (owner 2026-12-27: finer, a sibling of the pet's medallion) while the medallion shows the character itself.
 local function classBadge(
 	scope: Scope,
 	class: Fusion.Computed<Classes.ClassDef?>,
@@ -723,15 +727,36 @@ local function classBadge(
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromOffset(P.badge.x, P.badge.y),
 		Size = UDim2.fromOffset(P.badge.side, P.badge.side),
-		BackgroundColor3 = Theme.Iron.Sunken,
+		BackgroundColor3 = Theme.Plain,
 		Visible = visible,
 		ZIndex = 5,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-			scope:New("UIStroke")({ Thickness = Theme.Stroke.Normal, Color = color }),
+			scope:New("UIStroke")({ Thickness = Theme.Stroke.Thin, Color = Theme.Shade }),
+			scope:New("UIGradient")({
+				Rotation = 45,
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Theme.Brass.Light),
+					ColorSequenceKeypoint.new(0.5, Theme.Brass.Frame),
+					ColorSequenceKeypoint.new(1, Theme.Brass.Dark),
+				}),
+			}),
+			scope:New("Frame")({
+				Name = "Face",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(P.badge.face, P.badge.face),
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					return Theme.mix(use(color), Theme.Iron.Sunken, 0.8)
+				end),
+				ZIndex = 2,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			}),
 			classEmblem(scope, class, {
-				ImageScale = 0.9,
-				Size = UDim2.fromScale(1, 1),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(P.badge.face, P.badge.face),
+				ZIndex = 3,
 				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
 			}),
 		},
@@ -756,6 +781,7 @@ local function Portrait(scope: Scope, props: Props?): Instance
 		return if c then Theme.tint(c.color) else Theme.Brass.Bright
 	end)
 	local bustShown = scope:Value(false)
+	local petShown = PetRing.shown(scope)
 	local low = lowHpPulse(scope, hp, maxHp)
 	-- walka-E: only the class's own resource (a class has mana or energy, never both)
 	local energyClass = scope:Computed(function(use): boolean
@@ -809,7 +835,7 @@ local function Portrait(scope: Scope, props: Props?): Instance
 					return if zones.topLeft == true then fit else math.min(1, fit)
 				end),
 			}),
-			wedge(scope, low),
+			wedge(scope, low, petShown),
 			lifeGlow(scope, low),
 			nameRow(scope),
 			hpBar,
@@ -873,9 +899,10 @@ local function Portrait(scope: Scope, props: Props?): Instance
 			levelPlate(scope, level),
 			classBadge(scope, class, classColor, bustShown),
 			pvpSwitch(scope, props and props.ShowModal),
-			-- owner 2026-12-15 (pets variant A): the pet's PD ring at the right end of the name row
-			PetRing(scope, {
-				Position = UDim2.fromOffset(P.content.x + P.content.w - 15, P.name.y + P.name.h / 2),
+			-- owner 2026-12-15 (pets variant A), 2026-12-27: the pet's face, level and PD in the wedge's arrow
+			PetRing.new(scope, {
+				Position = UDim2.fromOffset(P.pet.x, P.pet.y),
+				Visible = petShown,
 				Open = function()
 					local open = props and props.OpenPet
 					if open then

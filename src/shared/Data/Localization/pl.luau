@@ -10789,8 +10789,8 @@ return {
 	-- S134f: the low health warning, the ready check, the after-fight meter and the party finder board
 	["menu.lowHpWarn"] = "Ostrzeżenie przy niskim zdrowiu",
 	["menu.fightCard"] = "Podsumowanie po walce",
-	["menu.petRing"] = "Pierścień zwierzaka",
-	["menu.petRing.info"] = "Kółko z PD zwierzaka przy portrecie.",
+	["menu.petRing"] = "Zwierzak przy portrecie",
+	["menu.petRing.info"] = "Zwierzak, jego poziom i PD w ramce postaci.",
 	["menu.clickMove"] = "Chodzenie kliknięciem",
 	["menu.clickMove.info"] = "Kliknij lewym przyciskiem w ziemię, a postać tam pójdzie. Ruch klawiszami przerywa marsz.",
 	["menu.autoGrindElite"] = "Samodzielne Łowy walczą z Elitą",
