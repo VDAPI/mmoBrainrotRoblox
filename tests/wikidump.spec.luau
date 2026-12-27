@@ -1383,9 +1383,8 @@ T.describe("Wiki export: skill planner (S82)", function()
 		T.expect(achievable(api, fixturePaths, "Warrior", 10, { tGuard_t1a = 4 })).toBe(false)
 		T.expect(achievable(api, fixturePaths, "Warrior", 100, { tGuard_t2a = 1 })).toBe(false)
 		-- a choice row holds one node
-		T.expect(achievable(api, fixturePaths, "Warrior", 100, { tGuard_t1a = 3, tGuard_t2a = 1, tGuard_t2b = 1 })).toBe(
-			false
-		)
+		T.expect(achievable(api, fixturePaths, "Warrior", 100, { tGuard_t1a = 3, tGuard_t2a = 1, tGuard_t2b = 1 }))
+			.toBe(false)
 	end)
 
 	T.it("has the planner rules, the pools in code order and no vectors in skills.json", function()
@@ -1563,7 +1562,7 @@ T.describe("Wiki export: mounts (S97)", function()
 		T.expect(d.cauldron.recipes).toBe(#Experiments.list)
 		T.expect(d.cauldron.looks + #d.cauldron.useful).toBe(#Experiments.list)
 		local text = result.files["wiki/src/data/cauldron.json"]
-		T.expect(string.find(text, "ngredients\"%s*:%s*%[")).toBe(nil)
+		T.expect(string.find(text, 'ngredients"%s*:%s*%[')).toBe(nil)
 		for _, recipe in Experiments.list do
 			local hint = Locale.T(`cauldron.hint.{recipe.id}.1`, nil, "pl")
 			T.expect(string.find(text, hint, 1, true)).toBe(nil)

@@ -60,7 +60,7 @@ local function list(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 			PaddingBottom = UDim.new(0, Theme.Stroke.Room),
 			PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 		}),
-		PoolTree.new(scope, ctx, actions, touch),
+		PoolTree.new(scope, ctx, touch),
 		PathTab.new(scope, ctx, actions, touch),
 		TreeTab.new(scope, ctx, actions, touch),
 	}

@@ -16,7 +16,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
-local Actions = require(script.Parent.Actions)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Context = require(script.Parent.Context)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -158,7 +157,7 @@ function PoolTree.tile(
 	})
 end
 
-function PoolTree.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): Fusion.Computed<any>
+function PoolTree.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Fusion.Computed<any>
 	local geometry = if touch then TOUCH else PC
 	local width = geometry.level + #PathView.COLUMNS * geometry.column
 
