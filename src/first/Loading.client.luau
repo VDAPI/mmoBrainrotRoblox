@@ -69,14 +69,12 @@ local TAGLINE_BACK = { pl = "Kraina czeka na Twój powrót", en = "The realm awa
 local TIP_LABEL = { pl = "Porada", en = "Tip" }
 -- the bar's share reached when a stage ends (stage 1, 2, 3)
 local STAGE_END = { 0.3, 0.7, 1 }
-local BACKDROP = if GateData.BACKDROP > 0 then GateData.BACKDROP else GateData.FALLBACK_BACKDROP
 
 local player = Players.LocalPlayer
 local started = os.clock()
 
 local gate = Gate.new("Vaelthorn_Join", 1000) -- over the character select and the travel screen (100)
 Gate.join = gate
-gate.setBackdrop(BACKDROP)
 gate.setPanel(true, true)
 gate.show(0)
 
@@ -355,7 +353,6 @@ player:GetAttributeChangedSignal(READY_ATTRIBUTE):Connect(function()
 		gate.setProgress(STAGE_END[2])
 		gate.setGoal(goal)
 		gate.setStatus(statusText())
-		gate.setBackdrop(BACKDROP)
 		gate.setGame(taglineText())
 		gate.show(0.8)
 	end

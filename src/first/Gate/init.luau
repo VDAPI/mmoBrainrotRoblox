@@ -1,23 +1,23 @@
 --!strict
 -- "Gate" (start-R02 wczytywanie, audit P1/P2/P5): the one look of every loading screen. The join screen
 -- (ReplicatedFirst/Loading: joining, the character list, "Play") and the travel screen (WorldController: portals,
--- caves, bosses, respawns) both build it here, so the game shows one picture: a painted evening backdrop under a navy
--- shade, the title (the logo once uploaded, Gate/Data.LOGO) with a brass ornament, gold embers, and the iron panel with
--- the status, the bar and a one-line tip. Fixed text sizes (no TextScaled); a screen larger than 1280 x 720 scales the
--- blocks up, a phone keeps Data.SIZE. No ReplicatedStorage here: it runs before Shared replicates.
+-- caves, bosses, respawns) both build it here, so the game shows one picture (owner 2026-12-27: the start screen's, for
+-- every loading): the evening city gate under a navy shade, the metal logo (Gate/Data.LOGO) with a brass ornament, gold
+-- embers, and the iron panel with the status, the bar and a one-line tip. Fixed text sizes (no TextScaled); a screen
+-- larger than 1280 x 720 scales the blocks up, a phone keeps Data.SIZE. No ReplicatedStorage here: it runs before
+-- Shared replicates.
 --
 -- Gate.new(name, displayOrder) builds one ScreenGui (disabled until `show`). Its functions:
---   setGame(tagline?)            the game's title (logo) and a tagline under the ornament
---   setMap(title, sub?, color?)  a map's name like a road sign, its levels and zone under it
---   setNotice(title, sub?)       a short notice without the logo ("Respawning...")
+--   setGame(tagline?)            the logo and a tagline under the ornament
+--   setMap(title?, sub?, color?) the logo, a map's name under it, its levels and zone under the ornament; without a
+--                                title (the city: the logo already says its name; a respawn) the logo and the line
 --   setTagline(text?)            the line under the ornament, faded
---   setBackdrop(id?)             a picture id (nil: the plain dusk); shown once loaded, never a grey square
 --   setPanel(visible, status)    the bottom panel, with or without its status row (status text + percent)
 --   setStatus(text), setGoal(fn?), setProgress(x), progress()   the bar eases toward goal() each frame
 --   setAction(text?, fn?)        a button under the tip (joining again after a failed start), gone without a text
 --   setTip(text?), tipShown()    the one-line tip, faded in and out
 --   show(fade), hide(fade, done?), isShown()   an older hide never switches off a newer show
---   mode()                       "game", "map" or "notice"
+--   mode()                       "game" or "map"
 -- Gate.join is the join screen while it exists (Loading sets it): the travel screen does not stack on it (P3).
 
 local ContentProvider = game:GetService("ContentProvider")
@@ -32,10 +32,8 @@ local Stall = require(script.Stall)
 export type Gate = {
 	gui: ScreenGui,
 	setGame: (tagline: string?) -> (),
-	setMap: (title: string, sub: string?, subColor: Color3?) -> (),
-	setNotice: (title: string, sub: string?) -> (),
+	setMap: (title: string?, sub: string?, subColor: Color3?) -> (),
 	setTagline: (text: string?) -> (),
-	setBackdrop: (id: number?) -> (),
 	setPanel: (visible: boolean, status: boolean) -> (),
 	setStatus: (text: string) -> (),
 	setGoal: (fn: (() -> number)?) -> (),
@@ -71,6 +69,8 @@ local STATUS_H, TRACK_H, TIP_H = 24, 12, 22
 local ACTION_W, ACTION_H = 240, 44
 local BOTTOM_MARGIN = 28
 local EMBERS = 36
+local LOGO_H, LOGO_H_LOW = 150, 84 -- LOW: over a map's name on a low phone screen
+local BACKDROP = if Data.BACKDROP > 0 then Data.BACKDROP else Data.FALLBACK_BACKDROP
 
 type Ember = { frame: Frame, x: number, speed: number, sway: number, phase: number, born: number, life: number }
 
@@ -208,7 +208,7 @@ function Gate.new(name: string, displayOrder: number): Gate
 	logo.LayoutOrder = 1
 	logo.BackgroundTransparency = 1
 	logo.ScaleType = Enum.ScaleType.Fit
-	logo.Size = UDim2.fromOffset(math.floor(150 * Data.LOGO_ASPECT), 150)
+	logo.Size = UDim2.fromOffset(math.floor(LOGO_H * Data.LOGO_ASPECT), LOGO_H)
 	logo.Visible = false
 	logo.Parent = headline
 	if Data.LOGO > 0 then
@@ -221,16 +221,6 @@ function Gate.new(name: string, displayOrder: number): Gate
 	titleBox.BackgroundTransparency = 1
 	titleBox.Size = UDim2.new(1, 0, 0, SIZE.title + 12)
 	titleBox.Parent = headline
-	-- a warm halo behind the title (the same text, a wide soft stroke)
-	local halo = label(titleBox, "Halo", DISPLAY, COLOR.gold, SIZE.title)
-	halo.Size = UDim2.fromScale(1, 1)
-	halo.TextTransparency = 0.8
-	halo.TextTruncate = Enum.TextTruncate.None
-	local haloStroke = Instance.new("UIStroke")
-	haloStroke.Color = COLOR.halo
-	haloStroke.Thickness = 14
-	haloStroke.Transparency = 0.9
-	haloStroke.Parent = halo
 	local title = label(titleBox, "Title", DISPLAY, COLOR.gold, SIZE.title)
 	title.Size = UDim2.fromScale(1, 1)
 	title.TextTruncate = Enum.TextTruncate.None
@@ -420,13 +410,17 @@ function Gate.new(name: string, displayOrder: number): Gate
 
 	local function fitTitle()
 		local available = math.max(200, root.AbsoluteSize.X / scale * 0.92)
-		local size = if mode == "game" then SIZE.title elseif mode == "map" then SIZE.mapTitle else SIZE.notice
+		local size = if mode == "game" then SIZE.title else SIZE.mapTitle
 		while size > SIZE.titleMin and displayWidth(titleText, size) > available do
 			size -= 2
 		end
 		title.TextSize = size
-		halo.TextSize = size
 		titleBox.Size = UDim2.new(1, 0, 0, size + 12)
+		-- the logo: smaller over a map's name on a low screen, never wider than the screen
+		local low = root.AbsoluteSize.Y / scale < 480
+		local height = if low and logo.Visible and titleBox.Visible then LOGO_H_LOW else LOGO_H
+		height = math.min(height, available / Data.LOGO_ASPECT)
+		logo.Size = UDim2.fromOffset(math.floor(height * Data.LOGO_ASPECT), math.floor(height))
 	end
 
 	local function layout()
@@ -506,16 +500,13 @@ function Gate.new(name: string, displayOrder: number): Gate
 		end
 	end
 
-	local function setHead(newMode: string, text: string, subText: string?, subColor: Color3?)
+	local function setHead(newMode: string, text: string?, subText: string?, subColor: Color3?)
 		mode = newMode
-		titleText = text
-		local useLogo = newMode == "game" and Data.LOGO > 0
-		logo.Visible = useLogo
-		titleBox.Visible = not useLogo
-		title.Text = text
-		halo.Text = text
-		halo.Visible = newMode ~= "notice"
-		ornament.Visible = newMode ~= "notice"
+		-- without a logo picture the game's name stands in the title's place
+		logo.Visible = Data.LOGO > 0
+		titleText = text or "VAELTHORN"
+		titleBox.Visible = text ~= nil or not logo.Visible
+		title.Text = titleText
 		sub.TextColor3 = subColor or COLOR.muted
 		sub.FontFace = if newMode == "map" then BODY_BOLD else BODY
 		fitTitle()
@@ -523,36 +514,33 @@ function Gate.new(name: string, displayOrder: number): Gate
 	end
 
 	function gate.setGame(tagline: string?)
-		setHead("game", "VAELTHORN", tagline, nil)
+		setHead("game", nil, tagline, nil)
 	end
 
-	function gate.setMap(text: string, subText: string?, subColor: Color3?)
+	function gate.setMap(text: string?, subText: string?, subColor: Color3?)
 		setHead("map", text, subText, subColor)
 	end
 
-	function gate.setNotice(text: string, subText: string?)
-		setHead("notice", text, subText, nil)
-	end
-
-	local backdropId: number? = nil
-	function gate.setBackdrop(id: number?)
-		local want = if id and id > 0 then id else nil
-		if want == backdropId then
+	-- The city gate picture fades in once it is loaded (never a grey square); `show` tries again after a failed load.
+	local backdropState = "none"
+	local function loadBackdrop()
+		if backdropState ~= "none" then
 			return
 		end
-		backdropId = want
-		if not want then
-			TweenService:Create(backdrop, TweenInfo.new(0.4), { ImageTransparency = 1 }):Play()
-			return
-		end
-		backdrop.ImageTransparency = 1
-		backdrop.Image = `rbxassetid://{want}`
+		backdropState = "loading"
+		backdrop.Image = `rbxassetid://{BACKDROP}`
 		task.spawn(function()
+			local loaded = false
 			pcall(function()
-				ContentProvider:PreloadAsync({ backdrop })
+				ContentProvider:PreloadAsync({ backdrop }, function(_, status: Enum.AssetFetchStatus)
+					loaded = loaded or status == Enum.AssetFetchStatus.Success
+				end)
 			end)
-			if backdropId == want and backdrop.IsLoaded then
+			if loaded or backdrop.IsLoaded then
+				backdropState = "shown"
 				TweenService:Create(backdrop, TweenInfo.new(0.8), { ImageTransparency = 0.05 }):Play()
+			else
+				backdropState = "none"
 			end
 		end)
 	end
@@ -622,6 +610,7 @@ function Gate.new(name: string, displayOrder: number): Gate
 		fadeToken += 1
 		wanted = true
 		gui.Enabled = true
+		loadBackdrop()
 		layout()
 		TweenService:Create(root, TweenInfo.new(fade, Enum.EasingStyle.Quad), { GroupTransparency = 0 }):Play()
 	end
@@ -646,7 +635,7 @@ function Gate.new(name: string, displayOrder: number): Gate
 		return wanted and gui.Enabled
 	end
 
-	-- "game", "map" or "notice": what the headline shows now
+	-- "game" or "map": what the headline shows now
 	function gate.mode(): string
 		return mode
 	end
@@ -654,6 +643,7 @@ function Gate.new(name: string, displayOrder: number): Gate
 	gate.setGame(nil)
 	layoutPanel()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	loadBackdrop()
 	layout()
 	return gate
 end
