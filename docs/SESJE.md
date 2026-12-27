@@ -19060,3 +19060,9 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - Ulice i place: `docs/miasto/tools/plan.py` (Katedralna do bruku Zamkowej, droga wokół Areny, tablica Dalibora poza ścieżką), `Logic/TownTerrain`, `Logic/TownSlopes`, zejścia Placu Czterech Ścieżek w `tools/kit/town_models.py`.
 - Szyldy i domy: `Logic/KitSeat`, `Util/KitAssets`, kotwice `prop:shop*` w `Data/Kit` (26 szyldów zmierzonych, każdy dotyka ściany).
 - Modele do importu: `art/zespol/miasto/krata-mostu/podnies.py`, `drzwi-alchemikow/postaw.py`. Test `tests/cityways.spec.luau`. Bez Studio.
+## 2026-12-27 Jeden ekran ładowania
+- `src/first/Gate` (bez `setNotice`, `setBackdrop`, poświaty), `Loading.client.luau`, `WorldController` (przejścia, odrodzenie), klucz `loading.world`. Bez Studio.
+
+## 2026-12-27 Myszka w oknach w pierwszej osobie
+- `Controllers/WindowManager.luau` (`CursorRelease`): okna i pytania zwalniają kursor. Bez Studio.
+- `Screens/NpcDialog.luau`, `Screens/QuestDialog.luau`: stopka rozmowy jako równa para przycisków.

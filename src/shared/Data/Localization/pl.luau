@@ -1952,6 +1952,7 @@ return {
 	["tip.start.8"] = "Expowiska mają poziomy. Szukaj tych dla siebie.",
 	["tip.start.9"] = "Mikstury pijesz w walce: Z życie, X manę lub energię.",
 	["loading.respawn"] = "Odradzasz się…",
+	["loading.world"] = "Wczytywanie świata…",
 
 	-- Admin (S08)
 	["admin.usage.maps"] = "/maps: lista map (✓ = zbudowana)",

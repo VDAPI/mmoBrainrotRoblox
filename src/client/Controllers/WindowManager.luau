@@ -23,6 +23,8 @@
 -- HUD R02 (okno): three window sizes (WindowManager.Size("S" | "M" | "L"), Logic/WindowFrame.SIZES; content scrolls
 -- inside them) and a (?) in the title bar's left corner for the main windows (HELP: ui.help.<window>, 1-2 sentences);
 -- a window's own Parts.Help wins over it.
+-- Owner 2026-12-27 ("in first person the mouse is stuck in the middle, I can't leave the NPC talk"): while any window or
+-- modal is open, a GuiButton with Modal = true releases the cursor that first person and the shift lock hold.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -129,9 +131,19 @@ local function bump()
 	end
 end
 
+-- Roblox locks the cursor to the screen centre in first person unless a visible GuiButton has Modal = true.
+local cursorRelease: TextButton? = nil
+
+local function updateCursor()
+	if cursorRelease then
+		cursorRelease.Visible = #stack > 0 or modalScope ~= nil
+	end
+end
+
 -- UI plan phase 2: the HUD parts under the open normal windows step out of sight (UI/HudCover).
 local function reportCover()
 	bump()
+	updateCursor()
 	local roots: { GuiObject } = {}
 	for _, id in stack do
 		local window = open[id]
@@ -596,6 +608,7 @@ local function showNextModal()
 	local spec = table.remove(modalQueue, 1) :: Modal.Spec
 	local scope = rootScope:innerScope()
 	modalScope = scope
+	updateCursor()
 	local closing = scope:Value(false)
 	local root: GuiObject? = nil
 	local props = table.clone(spec) :: any
@@ -604,6 +617,7 @@ local function showNextModal()
 		if modalScope == scope then
 			modalScope = nil
 			modalCancel = nil
+			updateCursor()
 			-- W28: the dialog shrinks away first; the next one in the queue follows once it is gone
 			closeLater(scope, closing, root)
 			task.delay(Theme.Anim.WindowCloseTime, showNextModal)
@@ -636,6 +650,7 @@ function WindowManager.DismissModals()
 	if scope then
 		modalScope = nil
 		modalCancel = nil
+		updateCursor()
 		Fusion.doCleanup(scope)
 	end
 	ItemTooltip.setBlocked(false)
@@ -703,6 +718,18 @@ function WindowManager.Init(registry)
 end
 
 function WindowManager.Start()
+	-- in the Modals layer: a scene hides the Windows layer, and a hidden button releases nothing
+	cursorRelease = rootScope:New("TextButton")({
+		Name = "CursorRelease",
+		Modal = true,
+		Visible = #stack > 0 or modalScope ~= nil,
+		Size = UDim2.fromOffset(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Selectable = false,
+		Parent = UIController.GetLayer("Modals"),
+	}) :: TextButton
 	-- Death and map changes end every service (and take the companion backpack along).
 	rootScope:Observer(State.Value({ "death" })):onChange(function()
 		if State.Get({ "death" }) ~= nil then

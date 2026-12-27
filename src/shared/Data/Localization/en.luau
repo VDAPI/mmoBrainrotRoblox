@@ -1952,6 +1952,7 @@ return {
 	["tip.start.8"] = "Hunting grounds have levels. Look for the ones that suit you.",
 	["tip.start.9"] = "Drink potions in a fight: Z for health, X for mana or energy.",
 	["loading.respawn"] = "Respawning…",
+	["loading.world"] = "Loading the world…",
 
 	-- Admin (S08)
 	["admin.usage.maps"] = "/maps: list maps (✓ = built)",
