@@ -9365,8 +9365,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   27.12.2026 (`Data/WorldBoss.schedule.fromDay`), te same na każdym serwerze. Zostaje do 45 minut (było 90), szał po 30 (było 60), żeby
   zniknął przed Krwawym Księżycem i turniejem o 20:00; godziny według regionu gracza może kiedyś, na razie jeden termin. Nagroda za walkę bez zmian. Minutnik, karta
   na mapie i okno nagrody pokazują dzień tygodnia, gdy start jest dalej niż 20 h.
-- Boss świata raz dziennie o 19:00 czasu polskiego (właściciel: „Raz dziennie 19”), bez 18:00, 22:00 i weekendowego 10:00. Zostaje do 45 minut
-  (było 90), szał po 30 (było 60), żeby zniknął przed Krwawym Księżycem i turniejem o 20:00. Nagroda za walkę bez zmian.
 - 2026-12-27 (panel „Cele”, właściciel): pokazuje wszystkie wzięte questy, każdy w jednej linii (fabuła, prowadzony, poboczne, zlecenia łowieckie); po 8 liniach lista się przewija, kroki są po rozwinięciu. „Śledź” i limit 3 questów usunięte, zostaje „Prowadź”. Linia „Teraz” questa z kilkoma krokami nazywa bieżący krok, nie cały quest.
 - 2026-12-27 (zlecenie dnia, właściciel): panel zniknął z ekranu gry. Zlecenia dnia i skrzynia są w Questy › Ogłoszenia i na tablicy; mówi o tym komunikat o gotowej skrzyni i licznik na zakładce.
 - 2026-12-27 (listy questów, właściciel): u NPC, w dzienniku i na karcie mapy widać tylko questy dostępne teraz. Przyszłe (za niski poziom albo brak wcześniejszego questa) są w zwiniętej sekcji „Później (N)”, od najniższego poziomu (`SideQuests.future`).
