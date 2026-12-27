@@ -1,5 +1,5 @@
 --!strict
--- The ground of the one world's canvas (owner 2026-12-25): the painted picture (Data/WorldPicture): the overview under
+-- The ground of the one world's canvas, of the world map and of the minimap (owner 2026-12-25): the painted picture (Data/WorldPicture): the overview under
 -- everything and, from the middle zoom on, only the sharper tiles the view touches, each coming in as it has loaded.
 -- Without an overview (no id yet, or an image that does not load) the world is drawn from its data instead: the relief
 -- or the sketch of every map at its place (UI/MapReliefState, UI/MapSketch) and the walked ways between them.

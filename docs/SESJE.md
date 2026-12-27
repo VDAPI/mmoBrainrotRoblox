@@ -19055,3 +19055,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 - `tools/mountgear/lew_popiol.py`, `art/mounts/gear/gear_mountskin_cinder.glb`, `Logic/UiArt` (`REDRAWN`), `art/ui/ui_shop_14.png`, `ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`.
 - `tools/mountgear/lew_wagi.py`, `lew_wagi_studio.luau`, `lew_wagi_obraz.py` (wagi lwa). `import_ui.py --only` gubi z `UiArtSheets` arkusze kreatora i zmienia ramkę `city`: po nim dopisać tylko nowy arkusz.
 - Paczka poza repo: `garderoba/do_importu/R26-lew-popiol`, `CO-WGRAC-R26.txt`. Bez Studio.
+
+## Minimapa na malowanej mapie (2026-12-27)
+- „Mini mapa jest w połowie czarna”: szkic Łąk rysował pasy gór dawnej krawędzi mapy na wschodniej połowie miasta. `Hud/Minimap` w jednym świecie pokazuje teraz obraz z `WorldMap/Ground` (jak okno M) zamiast szkiców i rzeźby krain; pasy usunięte też z `World/RegionLayout` i `Layouts/meadows` (rysunek zastępczy okna M). Jaskinie i lochy bez zmian. Bez Studio.
