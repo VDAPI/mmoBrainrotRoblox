@@ -425,7 +425,7 @@ function PreviewFx.start(
 				local rate = if hold then WeaponWork.rate(hold.seat, l) else l.rate
 				table.insert(
 					if style.run then trails else sources,
-					{ layer = l, rate = rate, c1 = c1, c2 = c2, carry = 0 }
+					{ layer = l, rate = rate, c1 = c1, c2 = c2, carry = if l.keep then 1 else 0 } -- its sign at once, not after 1 / rate seconds
 				)
 			end
 			moveRibbons = moveRibbons or PreviewRibbons.make(folder, style, c1, c2)

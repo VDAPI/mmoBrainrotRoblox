@@ -79,6 +79,14 @@ local function fetch(id: string): boolean
 	return loaded
 end
 
+-- A sparse layer that carries an effect (CosmeticStyles `keep`: the sign, the mark on the ground) starts with one particle:
+-- its first would come only after 1 / Rate seconds, so an aura just put on seemed to do nothing.
+local function begin(item: Instance)
+	if item:IsA("ParticleEmitter") and item.Enabled and item:GetAttribute("OwnRate") == true then
+		item:Emit(1)
+	end
+end
+
 local function release(id: string)
 	local list: List = waiting[id] or {}
 	waiting[id] = nil
@@ -88,6 +96,7 @@ local function release(id: string)
 		elseif was.worn then
 			imageOf[item] = nil
 			(item :: any).Enabled = was.enabled
+			begin(item)
 		else
 			show(item :: any)
 		end
@@ -183,6 +192,7 @@ local function wear(item: Instance)
 	local worn = item :: any
 	local id: string = worn.Texture
 	if not own(id) or status[id] == "ready" then
+		begin(item)
 		return
 	end
 	TextureLoad.ensure(id)
