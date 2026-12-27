@@ -3,7 +3,8 @@ a soft light behind, the bottom faded (the tile's name lies there), four faint c
 keeps the square (as tools/icons/outfit_icon_frame.py does).
 
     python3 ikony.py RENDERS_DIR OUT_DIR [--sheet podglad.png]
-        OUT_DIR: the Graphics folder's tylko_2d/kosmetyki; files outfit_b_<id>.png
+        OUT_DIR: the Graphics folder's tylko_2d/kosmetyki; files outfit_b_<id>.png,
+        for the reward outfits (render_nagrod.py) <cosmetic id>_b.png
 """
 import glob
 import os
@@ -46,7 +47,8 @@ def main():
     icons = []
     for path in sorted(glob.glob(os.path.join(src, "*_34.png"))):
         img = icon(path)
-        name = "outfit_b_" + os.path.basename(path)[: -len("_34.png")]
+        name = os.path.basename(path)[: -len("_34.png")]
+        name = f"{name}_b" if name.startswith("outfit_") else f"outfit_b_{name}"  # a cosmetic with an old picture: UiArt.remade
         img.save(f"{out}/{name}.png", optimize=True)
         icons.append(img)
     if "--sheet" in sys.argv:

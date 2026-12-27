@@ -1898,7 +1898,7 @@ local OLD_FX: { [string]: { any } } = {
 	mountskin_lantern = { { bone = "tripo::Head_1", kind = "light", color = "#7FB8FF" } },
 	-- the pack's lantern, behind the saddle on the right: the nearest bone that does not swing with the leg
 	mountskin_dapple = { { bone = "tripo::1_Right_Limb_0", kind = "light", color = "#FFBA6E" } },
-	mountskin_s1_frost = { { bone = "tripo::Spine_2", kind = "frost", color = "#BFEFFF" } },
+	mountskin_s1_frost = { { bone = "tripo::Spine_0", kind = "frost", color = "#BFEFFF" } },
 }
 for _, def in LIST do
 	local mount = MOUNT_OF[def.id]

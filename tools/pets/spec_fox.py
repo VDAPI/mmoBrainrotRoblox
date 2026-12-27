@@ -173,10 +173,7 @@ class FoxBody(Pup):
         def flow(a, r):
             return -nx + V((0, 0, -0.35 * (1 - math.cos(math.radians(a)))))
         if self.RUFF:
-            grow = lambda a: 1.0 + 0.25 * max(-math.cos(math.radians(a)), 0)  # noqa: E731
-            self.ring(sp[4] + V((0, -0.04, 0)), nx, 12, 0.23, 0.135, flow, 0.42, 3, scale=grow)
-            self.ring(sp[4] + (sp[5] - sp[4]) * 0.65, nx, 12, 0.22, 0.125, flow, 0.5, 5, scale=grow)
-            self.ring(sp[5] + (sp[6] - sp[5]) * 0.4, nx, 10, 0.17, 0.11, flow, 0.55, 7)
+            self.ruff(sp, nx, flow)
         else:
             self.ring(sp[5] + (sp[6] - sp[5]) * 0.3, nx, 9, 0.13, 0.09, flow, 0.4, 7, skip=lambda a: not self.neck_free(a))
         # the white bib running down between the legs
@@ -216,6 +213,13 @@ class FoxBody(Pup):
             if not self.under(y, 180):
                 self.fluff((x, y, 0.68), (x, 0, -1), (0, -1, -0.45), 0.12, 0.09, 0.25, seed=80 + i, wisps=0.5)
         self.brush()
+
+    def ruff(self, sp, nx, flow):
+        """The rows of the winter ruff (RUFF): from the shoulders up to the jaw."""
+        grow = lambda a: 1.0 + 0.25 * max(-math.cos(math.radians(a)), 0)  # noqa: E731
+        self.ring(sp[4] + V((0, -0.04, 0)), nx, 12, 0.23, 0.135, flow, 0.42, 3, scale=grow)
+        self.ring(sp[4] + (sp[5] - sp[4]) * 0.65, nx, 12, 0.22, 0.125, flow, 0.5, 5, scale=grow)
+        self.ring(sp[5] + (sp[6] - sp[5]) * 0.4, nx, 10, 0.17, 0.11, flow, 0.55, 7)
 
     def brush(self):
         """The tail: rows of tufts, each row growing from under the one before, the last ones closing into the tip."""

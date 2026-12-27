@@ -330,7 +330,7 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
    rider set that wants wings has to bring them as gear.
 2. **What shows from behind is the tail**: it falls at 45 degrees toward the camera and no cape reaches past z 2.95. Stand things on it nearly plumb
    (`RIDGE`: lean 0.05-0.2): leaned back they are seen end-on and turn into lumps. Turn them left and right by 0.6 and stand them 0.5 studs apart: their
-   points then break the outline of the tail, the only thing that still reads at 35 studs (upright ones 0.4 apart were a dark stripe). Second free place: low on the haunches (`HIPS`, point 15).
+   points then break the outline of the tail, the only thing that still reads at 35 studs (upright ones 0.4 apart were a dark stripe). (Small blades low on the haunches were dropped in v7: from behind they were specks.)
 3. **Dark on dark disappears.** Black blades on black plates over the whole tail (v1, first draft) read as noise; on a strap 0.4 wide, with the ice-white
    spikes left bare beside it, they read at 35 studs. The body is bright blue, spikes white: black, gold, dark red stand out, silver and blue do not.
 4. Surfaces: `tl(s, f)` back and tail in one piece *over* the white spikes (s = studs along the spine, `along(s)` = its axis), `cr` croup, `br` barrel,
@@ -366,6 +366,31 @@ The facts of the animal are in the head of `smok_baza.py`; bows, seat rim, stirr
  17. Things that stand beside the croup: a knee at |x| 1.74, y 2.55, z 1.20, leaning out by 0.40, clears all three capes in every pose. Stand them on the spine
      (`point_bind(V(CX, 3.4, 1.1), self.back, 60)`): the haunch swings by 39 degrees in the trot; only the foot goes with it, the arm gives (`give`).
      Taken: the bank of cloud with scrolls, the bolt, lightning rods of brass, glass and copper, the torn cloth, the bows wound with copper.
+ 18. `smok_szron.py`: one closed cloth over croup and tail (`drape`): it lies on the hull of `tl` up to 80 degrees (56 on the tail), then falls plumb to a hem of its own (`WIDE`, `HEM` by s) taken
+     from the mean of both sides, because the drake stands in a stride. 0 body-through in every pose with `LEG` 0.8 of the haunch's swing at the hem. Behind the haunches keep it a wide cone
+     (`WIDE` 1.17 at s 1.35): drawn in to the tail it folds into itself. What hangs on it (crust, icicles) goes with it after the fit (`follow`, uses `start` from `fit`).
+     The export is one-sided: free-hanging cloth needs an inner side of its own (`inner`), the boards alone will not show that it is missing if `two_sided` is set.
+ 19. At 35 studs that is the clearest shape a drake can wear: a dark kite with a pale rim 0.32 high, seen under all three capes. Clear ice beside the blue hide needs a dark core and pale edges;
+     mid-blue ice is lost on it. Taken: frozen caparison with crust and icicles, frost ferns, the wave of ice blades over poll and nape, the fur edge behind the cantle.
+     v3: the middle of a dark cloth needs something as large as the rim or it is a black blot in the gallop: three branches (`BOUGHS`, stem 0.06 wide, 1.2-2.0 long) run in from the hem. A rim of one
+     width reads as piping: `drift` lets the crust run 0.6-1.5 of its mean, and both the crust (`lay_rime(scatter)`) and the cloth beside it break up into flecks. Behind the cantle Straznik Lasu's
+     cape lies on the very back at |x| < 0.35: fur there stays 0.1 lower than beside it and ends by s 0.3.
+     A lining needs the cloth's own weights point by point and the same diagonals (`same_split`), else a gallop pushes it out through the cloth in black patches.
+ 20. `smok_jezdziec.py`: the second drake cape map (saddle's own frame, every pose): behind the cantle nothing hangs in front of z 0.85 at |x| < 0.7 up to y 4.8, so
+     the saddle back may rise to 4.35 (`CANTLE` 0.56, 5) and a flat roll (half depth 0.125) fits behind it at z 0.79-1.04; Straznik Lasu's hem touches the roll in the gallop only.
+ 21. Rims of croup lames end before s 0.92 or after s 1.45. Between them Wladca Nocy's cape lies on the hide: only smooth leather there, no rim, no keel.
+     `layered` (after the fit) keeps each lame clear over the next: hidden rows go down, the free edge comes up, its turned-in edge stays and closes the gap.
+ 22. Past s 1.5 a lame may reach only 78-84 degrees round the tail: further on the rays of `tl` find the thigh and the corners grow into thorns.
+     Things slung on the flank stand on the spine (`point_bind`, `back`), foot |x| 1.24, y 2.32, pointing (0.34, 0.40, 0.85). A cheek strap runs behind the eye.
+     Taken: oxblood lames with riveted bronze rims, tall saddle back with the blanket roll, quiver of lances, saddlebag, claw-and-ring badge, bridle with half-chamfron.
+ 23. **Gold that must read as a line at 35 studs is a real bead plus a flat even lip, half a metal** (`lay_lip`, style `bead`, tag "lip": metalness 0.60, roughness 0.44), 0.11-0.12 wide.
+     A round painted seam (`lay_frame`) is half shadow and pure metal mirrors the ground: 0.058 of it fell apart into dots.
+     Only the outer edges: six equal bright ribs looked like a wasp. The ribs beside the spine are 0.08 wide and a tone darker (`RIB`, `LIP_D`).
+ 24. White spikes that come up through thin leather get a low flat scale of glass (`thorns`): cheaper than lifting the leather into the longest cape; standing thorns read as clutter.
+ 25. Black glass at night: a wide dull cold-grey bevel (`lay_chipped`) holds the blades' outline, but under a cape only a faint emissive mask in the gold cracks (`lay_mend(glow=)`) carries to 35 studs.
+ 26. The upper arms swing across the girth in gallop frames 4-6, 0.3 thick. No place, width, height or weights of the band avoid that (all measured); buckles take the band's weights.
+     A parity test calls the overlap of arm and trunk "outside": it reports a false cure.
+ 27. A blade's two ridges must close toward the point together with its edges (`blade`: m1, m2), or the tip is cut off square. Tail blades 0.75 apart, leaning 0.78 aside, stay three shapes at 35 studs.
 
 ### Stag sets (base `jelen_baza.py`, boards `lew_board.py`, first set `jelen_ksiezyc.py`)
 
@@ -393,3 +418,10 @@ The facts of the animal are in the head of `jelen_baza.py`; shells, stirrup, buc
     leaves point by point, flowers whole. A flower is a cupped rosette of 10-20 triangles with a picture seen from above; it has no back, so on the antlers every other
     spray looks forward. No leaf before q 0.11 at the front edge (it flies off alone), none by the spine behind z 1.5 (Wladca Nocy). A set may keep a list of
     patches of its own (`PATCHES`). Taken by it: cape of leaves, blossom on the antlers, wicker and birch bow, the bough from winter to spring on the flap.
+12. The shroud set (`jelen_calun.py`): three tiers of torn cloth over one surface (`on`), nested by the same folds (`fold_at`: mesh and painter read one table).
+    Torn hems: shreds three to five columns wide with blunt slanting ends and one deep tear; single points on a pale tier read as feathers. A fall behind the thigh takes
+    the thigh's skin (y > 2.1, z > 1.3) and ends above y 2.1. Lanterns hang from the outer tines (y 5.93), glass wider than its leads: two green lights at 35 studs.
+    One bright hem only, on the lowest tier: three over one another turn to grey noise at 1x. A green thread along the middle tier (`glow` of `lay_shroud`, in the emissive
+    map) keeps the outline at night. `LOW` sets the top as low as the coat allows (0.01 over the spine in the gallop); `seat_strap` puts strap and ribs on the finished cloth.
+    `fitted` joins the halves of the first tier along the spine. `yk` past 190 degrees needs f - 360. Taken by it: tiered shroud, grave lanterns, candles on the antlers,
+    silver rib yoke, veil over the brow.
