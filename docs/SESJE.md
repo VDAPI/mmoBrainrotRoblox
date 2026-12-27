@@ -19044,3 +19044,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## 2026-12-27 Garderoba: zdjęcia strojów startowych
 - Kafelki strojów startowych miały symbol zamiast zdjęcia, gdy gracz nie otworzył wcześniej kreatora: arkusze `ui_starters_*`
   nie są atlasem i ładował je tylko kreator. Garderoba ładuje je teraz sama (`Screens/Wardrobe/Model.luau`).
+
+## 2026-12-27 postac K04: kobiecy krój trzech strojów z nagród
+- `Data/OutfitsK` (3 wpisy; `roblox_k.py` z pełną listą 41, 38 dotychczasowych bez zmian), `tests/rewardoutfits.spec.luau` (każda z 14 nagród ma kobiecy krój, 3 źródła dalej tylko męskie), `docs/zespol/postac/NAGRODY.md`. Paczka poza repo: `garderoba/do_importu/K04-nagrody-kobiece`. Bez Studio.
