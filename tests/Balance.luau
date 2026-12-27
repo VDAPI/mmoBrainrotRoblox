@@ -7181,7 +7181,8 @@ Balance.S149 = {
 	-- is his entry (cave walk, ready check, countdown: entrySeconds) and fight of 5 players L99 for Config.Boss.dailyRuns
 	-- kills a day
 	playHours = 2,
-	fightsPerDay = 2 / 3,
+	-- 2026-12-27: one every other day (19:00) instead of two a day: a quarter of it
+	fightsPerDay = 1 / 6,
 	entrySeconds = 240,
 	vaelgrathTeam = 5,
 	lootRatio = 0.5, -- world boss Legendaries + Mythics per hour of play / Vaelgrath's per hour, at most
@@ -14262,7 +14263,7 @@ Balance.S152 = {
 	elite2PerHour = 0.5,
 	quests = { quest = 0.5, side = 0.5, contract = 0.5 }, -- hand-ins per hour below level 100
 	bossPerHour = 0.5,
-	worldBossPerHour = 1 / 3, -- S149c: two a day (10:00, 22:00 Polish time), 2 h at a random time meet ~0.7 of them (S149.fightsPerDay)
+	worldBossPerHour = 1 / 12, -- 2026-12-27: one every other day (19:00 Polish time), S149.fightsPerDay / playHours
 	bloodMoonPerWeek = 1,
 	arenaPerHour = 0,
 	-- powroty/przepustka 2026-12-15: achievements (the Chronicle of Deeds) give no season points while

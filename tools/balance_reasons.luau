@@ -8883,6 +8883,10 @@ local M = {
 				session = "S156",
 				why = "owner 2026-10-20: enrage at 60 min, boss stays 2 h (780 -> 3600; commit S149c, ledger session S156 because the snapshot is S154)",
 			},
+			{
+				session = "2026-12-27",
+				why = "60 -> 30 min with the 45 min window",
+			},
 		},
 		["Bosses:byId.hrimvald.timeLimit"] = {
 			{
@@ -8892,6 +8896,10 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "audyt lochy R01 P7 (owner 2026-12-15): the window 2 h -> 90 min (5400 s); with 18:00 added and the gathering across servers the fight takes 6-23 min (Balance.targetsS149)",
+			},
+			{
+				session = "2026-12-27",
+				why = "90 -> 45 min with the 19:00 start: gone before the Blood Moon and the tournament at 20:00 (a fight takes 6-23 min)",
 			},
 		},
 		["Rarities:get.f(1).frame.thickness"] = {
@@ -8951,6 +8959,10 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "audyt lochy R01 P7/P3 (owner 2026-12-15, changes 2026-10-20): 18:00 and 22:00 every day, 10:00 on Saturday and Sunday only (times { h, m, weekend }); warnings 1800 / 600 / 120 s (a 30 min reminder, the gathering opens 15 min before)",
+			},
+			{
+				session = "2026-12-27",
+				why = "owner: one start every other day (`everyDays`, `fromDay`), 19:00 Polish time (was 18:00 and 22:00 daily, 10:00 at the weekend)",
 			},
 		},
 		["WorldBoss:reward*"] = {
@@ -13877,6 +13889,10 @@ local M = {
 			{
 				session = "2026-12-15",
 				why = "audyt-wydarzenia P2: fixed world event starts every hour at :40 (Logic/EventCalendar) instead of interval 3600 +-600 per server; warning 5 min (was 2), retry 30 s until the slot's start",
+			},
+			{
+				session = "2026-12-27",
+				why = "owner: the Invasion every 4 h (it farmed too fast): each kind has its own hours (0:40, 4:40, ... and the Champion an hour later, Polish time) instead of a draw every hour",
 			},
 		},
 		["WorldEvents:notice*"] = {

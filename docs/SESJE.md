@@ -19079,3 +19079,15 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 HUD: ramka gracza bez tła i zwierzak z pyszczkiem
 - `Hud/Portrait` (nowy układ `P`), `Hud/PetRing`, `Components/Bar` (`Under`), `Components/PortraitFrame` (`Slim`), `Hud/CooldownDial` (`Color`, `Alpha`), `Hud/AutoGroup` (zgłasza, czy przycisk widać), `HudZones.FRAME_PC`, `PhoneHud.PORTRAIT`, `Data/PetFaces` + `tests/petfaces.spec`. Projekty i oceny: `art/zespol/hud/ramka/`. Bez Studio.
+
+## 2026-12-27 Droga w misji, znacznik celu, patrole
+- Droga: `Logic/QuestPlace.entry`, `UI/QuestText`, `StoryGuideController`, `TutorialController`. Znacznik: `Contracts.firstOpen`, `QuestText.contractLed`, `QuestController` (`setTarget`), `Hud/QuestTracker`. Patrole: `FieldWatchController`, `Logic/NpcMotion`.
+- Testy: `questplace`, `contracts`, `npcmotion`. Bez Studio.
+
+## 2026-12-27 Garderoba: stroje z bossów regionów
+- 8 nowych strojów, po jednym na klasę z Grimroka (Łąki) i Vaelgratha (Szczyty), mężczyzna i kobieta; brief `docs/zespol/postac/BRIEF-STROJE-BOSSOW.md`.
+- Modele i mapy: `tools/postac/nagrody_boss/*.py`. Dane: `Cosmetics` (`bossWin`), `RewardOutfits`, `HeadB.OUTFIT_STYLES`, `UiArt.STAND_IN`, kafelki `ui_shop_15`. Bez Studio.
+## 2026-12-27 Porządek w misjach i panel „Cele”
+- Panel: `Hud/QuestTracker`, `UI/QuestTrack`, `Logic/QuestFocus.tracker`, `Logic/TrackerPlan.bodyMax`, `Logic/QuestGoal.step`; lista przebudowuje się tylko przy zmianie questów, a nie przy każdym zabiciu. Usunięte: `Hud/DailyPanel`, remote `QuestFollow`, „Śledź”.
+- Listy: `UI/NpcQuests`, `NpcDialog`, `QuestJournal`, `WorldMap/Cards`, `SideQuests.future`.
+- Testy: `questfocus`, `trackerplan`, `questterms`, `sidequests`. Bez Studio.

@@ -1,18 +1,16 @@
 --!strict
--- Q-fundament (docs/zespol/questy/R01/SPOJNE.md §4): which quests the HUD follows and which one the world guide leads
--- to. Two separate choices:
+-- Q-fundament (docs/zespol/questy/R01/SPOJNE.md §4): which quest the world guide leads to and which the HUD lists.
 --   Lead   ("Prowadź") always exactly ONE quest: the target of the arrow, the diamond, the path and the phone's "Now"
 --          pill. Default (and fallback when the led quest ends): the story.
---   Follow ("Śledź")  the story plus at most Config.Quest.followMax other quests in the tracker (followPhone on a
---          phone). The led quest always shows in the tracker, followed or not.
+--   The tracker lists EVERY quest under way (owner's tester 2026-12-27; "Śledź", which picked up to three, is gone:
+--   a quest taken after another one pushed that one out of the tracker).
 -- A quest is named by a key: "main" (the story, whichever quest of it is active), "side:<id>" (any quest taken at an
 -- NPC, Data/Quests.npcQuest), "contract:<id>" (a hunting contract, "contract_<level>") or "contract" (the first
 -- active hunting contract, the S99 focus without an id).
--- Saved in character.quests.focus = { lead = key?, follow = { key }? } (no migration: nil = the old default, the story
--- led and no other quest followed; `read` cleans anything else). Keys of quests that ended stay in the save until the
--- next change and are skipped when read (`lead`, `followed`). Pure (Lune).
+-- Saved in character.quests.focus = { lead = key? } (nil = the story; an old save's `follow` list is ignored and goes
+-- with the next change). The key of a quest that ended stays in the save until the next change and is skipped when read
+-- (`lead`). Pure (Lune).
 
-local Config = require("../Config")
 local Contracts = require("./Contracts")
 local Quests = require("../Data/Quests")
 local SideQuests = require("./SideQuests")
@@ -21,15 +19,12 @@ local QuestFocus = {}
 
 QuestFocus.MAIN = "main"
 QuestFocus.CONTRACT = "contract"
-QuestFocus.FOLLOW_MAX = Config.Quest.followMax
-QuestFocus.FOLLOW_PHONE = Config.Quest.followPhone
-QuestFocus.ROWS_MAX = Config.Quest.trackerRows
 -- A key longer than this is never a quest (the remote's string argument).
 local KEY_MAX = 80
 
 export type Kind = "main" | "side" | "contract"
 export type Ref = { kind: Kind, id: string? }
-export type Saved = { lead: string?, follow: { string } }
+export type Saved = { lead: string? }
 
 -- The client's legacy focus (UI/QuestTrack.Focus, S27/S99): nil = the story.
 export type Legacy = { kind: "side" | "contract", id: string? }?
@@ -83,40 +78,18 @@ function QuestFocus.toLegacy(key: string?): Legacy
 	return { kind = ref.kind :: any, id = ref.id }
 end
 
--- The saved choice, cleaned: a missing or broken save reads as the default (story led, nothing else followed);
--- unknown keys, "main", duplicates and keys past FOLLOW_MAX leave the follow list.
+-- The saved choice, cleaned: a missing or broken save reads as the default (the story led).
 function QuestFocus.read(raw: any): Saved
-	local out: Saved = { lead = nil, follow = {} }
-	if type(raw) ~= "table" then
-		return out
+	local lead = if type(raw) == "table" then raw.lead else nil
+	if QuestFocus.parse(lead) ~= nil and lead ~= QuestFocus.MAIN then
+		return { lead = lead }
 	end
-	if QuestFocus.parse(raw.lead) ~= nil and raw.lead ~= QuestFocus.MAIN then
-		out.lead = raw.lead
-	end
-	if type(raw.follow) == "table" then
-		local seen: { [string]: boolean } = {}
-		for _, key in raw.follow do
-			if
-				#out.follow < QuestFocus.FOLLOW_MAX
-				and type(key) == "string"
-				and key ~= QuestFocus.MAIN
-				and not seen[key]
-				and QuestFocus.parse(key) ~= nil
-			then
-				seen[key] = true
-				table.insert(out.follow, key)
-			end
-		end
-	end
-	return out
+	return { lead = nil }
 end
 
 -- The save form of a choice (nil = the default, nothing to keep).
-function QuestFocus.write(saved: Saved): { lead: string?, follow: { string }? }?
-	if saved.lead == nil and #saved.follow == 0 then
-		return nil
-	end
-	return { lead = saved.lead, follow = if #saved.follow > 0 then table.clone(saved.follow) else nil }
+function QuestFocus.write(saved: Saved): { lead: string }?
+	return if saved.lead then { lead = saved.lead } else nil
 end
 
 -- Whether the quest of a key is under way for character.quests `quests` (the story: a story quest accepted).
@@ -147,25 +120,6 @@ function QuestFocus.lead(saved: Saved, quests: any): string
 	return QuestFocus.MAIN
 end
 
--- The followed quests besides the story that are still active, in the order they were followed.
-function QuestFocus.followed(saved: Saved, quests: any): { string }
-	local out: { string } = {}
-	for _, key in saved.follow do
-		if QuestFocus.isActive(key, quests) then
-			table.insert(out, key)
-		end
-	end
-	return out
-end
-
--- Whether the tracker follows a quest (the story always; the led one too).
-function QuestFocus.isFollowed(saved: Saved, quests: any, key: string): boolean
-	if key == QuestFocus.MAIN or QuestFocus.lead(saved, quests) == key then
-		return true
-	end
-	return table.find(QuestFocus.followed(saved, quests), key) ~= nil
-end
-
 -- Leads to the quest of `key` ("main" = back to the story). (ok, errorKey?, new saved choice); the input is not
 -- changed. A quest that is not under way cannot be led.
 function QuestFocus.setLead(saved: Saved, key: string, quests: any): (boolean, string?, Saved)
@@ -175,58 +129,52 @@ function QuestFocus.setLead(saved: Saved, key: string, quests: any): (boolean, s
 	if key ~= QuestFocus.MAIN and not QuestFocus.isActive(key, quests) then
 		return false, "quest.focus.inactive", saved
 	end
-	return true, nil, { lead = if key == QuestFocus.MAIN then nil else key, follow = table.clone(saved.follow) }
+	return true, nil, { lead = if key == QuestFocus.MAIN then nil else key }
 end
 
--- Follows (on) or stops following (off) the quest of `key` in the tracker. The story is always followed (a no-op);
--- at most FOLLOW_MAX others: one more is refused ("quest.focus.full"). Keys of quests that ended are dropped from
--- the list on the way. (ok, errorKey?, new saved choice).
-function QuestFocus.setFollow(saved: Saved, key: string, on: boolean, quests: any): (boolean, string?, Saved)
-	if QuestFocus.parse(key) == nil then
-		return false, "quest.focus.unknown", saved
-	end
-	if key == QuestFocus.MAIN then
-		return true, nil, saved
-	end
-	local list = QuestFocus.followed(saved, quests)
-	local at = table.find(list, key)
-	if on then
-		if at then
-			return true, nil, { lead = saved.lead, follow = list }
-		end
-		if not QuestFocus.isActive(key, quests) then
-			return false, "quest.focus.inactive", saved
-		end
-		if #list >= QuestFocus.FOLLOW_MAX then
-			return false, "quest.focus.full", saved
-		end
-		table.insert(list, key)
-	elseif at then
-		table.remove(list, at)
-	end
-	return true, nil, { lead = saved.lead, follow = list }
-end
-
--- The quests the tracker shows, in order: the story (while a story quest is accepted), the led quest, then the
--- followed ones; at most 1 + FOLLOW_MAX (phone: 1 + FOLLOW_PHONE) keys. The led quest is never cut.
-function QuestFocus.tracker(saved: Saved, quests: any, phone: boolean?): { string }
-	local limit = 1 + (if phone then QuestFocus.FOLLOW_PHONE else QuestFocus.FOLLOW_MAX)
+-- The quests the tracker shows: every one under way. The story first (while a story quest is accepted), the led quest
+-- (`lead`, a key; nil = the story), then the side quests and the hunting contracts, each from the highest level down
+-- (owner 2026-12-10).
+function QuestFocus.tracker(lead: string?, quests: any): { string }
 	local out: { string } = {}
 	local function add(key: string)
-		if #out < limit and table.find(out, key) == nil then
+		if table.find(out, key) == nil then
 			table.insert(out, key)
 		end
 	end
 	if QuestFocus.isActive(QuestFocus.MAIN, quests) then
 		add(QuestFocus.MAIN)
 	end
-	local lead = QuestFocus.lead(saved, quests)
-	if lead ~= QuestFocus.MAIN then
+	if lead and lead ~= QuestFocus.MAIN and lead ~= QuestFocus.CONTRACT and QuestFocus.isActive(lead, quests) then
 		add(lead)
 	end
-	for _, key in QuestFocus.followed(saved, quests) do
-		add(key)
+	local function addAll(list: { { key: string, level: number } })
+		table.sort(list, function(a, b)
+			if a.level ~= b.level then
+				return a.level > b.level
+			end
+			return a.key < b.key
+		end)
+		for _, item in list do
+			add(item.key)
+		end
 	end
+	local sides: { { key: string, level: number } } = {}
+	for id, entry in SideQuests.activeOf(quests) do
+		local quest = Quests.npcQuest(id)
+		if quest and type(entry) == "table" then
+			table.insert(sides, { key = QuestFocus.key({ kind = "side", id = id }), level = quest.level })
+		end
+	end
+	addAll(sides)
+	local contracts: { { key: string, level: number } } = {}
+	for _, taken in Contracts.activeList(Contracts.stateOf(quests)) do
+		table.insert(contracts, {
+			key = QuestFocus.key({ kind = "contract", id = taken.contract.id }),
+			level = taken.contract.level,
+		})
+	end
+	addAll(contracts)
 	return out
 end
 

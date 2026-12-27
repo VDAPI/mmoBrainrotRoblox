@@ -110,6 +110,7 @@ local lastAt: Vector3? = nil -- the root's position at the last sample
 local lastModel: Model? = nil
 local walked = 0 -- studs the player walked steering (Tutorial.walk)
 local hunted: Model? = nil -- the monster the world guide points at in the "attack" step (kept while alive and near)
+local BAG_RANGE = 60 -- studs within which the "loot" step points at the first bag; farther the story quest leads
 local HUNT_RANGE = 220 -- studs within which the "attack" step points at a monster
 local turned = 0 -- degrees the camera turned (Tutorial.turn)
 local lastYaw: number? = nil
@@ -351,7 +352,12 @@ local function guideSpec(step: Tutorial.Step): (GuidePointer.Spec?, string?)
 	end
 	if guide.kind == "bag" then
 		local bag = LootController.FirstBag()
-		return if bag then { model = bag } else nil, nil
+		local character = Players.LocalPlayer.Character
+		if bag and character then
+			if (bag:GetPivot().Position - character:GetPivot().Position).Magnitude <= BAG_RANGE then
+				return { model = bag }, nil
+			end
+		end
 	end
 	if guide.kind == "monster" then
 		local model = huntTarget()
@@ -361,8 +367,8 @@ local function guideSpec(step: Tutorial.Step): (GuidePointer.Spec?, string?)
 	end
 	local target = Fusion.peek(QuestTrack.Target)
 	if target then
-		-- a monster step with no monster near follows the story quest: the text says where (P4)
-		local follow = if guide.kind == "monster" then Tutorial.followName(target) else nil
+		-- a monster step with no monster near (the bag's: walked away from it) follows the story quest: the text says where (P4)
+		local follow = if guide.kind == "monster" or guide.kind == "bag" then Tutorial.followName(target) else nil
 		return { map = target.map, x = target.x, z = target.z, npc = target.npc }, follow
 	end
 	return nil, nil

@@ -77,6 +77,19 @@ function QuestGoal.now(list: QuestRows.List, goal: string?, returnTo: string?, f
 	}
 end
 
+-- 2026-12-27: the "Now" line of a quest with several steps names the step the player is at. Its goal sentence names the
+-- whole quest, so it still said "Hunt the rabbits" with the count of a later step. One step: the sentence stays.
+function QuestGoal.step(line: Line, list: QuestRows.List): Line
+	local row = if line.index then list.rows[line.index] else nil
+	if row == nil or line.ready or not line.fromGoal or #list.rows < 2 then
+		return line
+	end
+	local out = table.clone(line)
+	out.text = QuestRows.withoutCount(row.text, row.have, row.need)
+	out.fromGoal = false
+	return out
+end
+
 -- The line as one string ("Hunt the wolves on the fields 3/8").
 function QuestGoal.format(line: Line): string
 	if line.progress and line.progress ~= "" and line.text ~= "" then

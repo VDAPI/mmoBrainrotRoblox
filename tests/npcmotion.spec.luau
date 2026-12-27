@@ -739,3 +739,27 @@ T.describe("AnimLab NPC states (2026-10-26)", function()
 		T.expect(style.work ~= nil and style.work.phrases[1].name == "channelHold").toBe(true)
 	end)
 end)
+
+T.describe("a patrol whose root is moved (2026-12-27)", function()
+	T.it("walks on when its root moves on every second pose only, with a player beside it", function()
+		local r = rig("npc_guard")
+		local style = NpcStyles.of("watch_kupiecka_p1")
+		local inst = NpcMotion.new(r.skel, style, 0.37, r.keep)
+		local dt = 1 / 60
+		local stops, turned = 0, 0
+		for i = 0, 600 do
+			NpcMotion.step(inst, {
+				now = i * dt,
+				dt = dt,
+				moved = if i % 2 == 0 then { 0, -4 * 2 * dt, 0 } else nil,
+				people = { { id = 1, x = 5, y = 5, z = 1, me = true } },
+			})
+			if i > 60 then
+				stops += if inst.feet.walking then 0 else 1
+				turned = math.max(turned, math.abs(inst.yaw))
+			end
+		end
+		T.expect(stops).toBe(0)
+		T.expect(turned < 0.05).toBe(true)
+	end)
+end)

@@ -47,6 +47,8 @@ ROUND = {
     "zelazny_lord": "R05", "czarnoksieznik": "R12", "kaplan_switu": "R02", "lowca_nocy": "R03", "zakon_lampy": "R03",
     "mag_szronu": "R03", "pielgrzym": "R05", "wydmowy_biegacz": "R04", "pan_choragwi": "R11", "wladca_nocy": "R13",
     "wedrowiec": "R06", "wilcza_skora": "R11", "szlachcic": "R06", "uczen_akademii": "R05",
+    "pogromca": "R11", "druid_jesieni": "R13", "straz_switu": "R11", "straznik_lasu": "R02", "rycerz_zmierzchu": "R03",
+    "popielny_arcymag": "R04", "wyrocznia": "R04", "cien": "R13",
 }
 
 

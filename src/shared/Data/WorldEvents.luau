@@ -1,6 +1,6 @@
 --!strict
--- World events (S101, docs/DESIGN-15.md §4): one event per server every hour at :40 (audit R01 P2) in an open region
--- with players.
+-- World events (S101, docs/DESIGN-15.md §4): fixed starts at :40 (`schedule.hours`), one event per server in an open
+-- region with players.
 -- Logic/WorldEvents picks the region, the hunting ground and the scale; WorldEventService runs it.
 -- Balance numbers: tools/balance_reasons.luau (BALANCE_MODULES), the <= 3 % pace check in tests/balance.spec.luau
 -- ("World events (S101)"). Rarity keys are numbers (Rarities.UNIQUE / HEROIC / LEGENDARY), like Data/LoginReward.chest.
@@ -27,10 +27,18 @@ export type KindDef = {
 return table.freeze({
 	schedule = table.freeze({
 		-- audit R01 P2 (owner 2026-12-15): fixed wall-clock starts instead of a random hour per server, so the Timers
-		-- panel can show them (Logic/EventCalendar): every hour at :minute (Util/Clock, UTC; Polish time has whole-hour
-		-- offsets, so :40 there too), skipped when its window meets the world boss or the Blood Moon. The kind of each
-		-- start is drawn from the hour itself (EventCalendar.kindOf), the same on every server.
+		-- panel can show them (Logic/EventCalendar): at :minute (Util/Clock), skipped when its window meets the world boss
+		-- or the Blood Moon.
 		minute = 40,
+		-- Owner 2026-12-27 ("Inwazja co 4h bo za szybko sie farmi"): each kind has its own hours instead of a draw every
+		-- hour: every `every` hours from `from`, local time of `tz` (the world boss's zone, so summer time moves both).
+		-- Invasion 0:40, 4:40, ..., 16:40, 20:40; Champion 1:40, 5:40, ..., 17:40, 21:40: clear of the boss (10, 18, 22) and
+		-- of the Blood Moon (20:00) all winter; in summer the Blood Moon (21:00) takes 20:40 on its two days.
+		tz = table.freeze({ std = 1, dst = 2 }),
+		hours = table.freeze({
+			invasion = table.freeze({ from = 0, every = 4 }),
+			champion = table.freeze({ from = 1, every = 4 }),
+		}),
 		warn = 300, -- announcement before the start (audit R01 P2: 5 min, time to walk there; S101: 2 min)
 		retry = 30, -- no player in an open region yet: look again after this, up to the start of the slot
 	}),
@@ -154,7 +162,7 @@ return table.freeze({
 		-- Same shape as Data/LoginReward.chest (S100) plus the class bias of Loot.pickItem.
 		chest = table.freeze({
 			-- Rarities.UNIQUE / HEROIC / LEGENDARY, never Mythic (S134c: 60 / 37 / 3, the Legendary half the boss's
-			-- base 6 % since an event comes every hour without a daily limit; S101: Unique 80 / Heroic 20)
+			-- base 6 % since the events have no daily limit; S101: Unique 80 / Heroic 20)
 			rarity = table.freeze({ [2] = 60, [3] = 37, [4] = 3 }),
 			classBias = 0.8, -- share of items picked among the ones the character's class can use
 			-- binds on pickup like the S100 chest: the "reward" source of Data/Binding (no alt-account farming)

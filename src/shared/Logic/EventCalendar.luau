@@ -1,8 +1,8 @@
 --!strict
 -- The event calendar (audit R01 P1/P2, owner 2026-12-15): every wall-clock event of the world in one sorted list,
 -- computed from the clock alone (Util/Clock.now passed in), the same on every server and client:
---   * world events (S101): every hour at Data/WorldEvents.schedule.minute; the kind of a start is drawn from its hour
---     (`kindOf`, Logic/Rng seeded by the slot), a start whose window (warning + the longest kind) meets the world boss
+--   * world events (S101): at Data/WorldEvents.schedule.minute of the hours each kind has (`schedule.hours`, owner
+--     2026-12-27: the Invasion every 4 h; `kindOf`), a start whose window (warning + the longest kind) meets the world boss
 --     (startsAt - its last warning .. endsAt) or a wall-clock event that blocks world events (the Blood Moon with its
 --     quiet time, Logic/Schedule.blocking) is skipped; WorldEventService runs exactly these starts;
 --   * the world boss (Logic/WorldBoss), the Blood Moon and the Champion's Tournament (Logic/Schedule over
@@ -12,7 +12,6 @@
 -- Pure (Lune): tests/eventcalendar.spec.
 
 local Data = require("../Data/WorldEvents")
-local Rng = require("./Rng")
 local Schedule = require("./Schedule")
 local ScheduledEvents = require("../Data/ScheduledEvents")
 local WanderingMerchant = require("./WanderingMerchant")
@@ -21,7 +20,6 @@ local WorldEvents = require("./WorldEvents")
 
 local HOUR = 3600
 local DAY = 86400
-local SALT = 7193 -- moves the kind's seed away from other seeded rolls
 
 export type Key = "invasion" | "champion" | "worldboss" | "bloodmoon" | "tourney" | "merchant"
 
@@ -68,9 +66,18 @@ function EventCalendar.slotAt(t: number): number
 	return math.floor((t - Data.schedule.minute * 60) / HOUR)
 end
 
--- The kind of slot `index`: a weighted draw (Logic/WorldEvents.pickKind) seeded by the slot, the same everywhere.
-function EventCalendar.kindOf(index: number): WorldEvents.KindId
-	return WorldEvents.pickKind(Rng.new(index * 31 + SALT))
+-- The kind of slot `index` by its local hour, nil when nothing starts in it; the same everywhere.
+function EventCalendar.kindOf(index: number): WorldEvents.KindId?
+	local s = Data.schedule
+	local t = EventCalendar.slotStart(index)
+	local hour = math.floor((t + Schedule.utcOffset(t, s.tz) * HOUR) / HOUR) % 24
+	for _, kind in Data.order do
+		local h = (s.hours :: any)[kind]
+		if h and hour % h.every == h.from then
+			return kind :: any
+		end
+	end
+	return nil
 end
 
 -- Whether a world boss occurrence's window [startsAt - last warning, endsAt] meets [from, to); one ended on this
@@ -102,6 +109,16 @@ function EventCalendar.slotBlocked(index: number, done: { [string]: boolean }?):
 	return EventCalendar.bossBlocks(from, to, done)
 end
 
+-- The first slot from `index` on in which a kind starts.
+function EventCalendar.withKind(index: number): number
+	for i = index, index + 48 do
+		if EventCalendar.kindOf(i) then
+			return i
+		end
+	end
+	return index
+end
+
 -- The first slot from `t` on (its start not passed) that is not skipped: the server's next start (WorldEventService
 -- runs the same rule with its live blockers).
 function EventCalendar.nextSlot(t: number, done: { [string]: boolean }?): number
@@ -110,7 +127,7 @@ function EventCalendar.nextSlot(t: number, done: { [string]: boolean }?): number
 		index += 1
 	end
 	for _ = 1, 24 * 8 do
-		if not EventCalendar.slotBlocked(index, done) then
+		if EventCalendar.kindOf(index) and not EventCalendar.slotBlocked(index, done) then
 			return index
 		end
 		index += 1
@@ -124,7 +141,8 @@ local function worldEventEntries(out: { Entry }, from: number, to: number, done:
 	local longest = WorldEvents.window(false)
 	for index = EventCalendar.slotAt(from - longest), EventCalendar.slotAt(to) do
 		local startsAt = EventCalendar.slotStart(index)
-		local def = WorldEvents.kindOf(EventCalendar.kindOf(index))
+		local kind = EventCalendar.kindOf(index)
+		local def = if kind then WorldEvents.kindOf(kind) else nil
 		if def and startsAt < to and startsAt + def.duration > from and not EventCalendar.slotBlocked(index, done) then
 			table.insert(out, {
 				key = def.id,
@@ -228,7 +246,7 @@ function EventCalendar.upcoming(t: number, n: number, done: { [string]: boolean 
 	return out
 end
 
--- The whole week ahead without the hourly world events and merchant visits (the (i) of the panel: the big ones).
+-- The whole week ahead without the world events and merchant visits (the (i) of the panel: the big ones).
 function EventCalendar.week(t: number, done: { [string]: boolean }?): { Entry }
 	local out: { Entry } = {}
 	for _, e in EventCalendar.list(t, 7 * DAY, done) do

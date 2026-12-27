@@ -32,7 +32,10 @@ local SfxController: any
 
 local RULES = FieldWatch.RULES
 
-local UPDATE = 1 / 30 -- seconds between two moves of the patrols
+local UPDATE = 1 / 30 -- seconds between two moves of a patrol far from the camera
+-- Studs from the camera within which a patrol moves every frame (a tester 2026-12-27: "walk up to him and he lags": the
+-- figure close up is posed every frame, NpcAnimController, but its root moved on every second one).
+local SMOOTH_RADIUS = 120
 local LIGHT_RADIUS = 160 -- studs from the camera within which a guard carries its light at night
 local BUBBLE_RANGE = 120 -- studs from the camera within which the shout shows
 local BUBBLE_SECONDS = 4
@@ -49,11 +52,13 @@ type Tracked = {
 	lookUntil: number, -- os.clock() until it looks at the alarm
 	lookAt: Vector3?,
 	light: BasePart?,
+	last: number, -- os.clock() of its last move
 }
 
 local tracked: { [string]: Tracked } = {}
 local visible: { [string]: boolean } = {}
 local lastUpdate = 0
+local brokenUntil = 0
 local night = false
 
 local function groundAt(x: number, z: number, near: number): number?
@@ -143,6 +148,7 @@ local function track(model: Model)
 		lookUntil = 0,
 		lookAt = nil,
 		light = nil,
+		last = 0,
 	}
 	tracked[id] = t
 	local alarm = model:GetAttributeChangedSignal("WatchAlarm"):Connect(function()
@@ -283,27 +289,30 @@ end
 
 local function update()
 	local now = os.clock()
-	local dt = now - lastUpdate
-	if dt < UPDATE then
-		return
-	end
-	lastUpdate = now
 	local camera = Workspace.CurrentCamera
-	if not camera then
+	if now < brokenUntil or not camera then
 		return
 	end
 	local at = camera.Focus.Position
-	updateVisible(at)
-	if WorldController.HasDayNight() then
-		local clock = WorldController.TimeOfDay()
-		night = DayCycle.isNight(clock)
-	else
-		night = false
+	if now - lastUpdate >= UPDATE then
+		lastUpdate = now
+		updateVisible(at)
+		if WorldController.HasDayNight() then
+			local clock = WorldController.TimeOfDay()
+			night = DayCycle.isNight(clock)
+		else
+			night = false
+		end
 	end
 	local serverNow = Workspace:GetServerTimeNow()
 	for _, t in tracked do
 		if visible[t.guard.site] then
-			step(t, math.min(dt, 0.25), now, serverNow, at)
+			local dt = now - t.last
+			local smooth = t.guard.kind == "patrol" and (t.root.Position - at).Magnitude <= SMOOTH_RADIUS
+			if smooth or dt >= UPDATE then
+				t.last = now
+				step(t, math.min(dt, 0.25), now, serverNow, at)
+			end
 		elseif t.light then
 			dropLight(t)
 		end
@@ -340,7 +349,7 @@ function FieldWatchController.Start()
 	RunService.Heartbeat:Connect(function()
 		local ok = pcall(update)
 		if not ok then
-			lastUpdate = os.clock() + 1 -- a broken frame waits a second, never spams
+			brokenUntil = os.clock() + 1 -- a broken frame waits a second, never spams
 		end
 	end)
 end

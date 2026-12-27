@@ -198,7 +198,6 @@ export type Entry = {
 	ready: boolean?, -- every step done: hand it in
 	active: boolean?, -- under way (false: on offer)
 	led: boolean?, -- the quest "Prowadź" leads to
-	followed: boolean?, -- followed in the tracker ("Śledź")
 }
 
 local function rank(entry: Entry, level: number): number
@@ -206,17 +205,15 @@ local function rank(entry: Entry, level: number): number
 		return 1
 	elseif entry.led then
 		return 2
-	elseif entry.followed then
-		return 3
 	elseif entry.active ~= false then
-		return 4
+		return 3
 	elseif (entry.level or 0) <= level then
-		return 5
+		return 4
 	end
-	return 6
+	return 5
 end
 
--- The journal's one sort rule (audit §7), a sorted copy: ready to hand in, the led quest, the followed ones, the rest
+-- The journal's one sort rule (audit §7), a sorted copy: ready to hand in, the led quest, the rest
 -- under way, then the offers; within a group the level nearest the player's first: at or under the player's level
 -- from the highest down, above it (not yet available) from the lowest up, so the hardest boss is never on top.
 -- Ties by key.
@@ -269,7 +266,7 @@ QuestRows.LAYOUT = table.freeze({
 	side = 192, -- the tab column (the label and its count badge on one line)
 	gap = 10,
 	listMin = 300, -- the list's narrowest (a row's title, its line and the count / place column)
-	panelMin = 360, -- the details panel's narrowest ("◎ Prowadź", "★ Śledź" and "⋯" on one line)
+	panelMin = 360, -- the details panel's narrowest ("◎ Prowadź", "◎ Mapa" and "⋯" on one line)
 	panelShare = 0.5, -- the details panel's part of what the tab column leaves
 })
 

@@ -19,7 +19,15 @@ import nagrody_stroje  # noqa: E402
 
 SRC = "/mnt/project-files/zespol/postac"
 # The ornament sits on the left shoulder: seen from that side
-LEFT = {"outfit_mage_ashen", "outfit_hunter_ashen", "outfit_s1_frostwarden"}
+LEFT = {
+    "outfit_mage_ashen",
+    "outfit_hunter_ashen",
+    "outfit_s1_frostwarden",
+    "outfit_warrior_meadows",
+    "outfit_hunter_meadows",
+    "outfit_warrior_frostpeak",
+    "outfit_hunter_frostpeak",
+}
 
 
 def main():

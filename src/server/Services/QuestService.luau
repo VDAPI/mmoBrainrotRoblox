@@ -1129,7 +1129,7 @@ function QuestService.CompleteWeekly(player: Player): boolean
 	return true
 end
 
--- Q-fundament (Logic/QuestFocus): the led quest and the followed ones of character.quests.focus. A choice that leaves
+-- Q-fundament (Logic/QuestFocus): the led quest of character.quests.focus. A choice that leaves
 -- the default writes nil (old saves stay as they were).
 local function saveFocus(player: Player, saved: QuestFocus.Saved)
 	PlayerStateService.Set(player, { "character", "quests", "focus" }, QuestFocus.write(saved))
@@ -1142,20 +1142,6 @@ local function lead(player: Player, key: string): (boolean, string?)
 		return false, "error.internal"
 	end
 	local ok, err, saved = QuestFocus.setLead(QuestFocus.read(chr.quests.focus), key, chr.quests)
-	if not ok then
-		return false, err
-	end
-	saveFocus(player, saved)
-	return true, nil
-end
-
--- (key, on) -> (ok, errKey?): follow or stop following a quest in the tracker (the story plus Config.Quest.followMax).
-local function follow(player: Player, key: string, on: boolean): (boolean, string?)
-	local chr = character(player)
-	if not chr then
-		return false, "error.internal"
-	end
-	local ok, err, saved = QuestFocus.setFollow(QuestFocus.read(chr.quests.focus), key, on, chr.quests)
 	if not ok then
 		return false, err
 	end
@@ -1193,7 +1179,6 @@ function QuestService.Start()
 	Net.Handle("QuestSay", say)
 	Net.Handle("CutsceneDone", cutsceneDone)
 	Net.Handle("QuestLead", lead)
-	Net.Handle("QuestFollow", follow)
 
 	QuestEvents.Fired:Connect(function(player: Player, kind: string, data: { [string]: any })
 		handle(player, kind, data)

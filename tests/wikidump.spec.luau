@@ -1720,8 +1720,8 @@ T.describe("Wiki export: class looks (S132)", function()
 		T.expect(looks ~= nil).toBe(true)
 		T.expect(#looks.classes).toBe(4)
 		for _, look in looks.classes do
-			-- 2026-12-26: 6 for sale for the Hunter, 7 for the others, 2 earned, 4 of the start (the old ones are gone)
-			local outfits = if look.class == "Hunter" then 12 else 13
+			-- 2026-12-26: 6 for sale for the Hunter, 7 for the others, 4 earned (one a region's boss, 2026-12-27), 4 of the start
+			local outfits = if look.class == "Hunter" then 14 else 15
 			T.expect({ look.class, #look.garments >= 3, #look.outfits }).toEqual({ look.class, true, outfits })
 			T.expect(type(look.colors.main)).toBe("string")
 			T.expect(type(look.name.pl) == "string" and type(look.name.en) == "string").toBe(true)

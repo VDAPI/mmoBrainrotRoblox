@@ -36,9 +36,9 @@
 -- Q-cele (2026-12-15, docs/zespol/questy/R01/cele.md, SPOJNE §4): "what now" first. On top the "Now" line of the led
 -- quest (QuestTrack.Lead: QuestText.goalLine, its `.goal` sentence with the current step's count, or "Return to: NPC"),
 -- the distance to its target and a small compass. Under it the quests of QuestTrack.Shown (the story, the led one and
--- the followed ones; a phone 1 + 1), at most Logic/TrackerPlan.ROWS_MAX lines with "+N in Quests" (opens the journal)
--- and one folding "Hunts 2 · Achievements 1" line for the hunting contracts the tracker does not follow and the Kronika's
--- suggested deed (TrackerFold "extras"). A click on a quest's name leads to it (QuestController.Track); the triangle
+-- every other one under way: 2026-12-27, the owner's tester: "all the active quests should be there"), one folded line
+-- each; past TrackerPlan.ROWS_MAX lines the list scrolls. Last one folding line for the Kronika's suggested deed
+-- (TrackerFold "extras"). A click on a quest's name leads to it (QuestController.Track); the triangle
 -- only unfolds it (a touch target of its own); the one "Prowadź" button of the header walks to the led quest's target
 -- (it replaced the four "→" / "Idź do" buttons). An unfolded entry shows "✓ Done: n", the current step and the next
 -- ones dimmed. A finished step flashes its entry gold with a ✓ and a short chime, paced by TrackerPlan.flashAt. On a
@@ -159,8 +159,6 @@ export type Props = {
 	Track: ((focus: QuestTrack.Focus) -> ())?,
 	-- S151b: a tracked achievement's row opens the achievements window on it.
 	OpenAchievement: ((id: string) -> ())?,
-	-- Q-cele: "+N in Quests" opens the quests window.
-	OpenQuests: (() -> ())?,
 }
 
 -- S151b: the layout order of the Kronika section (after every quest line).
@@ -250,6 +248,7 @@ export type Entry = {
 	tip: string, -- the full text (tooltip: hover on PC, long press on touch)
 	body: (() -> ())?, -- the lines under it while unfolded (the triangle folds and unfolds it)
 	openFirst: boolean?, -- unfolded until the player folds it
+	below: (() -> ())?, -- lines that always stand under it (the companion waits)
 	-- the focus a click on its name leads to (nil focus = the story quest), and whether it is led now
 	focus: QuestTrack.Focus?,
 	focusable: boolean?,
@@ -358,19 +357,14 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return Text.get(use, key, args)
 		end
 	end
-	-- the active hunting contract of a key ("contract:<id>", or "contract": the first in the tracker's order)
+	-- the active hunting contract of a key ("contract:<id>", or "contract": the first unfinished)
 	local function contractOf(use: Fusion.Use, q: any, key: string): Contracts.Taken?
 		local ref = QuestFocus.parse(key)
 		if ref == nil or ref.kind ~= "contract" then
 			return nil
 		end
-		local taken = QuestText.contractOrder(Contracts.stateOf(q), ref.id, use(mapValue))
-		for _, t in taken do
-			if ref.id == nil or t.contract.id == ref.id then
-				return t
-			end
-		end
-		return nil
+		local t = QuestText.contractLed(Contracts.stateOf(q), ref.id, use(mapValue))
+		return if t and (ref.id == nil or t.contract.id == ref.id) then t else nil
 	end
 
 	-- Q-cele: the "Now" line of the led quest (QuestTrack.Lead). The story waiting to be taken or waiting for a level
@@ -427,17 +421,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local title = Text.get(use, `quest.{nextQuest.id}.title`)
 			local from = Text.get(use, "quest.tracker.from", { npc = npcNameOf(use, nextQuest.giver) })
 			return { title = title, text = from, progress = nil, tip = `{title}\n{from}`, color = Theme.Mark.Story }
-		elseif nextQuest then
-			local waitText = Text.get(use, "quest.tracker.storyWait", { level = StoryGuide.waitLevel(q, level) })
-			local tipText = Text.get(use, "quest.tracker.storyWaitTip")
-			return {
-				title = waitText,
-				text = waitText,
-				progress = nil,
-				tip = `{waitText}\n{tipText}`,
-				color = Theme.Iron.TextMuted,
-			}
 		end
+		-- the story waits for a level: its entry in the list says so (it stood here too, over the arrow to a side quest)
 		return nil
 	end)
 	local canGuide = scope:Computed(function(use): boolean
@@ -629,8 +614,45 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local row = AchievementView.suggestion(use(achState), Config.Achievements.hudPct)
 		return if row then row.id else nil
 	end)
-	local lines = scope:Computed(function(use, s: Scope): { Instance }
+	-- 2026-12-27: the list is built again only when something it shows changes. It followed the whole quest branch, the
+	-- companion's place, the monsters alive nearby and every point of EXP, so in a fight it was rebuilt all the time: a
+	-- click on a quest got lost, an open tooltip vanished, a scrolled list jumped.
+	local companionState = State.Value({ "companion" })
+	local companionKey = scope:Computed(function(use): string
+		local c = use(companionState)
+		if type(c) ~= "table" or c.mode ~= "lead" or (c.phase ~= "wait" and c.phase ~= "back") then
+			return ""
+		end
+		return `{c.quest}|{if c.phase == "wait" then "companion.waiting" else "companion.back"}|{c.npc}`
+	end)
+	-- the EXP missing to the story's level, in whole percent (nil: it does not wait)
+	local expValue = State.Value({ "character", "exp" })
+	local questParts = {
+		State.Value({ "character", "quests", "main" }),
+		State.Value({ "character", "quests", "mainDone" }),
+		State.Value({ "character", "quests", "side" }),
+		State.Value({ "character", "quests", "contract" }),
+		State.Value({ "character", "quests", "said" }),
+	}
+	local waitPct = scope:Computed(function(use): number?
 		local q = use(quests)
+		local level = use(levelValue) or 1
+		if type(q) ~= "table" or type(q.main) == "table" then
+			return nil
+		end
+		local nextQuest, ready = QuestLogic.nextMain(q.mainDone or 0, level)
+		if not nextQuest or ready then
+			return nil
+		end
+		local waitLevel = StoryGuide.waitLevel(q, level) or nextQuest.level
+		local missing = StoryGuide.waitMissing(level, tonumber(use(expValue)) or 0, waitLevel)
+		return math.clamp(math.ceil(missing * 100), 1, 100)
+	end)
+	local lines = scope:Computed(function(use, s: Scope): { Instance }
+		for _, part in questParts do
+			use(part)
+		end
+		local q = State.Get({ "character", "quests" })
 		local list = {}
 		if type(q) ~= "table" or use(collapsed) then
 			return list
@@ -679,18 +701,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return npcNameOf(use, npcId)
 		end
 		-- S101b: the quest companion's state under its quest
-		local companion = use(State.Value({ "companion" }))
+		local companion = string.split(use(companionKey), "|")
 		local function companionLine(questId: string)
-			if type(companion) ~= "table" or companion.quest ~= questId then
-				return
-			end
-			local key = if companion.phase == "wait" and companion.mode == "lead"
-				then "companion.waiting"
-				elseif companion.phase == "back" and companion.mode == "lead" then "companion.back"
-				else nil
-			if key then
+			if companion[1] == questId and companion[3] then
 				line(
-					Text.get(use, key, { npc = npcName(companion.npc) }),
+					Text.get(use, companion[2], { npc = npcName(companion[3]) }),
 					Theme.Brass.Bright,
 					Theme.TextSize.Small,
 					Theme.Fonts.BodyMedium,
@@ -699,8 +714,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			end
 		end
 		-- S29 / Q-cele: the steps that turned done since the last build flash their entry once (TrackerPlan paces
-		-- them: one entry after another, not again within its cooldown), with a short chime while it is in sight
-		local function track(key: string, rowList: QuestRows.List, inSight: boolean)
+		-- them: one entry after another, not again within its cooldown), with a short chime
+		local function track(key: string, rowList: QuestRows.List)
 			local fresh = QuestRows.newlyDone(seen, key, rowList)
 			if #fresh == 0 then
 				return
@@ -711,11 +726,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				return
 			end
 			flashStart[key] = start
-			if inSight then
-				task.delay(math.max(0, start - clockNow), function()
-					Sounds.key("ui.quest.accept", 0.5)
-				end)
-			end
+			task.delay(math.max(0, start - clockNow), function()
+				Sounds.key("ui.quest.accept", 0.5)
+			end)
 		end
 
 		-- Q-cele: an unfolded entry shows "✓ Done: n", the current step (with its count in a label of its own) and the
@@ -736,7 +749,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local full = QuestRows.line(row)
 				local head, count = QuestRows.oneLine(full, row.have, row.need)
 				local color = if step.state == "now" then Theme.Iron.Text else Theme.Iron.TextMuted
-				local function part(name: string, text: string, fill: boolean): TextLabel
+				local function part(name: string, text: Fusion.UsedAs<string>, fill: boolean): TextLabel
 					return s:New("TextLabel")({
 						Name = name,
 						LayoutOrder = if fill then 1 else 2,
@@ -759,7 +772,16 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local labels = { name }
 				if count then
 					-- Q-cele: "3/8 · in the area 4" (the count stays whole, the name is cut)
-					table.insert(labels, part("Count", count .. liveOf(use, row), false))
+					table.insert(
+						labels,
+						part(
+							"Count",
+							s:Computed(function(u): string
+								return count .. liveOf(u, row)
+							end),
+							false
+						)
+					)
 				end
 				order += 1
 				table.insert(
@@ -945,6 +967,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			if isOpen and e.body then
 				e.body()
 			end
+			if e.below then
+				e.below()
+			end
 		end
 
 		-- the entry of one shown quest key (nil: nothing to draw for it)
@@ -959,7 +984,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			end
 			local key = `side:{sideQuest.id}`
 			local rowList = QuestText.rows(use, sideQuest.objectives, progressEntry.progress, sideQuest.turnIn)
-			track(key, rowList, true)
+			track(key, rowList)
 			local title = Text.get(use, `quest.{sideQuest.id}.title`)
 			local tip = { title }
 			for _, row in rowList.rows do
@@ -975,23 +1000,24 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				progress = QuestRows.compact(rowList),
 				color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Side,
 				tip = table.concat(tip, "\n"),
-				openFirst = isLed,
 				focus = { kind = "side", id = id },
 				focusable = true,
 				focused = isLed,
 				body = function()
 					objectives(rowList, goal.index)
+				end,
+				below = function()
 					companionLine(sideQuest.id)
 				end,
 			}
 		end
-		local function contractEntry(t: Contracts.Taken, inSight: boolean): Entry
+		local function contractEntry(t: Contracts.Taken): Entry
 			local map = use(mapValue)
 			local target = QuestText.contractTarget(t.contract, t.entry, level, map)
 			local turnIn = if target and target.npc then target.npc else Contracts.BOARD
 			local key = `contract:{t.contract.id}`
 			local rowList = QuestText.rows(use, t.contract.objectives, t.entry.progress, turnIn)
-			track(key, rowList, inSight)
+			track(key, rowList)
 			local lookup = lookupOf(use)
 			local tip = { QuestText.contractTitle(lookup, t.contract) }
 			for _, row in rowList.rows do
@@ -1006,7 +1032,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				focus = { kind = "contract", id = t.contract.id },
 				focusable = true,
 				focused = isLed,
-				openFirst = isLed,
 				art = UiArt.hudIcon("target"),
 				glyph = "◈",
 				text = QuestText.contractMonster(lookup, t.contract),
@@ -1025,7 +1050,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				end
 				local key = `main:{mainQuest.id}`
 				local rowList = QuestText.rows(use, mainQuest.objectives, main.progress, mainQuest.turnIn)
-				track(key, rowList, true)
+				track(key, rowList)
 				local title = Text.get(use, `quest.{mainQuest.id}.title`)
 				local tip = { title, Text.get(use, "quest.tracker.from", { npc = npcName(mainQuest.giver) }) }
 				for _, row in rowList.rows do
@@ -1042,9 +1067,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					progress = QuestRows.compact(rowList),
 					color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Story,
 					tip = table.concat(tip, "\n"),
-					openFirst = isLed,
 					body = function()
 						objectives(rowList, goal.index)
+					end,
+					below = function()
 						companionLine(mainQuest.id)
 					end,
 				}
@@ -1066,9 +1092,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				-- quests (the golden guide leads, Logic/StoryGuide).
 				-- start-R02 (audit P8): how much EXP is still missing (a thin bar) and what the arrow leads to now
 				local waitLevel = StoryGuide.waitLevel(q, level) or nextQuest.level
-				local exp = tonumber(use(State.Value({ "character", "exp" }))) or 0
-				local missing = StoryGuide.waitMissing(level, exp, waitLevel)
-				local pct = math.clamp(math.ceil(missing * 100), 1, 100)
+				local pct = use(waitPct) or 100
 				local waitText = Text.get(use, "quest.tracker.storyWait", { level = waitLevel })
 				local missText = Text.get(use, "quest.tracker.storyWaitMissing", { pct = pct })
 				local lead = use(StoryGuideState.Lead)
@@ -1108,7 +1132,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 									Bar(s, {
 										Name = "Progress",
 										Size = UDim2.fromScale(1, 1),
-										Value = 1 - missing,
+										Value = 1 - pct / 100,
 										Max = 1,
 										Color = Theme.Brass.Bright,
 										Surface = "iron",
@@ -1129,131 +1153,39 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return nil
 		end
 
-		-- the entries: the story first, then the led and the followed quests (QuestTrack.Shown)
-		local entries: { Entry } = {}
-		local shownKeys: { [string]: boolean } = {}
-		local shownContracts: { [string]: boolean } = {}
+		-- the entries: the story first, then every other quest under way (QuestTrack.Shown), one line each
 		if revealed("quests") then
 			local story = storyEntry()
 			if story then
-				table.insert(entries, story)
+				entry(story)
 			end
 			for _, key in use(QuestTrack.Shown) do
-				shownKeys[key] = true
 				local ref = QuestFocus.parse(key)
 				if ref and ref.kind == "side" then
 					local e = sideEntry(ref.id :: string)
 					if e then
-						table.insert(entries, e)
+						entry(e)
 					end
 				elseif ref and ref.kind == "contract" then
 					local t = contractOf(use, q, key)
-					if t and not shownContracts[t.contract.id] then
-						shownContracts[t.contract.id] = true
-						table.insert(entries, contractEntry(t, true))
+					if t then
+						entry(contractEntry(t))
 					end
 				end
 			end
 		end
-		-- the active side quests the tracker does not show (behind "+N in Quests")
-		local others = 0
-		for id, sideProgress in activeSides do
-			if type(sideProgress) == "table" and Quests.npcQuest(id) and not shownKeys[`side:{id}`] then
-				others += 1
-			end
-		end
-		-- the hunting contracts it does not follow, and the tracked achievements, behind the folding line
-		local contractState = Contracts.stateOf(q)
-		local hunts: { Contracts.Taken } = {}
-		local toTake = 0
-		if revealed("contracts") then
-			for _, t in QuestText.contractOrder(contractState, nil, use(mapValue)) do
-				if not shownContracts[t.contract.id] then
-					table.insert(hunts, t)
-				end
-			end
-			if #contractState.active == 0 then
-				toTake = #Contracts.eligible(contractState, level)
-			end
-		end
-		-- powroty-kronika: the one deed the Kronika offers by itself (AchievementView.suggestion), in the same line
+		-- powroty-kronika: the one deed the Kronika offers by itself (AchievementView.suggestion), folded
 		local deedId = if revealed("ach") then use(suggested) else nil
-		local deedCount = if deedId then 1 else 0
-		local huntCount = #hunts + (if toTake > 0 then 1 else 0)
-		local plan = TrackerPlan.layout(#entries, others, huntCount + deedCount > 0)
-
-		for i = 1, plan.entries do
-			entry(entries[i])
-		end
-		if plan.more > 0 then
-			order += 1
-			table.insert(
-				list,
-				s:New("TextButton")({
-					Name = "QuestsMore",
-					LayoutOrder = order,
-					Size = UDim2.new(1, 0, 0, rowHeight),
-					AutoButtonColor = false,
-					BackgroundTransparency = 1,
-					Text = `{Text.get(use, "tracker.contracts.more", { n = plan.more })} ›`,
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small, -- a sentence: Caption is for upper-case labels (UI-ZASADY §8)
-					TextColor3 = Theme.Iron.TextMuted,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					[OnEvent("Activated")] = function()
-						if props and props.OpenQuests then
-							props.OpenQuests()
-						end
-					end,
-					[Children] = s:New("UIPadding")({ PaddingLeft = UDim.new(0, INDENT) }),
-				})
-			)
-		end
-		if plan.extras then
+		if deedId then
 			if order > 0 then
 				gap()
 			end
-			local parts = {}
-			for _, part in TrackerPlan.extras(huntCount, deedCount) do
-				table.insert(parts, Text.get(use, `tracker.extra.{part.kind}`, { n = part.n }))
-			end
 			order += 1
-			if groupHeader(s, list, order, "extras", table.concat(parts, " · "), nil, foldNow) then
-				local shown = math.min(#hunts, Config.Quest.trackerContracts)
-				for i = 1, shown do
-					entry(contractEntry(hunts[i], true))
-				end
-				if #hunts > shown then
-					line(
-						Text.get(use, "tracker.hunts.more", { n = #hunts - shown }),
-						Theme.Iron.TextMuted,
-						Theme.TextSize.Small,
-						Theme.Fonts.Body,
-						INDENT
-					)
-				end
-				if toTake > 0 then
-					local from = Text.get(use, "quest.tracker.from", { npc = npcName(Contracts.BOARD) })
-					entry({
-						key = "contract:toTake",
-						text = `! {Text.get(use, "tracker.contracts.toTake")}`,
-						progress = tostring(toTake),
-						color = Theme.Mark.Repeat,
-						tip = `{Text.get(use, "contract.toTake", { n = toTake })}\n{from}`,
-					})
-				end
-				-- powroty-kronika: the suggested deed (its numbers follow the counters)
-				if deedId then
-					local row = s:Computed(function(use2): AchievementView.Row?
-						return AchievementView.detail(use2(achState), deedId)
-					end)
-					table.insert(list, deedRow(s, row, deedId, if touch then Theme.Size.RowHeight else ACH_ROW, props))
-				end
-			else
-				-- folded: the contracts' steps are still seen, so opening the line later does not flash old ones
-				for _, t in hunts do
-					contractEntry(t, false)
-				end
+			if groupHeader(s, list, order, "extras", Text.get(use, "tracker.extra.ach", { n = 1 }), nil, foldNow) then
+				local row = s:Computed(function(use2): AchievementView.Row?
+					return AchievementView.detail(use2(achState), deedId)
+				end)
+				table.insert(list, deedRow(s, row, deedId, if touch then Theme.Size.RowHeight else ACH_ROW, props))
 			end
 		end
 		return list
@@ -1292,7 +1224,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	-- the body of a tracker with entry `e` at `top` whose list may reach down to `floor` (a sized one keeps its height,
 	-- the list scrolls inside; owner 2026-10-22: never past the floor, HudStack.trackerBody)
 	local function bodyTo(use: Fusion.Use, e: HudLayout.Entry?, top: number, floor: number): number
-		return HudStack.trackerBody(top, floor, chromeOf(use), use(contentHeight), if e then e.h else nil)
+		local isTouch = use(touch)
+		local most =
+			TrackerPlan.bodyMax(if isTouch then NOW_TOUCH else NOW_PC, if isTouch then ROW_TOUCH else ROW_PC, GAP)
+		local content = math.min(use(contentHeight), most)
+		return HudStack.trackerBody(top, floor, chromeOf(use), content, if e then e.h else nil)
 	end
 	-- the floor of a tracker with entry `e` moved to `at`: the bottom of the screen (a phone: of its stack), at least a
 	-- few lines under its top, but above the corner's buttons in its lane (owner 2026-10-22: a tracker moved near its

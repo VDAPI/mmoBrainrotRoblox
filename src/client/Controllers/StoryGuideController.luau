@@ -54,8 +54,16 @@ local function spec(): (any, StoryGuide.Pick?)
 		return nil, nil
 	end
 	local raw = State.Get({ "character", "tutorial" })
-	if raw ~= nil and not Tutorial.sanitize(raw).done then
-		return nil, nil -- the tutorial leads (TutorialController)
+	if raw ~= nil then
+		-- the tutorial leads (TutorialController), except on a step with no place of its own (use a skill, put the weapon
+		-- on) while a story quest is taken: the quest's way shows then (a tester 2026-12-27: Mira walked behind them and
+		-- nothing said where to go)
+		local tutorial = Tutorial.sanitize(raw)
+		local quests = State.Get({ "character", "quests" })
+		local taken = type(quests) == "table" and quests.main ~= nil
+		if not tutorial.done and (not taken or Tutorial.guide(Tutorial.current(tutorial), taken) ~= nil) then
+			return nil, nil
+		end
 	end
 	local map = State.Get({ "character", "location", "map" })
 	local x, z = QuestText.mapPosition()

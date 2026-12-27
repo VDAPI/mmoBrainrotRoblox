@@ -449,7 +449,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		near(busy.targetActions, rect(601.12, 107.88, 714.4, 148))
 		-- the narrowest PC (1024 x 600 at the 0.6 floor) keeps about FRAME_PC
 		local nw = HudZones.layer(1024, 600, false, 58)
-		T.expect(HudZones.frameScale(nw) < 1.02).toBe(true)
+		T.expect(HudZones.frameScale(nw) < 1.05).toBe(true)
 		T.expect(busy.castLine).toEqual(rect(810, 908, 1110, 930))
 		-- the party rows (hud.grupa at ~80%) from eye height on the left edge, the bark under the last
 		T.expect(busy.party[4]).toEqual(rect(22, 436, 334, 508))

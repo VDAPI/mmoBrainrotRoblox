@@ -670,4 +670,30 @@ describe("Contracts: save, migration 7 and migration 11", function()
 	end)
 end)
 
+describe("Contracts.firstOpen: the guide goes to an unfinished contract (2026-12-27)", function()
+	it("skips the finished ones, takes this map first, nil when all are done", function()
+		local list = Quests.Contracts.list
+		local rabbits, boars = list[1], list[3]
+		local n1, n3 = rabbits.objectives[1].n, boars.objectives[1].n
+		local function take(contract: any, have: number): any
+			return { contract = contract, entry = { level = contract.level, progress = { have } } }
+		end
+		-- the boars are first in the tracker (higher level)
+		expect(assert(Contracts.firstOpen({ take(boars, 0), take(rabbits, 0) })).contract.id).toBe(boars.id)
+		expect(assert(Contracts.firstOpen({ take(boars, n3), take(rabbits, 0) })).contract.id).toBe(rabbits.id)
+		expect(Contracts.firstOpen({ take(boars, n3), take(rabbits, n1) })).toBeNil()
+		local far: any = nil
+		for _, contract in list do
+			if contract.map ~= rabbits.map then
+				far = contract
+				break
+			end
+		end
+		expect(assert(Contracts.firstOpen({ take(far, 0), take(rabbits, 0) }, rabbits.map)).contract.id).toBe(
+			rabbits.id
+		)
+		expect(assert(Contracts.firstOpen({ take(far, 0), take(rabbits, n1) }, rabbits.map)).contract.id).toBe(far.id)
+	end)
+end)
+
 return nil

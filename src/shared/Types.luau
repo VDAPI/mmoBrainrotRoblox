@@ -333,9 +333,9 @@ export type CharacterData = {
 		},
 		-- S101b: dialogue answers, kept for good (Logic/Dialogue, recall): quest id -> answer id
 		said: { [string]: string },
-		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") and the followed ones ("Śledź") as quest keys; nil =
-		-- the story led and nothing else followed (no migration, QuestFocus.read cleans it)
-		focus: { lead: string?, follow: { string }? }?,
+		-- Q-fundament (Logic/QuestFocus): the led quest ("Prowadź") as a quest key; nil = the story (no migration,
+		-- QuestFocus.read cleans it)
+		focus: { lead: string? }?,
 		-- Q-dziennik: when each story / side / boss quest was first handed in (quest id -> unix seconds), for the
 		-- journal's chronicle; written on hand-in only (no migration: older hand-ins have no date)
 		chronicle: { [string]: number }?,

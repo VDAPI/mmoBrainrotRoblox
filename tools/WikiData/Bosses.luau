@@ -315,10 +315,9 @@ function Bosses.worldBoss(def: BossData.BossDef, ctx: any): any
 	local schedule = D.schedule
 	local times, winter, summer = {}, {}, {}
 	for _, t in schedule.times do
-		local tag = if t.weekend then " (Sat/Sun)" else ""
-		table.insert(times, hhmm(t.h, t.m) .. tag)
-		table.insert(winter, hhmm(t.h - schedule.tz.std, t.m) .. tag)
-		table.insert(summer, hhmm(t.h - schedule.tz.dst, t.m) .. tag)
+		table.insert(times, hhmm(t.h, t.m))
+		table.insert(winter, hhmm(t.h - schedule.tz.std, t.m))
+		table.insert(summer, hhmm(t.h - schedule.tz.dst, t.m))
 	end
 	local spot = D.spots[1]
 	local rows = {}

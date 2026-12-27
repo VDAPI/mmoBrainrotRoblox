@@ -532,7 +532,8 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 	)
 	local stateLine: DetailCard.Line
 	if card.state == "sleeps" then
-		stateLine = ln(T("worldboss.card.sleeps", { time = ClockText.hhmm(card.at or now) }), Theme.Paper.Text, true)
+		stateLine =
+			ln(T("worldboss.card.sleeps", { time = ClockText.withDay(card.at or now, now, T) }), Theme.Paper.Text, true)
 	elseif card.state == "wakes" then
 		stateLine = ln(
 			T("worldboss.card.wakes", { time = Time.format(Time.remaining(card.at or now, now)) }),
@@ -620,13 +621,7 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 	if card.gather then
 		table.insert(top, ln(T("worldboss.card.gather", { n = card.gather }), Theme.Paper.Success, true))
 	end
-	table.insert(
-		top,
-		ln(
-			T("worldboss.card.every.short", { times = WorldBoss.timesText(), weekend = WorldBoss.timesText(true) }),
-			Theme.Paper.TextMuted
-		)
-	)
+	table.insert(top, ln(T("worldboss.card.every.short", { times = WorldBoss.timesText() }), Theme.Paper.TextMuted))
 	local sections: { Section } = {
 		{ lines = top },
 		{ lines = who },
@@ -692,10 +687,7 @@ function CreatureCards.worldBoss(ctx: Context): Spec?
 		preview = { kind = "boss", id = card.boss, glyph = "◈", color = WORLD_BOSS_COLOR },
 		sections = sections,
 		actions = actions,
-		info = `{T("worldboss.card.every", { times = WorldBoss.timesText(), weekend = WorldBoss.timesText(true) })}\n\n{table.concat(
-			threatInfo,
-			"\n"
-		)}`,
+		info = `{T("worldboss.card.every", { times = WorldBoss.timesText() })}\n\n{table.concat(threatInfo, "\n")}`,
 	}
 end
 

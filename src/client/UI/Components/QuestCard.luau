@@ -327,7 +327,7 @@ export type RowSpec = {
 	Kind: string?, -- the stripe's colour (QuestCard.kindColor)
 	Progress: string?, -- the count at the right ("9/15", "Lv 24")
 	Place: Fusion.UsedAs<string>?, -- under the count: the land and distance ("Łąki 120 m")
-	Mark: string?, -- the picture before the title: "led" | "followed" | "milestone"
+	Mark: string?, -- the picture before the title: "led" | "milestone"
 	Selected: Fusion.UsedAs<boolean>?,
 	Muted: boolean?, -- on offer or not yet available
 	OnClick: () -> (),
@@ -335,10 +335,9 @@ export type RowSpec = {
 	LayoutOrder: number?,
 }
 
--- A row's mark: the quest the guide leads to, a followed one, a contract that pays with an item.
+-- A row's mark: the quest the guide leads to, a contract that pays with an item.
 local ROW_MARK: { [string]: { art: string, glyph: string } } = {
 	led = { art = UiArt.hudIcon("guide"), glyph = "◎" },
-	followed = { art = UiArt.hudIcon("star"), glyph = "★" },
 	milestone = { art = UiArt.hudIcon("gift"), glyph = "◆" },
 }
 

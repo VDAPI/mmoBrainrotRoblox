@@ -42,6 +42,7 @@ local QuestText = require(script.Parent.Parent.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local Scale = require(script.Parent.Parent.Scale)
+local Section = require(script.Parent.Parent.Components.Section)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -441,12 +442,15 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	end)
 
 	-- The NPC's matters as list rows (talk steps, then the quests of UI/NpcQuests), without the one on show.
-	local function matterRows(use: Fusion.Use, s: Scope, first: number, height: number): { Instance }
+	local function matterRows(use: Fusion.Use, s: Scope, first: number, height: number): ({ Instance }, number)
 		local d = use(def)
 		local list: { Instance } = {}
+		-- owner 2026-12-27: only what can be done here now; what comes later is folded under it, the lowest level first
+		local later: { Instance } = {}
 		if not d then
-			return list
+			return list, 0
 		end
+		local lvl = use(level) or 1
 		local current = use(matter)
 		local order = first
 		local cls = use(class)
@@ -479,7 +483,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				)
 			)
 		end
-		for _, row in NpcQuests.rows(use(quests), use(level) or 1, d.id) do
+		for _, row in NpcQuests.rows(use(quests), lvl, d.id) do
 			local m: Matter = { kind = "quest", row = row }
 			if sameMatter(m, current) then
 				continue
@@ -498,14 +502,16 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				)
 				else Text.get(use, `quest.{row.id}.title`)
 			local suffix = if row.mode == "later"
-				then `  ({Text.get(use, "quest.fromLevel", { level = NpcQuests.minLevel(row) })})`
+				then (if NpcQuests.minLevel(row) > lvl
+					then `  ({Text.get(use, "quest.fromLevel", { level = NpcQuests.minLevel(row) })})`
+					else `  ({Text.get(use, "quest.later.afterShort")})`)
 				elseif row.mode == "turnIn" then `  ({Text.get(use, "quest.readyShort")})`
 				else ""
 			-- final UI review 2026-11-11: the quest's category, the word its window, the map's card and the journal's tab
 			-- use ("GŁÓWNE", never "FABUŁA" here and "GŁÓWNE" one tap later)
 			local tag = TextCase.upper(Text.get(use, `quest.tab.{row.category}`))
 			table.insert(
-				list,
+				if row.mode == "later" then later else list,
 				listRow(
 					s,
 					order,
@@ -526,7 +532,19 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				)
 			)
 		end
-		return list
+		local now = #list
+		if #later > 0 then
+			table.insert(
+				list,
+				Section.new(s, {
+					Id = "npcLater",
+					Title = Text.get(use, "quest.later.title", { n = #later }),
+					Children = later,
+					LayoutOrder = order + 1,
+				})
+			)
+		end
+		return list, now
 	end
 
 	local function serviceButtons(use: Fusion.Use, s: Scope, first: number, primaryFirst: boolean): { Instance }
@@ -717,14 +735,21 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		if use(phone) then
 			return list
 		end
-		local rows: { Instance } = if use(matter) ~= nil then matterRows(use, s, 1, Theme.Size.MinTouch) else {}
+		local rows: { Instance } = {}
+		if use(matter) ~= nil then
+			rows = matterRows(use, s, 1, Theme.Size.MinTouch)
+		end
 		if #rows > 0 then
 			table.insert(list, QuestDialog.caption(s, 0, Text.get(use, "quest.dialog.others")))
 			for _, row in rows do
 				table.insert(list, row)
 			end
 		end
-		local primaryFirst = use(matter) == nil and #matterRows(use, s, 1, Theme.Size.MinTouch) == 0
+		local primaryFirst = false
+		if use(matter) == nil then
+			local _, matters = matterRows(use, s, 1, Theme.Size.MinTouch)
+			primaryFirst = matters == 0
+		end
 		for _, button in serviceButtons(use, s, 100, primaryFirst) do
 			table.insert(list, button)
 		end
@@ -925,8 +950,11 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		end
 		local q = State.Get({ "character", "quests" })
 		local cls = State.Get({ "character", "class" })
-		local count = #NpcQuests.rows(q, tonumber(State.Get({ "character", "level" })) or 1, npcId)
-			+ #QuestTalk.pending(q, if type(cls) == "string" then cls else nil, npcId)
+		local count = #QuestTalk.pending(q, if type(cls) == "string" then cls else nil, npcId)
+		for _, row in NpcQuests.rows(q, tonumber(State.Get({ "character", "level" })) or 1, npcId) do
+			-- a list of only later quests is no reason to stay
+			count += if row.mode == "later" then 0 else 1
+		end
 		return count > 1
 	end
 

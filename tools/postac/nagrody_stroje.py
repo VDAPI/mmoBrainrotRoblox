@@ -1175,3 +1175,22 @@ OUTFITS = {
     "outfit_wayfarer": {"look": "nag_wedrowiec", "name": "Płaszcz Wędrowca", "base": "uczen_akademii", "off": ["L5_Pioro", "L4_Torba"], "paint": wayfarer, "ornament": bedroll,
                         "extract": {"L4_Torba": {"from": "L4_Pas", "box": ((-0.15, 0.55, 0.35), (1.6, 1.6, 3.25))}}},
 }
+
+
+def boss_sets():
+    """The outfits of the region bosses Grimrok and Vaelgrath, one file each: nagrody_boss/<look>.py with OUTFIT = (id, cfg)."""
+    import importlib.util
+    import os
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nagrody_boss")
+    for name in sorted(os.listdir(here)):
+        if name.startswith("nag_") and name.endswith(".py"):
+            spec = importlib.util.spec_from_file_location(name[:-3], os.path.join(here, name))
+            mod = importlib.util.module_from_spec(spec)
+            try:
+                spec.loader.exec_module(mod)
+                OUTFITS[mod.OUTFIT[0]] = mod.OUTFIT[1]
+            except Exception as why:  # one outfit in work does not stop the others
+                print(f"nagrody_boss/{name}: {why!r}")
+
+
+boss_sets()

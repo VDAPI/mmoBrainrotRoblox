@@ -1026,7 +1026,7 @@ Po testach S17: **więcej rodzajów na każdej mapie (min. 8–10 na mapę teren
 
 ### 15.4 Wydarzenia świata (S101, DESIGN-15 §4)
 
-Mniej więcej co godzinę każdy serwer zaczyna w otwartym regionie z graczami jedno wydarzenie: Inwazję (fale potworów
+O stałych godzinach (każdy rodzaj co 4 h, od 2026-12-27) każdy serwer zaczyna w otwartym regionie z graczami jedno wydarzenie: Inwazję (fale potworów
 łowiska, na końcu dowódca jako Elita II) albo Wędrownego czempiona (Elita II idąca trasą przez region). Ogłoszenie na
 czacie przed startem i na starcie, znak na mapie i minimapie, panel na HUD; uczestnicy z wystarczającym udziałem
 (obrażenia, leczenie, tarcze) dostają EXP, złoto i przy zwycięstwie skrzynię. Szczegóły i liczby: `docs/DESIGN-15.md`
@@ -1044,20 +1044,19 @@ wyników z menu. Liczby: `Data/ScheduledEvents`, `docs/BALANS.md` → „Krwawy 
 
 ### 15.6 Boss świata (S149)
 
-Dla graczy późnej gry: codziennie o 18:00 i 22:00 czasu polskiego, w sobotę i niedzielę także o 10:00 (audyt lochy
-R01, właściciel 2026-12-15; zmienia decyzję z 2026-10-20) na każdym serwerze świata naraz (każdy liczy terminy sam z
+Dla graczy późnej gry: co drugi dzień o 19:00 czasu polskiego (właściciel 2026-12-27; dni liczone od 27.12.2026) na każdym serwerze świata naraz (każdy liczy terminy sam z
 zegara; areny i turnieje nigdy) na płaskowyżu Lodowej Strażnicy (Lodowe Szczyty) budzi się Hrimvald, Praojciec
 Olbrzymów. **Zbiórka między serwerami:** od 15 min przed startem do odejścia bossa publiczne serwery świata mówią sobie
 (MessagingService), ilu mają graczy z poziomem nagrody; „Dołącz do walki” (karta na mapie, panel HUD) zapisuje postać
 i przenosi ją na serwer z największą ich liczbą (do 25, potem następny), prosto do przedsionka kurhanu; w Studio nic
-nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald 18:00 · Szczęście 12/30”, karta
+nie przenosi. Panel pokazuje „W kręgu: 8 / ~10”, Minutniki stałą linię „👑 Hrimvald wt 19:00 · Szczęście 12/30”, karta
 na mapie przedmioty Hrimvalda dla klasy i licznik szczęścia. Ogłoszenia 30, 10 i 2 minuty przed i przy pojawieniu się; walka na
 otwartym świecie dla 10–20 graczy z ciosami do unikania, wspólnym ciosem, trzema piętnami naraz i zaklęciem do
 przerwania (zasady §16); **HP bossa zależy od liczby walczących** (audyt lochy R01 P3: 5 = 45%, 10 = 63%, 20 = 100%,
 liczone przy pojawieniu, póki nietknięty, i przy każdej fazie z największej liczby z ostatniej minuty; więcej graczy
 wciąż = krócej, pięciu wygrywa w ok. 10 min), nie ma tarczy,
-pomocnicy faz 2–3 nie dają łupu ani EXP; gdy nikt nie stoi w kręgu dłużej niż minutę, boss się leczy. Po 60 minutach
-walki wpada w szał, po 90 minutach bez zabicia odchodzi; gdy odchodzi po zbitym progu fazy, walczący dostają
+pomocnicy faz 2–3 nie dają łupu ani EXP; gdy nikt nie stoi w kręgu dłużej niż minutę, boss się leczy. Po 30 minutach
+walki wpada w szał, po 45 minutach bez zabicia odchodzi; gdy odchodzi po zbitym progu fazy, walczący dostają
 pocieszenie: 25% (faza 2) albo 50% (faza 3) EXP i złota, bez przedmiotu (P3). Przedmiot Hrimvalda nie powtarza się, póki
 postaci brakuje drugiego z jej klasy (Łowca i Mag zamiast płaszcza i szaty, które są u kowala, losują pierścień albo
 amulet, P5); postać poniżej 100. poziomu dostaje zamiast niego **Pieczęć Hrimvalda**, którą od 100. poziomu zamienia
@@ -1693,10 +1692,10 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
 
   | Klasa | Strój domyślny | Części | Stroje klasowe |
   |---|---|---|---|
-  | Wojownik | Strój Wojownika | napierśnik, płytowe naramienniki, rękawice, nagolenniki, pas, peleryna | 7 za odłamki (600–1800), Strażnik Boru (wygrana z Morvane), Zahartowany w Popiele (Azgor tą klasą) |
-  | Kapłan | Szata Kapłana | szata do ziemi, kaptur, święty symbol, szarfa, stuła | 7 za odłamki (600–1800), Opiekun Kapliczek, Popielny Kapłan |
-  | Łowca | Strój Łowcy | skórzany kaftan, kaptur, kołczan na plecach, karwasze, pas, buty | 6 za odłamki (500–1600), Leśny Strzelec, Łowca Salamander |
-  | Mag | Szata Maga | szata do ziemi, wysoki kołnierz, pas z księgą, szarfa, narzutka | 7 za odłamki (500–1800), Wiedźmi Strój Boru, Mag Popielisk |
+  | Wojownik | Strój Wojownika | napierśnik, płytowe naramienniki, rękawice, nagolenniki, pas, peleryna | 7 za odłamki (600–1800), Zdobywca Topora (wygrana z Grimrokiem tą klasą), Strażnik Boru (Morvane), Zahartowany w Popiele (Azgor), Smocza Straż (Vaelgrath) |
+  | Kapłan | Szata Kapłana | szata do ziemi, kaptur, święty symbol, szarfa, stuła | 7 za odłamki (600–1800), Strażnik Bębna, Opiekun Kapliczek, Popielny Kapłan, Kapłan Zimnego Płomienia |
+  | Łowca | Strój Łowcy | skórzany kaftan, kaptur, kołczan na plecach, karwasze, pas, buty | 6 za odłamki (500–1600), Goblini Tropiciel, Leśny Strzelec, Łowca Salamander, Łowca Smoków |
+  | Mag | Szata Maga | szata do ziemi, wysoki kołnierz, pas z księgą, szarfa, narzutka | 7 za odłamki (500–1800), Szaman Kopca, Wiedźmi Strój Boru, Mag Popielisk, Szept Lodowca |
 
   Każdy element może być darmowym przedmiotem z katalogu Roblox albo modelem właściciela (`docs/WYGLAD-KLAS.md`); do
   tego czasu gra rysuje go z części. Zbroja z ekwipunku zmieni wygląd dopiero później (miejsce na warstwy w danych).

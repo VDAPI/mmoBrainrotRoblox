@@ -448,6 +448,15 @@ UiArt.STAND_IN = table.freeze({
 	outfit_s2_alpha = "outfit_lc_nightlord_black_b",
 	outfit_s2_tracker = "outfit_b_wedrowiec",
 	outfit_s2_wolfnight = "outfit_hunter_wolfpelt_b",
+	-- 2026-12-27: the outfits of Grimrok and Vaelgrath, the same way, until their sheet (ui_shop_15)
+	outfit_warrior_meadows = "outfit_cleric_inquisitor_b",
+	outfit_mage_meadows = "outfit_mage_autumn_b",
+	outfit_cleric_meadows = "outfit_cleric_dawnguard_b",
+	outfit_hunter_meadows = "outfit_b_straznik_lasu",
+	outfit_warrior_frostpeak = "outfit_b_rycerz_zmierzchu",
+	outfit_mage_frostpeak = "outfit_b_popielny_arcymag",
+	outfit_cleric_frostpeak = "outfit_b_wyrocznia",
+	outfit_hunter_frostpeak = "outfit_lc_shade_night_b",
 } :: { [string]: string })
 
 -- R16-R26: the cosmetics whose effect or model was remade and whose old picture is already in an uploaded sheet.

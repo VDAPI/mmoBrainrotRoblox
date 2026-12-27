@@ -10,7 +10,7 @@
 -- route" (Logic/DayRoute: the hunting ground where most open goals meet, "Show on map"). At the bottom: every board
 -- takes the notices back (Data/Npcs.boards), and the Hunter's Marks.
 -- Merged with powroty/dzienne (2026-12-15, "3 z 5 + Skrzynia dnia"): this is the one window of the daily and weekly
--- contracts, opened at any board and anywhere from the HUD line (Hud/DailyPanel, QuestController.OpenDailies) and
+-- contracts, opened at any board and anywhere as the journal's "Ogłoszenia" tab and
 -- inside the journal (`Hunts` false: no hunting tab there). The set offers Daily.OFFER / Weekly.OFFER notices and any
 -- PER_DAY / PER_WEEK of them pay the moment they are done (the tab counts the paid ones, "Today 2/3"); after that the
 -- rest stop counting (greyed, "Outside the set"). "Collect" only for a done notice the backpack had no room for. "Swap":
