@@ -852,3 +852,15 @@ i `gardens[].clear`; bryły kolizji w `TownGen/Fillers.BODIES`; `fillers.spec` p
 
 - **Skrzynka w Smoczym Sklepie** (2026-12-25): wpis w `Data/Chests` (grupy z wagami do 100: `rewards` = klucze z `Data/Products`, `pool` = ozdoby od–do ceny), teksty
   `premium.chest.<klucz>`, `.short` i `premium.chest.group.<id>`. Nowy rodzaj nagrody: `SHOP_KINDS` w `Logic/Chests` i `give` w `PremiumShopService`. Zasad pilnuje `tests/chests.spec`.
+
+## Podgląd interfejsu bez Studio (`tools/uiview`, 2026-12-27)
+Prawdziwy kod serwera i klienta gry działa w Lune na atrapie silnika, a okna rysuje Chromium. Bez świata 3D: podglądy
+postaci to szare sylwetki, minimapa jest pusta. Potrzebne: `lune`, `node` z Playwright, `pip install fonttools brotli`.
+- Start (ok. 1 min): `tools/uiview/start.sh /tmp/ui/pc 1920 1080` albo `… /tmp/ui/tel 844 390 touch`. Zmiana w `src` =
+  start od nowa. Postać: wojownik, poz. 42, pełny zestaw, złoto, materiały.
+- Skrypt w działającym podglądzie: `tools/uiview/do.sh /tmp/ui/pc < skrypt.luau`. Dostępne: `open("inventory")`,
+  `close(id)`, `shot("nazwa", tlo?)`, `H.run(sekundy)`, `H.admin("gold", "500")`, `H.invoke("Remote", …)`, `wm()`, `report()`.
+  Obraz: `/tmp/ui/pc/nazwa.png`, a w `nazwa.txt` lista błędów układu (CUT ucięty tekst, WIDE / TALL wychodzi z ramki,
+  TINY < 9 px, KEY goły klucz tekstu, SCROLL, TOUCH pole dotyku < 44).
+- Wszystko naraz: `sweep.luau` (wstaw przed nim `PART="a"` NPC i usługi, `PART="b"` okna), stany HUD-u: `hud.luau`.
+- `CUT` bywa fałszywy o 1–2 % szerokości (krój zastępczy); przed poprawką porównaj z obrazem.
