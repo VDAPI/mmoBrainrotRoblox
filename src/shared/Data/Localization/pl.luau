@@ -16009,6 +16009,8 @@ return {
 	["quest.journal.huntCount"] = "{active} · {ready} ✓",
 	["quest.journal.lead"] = "◎ Prowadź",
 	["quest.journal.leading"] = "◎ Prowadzisz",
+	["quest.journal.hide"] = "Ukryj z Celów",
+	["quest.journal.show"] = "Pokaż w Celach",
 	["quest.journal.reward"] = "Nagroda",
 	["quest.journal.pick"] = "Wybierz quest z listy.",
 	["quest.journal.back"] = "‹ Lista",

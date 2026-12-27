@@ -19098,3 +19098,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 Mira idzie do miejsca prawdziwej Miry
 - `Logic/Companion` (`walksOn`, `meetOf`, faza „meet”), `CompanionService.moveMap`, `Data/Quests/Main` (portal), `Config.Companion.meet*`. Test `companion`. Bez Studio.
+
+## 2026-12-27 Ukrywanie questów w panelu „Cele”
+- `Logic/QuestFocus` (`hidden`, `setHidden`, `forget`), remote `QuestHide`, `QuestService`, `SideQuestService`, `ContractService`, `QuestController.Hide`, `QuestJournal`, `Hud/QuestTracker`. Test `questfocus`. Bez Studio.

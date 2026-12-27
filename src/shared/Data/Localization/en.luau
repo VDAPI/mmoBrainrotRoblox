@@ -16011,6 +16011,8 @@ return {
 	["quest.journal.huntCount"] = "{active} · {ready} ✓",
 	["quest.journal.lead"] = "◎ Lead",
 	["quest.journal.leading"] = "◎ Leading",
+	["quest.journal.hide"] = "Hide from Goals",
+	["quest.journal.show"] = "Show in Goals",
 	["quest.journal.reward"] = "Reward",
 	["quest.journal.pick"] = "Pick a quest from the list.",
 	["quest.journal.back"] = "‹ List",

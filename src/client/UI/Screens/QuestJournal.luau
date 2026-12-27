@@ -71,7 +71,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- Owner 2026-10-22 (Studio: the 36 px "▶" did not hold its glyph): the replay button, wide enough for its glyph
 local REPLAY_WIDTH = 44
--- the details panel's buttons: "◎ Prowadź", a second one ("◎ Mapa") and the square "⋯"
+-- the details panel's buttons: "◎ Prowadź", a second one ("Ukryj z Celów", "◎ Mapa") and the square "⋯"
 local LEAD_WIDTH = 150
 local SECOND_WIDTH = 140
 local MORE_WIDTH = 44
@@ -103,6 +103,7 @@ export type Props = {
 	Tracked: Fusion.Value<boolean>,
 	Focus: Fusion.Value<QuestTrack.Focus>,
 	Track: (focus: QuestTrack.Focus) -> (), -- "◎ Prowadź" (QuestController.Track)
+	Hide: ((focus: QuestTrack.Focus, hide: boolean) -> ())?, -- off the tracker or back on it (QuestController.Hide)
 	ShowModal: (spec: Modal.Spec) -> (),
 	Replay: ((sceneId: string) -> ())?, -- S102: watch a story cutscene again (CutsceneController.Play)
 	-- the selected tab (QuestController: "now" on every opening, "contract" at a hunting giver) and the Huntmaster's shop
@@ -129,6 +130,7 @@ type Item = {
 	ready: boolean?,
 	active: boolean?,
 	led: boolean?,
+	hidden: boolean?, -- taken off the tracker (Logic/QuestFocus)
 	milestone: boolean?, -- a hunting contract that pays with an item (a gift before its title)
 	title: string,
 	line: string?,
@@ -425,16 +427,18 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		if type(q) ~= "table" then
 			return { tabs = tabs, badges = badges, byKey = byKey, empty = empty }
 		end
+		local saved = QuestFocus.read(q.focus)
 		local ledKey = QuestFocus.fromLegacy(use(props.Focus))
 		local map = use(mapNow)
 		local function register(item: Item): Item
 			byKey[item.key] = item
 			return item
 		end
-		-- the lead state of a quest that can be led
+		-- the lead state (and whether the tracker shows it) of a quest that can be led
 		local function focusState(item: Item)
 			local key = QuestFocus.fromLegacy(item.focus)
 			item.led = ledKey == key
+			item.hidden = QuestFocus.isHidden(saved, key, q)
 		end
 
 		-- the story quest (active, or the next one and where to get it)
@@ -1609,6 +1613,23 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						end,
 					})
 				)
+				local hide = props.Hide
+				if hide then
+					local hidden = item.hidden == true
+					table.insert(
+						buttons,
+						Button(s, {
+							Name = "Hide",
+							Size = UDim2.fromOffset(SECOND_WIDTH, small(use)),
+							Variant = "secondary",
+							TextSize = Theme.TextSize.Small,
+							Text = Text.get(use, if hidden then "quest.journal.show" else "quest.journal.hide"),
+							OnClick = function()
+								task.spawn(hide, item.focus, not hidden) -- the server answers (a refusal shows its toast)
+							end,
+						})
+					)
+				end
 				if goAction then
 					table.insert(menu, goAction)
 				end

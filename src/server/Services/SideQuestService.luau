@@ -33,6 +33,7 @@ local NpcVisibility = require(Shared.Logic.NpcVisibility)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local Quests = require(Shared.Data.Quests)
 local Rng = require(Shared.Logic.Rng)
+local QuestFocus = require(Shared.Logic.QuestFocus)
 local SideQuests = require(Shared.Logic.SideQuests)
 local StoryRewards = require(Shared.Logic.StoryRewards)
 local Types = require(Shared.Types)
@@ -108,6 +109,16 @@ end
 
 local function setEntry(player: Player, id: string, entry: Types.SideEntry?)
 	PlayerStateService.Set(player, { "character", "quests", "side", "active", id }, entry)
+end
+
+-- A quest taken anew shows in the tracker, also when the player hid it the last time (Logic/QuestFocus).
+local function newEntry(player: Player, quest: Quests.SideQuest)
+	local char = character(player)
+	local shown = char and QuestFocus.forget(QuestFocus.read(char.quests.focus), `side:{quest.id}`)
+	if shown then
+		PlayerStateService.Set(player, { "character", "quests", "focus" }, QuestFocus.write(shown))
+	end
+	setEntry(player, quest.id, SideQuests.newEntry(quest))
 end
 
 -- A copy of an entry that can be changed and published (the state layer diffs by assignment).
@@ -218,7 +229,7 @@ local function accept(player: Player, questId: string): (boolean, string?)
 	if not ok then
 		return false, `quest.side.error.{reason}`
 	end
-	setEntry(player, quest.id, SideQuests.newEntry(quest))
+	newEntry(player, quest)
 	for _, objective in quest.objectives do
 		if objective.type == "deliver" and objective.item then
 			Net.Fire(player, "Toast", "quest.deliverGot", { item = itemArg(objective.item) }, "info")
@@ -452,7 +463,7 @@ function SideQuestService.Give(player: Player, questId: string): boolean
 		return false
 	end
 	PlayerStateService.Set(player, { "character", "quests", "side", "done", questId }, nil)
-	setEntry(player, quest.id, SideQuests.newEntry(quest))
+	newEntry(player, quest)
 	catchUp(player)
 	refreshCompanion(player)
 	return true

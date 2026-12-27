@@ -26,6 +26,7 @@ local Log = require(Shared.Util.Log)
 local Monsters = require(Shared.Data.Monsters)
 local Net = require(Shared.Net)
 local Npcs = require(Shared.Data.Npcs)
+local QuestFocus = require(Shared.Logic.QuestFocus)
 local QuestLogic = require(Shared.Logic.QuestLogic)
 local Quests = require(Shared.Data.Quests)
 local Rng = require(Shared.Logic.Rng)
@@ -101,6 +102,18 @@ end
 local function take(player: Player, state: Contracts.State, list: { Quests.ContractQuest })
 	if #list == 0 then
 		return
+	end
+	-- a contract taken anew shows in the tracker, also when the player hid it the last time (Logic/QuestFocus)
+	local char = character(player)
+	if char then
+		local shown: QuestFocus.Saved? = nil
+		for _, contract in list do
+			local before = shown or QuestFocus.read(char.quests.focus)
+			shown = QuestFocus.forget(before, `contract:{contract.id}`) or shown
+		end
+		if shown then
+			PlayerStateService.Set(player, { "character", "quests", "focus" }, QuestFocus.write(shown))
+		end
 	end
 	write(player, Contracts.withAccepted(state, list))
 	if #list == 1 then
