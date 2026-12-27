@@ -93,10 +93,12 @@ def main():
     skipped = 0
     for e in entries:
         o = overrides.get(e["file"])
+        if e["variant"].startswith("elite") and (overrides.get(e["id"]) or {}).get("fixed"):
+            continue  # the game's model is the same for the elites: the wiki falls back to the normal picture
         h = manifest.entry_hash(e, o, SIZES)
         names = outputs_of(e)
         if o and o.get("fixed") and all((out_dir / n).is_file() for n in names):
-            # a picture made elsewhere (2026-12-11: the skinned pets, tools/pets/wiki_render.py): kept as it is
+            # a picture made elsewhere (the game's models: models.py, tools/pets/wiki_render.py): kept as it is
             files[e["file"]] = {"hash": h, "id": e["id"], "kind": e["kind"], "variant": e["variant"],
                                 "asset": e["asset"], "outputs": names,
                                 "bytes": sum((out_dir / n).stat().st_size for n in names)}
