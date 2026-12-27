@@ -8973,6 +8973,10 @@ local M = {
 				session = "2026-12-15",
 				why = "audyt lochy R01 (owner 2026-12-15): P3 failMul 0 -> failByPhase { 0, 0.25, 0.5 }: a boss who left after the fighters broke phase 2 / 3 pays 25 % / 50 % of the EXP and gold (no item, no materials, the pity kept), so an empty morning server is no wasted hour; P4 expFactor lo 0.5 hi 1: EXP and gold times clamp(f, 0.5, 1) (x0.5 for 1 % of the points, x1 from an even share; the chances keep f up to x2); P5 the Hunter and the Mage roll a ring / an amulet as their second item (their chest armours are smith-only), a character under level 100 gets the seal in the item's place",
 			},
+			{
+				session = "2026-12-27",
+				why = "named.pityAt 30 -> 15: the boss comes every other day now, so a certain named item after ~30 days instead of ~60",
+			},
 		},
 		["Items/Uniques:[unique_hrimvald_*"] = {
 			{
