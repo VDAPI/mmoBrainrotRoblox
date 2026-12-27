@@ -189,13 +189,18 @@ describe("CosmeticStyles", function()
 		end
 	end)
 
-	it("the Golden Aura's scraps stay behind the chest and wide of it, the Shadow Aura's whirl never blinks", function()
+	it("the Golden Aura's scraps stay behind the chest and wide of it, no aura's ground mark blinks", function()
 		local foil = (CosmeticStyles.list.aura_gold :: any).layers[1]
 		expect(foil.shift[3] - 1.05 * foil.deep >= 0).toBe(true) -- 1.05: Vfx/PreviewFx spreads the ring a little
 		expect(foil.ring >= 2.1).toBe(true)
-		-- 2026-12-27: a whirl on the ground in place of the dark pool, two at a time (low graphics leave its rate)
-		local whirl = (CosmeticStyles.list.aura_shadow :: any).layers[1]
-		expect({ whirl.flat, whirl.keep, whirl.rate * whirl.life[1] >= 2 }).toEqual({ true, true, true })
+		-- 2026-12-27: a mark on the ground holds until the next one is there (low graphics leave its rate)
+		for id, style in CosmeticStyles.list :: any do
+			for _, l in style.layers do
+				if string.sub(id, 1, 5) == "aura_" and l.flat and l.keep and not l.ring then
+					expect({ id, l.rate * l.life[1] * (l.hold or 0) > 0.99 }).toEqual({ id, true })
+				end
+			end
+		end
 	end)
 
 	it("a glow's pulse stays between its dimmest and brightest", function()
