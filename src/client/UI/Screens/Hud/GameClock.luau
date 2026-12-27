@@ -24,6 +24,7 @@ local Children = Fusion.Children
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 export type Props = {
+	Bare: Fusion.UsedAs<boolean>?, -- no plate of its own (it stands on the area's, Hud/Minimap)
 	Position: Fusion.UsedAs<UDim2>?,
 	AnchorPoint: Fusion.UsedAs<Vector2>?,
 	ZIndex: number?,
@@ -130,6 +131,9 @@ function GameClock.new(scope: Scope, props: Props?): Instance
 		return use(now).period
 	end)
 	local font, size = FONT, SIZE
+	local bare = scope:Computed(function(use): boolean
+		return p.Bare ~= nil and use(p.Bare) == true
+	end)
 	local textW = scope:Computed(function(use): number
 		return TextMeasure.width(use, SAMPLE, font, size)
 	end)
@@ -145,7 +149,9 @@ function GameClock.new(scope: Scope, props: Props?): Instance
 			)
 		end),
 		BackgroundColor3 = Theme.Iron.Surface,
-		BackgroundTransparency = Theme.HudAlpha,
+		BackgroundTransparency = scope:Computed(function(use): number
+			return if use(bare) then 1 else Theme.HudAlpha
+		end),
 		Visible = scope:Computed(function(use): boolean
 			return cycles(use(mapId)) and not (p.Hidden ~= nil and use(p.Hidden) == true)
 		end),
@@ -155,22 +161,23 @@ function GameClock.new(scope: Scope, props: Props?): Instance
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Thin,
 				Color = Theme.Brass.Line,
+				Enabled = scope:Computed(function(use): boolean
+					return not use(bare)
+				end),
 			}),
 			sign(scope, period),
 			scope:New("TextLabel")({
 				Name = "Time",
 				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(PAD + SIGN + 4, 0),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(0, use(textW), 1, 0)
-				end),
+				Position = UDim2.fromOffset(PAD + SIGN, 0),
+				Size = UDim2.new(1, -(PAD + SIGN), 1, 0),
 				Text = scope:Computed(function(use): string
 					return DayCycle.hhmm(use(now).clock)
 				end),
 				FontFace = font,
 				TextSize = size,
 				TextColor3 = Theme.Iron.Heading,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				TextXAlignment = Enum.TextXAlignment.Center, -- in what the sign leaves
 			}),
 		},
 	})

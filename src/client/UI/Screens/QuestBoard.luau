@@ -54,6 +54,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local QuestText = require(script.Parent.Parent.QuestText)
 local QuestTrack = require(script.Parent.Parent.QuestTrack)
+local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -268,6 +269,42 @@ local function rewardRow(s: Scope, props: { [any]: any }, parts: { any }): Insta
 	return s:New("Frame")(base)
 end
 
+type ChestReward = { reward: Quests.Reward, shards: boolean, need: number, day: number }
+
+-- What a chest gives as a row's parts: EXP (gold without EXP to gain), marks, Dragon Shards, items in slots of `side`.
+local function chestGives(s: Scope, use: Fusion.Use, t: string, chest: ChestReward, side: number): { any }
+	local reward = chest.reward
+	local gives: { any } = {
+		word(
+			s,
+			use,
+			1,
+			if reward.exp > 0
+				then Text.get(use, "board.rewardExp", { exp = math.floor(reward.exp / chest.need * 100 + 0.5) })
+				else Text.get(use, "board.rewardGold", { gold = reward.gold })
+		),
+	}
+	if (reward.marks or 0) > 0 then
+		table.insert(gives, amount(s, use, 2, "huntmarks", reward.marks or 0))
+	end
+	if chest.shards then
+		table.insert(gives, amount(s, use, 3, "dragon", reward.shards or 0))
+	end
+	for n, item in (reward.items or {}) :: { { id: string, n: number } } do
+		table.insert(
+			gives,
+			ItemSlot(s, {
+				SlotId = `view:boardchest:{t}:{n}:{side}`,
+				LayoutOrder = 3 + n,
+				Item = ItemRoll.makeStack(item.id, item.n, `boardchest:{t}:{n}`),
+				Size = side,
+				TooltipCtx = { hints = false, merchantOpen = false },
+			})
+		)
+	end
+	return gives
+end
+
 type Card = {
 	id: string,
 	order: number,
@@ -326,10 +363,12 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 	local pad = 6
 	local titleH = 28
 	local subTop = 28
-	local barTop = 50
+	-- a phone's lower card: the counter clear of the tall "Swap" under it
+	local barTop = if c.touch then 46 else 54
+	local counterSize = if c.touch then Theme.TextSize.Small else Theme.TextSize.Body
 	local titleColor = if c.claimed or c.locked then MUTED else Theme.Paper.Heading
 	local counter = `{math.min(c.have, c.need)}/{c.need}`
-	local counterW = TextMeasure.width(use, counter, Theme.Fonts.BodyBold, Theme.TextSize.Body)
+	local counterW = TextMeasure.width(use, counter, Theme.Fonts.BodyBold, counterSize)
 	local parts: { any } = {}
 	if c.tier then
 		table.insert(parts, word(s, use, 1, dots(c.tier), Theme.Brass.Bright))
@@ -340,7 +379,7 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 	if (c.marks or 0) > 0 then
 		table.insert(parts, amount(s, use, 3, "huntmarks", c.marks or 0))
 	end
-	return panel(s, {
+	local root = panel(s, {
 		Name = c.id,
 		LayoutOrder = c.order,
 		BackgroundTransparency = if c.claimed or c.locked then 0.55 else 0.2,
@@ -372,10 +411,10 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Body },
 			}),
 		}),
-		-- the goal in the title, its counter over the bar's right end (never cut)
+		-- the goal in the title, its counter at the bar's end (never cut)
 		label(s, {
 			Position = UDim2.fromOffset(titleH + 10, 0),
-			Size = UDim2.new(1, -(titleH + 10) - 28, 0, titleH),
+			Size = UDim2.new(1, -(titleH + 10), 0, titleH),
 			Text = c.title,
 			FontFace = Theme.Fonts.Display,
 			TextScaled = true,
@@ -385,32 +424,27 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 				MaxTextSize = Theme.TextSize.Body,
 			}),
 		}),
-		InfoTip.new(s, {
-			Text = c.info,
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, 0, 0, titleH / 2),
-		}),
 		label(s, {
 			Position = UDim2.fromOffset(titleH + 10, subTop),
-			Size = UDim2.new(1, -(titleH + 18 + counterW), 0, 20),
+			Size = UDim2.new(1, -(titleH + 10 + if c.touch then counterW + 8 else 0), 0, 20),
 			Text = c.sub,
 			TextColor3 = MUTED,
 		}),
 		label(s, {
 			Name = "Counter",
 			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, 0, 0, subTop - 2),
+			Position = UDim2.new(1, 0, 0, barTop - 7),
 			Size = UDim2.fromOffset(counterW, 22),
 			Text = counter,
 			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Body,
+			TextSize = counterSize,
 			TextColor3 = if done then GREEN else titleColor,
 			TextXAlignment = Enum.TextXAlignment.Right,
 			TextTruncate = Enum.TextTruncate.None,
 		}),
 		s:New("Frame")({
 			Position = UDim2.fromOffset(0, barTop),
-			Size = UDim2.new(1, 0, 0, 8),
+			Size = UDim2.new(1, -(counterW + 10), 0, 8),
 			BackgroundColor3 = Theme.Paper.Sunken,
 			[Children] = {
 				s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
@@ -434,6 +468,9 @@ local function card(s: Scope, use: Fusion.Use, c: Card): Instance
 		}, parts),
 		button :: any,
 	})
+	-- the full goal and the whole reward on hover (a long press on touch): one "i" stands at the board's top
+	Tooltip.attach(s, root :: any, c.info)
+	return root
 end
 
 local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
@@ -497,21 +534,34 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		return type(npc) == "string" and table.find(Npcs.boards, npc) ~= nil
 	end)
 
+	-- what a period's chest gives now, and whether its Dragon Shards are still to be had
+	-- powroty: the daily chest's tier and EXP follow the series' day (wooden 1-4, iron 5-6, gold 7)
+	local function chestReward(use: Fusion.Use, t: string, period: any): ChestReward
+		local lvl = use(level) or 1
+		local today = Time.dayNumber(use(now))
+		local legacy = Dailies.sanitize(use(dailiesState))
+		local day = Dailies.chestDay(use(series), today)
+		local base = if t == "weekly" then Quests.Weekly.bonus(lvl) else Quests.Daily.bonus(lvl, day, use(class))
+		local shardsDue = if t == "weekly"
+			then Dailies.weekShardsDue(legacy, period.week or 0, lvl)
+			else Dailies.dayShardsDue(legacy, today, lvl)
+		return {
+			reward = Dailies.payout(base, lvl, use(noExp), true),
+			shards = shardsDue,
+			need = math.max(1, Exp.expToNext(lvl)),
+			day = day,
+		}
+	end
+
 	-- Tabs with their counts --------------------------------------------------------------------------------------
 	local tabList: { any } = {
 		{
 			id = "daily",
-			label = scope:Computed(function(use): string
-				local pr = setCount(use, "daily")
-				return `{Text.get(use, "board.tab.today")} {pr.claimed}/{pr.need}`
-			end),
+			label = Text.T(scope, "board.tab.today"),
 		},
 		{
 			id = "weekly",
-			label = scope:Computed(function(use): string
-				local pr = setCount(use, "weekly")
-				return `{Text.get(use, "board.tab.week")} {pr.claimed}/{pr.need}`
-			end),
+			label = Text.T(scope, "board.tab.week"),
 		},
 	}
 	if hunts then
@@ -543,13 +593,12 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		local pr = setCount(use, t)
 		local pips = ""
 		for i = 1, pr.need do
-			local color = if i <= pr.claimed then GREEN else Theme.Paper.Rule
+			local color = if i <= pr.claimed then GREEN else MUTED
 			pips ..= `<font color="{Theme.hex(color)}">■</font> `
 		end
 		local key = if t == "weekly" then "board.set.week" else "board.set.today"
-		return `{Text.get(use, key, { done = pr.claimed, total = pr.need, offer = pr.total })}{if use(phone)
-			then "  "
-			else "\n"}{pips}`
+		-- the squares are the count (a full one is a finished notice)
+		return `{Text.get(use, key, { total = pr.need, offer = pr.total })}  {pips}`
 	end)
 	-- the series in short, and this week's days with the protection (behind the "i")
 	local function streakOf(use: Fusion.Use): (string, string)
@@ -616,19 +665,26 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 				end,
 			})
 		end
-		return label(s, {
+		local parts: { any } = {}
+		if period.bonus == true then
+			table.insert(parts, word(s, use, 0, Text.get(use, "board.chest.taken"), GREEN))
+		else
+			table.insert(parts, word(s, use, 0, Text.get(use, "board.chest.gives"), MUTED))
+			for _, give in chestGives(s, use, t, chestReward(use, t, period), 34) do
+				table.insert(parts, give)
+			end
+		end
+		local row = rewardRow(s, {
 			Name = "PhoneChest",
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.fromScale(1, 0),
-			Size = UDim2.fromScale(0.32, 1),
-			Text = Text.get(
-				use,
-				if period.bonus == true then "board.chest.taken" else "board.chest.short",
-				{ n = needOf(t) }
-			),
-			TextXAlignment = Enum.TextXAlignment.Right,
-			TextColor3 = if period.bonus == true then GREEN else Theme.Paper.Text,
-		})
+			Size = UDim2.fromScale(0.5, 1),
+		}, parts)
+		local list = row:FindFirstChildOfClass("UIListLayout")
+		if list then
+			list.HorizontalAlignment = Enum.HorizontalAlignment.Right
+		end
+		return row
 	end)
 	local status = panel(scope, {
 		Position = UDim2.fromOffset(0, Theme.Size.TabHeight + 4),
@@ -645,7 +701,10 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 		}),
 		label(scope, {
 			Size = scope:Computed(function(use): UDim2
-				return if use(phone) then UDim2.new(0.4, 0, 1, 0) else UDim2.new(0, 230, 1, 0)
+				return if use(tab) == "hunt"
+					then UDim2.fromScale(0.6, 1)
+					elseif use(phone) then UDim2.new(0.29, 0, 1, 0)
+					else UDim2.new(0, 250, 1, 0)
 			end),
 			RichText = true,
 			TextWrapped = true,
@@ -661,10 +720,10 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 				return use(tab) ~= "hunt"
 			end),
 			Position = scope:Computed(function(use): UDim2
-				return if use(phone) then UDim2.fromScale(0.42, 0) else UDim2.fromOffset(240, 0)
+				return if use(phone) then UDim2.fromScale(0.29, 0) else UDim2.fromOffset(260, 0)
 			end),
 			Size = scope:Computed(function(use): UDim2
-				return if use(phone) then UDim2.fromScale(0.28, 1) else UDim2.new(1, -(240 + 190), 1, 0)
+				return if use(phone) then UDim2.fromScale(0.21, 1) else UDim2.new(1, -(260 + 190), 1, 0)
 			end),
 			BackgroundTransparency = 1,
 			[Children] = {
@@ -1037,54 +1096,23 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			return nil
 		end
 		local today = Time.dayNumber(use(now))
-		local legacy = Dailies.sanitize(use(dailiesState))
 		local s0 = use(series)
 		local n = needOf(t)
-		-- powroty: the daily chest's tier and EXP follow the series' day (wooden 1-4, iron 5-6, gold 7)
-		local day = Dailies.chestDay(s0, today)
-		local base = if weekly then Quests.Weekly.bonus(lvl) else Quests.Daily.bonus(lvl, day, use(class))
-		local reward = Dailies.payout(base, lvl, use(noExp), true)
-		local shardsDue = if weekly
-			then Dailies.weekShardsDue(legacy, period.week or 0, lvl)
-			else Dailies.dayShardsDue(legacy, today, lvl)
+		local chest = chestReward(use, t, period)
+		local day, shardsDue = chest.day, chest.shards
 		local taken = period.bonus == true
 		local due = Dailies.bonusDue(period, n)
-		local need = math.max(1, Exp.expToNext(lvl))
 		local title = if weekly
 			then Text.get(use, "board.chest.week")
 			else Text.get(use, "dailies.chest.day", {
 				tier = Text.get(use, `dailies.tier.{Quests.Daily.tier(day)}`),
 			})
 		line(1, `<b>{title}</b>`, Theme.Paper.Heading, 26)
-		local gives: { any } = {
-			word(
-				s,
-				use,
-				1,
-				if reward.exp > 0
-					then Text.get(use, "board.rewardExp", { exp = math.floor(reward.exp / need * 100 + 0.5) })
-					else Text.get(use, "board.rewardGold", { gold = reward.gold })
-			),
-		}
-		if (reward.marks or 0) > 0 then
-			table.insert(gives, amount(s, use, 2, "huntmarks", reward.marks or 0))
-		end
-		if shardsDue then
-			table.insert(gives, amount(s, use, 3, "dragon", reward.shards or 0))
-		end
-		for n2, item in (reward.items or {}) :: { { id: string, n: number } } do
-			table.insert(
-				gives,
-				ItemSlot(s, {
-					SlotId = `view:boardchest:{t}:{n2}`,
-					LayoutOrder = 3 + n2,
-					Item = ItemRoll.makeStack(item.id, item.n, `boardchest:{t}:{n2}`),
-					Size = 52, -- its level and count plaques leave the picture free
-					TooltipCtx = { hints = false, merchantOpen = false },
-				})
-			)
-		end
-		table.insert(children, rewardRow(s, { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 56) }, gives))
+		-- 52: the item's level and count plaques leave the picture free
+		table.insert(
+			children,
+			rewardRow(s, { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 56) }, chestGives(s, use, t, chest, 52))
+		)
 		local why = if taken
 			then (if weekly
 				then Text.get(use, "dailies.chest.takenWeek")

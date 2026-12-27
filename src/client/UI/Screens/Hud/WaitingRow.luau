@@ -144,11 +144,12 @@ local function WaitingRow(scope: Scope, props: Props): Instance
 			}, freeSlots),
 		},
 	}) :: Frame
-	-- UI plan phase 2: out of sight while an open window covers it (UI/HudCover); the row keeps its height, so the
+	-- UI plan phase 2: out of sight while an open window covers it (UI/HudCover); round 4: under any window, as the goals
+	-- below it (a lone button stayed beside the window); the row keeps its height, so the
 	-- minimap and the guide bar above never move
 	local own = HudCover.covered(scope, buttons)
 	local covered = scope:Computed(function(use): boolean
-		return use(own) or use(props.Covered or false) == true
+		return use(own) or use(HudCover.Open) or use(props.Covered or false) == true
 	end)
 	scope:Observer(covered):onBind(function()
 		buttons.Visible = not Fusion.peek(covered)

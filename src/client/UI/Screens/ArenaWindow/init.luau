@@ -895,11 +895,9 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				Size = UDim2.fromOffset(0, 28),
 				AutomaticSize = Enum.AutomaticSize.X,
 				BackgroundTransparency = 1,
-				Text = `{Text.get(use, "currency.token")} · {Text.get(
-					use,
-					"arena.tokens.week",
-					{ n = week, cap = Arena.tokensWeekCap }
-				)}{if dailyLeft > 0
+				-- the coin and the "i" name the tokens
+				Text = `{Text.get(use, "arena.tokens.week", { n = week, cap = Arena.tokensWeekCap })}{if dailyLeft
+						> 0
 					then " · " .. Text.get(use, "arena.tokens.bonusLeft", { n = dailyLeft })
 					else ""}`,
 				FontFace = Theme.Fonts.Body,

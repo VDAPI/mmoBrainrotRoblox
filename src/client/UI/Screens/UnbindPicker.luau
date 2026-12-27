@@ -9,6 +9,8 @@ local Button = require(script.Parent.Parent.Components.Button)
 local EmptyState = require(script.Parent.Parent.Components.EmptyState)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
+local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
+local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -29,6 +31,9 @@ type Pick = { location: string, key: string, item: Types.ItemInstance }
 
 local BUTTON = 200
 local LINE = 40
+local CARD = 0.4 -- the chosen item's card, a share of the width
+local ICON = 96
+local SCROLL = "scroll_unbind"
 
 local function UnbindPicker(scope: Scope, close: () -> ()): Window.Parts
 	local inventory = State.Value({ "character", "inventory" })
@@ -100,10 +105,77 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Window.Parts
 		end)
 	end
 
+	-- UI review 2: the chosen item large, with what the scroll changes on it (it filled half the window with nothing)
+	local pickedItem = scope:Computed(function(use): Types.ItemInstance?
+		local pick = use(picked)
+		return if pick then pick.item else nil
+	end)
+	local function line(order: number, props: { [string]: any }): Instance
+		props.LayoutOrder = order
+		props.Size = UDim2.fromScale(1, 0)
+		props.AutomaticSize = Enum.AutomaticSize.Y
+		props.BackgroundTransparency = 1
+		props.TextWrapped = true
+		return scope:New("TextLabel")(props)
+	end
+	local card = scope:New("Frame")({
+		Name = "Card",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.fromScale(CARD, 1),
+		BackgroundColor3 = Theme.Paper.Raised,
+		Visible = scope:Computed(function(use): boolean
+			return not use(empty)
+		end),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = Theme.Stroke.Thin,
+				Color = Theme.Paper.Border,
+			}),
+			scope:New("UIPadding")({
+				PaddingLeft = UDim.new(0, Theme.Padding.Medium),
+				PaddingRight = UDim.new(0, Theme.Padding.Medium),
+			}),
+			scope:New("UIListLayout")({
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				Padding = UDim.new(0, 10),
+			}),
+			ItemSlot(scope, {
+				SlotId = "view:unbind:picked",
+				Size = ICON,
+				LayoutOrder = 1,
+				Item = pickedItem,
+			}),
+			line(2, {
+				Name = "Name",
+				Text = scope:Computed(function(use): string
+					local item = use(pickedItem)
+					return if item
+						then ItemText.get(use, item.id, item.up, item.el)
+						else Text.get(use, "scroll.unbind.choose")
+				end),
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Large,
+				TextColor3 = Theme.Paper.Heading,
+			}),
+			line(3, {
+				Name = "Changes",
+				Text = Text.T(scope, "scroll.unbind.after"),
+				FontFace = Theme.Fonts.Body,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Text,
+			}),
+		},
+	})
+
 	return {
 		Content = {
 			InfoLine.new(scope, {
-				Size = UDim2.new(1, 0, 0, LINE - 8),
+				Size = UDim2.new(1 - CARD, -Theme.Padding.Medium, 0, LINE - 8),
 				Visible = scope:Computed(function(use): boolean
 					return not use(empty)
 				end),
@@ -119,13 +191,16 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Window.Parts
 			}),
 			scope:New("ScrollingFrame")({
 				Position = UDim2.fromOffset(0, LINE),
-				Size = UDim2.new(1, 0, 1, -LINE),
+				Size = UDim2.new(1 - CARD, -Theme.Padding.Medium, 1, -LINE),
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
 				ScrollBarImageColor3 = Theme.Brass.Frame,
+				Visible = scope:Computed(function(use): boolean
+					return not use(empty)
+				end),
 				[Children] = {
 					scope:New("UIGridLayout")({
 						CellSize = UDim2.fromOffset(64, 64),
@@ -141,6 +216,7 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Window.Parts
 					slots :: any,
 				},
 			}),
+			card,
 		},
 		Footer = {
 			scope:New("TextLabel")({
@@ -149,16 +225,12 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Window.Parts
 				Size = UDim2.new(1, -(BUTTON + Theme.Padding.Small), 1, 0),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
-					local pick = use(picked)
-					return if pick
-						then Text.get(use, "scroll.unbind.cost", {
-							name = ItemText.get(use, pick.item.id, pick.item.up, pick.item.el),
-						})
-						else ""
+					local have = Inventory.count(use(inventory) or {}, SCROLL)
+					return Text.get(use, "scroll.unbind.cost", { have = have })
 				end),
 				TextWrapped = true,
 				FontFace = Theme.Fonts.Body,
-				TextSize = Theme.TextSize.Small,
+				TextSize = Theme.TextSize.Body,
 				TextColor3 = Theme.Paper.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
@@ -169,7 +241,8 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Window.Parts
 				Variant = "primary",
 				Text = Text.T(scope, "scroll.unbind.go"),
 				Disabled = scope:Computed(function(use): boolean
-					return use(picked) == nil or use(busy)
+					local have = Inventory.count(use(inventory) or {}, SCROLL)
+					return use(picked) == nil or use(busy) or have < 1
 				end),
 				OnClick = unbind,
 			}),

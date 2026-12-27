@@ -63,8 +63,6 @@ local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local Wood = require(script.Parent.Parent.Wood)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
-local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
@@ -76,26 +74,10 @@ local REPLAY_WIDTH = 44
 local LEAD_WIDTH = 150
 local SECOND_WIDTH = 140
 local MORE_WIDTH = 44
--- a phone's icon tab: the glyph over its count
-local TAB_GLYPH: { [string]: string } = {
-	now = "◉",
-	main = "§",
-	side = "❖",
-	notices = "□",
-	contract = "↗",
-	boss = "▲",
-	chronicle = "≡",
-}
--- R02b (owner: no colour emoji): the tabs' hudicons pictures over the plain glyph
-local TAB_ART: { [string]: string } = {
-	now = UiArt.hudIcon("guide"),
-	main = UiArt.hudIcon("book"),
-	side = UiArt.hudIcon("quests"),
-	contract = UiArt.hudIcon("hunt"),
-	boss = UiArt.hudIcon("md_boss"),
-	notices = UiArt.hudIcon("notice"),
-	chronicle = UiArt.hudIcon("scroll"),
-}
+-- A name as a plain part of a Lua pattern.
+local function escapePattern(text: string): string
+	return (string.gsub(text, "%p", "%%%0"))
+end
 
 -- A small button's height: a whole touch target on touch, ButtonHeightSmall on PC (review 2026-11-11).
 local small = QuestCard.buttonHeight
@@ -1278,8 +1260,9 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 							Padding = UDim.new(0, 6),
 							SortOrder = Enum.SortOrder.LayoutOrder,
 						}),
-						QuestCard.primaryButton(s, {
+						Button(s, {
 							Name = "AcceptAll",
+							Variant = "primary",
 							LayoutOrder = 1,
 							Size = buttonSize,
 							TextSize = Theme.TextSize.Small,
@@ -1623,12 +1606,19 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			-- the "TERAZ" box
 			local target = item.target
 			if item.now and item.now ~= "" then
+				local land = landOf(use, target)
+				local named = land ~= nil and string.find(item.now, land, 1, true) ~= nil
+				local farAway = target ~= nil and use(mapNow) ~= target.map
 				add(QuestCard.nowBox(s, {
 					Caption = item.nowCaption or Text.get(use, "quest.journal.now"),
 					Text = item.now,
-					Where = if target
+					-- the land once: not under a goal that already names it, unless there is a distance to tell
+					Where = if target and not (farAway and named)
 						then s:Computed(function(u): string
-							return placeText(u, target, true)
+							local text = placeText(u, target, true)
+							return if named and land
+								then (string.gsub(text, `^{escapePattern(land)} · `, ""))
+								else text
 						end)
 						else nil,
 					Kind = item.kind,
@@ -1660,9 +1650,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				local led = item.led == true
 				table.insert(
 					buttons,
-					QuestCard.primaryButton(s, {
+					Button(s, {
 						Name = "Lead",
 						Size = UDim2.fromOffset(LEAD_WIDTH, small(use)),
+						Variant = "primary",
+						TextSize = Theme.TextSize.Small,
 						Text = Text.get(use, if led then "quest.journal.leading" else "quest.journal.lead"),
 						OnClick = function()
 							if not led then
@@ -1700,9 +1692,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					local run = primary.run
 					table.insert(
 						buttons,
-						QuestCard.primaryButton(s, {
+						Button(s, {
 							Name = "Primary",
 							Size = UDim2.fromOffset(LEAD_WIDTH, small(use)),
+							Variant = "primary",
+							TextSize = Theme.TextSize.Small,
 							Text = primary.text,
 							OnClick = function()
 								run()
@@ -1924,8 +1918,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				return use(model).badges[id]
 			end)
 			local label = Text.T(scope, `quest.journal.tab.{id}`)
-			local tabArt = if phone then TAB_ART[id] else nil
-			local tabArtShown = ArtIcon.Shown(scope, tabArt)
 			local button = scope:New("TextButton")({
 				Name = id,
 				LayoutOrder = i,
@@ -1936,15 +1928,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return Wood.stoneFace(use(isSelected), use(hovered))
 				end),
-				Text = if phone
-					then scope:Computed(function(use): string
-						-- the open tab says its name in the picture's place
-						return if use(isSelected)
-							then use(label)
-							elseif use(tabArtShown) then ""
-							else TAB_GLYPH[id] or "•"
-					end)
-					else label,
+				Text = label, -- a phone names every tab too, over its count
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = scope:Computed(function(use): Color3
@@ -1980,17 +1964,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					}),
 					Wood.stoneLight(scope),
 					Wood.bevel(scope),
-					if tabArt
-						then ArtIcon.Image(scope, {
-							Key = tabArt,
-							Size = UDim2.fromOffset(22, 22),
-							Position = UDim2.fromScale(0.5, 0),
-							AnchorPoint = Vector2.new(0.5, 0),
-							Visible = scope:Computed(function(use): boolean
-								return not use(isSelected)
-							end),
-						}) :: any
-						else nil,
 					if phone
 						then nil
 						else scope:New("Frame")({
@@ -2004,9 +1977,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					badge(scope, b, phone),
 				},
 			})
-			if phone then
-				Tooltip.attach(scope, button :: GuiObject, label)
-			end
 			return button
 		end
 

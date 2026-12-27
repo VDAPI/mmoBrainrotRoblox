@@ -1664,7 +1664,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			return scope:New("TextButton")({
 				Name = `Level{order}`,
 				LayoutOrder = order,
-				Size = if phone then UDim2.fromOffset(84, Theme.Size.MinTouch) else UDim2.fromOffset(88, 34),
+				Size = if phone then UDim2.fromOffset(100, Theme.Size.MinTouch) else UDim2.fromOffset(88, 34),
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(active) then Theme.Iron.Raised else Theme.Iron.Surface
 				end),
@@ -1696,6 +1696,40 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				} :: any,
 			})
 		end
+		local steps: { { key: string, go: () -> () } } = {
+			{ key = "worldmap.level.world", go = showWorld },
+			{
+				key = "worldmap.level.region",
+				go = function()
+					jumpTo(Fusion.peek(regionNow))
+				end,
+			},
+			{ key = "worldmap.level.local", go = showNearby },
+		}
+		local buttons: { Instance } = {}
+		if phone then
+			-- UI review 2: one button that names the level shown; a tap goes to the next one (three covered the map)
+			local function shownStep(use: Fusion.Use): number
+				return if use(selected) == WORLD then math.clamp(use(tierNow), 1, #steps) else #steps
+			end
+			table.insert(
+				buttons,
+				levelButton(
+					1,
+					scope:Computed(function(use): string
+						return `{Text.get(use, steps[shownStep(use)].key)} ›`
+					end),
+					nil,
+					function()
+						steps[shownStep(Fusion.peek) % #steps + 1].go()
+					end
+				)
+			)
+		else
+			for i, step in steps do
+				table.insert(buttons, levelButton(i, Text.T(scope, step.key), i, step.go))
+			end
+		end
 		levels = scope:New("Frame")({
 			Name = "Levels",
 			LayoutOrder = 8,
@@ -1715,11 +1749,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					Padding = UDim.new(0, 6),
 				}),
-				levelButton(1, Text.T(scope, "worldmap.level.world"), 1, showWorld),
-				levelButton(2, Text.T(scope, "worldmap.level.region"), 2, function()
-					jumpTo(Fusion.peek(regionNow))
-				end),
-				levelButton(3, Text.T(scope, "worldmap.level.local"), 3, showNearby),
+				buttons :: any,
 			},
 		})
 	end
@@ -1780,16 +1810,27 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				)
 			)
 		end
+		-- the jumps on the left, the search and the list of maps at the right end
 		table.insert(
 			buttons,
-			rowButton(#JUMPS + 1, Text.T(scope, "worldmap.world.search"), false, function()
+			scope:New("Frame")({
+				Name = "Gap",
+				LayoutOrder = #JUMPS + 1,
+				Size = UDim2.fromOffset(0, 1),
+				BackgroundTransparency = 1,
+				[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Grow }),
+			})
+		)
+		table.insert(
+			buttons,
+			rowButton(#JUMPS + 2, Text.T(scope, "worldmap.world.search"), false, function()
 				toggleDrawer(true)
 			end)
 		)
 		table.insert(
 			buttons,
 			rowButton(
-				#JUMPS + 2,
+				#JUMPS + 3,
 				scope:Computed(function(use): string
 					return `≡ {Text.get(use, "worldmap.phone.maps")}`
 				end),

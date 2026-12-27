@@ -48,6 +48,7 @@ local Season = require(ReplicatedStorage.Shared.Logic.Season)
 local SeasonState = require(script.Parent.Parent.SeasonState)
 local SeasonView = require(ReplicatedStorage.Shared.Logic.SeasonView)
 local Seasons = require(ReplicatedStorage.Shared.Data.Seasons)
+local ScrollFade = require(script.Parent.Parent.Components.ScrollFade)
 local SectionLabel = require(script.Parent.Parent.Components.SectionLabel)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
@@ -677,7 +678,15 @@ local function list(scope: Scope, ctx: Ctx, def: SeasonDef, focus: number, layou
 		Name = "Tracks",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		[Children] = { heads, frame },
+		[Children] = {
+			heads,
+			frame,
+			ScrollFade(scope, frame, {
+				Color = Theme.Paper.Surface,
+				Position = UDim2.fromScale(0, 1),
+				Width = UDim.new(1, -10),
+			}),
+		},
 	})
 end
 
@@ -1577,7 +1586,7 @@ local function header(scope: Scope, ctx: Ctx, layout: Fusion.Computed<WorldLayou
 			-- a phone: the season and when it ends, with its (i), the tier on the right, a thin bar under them
 			InfoLine.new(scope, {
 				Name = "SeasonPhone",
-				Size = UDim2.new(1, -170, 0, 30),
+				Size = UDim2.new(1, -290, 0, 30),
 				Visible = phone,
 				Text = scope:Computed(function(use): string
 					local name = use(seasonName)
@@ -1607,6 +1616,23 @@ local function header(scope: Scope, ctx: Ctx, layout: Fusion.Computed<WorldLayou
 				FontFace = Theme.Fonts.Display,
 				TextSize = Theme.TextSize.Large,
 				TextColor3 = Theme.Paper.Heading,
+				TextXAlignment = Enum.TextXAlignment.Right,
+			}),
+			scope:New("TextLabel")({
+				Name = "NumbersPhone",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -170, 0, 6),
+				Size = UDim2.fromOffset(110, 22),
+				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return use(phone) and use(hasSeason)
+				end),
+				Text = scope:Computed(function(use): string
+					return `{Format.number(use(barValue))}/{Format.number(use(barMax))}`
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.TextMuted,
 				TextXAlignment = Enum.TextXAlignment.Right,
 			}),
 			Bar(scope, {

@@ -449,6 +449,19 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 			},
 		}),
 	}
+	-- Why "Send" is grey: the first thing missing (nil: nothing).
+	local missing = scope:Computed(function(use): string?
+		if use(needsMailbox) and not use(props.AtMailbox) then
+			return "mail.compose.atMailbox"
+		elseif use(MailDraft.To) == "" then
+			return "mail.compose.needTo"
+		elseif use(subject) == "" and use(body) == "" then
+			return "mail.compose.needText"
+		elseif use(gold) + use(fee) > use(myGold) then
+			return "shop.error.gold"
+		end
+		return nil
+	end)
 	-- The footer: the postage and today's count (the mailbox warning in red) beside "Send".
 	local footer = {
 		scope:New("TextLabel")({
@@ -470,15 +483,17 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 					sent = sent,
 					max = RULES.perDay,
 				})
-				if use(needsMailbox) and not use(props.AtMailbox) then
-					line ..= "\n" .. Text.get(use, "mail.compose.atMailbox")
+				local why = use(missing)
+				if why then
+					line ..= "\n" .. Text.get(use, why)
 				end
 				return line
 			end),
 			FontFace = Theme.Fonts.Body,
 			TextSize = Theme.TextSize.Small,
 			TextColor3 = scope:Computed(function(use): Color3
-				return if use(needsMailbox) and not use(props.AtMailbox)
+				local why = use(missing)
+				return if why == "mail.compose.atMailbox" or why == "shop.error.gold"
 					then Theme.Paper.Danger
 					else Theme.Paper.TextMuted
 			end),
@@ -493,11 +508,7 @@ local function MailCompose(scope: Scope, props: Props): Window.Parts
 			Variant = "primary",
 			Text = Text.T(scope, "mail.compose.send"),
 			Disabled = scope:Computed(function(use): boolean
-				return use(busy)
-					or use(MailDraft.To) == ""
-					or (use(subject) == "" and use(body) == "")
-					or use(gold) + use(fee) > use(myGold)
-					or (use(needsMailbox) and not use(props.AtMailbox))
+				return use(busy) or use(missing) ~= nil
 			end),
 			OnClick = send,
 		}),

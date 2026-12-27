@@ -27,6 +27,7 @@ local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -37,7 +38,9 @@ local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local VALUE_X = 190 -- where the values of the odds' lines start
+local STATE_MAX = 420 -- the badge at most (the small window's banner)
+local BANNER = 124 -- the banner with the name, the levels and the state's badge
+local PARTY_Y = BANNER + 6
 
 export type Props = {
 	Region: Fusion.UsedAs<string?>,
@@ -135,31 +138,50 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 	end)
 	local grindRows = scope:Computed(function(use, s: Scope): { Instance }
 		local out: { Instance } = {}
-		local function text(name: string, x: number, value: string, font: Font, color: Color3): Instance
+		-- UI review 2: a row over the whole width, its value at the right end, every other row on a tint
+		local function text(
+			name: string,
+			size: UDim2,
+			align: Enum.TextXAlignment,
+			value: string,
+			color: Color3
+		): Instance
 			return s:New("TextLabel")({
 				Name = name,
-				Position = UDim2.fromOffset(x, 0),
-				Size = UDim2.new(1, -x, 1, 0),
+				Position = UDim2.fromOffset(10, 0),
+				Size = size,
 				BackgroundTransparency = 1,
 				Text = value,
-				FontFace = font,
+				FontFace = if name == "Value" then Theme.Fonts.BodyBold else Theme.Fonts.Body,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = color,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				TextXAlignment = align,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			})
 		end
+		if not use(info) then
+			return out -- nothing filled in while the gate still loads
+		end
 		for i, row in use(grind) do
+			local wide = row.value == ""
 			table.insert(
 				out,
 				s:New("Frame")({
 					Name = `Row{i}`,
 					LayoutOrder = i,
-					Size = UDim2.new(1, 0, 0, 22),
-					BackgroundTransparency = 1,
+					Size = UDim2.new(1, 0, 0, 26),
+					BackgroundColor3 = Theme.Paper.Raised,
+					BackgroundTransparency = if i % 2 == 1 then 0 else 1,
 					[Children] = {
-						text("Label", 0, row.label, Theme.Fonts.Body, Theme.Paper.TextMuted),
-						text("Value", VALUE_X, row.value, Theme.Fonts.BodyBold, Theme.Paper.Text),
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						text(
+							"Label",
+							UDim2.new(if wide then 1 else 0.6, -20, 1, 0),
+							Enum.TextXAlignment.Left,
+							row.label,
+							Theme.Paper.TextMuted
+						),
+						text("Value", UDim2.new(1, -20, 1, 0), Enum.TextXAlignment.Right, row.value, Theme.Paper.Text),
 					},
 				})
 			)
@@ -279,17 +301,58 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 		end,
 	})
 
+	local loaded = scope:Computed(function(use): boolean
+		return use(info) ~= nil
+	end)
+	local stateText = scope:Computed(function(use): string
+		local data = use(info)
+		if not data then
+			return Text.get(use, "auction.loading")
+		end
+		if not data.built then
+			return Text.get(use, "worldmap.soon")
+		end
+		-- P5: the place of this party in the gate queue after the state
+		local place = data.queuePlace
+		if place == 0 then
+			return Text.get(use, "dungeon.queue.yours")
+		end
+		local line
+		if data.busy and data.heldUntil then
+			local left = Time.format(Time.remaining(data.heldUntil, use(now)))
+			line = Text.get(use, "dungeon.heldFor", { name = data.leaderName or "?", time = left })
+		elseif data.busy then
+			local left = Time.format(Time.remaining(data.endsAt or 0, use(now)))
+			line = Text.get(use, "dungeon.busyBy", { name = data.leaderName or "?", time = left })
+		else
+			return Text.get(use, "dungeon.free")
+		end
+		if type(place) == "number" and place > 0 then
+			line ..= " · " .. Text.get(use, "dungeon.queue.place", { n = place })
+		elseif (data.queueLength or 0) > 0 then
+			line ..= " · " .. Text.get(use, "dungeon.queue.length", { n = data.queueLength })
+		end
+		return line
+	end)
+	local stateColor = scope:Computed(function(use): Color3
+		local data = use(info)
+		if not data then
+			return Theme.Iron.TextMuted -- loading stays quiet
+		end
+		return if data.busy and data.queuePlace ~= 0 then Theme.Iron.Danger else Theme.Iron.Success
+	end)
+
 	local content = {
 		ArtIcon.Image(scope, {
 			Name = "Banner",
 			Key = banner,
-			Size = UDim2.new(1, 0, 0, 106),
+			Size = UDim2.new(1, 0, 0, BANNER),
 			ScaleType = Enum.ScaleType.Crop,
 			Corner = Theme.Corner.Small,
 		}) :: any,
 		scope:New("Frame")({
 			Name = "BannerShade",
-			Size = UDim2.new(1, 0, 0, 106),
+			Size = UDim2.new(1, 0, 0, BANNER),
 			BackgroundColor3 = Theme.Shade,
 			BackgroundTransparency = 0.35,
 			Visible = bannerShown,
@@ -302,6 +365,8 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			},
 		}),
 		scope:New("TextLabel")({
+			Name = "Boss",
+			Position = UDim2.fromOffset(0, 12),
 			Size = UDim2.new(1, 0, 0, 40),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
@@ -321,7 +386,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			TextStrokeTransparency = headerStroke,
 		}),
 		scope:New("TextLabel")({
-			Position = UDim2.fromOffset(0, 44),
+			Position = UDim2.fromOffset(0, 52),
 			Size = UDim2.new(1, 0, 0, 26),
 			BackgroundTransparency = 1,
 			Text = scope:Computed(function(use): string
@@ -341,57 +406,37 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			TextStrokeColor3 = Theme.Shade,
 			TextStrokeTransparency = headerStroke,
 		}),
+		-- the gate's state as a badge on the banner
 		scope:New("TextLabel")({
-			Position = UDim2.fromOffset(0, 74),
-			Size = UDim2.new(1, 0, 0, 30),
-			BackgroundTransparency = 1,
-			Text = scope:Computed(function(use): string
-				local data = use(info)
-				if not data then
-					return Text.get(use, "auction.loading")
-				end
-				if not data.built then
-					return Text.get(use, "worldmap.soon")
-				end
-				-- P5: the place of this party in the gate queue after the state
-				local place = data.queuePlace
-				if place == 0 then
-					return Text.get(use, "dungeon.queue.yours")
-				end
-				local line
-				if data.busy and data.heldUntil then
-					local left = Time.format(Time.remaining(data.heldUntil, use(now)))
-					line = Text.get(use, "dungeon.heldFor", { name = data.leaderName or "?", time = left })
-				elseif data.busy then
-					local left = Time.format(Time.remaining(data.endsAt or 0, use(now)))
-					line = Text.get(use, "dungeon.busyBy", { name = data.leaderName or "?", time = left })
-				else
-					return Text.get(use, "dungeon.free")
-				end
-				if type(place) == "number" and place > 0 then
-					line ..= " · " .. Text.get(use, "dungeon.queue.place", { n = place })
-				elseif (data.queueLength or 0) > 0 then
-					line ..= " · " .. Text.get(use, "dungeon.queue.length", { n = data.queueLength })
-				end
-				return line
+			Name = "State",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 86),
+			Size = scope:Computed(function(use): UDim2
+				local width = TextMeasure.width(use, use(stateText), Theme.Fonts.BodyBold, Theme.TextSize.Small)
+				return UDim2.fromOffset(math.min(width + 24, STATE_MAX), 26)
 			end),
+			BackgroundColor3 = Theme.Shade,
+			BackgroundTransparency = 0.25,
+			Text = stateText,
 			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Body,
-			TextColor3 = scope:Computed(function(use): Color3
-				local data = use(info)
-				local roles = if use(bannerShown) then Theme.Iron else Theme.Paper
-				if not data then
-					return roles.TextMuted -- loading stays quiet
-				end
-				return if data.busy and data.queuePlace ~= 0 then roles.Danger else roles.Success
-			end),
-			TextStrokeColor3 = Theme.Shade,
-			TextStrokeTransparency = headerStroke,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = stateColor,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Color = stateColor,
+					Thickness = Theme.Stroke.Thin,
+					Transparency = 0.4,
+				}),
+			},
 		}),
 		-- P3: who the boss is for, the rules behind the (i)
 		InfoLine.new(scope, {
 			Name = "PartySize",
-			Position = UDim2.fromOffset(0, 110),
+			Position = UDim2.fromOffset(0, PARTY_Y),
+			Visible = loaded,
 			Size = UDim2.new(1, 0, 0, 26),
 			Text = Text.T(scope, "worldmap.card.group.short"),
 			Info = Text.T(scope, "worldmap.card.group"),
@@ -401,7 +446,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 		-- the odds and the party under them: as tall as their rows, the window's scroll takes the rest
 		scope:New("Frame")({
 			Name = "Members",
-			Position = UDim2.fromOffset(0, 140),
+			Position = UDim2.fromOffset(0, PARTY_Y + 32),
 			Size = UDim2.fromScale(1, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
@@ -419,6 +464,8 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 					},
 				}),
 				members :: any,
+				-- air between the party and the footer on a phone
+				scope:New("UIPadding")({ PaddingBottom = UDim.new(0, Theme.Padding.Medium) }),
 			},
 		}),
 	}

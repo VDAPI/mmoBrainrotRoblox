@@ -553,7 +553,8 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			)
 		end
 		if #extra == 0 then
-			table.insert(out, emptyLine(s, #out + 1, "search", Text.get(use, "friends.roblox.empty")))
+			-- one grey line: the friends' own empty state over it already has a picture
+			table.insert(out, textLine(s, #out + 1, Text.get(use, "friends.roblox.empty"), Theme.Paper.TextMuted))
 		end
 		return out
 	end)

@@ -239,7 +239,7 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 		T.expect(string.find(notify, "Fusion.peek(TopBandState.Keep)", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(notify, "keep = if keep then toLayer(keep, at, k) else nil", 1, true) ~= nil).toBe(true)
 		local tutorial = fs.readFile("src/client/Controllers/TutorialController.luau")
-		T.expect(string.find(tutorial, "TopBandState.keep({", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(tutorial, "TopBandState.keep(if covered then nil else tile)", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(tutorial, "TopBandState.keep(nil)", 1, true) ~= nil).toBe(true)
 	end)
 

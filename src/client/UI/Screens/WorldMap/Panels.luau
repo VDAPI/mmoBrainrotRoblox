@@ -749,11 +749,11 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 							end
 							-- owner 2026-12-09: ▼ / ▶ are Builder Sans' own (the small triangles drew Roblox's logo)
 							local arrow = if use(props.Open) then "▼" else "▶"
-							return `{Text.get(use, "worldmap.filter.title")} {arrow}   {Text.get(
-								use,
-								"worldmap.filter.shown",
-								{ shown = shown, total = #ids }
-							)}`
+							local title = `{Text.get(use, "worldmap.filter.title")} {arrow}`
+							if shown == #ids then
+								return title -- nothing hidden: nothing to count
+							end
+							return `{title}   {Text.get(use, "worldmap.filter.shown", { shown = shown, total = #ids })}`
 						end),
 						function()
 							props.SetOpen(not Fusion.peek(props.Open))

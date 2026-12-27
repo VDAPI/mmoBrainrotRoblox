@@ -166,6 +166,9 @@ local function stepButton(
 	})
 end
 
+-- the buttons stand 8 px apart: the list's 4 and this over each
+local AIR = 4
+
 local function StatAllocator(scope: Scope, props: Props): Instance
 	local pending = props.Pending
 	local statPoints = State.Value({ "character", "statPoints" })
@@ -289,6 +292,8 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 		return true
 	end
 
+	-- UI review 2: the question about automatic points waits for the first "Rozdaj" (it filled the column unasked)
+	local suggested = scope:Value(false)
 	-- Adds the rest of the free points by the plan; the player's own reservations stay.
 	local function suggest()
 		local info = Fusion.peek(planInfo)
@@ -309,6 +314,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 			nextPending[id] = (nextPending[id] or 0) + n
 		end
 		pending:set(nextPending)
+		suggested:set(true)
 		Sounds.play("click")
 	end
 
@@ -565,7 +571,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 			scope:New("TextLabel")({
 				Name = "Points",
 				LayoutOrder = -1, -- UI review 2: over the stats they are for
-				Size = UDim2.new(1, 0, 0, if touch then 30 else 36), -- PC: the column ends after a whole row
+				Size = UDim2.new(1, 0, 0, if touch then 30 else 28), -- PC: the column ends after a whole row
 				BackgroundTransparency = 1,
 				Visible = hasPoints, -- owner 2026-11-10: "Wolne punkty" only with points to spend
 				Text = scope:Computed(function(use): string
@@ -609,10 +615,11 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				Name = "Buttons",
 				-- a phone's short column: "Confirm" over the stats, in sight while the points are spent
 				LayoutOrder = if touch then 0 else 11,
-				Size = UDim2.new(1, 0, 0, buttonHeight),
+				Size = UDim2.new(1, 0, 0, buttonHeight + AIR),
 				BackgroundTransparency = 1,
 				Visible = hasPoints,
 				[Children] = {
+					scope:New("UIPadding")({ PaddingTop = UDim.new(0, AIR) }),
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
 						SortOrder = Enum.SortOrder.LayoutOrder,
@@ -647,10 +654,10 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				then scope:New("Frame")({
 					Name = "Suggest",
 					LayoutOrder = 12,
-					Size = UDim2.new(1, 0, 0, buttonHeight),
+					Size = UDim2.new(1, 0, 0, buttonHeight + AIR),
 					BackgroundTransparency = 1,
 					Visible = suggestOn,
-					[Children] = suggestButton,
+					[Children] = { scope:New("UIPadding")({ PaddingTop = UDim.new(0, AIR) }), suggestButton },
 				})
 				else {} :: any,
 			scope:New("TextLabel")({
@@ -689,7 +696,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				LayoutOrder = 14,
 				Visible = scope:Computed(function(use): boolean
 					local a = use(auto)
-					return not a.asks and (a.on or use(hasPoints))
+					return not (a.asks and use(suggested)) and (a.on or use(hasPoints))
 				end),
 				Size = UDim2.new(1, 0, 0, buttonHeight),
 				BackgroundTransparency = 1,
@@ -703,7 +710,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 					Toggle(scope, {
 						LayoutOrder = 1,
 						Value = autoValue,
-						Label = Text.T(scope, "character.auto"),
+						Label = Text.T(scope, "character.auto.short"),
 						Size = UDim2.new(1, -40, 1, 0),
 						OnChange = setAuto,
 					}),
@@ -719,7 +726,7 @@ local function StatAllocator(scope: Scope, props: Props): Instance
 				Name = "AutoAsk",
 				LayoutOrder = 15,
 				Visible = scope:Computed(function(use): boolean
-					return use(auto).asks
+					return use(auto).asks and use(suggested)
 				end),
 				Size = UDim2.fromScale(1, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,

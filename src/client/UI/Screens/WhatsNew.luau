@@ -94,8 +94,8 @@ local function entryCard(scope: Scope, order: number, entry: Changelog.Entry, st
 					}),
 					Chevron(scope, {
 						Open = open,
-						Size = 14,
-						Color = Theme.Paper.TextMuted,
+						Size = 22,
+						Color = Theme.Paper.Heading,
 						AnchorPoint = Vector2.new(1, 0.5),
 						Position = UDim2.new(1, -12, 0.5, 0),
 					}),

@@ -26,7 +26,9 @@ local Button = require(script.Parent.Parent.Components.Button)
 local Device = require(script.Parent.Parent.Device)
 local FoldRow = require(script.Parent.Parent.Components.FoldRow)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
+local ScrollFade = require(script.Parent.Parent.Components.ScrollFade)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
@@ -57,6 +59,7 @@ local A = WorldLayout.AREA_PICKER
 -- the open area's hunting ground line leaves room for its (i)
 local INFO_ROOM = 30
 
+local GO = 340 -- the button, wide enough for the longest place's name
 local CONTRACT_HEX = "#" .. Theme.Paper.Heading:ToHex()
 
 -- The tag after an open area's levels: "from level X" when locked, else S99 "◈ Contract" and "★ Recommended".
@@ -131,6 +134,17 @@ local function profileLine(s: Scope, order: number, text: string, color: Color3,
 			}),
 		},
 	})
+end
+
+-- The colours of the rows' stripes, a line each, and the star.
+local function bandKey(use: Fusion.Use): string
+	local lines = {}
+	for _, band in { "grey", "green", "white", "yellow", "red" } do
+		local hex = Theme.readableHex((LevelBand.COLORS :: any)[band], "paper")
+		table.insert(lines, `<font color="{hex}">■</font> {Text.get(use, `worldmap.band.{band}`)}`)
+	end
+	table.insert(lines, `★ {Text.get(use, "portal.choose.star")}`)
+	return table.concat(lines, "\n")
 end
 
 local function AreaPicker(scope: Scope, props: Props): Window.Parts
@@ -255,6 +269,35 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 		return if shown > 0 then math.floor((shown - A.pad + A.rowGap) % step) else 0
 	end)
 
+	local list = scope:New("ScrollingFrame")({
+		Name = "List",
+		Size = UDim2.fromScale(1, 1),
+		-- UI review 2: opens with the preselected area in view, two rows over it
+		CanvasPosition = Vector2.new(0, startAt()),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Brass.Frame,
+		[Fusion.Out("AbsoluteSize")] = listSize,
+		[Children] = {
+			scope:New("UIListLayout")({
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, A.rowGap),
+			}),
+			-- the selected row's frame keeps its room at the top and the left edge
+			scope:New("UIPadding")({
+				PaddingRight = UDim.new(0, 10),
+				PaddingTop = UDim.new(0, A.pad),
+				PaddingLeft = UDim.new(0, A.pad),
+				PaddingBottom = scope:Computed(function(use): UDim
+					return UDim.new(0, use(spare))
+				end),
+			}),
+			rows :: any,
+		},
+	})
 	local content = {
 		scope:New("Frame")({
 			Name = "AreaPicker",
@@ -265,11 +308,10 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					Padding = UDim.new(0, A.gap),
 				}),
-				scope:New("TextLabel")({
+				InfoLine.new(scope, {
 					Name = "Header",
 					LayoutOrder = 1,
 					Size = UDim2.new(1, 0, 0, A.header),
-					BackgroundTransparency = 1,
 					Text = scope:Computed(function(use): string
 						local map = Maps.get(use(props.MapId) or "")
 						return Text.get(use, "portal.choose.header", {
@@ -277,11 +319,9 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 							level = use(level) or 1,
 						})
 					end),
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					FontFace = Theme.Fonts.BodyBold,
+					Info = scope:Computed(bandKey), -- UI review 2: what the stripes' colours say
+					Font = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.Text,
 				}),
 				scope:New("TextLabel")({
 					Name = "Warnings",
@@ -297,36 +337,20 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 					TextSize = Theme.TextSize.Small,
 					TextColor3 = Theme.Paper.Warning,
 				}),
-				scope:New("ScrollingFrame")({
-					Name = "List",
+				scope:New("Frame")({
+					Name = "ListArea",
 					LayoutOrder = 3,
 					-- the rest of the body above the footer, whatever the warnings take
 					Size = UDim2.fromScale(1, 0),
-					-- UI review 2: opens with the preselected area in view, two rows over it
-					CanvasPosition = Vector2.new(0, startAt()),
-					CanvasSize = UDim2.new(),
-					AutomaticCanvasSize = Enum.AutomaticSize.Y,
 					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					ScrollBarThickness = 6,
-					ScrollBarImageColor3 = Theme.Brass.Frame,
-					[Fusion.Out("AbsoluteSize")] = listSize,
 					[Children] = {
 						scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
-						scope:New("UIListLayout")({
-							SortOrder = Enum.SortOrder.LayoutOrder,
-							Padding = UDim.new(0, A.rowGap),
+						list,
+						ScrollFade(scope, list, {
+							Color = Theme.Paper.Surface,
+							Position = UDim2.fromScale(0, 1),
+							Width = UDim.new(1, -10),
 						}),
-						-- the selected row's frame keeps its room at the top and the left edge
-						scope:New("UIPadding")({
-							PaddingRight = UDim.new(0, 10),
-							PaddingTop = UDim.new(0, A.pad),
-							PaddingLeft = UDim.new(0, A.pad),
-							PaddingBottom = scope:Computed(function(use): UDim
-								return UDim.new(0, use(spare))
-							end),
-						}),
-						rows :: any,
 					},
 				}),
 			},
@@ -336,14 +360,18 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 		Content = content,
 		Footer = Button(scope, {
 			Name = "Go",
-			Size = UDim2.fromOffset(220, Theme.Size.ButtonHeight),
+			Size = UDim2.fromOffset(GO, Theme.Size.ButtonHeight),
 			Variant = "primary",
 			-- a locked area is never the choice (the lowest one is chosen at first, even when it is locked)
 			Disabled = scope:Computed(function(use): boolean
 				local area = Areas.areaById(use(props.Selected) or "")
 				return use(props.Busy) or area == nil or AreaAdvice.locked(area, use(level) or 1)
 			end),
-			Text = Text.T(scope, "portal.choose.go"),
+			Text = scope:Computed(function(use): string
+				local area = Areas.areaById(use(props.Selected) or "")
+				local go = Text.get(use, "portal.choose.go")
+				return if area then `{go}: {Text.get(use, area.nameKey)}` else go
+			end),
 			OnClick = props.OnGo,
 		}),
 	}

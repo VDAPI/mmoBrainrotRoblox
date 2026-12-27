@@ -45,7 +45,7 @@ local LIGHTEN = { Mana = 0.3, Energy = 0, Hp = 0.2 }
 -- The sizes a bar slot's number takes, by the UI scale (SkillCostBadge.textSize).
 local SIZES = { Theme.TextSize.Small, Theme.TextSize.Body, Theme.TextSize.Large }
 
-local PLAIN_ALPHA = 0.25 -- a `Plain` number's plate: the number never dissolves in the picture
+local PLAIN_ALPHA = 0.08 -- a `Plain` number's plate: the number never dissolves in the picture
 
 local CostBadge = {}
 

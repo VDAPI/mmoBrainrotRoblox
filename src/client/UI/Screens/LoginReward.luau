@@ -615,11 +615,13 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 					if s.claimedToday then
 						return Text.get(use, "login.claimed", { next = s.nextDay })
 					end
+					-- UI review 2: the day itself stands over the calendar; here how far the chest is and the streak's gold
+					local chest = LoginReward.toChest(s.day)
+					local text = if chest == 0
+						then Text.get(use, "login.chestToday")
+						else Text.get(use, "login.chestIn", { n = chest })
 					local f = use(props.Flame)
-					if f.pct > 0 then
-						return Text.get(use, "login.todayFlame", { day = s.day, pct = f.pct })
-					end
-					return Text.get(use, "login.todayLine", { day = s.day })
+					return if f.pct > 0 then `{text} · {Text.get(use, "login.flame.gold", { pct = f.pct })}` else text
 				end),
 			}),
 			scope:New("Frame")({
@@ -643,20 +645,15 @@ local function LoginRewardWindow(scope: Scope, props: Props): Window.Parts
 								local left = Time.format(Time.remaining(Time.nextDayAt(use(now)), use(now)))
 								return Text.get(use, "login.timer", { time = left })
 							end
-							local chest = LoginReward.toChest(s.day)
-							local chestText = if chest == 0
-								then Text.get(use, "login.chestToday")
-								else Text.get(use, "login.chestIn", { n = chest })
 							local id = LoginReward.cosmeticPlanned(LoginReward.FIELDS, s.cycle)
 							local def = if id then Cosmetics.get(id) else nil
 							if not def then
-								return chestText
+								return ""
 							end
-							local look = Text.get(use, "login.lookAt", {
+							return Text.get(use, "login.lookAt", {
 								name = Text.get(use, def.nameKey),
 								day = LoginReward.FIELDS,
 							})
-							return `{chestText} · {look}`
 						end),
 					}),
 					InfoTip.new(scope, {

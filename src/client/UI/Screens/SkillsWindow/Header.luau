@@ -102,10 +102,23 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 					OnClick = actions.suggest,
 				})
 			)
+			-- UI review 2: "Reset" stands at the row's right end, away from the spending
+			if not touch then
+				table.insert(
+					out,
+					s:New("Frame")({
+						Name = "Gap",
+						LayoutOrder = 6,
+						Size = UDim2.fromOffset(0, 1),
+						BackgroundTransparency = 1,
+						[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Grow }),
+					})
+				)
+			end
 			table.insert(
 				out,
 				Button(s, {
-					LayoutOrder = 3,
+					LayoutOrder = if touch then 3 else 7,
 					Size = UDim2.fromOffset(if touch then HALF_TOUCH else RESET_W, buttonHeight),
 					Variant = "ghost",
 					TextSize = Theme.TextSize.Small,

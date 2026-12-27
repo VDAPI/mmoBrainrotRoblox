@@ -52,6 +52,15 @@ local function isAngler(npcId: string?): boolean
 	return def ~= nil and table.find(def.services, "angler" :: any) ~= nil
 end
 
+local GREEN = Theme.hex(Theme.Paper.Success)
+
+-- "+10%", "−8%", "±0%"
+local function signed(percent: number): string
+	local n = math.floor(math.abs(percent) + 0.5)
+	local sign = if n == 0 then "±" elseif percent > 0 then "+" else "−"
+	return `{sign}{n}%`
+end
+
 local function rodIcon(itemId: string): (s: Scope, size: number) -> Instance
 	return function(s: Scope, size: number): Instance
 		return ItemSlot(s, {
@@ -139,7 +148,8 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 				},
 				{
 					Label = Text.get(use, "angler.stat.bite"),
-					Value = `{math.floor(stats.bite * 100 + 0.5)}%`,
+					-- shorter is better: written as what a bite takes less than with the simple rod
+					Value = signed((stats.bite - 1) * 100),
 					Better = best ~= nil and stats.bite < best.bite,
 				},
 				{
@@ -148,6 +158,20 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 					Better = best ~= nil and stats.luck > best.luck,
 				},
 			}
+			-- what this rod adds to the best one carried
+			local gains: { string } = {}
+			local function gain(key: string, value: string, better: boolean)
+				if better then
+					table.insert(gains, `{Text.get(use, key)} <font color="{GREEN}">{value}</font>`)
+				end
+			end
+			if best then
+				local range = Text.get(use, "angler.studs", { n = stats.range - best.range })
+				gain("angler.stat.range", `+{range}`, stats.range > best.range)
+				gain("angler.stat.zone", signed((stats.zone - best.zone) * 100), stats.zone > best.zone)
+				gain("angler.stat.bite", signed((stats.bite - best.bite) * 100), stats.bite < best.bite)
+				gain("angler.stat.luck", `+{stats.luck - best.luck}`, stats.luck > best.luck)
+			end
 			local entry: VendorShop.Entry
 			if owns(rod.id) then
 				local ok, err, cost = Angler.canUpgrade(rod.id, state, purse, owns, have)
@@ -203,7 +227,11 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 							"angler.lock"
 						)
 						else nil,
-					Note = if not ok and err then VendorShop.red(Text.get(use, err, { level = rod.level })) else nil,
+					Note = if not ok and err
+						then VendorShop.red(Text.get(use, err, { level = rod.level }))
+						elseif #gains > 0 then table.concat(gains, " · ")
+						elseif not best then Text.get(use, "angler.first")
+						else nil,
 					Actions = {
 						{
 							Text = Text.get(use, "shop.buy"),

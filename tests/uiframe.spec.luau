@@ -989,4 +989,14 @@ T.describe("Popovers (L8, owner 2026-11-10)", function()
 		-- a short tooltip shows whole: nothing to scroll
 		T.expect({ Popover.capped(120, fixed, 400) }).toEqual({ 120 + fixed, 120 })
 	end)
+
+	T.it("a window that opens alone clears the portrait's bars on a laptop, and stays centred where it can", function()
+		local size = { w = 1000, h = 580 }
+		local right, under = 250, 150
+		local laptop = { w = 1366, h = 768 }
+		local at = WindowFrame.solo(size, laptop, right, under)
+		T.expect((laptop.w - size.w) / 2 + at.x >= right).toBe(true)
+		T.expect((laptop.w + size.w) / 2 + at.x <= laptop.w).toBe(true)
+		T.expect(WindowFrame.solo(size, { w = 1920, h = 1080 }, right, under)).toEqual({ x = 0, y = 0 })
+	end)
 end)

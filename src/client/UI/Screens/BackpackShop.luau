@@ -107,12 +107,14 @@ local function BackpackShop(scope: Scope, npcId: Fusion.UsedAs<string?>): Fusion
 						SlotId = `view:backpack:{def.id}`,
 						Item = ItemRoll.makeStack(def.id, 1, `preview:{def.id}`),
 						Size = size,
+						Lit = true,
 						-- S31: "Price" in the tooltip = the card's price (ItemValue.buyPrice -> the backpack's buyPrice)
 						TooltipCtx = { shopEntry = { item = def.id }, merchantOpen = false, hints = false },
 					})
 				end,
-				Badge = if isCurrent then "✓" else nil,
-				Dim = isCurrent or smaller or not levelOk or not goldOk,
+				Badge = if isCurrent then "✓" elseif offer.state == "bigger" then `+{offer.more}` else nil,
+				BadgeColor = if isCurrent then nil else Theme.Paper.Success,
+				Dim = isCurrent or smaller or (levelOk and not goldOk),
 				Note = table.concat(notes, " · "),
 				Actions = {
 					{

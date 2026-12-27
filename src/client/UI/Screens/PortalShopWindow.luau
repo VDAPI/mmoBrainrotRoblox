@@ -61,6 +61,7 @@ local function stoneIcon(itemId: string): (s: Scope, size: number) -> Instance
 			SlotId = `view:portalshop:{itemId}`,
 			Item = ItemRoll.makeStack(itemId, 1, `preview:{itemId}`),
 			Size = size,
+			Lit = true,
 			TooltipCtx = { merchantOpen = false, hints = false },
 		})
 	end
@@ -135,16 +136,22 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 		local inv = use(inventory)
 		local locked = use(busy) or use(props.NpcId) ~= Data.NPC
 		local perm = use(mode) == "perm"
-		-- the switch: the bar's first button shows the other way of buying (the picked card stays, its key is the stone)
-		local switch: VendorShop.Action = {
-			Text = Text.get(use, if perm then "portalshop.toPiece" else "portalshop.toPerm"),
-			Variant = "secondary",
-			Width = BUTTON_WIDTH,
-			TextSize = Theme.TextSize.Small,
-			Run = function()
-				mode:set(if Fusion.peek(mode) == "perm" then "gold" else "perm")
-			end,
-		}
+		-- the switch: the bar's first button shows the other way of buying with its price (the picked card stays, its key
+		-- is the stone)
+		local function switch(entry: Data.Entry): VendorShop.Action
+			return {
+				Text = Text.get(use, if perm then "portalshop.toPiece" else "portalshop.toPerm"),
+				Variant = "secondary",
+				Width = BUTTON_WIDTH,
+				TextSize = Theme.TextSize.Small,
+				Cost = if perm
+					then { currency = "gold", amount = entry.gold }
+					else { currency = "dragon", amount = entry.perm },
+				Run = function()
+					mode:set(if Fusion.peek(mode) == "perm" then "gold" else "perm")
+				end,
+			}
+		end
 		local out: { VendorShop.Entry } = {}
 		for _, entry in Data.list do
 			local itemId = if perm then entry.permId else entry.itemId
@@ -166,7 +173,7 @@ local function PortalShopWindow(scope: Scope, props: Props): Fusion.Child
 				Max = if perm then nil else Data.MAX_PIECES,
 				Afford = if perm then nil else math.clamp(math.floor(purse.gold / entry.gold), 1, Data.MAX_PIECES),
 				Actions = {
-					switch,
+					switch(entry),
 					{
 						Text = Text.get(use, if perm then "portalshop.buyPerm" else "shop.buy"),
 						Width = BUTTON_WIDTH,

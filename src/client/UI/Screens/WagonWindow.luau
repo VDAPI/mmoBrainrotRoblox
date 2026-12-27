@@ -26,6 +26,7 @@ local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local ItemText = require(script.Parent.Parent.ItemText)
+local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Outposts = require(ReplicatedStorage.Shared.Data.Outposts)
@@ -78,6 +79,7 @@ type RowProps = {
 	Title: string,
 	Note: string?,
 	NoteColor: Color3?,
+	Locked: boolean?, -- a lock before the note
 	Star: boolean?, -- recommended: a star instead of the note
 	Grey: boolean,
 	Stripe: Color3?,
@@ -159,19 +161,29 @@ local function row(scope: Scope, props: RowProps): Instance
 						TextColor3 = if props.Grey then Theme.Paper.TextMuted else Theme.Paper.Text,
 					}),
 					if note and note ~= ""
-						then scope:New("TextLabel")({
-							Name = "Note",
-							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.new(1, -ARROW_ROOM, 0, 0),
-							Size = UDim2.new(0, NOTE_W, 1, 0),
-							BackgroundTransparency = 1,
-							Text = note,
-							TextXAlignment = Enum.TextXAlignment.Right,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = props.NoteColor or Theme.Paper.TextMuted,
-						})
+						then LeadIcon(
+							scope,
+							scope:New("TextLabel")({
+								Name = "Note",
+								AnchorPoint = Vector2.new(1, 0),
+								Position = UDim2.new(1, -ARROW_ROOM, 0, 0),
+								Size = UDim2.new(0, NOTE_W, 1, 0),
+								BackgroundTransparency = 1,
+								Text = note,
+								TextXAlignment = Enum.TextXAlignment.Right,
+								TextTruncate = Enum.TextTruncate.AtEnd,
+								FontFace = Theme.Fonts.Body,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = props.NoteColor or Theme.Paper.TextMuted,
+							}),
+							{
+								Key = UiArt.hud("lock"),
+								Glyph = "×",
+								Color = Theme.Paper.TextMuted,
+								Side = 14,
+								Show = props.Locked == true,
+							}
+						)
 						else nil :: any,
 					if props.Star
 						then ArtIcon(scope, {
@@ -415,8 +427,17 @@ local function routeMap(
 				Position = UDim2.fromScale(0.5, 1),
 				Size = UDim2.new(1, 0, 0, Theme.TextSize.Small),
 				BackgroundTransparency = 1,
+				RichText = true,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 				Text = scope:Computed(function(use): string
-					return `● {Text.get(use, "wagon.row.here")}`
+					local mine = `● {Text.get(use, "wagon.row.here")}`
+					local id = use(chosen)
+					local target = if id and id ~= use(here) then Outposts.byId[id] else nil
+					if not target then
+						return mine
+					end
+					local color = Theme.hex(Theme.Brass.Bright)
+					return `{mine}   <font color="{color}">● {Text.get(use, target.nameKey)}</font>`
 				end),
 				Visible = scope:Computed(function(use): boolean
 					return use(here) ~= nil
@@ -531,6 +552,7 @@ local function WagonWindow(scope: Scope, props: Props): Window.Parts
 						Title = Text.get(use, r.nameKey),
 						Note = note,
 						NoteColor = noteColor,
+						Locked = r.reason == "closed" or r.reason == "level",
 						Star = star,
 						Grey = grey,
 						Stripe = stripe,
@@ -792,7 +814,10 @@ local function WagonWindow(scope: Scope, props: Props): Window.Parts
 			Visible = onWagon,
 			Size = UDim2.fromOffset(BUTTON_W, Theme.Size.ButtonHeight),
 			Variant = "price",
-			Text = Text.T(scope, "wagon.ride"),
+			Text = scope:Computed(function(use): string
+				local r = use(chosenRow)
+				return Text.get(use, if r and not r.here then "wagon.ride" else "wagon.pick")
+			end),
 			Price = scope:Computed(function(use): string?
 				local r = use(chosenRow)
 				return if r and not r.here then Format.number(r.price) else nil

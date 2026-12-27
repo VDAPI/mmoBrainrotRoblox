@@ -54,6 +54,8 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
+local FULL_DOT = 11 -- a full backpack's red dot
+
 export type MenuEntry = {
 	id: string, -- window id
 	icon: string,
@@ -484,7 +486,6 @@ local function menuButtons(
 				Active = activeOf(entry.id),
 				Spark = model.badges[entry.id],
 				Count = countOf,
-				Urgent = urgent,
 				Visible = scope:Computed(function(use): boolean
 					return placeOf(use(model.layout))[entry.id] ~= nil
 				end),
@@ -500,6 +501,23 @@ local function menuButtons(
 				end,
 			})
 		)
+		if urgent then
+			-- UI review 2, round 4: the belt's marks are a number or a dot; a full backpack's dot is red (its tooltip says so)
+			scope:New("Frame")({
+				Name = "FullDot",
+				Parent = button,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(1, -3, 0, 3),
+				Size = UDim2.fromOffset(FULL_DOT, FULL_DOT),
+				BackgroundColor3 = Theme.Badge.Urgent,
+				Visible = urgent,
+				ZIndex = 6,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+					scope:New("UIStroke")({ Color = Theme.Iron.Surface, Thickness = Theme.Stroke.Thin }),
+				},
+			})
+		end
 		HudIntro.attach(scope, button, entry.id) -- start-R02
 		table.insert(buttons, button)
 	end

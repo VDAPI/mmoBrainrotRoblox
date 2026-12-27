@@ -78,11 +78,16 @@ export type Props = {
 	ShowModal: (spec: any) -> (),
 	-- S95: leads the player to an NPC (NavController.GuideToNpc) and closes the window
 	Guide: (npcId: string) -> (),
+	OpenBackpack: (() -> ())?, -- a phone: the backpack lies behind the shop (WindowManager)
 }
 
 local TRADE_ROW = 60 -- the rows of "Recently sold" (buy back, return)
 local TRADE_SLOT = 48
 local TRAY = 80 -- the least height of the Sell tab's tray (one row of marked items)
+local TRAY_TOP = 30 -- the tray's line over its slots
+local CELL, CELL_GAP = 64, 4
+local GHOST_COLUMNS = 13 -- a row of the NPC window on PC (one size for all of them)
+local GHOST_ROWS = 6 -- rows of slots a PC's tray shows before anything is sold (one less under "Sell junk")
 local TICK = 5 -- seconds between checks whether a buyback or a refund ran out
 local FEW_GOODS = 8 -- a vendor with up to this many goods shows them in one group
 local SELL_RETRY = 0.3 -- S134f: pause before a rate-limited single sale is retried as one batch (seconds)
@@ -280,8 +285,8 @@ local function buyEntry(
 				end,
 			})
 		end,
-		-- gear the character cannot wear carries its own veil and strip (ItemSlot "Lv 45")
-		Dim = afford < 1 or classLocked or (blocked and not entry.ilvl),
+		-- an item above the character's level has its darker tile and strip already (ItemSlot "Lv 45")
+		Dim = classLocked or (afford < 1 and not levelLocked),
 		Short = afford < 1,
 		Badge = if mark == "up" then "▲" elseif mark == "same" then "=" else nil,
 		BadgeColor = if mark == "up" then Theme.Paper.Success else Theme.Paper.TextMuted,
@@ -368,6 +373,7 @@ local function vendorBar(
 					}),
 					InfoTip.new(s, {
 						Text = Text.get(use, "shop.vendor.otherClass", {
+							class = Text.get(use, `class.{class}.name`),
 							name = Text.get(use, vendor.nameKey),
 							where = Text.get(use, `npc.{vendorId}.where`),
 						}) .. (if note then `\n\n{note}` else ""),
@@ -574,7 +580,12 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 
 	VendorShop.preselect(scope, chosen, function(use): (string?, boolean)
 		local shelf = use(buyShelf)
-		return VendorShop.first(shelf.groups, shelf.entries), VendorShop.find(shelf.entries, use(chosen)) ~= nil
+		-- another class's shop: its first card, not the first piece both classes wear (far down the shelf)
+		local npc = Npcs.get(use(npcId) or "")
+		local shop = if npc and npc.shop then Shops.get(npc.shop) else nil
+		local other = shop ~= nil and shop.class ~= nil and shop.class ~= use(class)
+		return VendorShop.first(shelf.groups, shelf.entries, nil, other),
+			VendorShop.find(shelf.entries, use(chosen)) ~= nil
 	end)
 
 	-- 2026-12-15: buys the upgrade set after one question with the sum (all or nothing on the server).
@@ -893,7 +904,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 					table.insert(rows, bar or s:New("Frame")({
 						Name = "VendorTools",
 						LayoutOrder = -1,
-						Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+						Size = UDim2.new(1, 0, 0, 40),
 						BackgroundTransparency = 1,
 						[Children] = {
 							s:New("UIListLayout")({
@@ -905,7 +916,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 							if own and #set.keys > 0
 								then Button(s, {
 									LayoutOrder = 1,
-									Size = UDim2.fromOffset(170, Theme.Size.MinTouch),
+									Size = UDim2.fromOffset(170, 40),
 									Variant = "primary",
 									Text = Text.get(use, "shop.upgrades.buy"),
 									TextSize = Theme.TextSize.Small,
@@ -1015,8 +1026,15 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 				table.sort(out)
 				return out
 			end)
+			local ghosts = s:Computed(function(use2): number
+				if use2(Device.Touch) then
+					return 0
+				end
+				local sold = #ShopSell.live(use2(buyback) or {}, use2(now), Shops.BUYBACK_SECONDS)
+				return GHOST_COLUMNS * (if sold > 0 then 1 elseif canBuy then GHOST_ROWS - 1 else GHOST_ROWS)
+			end)
 			local grid = s:Computed(function(use2, s2: Scope): { Instance }
-				local cells = {}
+				local cells: { Instance } = {}
 				for _, index in use2(tiles) do
 					local key = tostring(index)
 					local slotId = `inv:{key}`
@@ -1036,9 +1054,30 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 						})
 					)
 				end
+				-- free slots after them, so the tray reads as the place the items go to
+				for i = #cells + 1, use2(ghosts) do
+					table.insert(
+						cells,
+						s2:New("Frame")({
+							Name = "Free",
+							LayoutOrder = 1000 + i,
+							BackgroundColor3 = Theme.Paper.Sunken,
+							BackgroundTransparency = 0.3,
+							[Children] = {
+								s2:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+								s2:New("UIStroke")({ Color = Theme.Paper.Rule, Thickness = 1, Transparency = 0.4 }),
+							},
+						})
+					)
+				end
 				return cells
 			end)
-			-- the tray: the marked items, or one line where they come from
+			-- the tray: one line where the items come from, the marked items and free slots; a phone, where the backpack
+			-- lies behind the shop, has a button to it instead of the free slots
+			local openBackpack = props.OpenBackpack
+			local phonePick = s:Computed(function(use2): boolean
+				return openBackpack ~= nil and use2(Device.Touch) == true and #use2(tiles) == 0
+			end)
 			table.insert(
 				list,
 				s:New("Frame")({
@@ -1053,16 +1092,28 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 						s:New("UIStroke")({ Color = Theme.Paper.Rule, Thickness = Theme.Stroke.Thin }),
 						s:New("TextLabel")({
 							Name = "Hint",
-							Size = UDim2.new(1, 0, 0, TRAY),
+							Size = s:Computed(function(use2): UDim2
+								return UDim2.new(1, 0, 0, if use2(phonePick) then 48 else TRAY_TOP)
+							end),
 							BackgroundTransparency = 1,
 							Text = Text.get(use, "shop.sellHint"),
 							FontFace = Theme.Fonts.Body,
 							TextSize = Theme.TextSize.Small,
 							TextColor3 = Theme.Paper.TextMuted,
-							Visible = s:Computed(function(use2): boolean
-								return #use2(tiles) == 0
-							end),
 						}),
+						if openBackpack
+							then Button(s, {
+								Name = "PickFromBackpack",
+								AnchorPoint = Vector2.new(0.5, 0),
+								Position = UDim2.new(0.5, 0, 0, 48),
+								Size = UDim2.fromOffset(240, Theme.Size.MinTouch),
+								Variant = "secondary",
+								TextSize = Theme.TextSize.Small,
+								Text = Text.get(use, "shop.sellPick"),
+								Visible = phonePick,
+								OnClick = openBackpack,
+							})
+							else nil :: any,
 						s:New("Frame")({
 							Name = "Marked",
 							Size = UDim2.fromScale(1, 0),
@@ -1070,14 +1121,16 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 							BackgroundTransparency = 1,
 							[Children] = {
 								s:New("UIPadding")({
-									PaddingTop = UDim.new(0, 8),
-									PaddingBottom = UDim.new(0, 8),
+									PaddingTop = UDim.new(0, TRAY_TOP),
+									PaddingBottom = s:Computed(function(use2): UDim
+										return UDim.new(0, if use2(phonePick) then 72 else 8)
+									end),
 									PaddingLeft = UDim.new(0, 8),
 									PaddingRight = UDim.new(0, 8),
 								}),
 								s:New("UIGridLayout")({
-									CellSize = UDim2.fromOffset(64, 64),
-									CellPadding = UDim2.fromOffset(6, 6),
+									CellSize = UDim2.fromOffset(CELL, CELL),
+									CellPadding = UDim2.fromOffset(2 * CELL_GAP, CELL_GAP),
 									SortOrder = Enum.SortOrder.LayoutOrder,
 								}),
 								grid :: any,
@@ -1252,7 +1305,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 					amount,
 					if size then size.w else VendorShop.WIDTH,
 					nil,
-					#list <= VendorShop.WIDE_MAX
+					#list
 				)
 			end) :: any,
 		},

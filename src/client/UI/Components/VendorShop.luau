@@ -30,6 +30,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local InfoTip = require(script.Parent.InfoTip)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
+local LeadIcon = require(script.Parent.LeadIcon)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
@@ -57,6 +58,7 @@ export type Action = {
 	Variant: Button.Variant?, -- default "primary"
 	Disabled: boolean?,
 	Width: number?, -- default GearLayout.VENDOR.button
+	Cost: Price?, -- its price beside the text of a button that is not the priced one (its picture and the amount)
 	TextSize: number?, -- default Body (Small on a button narrower than GearLayout.VENDOR.button)
 }
 
@@ -69,6 +71,8 @@ export type Entry = {
 	Price: Price?, -- under the icon: one piece's price
 	-- builds the icon in a box GearLayout.VENDOR.icon wide (an ItemSlot with its tooltip, ItemIcon centred, ArtIcon)
 	Icon: (s: Scope, size: number) -> Instance,
+	BarName: string?, -- the bar's first line where the card's name alone says too little ("1 h")
+	Big: boolean?, -- a wide card whose name is what tells the goods apart (a duration): larger
 	Tip: string?, -- the hover line of an icon that is no item slot (its name and what it is)
 	TipDetails: string?,
 	Badge: string?, -- the corner badge: "1/2", "×3", "✓"; class vendors 2026-12-15: "▲" better than worn, "=" as good
@@ -77,7 +81,7 @@ export type Entry = {
 	Caption: string?, -- under the icon where a card without a price has none (the wardrobe: an owned look's name)
 	Dim: boolean?, -- cannot be bought now (level, class, limit, owned)
 	Note: string?, -- the bar's second line (rich text: the reason in red)
-	More: string?, -- the shop's only good: one more sentence on its large card (how to use it)
+	More: string?, -- the shop's only good: how to use it, behind the "i" on its card
 	Own: number?, -- how many the character carries: the bar's second line while there is no Note
 	Stats: { Stat }?, -- a wide card's numbers in fixed columns, in place of its line
 	Lock: string?, -- a red strip over the icon ("Lv 45") where the item slot has none of its own
@@ -109,9 +113,8 @@ local VendorShop = {}
 -- A shop with up to this many goods shows them as wide cards, two in a row: icon, name, what it does, price.
 VendorShop.WIDE_MAX = 6
 local WIDE_H = 92
--- The only good of a shop: one card over the whole width, with a larger icon.
-local ONE_H = 128
-local ONE_ICON = 96
+-- A wide card's two columns of numbers: the room of their labels.
+local STAT_LABEL = { 84, 74 }
 -- A section's column (a group of up to two cards), four in a row on a PC and on a phone.
 local COLUMN = 198
 local COLUMN_GAP = 16
@@ -272,13 +275,15 @@ local function pickOn(s: Scope, gui: GuiObject, pick: () -> ())
 	)
 end
 
--- A wide card's texts: the name, then what it does on up to two lines.
-local function wideText(s: Scope, entry: Entry, one: boolean): Instance
-	local left = 12 + (if one then ONE_ICON else V.icon) + 12
+-- A wide card's texts: the name, then what it does on up to two lines. The shop's only good (`one`) has how many the
+-- character carries there: the bar says what it does.
+local function wideText(s: Scope, use: Use, entry: Entry, one: boolean): Instance
+	local left = 12 + V.icon + 12
 	local line = entry.Line or entry.Note or ""
-	if one and entry.More then
-		line = `{line}\n{entry.More}`
+	if one and entry.Own then
+		line = Text.get(use, "shop.have", { n = entry.Own })
 	end
+	local nameH = if entry.Big then 30 else 22
 	local stats: { Instance } = {}
 	local numbers: { Stat } = entry.Stats or {}
 	for i, stat in numbers do
@@ -288,8 +293,8 @@ local function wideText(s: Scope, entry: Entry, one: boolean): Instance
 			stats,
 			s:New("TextLabel")({
 				Name = "StatLabel",
-				Position = UDim2.new(column * 0.5, -column * 48, 0, 26 + row * 22),
-				Size = UDim2.fromOffset(74, 20),
+				Position = UDim2.new(column * 0.5, -column * 36, 0, 26 + row * 22),
+				Size = UDim2.fromOffset(STAT_LABEL[column + 1], 20),
 				BackgroundTransparency = 1,
 				Text = stat.Label,
 				FontFace = Theme.Fonts.Body,
@@ -303,7 +308,7 @@ local function wideText(s: Scope, entry: Entry, one: boolean): Instance
 			stats,
 			s:New("TextLabel")({
 				Name = "StatValue",
-				Position = UDim2.new(column * 0.5, 74 - column * 48, 0, 26 + row * 22),
+				Position = UDim2.new(column * 0.5, STAT_LABEL[column + 1] - column * 36, 0, 26 + row * 22),
 				Size = UDim2.fromOffset(48, 20),
 				BackgroundTransparency = 1,
 				Text = stat.Value,
@@ -325,11 +330,11 @@ local function wideText(s: Scope, entry: Entry, one: boolean): Instance
 			s:New("TextLabel")({
 				Name = "CardName",
 				-- the badge stands at the right end of this line
-				Size = UDim2.new(1, if entry.Badge then -86 else 0, 0, if one then 28 else 22),
+				Size = UDim2.new(1, if entry.Badge then -86 elseif one then -30 else 0, 0, nameH),
 				BackgroundTransparency = 1,
 				Text = entry.Name,
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = if one then Theme.TextSize.Body else Theme.TextSize.Small,
+				TextSize = if entry.Big then Theme.TextSize.Large else Theme.TextSize.Small,
 				TextColor3 = entry.NameColor or Theme.Paper.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
@@ -339,14 +344,14 @@ local function wideText(s: Scope, entry: Entry, one: boolean): Instance
 			s:New("TextLabel")({
 				Name = "CardLine",
 				Visible = #stats == 0,
-				Position = UDim2.fromOffset(0, if one then 32 else 24),
-				Size = UDim2.new(1, -96, 1, if one then -32 else -24), -- the price stands at the right
+				Position = UDim2.fromOffset(0, nameH + 2),
+				Size = UDim2.new(1, -96, 1, -(nameH + 2)), -- the price stands at the right
 				BackgroundTransparency = 1,
 				RichText = true,
 				TextWrapped = true,
 				Text = line,
 				FontFace = Theme.Fonts.Body,
-				TextSize = if one then Theme.TextSize.Small else Theme.TextSize.Caption,
+				TextSize = Theme.TextSize.Caption,
 				TextColor3 = Theme.Paper.TextMuted,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextYAlignment = Enum.TextYAlignment.Top,
@@ -367,9 +372,9 @@ local function card(
 	picked: Fusion.Value<string?>,
 	wallet: { Price }?,
 	wide: boolean?,
-	one: boolean? -- the shop's only good (a wide card over the whole width)
+	one: boolean? -- the shop's only good: its price only on the button, how to use it behind an "i"
 ): Instance
-	local side = if one then ONE_ICON else V.icon
+	local side = V.icon
 	local isPicked = s:Computed(function(use2): boolean
 		return use2(picked) == entry.Key
 	end)
@@ -391,7 +396,7 @@ local function card(
 		ZIndex = 1,
 	}) :: GuiObject
 	pickOn(s, hit, pick)
-	local price = entry.Price
+	local price = if one then nil else entry.Price
 	local priceText = if price then amountText(use, price.amount) else ""
 	local priceWidth = if price
 		then TextMeasure.width(use, priceText, Theme.Fonts.BodyBold, Theme.TextSize.Small)
@@ -406,9 +411,7 @@ local function card(
 	local root = s:New("Frame")({
 		Name = entry.Key,
 		LayoutOrder = order,
-		Size = if wide
-			then UDim2.new(0.5, 0, 0, if one then ONE_H else WIDE_H)
-			else UDim2.fromOffset(V.card.w, V.card.h),
+		Size = if wide then UDim2.new(0.5, 0, 0, WIDE_H) else UDim2.fromOffset(V.card.w, V.card.h),
 		BackgroundColor3 = s:Computed(function(use2): Color3
 			return if use2(isPicked) then Theme.Paper.Selected else Theme.Paper.Sunken
 		end),
@@ -427,7 +430,7 @@ local function card(
 			s:New("Frame")({
 				Name = "IconBox",
 				Position = if wide
-					then UDim2.fromOffset(12, ((if one then ONE_H else WIDE_H) - side) / 2)
+					then UDim2.fromOffset(12, (WIDE_H - side) / 2)
 					else UDim2.fromOffset((V.card.w - V.icon) / 2, 6),
 				Size = UDim2.fromOffset(side, side),
 				BackgroundColor3 = Theme.Paper.Raised,
@@ -475,7 +478,15 @@ local function card(
 						else nil :: any,
 				} :: any,
 			}),
-			if wide then wideText(s, entry, one == true) else nil :: any,
+			if wide then wideText(s, use, entry, one == true) else nil :: any,
+			if one and entry.More
+				then InfoTip.new(s, {
+					Text = entry.More,
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -10, 0, 10),
+					ZIndex = 4,
+				})
+				else nil :: any,
 			-- the price under the icon: a dark plaque (R02), red while short
 			if price
 				then s:New("Frame")({
@@ -490,7 +501,7 @@ local function card(
 						s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
 						s:New("UIStroke")({
 							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-							Color = if priceShort then Theme.Badge.Req else Theme.Brass.Dark,
+							Color = Theme.Brass.Dark, -- a price out of reach is red by its number alone
 							Thickness = 1,
 						}),
 						s:New("UIListLayout")({
@@ -613,7 +624,7 @@ function VendorShop.shelf(
 				s:New("Frame")({
 					Name = "Section",
 					LayoutOrder = order * 2 - 1,
-					Size = UDim2.new(1, 0, 0, 12),
+					Size = UDim2.new(1, 0, 0, 8),
 					BackgroundTransparency = 1,
 					[Children] = s:New("TextLabel")({
 						Size = UDim2.new(1, 0, 0, 24),
@@ -687,9 +698,7 @@ function VendorShop.shelf(
 						[Children] = {
 							s:New("UIGridLayout")({
 								CellSize = if wide
-									then if one
-										then UDim2.new(1, 0, 0, ONE_H)
-										else UDim2.new(0.5, -V.gap / 2, 0, WIDE_H)
+									then UDim2.new(0.5, -V.gap / 2, 0, WIDE_H)
 									else UDim2.fromOffset(V.card.w, V.card.h),
 								CellPadding = UDim2.fromOffset(V.gap, V.gap),
 								SortOrder = Enum.SortOrder.LayoutOrder,
@@ -762,6 +771,10 @@ function VendorShop.itemLine(use: Use, item: Types.ItemInstance): string?
 	if stat or not def then
 		return stat
 	end
+	-- a line on a card, not a sentence of a text: no full stop at its end
+	local function line(key: string): string
+		return (string.gsub(Text.get(use, key), "%.$", ""))
+	end
 	local target = if def.use then def.use.target else nil
 	local keys = { `item.{item.id}.short` }
 	if target then
@@ -772,15 +785,15 @@ function VendorShop.itemLine(use: Use, item: Types.ItemInstance): string?
 	table.insert(keys, def.descKey or `item.{item.id}.desc`)
 	for _, key in keys do
 		if Locale.has(key, lang) then
-			return Text.get(use, key)
+			return line(key)
 		end
 	end
 	return nil
 end
 
 -- The card a shop opens with (UI review 2026-12-27: the bar never starts as an empty instruction): the first that can be
--- bought now, else the first one (the bar says why not).
-function VendorShop.first(groups: { Group }, entries: { Entry }, wallet: { Price }?): string?
+-- bought now, else the first one (the bar says why not); `any`: the first one whatever it is.
+function VendorShop.first(groups: { Group }, entries: { Entry }, wallet: { Price }?, any: boolean?): string?
 	local fallback: string? = nil
 	for _, group in groups do
 		for _, entry in entries do
@@ -788,6 +801,9 @@ function VendorShop.first(groups: { Group }, entries: { Entry }, wallet: { Price
 				continue
 			end
 			fallback = fallback or entry.Key
+			if any then
+				return fallback
+			end
 			local main = entry.Actions[#entry.Actions]
 			local price = entry.Price
 			local poor = price ~= nil and short(wallet, price.currency, price.amount)
@@ -824,7 +840,7 @@ function VendorShop.bar(
 	amount: Fusion.Value<number>,
 	width: number,
 	wallet: { Price }?, -- R02: the buy button's price turns red where it does not cover the amount
-	wide: boolean? -- the card itself says what the item does: the line only adds how many the character has
+	goods: number? -- how many goods stand on the shelf (a wide card says itself what the item does)
 ): { Instance }
 	if not entry then
 		return {
@@ -842,10 +858,20 @@ function VendorShop.bar(
 			}),
 		}
 	end
+	-- why not, else what it does (unless the card says it) and how many the character has (unless the card says it)
+	local count = goods or math.huge
 	local note = entry.Note
-		or (if entry.Own then Text.get(use, "shop.have", { n = entry.Own }) else nil)
-		or (if wide then nil else entry.Line)
-		or ""
+	if not note then
+		local parts: { string } = {}
+		if entry.Line and (count > VendorShop.WIDE_MAX or count == 1) then
+			table.insert(parts, entry.Line)
+		end
+		if entry.Own and count > 1 then
+			table.insert(parts, Text.get(use, "shop.have", { n = entry.Own }))
+		end
+		note = table.concat(parts, " · ")
+	end
+	local barName = entry.BarName or entry.Name
 	local max = math.max(1, entry.Max or 1)
 	local counted = max > 1
 	local price = entry.Price
@@ -891,12 +917,12 @@ function VendorShop.bar(
 			Position = UDim2.fromOffset(layout.name.left, if note == "" and pricedIndex then (V.bar - 26) / 2 else 6),
 			Size = UDim2.fromOffset(nameWidth, 26),
 			BackgroundTransparency = 1,
-			Text = entry.Name,
+			Text = barName,
 			FontFace = Theme.Fonts.BodyBold,
 			-- the name shrinks a step rather than end in "…" (owner 2026-12-09)
 			TextSize = TextMeasure.fitSize(
 				use,
-				entry.Name,
+				barName,
 				Theme.Fonts.BodyBold,
 				Theme.TextSize.Body,
 				Theme.TextSize.Small,
@@ -1032,40 +1058,37 @@ function VendorShop.bar(
 	for i, action in entry.Actions do
 		local at = layout.buttons[i]
 		local priced = i == pricedIndex
-		table.insert(
-			out,
-			Button(s, {
-				Name = `Action{i}`,
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(0, at.left, 0.5, 0),
-				Size = UDim2.fromOffset(at.right - at.left, 48),
-				Variant = if priced then "price" else action.Variant or "primary",
-				Text = action.Text,
-				TextSize = if priced
-					then Theme.TextSize.Small
-					else action.TextSize or if (action.Width or V.button) < V.button
-						then Theme.TextSize.Small
-						else nil,
-				Price = if priced
-					then s:Computed(function(use2): string?
-						return Format.number(use2(total))
-					end)
-					else nil,
-				PriceCurrency = if priced then currency else nil,
-				PriceShort = if priced
-					then s:Computed(function(use2): boolean
-						return short(wallet, currency, use2(total))
-					end)
-					else nil,
-				Disabled = action.Disabled == true,
-				OnClick = function()
-					if action.Disabled then
-						return
-					end
-					action.Run(n())
-				end,
-			})
-		)
+		local cost = action.Cost
+		local button = Button(s, {
+			Name = `Action{i}`,
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, at.left, 0.5, 0),
+			Size = UDim2.fromOffset(at.right - at.left, 48),
+			Variant = if priced then "price" else action.Variant or "primary",
+			Text = if cost then `{Format.number(cost.amount)} · {action.Text}` else action.Text,
+			TextSize = if priced
+				then Theme.TextSize.Small
+				else action.TextSize or if (action.Width or V.button) < V.button then Theme.TextSize.Small else nil,
+			Price = if priced
+				then s:Computed(function(use2): string?
+					return Format.number(use2(total))
+				end)
+				else nil,
+			PriceCurrency = if priced then currency else nil,
+			PriceShort = if priced
+				then s:Computed(function(use2): boolean
+					return short(wallet, currency, use2(total))
+				end)
+				else nil,
+			Disabled = action.Disabled == true,
+			OnClick = function()
+				if action.Disabled then
+					return
+				end
+				action.Run(n())
+			end,
+		})
+		table.insert(out, if cost then LeadIcon(s, button, { Currency = cost.currency, Side = 18 }) else button)
 	end
 	return out
 end
@@ -1176,7 +1199,7 @@ function VendorShop.new(scope: Scope, props: Props): { Instance }
 					amount,
 					width,
 					use(props.Wallet),
-					#use(entries) <= VendorShop.WIDE_MAX
+					#use(entries)
 				)
 			end) :: any,
 		},

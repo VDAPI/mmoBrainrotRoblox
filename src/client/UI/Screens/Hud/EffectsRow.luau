@@ -16,6 +16,7 @@ local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local LongBuffs = require(script.Parent.LongBuffs)
+local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local State = require(script.Parent.Parent.Parent.State)
 
@@ -28,9 +29,12 @@ local PC = table.freeze({ bad = 30, good = 30, long = 30, guild = 18 })
 -- A phone's row (Logic/PhoneHud "effects", 220 x 52): the capsule, three bad ones and the good counter fit.
 local PHONE = table.freeze({ bad = 36, good = 30, long = 36, guild = 30 })
 local GAP = 6
+local PHONE_PLACE = assert(PhoneHud.place("effects"))
+local EDGE = 8 -- the left edge of the zone, where the party starts
 
 export type Props = {
 	Model: Fusion.UsedAs<Model?>, -- the local character (its effects)
+	AutoShown: Fusion.UsedAs<boolean>, -- a phone: the Auto button stands left of the row (Hud/AutoGroup)
 }
 
 local function EffectsRow(scope: Scope, props: Props): Instance
@@ -44,7 +48,11 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 		return HudZones.frameScale((use(Scale.HudSize) :: Vector2).X, false)
 	end)
 	local zoneSize = HudSlots.sizeOf(scope, "effects")
-	local size = PhoneLayout.Size(
+	-- UI review 2, round 4: a phone without the Auto button starts the row at the edge, over the party
+	local free = scope:Computed(function(use): number
+		return if use(compact) and not use(props.AutoShown) then PHONE_PLACE.x - EDGE else 0
+	end)
+	local fullSize = PhoneLayout.Size(
 		scope,
 		"effects",
 		scope:Computed(function(use): UDim2
@@ -53,6 +61,10 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 			return UDim2.fromOffset(full.X.Offset / k, full.Y.Offset / k)
 		end)
 	)
+	local size = scope:Computed(function(use): UDim2
+		return use(fullSize) + UDim2.fromOffset(use(free), 0)
+	end)
+	local position = PhoneLayout.Position(scope, "effects", HudSlots.at(scope, "effects"))
 	local guildState = State.Value({ "guild" })
 	local inGuild = scope:Computed(function(use): boolean
 		local g = use(guildState)
@@ -65,7 +77,6 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 			Model = props.Model,
 			Size = spec.bad,
 			Good = spec.good,
-			FoldGood = phone,
 			Times = true,
 			Under = true,
 			Width = scope:Computed(function(use): number
@@ -105,7 +116,9 @@ local function EffectsRow(scope: Scope, props: Props): Instance
 
 	local root = scope:New("Frame")({
 		Name = "EffectsRow",
-		Position = PhoneLayout.Position(scope, "effects", HudSlots.at(scope, "effects")),
+		Position = scope:Computed(function(use): UDim2
+			return use(position) - UDim2.fromOffset(use(free), 0)
+		end),
 		Size = size,
 		BackgroundTransparency = 1,
 		[Children] = {

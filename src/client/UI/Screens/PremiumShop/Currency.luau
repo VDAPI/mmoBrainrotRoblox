@@ -29,7 +29,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 local Currency = {}
 
-local PACK_BUTTON = 190
+local PACK_HEAD = 46 -- the name and the button; the chips have the whole row under them
 
 -- One "content" chip of a starter pack: a coloured tile with a picture (`glyph` its fallback) and a name.
 local function chip(
@@ -143,7 +143,7 @@ local function packCard(
 	local buy = Cards.robuxButton(scope, pack.productId, `R$ {pack.robux}`, function()
 		Cards.invoke("BuyProduct", pack.key)
 	end);
-	(buy :: GuiObject).Position = UDim2.new(1, -10, 0.5, 0) -- the middle of this taller card
+	(buy :: GuiObject).Position = UDim2.new(1, -10, 0, 8 + PACK_HEAD / 2) -- beside the name
 	return scope:New("Frame")({
 		LayoutOrder = order,
 		Size = UDim2.fromScale(1, 0),
@@ -158,19 +158,20 @@ local function packCard(
 				Thickness = Theme.Stroke.Thin,
 			}),
 			scope:New("Frame")({
-				Size = UDim2.new(1, -(PACK_BUTTON + 20), 0, 0),
+				Size = UDim2.fromScale(1, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
 				[Children] = {
 					scope:New("UIPadding")({
 						PaddingLeft = UDim.new(0, 12),
+						PaddingRight = UDim.new(0, 10),
 						PaddingTop = UDim.new(0, 8),
 						PaddingBottom = UDim.new(0, 10),
 					}),
 					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 					scope:New("TextLabel")({
 						LayoutOrder = 1,
-						Size = UDim2.new(1, 0, 0, 28),
+						Size = UDim2.new(1, -200, 0, PACK_HEAD),
 						BackgroundTransparency = 1,
 						Text = Text.T(scope, `premium.pack.{pack.key}`),
 						FontFace = Theme.Fonts.BodyBold,
@@ -178,18 +179,7 @@ local function packCard(
 						TextColor3 = Theme.Paper.Heading,
 						TextXAlignment = Enum.TextXAlignment.Left,
 					}),
-					scope:New("TextLabel")({
-						LayoutOrder = 2,
-						Size = UDim2.fromScale(1, 0),
-						AutomaticSize = Enum.AutomaticSize.Y,
-						BackgroundTransparency = 1,
-						Text = Text.T(scope, `premium.pack.{pack.key}.desc`),
-						TextWrapped = true,
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.TextMuted,
-						TextXAlignment = Enum.TextXAlignment.Left,
-					}),
+					-- the chips say what is inside (UI review 4: a line of text repeated them)
 					scope:New("Frame")({
 						LayoutOrder = 3,
 						Size = UDim2.fromScale(1, 0),
@@ -258,6 +248,10 @@ function Currency.build(scope: Scope, _ctx: Cards.Ctx): { any }
 				glyph = "◆",
 				art = UiArt.shop(pack.key),
 				title = Text.T(scope, "premium.pack", { n = Format.number(pack.shards) }),
+				titleIcon = CurrencyIcon(
+					scope,
+					{ Currency = "dragon", LayoutOrder = 2, Size = UDim2.fromOffset(22, 22) }
+				),
 				badge = if bonus > 0 then Text.T(scope, "premium.pack.bonus", { n = bonus }) else nil,
 				button = Cards.robuxButton(scope, pack.productId, `R$ {pack.robux}`, function()
 					Cards.invoke("BuyProduct", pack.key)

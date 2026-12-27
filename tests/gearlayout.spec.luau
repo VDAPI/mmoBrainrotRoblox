@@ -172,7 +172,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		-- the windows place their views with those functions, not with the numbers they replaced
 		local smith = fs.readFile("src/client/UI/Screens/BlacksmithWindow/init.luau")
 		T.expect(string.find(smith, "GearLayout.tabsTop(true)", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(smith, "Scroll = true", 1, true) ~= nil).toBe(true) -- the strip with its bar
+		T.expect(string.find(smith, "Scroll = smith", 1, true) ~= nil).toBe(true) -- the smith's strip with its bar
 		local auction = fs.readFile("src/client/UI/Screens/AuctionWindow/init.luau")
 		T.expect(string.find(auction, "GearLayout.tabsTop()", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(auction, "Scroll = true", 1, true)).toBeNil()
@@ -217,7 +217,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		for _, view in views do
 			local path = `src/client/UI/Screens/{view}.luau`
 			local source = fs.readFile(path)
-			T.expect({ path, string.find(source, "{ View: Instance, Footer: Fusion.Child }", 1, true) ~= nil })
+			T.expect({ path, string.find(source, "{ View: Instance, Footer: Fusion.Child", 1, true) ~= nil })
 				.toEqual({ path, true })
 			T.expect({ path, string.find(source, "\t\tFooter = ", 1, true) ~= nil }).toEqual({ path, true })
 			-- the item list stays a column next to the anvil on a phone (no strip on top over a shrunk anvil)
@@ -242,21 +242,20 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				{
 					"Thickness = STROKE,",
 					'Text.T(scope, "trade.you"), UDim2.fromOffset(STROKE, STROKE), true, now)',
-					"UDim2.fromOffset(STROKE + WIDTH + 24, STROKE)",
-					"local PC: Rows = { height = COLUMN,",
-					-- audit handel P1 (2026-12-15): a one-line summary (30 px) between the sides and the warning
-					'Name = "Summary"',
-					"Size = UDim2.new(1, -2 * STROKE, 0, 30),",
-					"local WIDTH = PER_ROW * (SLOT + 6) + 10",
+					-- UI review 4 (2026-12-27): each side half of the body, the next step in one line over them
+					"UDim2.new(0.5, SIDE_GAP / 2, 0, STROKE),",
+					"Size = UDim2.new(0.5, -SIDE_GAP / 2 - STROKE, 0, rows.height),",
+					"local PC: Rows = { slot = SLOT, height = COLUMN,",
+					'Name = "Step"',
 				}
 			do
 				T.expect({ needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ needle, true })
 			end
 			T.expect(stroke >= 3).toBe(true)
-			-- the sides, the summary line and the warning (one 26-px line of Small 17) fit the PC body
+			-- the step line (34), the sides and the warning (one 26-px line of Small 17) fit the PC body
 			local pc = GearLayout.area({ w = 1920, h = 1080 }, WINDOWS.trade, false, nil, nil, true)
-			T.expect(column + 2 * stroke + 30 + 26 <= pc.h).toBe(true)
-			T.expect(2 * (perRow * (slot + 6) + 10) + 24 + 2 * stroke <= pc.w).toBe(true)
+			T.expect(column + 2 * stroke + 34 + 26 <= pc.h).toBe(true)
+			T.expect(2 * (perRow * (slot + 6) + 10) + 16 + 2 * stroke <= pc.w).toBe(true)
 			-- on a phone the body above the footer is lower than one side, so the sides scroll (and never reach the footer)
 			local device = PhoneHud.DEVICES[1]
 			local w, h = PhoneHud.area(device)
@@ -267,7 +266,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			local at = assert(string.find(source, "\t\tFooter = {", 1, true))
 			local footer = string.sub(source, at)
 			-- UI review 2: with what the player gets and gives, a line of Caption 14 each
-			for _, needle in { 'Name = "Deal"', "Visible = touch,", '"trade.summary.got"', "use(warning)" } do
+			for _, needle in { 'Name = "Deal"', '"trade.summary.got"', "use(warning)" } do
 				T.expect({ needle, string.find(footer, needle, 1, true) ~= nil }).toEqual({ needle, true })
 			end
 			local accept, confirm = string.match(source, "local ACCEPT, CONFIRM = (%d+), (%d+)")
@@ -595,12 +594,15 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				table.insert(materials, w)
 			end
 		end
-		-- 2026-12-24: the coin is a picture (Components/LeadIcon: TextSize + 4, a gap of 4)
-		T.expect(TextCaps.width(Format.number(dearest), 20) + 20 + 4 + 4 <= C.gold).toBe(true)
+		-- UI review 4 (2026-12-27): the gold stands in the button, beside the word (Small 17: the coin 21 + 4)
+		for _, word in { "Wykuj", "Forge" } do
+			local need = TextCaps.width(word, 17) + TextCaps.width(Format.number(dearest), 17) + 21 + 4 + 4 * 6
+			T.expect({ word, need <= C.forge }).toEqual({ word, true })
+		end
 		for _, case in cases("blacksmith", GearLayout.tabsTop(true), true) do
 			local c = GearLayout.smithCraft(case.area)
 			check(case, { list = c.list })
-			T.expect({ case.name, c.list.top }).toEqual({ case.name, GearLayout.tabsTop() })
+			T.expect({ case.name, c.list.top }).toEqual({ case.name, 0 })
 			-- HUD R02 (owner 2026-12-15: smaller windows, the list scrolls): 4 rows on PC in the L window (was 5)
 			T.expect({ case.name, c.rows >= (if case.touch then 2 else 4) }).toEqual({ case.name, true })
 			local h = c.list.bottom - c.list.top
@@ -635,9 +637,6 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				"Size = UDim2.new(1, 0, 0, L.row),",
 				"Size = L.icon,",
 				"Position = UDim2.fromOffset(L.x, top),",
-				"Size = UDim2.new(1, -(L.x + right + C.gold + C.edge), 0, 26),",
-				"Position = UDim2.new(1, -right, 0, top),",
-				"Size = UDim2.fromOffset(C.gold, 26),",
 				"Position = UDim2.fromOffset(L.x, top + 28),",
 				"Size = UDim2.new(1, -(L.x + right), 0, L.row - 2 * top - 28),",
 				"Position = UDim2.new(1, -C.edge, 0.5, 0),",

@@ -26,7 +26,7 @@ export type Props = {
 }
 
 local function EmptyState(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
-	local side = if props.Small then 32 else 48
+	local side = if props.Small then 32 else 64
 	local function line(order: number, text: UsedAs<string>, size: number, color: Color3): Instance
 		return scope:New("TextLabel")({
 			Name = if order == 2 then "Text" else "Hint",

@@ -184,12 +184,14 @@ local function sizeOf(e: NoticeQueue.Entry, phone: boolean, zoneWidth: number): 
 	local text = e.text or ""
 	local said = if e.count > 1 then `{text}  ×{e.count}` else text
 	if phone then
-		w = zoneWidth
+		-- round 4: a toast is as wide as its line here too, the rest take M's width
+		local own = if e.kind == "toast" and w then math.min(w, zoneWidth) else zoneWidth
+		w = own
 		if h == nil then
 			if e.kind == "banner" then
 				h = bannerHeight(said, e.tone, zoneWidth, true, 0)
 			elseif e.kind == "toast" or e.kind == "bark" then
-				h = Notify.textHeight(text, zoneWidth - inset, true)
+				h = Notify.textHeight(text, own - inset, true)
 			else
 				h = Theme.Size.HudLine
 			end
@@ -876,6 +878,7 @@ function Notify.card(card: Card): Handle?
 				else UDim2.fromOffset(CLOSE_PC, CLOSE_PC),
 			Variant = "ghost",
 			Text = "×",
+			TextSize = Theme.TextSize.Large,
 			OnClick = live.close,
 		})
 		if live.phone then
@@ -956,16 +959,17 @@ function Notify.card(card: Card): Handle?
 								AnchorPoint = Vector2.new(1, 0.5),
 								Position = UDim2.new(1, 0, 0.5, 0),
 								Size = UDim2.fromOffset(openW, OPEN_MARK),
-								BackgroundColor3 = Theme.Iron.Hover,
+								-- the amber of a primary button (PC's card has the real one)
+								BackgroundColor3 = Theme.Accent.Top,
 								Text = openText,
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Small,
-								TextColor3 = Theme.Iron.Text,
+								TextColor3 = Theme.Accent.Text,
 								[Children] = {
 									s:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
 									s:New("UIStroke")({
 										ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-										Color = Theme.Brass.Line,
+										Color = Theme.Brass.Bright,
 									}),
 								},
 							}),

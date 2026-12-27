@@ -164,6 +164,7 @@ local function EntryCard(scope: Scope, props: Props): Instance
 					else UDim2.fromOffset(CLOSE_PC, CLOSE_PC),
 				Variant = "ghost",
 				Text = "×",
+				TextSize = Theme.TextSize.Large,
 				OnClick = props.Close,
 			}),
 		},

@@ -48,6 +48,7 @@ local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Modal = require(script.Parent.Parent.Components.Modal)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
+local ScrollFade = require(script.Parent.Parent.Components.ScrollFade)
 local SectionLabel = require(script.Parent.Parent.Components.SectionLabel)
 local Segmented = require(script.Parent.Parent.Components.Segmented)
 local Select = require(script.Parent.Parent.Components.Select)
@@ -615,15 +616,21 @@ export type Extra = {
 	ShowModal: ((spec: Modal.Spec) -> ())?,
 }
 
+local HEAD_INSET = 6
 -- A heading inside a tab (the loot rows of "General", the key groups of "Keys").
 local function heading(scope: Scope, order: number, key: string): Instance
-	return SectionLabel(scope, { LayoutOrder = order, Text = Text.T(scope, key) })
+	-- the rows' own inset, so the heading starts where their names do
+	return SectionLabel(scope, {
+		LayoutOrder = order,
+		Size = UDim2.new(1, -2 * HEAD_INSET, 0, Theme.TextSize.Caption + 10),
+		Text = Text.T(scope, key),
+	})
 end
 
 -- One tab's page: its rows in a vertical scroll, shown while the tab is chosen.
 local function page(scope: Scope, id: string, selected: Fusion.Value<string>, rows: { any }): Instance
-	return scope:New("ScrollingFrame")({
-		Name = `Tab_{id}`,
+	local scroll = scope:New("ScrollingFrame")({
+		Name = "Scroll",
 		Size = UDim2.fromScale(1, 1),
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -631,9 +638,6 @@ local function page(scope: Scope, id: string, selected: Fusion.Value<string>, ro
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
 		ScrollBarImageColor3 = Theme.Brass.Frame,
-		Visible = scope:Computed(function(use): boolean
-			return use(selected) == id
-		end),
 		[Children] = {
 			scope:New("UIListLayout")({
 				SortOrder = Enum.SortOrder.LayoutOrder,
@@ -643,11 +647,27 @@ local function page(scope: Scope, id: string, selected: Fusion.Value<string>, ro
 			-- the scroll bar's room, and room for the buttons' frames at the edges
 			scope:New("UIPadding")({
 				PaddingTop = UDim.new(0, Theme.Stroke.Room),
-				PaddingBottom = UDim.new(0, Theme.Stroke.Room),
+				PaddingBottom = UDim.new(0, Theme.Padding.Medium), -- the last row clear of the footer
 				PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 				PaddingRight = UDim.new(0, 10),
 			}),
 			rows :: any,
+		},
+	})
+	return scope:New("Frame")({
+		Name = `Tab_{id}`,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Visible = scope:Computed(function(use): boolean
+			return use(selected) == id
+		end),
+		[Children] = {
+			scroll,
+			ScrollFade(scope, scroll, {
+				Color = Theme.Paper.Surface,
+				Position = UDim2.fromScale(0, 1),
+				Width = UDim.new(1, -10),
+			}),
 		},
 	})
 end

@@ -4,7 +4,8 @@
 -- sight until it closes. WindowManager reports the open windows (overlays such as the dev panel do not count); a HUD
 -- part asks `covered` for its own rectangle and hides itself while any of them covers it by more than MARGIN
 -- (Logic/HudStack.covers). Used by the quest tracker (any open window hides it, `Open`), the menu bar, the minimap
--- (whole) and the row of "something waits" buttons; never by the action bar, the portrait's bars or the chat. A hidden part keeps the rectangle where it
+-- (whole) and the row of "something waits" buttons; the portrait (whole, where a window lies on its bars); never by
+-- the action bar or the chat. A hidden part keeps the rectangle where it
 -- last showed, so hiding it never changes the answer.
 -- Final UI review 2026-11-10 (a service window with its backpack left the column's panels and the party rows half in
 -- sight beside it): the column's event panels (UI/HudDrag.frame), the arena's teams and the party rows hide too
@@ -183,7 +184,8 @@ end)
 
 -- Whether an open window covers `item` now (for the life of `s`). Bind the item's Visible to `not covered`.
 -- UI review 2: a phone's death screen fills the layer, so it covers every one of them.
-function HudCover.covered(s: Scope, item: GuiObject): Fusion.Computed<boolean>
+-- `margin`: how far (screen px) a window may reach over it first (default MARGIN).
+function HudCover.covered(s: Scope, item: GuiObject, margin: number?): Fusion.Computed<boolean>
 	local last = s:Value(nil :: HudStack.Rect?)
 	local function measure()
 		local size = item.AbsoluteSize
@@ -205,7 +207,7 @@ function HudCover.covered(s: Scope, item: GuiObject): Fusion.Computed<boolean>
 			return false
 		end
 		for _, root in use(windows) do
-			if root.Parent ~= nil and HudStack.covers(rect, rectOf(root), MARGIN) then
+			if root.Parent ~= nil and HudStack.covers(rect, rectOf(root), margin or MARGIN) then
 				return true
 			end
 		end

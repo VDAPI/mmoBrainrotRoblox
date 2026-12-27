@@ -315,7 +315,8 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 			if use(disabled) then
 				return if p.clear then Theme.mix(p.text, roles.TextMuted, 0.6) else DISABLED_TEXT
 			end
-			return p.text
+			-- a lone sign ("×") is no link: the text's colour
+			return if p.clear and (utf8.len(use(props.Text)) or 0) <= 1 then roles.Text else p.text
 		end),
 		TextWrapped = false,
 		TextTruncate = Enum.TextTruncate.AtEnd,

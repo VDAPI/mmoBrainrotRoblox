@@ -253,7 +253,7 @@ local function Hud(scope: Scope, props: Props): Instance
 				AutoShown = autoShown,
 			}),
 			-- UI plan phase 2 (one row of effects) under the portrait (Hud/EffectsRow)
-			EffectsRow(scope, { Model = myModel }),
+			EffectsRow(scope, { Model = myModel, AutoShown = autoShown }),
 			-- UI plan phase 2: the Cloak of Luring, Auto Hunt and Auto Potions behind one "Auto" button right of the
 			-- portrait (Hud/AutoGroup); package A: a phone has the same button at the start of the row under its
 			-- portrait. The login reward and the season pass moved to the row under the minimap (Hud/WaitingRow).

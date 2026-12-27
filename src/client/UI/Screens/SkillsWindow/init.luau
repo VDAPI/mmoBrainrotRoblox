@@ -33,9 +33,12 @@ local Preview = require(script.Preview)
 local Sheet = require(script.Sheet)
 local TabBar = require(script.TabBar)
 local TreeTab = require(script.TreeTab)
+local SkillInfo = require(script.Parent.Parent.SkillInfo)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
+local ScrollFade = require(script.Parent.Parent.Components.ScrollFade)
+local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local ViewSize = require(script.Parent.Parent.ViewSize)
 
 local Children = Fusion.Children
@@ -119,13 +122,23 @@ local function detailsPanel(scope: Scope, ctx: Context.Ctx, actions: Actions.Act
 		end
 		return out
 	end)
+	-- the reasons of every inactive button (S59 E6), each once
+	local reason = scope:Computed(function(use): string
+		local parts: { string } = {}
+		for _, spec in use(specs) do
+			if not spec.enabled and spec.reason and not table.find(parts, spec.reason) then
+				table.insert(parts, spec.reason)
+			end
+		end
+		return table.concat(parts, " · ")
+	end)
 	local rows = scope:Computed(function(use): number
 		return math.max(1, math.ceil(#use(specs) / 2))
 	end)
 	-- the parts' rects (GearLayout.skillPanel) inside the panel's padding, as measured
 	local view = ViewSize.new(scope)
 	local panel = scope:Computed(function(use): GearLayout.SkillPanel
-		return GearLayout.skillPanel(use(view.size) or PANEL_PC, use(rows), use(showPreview))
+		return GearLayout.skillPanel(use(view.size) or PANEL_PC, use(rows), use(showPreview), use(reason) == "")
 	end)
 	local function at(
 		pick: (GearLayout.SkillPanel) -> GearLayout.Rect?
@@ -171,16 +184,14 @@ local function detailsPanel(scope: Scope, ctx: Context.Ctx, actions: Actions.Act
 		end
 		return out
 	end)
-	-- the reasons of every inactive button (S59 E6), each once
-	local reason = scope:Computed(function(use): string
-		local parts: { string } = {}
-		for _, spec in use(specs) do
-			if not spec.enabled and spec.reason and not table.find(parts, spec.reason) then
-				table.insert(parts, spec.reason)
-			end
-		end
-		return table.concat(parts, " · ")
-	end)
+	local linesScroll = scroller(scope, "Lines", linesAt :: any, linesSize, {
+		scope:New("UIListLayout")({
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, GAP),
+		}),
+		scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+		lines :: any,
+	})
 	-- the panel's inside (the parts placed by GearLayout.skillPanel), measured without the window's motion
 	local inner = scope:New("Frame")({
 		Name = "Inner",
@@ -196,13 +207,13 @@ local function detailsPanel(scope: Scope, ctx: Context.Ctx, actions: Actions.Act
 				Visible = showPreview,
 				[Children] = previewFrame,
 			}),
-			scroller(scope, "Lines", linesAt :: any, linesSize, {
-				scope:New("UIListLayout")({
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, GAP),
-				}),
-				scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
-				lines :: any,
+			linesScroll,
+			ScrollFade(scope, linesScroll, {
+				Color = Theme.Paper.Raised,
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(0, use(panel).lines.bottom)
+				end),
+				Width = UDim.new(1, -8),
 			}),
 			scope:New("TextLabel")({
 				Name = "Reason",
@@ -257,9 +268,9 @@ local function detailsPanel(scope: Scope, ctx: Context.Ctx, actions: Actions.Act
 	})
 end
 
-local function desktop(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions): Instance
-	local top = Header.HEIGHT + 6 + TabBar.HEIGHT + 6
-	-- UI review 2: the details panel is never empty: with nothing selected yet, the pool's first skill
+-- UI review 2: the details panel (a phone: the pick's card) is never empty: with nothing selected yet, the pool's first
+-- skill.
+local function preselectFirst(scope: Scope, ctx: Context.Ctx)
 	local function preselect()
 		if Fusion.peek(ctx.selected) or not Fusion.peek(ctx.onPools) then
 			return
@@ -277,6 +288,11 @@ local function desktop(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions)
 		end
 	end
 	scope:Observer(ctx.poolView):onBind(preselect)
+end
+
+local function desktop(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions): Instance
+	local top = Header.HEIGHT + 6 + TabBar.HEIGHT + 6
+	preselectFirst(scope, ctx)
 	return scope:New("Frame")({
 		Name = "Desktop",
 		Size = UDim2.fromScale(1, 1),
@@ -365,12 +381,133 @@ local function reserveBar(scope: Scope, ctx: Context.Ctx, actions: Actions.Actio
 	})
 end
 
+-- Phone (UI review 2): the selected skill under the bar: its name, the rank and what it does, "+ ranga"; a tap opens the
+-- details sheet. A reservation's buttons take its last row.
+local PICK_BUTTON = 112
+local function pickCard(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, top: number): Instance
+	local details = scope:Computed(function(use): any
+		return Details.resolve(use, ctx).details
+	end)
+	local add = scope:Computed(function(use): Details.ActionSpec?
+		return if use(details) then Details.actions(use, ctx, actions)[1] else nil
+	end)
+	local function line(name: string, y: number, text: any, props: { [string]: any }): Instance
+		props.Name = name
+		props.Position = UDim2.fromOffset(0, y)
+		props.BackgroundTransparency = 1
+		props.Text = text
+		props.TextXAlignment = Enum.TextXAlignment.Left
+		props.TextTruncate = Enum.TextTruncate.AtEnd
+		return scope:New("TextLabel")(props)
+	end
+	return scope:New("TextButton")({
+		Name = "Pick",
+		Position = UDim2.fromOffset(0, top),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, 0, 1, -top - Sheet.reserveHeight(use, ctx))
+		end),
+		AutoButtonColor = true,
+		BackgroundColor3 = Theme.Paper.Raised,
+		ClipsDescendants = true,
+		Text = "",
+		Visible = scope:Computed(function(use): boolean
+			return use(ctx.onPools) and use(details) ~= nil
+		end),
+		[Fusion.OnEvent("Activated")] = function()
+			ctx.sheet:set(true)
+		end,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = Theme.Stroke.Thin,
+				Color = Theme.Paper.Border,
+			}),
+			scope:New("UIPadding")({
+				PaddingTop = UDim.new(0, 8),
+				PaddingBottom = UDim.new(0, 6),
+				PaddingLeft = UDim.new(0, 12),
+				PaddingRight = UDim.new(0, 8),
+			}),
+			line(
+				"Name",
+				0,
+				scope:Computed(function(use): string
+					local d = use(details)
+					local skill = if d then SkillData.get(d.skillId) else nil
+					return if skill then Text.get(use, skill.nameKey) else ""
+				end),
+				{
+					Size = UDim2.new(1, -PICK_BUTTON - 8, 0, 24),
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Body,
+					TextColor3 = Theme.Paper.Heading,
+				}
+			),
+			line(
+				"Rank",
+				24,
+				scope:Computed(function(use): string
+					local d = use(details)
+					return if d then Text.get(use, "skills.points.rank", { rank = d.rank, max = d.max }) else ""
+				end),
+				{
+					Size = UDim2.new(1, -PICK_BUTTON - 8, 0, 20),
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.TextMuted,
+				}
+			),
+			line(
+				"What",
+				50,
+				scope:Computed(function(use): string
+					local d = use(details)
+					local skill = if d then SkillData.get(d.skillId) else nil
+					return if skill then Details.boldNumbers(SkillInfo.short(use, skill, math.max(1, d.rank))) else ""
+				end),
+				{
+					Size = UDim2.new(1, 0, 1, -50),
+					RichText = true,
+					TextWrapped = true,
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.Text,
+					TextYAlignment = Enum.TextYAlignment.Top,
+				}
+			),
+			Button(scope, {
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.fromOffset(PICK_BUTTON, Theme.Size.MinTouch),
+				Variant = "primary",
+				TextSize = Theme.TextSize.Small,
+				Text = scope:Computed(function(use): string
+					local spec = use(add)
+					return if spec then spec.text else ""
+				end),
+				Disabled = scope:Computed(function(use): boolean
+					local spec = use(add)
+					return spec == nil or not spec.enabled
+				end),
+				OnClick = function()
+					local spec = Fusion.peek(add)
+					if spec then
+						spec.run()
+					end
+				end,
+			}),
+		},
+	})
+end
+
 -- UI review 2 (2026-12-27): the tree (the PC's width) with its tabs over it takes the whole height; the build sets, the
 -- spending, the bar and the reservation stand in the column right of it (they left the tree one row and a half). The
 -- directions tab has no bar: its tree is as wide as the window, under the tabs and the set switch.
 local function touchLayout(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions): Instance
 	local top = TabBar.HEIGHT_TOUCH + 4
 	local left = PathTab.LIST_WIDTH
+	preselectFirst(scope, ctx)
 	return scope:New("Frame")({
 		Name = "Touch",
 		Size = UDim2.fromScale(1, 1),
@@ -406,6 +543,7 @@ local function touchLayout(scope: Scope, ctx: Context.Ctx, actions: Actions.Acti
 						BackgroundTransparency = 1,
 						[Children] = BarStrip.new(scope, ctx, actions, true),
 					}),
+					pickCard(scope, ctx, actions, Header.HEIGHT_WRAPPED + GAP + BarStrip.HEIGHT_TOUCH + GAP),
 					reserveBar(scope, ctx, actions),
 				},
 			}),

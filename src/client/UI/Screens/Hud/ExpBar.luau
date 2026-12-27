@@ -229,12 +229,12 @@ local function ExpBar(scope: Scope, _props: {}?): Instance
 			)}`
 		end)
 	)
-	-- UI review 2, round 3: the share right of the bar's end (a phone's bar fills the edge: its tooltip says it)
+	-- UI review 2: the share inside the bar's right end (a phone's bar fills the edge: its tooltip says it)
 	scope:New("TextLabel")({
 		Name = "Share",
 		Parent = holder,
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(1, 6, 0.5, -1),
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -8, 0.5, 0),
 		Size = UDim2.fromOffset(40, 16),
 		BackgroundTransparency = 1,
 		Visible = PhoneLayout.Pick(scope, false, true),
@@ -250,7 +250,8 @@ local function ExpBar(scope: Scope, _props: {}?): Instance
 			return Scale.text(use, Theme.TextSize.Tiny)
 		end),
 		TextColor3 = Theme.Iron.Text,
-		TextXAlignment = Enum.TextXAlignment.Left,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		ZIndex = 7,
 		[Children] = scope:New("UIStroke")({ Thickness = 1.5, Color = Theme.Shade }),
 	})
 	HudSlots.bind(scope, "expBar", holder)

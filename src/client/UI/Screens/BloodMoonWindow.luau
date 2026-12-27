@@ -521,7 +521,15 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 			banner,
 			InfoLine.new(scope, {
 				LayoutOrder = 3,
-				Text = Text.T(scope, "bloodmoon.desc.short"),
+				-- the banner says "twice a week" itself while the next one has no hour yet
+				Text = scope:Computed(function(use): string
+					local waiting = use(phase) ~= "active" and use(phase) ~= "ended"
+					local known = (tonumber(use(BloodMoonView.Next)) or 0) > 0
+					return Text.get(
+						use,
+						if waiting and not known then "bloodmoon.desc.zone" else "bloodmoon.desc.short"
+					)
+				end),
 				Info = Text.T(scope, "bloodmoon.rules.blocked"),
 				Color = Theme.Paper.TextMuted,
 			}),

@@ -206,6 +206,17 @@ function WindowFrame.pair(
 	return { x = -half + backpack.w / 2 - shift, y = rise }, { x = half - service.w / 2 - shift, y = serviceRise }
 end
 
+-- UI review 2 (2026-12-27): the PC offset of a window that opens alone: the centre, unless it would stand on the
+-- portrait's bars there (a laptop's wide backpack): then as far right as it takes to clear them (`right`, their right
+-- edge; `under`, the line under them), KEEP_LEFT from the screen's right edge at most.
+function WindowFrame.solo(size: Size, screen: Size, right: number, under: number): Point
+	local left = (screen.w - size.w) / 2
+	if (screen.h - size.h) / 2 >= under or left >= right then
+		return { x = 0, y = 0 }
+	end
+	return { x = math.min(right - left, math.max(0, left - WindowFrame.KEEP_LEFT)), y = 0 }
+end
+
 -- The PC offset of an NPC window (WindowFrame.NPC). Owner 2026-12-09 ("menus from NPCs don't show in the centre";
 -- 12-07 every NPC window stood where a service stands beside the backpack, 286 px right of the centre even without
 -- one): an NPC window without the companion backpack (the dialogue, a quest page, the vault, the Huntmaster's shop)

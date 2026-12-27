@@ -37,7 +37,6 @@ local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
-local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
@@ -72,14 +71,16 @@ local PanelHeader = {}
 PanelHeader.HEIGHT_PC = 32
 PanelHeader.HEIGHT_PHONE = 52
 -- HUD R02: the thin caption of a panel's second level (PC; touch keeps the touch minimum)
-PanelHeader.CAPTION_PC = 20
+PanelHeader.CAPTION_PC = 22
 -- HUD R02: the plate's kind strip and its inner padding (the content starts right of the strip)
 PanelHeader.STRIP = 4
-PanelHeader.PAD_LEFT = 10
-PanelHeader.PAD_RIGHT = 8
+PanelHeader.ROW_INSET = 9
+PanelHeader.PAD_LEFT = 14 -- 10 past the strip, as much as on the right
+PanelHeader.PAD_RIGHT = 10
 -- UI review 2: the column's plates are denser than the other HUD tiles (small text over the busiest ground)
 PanelHeader.ALPHA = 0.06
 local MEDALLION_MAX = 30
+local MEDALLION_PC = 22 -- one size in every header of the PC column, so their names start on one line
 local ARROW = 18
 local VALUE = 76
 local INFO = 28
@@ -421,20 +422,22 @@ end
 -- ------------------------------------------------------------------------------------------------ the caption
 
 export type CaptionProps = {
-	Title: UsedAs<string>, -- shown in capitals
+	Title: UsedAs<string>,
 	Value: UsedAs<string>?,
+	Live: UsedAs<boolean>?, -- it runs now: the value in the active green
 	Open: UsedAs<boolean>,
 	OnClick: () -> (),
 	Name: string?,
 	LayoutOrder: UsedAs<number>?,
 }
 
--- HUD R02 (audit P5, UI-ZASADY §4 "one level of folding"): the thin caption of a group inside a panel: small
--- capitals in muted cream, a thin rule after them, its value and a small fold arrow; the whole line folds the rows.
+-- HUD R02 (audit P5, UI-ZASADY §4 "one level of folding"): the line of a group inside a panel: its name, its value and
+-- a small fold arrow; the whole line folds the rows. UI review 2, round 4: written like the quest tracker's lines (it
+-- was small capitals with a rule).
 function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 	local valueProp = props.Value
 	local size = scope:Computed(function(use): number
-		return Scale.text(use, Theme.TextSize.Caption)
+		return Scale.text(use, Theme.TextSize.Small)
 	end)
 	return scope:New("TextButton")({
 		Name = props.Name or "Caption",
@@ -450,6 +453,8 @@ function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 			props.OnClick()
 		end,
 		[Children] = {
+			-- the texts start under the texts of Cele (its rows are 9 px in)
+			scope:New("UIPadding")({ PaddingLeft = UDim.new(0, PanelHeader.ROW_INSET) }),
 			scope:New("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -460,22 +465,13 @@ function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 				Name = "Title",
 				LayoutOrder = 1,
 				Size = UDim2.fromScale(0, 1),
-				AutomaticSize = Enum.AutomaticSize.X,
 				BackgroundTransparency = 1,
-				Text = scope:Computed(function(use): string
-					return TextCase.upper(use(props.Title))
-				end),
-				FontFace = Theme.Fonts.BodyBold,
+				Text = props.Title,
+				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = size,
 				TextColor3 = Theme.Iron.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
-			}),
-			scope:New("Frame")({
-				Name = "Rule",
-				LayoutOrder = 2,
-				Size = UDim2.fromOffset(0, 1),
-				BackgroundColor3 = Theme.Iron.Rule,
-				BorderSizePixel = 0,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 				[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
 			}),
 			scope:New("TextLabel")({
@@ -489,7 +485,11 @@ function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = size,
-				TextColor3 = Theme.Iron.Text,
+				TextColor3 = scope:Computed(function(use): Color3
+					return if props.Live ~= nil and use(props.Live) == true
+						then Theme.Iron.Success
+						else Theme.Brass.Bright
+				end),
 			}),
 			-- in one column with the header's, on the text's middle line
 			Chevron(
@@ -514,7 +514,7 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 	local kindLook = look(kind)
 	local medallionSide = scope:Computed(function(use): number
 		local h: number = use(height)
-		return math.min(MEDALLION_MAX, h - 8)
+		return if h <= PanelHeader.HEIGHT_PC then math.min(MEDALLION_PC, h - 4) else math.min(MEDALLION_MAX, h - 8)
 	end)
 	local openProp, valueProp, infoProp, keepProp = props.Open, props.Value, props.Info, props.KeepValue
 	local hasValue = scope:Computed(function(use): boolean

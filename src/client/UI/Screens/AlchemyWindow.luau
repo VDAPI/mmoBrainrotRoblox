@@ -46,6 +46,7 @@ local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Toggle = require(script.Parent.Parent.Components.Toggle)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local ViewSize = require(script.Parent.Parent.ViewSize)
 local Window = require(script.Parent.Parent.Components.Window)
 
@@ -476,41 +477,47 @@ local function blessView(
 			local recipe = Recipes.get(`blessing_{chosenLine}_{t}`)
 			local open = recipe ~= nil and recipe.level <= ctx.level
 			local chosen = t == chosenTier
+			local pill = s:New("TextButton")({
+				Name = `Tier{t}`,
+				LayoutOrder = t,
+				Size = UDim2.new(1 / #ROMAN, -GearLayout.GAP, 1, 0),
+				AutoButtonColor = true,
+				BackgroundColor3 = look.color,
+				BackgroundTransparency = if chosen then 0.65 elseif open then 0.85 else 0.94,
+				Text = if open
+					then label
+					else Text.get(
+						use,
+						"alchemy.tier.locked",
+						{ tier = label, level = if recipe then recipe.level else 0 }
+					),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = if chosen then Theme.Paper.Heading elseif open then look.nightColor else Theme.Paper.Text,
+				[Fusion.OnEvent("Activated")] = function()
+					Sounds.play("click")
+					tier:set(t)
+				end,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+					s:New("UIStroke")({
+						Color = if chosen then Theme.Brass.Bright else look.color,
+						Thickness = if chosen then 2 else 1,
+						-- the rare pill's own yellow read as a second gold choice
+						Transparency = if chosen then 0 else 0.6,
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					}),
+				},
+			})
 			table.insert(
 				pills,
-				s:New("TextButton")({
-					Name = `Tier{t}`,
-					LayoutOrder = t,
-					Size = UDim2.new(1 / #ROMAN, -GearLayout.GAP, 1, 0),
-					AutoButtonColor = true,
-					BackgroundColor3 = look.color,
-					BackgroundTransparency = if chosen then 0.65 else 0.85,
-					Text = if open
-						then label
-						else Text.get(
-							use,
-							"alchemy.tier.locked",
-							{ tier = label, level = if recipe then recipe.level else 0 }
-						),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = if chosen then Theme.Paper.Heading else look.nightColor,
-					TextTransparency = if open or chosen then 0 else 0.35,
-					[Fusion.OnEvent("Activated")] = function()
-						Sounds.play("click")
-						tier:set(t)
-					end,
-					[Children] = {
-						s:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-						s:New("UIStroke")({
-							Color = if chosen then Theme.Brass.Bright else look.color,
-							Thickness = if chosen then 2 else 1,
-							-- the rare pill's own yellow read as a second gold choice
-							Transparency = if chosen then 0 else 0.6,
-							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						}),
-					},
-				})
+				if open
+					then pill
+					else LeadIcon(
+						s,
+						pill,
+						{ Key = UiArt.hud("lock"), Glyph = "■", Color = Theme.Paper.Text, Side = 14 }
+					)
 			)
 		end
 		table.insert(out, strip(s, "Tiers", P.pills, pills))
@@ -531,7 +538,7 @@ local function blessView(
 							Text = effectShort(use, def),
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Small,
-							TextColor3 = Rarities.get(chosenTier).nightColor,
+							TextColor3 = Theme.Paper.Success,
 							TextXAlignment = Enum.TextXAlignment.Left,
 							TextTruncate = Enum.TextTruncate.AtEnd,
 						}),
@@ -776,7 +783,7 @@ local function queuePanel(scope: Scope, props: Props, layout: Layout): ({ Instan
 					ListRow(s, {
 						Name = `Order{index}`,
 						LayoutOrder = index,
-						Index = index,
+						Index = 2, -- the free places look the same
 						Tall = true,
 						Dense = true,
 						Muted = true,

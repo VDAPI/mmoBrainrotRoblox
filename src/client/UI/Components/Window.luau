@@ -47,6 +47,7 @@ local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Scale = require(script.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Sounds)
 local InfoTip = require(script.Parent.InfoTip)
+local ScrollFade = require(script.Parent.ScrollFade)
 local Theme = require(script.Parent.Parent.Theme)
 local TouchPad = require(script.Parent.TouchPad)
 local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
@@ -334,6 +335,18 @@ local function Window(scope: Scope, props: Props): Instance
 				content :: any,
 			},
 		})
+		content = {
+			content,
+			-- a row cut at the edge fades into the board
+			ScrollFade(scope, content :: any, {
+				Color = body,
+				Position = scope:Computed(function(use): UDim2
+					local size = use(bodySize)
+					return UDim2.new(0, 0, size.Y.Scale, size.Y.Offset)
+				end),
+				Width = UDim.new(1, -Theme.Padding.Small),
+			}),
+		} :: any
 	elseif footer then
 		content = scope:New("Frame")({
 			Name = "Body",

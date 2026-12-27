@@ -154,8 +154,8 @@ function MountButton.Slot(scope: Scope, props: Props): Instance
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Thin,
-				Color = Theme.Brass.Line,
+				Thickness = Theme.Stroke.Normal,
+				Color = Theme.Glow.Ready,
 			}),
 			-- owner 2026-12-16: the character's mount (or the HUD sheet's icon)
 			face(scope, Theme.Iron.Text) :: any,
@@ -204,8 +204,8 @@ function MountButton.Touch(scope: Scope, props: Props): Instance
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Thin,
-				Color = Theme.Brass.Line,
+				Thickness = Theme.Stroke.Normal,
+				Color = Theme.Glow.Ready,
 			}),
 			-- owner 2026-12-16: the character's mount in the round button (a ring keeps it inside), else the HUD sheet's
 			-- icon (HUD R02 telefon: the caption alone did not fit)

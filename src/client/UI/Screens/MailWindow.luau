@@ -60,6 +60,7 @@ export type Props = {
 local UNDO_SECONDS = 5
 local TILE = 66
 local BAR_H = 48
+local BUTTON_ROOM = 7 -- over the parcel's button (12 px with the list's gap)
 
 -- The subject: a player's own (filtered) one, else the key with its arguments; `short` = the list's version.
 local function subject(use: Fusion.Use, parcel: any, resolve: (args: any) -> { [string]: any }?, short: boolean): string
@@ -373,7 +374,12 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 					end,
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-						s:New("UIStroke")({ Color = Theme.Paper.Border, Transparency = if isSelected then 0 else 1 }),
+						s:New("UIStroke")({
+							Color = Theme.Brass.Frame,
+							Thickness = Theme.Stroke.Normal,
+							Transparency = if isSelected then 0 else 1,
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						}),
 						s:New("TextLabel")({
 							Position = UDim2.fromOffset(10, 8),
 							Size = UDim2.new(1, -36, 0, 26),
@@ -650,14 +656,18 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 						}),
 					},
 				}),
-				-- One big "Collect" (or "Delete" with undo); away from a mailbox the way to one takes its place
+				-- where the parcel waits, over the button that leads there
+				line(9, nearestText, Theme.Paper.TextMuted),
+				-- One big "Collect" (or "Delete" with undo), a little apart; away from a mailbox the way to one takes its
+				-- place
 				s:New("Frame")({
-					LayoutOrder = 9,
-					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
+					LayoutOrder = 10,
+					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight + BUTTON_ROOM),
 					BackgroundTransparency = 1,
 					[Children] = {
 						Button(s, {
-							Size = UDim2.fromScale(1, 1),
+							Position = UDim2.fromOffset(0, BUTTON_ROOM),
+							Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 							Visible = not away,
 							Variant = if empty then "secondary" else "primary",
 							Text = Text.get(use, if empty then "mail.delete" else "mail.claim"),
@@ -673,7 +683,8 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 							end,
 						}),
 						Button(s, {
-							Size = UDim2.fromScale(1, 1),
+							Position = UDim2.fromOffset(0, BUTTON_ROOM),
+							Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeight),
 							Variant = "primary",
 							Visible = away,
 							Text = Text.get(use, "mail.guide"),
@@ -681,7 +692,6 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 						}),
 					},
 				}),
-				line(10, nearestText, Theme.Paper.TextMuted),
 				-- S133: a letter from a player: reply, send it back with its contents
 				s:New("Frame")({
 					LayoutOrder = 11,
@@ -821,7 +831,10 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			Visible = some,
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, 0, 0, top),
-			Size = UDim2.new(0.58, -6, 1, -(top + BAR_H + 8)),
+			-- the bottom row is the list's; the parcel stops above it only while it has two buttons
+			Size = scope:Computed(function(use): UDim2
+				return UDim2.new(0.58, -6, 1, if use(bulk) then -(top + BAR_H + 8) else -top)
+			end),
 			BackgroundColor3 = Theme.Paper.Surface,
 			BackgroundTransparency = 0.3,
 			[Children] = {

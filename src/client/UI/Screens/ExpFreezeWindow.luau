@@ -110,6 +110,8 @@ local function ExpFreezeWindow(scope: Scope, props: Props): Fusion.Child
 				Key = option.id,
 				Group = "buy",
 				Name = Text.get(use, `expfreeze.option.{option.id}`),
+				BarName = Text.get(use, "expfreeze.bar", { time = Text.get(use, `expfreeze.option.{option.id}`) }),
+				Big = true,
 				Line = hour,
 				Price = { currency = "gold", amount = price },
 				Icon = icon("∞"),

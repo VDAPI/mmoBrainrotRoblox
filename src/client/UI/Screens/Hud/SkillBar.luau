@@ -60,6 +60,7 @@ export type Props = {
 
 -- The 12-px plates of the key and the cost (critic R01 pass 2): Caption on a dark plate.
 local PLATE_TEXT = Theme.TextSize.Caption
+local COST_TEXT = Theme.TextSize.Tiny -- the cost: smaller than the key
 local PLATE_H = PLATE_TEXT + 4
 -- The forged diamond between the groups 1-5 and 6-0 (audit P3) and the build set column at the bar's left end.
 local DIVIDER_W = 10
@@ -438,7 +439,7 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 						Short = short,
 						Position = UDim2.new(0, 2, 1, -2),
 						AnchorPoint = Vector2.new(0, 1),
-						TextSize = PLATE_TEXT,
+						TextSize = COST_TEXT,
 						Plain = true,
 					})
 					else nil :: any,
@@ -537,7 +538,7 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = PLATE_TEXT,
 					TextColor3 = scope:Computed(function(use): Color3
-						return if use(outOfRange) then Theme.Badge.UrgentText else Theme.Iron.Text
+						return if use(outOfRange) then Theme.Badge.UrgentText else Theme.Plain
 					end),
 					TextTransparency = scope:Computed(function(use): number
 						return if use(empty) then 0.4 else 0

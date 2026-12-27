@@ -613,7 +613,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 			page:set(1 - Fusion.peek(page))
 		end,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Normal,
@@ -645,7 +645,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 			}),
 		},
 	})
-	Motion.feedback(scope, pageButton :: GuiButton, Theme.Corner.Small)
+	Motion.feedback(scope, pageButton :: GuiButton, Theme.Corner.Round)
 	TouchControl.bindPhone(scope, "page", pageButton :: GuiObject)
 
 	-- The target button: the HUD icon, its caption until the sheet is uploaded.
@@ -660,8 +660,12 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 		Text = "",
 		[OnEvent("Activated")] = props.SelectTarget,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Normal }),
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = Theme.Glow.Ready,
+				Thickness = Theme.Stroke.Normal,
+			}),
 			TouchControl.face(scope, {
 				Key = UiArt.hudIcon("target"),
 				Caption = Text.T(scope, "hud.targetButton"),
@@ -672,7 +676,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 			}) :: any,
 		},
 	})
-	Motion.feedback(scope, targetButton :: GuiButton, Theme.Corner.Small)
+	Motion.feedback(scope, targetButton :: GuiButton, Theme.Corner.Round)
 	TouchControl.bindPhone(scope, "targetButton", targetButton :: GuiObject)
 
 	-- The sticky tooltip: beside the pressed button, until a tap outside it.

@@ -635,6 +635,9 @@ local function registerWindows()
 				NpcId = NpcController.Current,
 				ShowModal = WindowManager.ShowModal,
 				Guide = NpcController.GuideToNpc,
+				OpenBackpack = function()
+					WindowManager.Open("inventory")
+				end,
 			})
 		end,
 	})

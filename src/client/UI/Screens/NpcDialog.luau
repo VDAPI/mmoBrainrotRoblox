@@ -209,8 +209,9 @@ local function listRow(
 	muted: boolean,
 	strong: boolean,
 	onClick: () -> (),
-	textSize: number?
+	count: number? -- several in one row: a pill at the right end
 ): Instance
+	local pill = if count and count > 1 then 38 else 0
 	return s:New("TextButton")({
 		Name = "Matter",
 		LayoutOrder = order,
@@ -241,7 +242,7 @@ local function listRow(
 			}),
 			s:New("TextLabel")({
 				Position = UDim2.fromOffset(34, 0),
-				Size = UDim2.new(1, -40, 1, 0),
+				Size = UDim2.new(1, -40 - pill, 1, 0),
 				TextWrapped = tag == "",
 				BackgroundTransparency = 1,
 				RichText = true,
@@ -250,10 +251,24 @@ local function listRow(
 					then `<font color="{Theme.hex(Theme.Paper.TextMuted)}">{tag}</font>  {title}`
 					else title,
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = textSize or if tag == "" then Theme.TextSize.Small else Theme.TextSize.Body,
+				TextSize = if tag == "" then Theme.TextSize.Small else Theme.TextSize.Body,
 				TextColor3 = if muted then Theme.Paper.TextMuted else Theme.Paper.Text,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
+			if pill > 0
+				then s:New("TextLabel")({
+					Name = "Count",
+					AnchorPoint = Vector2.new(1, 0.5),
+					Position = UDim2.new(1, -8, 0.5, 0),
+					Size = UDim2.fromOffset(34, 24),
+					BackgroundColor3 = Theme.Paper.Sunken,
+					Text = tostring(count),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.Text,
+					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				}) :: any
+				else nil,
 		},
 	})
 end
@@ -447,6 +462,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			local key = `npc.service.{service}`
 			if service == "shop" and d.shop and Locale.has(`shop.name.{d.shop}`, use(Text.Lang)) then
 				key = `shop.name.{d.shop}`
+			elseif service == "quests" and d.body == "board" then
+				key = "quest.journal.tab.notices" -- a notice board opens the notices, the journal's word
 			end
 			table.insert(out, { id = service, key = key })
 		end
@@ -512,7 +529,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			local contract = if row.kind == "contract" then Quests.Contracts.get(row.id) else nil
 			-- S134k: several hunting contracts in one row ("Hunting contracts: 4")
 			local title = if contract and (row.count or 1) > 1
-				then Text.get(use, "contract.titleMany", { n = row.count })
+				then Text.get(use, "contract.titleGroup")
 				elseif contract then QuestText.contractTitle(
 					function(key: string, args: { [string]: any }?): string
 						return Text.get(use, key, args)
@@ -529,16 +546,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			-- final UI review 2026-11-11: the quest's category, the word its window, the map's card and the journal's tab
 			-- use ("GŁÓWNE", never "FABUŁA" here and "GŁÓWNE" one tap later)
 			local tag = if side then "" else TextCase.upper(Text.get(use, `quest.tab.{row.category}`))
-			-- a title a little too long for the side column's one line gets there a step smaller, a longer one wraps
+			-- every row in one text size (UI review 4); a long title wraps in the side column
 			local label = `{title}{suffix}`
-			local fit: number? = nil
-			if side then
-				local room = use(layout).side - Theme.Stroke.Room - 10 - 42
-				local least = Theme.TextSize.Small - 2
-				if TextMeasure.width(use, label, Theme.Fonts.BodyBold, least) <= room then
-					fit = TextMeasure.fitSize(use, label, Theme.Fonts.BodyBold, Theme.TextSize.Small, least, room)
-				end
-			end
 			table.insert(
 				if row.mode == "later" then later else list,
 				listRow(
@@ -558,7 +567,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 							show(m)
 						end
 					end,
-					fit
+					if contract then row.count else nil
 				)
 			)
 		end
@@ -1172,7 +1181,14 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					if m == nil then
 						return Text.get(use, "quest.dialog.close")
 					elseif use(phone) and use(othersLeft) > 0 then
-						return Text.get(use, "quest.dialog.othersCount", { n = use(othersLeft) })
+						-- the NPC's main service by name, the rest as a number
+						local main = use(services)[1]
+						local n = use(othersLeft)
+						if main and not main.soon then
+							local name = string.gsub(Text.get(use, main.key, main.args), " ›$", "")
+							return if n > 1 then `{name} +{n - 1}` else name
+						end
+						return Text.get(use, "quest.dialog.othersCount", { n = n })
 					end
 					return Text.get(
 						use,

@@ -28,6 +28,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local BossCastBar = require(script.Parent.Parent.Parent.Parent.Vfx.BossCastBar)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
@@ -82,6 +83,9 @@ local PHONE_SMALL = 24
 local TAG_H = 16
 local MARK = 15 -- the rank's picture before the name
 local AGGRO_ICON = 16
+local AGGRO_LOW = 14 -- the swords of a low frame, at the end of its name row
+local STRIP_TARGET = 316 -- a phone's target line under the boss strip: at most this wide, this much in from its ends
+local STRIP_INSET = 12
 local TAG_PAD = 5
 local GAP = 6
 
@@ -421,8 +425,10 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		if i == nil or not i.isPlayer then
 			local hud: Vector2 = use(Scale.HudSize)
 			local left, _, right = PhoneHud.mZone(hud.X, hud.Y)
-			-- round 3: under the boss strip it is as wide as the strip
-			w = if use(strip) then right - left else math.clamp(right - left, w, PhoneHud.MONSTER_WIDTH)
+			-- round 4: under the boss strip it is narrower than the strip (centred under it, below)
+			w = if use(strip)
+				then math.min(STRIP_TARGET, right - left - 2 * STRIP_INSET)
+				else math.clamp(right - left, w, PhoneHud.MONSTER_WIDTH)
 		end
 		return UDim2.fromOffset(w, if use(strip) then PhoneHud.BOSS.target else own.Y.Offset)
 	end)
@@ -523,13 +529,18 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		local t = use(farText)
 		return if t == "" then 0 else TextMeasure.width(use, t, Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 4
 	end)
+	-- round 4: a low frame has no cast row, so the swords of a monster that fights us stand on its name row
+	local aggroLowW = scope:Computed(function(use): number
+		local i = use(info)
+		return if use(plain).low and i ~= nil and i.aggro == "" then AGGRO_LOW + GAP else 0
+	end)
 	local nameSize = scope:Computed(function(use): number
 		return if use(plain).low then Theme.TextSize.Caption else Theme.TextSize.Small
 	end)
 	-- the name row's room beside the mark and the distance
 	local nameRoom = scope:Computed(function(use): number
 		local far = use(farW)
-		return use(plain).name.w - use(markW) - (if far > 0 then far + GAP else 0)
+		return use(plain).name.w - use(markW) - use(aggroLowW) - (if far > 0 then far + GAP else 0)
 	end)
 	-- UI review 2: ELITE / ELITE II give way to a name that needs the room (the stars and the frame's colour say it)
 	local tagText = scope:Computed(function(use): string
@@ -635,7 +646,13 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		AnchorPoint = PhoneLayout.Anchor(scope, "target", Vector2.zero),
 		Position = scope:Computed(function(use): UDim2
 			local own: UDim2 = use(ownPosition)
-			return if use(strip) then own + UDim2.fromOffset(0, PhoneHud.BOSS.h + PhoneHud.BOSS.gap) else own
+			if not use(strip) then
+				return own
+			end
+			local hud: Vector2 = use(Scale.HudSize)
+			local left, _, right = PhoneHud.mZone(hud.X, hud.Y)
+			local inset = math.max(0, math.floor((right - left - use(size).X.Offset) / 2))
+			return own + UDim2.fromOffset(inset, PhoneHud.BOSS.h + PhoneHud.BOSS.gap)
 		end),
 		Size = size,
 		BackgroundColor3 = Theme.Iron.Surface,
@@ -657,7 +674,10 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					local r = use(rank)
 					return if r == "normal" or r == "locked" then Theme.Stroke.Thin else Theme.Stroke.Normal
 				end),
-				Color = ring,
+				-- under the boss strip a quiet dark rim: the boss comes first
+				Color = scope:Computed(function(use): Color3
+					return if use(strip) then Theme.Iron.Sunken else use(ring)
+				end),
 			}),
 			-- the lit top edge of the iron
 			scope:New("Frame")({
@@ -723,7 +743,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					local b = use(layout).name
 					local tag, far = use(tagW), use(farW)
 					local gaps = (if tag > 0 then GAP else 0) + (if far > 0 then GAP else 0)
-					return UDim2.fromOffset(math.max(0, b.w - tag - far - gaps), b.h)
+					return UDim2.fromOffset(math.max(0, b.w - tag - far - gaps - use(aggroLowW)), b.h)
 				end),
 				BackgroundTransparency = 1,
 				RichText = true,
@@ -776,7 +796,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = scope:Computed(function(use): UDim2
 					local b = use(layout).name
-					return UDim2.fromOffset(b.x + b.w, b.y + b.h / 2)
+					return UDim2.fromOffset(b.x + b.w - use(aggroLowW), b.y + b.h / 2)
 				end),
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.fromOffset(use(tagW), TAG_H)
@@ -816,7 +836,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				Position = scope:Computed(function(use): UDim2
 					local b = use(layout).name
 					local tag = use(tagW)
-					return UDim2.fromOffset(b.x + b.w - tag - (if tag > 0 then GAP else 0), b.y + b.h / 2)
+					local right = b.x + b.w - use(aggroLowW) - tag
+					return UDim2.fromOffset(right - (if tag > 0 then GAP else 0), b.y + b.h / 2)
 				end),
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.fromOffset(use(farW), TAG_H)
@@ -873,7 +894,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 							BackgroundTransparency = 1,
 							Text = s:Computed(function(use2): string
 								local i = use2(info)
-								if not i or i.isPlayer then
+								-- under the boss strip the share alone
+								if not i or i.isPlayer or use2(strip) then
 									return ""
 								end
 								return `{Format.number(math.ceil(i.hp))} / {Format.number(math.floor(i.maxHp))}`
@@ -954,6 +976,24 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					end),
 					ZIndex = 3,
 				}),
+			}),
+			ArtIcon(scope, {
+				Name = "AggroLow",
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = scope:Computed(function(use): UDim2
+					local b = use(layout).name
+					return UDim2.fromOffset(b.x + b.w, b.y + b.h / 2)
+				end),
+				Size = UDim2.fromOffset(AGGRO_LOW, AGGRO_LOW),
+				Key = UiArt.hudIcon("attack"),
+				Glyph = "×",
+				GlyphColor = Theme.Iron.Danger,
+				Tint = Theme.Iron.Danger,
+				Visible = scope:Computed(function(use): boolean
+					return use(aggroLowW) > 0 and use(nameRow)
+				end),
+				ZIndex = 3,
+				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
 			}),
 			-- the player menu: "Actions" over the frame (PC) or right of it (tablet), the "⋯" (phone)
 			scope:New("TextButton")({

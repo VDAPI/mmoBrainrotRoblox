@@ -888,7 +888,8 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			else Text.get(use, "leaderboard.updated", { time = Format.time(age) })
 		if snap.mode == "local" then
 			local warning = Theme.Paper.Warning:ToHex()
-			return `{escape(text)}   <font color="#{warning}">{escape(Text.get(use, "leaderboard.local"))}</font>`
+			-- the warning first: its sign stands at the line's start
+			return `<font color="#{warning}">{escape(Text.get(use, "leaderboard.local"))}</font>   {escape(text)}`
 		end
 		return escape(text)
 	end)
@@ -1258,75 +1259,90 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 		Visible = scope:Computed(function(use): boolean
 			return use(layout).card > 0
 		end),
-		BackgroundColor3 = Theme.Paper.Raised,
+		BackgroundTransparency = 1,
+		-- UI review 2: the card is as high as its text, the scroll round it takes what does not fit
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-			scope:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = Theme.Stroke.Thin }),
 			scope:New("UIPadding")({
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 14),
-				PaddingTop = UDim.new(0, 8),
-				PaddingBottom = UDim.new(0, 8),
-			}),
-			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
-			small(scope, {
-				LayoutOrder = 1,
-				Text = Text.T(scope, "leaderboard.week.card"),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Paper.Heading,
-			}),
-			small(scope, {
-				LayoutOrder = 2,
-				Size = UDim2.new(1, 0, 0, 34),
-				Text = scope:Computed(function(use): string
-					return points(use, use(myScore))
-				end),
-				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Title,
-			}),
-			small(scope, {
-				LayoutOrder = 3,
-				Visible = scope:Computed(function(use): boolean
-					return use(myScore) > 0
-				end),
-				Text = scope:Computed(hoursText),
-				TextColor3 = Theme.Paper.TextMuted,
-			}),
-			small(scope, {
-				LayoutOrder = 4,
-				-- UI review 2: with no points the "0" above and the list's own row say it already
-				Visible = scope:Computed(function(use): boolean
-					return standing(use) ~= Text.get(use, "leaderboard.week.unranked")
-				end),
-				Text = scope:Computed(standing),
-				FontFace = Theme.Fonts.BodyBold,
+				PaddingTop = UDim.new(0, Theme.Stroke.Thin),
+				PaddingBottom = UDim.new(0, Theme.Stroke.Thin),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Thin),
+				PaddingRight = UDim.new(0, Theme.Stroke.Thin),
 			}),
 			scope:New("Frame")({
-				LayoutOrder = 5,
-				Size = UDim2.new(1, 0, 0, 24),
-				BackgroundTransparency = 1,
-				[Children] = scope:New("Frame")({
-					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0, 4, 0.5, 0),
-					Size = UDim2.new(1, -8, 0, 10),
-					BackgroundTransparency = 1,
-					[Children] = goalBar(scope, 10),
-				}),
+				Name = "Card",
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundColor3 = Theme.Paper.Raised,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+					scope:New("UIStroke")({ Color = Theme.Paper.Border, Thickness = Theme.Stroke.Thin }),
+					scope:New("UIPadding")({
+						PaddingLeft = UDim.new(0, 10),
+						PaddingRight = UDim.new(0, 10),
+						PaddingTop = UDim.new(0, 8),
+						PaddingBottom = UDim.new(0, 8),
+					}),
+					scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+					small(scope, {
+						LayoutOrder = 1,
+						Text = Text.T(scope, "leaderboard.week.card"),
+						FontFace = Theme.Fonts.Display,
+						TextSize = Theme.TextSize.Body,
+						TextColor3 = Theme.Paper.Heading,
+					}),
+					small(scope, {
+						LayoutOrder = 2,
+						Size = UDim2.new(1, 0, 0, 34),
+						Text = scope:Computed(function(use): string
+							return points(use, use(myScore))
+						end),
+						FontFace = Theme.Fonts.Display,
+						TextSize = Theme.TextSize.Title,
+					}),
+					small(scope, {
+						LayoutOrder = 3,
+						Visible = scope:Computed(function(use): boolean
+							return use(myScore) > 0
+						end),
+						Text = scope:Computed(hoursText),
+						TextColor3 = Theme.Paper.TextMuted,
+					}),
+					small(scope, {
+						LayoutOrder = 4,
+						-- UI review 2: with no points the "0" above and the list's own row say it already
+						Visible = scope:Computed(function(use): boolean
+							return standing(use) ~= Text.get(use, "leaderboard.week.unranked")
+						end),
+						Text = scope:Computed(standing),
+						FontFace = Theme.Fonts.BodyBold,
+					}),
+					scope:New("Frame")({
+						LayoutOrder = 5,
+						Size = UDim2.new(1, 0, 0, 24),
+						BackgroundTransparency = 1,
+						[Children] = scope:New("Frame")({
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = UDim2.new(0, 4, 0.5, 0),
+							Size = UDim2.new(1, -8, 0, 10),
+							BackgroundTransparency = 1,
+							[Children] = goalBar(scope, 10),
+						}),
+					}),
+					goalRows(scope, 10) :: any,
+					small(scope, {
+						LayoutOrder = 20,
+						Text = scope:Computed(function(use): string
+							local left = WeekPoints.leftToday(use(myWeek), use(clock))
+							return if left > 0
+								then Text.get(use, "leaderboard.week.today", { n = left })
+								else Text.get(use, "leaderboard.week.todayFull")
+						end),
+						TextColor3 = Theme.Paper.TextMuted,
+					}),
+					claimButton(scope, UDim2.new(1, 0, 0, Theme.Size.MinTouch), 6),
+					cardLastWeek :: any,
+				},
 			}),
-			goalRows(scope, 10) :: any,
-			small(scope, {
-				LayoutOrder = 20,
-				Text = scope:Computed(function(use): string
-					local left = WeekPoints.leftToday(use(myWeek), use(clock))
-					return if left > 0
-						then Text.get(use, "leaderboard.week.today", { n = left })
-						else Text.get(use, "leaderboard.week.todayFull")
-				end),
-				TextColor3 = Theme.Paper.TextMuted,
-			}),
-			claimButton(scope, UDim2.new(1, 0, 0, Theme.Size.MinTouch), 6),
-			cardLastWeek :: any,
 		},
 	})
 
@@ -1352,6 +1368,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			return EmptyState(s, {
 				Key = UiArt.hudIcon("rankings"),
 				Text = Text.get(use, "leaderboard.empty"),
+				Hint = if week then Text.get(use, "leaderboard.week.empty.hint") else nil,
 				Size = UDim2.new(1, 0, 0, math.max(120, rowHeight * 3)),
 				LayoutOrder = 1,
 			})

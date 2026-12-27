@@ -58,8 +58,8 @@ local function SprintButton(scope: Scope, props: Props): Instance
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Thin,
-				Color = Theme.Brass.Line,
+				Thickness = Theme.Stroke.Normal,
+				Color = Theme.Glow.Ready,
 			}),
 			-- HUD R02 (telefon): the HUD sheet's icon, the caption until it is uploaded
 			TouchControl.face(scope, {

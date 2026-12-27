@@ -16,7 +16,7 @@
 -- materials recolour in place, so forging never rebuilds the longer list or moves its scroll.
 -- Owner 2026-12-15: the forge's crafters each show only their slots (Data/Crafting.CRAFTERS: the weaponsmith weapons
 -- and off-hands, the armourer helmet / chest / gloves / boots, the jeweller necklace / ring / talisman) as the slot
--- tabs.
+-- tabs (2026-12-27: a small switch on the window's tab row; the gold inside "Wykuj").
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -29,14 +29,13 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local Ingredients = require(ReplicatedStorage.Shared.Logic.Ingredients)
 local ItemSlot = require(script.Parent.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.Parent.ItemText)
-local LeadIcon = require(script.Parent.Parent.Parent.Components.LeadIcon)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.Parent.NetCall)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
+local Segmented = require(script.Parent.Parent.Parent.Components.Segmented)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
-local Tabs = require(script.Parent.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
@@ -121,7 +120,7 @@ local function header(scope: Scope, rarity: number, order: number): Instance
 	})
 end
 
-local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: Fusion.Child }
+local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: Fusion.Child, Head: Instance }
 	local SLOT_GROUPS = groupsOf(crafter)
 	local classId = State.Value({ "character", "class" })
 	local level = State.Value({ "character", "level" })
@@ -154,8 +153,8 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 	end)
 
 	local rows = scope:Computed(function(use, s: Scope): { Instance }
-		-- one row: the item `pad` in from the row's edges; from L.x the name with the gold at its end and under them
-		-- the materials, up to "Wykuj" (`right` from the row's right end)
+		-- one row: the item `pad` in from the row's edges; from L.x the name and under it
+		-- the materials, up to "Wykuj" with its gold (`right` from the row's right end)
 		local C = GearLayout.CRAFT
 		local L = use(layout)
 		local pad = (L.row - L.icon) / 2
@@ -309,7 +308,7 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 							}),
 							s:New("TextLabel")({
 								Position = UDim2.fromOffset(L.x, top),
-								Size = UDim2.new(1, -(L.x + right + C.gold + C.edge), 0, 26),
+								Size = UDim2.new(1, -(L.x + right), 0, 26),
 								BackgroundTransparency = 1,
 								Text = ItemText.get(use, recipe.item, nil, recipe.el),
 								FontFace = Theme.Fonts.BodyBold,
@@ -318,24 +317,6 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 								TextXAlignment = Enum.TextXAlignment.Left,
 								TextTruncate = Enum.TextTruncate.AtEnd,
 							}),
-							LeadIcon(
-								s,
-								s:New("TextLabel")({
-									Name = "Gold",
-									AnchorPoint = Vector2.new(1, 0),
-									Position = UDim2.new(1, -right, 0, top),
-									Size = UDim2.fromOffset(C.gold, 26),
-									BackgroundTransparency = 1,
-									Text = Format.number(recipe.gold),
-									FontFace = Theme.Fonts.BodyBold,
-									TextSize = Theme.TextSize.Body,
-									TextColor3 = s:Computed(function(use): Color3
-										return if use(poor) then Theme.Paper.Danger else Theme.Paper.Heading
-									end),
-									TextXAlignment = Enum.TextXAlignment.Right,
-								}),
-								{ Currency = "gold" }
-							),
 							s:New("Frame")({
 								Name = "Materials",
 								Position = UDim2.fromOffset(L.x, top + 28),
@@ -354,7 +335,11 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 								AnchorPoint = Vector2.new(1, 0.5),
 								Position = UDim2.new(1, -C.edge, 0.5, 0),
 								Size = UDim2.fromOffset(C.forge, if L.compact then GearLayout.TOUCH else C.button),
-								Variant = "primary",
+								-- the price inside, as in every shop
+								Variant = "price",
+								TextSize = Theme.TextSize.Small,
+								Price = Format.number(recipe.gold),
+								PriceShort = poor,
 								Text = Text.T(s, "smith.craft"),
 								Disabled = missing,
 								OnClick = function()
@@ -398,9 +383,9 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 		return list
 	end)
 
-	local tabs = {}
+	local options: { Segmented.Option } = {}
 	for _, g in SLOT_GROUPS do
-		table.insert(tabs, { id = g.id, label = Text.T(scope, slotKey(g.id)) })
+		table.insert(options, { value = g.id, label = Text.T(scope, slotKey(g.id)) })
 	end
 	local scroll = scope:New("ScrollingFrame")({
 		Position = scope:Computed(function(use): UDim2
@@ -440,16 +425,19 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 		BackgroundTransparency = 1,
 		[Children] = {
 			view.ruler,
-			Tabs(scope, {
-				Selected = group,
-				Tabs = tabs,
-			}),
 			scroll,
 		},
 	})
 	view.watch(root)
 	return {
 		View = root,
+		-- the slots as a small switch at the right end of the window's tab row (one row of tabs, more recipes)
+		Head = Segmented(scope, {
+			Name = "Slots",
+			Size = UDim2.fromScale(1, 1),
+			Options = options,
+			Selected = group,
+		}),
 		-- the footer's row: the filters, from its left end
 		Footer = scope:New("Frame")({
 			Name = "Filters",

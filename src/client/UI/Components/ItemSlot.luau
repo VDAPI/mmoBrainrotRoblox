@@ -166,6 +166,30 @@ end
 
 local UPGRADE_MARK = "▲"
 
+-- The light ground of a shop's card (Props.Lit): discs, each on the next, brightest in the middle.
+local LIT_DISCS = { 0.96, 0.8, 0.64, 0.48, 0.32 }
+
+local function litGround(scope: Fusion.Scope<typeof(Fusion)>, visible: UsedAs<boolean>): { Instance }
+	local out: { Instance } = {}
+	for _, share in LIT_DISCS do
+		table.insert(
+			out,
+			scope:New("Frame")({
+				Name = "Ground",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(share, share),
+				BackgroundColor3 = Theme.Plain,
+				BackgroundTransparency = 0.965,
+				Visible = visible,
+				ZIndex = 0,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			})
+		)
+	end
+	return out
+end
+
 local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 	local size = props.Size or Theme.Size.SlotSize
 	local backpack = string.sub(props.SlotId, 1, 4) == "inv:"
@@ -309,8 +333,11 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 			if use(selected) then
 				return roles.Selected
 			end
-			local fill = if use(usable) or props.NoReq then roles.Raised else unusableBg
-			return if props.Lit then Theme.mix(fill, Theme.Plain, 0.16) else fill
+			local open = use(usable) or props.NoReq
+			if props.Lit then
+				return if open then Theme.mix(roles.Raised, Theme.Plain, 0.16) else roles.Sunken
+			end
+			return if open then roles.Raised else unusableBg
 		end),
 		Active = true,
 		[OnEvent("MouseEnter")] = function()
@@ -356,6 +383,8 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 					}),
 				},
 			}),
+			-- a shop's card: lighter still behind the picture's middle (soft discs), only while it can be used
+			if props.Lit then litGround(scope, usable) else nil :: any,
 			-- Rarity frame (S30, W28: Components/RarityFrame)
 			RarityFrame.back(scope, { Rarity = rarity, Size = size, Surface = surface }),
 			RarityFrame.stroke(scope, {
@@ -376,7 +405,10 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Fallback = props.Placeholder,
 				FallbackArt = props.PlaceholderArt,
 				Transparency = scope:Computed(function(use): number
-					return if use(dragging) then 0.7 else 0
+					if use(dragging) then
+						return 0.7
+					end
+					return if props.Lit and not use(usable) then 0.3 else 0
 				end),
 			}),
 			-- Rest (owner 2026-12-15): a darkening that shrinks as the rest runs out, and the minutes left in the middle

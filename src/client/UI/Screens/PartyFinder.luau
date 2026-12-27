@@ -360,7 +360,9 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 						Name = "Target",
 						Position = UDim2.fromOffset(Theme.Padding.Medium, 0),
 						Size = UDim2.new(1, -(118 + 2 * Theme.Padding.Medium), 1, 0),
-						Text = targetText,
+						Text = scope:Computed(function(use): string
+							return Text.get(use, "finder.aim", { target = use(targetText) })
+						end),
 						TextColor3 = Theme.Paper.Text,
 					}),
 					Button(scope, {

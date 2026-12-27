@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Bar = require(script.Parent.Parent.Components.Bar)
 local Button = require(script.Parent.Parent.Components.Button)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
+local EmptyState = require(script.Parent.Parent.Components.EmptyState)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -26,6 +27,7 @@ local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 
@@ -390,7 +392,7 @@ local function PetWindow(scope: Scope, props: Props): Fusion.Child
 		},
 	})
 
-	-- no pet out: one line and the way to the wardrobe
+	-- no pet out: what one does and the way to the wardrobe
 	local empty = scope:New("Frame")({
 		Name = "NoPet",
 		Size = UDim2.fromScale(1, 1),
@@ -399,19 +401,16 @@ local function PetWindow(scope: Scope, props: Props): Fusion.Child
 			return use(petId) == nil
 		end),
 		[Children] = {
-			scope:New("TextLabel")({
-				AnchorPoint = Vector2.new(0.5, 1),
-				Position = UDim2.new(0.5, 0, 0.5, -8),
-				Size = UDim2.new(1, -2 * PAD, 0, Theme.TextSize.Body + 8),
-				BackgroundTransparency = 1,
+			EmptyState(scope, {
+				Key = UiArt.cosmetic("pet_fox"),
 				Text = Text.T(scope, "pet.none"),
-				FontFace = Theme.Fonts.Body,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Paper.Text,
+				Hint = Text.T(scope, "pet.none.hint"),
+				Position = UDim2.fromOffset(PAD, 0),
+				Size = UDim2.new(1, -2 * PAD, 1, -(Theme.Size.ButtonHeight + 24)),
 			}),
 			Button(scope, {
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0.5, 8),
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5, 0, 1, -16),
 				Size = UDim2.fromOffset(220, Theme.Size.ButtonHeight),
 				Variant = "primary",
 				Text = Text.T(scope, "pet.choose"),

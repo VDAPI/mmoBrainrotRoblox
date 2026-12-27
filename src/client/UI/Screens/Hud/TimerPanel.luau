@@ -12,8 +12,9 @@
 -- medallion, no glyph in the title) and its groups are thin captions (PanelHeader.caption: one level of folding), not
 -- a second row of panel headers.
 -- Audit lochy R01 P3 (owner 2026-12-15): a character of the world boss's reward level always has his one line
--- ("worldboss", no rows): "👑 Hrimvald" with the next start ("Tue 19:00", "now" during the fight) and the luck ("Luck 12/15",
--- rewarded fights without one of his items, Data/WorldBoss.reward.named.pityAt).
+-- ("worldboss"): "Hrimvald" with the next start ("19:00", "now" during the fight), under it the luck ("Luck 12/15",
+-- rewarded fights without one of his items, Data/WorldBoss.reward.named.pityAt). UI review 2, round 4: every group shows
+-- only from a day before its start (the arena window has the tournament all week) with one time on its line.
 -- 2026-12-15 turniej_wdr (audit P3, the tournament seen all week): the group "tourney": "⚜ Turniej · sob 20:00" with
 -- the time to the start (the player's own clock), under it "✓ Zapisany (60–79)" with the signups of the bracket
 -- ("23/32") or "Zapisz się"; a click on the line opens the tournament tab (props.OpenTourney). It shows from level 20
@@ -74,9 +75,10 @@ local PAD = 8
 local GAP = 3
 local ROW_PC, ROW_TOUCH = 22, 28
 local ROW_ICON = 18 -- a calendar line's picture
-local INDENT = 4 -- HUD R02: rows under a thin caption, one level
+local INDENT = PanelHeader.ROW_INSET -- UI review 2, round 4: the rows start under the texts of Cele
 local CALENDAR_ROWS = 4 -- audit R01 P1: the nearest events shown open
 local SOON = 3600 -- in a fight the panel shows only with a start this near
+local DAY = 24 * 3600 -- round 4: the panel names only what starts within a day
 local FAR = 20 * 3600 -- a start this far ahead shows its weekday
 
 -- World boss occurrences seen ending (killed or gone) in this session: they free the rest of their window
@@ -93,7 +95,14 @@ local function countdown(left: number): string
 end
 
 -- A group of the panel: its id (TrackerFold), header, value and its lines (each a builder of one row).
-type Group = { id: string, title: string, value: string, rows: { (s: Scope, order: number, h: number) -> Instance } }
+-- `live`: it runs now.
+type Group = {
+	id: string,
+	title: string,
+	value: string,
+	live: boolean?,
+	rows: { (s: Scope, order: number, h: number) -> Instance },
+}
 
 -- "14:40" in the player's own time; "Tue 20:00" when far ahead.
 local function whenText(use: Fusion.Use, startsAt: number, t: number): string
@@ -253,9 +262,14 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 	end)
 
 	-- audit R01 P1: the calendar group (its rows, the header's nearest event)
-	local function calendarGroup(use: Fusion.Use, t: number): Group
+	local function calendarGroup(use: Fusion.Use, t: number): Group?
 		local done = use(doneBoss)
-		local entries = EventCalendar.upcoming(t, CALENDAR_ROWS, done)
+		local entries: { EventCalendar.Entry } = {}
+		for _, e in EventCalendar.upcoming(t, CALENDAR_ROWS, done) do
+			if e.startsAt - t <= DAY then
+				table.insert(entries, e)
+			end
+		end
 		-- the running or warned world event: its ground (picked at the warning); one outside the calendar (an admin's)
 		-- goes first
 		local live = use(worldEvent)
@@ -283,6 +297,9 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 					end
 				end
 			end
+		end
+		if #entries == 0 then
+			return nil
 		end
 		local function placeOf(e: EventCalendar.Entry): (string?, EventTarget)
 			local target: EventTarget = { key = e.key, map = e.map, x = e.x, z = e.z }
@@ -344,11 +361,12 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		table.insert(rows, textRow(Text.get(use, "calendar.more"), "", Theme.Iron.TextMuted, table.concat(lines, "\n")))
 		-- folded, its line names the event itself (open, its rows do)
 		local first = entries[1]
-		local named = first ~= nil and TrackerFold.isFolded(use(fold), "events")
+		local named = TrackerFold.isFolded(use(fold), "events")
 		return {
 			id = "events",
 			title = Text.get(use, if named then first.nameKey else "tracker.group.events"),
 			value = nearest,
+			live = first.startsAt <= t,
 			rows = rows,
 		}
 	end
@@ -359,7 +377,10 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		local stage: HudReveal.Stage = HudReveal.stage(use(tutorial))
 		local t = use(minute) * 60
 		if HudReveal.trackerGroup("events", stage) then
-			table.insert(out, calendarGroup(use, Clock.now()))
+			local calendar = calendarGroup(use, Clock.now())
+			if calendar then
+				table.insert(out, calendar)
+			end
 		end
 		-- audit R01 P1: the guild's running feasts, one line each with the time to its end
 		local feasts = GuildBonus.feasts(use(guild), t)
@@ -381,21 +402,28 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 		local lv = use(level)
 		if type(lv) == "number" and lv >= WorldBoss.minLevel() then
 			local marker = WorldBoss.markerOf(use(worldBoss), t)
-			local when = if marker.state == "active"
-				then Text.get(use, "worldboss.timer.now")
-				elseif marker.state == "idle" or marker.state == "warn" then whenText(use, marker.at or t, t)
-				else whenText(use, WorldBoss.next(t).startsAt, t)
-			local p = use(pity)
-			local luck = Text.get(use, "worldboss.timer.luck", {
-				n = math.clamp(if type(p) == "number" then math.floor(p) else 0, 0, WorldBoss.Data.reward.named.pityAt),
-				max = WorldBoss.Data.reward.named.pityAt,
-			})
-			table.insert(out, {
-				id = "worldboss",
-				title = Text.get(use, WorldBoss.def().nameKey),
-				value = `{when} · {luck}`,
-				rows = {},
-			})
+			local active = marker.state == "active"
+			local startsAt = if marker.state == "idle" or marker.state == "warn"
+				then marker.at or t
+				else WorldBoss.next(t).startsAt
+			if active or startsAt - t <= DAY then
+				local p = use(pity)
+				local luck = Text.get(use, "worldboss.timer.luck", {
+					n = math.clamp(
+						if type(p) == "number" then math.floor(p) else 0,
+						0,
+						WorldBoss.Data.reward.named.pityAt
+					),
+					max = WorldBoss.Data.reward.named.pityAt,
+				})
+				table.insert(out, {
+					id = "worldboss",
+					title = Text.get(use, WorldBoss.def().nameKey),
+					value = if active then Text.get(use, "worldboss.timer.now") else whenText(use, startsAt, t),
+					live = active :: boolean?,
+					rows = { textRow(luck, "", Theme.Iron.TextMuted) },
+				})
+			end
 		end
 		-- 2026-12-15 turniej_wdr: the Champion's Tournament all week (level 20+, a world server, the week's signups)
 		local tt = use(tourney)
@@ -405,12 +433,11 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			and tt.server == "world"
 			and (tt.phase == "idle" or tt.phase == "signup")
 			and (tonumber(tt.startAt) or 0) > 0
+			and (tonumber(tt.startAt) :: number) - t <= DAY
 			and Tourney.bracketOf(lvl) ~= nil
 			and HudReveal.trackerGroup("tourney", stage)
 		then
 			local startAt = tonumber(tt.startAt) :: number
-			local wday = (os.date("*t", math.floor(startAt)) :: any).wday -- 1 = Sunday
-			local iso = if wday == 1 then 7 else wday - 1
 			local rows = {}
 			local signed = if type(tt.signed) == "table" then tt.signed else nil
 			if signed then
@@ -432,11 +459,8 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 			end
 			table.insert(out, {
 				id = "tourney",
-				title = Text.get(use, "tourney.timer", {
-					day = Text.get(use, `day.short.{iso}`),
-					time = ClockText.hhmm(startAt),
-				}),
-				value = countdown(startAt - t),
+				title = Text.get(use, "tourney.timer"),
+				value = whenText(use, startAt, t),
 				rows = rows,
 			})
 		end
@@ -558,6 +582,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 					LayoutOrder = order,
 					Title = g.title,
 					Value = g.value,
+					Live = g.live,
 					Open = not isFolded,
 					OnClick = function()
 						toggleFold(id)
@@ -592,6 +617,7 @@ local function TimerPanel(scope: Scope, props: Props?): Instance
 				LayoutOrder = 1,
 				Kind = "timers",
 				Title = Text.T(scope, "timers.title"),
+				Color = Theme.Iron.Heading,
 				Value = value,
 				Open = unfolded,
 				OnClick = function()

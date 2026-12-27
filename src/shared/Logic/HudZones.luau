@@ -202,7 +202,8 @@ HudZones.ACTION_BAR = table.freeze({ slots = 10, slot = 56, gap = 6, potions = 3
 HudZones.CAST_BAR = table.freeze({ w = 360, h = 26, bottom = 100, pc = table.freeze({ w = 300, h = 22 }) })
 -- Hud/ExpBar: 10 tall, 2 over the bottom; a tablet's the full width less 2 x `inset`, PC's (HUD R02, audit uklad
 -- problem 7: the one thing that touched both edges) as wide as the action bar, under it.
-HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 6 })
+-- `touch`: a thinner one closer to the edge, clear of the lowest skill button (UI review 2, round 4).
+HudZones.EXP_BAR = table.freeze({ inset = 4, h = 10, bottom = 6, touchH = 6, touchBottom = 1 })
 -- [inferred] Roblox's chat window, which Hud/ChatDock moves to the lower left on PC: about this many real pixels
 -- tall, give or take `spread`; its bottom GAP over the EXP bar (Hud/init: in Studio 2026-10-31 they touched while the
 -- bar's top stood 20 over the bottom). A touch screen keeps Roblox's own top-left place, opened from the top bar.
@@ -563,7 +564,8 @@ local function expBar(w: number, h: number, touch: boolean?): Rect
 		local bar = actionBar(w, h, false)
 		return { left = bar.left, top = h - e.bottom - e.h, right = bar.right, bottom = h - e.bottom }
 	end
-	return { left = e.inset, top = h - e.bottom - e.h, right = w - e.inset, bottom = h - e.bottom }
+	local bottom = h - e.touchBottom
+	return { left = e.inset, top = bottom - e.touchH, right = w - e.inset, bottom = bottom }
 end
 
 -- PC's top left corner (owner 2026-12-16, HudZones.FRAME_PC) on a w x h layer: the portrait at MARGIN, the Auto

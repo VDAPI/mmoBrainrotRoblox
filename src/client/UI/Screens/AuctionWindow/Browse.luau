@@ -20,6 +20,7 @@ local Workspace = game:GetService("Workspace")
 local Auction = require(ReplicatedStorage.Shared.Logic.Auction)
 local AuctionRow = require(ReplicatedStorage.Shared.Logic.AuctionRow)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
+local Chevron = require(script.Parent.Parent.Parent.Components.Chevron)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -49,7 +50,8 @@ type Use = Fusion.Use
 -- the view's size on PC (1080 x 700: under the window's tabs, above its footer) until it is measured
 local AREA_PC = { w = 1036, h = 494 }
 local TOUCH = GearLayout.TOUCH
-local BAR_PAD = 20 -- the top strip's chips: narrower, so every category shows on PC
+local BAR_FADE = 56 -- the fade over the cut end of the top strip
+local BAR_PAD = 8 -- the top strip's chips: narrower, so every category shows on PC
 local ROW = 64
 local PRICE_W = 130 -- the price column (the whole price over the price per piece)
 local BUY_W = 100
@@ -309,7 +311,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 	end
 
 	-- A row of chips scrolling sideways when it does not fit.
-	local function strip(s: Scope, order: number, children: any, props: { [any]: any }?): Instance
+	local function strip(s: Scope, order: number, children: any, props: { [any]: any }?, gap: number?): Instance
 		local frame: { [any]: any } = {
 			LayoutOrder = order,
 			Size = UDim2.new(1, 0, 0, TOUCH + 6),
@@ -325,7 +327,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 					FillDirection = Enum.FillDirection.Horizontal,
 					VerticalAlignment = Enum.VerticalAlignment.Center,
 					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 6),
+					Padding = UDim.new(0, gap or 6),
 				}),
 				s:New("UIPadding")({ PaddingLeft = UDim.new(0, Theme.Stroke.Room) }),
 				children,
@@ -618,7 +620,45 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		return l.pager
 	end)
 
-	local bar = strip(scope, 1, barChips, { Position = barAt, Size = barSize })
+	local bar = strip(scope, 1, barChips, { Position = barAt, Size = barSize }, 4) :: ScrollingFrame
+	-- a phone cuts the row: a fade with an arrow at its right end while there is more
+	local moreChips = scope:Value(false)
+	local function readBar()
+		moreChips:set(bar.AbsoluteCanvasSize.X - bar.AbsoluteWindowSize.X - bar.CanvasPosition.X > 6)
+	end
+	for _, name in { "AbsoluteCanvasSize", "AbsoluteWindowSize", "CanvasPosition" } do
+		table.insert(scope, bar:GetPropertyChangedSignal(name):Connect(readBar))
+	end
+	local barFade = scope:New("Frame")({
+		Name = "BarFade",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = scope:Computed(function(use): UDim2
+			local r = use(layout).bar
+			return UDim2.fromOffset(r.right, r.top)
+		end),
+		Size = UDim2.fromOffset(BAR_FADE, GearLayout.BROWSE.bar),
+		BackgroundColor3 = Theme.Paper.Surface,
+		BorderSizePixel = 0,
+		Visible = moreChips,
+		ZIndex = 4,
+		[Children] = {
+			scope:New("UIGradient")({
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 1),
+					NumberSequenceKeypoint.new(0.5, 0),
+					NumberSequenceKeypoint.new(1, 0),
+				}),
+			}),
+			Chevron(scope, {
+				Name = "More",
+				Open = false,
+				Size = 20,
+				Color = Theme.Accent.Top,
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -2, 0.5, 0),
+			}),
+		},
+	})
 
 	-- pinned at the right end of the filter row
 	local search = Button(scope, {
@@ -633,6 +673,21 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 	})
 
 	-- Results ------------------------------------------------------------------------------------
+	-- whether the player chose any filter ("Dla mnie" is on from the start, so it is not one)
+	local function filtered(use: Use): boolean
+		return use(category) ~= nil
+			or use(slot) ~= nil
+			or use(class) ~= nil
+			or use(rarity) ~= nil
+			or use(minLevel) ~= ""
+			or use(maxLevel) ~= ""
+			or use(nameText) ~= ""
+	end
+	-- one page: no arrows
+	local paged = scope:Computed(function(use): boolean
+		local data = use(result)
+		return type(data) == "table" and data.pages > 1
+	end)
 	local rows = scope:Computed(function(use, s: Scope): { Instance }
 		local data = use(result)
 		local list = {}
@@ -646,7 +701,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 					LayoutOrder = 1,
 					Size = UDim2.new(1, 0, 0, 60),
 					BackgroundTransparency = 1,
-					Text = Text.get(use, "auction.noResults"),
+					Text = Text.get(use, if filtered(use) then "auction.noResults" else "auction.none"),
 					FontFace = Theme.Fonts.Body,
 					TextSize = Theme.TextSize.Body,
 					TextColor3 = Theme.Paper.TextMuted,
@@ -795,6 +850,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		[Children] = {
 			view.ruler,
 			bar,
+			barFade,
 			search,
 			scope:New("ScrollingFrame")({
 				Position = resultsAt,
@@ -839,6 +895,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 						Button(scope, {
 							Size = UDim2.new(0, GearLayout.BROWSE.pageButton, 1, 0),
 							Text = "◀",
+							Visible = paged,
 							Disabled = scope:Computed(function(use): boolean
 								return use(page) <= 1
 							end),
@@ -876,6 +933,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 							Position = UDim2.fromScale(1, 0),
 							Size = UDim2.new(0, GearLayout.BROWSE.pageButton, 1, 0),
 							Text = "▶",
+							Visible = paged,
 							Disabled = scope:Computed(function(use): boolean
 								local data = use(result)
 								return type(data) ~= "table" or use(page) >= data.pages

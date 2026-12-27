@@ -83,6 +83,7 @@ local SILVER_TOP = Theme.Iron.Text
 local SILVER_LOW = Theme.Iron.TextMuted
 local NAVY_SHADE = Theme.mix(Theme.Iron.Sunken, Theme.Shade, 0.5)
 local NAVY_MID = Theme.Iron.Sunken
+local COLD = Theme.mix(Theme.Resource.Shield, Theme.Plain, 0.35) -- the light round the lantern
 local RING_TRACK = Theme.Iron.Selected
 local DOT = Theme.Iron.TextMuted
 local COIN = 16 -- the coin beside a price
@@ -330,6 +331,21 @@ local function lantern(scope: Scope, flame: UsedAs<number>): Instance
 	})
 end
 
+-- One disc of the cold light behind the lantern.
+local function coldDisc(scope: Scope, share: number, transparency: number): Instance
+	return scope:New("Frame")({
+		Name = "Cold",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(share, share),
+		BackgroundColor3 = COLD,
+		BackgroundTransparency = transparency,
+		BorderSizePixel = 0,
+		ZIndex = Z,
+		[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+	})
+end
+
 -- The ring round the lantern: a dark track, 12 dots outside it, the amber arc of the time left (from the top,
 -- clockwise) and a soft warm glow behind the lantern that fades with it.
 local function countdownRing(scope: Scope, share: UsedAs<number>): Instance
@@ -355,12 +371,15 @@ local function countdownRing(scope: Scope, share: UsedAs<number>): Instance
 		Name = "Ring",
 		LayoutOrder = 1,
 		Size = UDim2.fromOffset(RING, RING),
-		BackgroundColor3 = NAVY_SHADE,
-		BackgroundTransparency = 0.35,
+		BackgroundColor3 = Theme.mix(NAVY_MID, COLD, 0.3),
+		BackgroundTransparency = 0.1,
 		ZIndex = Z,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-			scope:New("UIStroke")({ Color = RING_TRACK, Thickness = 4 }),
+			scope:New("UIStroke")({ Color = Theme.mix(RING_TRACK, COLD, 0.35), Thickness = 4 }),
+			-- round 4: a cold light behind the lantern (its dark iron drowned in the dimmed world)
+			coldDisc(scope, 0.8, 0.72),
+			coldDisc(scope, 0.56, 0.6),
 			scope:New("Frame")({
 				Name = "Glow",
 				AnchorPoint = Vector2.new(0.5, 0.5),
@@ -458,7 +477,9 @@ local function coinLine(
 				Size = UDim2.fromScale(0, 1),
 				AutomaticSize = Enum.AutomaticSize.X,
 				Text = props.Text,
-				TextSize = Theme.TextSize.Tiny,
+				TextSize = scope:Computed(function(use): number
+					return Scale.text(use, Theme.TextSize.Tiny)
+				end),
 				TextColor3 = props.Color,
 			}),
 		},
@@ -1085,7 +1106,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Key = 1,
 				LayoutOrder = 1,
 				Title = Text.T(scope, "death.tile.city"),
-				Sub = Text.T(scope, "death.tile.free"),
+				-- walka-F: 1 HP only at the paid death spot, full health elsewhere (round 4: on the place's own tile)
+				Sub = scope:Computed(function(use): string
+					return Text.get(use, "death.tile.full", { sub = Text.get(use, "death.tile.free") })
+				end),
 				SubShort = false,
 				Coin = false,
 				Share = tileShare,
@@ -1118,10 +1142,14 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				end),
 				Sub = scope:Computed(function(use): string
 					local price = use(hereCost)
-					if price > 0 then
-						return Text.get(use, "death.tile.gold", { gold = Format.number(price) })
-					end
-					return Text.get(use, "death.tile.free")
+					local sub = if price > 0
+						then Text.get(use, "death.tile.gold", { gold = Format.number(price) })
+						else Text.get(use, "death.tile.free")
+					return Text.get(
+						use,
+						if use(place) == "here" then "death.tile.one" else "death.tile.full",
+						{ sub = sub }
+					)
 				end),
 				SubShort = goldShort,
 				Coin = scope:Computed(function(use): boolean
@@ -1286,16 +1314,10 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 								Name = "Protection",
 								Position = UDim2.fromOffset(0, 0),
 								Size = UDim2.new(0.5, 0, 0, 24),
-								-- walka-F: 1 HP only at the paid death spot, full health elsewhere
-								Text = scope:Computed(function(use): string
-									return Text.get(
-										use,
-										if use(place) == "here" then "death.hpSplit" else "death.hpFull"
-									)
-								end),
+								Text = Text.T(scope, "death.protection"),
 								Info = Text.T(scope, "death.protectionNote.info"),
 								Surface = "iron",
-								TextSize = Theme.TextSize.Tiny,
+								TextSize = Theme.TextSize.Caption,
 								Color = FOOT_TEXT,
 								ZIndex = Z,
 							}),
@@ -1310,7 +1332,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 								InfoTitle = Text.T(scope, "death.lastHits"),
 								Info = hitsText,
 								Surface = "iron",
-								TextSize = Theme.TextSize.Tiny,
+								TextSize = Theme.TextSize.Caption,
 								Color = FOOT_TEXT,
 								ZIndex = Z,
 							}),

@@ -192,12 +192,9 @@ function Details.actions(use: Fusion.Use, ctx: Context.Ctx, actions: Actions.Act
 	end
 	if not d.passive then
 		table.insert(out, {
-			text = Text.get(use, "skills.toBar"),
+			text = if d.onBar then Text.get(use, "skills.onBar", { slot = d.onBar }) else Text.get(use, "skills.toBar"),
 			enabled = d.canBar and d.onBar == nil,
-			reason = if d.onBar
-				then Text.get(use, "skills.onBar", { slot = d.onBar })
-				elseif not d.canBar then Text.get(use, "skills.error.locked")
-				else nil,
+			reason = if d.onBar == nil and not d.canBar then Text.get(use, "skills.error.locked") else nil,
 			run = function()
 				actions.toBar(skillId)
 			end,
@@ -476,7 +473,7 @@ function Details.lines(
 		line(Details.boldNumbers(SkillInfo.short(use, skill, shown)), Theme.Paper.Text, Theme.TextSize.Body)
 		-- the rank, its limit and what holds the next one back (owner 2026-11-10: one line, no "Rank N → N+1" label
 		-- over it; the values of the next rank are in the table under "Koszt i odnowienie")
-		local rankText = Text.get(use, "skills.points.rank", { rank = d.rank, max = d.max, limit = d.cap })
+		local rankText = Text.get(use, "skills.points.rank", { rank = d.rank, max = d.max })
 		if d.reserved > 0 then
 			rankText ..= ` {Text.get(use, "skills.points.reserved", { n = d.reserved })}`
 		end

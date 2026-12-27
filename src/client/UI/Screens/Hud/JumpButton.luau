@@ -236,7 +236,7 @@ local function JumpButton(scope: Scope): Instance
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Normal,
-				Color = Theme.Brass.Line,
+				Color = Theme.Glow.Ready,
 			}),
 			TouchControl.face(scope, {
 				Key = UiArt.hudIcon("jump"),

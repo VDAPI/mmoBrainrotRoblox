@@ -9,8 +9,8 @@
 --   clock      the time to the enrage (yellow under 3 min, red under 1), after it the time to the first fury pulse,
 --              then the pulses so far and the seconds to the next one; the fight's hard limit shows under it while the
 --              pointer is on the clock or under 3 min are left
--- A phone has a strip at the top of the centre column (Logic/PhoneHud.BOSS): the name, the phase and the share on a
--- dark row, the health with the phase thresholds under it, the clock as a chip beside it; the cast line covers the bar while it runs.
+-- A phone has a strip at the top of the centre column (Logic/PhoneHud.BOSS): the same portrait, name, phase diamonds
+-- and clock on one low plate; the cast line covers its rows while it runs.
 -- `Boss` is the state branch `boss` (DungeonService.publish), `Cast` the boss model's running cast
 -- (Vfx/BossCastBar.castOf), `Compact` the phone. The clock text ticks at 4 Hz only while the bar shows.
 
@@ -54,14 +54,14 @@ local TAG_H = 17
 local TAG_PAD = 6
 local TAG_GAP = 4
 local MARK = 10 -- a phase diamond (three drawn: bosses have two thresholds)
--- a phone's strip: the clock's chip ("enrage 3:01", on a narrow strip the time alone), its gap to the bar, the share
-local STRIP_CLOCK = 84
-local STRIP_CLOCK_SMALL = 54
+-- a phone's strip: the clock's end, the share and the phase right of the name, the rows' heights, a phase diamond
+local STRIP_CLOCK = 58
 local STRIP_WIDE = 330
-local STRIP_GAP = 4
-local STRIP_SHARE = 38
-local STRIP_PHASE = 30
-local STRIP_BAR = 12 -- the health under the name row
+local STRIP_SHARE = 40
+local STRIP_PHASE = 28
+local STRIP_ROW = 20
+local STRIP_BAR = 13
+local STRIP_MARK = 8
 
 local function warnColor(level: string): Color3
 	return if level == "danger"
@@ -203,6 +203,24 @@ local function BossBar(scope: Scope, props: Props): Instance
 	local limitLeft = scope:Computed(function(use): number
 		local b = use(boss)
 		return if type(b) == "table" then Time.remaining(tonumber(b.endsAt) or 0, use(now)) else math.huge
+	end)
+	-- the clock's big line (a phone's end cap shows the hard limit where the ring is gone)
+	local clockBig = scope:Computed(function(use): string
+		local c = use(clock)
+		if c.mode == "pulse" then
+			return Text.get(use, "hud.boss.pulses", { n = c.pulses })
+		end
+		return Time.format(if c.mode == "none" then use(limitLeft) else c.seconds)
+	end)
+	local portraitKey = scope:Computed(function(use): string?
+		local b = use(boss)
+		local own = if type(b) == "table" and type(b.id) == "string" then UiArt.boss(b.id) else nil
+		-- round 3: until his portrait is loaded the boss sign stands there, not his initial
+		UiArtState.ensureKey(own)
+		return if UiArtState.ready(use, own) then own else UiArt.hudIcon("md_boss")
+	end)
+	local initial = scope:Computed(function(use): string
+		return string.sub(use(name), 1, 1)
 	end)
 	local cast = scope:Computed(function(use): CastLine.Cast?
 		local b = use(boss)
@@ -525,16 +543,8 @@ local function BossBar(scope: Scope, props: Props): Instance
 					return use(layout).medal.w
 				end),
 				Ring = ring,
-				Key = scope:Computed(function(use): string?
-					local b = use(boss)
-					local own = if type(b) == "table" and type(b.id) == "string" then UiArt.boss(b.id) else nil
-					-- round 3: until his portrait is loaded the boss sign stands there, not his initial
-					UiArtState.ensureKey(own)
-					return if UiArtState.ready(use, own) then own else UiArt.hudIcon("md_boss")
-				end),
-				Glyph = scope:Computed(function(use): string
-					return string.sub(use(name), 1, 1)
-				end),
+				Key = portraitKey,
+				Glyph = initial,
 				Glow = scope:Computed(function(use): Color3?
 					return if use(enraged) then Theme.Iron.Danger else nil
 				end),
@@ -572,13 +582,7 @@ local function BossBar(scope: Scope, props: Props): Instance
 						Position = UDim2.new(0, 2, 0.5, -15),
 						Size = UDim2.new(1, -4, 0, 20),
 						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							local c = use(clock)
-							if c.mode == "pulse" then
-								return Text.get(use, "hud.boss.pulses", { n = c.pulses })
-							end
-							return Time.format(c.seconds)
-						end),
+						Text = clockBig,
 						FontFace = Theme.Fonts.Display,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = scope:Computed(function(use): Color3
@@ -629,24 +633,13 @@ local function BossBar(scope: Scope, props: Props): Instance
 		},
 	})
 
-	-- a phone: the HP bar with the name, the share and the phase marks on it, the enrage clock a chip of its own
+	-- a phone (UI review 2, round 4): the PC bar's parts on one plate: the round portrait on its left end, the name in the
+	-- boss's colour over the health with the phase diamonds, the clock its right end
 	local animated = scope:Tween(share, TweenInfo.new(0.25))
-	local clockW = scope:Computed(function(use): number
+	local stripLeft = scope:Computed(function(use): number
 		local size: UDim2 = use(props.Size)
-		return if size.X.Offset >= STRIP_WIDE then STRIP_CLOCK else STRIP_CLOCK_SMALL
+		return size.Y.Offset + 6
 	end)
-	local clockText = scope:Computed(function(use): string
-		local c = use(clock)
-		local short = use(clockW) == STRIP_CLOCK_SMALL
-		if c.mode == "enrage" or c.mode == "fury" then
-			local time = Time.format(if c.mode == "enrage" then c.seconds else 0)
-			return if short then time else Text.get(use, "hud.boss.strip.enrage", { time = time })
-		elseif c.mode == "pulse" then
-			return if short then `×{c.pulses}` else Text.get(use, "hud.boss.strip.fury", { n = c.pulses })
-		end
-		return Time.format(use(limitLeft))
-	end)
-	-- UI review 2, round 3: the name row on the dark plate, the health under it: no letter on the fill or under a mark
 	local function stripMark(index: number): Instance
 		local info = scope:Computed(function(use): TargetHud.Mark?
 			local d = use(def)
@@ -654,33 +647,64 @@ local function BossBar(scope: Scope, props: Props): Instance
 		end)
 		return scope:New("Frame")({
 			Name = `Phase{index}`,
-			AnchorPoint = Vector2.new(0.5, 1),
+			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = scope:Computed(function(use): UDim2
 				local m = use(info)
-				return UDim2.fromScale(if m then m.at else 0, 1)
+				return UDim2.fromScale(if m then m.at else 0, 0.5)
 			end),
-			Size = UDim2.new(0, 3, 1, 0),
+			Size = UDim2.fromOffset(STRIP_MARK, STRIP_MARK),
+			Rotation = 45,
 			BorderSizePixel = 0,
 			Visible = scope:Computed(function(use): boolean
 				return use(info) ~= nil
 			end),
 			BackgroundColor3 = scope:Computed(function(use): Color3
 				local m = use(info)
-				return if m and m.next then Theme.Brass.Bright else Theme.Iron.TextMuted
+				return if m and m.next then Theme.Brass.Bright else Theme.Iron.Sunken
 			end),
-			ZIndex = 3,
+			ZIndex = 4,
+			[Children] = scope:New("UIStroke")({
+				Thickness = 1,
+				Color = scope:Computed(function(use): Color3
+					local m = use(info)
+					return if m and m.next then Theme.Brass.Dark else Theme.Brass.Line
+				end),
+			}),
 		})
 	end
-	-- "2/3" beside the share
+	-- "2/3" beside the share, where the strip has the room (the diamonds say it too)
 	local phaseShort = scope:Computed(function(use): string
 		local b = use(boss)
 		local d = use(def)
-		return if d and type(b) == "table" then `{b.phase or 1}/{#d.phases + 1}` else ""
+		local size: UDim2 = use(props.Size)
+		return if d and type(b) == "table" and size.X.Offset >= STRIP_WIDE then `{b.phase or 1}/{#d.phases + 1}` else ""
 	end)
 	local nameRoom = scope:Computed(function(use): number
 		local size: UDim2 = use(props.Size)
-		return size.X.Offset - use(clockW) - STRIP_GAP - STRIP_SHARE - STRIP_PHASE - 16
+		local phaseRoom = if use(phaseShort) ~= "" then STRIP_PHASE else 0
+		return size.X.Offset - use(stripLeft) - STRIP_CLOCK - STRIP_SHARE - phaseRoom - 14
 	end)
+	-- a name too long for the row loses its epithet ("Morvane, Queen of the Crypts" -> "Morvane")
+	local stripName = scope:Computed(function(use): string
+		local whole = use(name)
+		if TextMeasure.width(use, whole, Theme.Fonts.Display, Theme.TextSize.Tiny) <= use(nameRoom) then
+			return whole
+		end
+		return string.match(whole, "^([^,]+),") or whole
+	end)
+	local function rowText(props2: { [string]: any }): Instance
+		local label: { [any]: any } = {
+			BackgroundTransparency = 1,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Tiny,
+			TextColor3 = Theme.Iron.Text,
+			ZIndex = 3,
+		}
+		for key, value in props2 do
+			label[key] = value
+		end
+		return scope:New("TextLabel")(label)
+	end
 	local strip = scope:New("Frame")({
 		Name = "Strip",
 		Size = UDim2.fromScale(1, 1),
@@ -688,119 +712,181 @@ local function BossBar(scope: Scope, props: Props): Instance
 		Visible = compact,
 		[Children] = {
 			scope:New("Frame")({
-				Name = "Bar",
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, -(use(clockW) + STRIP_GAP), 1, 0)
+				Name = "Plate",
+				-- under the portrait's middle, so it sits on the plate's end
+				Position = scope:Computed(function(use): UDim2
+					local size: UDim2 = use(props.Size)
+					return UDim2.fromOffset(size.Y.Offset / 2, 0)
 				end),
-				BackgroundColor3 = Theme.Iron.Sunken,
+				Size = scope:Computed(function(use): UDim2
+					local size: UDim2 = use(props.Size)
+					return UDim2.new(1, -size.Y.Offset / 2, 1, 0)
+				end),
+				BackgroundColor3 = Theme.Iron.Surface,
+				BackgroundTransparency = Theme.HudAlpha,
 				[Children] = {
-					scope:New("UICorner")({ CornerRadius = UDim.new(0, 6) }),
-					scope:New("UIStroke")({ Color = ring, Thickness = 1.5 }),
-					scope:New("Frame")({
-						Name = "Fill",
-						AnchorPoint = Vector2.new(0, 1),
-						Position = UDim2.new(0, 3, 1, -3),
-						Size = scope:Computed(function(use): UDim2
-							local s = use(animated)
-							return UDim2.new(s, -6 * s, 0, STRIP_BAR)
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = Theme.Stroke.Normal,
+						Color = scope:Computed(function(use): Color3
+							return if use(enraged) then Theme.Iron.Danger else Theme.Brass.Line
 						end),
-						BackgroundColor3 = scope:Computed(function(use): Color3
-							return if use(shielded) then Theme.Resource.Shield else Theme.Resource.Hp
-						end),
-						[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
 					}),
-					scope:New("Frame")({
-						Name = "Marks",
-						AnchorPoint = Vector2.new(0, 1),
-						Position = UDim2.new(0, 3, 1, -3),
-						Size = UDim2.new(1, -6, 0, STRIP_BAR),
-						BackgroundTransparency = 1,
-						ZIndex = 3,
-						[Children] = { stripMark(1), stripMark(2), stripMark(3) },
-					}),
-					scope:New("TextLabel")({
-						Name = "Phase",
-						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.new(1, -(8 + STRIP_SHARE), 0, 1),
-						Size = UDim2.new(0, STRIP_PHASE, 1, -(STRIP_BAR + 4)),
-						BackgroundTransparency = 1,
-						Text = phaseShort,
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Iron.Heading,
-						TextXAlignment = Enum.TextXAlignment.Right,
-						ZIndex = 3,
-					}),
-					scope:New("TextLabel")({
+				},
+			}),
+			scope:New("Frame")({
+				Name = "Rows",
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(use(stripLeft), 0)
+				end),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, -(use(stripLeft) + STRIP_CLOCK + 6), 1, 0)
+				end),
+				BackgroundTransparency = 1,
+				ZIndex = 2,
+				[Children] = {
+					rowText({
 						Name = "Title",
-						Position = UDim2.fromOffset(8, 1),
-						Size = UDim2.new(1, -(16 + STRIP_SHARE + STRIP_PHASE), 1, -(STRIP_BAR + 4)),
-						BackgroundTransparency = 1,
-						Text = name,
-						FontFace = Theme.Fonts.BodyBold,
+						Position = UDim2.fromOffset(0, 2),
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.fromOffset(math.max(0, use(nameRoom)), STRIP_ROW)
+						end),
+						Text = stripName,
+						FontFace = Theme.Fonts.Display,
 						TextSize = scope:Computed(function(use): number
 							return TextMeasure.fitSize(
 								use,
-								use(name),
-								Theme.Fonts.BodyBold,
+								use(stripName),
+								Theme.Fonts.Display,
 								Theme.TextSize.Small,
 								Theme.TextSize.Tiny,
 								use(nameRoom)
 							)
 						end),
-						TextColor3 = Theme.Iron.Text,
-						TextStrokeColor3 = Theme.Iron.Surface,
-						TextStrokeTransparency = 0.2,
+						TextColor3 = scope:Computed(function(use): Color3
+							return if use(enraged) then Theme.Iron.Danger else Theme.Plate.Boss
+						end),
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
-						ZIndex = 3,
 					}),
-					scope:New("TextLabel")({
+					rowText({
+						Name = "Phase",
+						AnchorPoint = Vector2.new(1, 0),
+						Position = UDim2.new(1, -STRIP_SHARE, 0, 2),
+						Size = UDim2.fromOffset(STRIP_PHASE, STRIP_ROW),
+						Text = phaseShort,
+						TextColor3 = Theme.Iron.Heading,
+						TextXAlignment = Enum.TextXAlignment.Right,
+					}),
+					rowText({
 						Name = "Percent",
 						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.new(1, -8, 0, 1),
-						Size = UDim2.new(0, STRIP_SHARE, 1, -(STRIP_BAR + 4)),
-						BackgroundTransparency = 1,
+						Position = UDim2.new(1, 0, 0, 2),
+						Size = UDim2.fromOffset(STRIP_SHARE, STRIP_ROW),
 						Text = percent,
-						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Iron.Text,
-						TextStrokeColor3 = Theme.Iron.Surface,
-						TextStrokeTransparency = 0.2,
 						TextXAlignment = Enum.TextXAlignment.Right,
+					}),
+					scope:New("Frame")({
+						Name = "Health",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.new(0, 0, 1, -4),
+						Size = UDim2.new(1, 0, 0, STRIP_BAR),
+						BackgroundColor3 = Theme.Resource.Track,
 						ZIndex = 3,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }) :: any,
+							scope:New("UIStroke")({ Color = Theme.Brass.Line, Thickness = Theme.Stroke.Thin }),
+							scope:New("Frame")({
+								Name = "Fill",
+								Size = scope:Computed(function(use): UDim2
+									return UDim2.fromScale(use(animated), 1)
+								end),
+								BackgroundColor3 = scope:Computed(function(use): Color3
+									return if use(shielded) then Theme.Resource.Shield else Theme.Resource.Hp
+								end),
+								ZIndex = 3,
+								[Children] = {
+									scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
+									scope:New("UIGradient")({
+										Rotation = 90,
+										Color = ColorSequence.new(
+											Theme.Plain,
+											Theme.mix(Theme.Plain, Theme.Shade, 0.3)
+										),
+									}),
+								},
+							}),
+							stripMark(1),
+							stripMark(2),
+							stripMark(3),
+						},
 					}),
 					CastLine(scope, {
 						Name = "Cast",
 						Cast = cast,
-						Size = UDim2.fromScale(1, 1),
-						ZIndex = 4,
+						Position = UDim2.fromOffset(0, 2),
+						Size = UDim2.new(1, 0, 1, -4),
+						ZIndex = 5,
 					}),
 				},
 			}),
-			scope:New("TextLabel")({
+			Medallion(scope, {
+				Name = "Portrait",
+				Size = scope:Computed(function(use): number
+					local size: UDim2 = use(props.Size)
+					return size.Y.Offset
+				end),
+				Ring = ring,
+				Thickness = Theme.Stroke.Normal,
+				Key = portraitKey,
+				Glyph = initial,
+				ZIndex = 4,
+			}),
+			-- the clock: the plate's right end, behind a thin line
+			scope:New("Frame")({
 				Name = "Clock",
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.fromScale(1, 0),
-				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(0, use(clockW), 1, 0)
-				end),
-				BackgroundColor3 = Theme.Iron.Surface,
-				BackgroundTransparency = Theme.HudAlpha,
-				Text = clockText,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = scope:Computed(function(use): Color3
-					return warnColor(use(clockLevel))
-				end),
+				Size = UDim2.new(0, STRIP_CLOCK, 1, 0),
+				BackgroundTransparency = 1,
+				ZIndex = 3,
 				[Children] = {
-					scope:New("UICorner")({ CornerRadius = UDim.new(0, 6) }),
-					scope:New("UIStroke")({
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Thickness = Theme.Stroke.Thin,
-						Color = scope:Computed(function(use): Color3
-							local level = use(clockLevel)
-							return if level == "none" then Theme.Brass.Line else warnColor(level)
+					scope:New("Frame")({
+						Name = "Line",
+						Position = UDim2.fromOffset(0, 6),
+						Size = UDim2.new(0, 1, 1, -12),
+						BackgroundColor3 = Theme.Brass.Line,
+						BorderSizePixel = 0,
+						ZIndex = 3,
+					}),
+					rowText({
+						Name = "Big",
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.fromOffset(1, if use(clockSmall) ~= "" then 3 else 10)
+						end),
+						Size = UDim2.new(1, -1, 0, 20),
+						Text = clockBig,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = scope:Computed(function(use): Color3
+							return warnColor(use(clockLevel))
+						end),
+					}),
+					rowText({
+						Name = "Small",
+						Position = UDim2.fromOffset(1, 21),
+						Size = UDim2.new(1, -1, 0, 15),
+						Text = clockSmall,
+						TextSize = scope:Computed(function(use): number
+							return TextMeasure.fitSize(
+								use,
+								use(clockSmall),
+								Theme.Fonts.BodyBold,
+								Theme.TextSize.Tiny,
+								11,
+								STRIP_CLOCK - 6
+							)
 						end),
 					}),
 				},

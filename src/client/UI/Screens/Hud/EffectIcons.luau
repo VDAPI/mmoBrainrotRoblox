@@ -394,16 +394,18 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 					[Children] = CooldownDial(scope, { Fraction = wipe, Corner = Theme.Corner.Small, ZIndex = 3 }),
 				}),
 				-- the rim drawn in code: 2 px green rounded / 3 px red with cut corners
-				if framed
-					then nil
-					else scope:New("UIStroke")({
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Color = rim,
-						Thickness = scope:Computed(function(use): number
-							return if use(isGood) then Theme.Stroke.Normal else Theme.Stroke.Thick
-						end),
-						Transparency = alpha,
-					}) :: any,
+				-- round 4: a good one always has it (the drawn frame's green was too dark to read as good)
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Enabled = scope:Computed(function(use): boolean
+						return not framed or use(isGood)
+					end),
+					Color = rim,
+					Thickness = scope:Computed(function(use): number
+						return if use(isGood) then Theme.Stroke.Normal else Theme.Stroke.Thick
+					end),
+					Transparency = alpha,
+				}) :: any,
 				if framed
 					then nil
 					else scope:New("Frame")({
@@ -418,7 +420,6 @@ local function EffectIcons(scope: Scope, props: Props): Instance
 						ZIndex = 4,
 						[Children] = { wedge(0, 0), wedge(1, 0), wedge(0, 1), wedge(1, 1) },
 					}) :: any,
-				frameImage(true) :: any,
 				frameImage(false) :: any,
 				-- a lasting marker (no time): a thin light ring outside the rim
 				scope:New("Frame")({

@@ -138,7 +138,7 @@ local SHIELD_ANGLE = 45
 -- the row under the medallion: the game clock and the area plate, centred under the disc
 local ROW_Y = INSET + OUTER + 6
 local PLATE_W, PLATE_H = 186, 26
-local ROW_GAP = 6
+local ROW_GAP = 0 -- UI review 2, round 4: one plate, the clock its left end
 local PLATE_LEAST = 80
 local CHIP_PAD = 6
 local ZOOMS = { 0.25, 0.4, 0.6, 0.9 }
@@ -1939,6 +1939,10 @@ local function Minimap(scope: Scope, props: Props): Instance
 		local whole = use(plateW) + (if clockW > 0 then clockW + ROW_GAP else 0)
 		return math.min(FRAME_W, CX + whole / 2)
 	end)
+	-- the clock's part of the plate
+	local clockPart = scope:Computed(function(use): number
+		return GameClock.width(use, use(mapId))
+	end)
 	local plate = scope:New("Frame")({
 		Name = "AreaPlate",
 		AnchorPoint = Vector2.new(1, 0),
@@ -1946,7 +1950,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			return UDim2.fromOffset(use(rowRight), ROW_Y)
 		end),
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(use(plateW), PLATE_H)
+			return UDim2.fromOffset(use(plateW) + use(clockPart), PLATE_H)
 		end),
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
@@ -1960,11 +1964,25 @@ local function Minimap(scope: Scope, props: Props): Instance
 				Thickness = Theme.Stroke.Thin,
 				Color = Theme.Brass.Line,
 			}),
+			scope:New("Frame")({
+				Name = "ClockLine",
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(use(clockPart), 5)
+				end),
+				Size = UDim2.new(0, 1, 1, -10),
+				BackgroundColor3 = Theme.Brass.Line,
+				BorderSizePixel = 0,
+				Visible = scope:Computed(function(use): boolean
+					return use(clockPart) > 0
+				end),
+			}),
 			-- the name: a fixed size, cut with "…" (the tooltip holds it whole), its profile's picture before it
 			ArtIcon(scope, {
 				Name = "Sign",
 				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(0, CHIP_PAD, 0.5, 0),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.new(0, use(clockPart) + CHIP_PAD, 0.5, 0)
+				end),
 				Size = UDim2.fromOffset(PLATE_SIGN, PLATE_SIGN),
 				Visible = scope:Computed(function(use): boolean
 					return use(plateSign) ~= nil
@@ -1987,13 +2005,16 @@ local function Minimap(scope: Scope, props: Props): Instance
 				Name = "MapName",
 				BackgroundTransparency = 1,
 				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(CHIP_PAD + 2 + signRoom(use), 0)
+					return UDim2.fromOffset(use(clockPart) + CHIP_PAD + 2 + signRoom(use), 0)
 				end),
 				Size = scope:Computed(function(use): UDim2
 					local chip = use(chipW)
 					return UDim2.new(
 						1,
-						-(CHIP_PAD + 2) - signRoom(use) - (if chip > 0 then chip + 2 * 4 else CHIP_PAD),
+						-use(clockPart)
+							- (CHIP_PAD + 2)
+							- signRoom(use)
+							- (if chip > 0 then chip + 2 * 4 else CHIP_PAD + 2),
 						1,
 						0
 					)
@@ -2116,6 +2137,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 	end)
 	local clock = GameClock.new(scope, {
 		Hidden = labelsCovered,
+		-- PC and a tablet: on the area's plate
+		Bare = PhoneLayout.Pick(scope, false, true),
+		ZIndex = 2,
 		-- UI review 2: one shape with the area's plate beside it
 		Height = PhoneLayout.Pick(scope, GameClock.HEIGHT, PLATE_H),
 		AnchorPoint = scope:Computed(function(use): Vector2

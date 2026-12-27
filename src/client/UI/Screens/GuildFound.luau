@@ -21,6 +21,7 @@ local GuildSkills = require(ReplicatedStorage.Shared.Data.GuildSkills)
 local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
+local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -39,13 +40,18 @@ local Rules = GuildSkills.Rules
 local INPUT_ROW = 74 -- the box and the error line under it
 local TAG_WIDTH = 170
 local PREVIEW_WIDTH = 240
-local PREVIEW_HEIGHT = 220
-local BANNER = 110
+local PREVIEW_HEIGHT, PREVIEW_HEIGHT_PHONE = 262, 220
+local BANNER, BANNER_PHONE = 150, 110
+local TILE = 60 -- PC: an emblem or a colour (a phone: Theme.Size.MinTouch)
+local FOUND = 240 -- the button
 
 local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 	local name = scope:Value("")
 	local tag = scope:Value("")
 	local busy = scope:Value(false)
+	local compact = Fusion.peek(PhoneLayout.Compact)
+	local tile = if compact then Theme.Size.MinTouch else TILE
+	local banner = if compact then BANNER_PHONE else BANNER
 	local emblem = scope:Value(GuildBanners.DEFAULT_EMBLEM)
 	local colour = scope:Value(GuildBanners.DEFAULT_COLOUR)
 	local level = State.Value({ "character", "level" })
@@ -81,6 +87,20 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			and use(tagError) == nil
 			and use(levelOk)
 			and use(goldOk)
+	end)
+
+	-- why "Found the guild" is grey when the level and the gold are there (those stand at the left)
+	local missing = scope:Computed(function(use): string
+		if not (use(levelOk) and use(goldOk)) then
+			return ""
+		elseif use(name) == "" then
+			return Text.get(use, "guild.found.needName")
+		elseif use(nameError) then
+			return use(nameError) :: string
+		elseif use(tag) == "" then
+			return Text.get(use, "guild.found.needTag")
+		end
+		return use(tagError) or ""
 	end)
 
 	local function requirement(
@@ -140,7 +160,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 				buttons,
 				scope:New("TextButton")({
 					LayoutOrder = i,
-					Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
+					Size = UDim2.fromOffset(tile, tile),
 					AutoButtonColor = false,
 					BackgroundColor3 = if isColour then Theme.tint(item.hex) else Theme.Paper.Raised,
 					Text = "",
@@ -175,7 +195,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 		end
 		return scope:New("Frame")({
 			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch + 6),
+			Size = UDim2.new(1, 0, 0, tile + 6),
 			BackgroundTransparency = 1,
 			[Children] = {
 				scope:New("UIListLayout")({
@@ -197,7 +217,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 		Name = "Preview",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(PREVIEW_WIDTH, PREVIEW_HEIGHT),
+		Size = UDim2.fromOffset(PREVIEW_WIDTH, if compact then PREVIEW_HEIGHT_PHONE else PREVIEW_HEIGHT),
 		BackgroundColor3 = Theme.Paper.Sunken,
 		BackgroundTransparency = 0.35,
 		[Children] = {
@@ -211,7 +231,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 				Name = "Banner",
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.new(0.5, 0, 0, 22),
-				Size = UDim2.fromOffset(BANNER, BANNER),
+				Size = UDim2.fromOffset(banner, banner),
 				BackgroundColor3 = bannerColour,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -230,7 +250,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			}),
 			scope:New("TextLabel")({
 				Name = "Tag",
-				Position = UDim2.fromOffset(10, 22 + BANNER + 10),
+				Position = UDim2.fromOffset(10, 22 + banner + 10),
 				Size = UDim2.new(1, -20, 0, 56),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
@@ -243,9 +263,8 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 				end),
 				FontFace = Theme.Fonts.Display,
 				TextSize = Theme.TextSize.Body, -- the longest name fits a line
-				TextColor3 = bannerColour,
-				TextTransparency = scope:Computed(function(use): number
-					return if use(tag) ~= "" or use(name) ~= "" then 0 else 0.4
+				TextColor3 = scope:Computed(function(use): Color3
+					return Theme.mix(use(bannerColour), Theme.Paper.Text, 0.35) -- red and blue stay readable on the navy
 				end),
 				TextWrapped = true,
 				TextYAlignment = Enum.TextYAlignment.Top,
@@ -321,7 +340,7 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 			[Children] = {
 				scope:New("Frame")({
 					Name = "Needs",
-					Size = UDim2.new(1, -(240 + Theme.Padding.Medium), 1, 0),
+					Size = UDim2.new(0.4, -Theme.Padding.Medium, 1, 0),
 					BackgroundTransparency = 1,
 					[Children] = {
 						scope:New("UIListLayout")({
@@ -332,11 +351,24 @@ local function GuildFound(scope: Scope, onDone: () -> ()): Window.Parts
 						requirement(2, "guild.found.cost", { cost = Format.number(Rules.createCost) }, goldOk),
 					},
 				}),
+				scope:New("TextLabel")({
+					Name = "Missing",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -(FOUND + Theme.Padding.Medium), 0, 0),
+					Size = UDim2.new(0.6, -(FOUND + Theme.Padding.Medium), 1, 0),
+					BackgroundTransparency = 1,
+					Text = missing,
+					TextWrapped = true,
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.Heading,
+					TextXAlignment = Enum.TextXAlignment.Right,
+				}),
 				Button(scope, {
 					Name = "Found",
 					AnchorPoint = Vector2.new(1, 0),
 					Position = UDim2.fromScale(1, 0),
-					Size = UDim2.fromOffset(240, Theme.Size.ButtonHeight),
+					Size = UDim2.fromOffset(FOUND, Theme.Size.ButtonHeight),
 					Variant = "primary",
 					Text = Text.T(scope, "guild.found.button"),
 					Disabled = scope:Computed(function(use): boolean

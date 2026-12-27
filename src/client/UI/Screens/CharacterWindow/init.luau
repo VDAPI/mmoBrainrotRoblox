@@ -78,8 +78,8 @@ local TOUCH_SLOT = GearLayout.BACKPACK.touchSlot
 local TOUCH_GAP = 8
 -- UI review 2: a phone's left column: a short header with the way to the statistics, and all five rows of gear under it
 -- without a scroll
-local NARROW_SLOT = 50
-local NARROW_GAP = 4
+local NARROW_SLOT = 47 -- UI review 2: with the gap the rarity frames stand apart
+local NARROW_GAP = 7
 
 type Chooser = { open: Fusion.Value<boolean>, state: TitleChooser.ChooserState }
 

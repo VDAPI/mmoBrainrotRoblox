@@ -105,6 +105,7 @@ local WIDTH = HudStack.TRACKER -- UI review 2: the column's width
 -- S156: the frame of the tracker around its scrolling body (PC; touch: `header` in the function)
 local HEADER = 28
 local GAP = 3
+local SCROLL_BAR = 4
 local PAD_TOP, PAD_BOTTOM = 6, 8
 local GRIP, GRIP_TOUCH = 22, 30
 local GUIDE_W, GUIDE_H = 76, 26 -- Q-cele: the one "Prowadź" button of the header
@@ -422,7 +423,13 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local nextQuest, ready = QuestLogic.nextMain(q.mainDone or 0, level)
 		if nextQuest and ready then
 			local title = Text.get(use, `quest.{nextQuest.id}.title`)
-			local from = Text.get(use, "quest.tracker.from", { npc = npcNameOf(use, nextQuest.giver) })
+			-- a phone's pill: the name alone fits
+			local npc = npcNameOf(use, nextQuest.giver)
+			local from = Text.get(
+				use,
+				if use(PhoneLayout.Compact) then "quest.tracker.from" else "quest.obj.talk",
+				{ npc = npc }
+			)
 			return { title = title, text = from, progress = nil, tip = `{title}\n{from}`, color = Theme.Mark.Story }
 		end
 		-- the story waits for a level: its entry in the list says so (it stood here too, over the arrow to a side quest)
@@ -1117,7 +1124,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local nextQuest, ready = QuestLogic.nextMain(q.mainDone or 0, level)
 			if nextQuest and ready then
 				local title = Text.get(use, `quest.{nextQuest.id}.title`)
-				local from = Text.get(use, "quest.tracker.from", { npc = npcName(nextQuest.giver) })
+				local from = Text.get(use, "quest.obj.talk", { npc = npcName(nextQuest.giver) })
 				return {
 					key = `next:{nextQuest.id}`,
 					art = UiArt.hudIcon("st_new"),
@@ -1399,10 +1406,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			scope:New("Frame")({
 				Name = "Trim",
 				Position = scope:Computed(function(use): UDim2
-					return UDim2.fromOffset(-10, -use(padTop))
+					return UDim2.fromOffset(-PanelHeader.PAD_LEFT, -use(padTop))
 				end),
 				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 20, 1, use(padTop) + use(padBottom))
+					return UDim2.new(1, PanelHeader.PAD_LEFT + PanelHeader.PAD_RIGHT, 1, use(padTop) + use(padBottom))
 				end),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -1417,8 +1424,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				PaddingBottom = scope:Computed(function(use): UDim
 					return UDim.new(0, use(padBottom))
 				end),
-				PaddingLeft = UDim.new(0, 10),
-				PaddingRight = UDim.new(0, 10),
+				PaddingLeft = UDim.new(0, PanelHeader.PAD_LEFT),
+				PaddingRight = UDim.new(0, PanelHeader.PAD_RIGHT),
 			}),
 			scope:New("Frame")({
 				Name = "Header",
@@ -1536,7 +1543,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					return UDim2.fromOffset(0, use(header) + GAP)
 				end),
 				Size = scope:Computed(function(use): UDim2
-					return UDim2.new(1, 0, 0, use(bodyHeight))
+					return UDim2.new(1, SCROLL_BAR, 0, use(bodyHeight)) -- the bar in the padding, the lines to its edge
 				end),
 				Visible = scope:Computed(function(use): boolean
 					return not use(shut)
@@ -1546,9 +1553,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				ScrollingDirection = Enum.ScrollingDirection.Y,
-				ScrollBarThickness = 4,
+				ScrollBarThickness = SCROLL_BAR,
 				ScrollBarImageColor3 = Theme.Iron.Rule,
-				VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
+				VerticalScrollBarInset = Enum.ScrollBarInset.Always,
 				[Children] = {
 					scope:New("UIListLayout")({
 						SortOrder = Enum.SortOrder.LayoutOrder,

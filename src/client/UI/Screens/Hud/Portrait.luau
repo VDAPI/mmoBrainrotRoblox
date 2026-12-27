@@ -32,6 +32,7 @@ local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudCover = require(script.Parent.Parent.Parent.HudCover)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
@@ -75,7 +76,8 @@ local P = table.freeze({
 	rest = 16, -- walka-E's mark after the name (Hud/RestMark)
 	vip = { h = 16, pad = 10, gap = 6 },
 })
-local NUMBER_GROUND = 0.45 -- the soft dark ground under the life's digits
+local NUMBER_GROUND = 0 -- the soft dark ground under the life's digits
+local WINDOW_OVER = 12 -- screen px of the life bar a window may touch before the portrait steps out of sight
 local OUTLINE = 1.5 -- the dark outline of a text without a panel
 -- A worn frame cosmetic (Components/PortraitFrame draws it 1.4 times its tile) is scaled to the bust's place.
 local FRAMED = 2 * P.bust.x / (P.bust.tile * CosmeticRules.FRAME_ART)
@@ -652,7 +654,8 @@ end
 local function classLevel(
 	scope: Scope,
 	class: Fusion.Computed<Classes.ClassDef?>,
-	level: Fusion.Computed<number>
+	level: Fusion.Computed<number>,
+	bustShown: Fusion.Value<boolean>
 ): Instance
 	local c = P.class
 	local capsule = plate(
@@ -669,12 +672,18 @@ local function classLevel(
 		Size = UDim2.fromOffset(c.emblem, c.emblem),
 		ZIndex = 3,
 		Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
+		-- until the bust loads the big emblem stands over the capsule: the level alone
+		Visible = bustShown,
 	}).Parent =
 		capsule
 	scope:New("TextLabel")({
 		Name = "Level",
-		Position = UDim2.fromOffset(c.emblem - 2, 0),
-		Size = UDim2.new(1, -c.emblem - 2, 1, 0),
+		Position = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(if use(bustShown) then c.emblem - 2 else 0, 0)
+		end),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, if use(bustShown) then -c.emblem - 2 else 0, 1, 0)
+		end),
 		BackgroundTransparency = 1,
 		Text = scope:Computed(function(use): string
 			return tostring(use(level))
@@ -867,7 +876,7 @@ local function Portrait(scope: Scope, props: Props?): Instance
 					}),
 				},
 			}),
-			classLevel(scope, class, level),
+			classLevel(scope, class, level, bustShown),
 			-- the dark contour under the Auto button (Hud/AutoGroup draws the button itself, over the portrait)
 			scope:New("Frame")({
 				Name = "AutoEdge",
@@ -896,6 +905,11 @@ local function Portrait(scope: Scope, props: Props?): Instance
 		} :: any,
 	}) :: GuiObject
 	-- HUD R02 dostosowanie: the player may move and scale it (never hide it: Logic/HudLayout SPECS)
+	-- round 4: a window that has no room beside the bars hides the whole portrait (their cut ends looked out of it)
+	local over = HudCover.covered(scope, hpBar, WINDOW_OVER)
+	scope:Observer(over):onBind(function()
+		root.Visible = not Fusion.peek(over)
+	end)
 	HudSlots.bind(scope, "portrait", root)
 	return root
 end

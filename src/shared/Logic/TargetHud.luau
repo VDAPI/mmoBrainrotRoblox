@@ -38,7 +38,7 @@ TargetHud.LOW_NAME_H = 16
 TargetHud.LOW_BAR_H = 15
 -- Lower still (a phone's line under the boss strip, Logic/PhoneHud.BOSS.target): one row, the name's share of it.
 TargetHud.LINE_H = 36
-TargetHud.LINE_NAME = 0.61
+TargetHud.LINE_NAME = 0.72
 -- The boss bar: the medallions' sides, the plate's inset from the bar's top, the rows on it.
 TargetHud.BOSS_MEDAL = 72
 TargetHud.BOSS_CLOCK = 56

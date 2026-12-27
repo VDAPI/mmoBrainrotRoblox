@@ -40,7 +40,9 @@ local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudAnchors = require(script.Parent.Parent.UI.HudAnchors)
+local HudCover = require(script.Parent.Parent.UI.HudCover)
 local HudSlots = require(script.Parent.Parent.UI.HudSlots)
+local HudStack = require(ReplicatedStorage.Shared.Logic.HudStack)
 local GuidePointer = require(script.Parent.GuidePointerController)
 local LootController = require(script.Parent.LootController)
 local ItemText = require(script.Parent.Parent.UI.ItemText)
@@ -472,12 +474,18 @@ local function tick()
 	end
 	-- Studio check of phase 4: the toasts keep clear of the tile (UI/TopBandState.Keep, in screen pixels)
 	local origin = root.AbsolutePosition
-	TopBandState.keep({
+	local tile = {
 		left = origin.X + math.floor(x) * factor,
 		top = origin.Y + math.floor(y) * factor,
 		right = origin.X + (math.floor(x) + bw) * factor,
 		bottom = origin.Y + (math.floor(y) + bh) * factor,
-	})
+	}
+	-- UI review 2, round 4: the tile lies under the windows: one that covers a part of it hides it whole
+	local covered = false
+	for _, window in Fusion.peek(HudCover.Rects) do
+		covered = covered or HudStack.covers(tile, window, 0)
+	end
+	TopBandState.keep(if covered then nil else tile)
 	if not sameArrow(Fusion.peek(arrow), a) then
 		arrow:set(a)
 	end
@@ -485,7 +493,7 @@ local function tick()
 		outline:set(rect)
 	end
 	GuidePointerController.Set("tutorial", spec)
-	visible:set(true)
+	visible:set(not covered)
 end
 
 function TutorialController.Init(registry)

@@ -20,6 +20,7 @@ local GearLayout = require(ReplicatedStorage.Shared.Logic.GearLayout)
 local Reroll = require(script.Reroll)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
+local Theme = require(script.Parent.Parent.Theme)
 local Upgrade = require(script.Upgrade)
 local Window = require(script.Parent.Parent.Components.Window)
 
@@ -42,9 +43,11 @@ export type Props = {
 
 local SMITH_TABS: { string } = { "upgrade", "reroll", "effect", "dismantle" }
 local CRAFTER_TABS: { string } = { "craft", "dismantle" }
+local TAB = 240 -- a tab's width (Components/Tabs)
 
 -- A tab's view and the row it puts in the window's footer.
-export type View = { View: Instance, Footer: Fusion.Child }
+-- `Head`: a small switch at the right end of the tab row.
+export type View = { View: Instance, Footer: Fusion.Child, Head: Instance? }
 
 local function BlacksmithWindow(scope: Scope, props: Props): Window.Parts
 	local smith = props.Mode == "smith"
@@ -55,13 +58,13 @@ local function BlacksmithWindow(scope: Scope, props: Props): Window.Parts
 			tab = ids[1]
 		end
 		if tab == "upgrade" then
-			return Upgrade(s, { Target = props.UpgradeTarget })
+			return Upgrade(s, { Target = props.UpgradeTarget }) :: any
 		elseif tab == "reroll" then
-			return Reroll(s, { Target = props.RerollTarget, ShowModal = props.ShowModal })
+			return Reroll(s, { Target = props.RerollTarget, ShowModal = props.ShowModal }) :: any
 		elseif tab == "effect" then
-			return Effect(s, { Target = props.EffectTarget, ShowModal = props.ShowModal })
+			return Effect(s, { Target = props.EffectTarget, ShowModal = props.ShowModal }) :: any
 		elseif tab == "dismantle" then
-			return Dismantle(s, props.ShowModal)
+			return Dismantle(s, props.ShowModal) :: any
 		end
 		return Craft(s, props.Mode)
 	end)
@@ -73,8 +76,19 @@ local function BlacksmithWindow(scope: Scope, props: Props): Window.Parts
 	local content = {
 		Tabs(scope, {
 			Selected = props.Tab,
-			Scroll = true, -- four tabs (a phone scrolls them sideways)
+			Scroll = smith, -- four tabs (a phone scrolls them sideways)
 			Tabs = tabs,
+		}),
+		scope:New("Frame")({
+			Name = "Head",
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.fromScale(1, 0),
+			Size = UDim2.new(1, -(2 * TAB + 3 * GearLayout.GAP), 0, Theme.Size.TabHeight),
+			BackgroundTransparency = 1,
+			Visible = not smith,
+			[Children] = scope:Computed(function(use): Instance?
+				return use(view).Head
+			end) :: any,
 		}),
 		scope:New("Frame")({
 			Name = "Content",

@@ -53,7 +53,7 @@ export type Props = {
 local LIST_WIDTH = 320
 local ROW = 64
 local PREVIEW = 210
-local UNDER = 158 -- a mount not owned yet: its name, numbers, source and "Guide me" under the preview
+local UNDER = 134 -- a mount not owned yet: its name, numbers and "Guide me" under the preview
 -- the preview's camera: 13 studs out and 2.4 above the point it looks at (the hooves on the ground at y 0)
 local MOUNT_LOOK_AT = Vector3.new(0, 2.6, 0)
 local MOUNT_PITCH = math.atan(2.4 / 13)
@@ -150,6 +150,16 @@ local function swatch(s: Scope, def: MountData.MountDef, dim: boolean): Instance
 	})
 end
 
+-- The chosen row's brass frame.
+local function pickedFrame(s: Scope, on: boolean): Instance
+	return s:New("UIStroke")({
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Color = Theme.Brass.Frame,
+		Thickness = Theme.Stroke.Normal,
+		Enabled = on,
+	})
+end
+
 local function line(
 	s: Scope,
 	order: number,
@@ -241,6 +251,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 				end,
 				[Children] = {
 					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					pickedFrame(s, current == item.id),
 					swatch(s, def, false),
 					s:New("TextLabel")({
 						Position = UDim2.fromOffset(ROW + 2, 6),
@@ -303,6 +314,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 				end,
 				[Children] = {
 					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					pickedFrame(s, current == def.id),
 					swatch(s, def, true),
 					s:New("TextLabel")({
 						Position = UDim2.fromOffset(ROW + 2, 6),
@@ -487,7 +499,7 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 			end
 		end
 		if not owned then
-			table.insert(out, line(s, 6, sourceText(use, def), Theme.Paper.Heading))
+			-- where it comes from stands on its row in the list
 			local guide = props.Guide(def)
 			if guide then
 				table.insert(

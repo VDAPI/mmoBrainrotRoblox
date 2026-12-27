@@ -153,7 +153,7 @@ PhoneHud.CHIP = table.freeze({ w = 52, h = 52 }) -- walka-G: 44 pt on the screen
 PhoneHud.M_LEFT = 284 -- walka-G: 12 to the left (the stack ends at 276) for the 52-wide "⋯"
 PhoneHud.M_TOP = 80 -- UI review 2, round 2: right under the 68-px target frame (was 104)
 PhoneHud.M_BOTTOM = 222 -- walka-G: the guide bar 52 high (44 pt), right under the cast line
-PhoneHud.M_RIGHT = 74 -- past the minimap's width: the drawer button (52), its gap (14) and 8
+PhoneHud.M_RIGHT = 78 -- past the minimap's width: the drawer button (52), its gap (14) and 12 (10 points)
 
 -- Widths of the elements that change on a phone.
 PhoneHud.TARGET_WIDTH = 220
@@ -161,7 +161,7 @@ PhoneHud.TARGET_WIDTH = 220
 PhoneHud.MONSTER_WIDTH = 296
 -- With a dungeon boss the boss comes first: his strip at the top of the centre column (`y`, `h`), the target as one low
 -- line under it (`target` tall), then its effect icons over the cast line.
-PhoneHud.BOSS = table.freeze({ y = 8, h = 34, gap = 8, target = 32 })
+PhoneHud.BOSS = table.freeze({ y = 8, h = 40, gap = 8, target = 26 })
 PhoneHud.CASTBAR_WIDTH = 220
 PhoneHud.NAVBAR_WIDTH = 236
 -- Every item of the stack ends 6 px left of the '+N' chip, so it can stand beside the chip in the stack's last line:
@@ -310,7 +310,16 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 			round = true,
 			control = true,
 		},
-		page = { edge = "br", x = PAGE.x, y = PAGE.y, w = PAGE.w, h = PAGE.h, touch = true, control = true },
+		page = {
+			edge = "br",
+			x = PAGE.x,
+			y = PAGE.y,
+			w = PAGE.w,
+			h = PAGE.h,
+			touch = true,
+			round = true,
+			control = true,
+		},
 		targetButton = {
 			edge = "br",
 			x = TARGET_BUTTON.x,
@@ -318,6 +327,7 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 			w = TARGET_BUTTON.w,
 			h = TARGET_BUTTON.h,
 			touch = true,
+			round = true,
 			control = true,
 		},
 		mail = { edge = "br", x = MAIL.x, y = MAIL.y, w = MAIL.w, h = MAIL.h, touch = true },

@@ -289,6 +289,14 @@ end
 
 local openWindow: (id: string, offset: Vector2?) -> ()
 
+-- The portrait's right edge and the line under it (its bars and level badge) in the windows' layer.
+local function portraitEdges(screen: Vector2): (number, number)
+	local k = HudZones.frameScale(screen.X, false)
+	local size = HudZones.FRAME_PC.portrait
+	return HudStack.MARGIN + size.w * k,
+		Fusion.peek(Scale.TopBar) / Scale.get() + HudStack.MARGIN + size.h * k + HudStack.GAP
+end
+
 -- Desktop offsets of a backpack + service pair (Logic/WindowFrame.pair: backpack on the left, service on the right).
 -- UI review 2: on a laptop the pair starts under the portrait, so its bars and level badge stay in sight.
 local function pairOffsets(serviceId: string): (Vector2, Vector2)
@@ -297,13 +305,13 @@ local function pairOffsets(serviceId: string): (Vector2, Vector2)
 	local bag = if inventory then inventory.size else Vector2.zero
 	local other = if service then service.size else Vector2.zero
 	local screen = Fusion.peek(Scale.VirtualSize)
-	local portrait = HudStack.MARGIN + HudZones.FRAME_PC.portrait.h * HudZones.frameScale(screen.X, false)
+	local _, under = portraitEdges(screen)
 	local left, right = WindowFrame.pair(
 		{ w = other.X, h = other.Y },
 		{ w = bag.X, h = bag.Y },
 		screen.X,
 		screen.Y,
-		Fusion.peek(Scale.TopBar) / Scale.get() + portrait + HudStack.GAP
+		under
 	)
 	return Vector2.new(left.x, left.y), Vector2.new(right.x, right.y)
 end
@@ -500,6 +508,13 @@ openWindow = function(id: string, offset: Vector2?)
 		WindowManager.Close(id)
 	end
 	local parts = partsOf(def.build(scope, close))
+	if not offset and not def.frame and not parts.Zoom and not Fusion.peek(Device.Touch) then
+		-- UI review 2: a wide window alone on a laptop leaves the portrait's bars in sight
+		local screen = Fusion.peek(Scale.VirtualSize)
+		local right, under = portraitEdges(screen)
+		local at = WindowFrame.solo({ w = def.size.X, h = def.size.Y }, { w = screen.X, h = screen.Y }, right, under)
+		place:set(Vector2.new(at.x, at.y))
+	end
 	local root = if def.frame
 		then def.frame(scope, {
 			Content = parts.Content,

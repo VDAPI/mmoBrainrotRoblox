@@ -341,6 +341,9 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 				Size = UDim2.new(1, -280, 0, 26),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
+					if not use(active) then
+						return Text.get(use, "vip.status.offer") -- what "Subscribe" buys, for how long
+					end
 					return VipWindow.statusText(use, branch(use(vip)))
 				end),
 				TextWrapped = true,

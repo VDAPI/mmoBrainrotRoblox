@@ -204,7 +204,8 @@ function GearLayout.skillPanelArea(area: Size): Size
 	return { w = area.w - S.tree - S.gutter - 2 * S.pad, h = area.h - S.top - 2 * S.pad }
 end
 
-function GearLayout.skillPanel(area: Size, rows: number, preview: boolean?): SkillPanel
+-- `quiet`: no inactive button has a reason to show, so the lines take its row (UI review 2).
+function GearLayout.skillPanel(area: Size, rows: number, preview: boolean?, quiet: boolean?): SkillPanel
 	local n = math.max(1, rows)
 	local buttonsH = n * GearLayout.BUTTON_SMALL + (n - 1) * GearLayout.GAP
 	local buttons = rect(0, area.h - buttonsH, area.w, area.h)
@@ -212,7 +213,7 @@ function GearLayout.skillPanel(area: Size, rows: number, preview: boolean?): Ski
 	local top = if preview then GearLayout.SKILL.preview + 8 else 0
 	return {
 		preview = if preview then rect(0, 0, area.w, GearLayout.SKILL.preview) else nil,
-		lines = rect(0, top, area.w, reason.top - 4),
+		lines = rect(0, top, area.w, if quiet then reason.bottom - 4 else reason.top - 4),
 		reason = reason,
 		buttons = buttons,
 	}
@@ -308,9 +309,8 @@ GearLayout.CRAFT = table.freeze({
 	compactIcon = 48,
 	gap = 6, -- between the rows
 	inset = 10, -- the list's right padding, clear of its scroll bar
-	forge = 130, -- "Wykuj", `edge` in from the row's right end
+	forge = 176, -- "Wykuj" with its gold inside (six digits, Mythic recipes), `edge` in from the row's right end
 	edge = 8,
-	gold = 104, -- the gold, left of "Wykuj" on the name's line (2026-12-11: six digits, Mythic recipes)
 	-- 2026-12-10: a material chip under the name: its small slot, 3 px, "have/need" (Small 17), `chipGap` apart
 	chipIcon = 28,
 	chipText = 64, -- 2026-12-11: the widest "have/need" a chip takes (chips size to their text)
@@ -321,7 +321,7 @@ GearLayout.CRAFT = table.freeze({
 
 function GearLayout.smithCraft(area: Size): SmithCraft
 	local C = GearLayout.CRAFT
-	local list = rect(0, GearLayout.tabsTop(), area.w, area.h)
+	local list = rect(0, 0, area.w, area.h) -- the slots' switch stands on the window's tab row
 	local h = list.bottom - list.top
 	local compact = h < 2 * C.row + C.gap
 	local row = if compact then C.compactRow else C.row
@@ -337,7 +337,7 @@ function GearLayout.smithCraft(area: Size): SmithCraft
 		rows = math.max(0, math.floor((h + C.gap) / (row + C.gap))),
 		x = x,
 		text = text,
-		name = text - C.gold - C.edge,
+		name = text,
 	}
 end
 
@@ -360,7 +360,7 @@ end
 -- window's footer holds the pager alone (`pager`, in the footer row).
 export type AuctionBrowse = { bar: Rect, results: Rect, search: Rect, pager: Rect }
 
-GearLayout.BROWSE = table.freeze({ bar = 50, gap = 6, search = 120, pageButton = 110 })
+GearLayout.BROWSE = table.freeze({ bar = 50, gap = 6, search = 104, pageButton = 110 })
 
 function GearLayout.auctionBrowse(area: Size): AuctionBrowse
 	local B = GearLayout.BROWSE

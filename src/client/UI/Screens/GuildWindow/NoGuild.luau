@@ -382,9 +382,11 @@ local function NoGuild(scope: Scope, props: Props): Instance
 		scope:New("Frame")({
 			Name = "BoardHead",
 			LayoutOrder = 3,
-			Size = UDim2.new(1, 0, 0, 44),
+			Size = UDim2.new(1, 0, 0, 56),
 			BackgroundTransparency = 1,
 			[Children] = {
+				-- air over the heading, so it belongs to the board under it
+				scope:New("UIPadding")({ PaddingTop = UDim.new(0, 12) }),
 				scope:New("Frame")({
 					Size = UDim2.new(1, -230, 1, 0),
 					BackgroundTransparency = 1,

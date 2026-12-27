@@ -315,10 +315,12 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 		[Children] = {
 			scope:New("Frame")({
 				Name = "Cauldron",
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.fromScale(0, 0.5),
 				Size = UDim2.new(0.5, -14, 1, 0),
 				BackgroundTransparency = 1,
 				[Children] = {
-					-- a tall window: "Warz" stands under the slots, not at the far bottom
+					-- a tall window: the group keeps together in the middle of its half
 					scope:New("UISizeConstraint")({ MaxSize = Vector2.new(math.huge, BREW_H) }),
 					scope:New("Frame")({
 						Name = "Head",
@@ -327,6 +329,7 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 						[Children] = {
 							scope:New("UIListLayout")({
 								FillDirection = Enum.FillDirection.Horizontal,
+								HorizontalAlignment = Enum.HorizontalAlignment.Center,
 								VerticalAlignment = Enum.VerticalAlignment.Center,
 								Padding = UDim.new(0, 8),
 								SortOrder = Enum.SortOrder.LayoutOrder,

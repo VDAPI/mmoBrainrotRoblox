@@ -46,8 +46,8 @@ local Children = Fusion.Children
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local TILE = 64
-local SLOT = 56
-local SLOT_GAP = 6
+local SLOT = 53
+local SLOT_GAP = 9 -- the rarity frames stand apart
 local DOLL_MIDDLE = 120 -- the portrait (class emblem in the player's frame) between the two slot columns
 local DOLL_WIDTH = 2 * SLOT + 2 * SLOT_GAP + DOLL_MIDDLE
 local DOLL_HEIGHT = GearSlots.ROWS * SLOT + (GearSlots.ROWS - 1) * SLOT_GAP
@@ -270,7 +270,7 @@ local function powerCard(s: Scope, use: Fusion.Use, p: any, mine: Mine?, order: 
 	})
 	local titles: { [string]: string } = {
 		damage = "character.card.damage",
-		armor = "profile.tile.armor", -- UI review 2: "Less damage 48,1%", not "Armour −48,1%"
+		armor = "character.card.defense", -- the same word as in the own window
 		life = "character.card.life",
 	}
 	local theirs = ProfileCompare.tiles(vals(p), level)

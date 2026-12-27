@@ -57,6 +57,7 @@ export type CardSpec = {
 	info: UsedAs<string>?, -- 2026-10-21: the full description behind an "i" after the title
 	badge: UsedAs<string>?, -- small green label next to the title (pack bonus)
 	button: Instance?, -- the right side (one button or a frame with two)
+	titleIcon: Instance?, -- a picture right after the title (LayoutOrder 2)
 	buttonWidth: number?, -- width the right side takes (default 190)
 	tooltip: UsedAs<string>?, -- on the whole card (PC: hover, phone: long press)
 	rich: boolean?, -- S123: the subtitle is rich text (an old price struck through)
@@ -196,6 +197,7 @@ function Cards.card(scope: Scope, spec: CardSpec): Instance
 								TextTruncate = Enum.TextTruncate.AtEnd,
 								[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
 							}),
+							spec.titleIcon :: any,
 							info :: any,
 						},
 					}),
