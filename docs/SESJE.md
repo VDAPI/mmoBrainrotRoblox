@@ -19087,7 +19087,14 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 ## 2026-12-27 Garderoba: stroje z bossów regionów
 - 8 nowych strojów, po jednym na klasę z Grimroka (Łąki) i Vaelgratha (Szczyty), mężczyzna i kobieta; brief `docs/zespol/postac/BRIEF-STROJE-BOSSOW.md`.
 - Modele i mapy: `tools/postac/nagrody_boss/*.py`. Dane: `Cosmetics` (`bossWin`), `RewardOutfits`, `HeadB.OUTFIT_STYLES`, `UiArt.STAND_IN`, kafelki `ui_shop_15`. Bez Studio.
+
+## Garderoba: postać na podeście (2026-12-27)
+- `Logic/PreviewStand` + test, `Anim/PreviewRig` (podłoga, pełna pętla gestu bez skoku na końcu), `Wardrobe/Preview` (wyższy podest pod gestem), pozy siadu, klęku i medytacji w `Data/Emotes`. Nieobejrzane w Play.
+
 ## 2026-12-27 Porządek w misjach i panel „Cele”
 - Panel: `Hud/QuestTracker`, `UI/QuestTrack`, `Logic/QuestFocus.tracker`, `Logic/TrackerPlan.bodyMax`, `Logic/QuestGoal.step`; lista przebudowuje się tylko przy zmianie questów, a nie przy każdym zabiciu. Usunięte: `Hud/DailyPanel`, remote `QuestFollow`, „Śledź”.
 - Listy: `UI/NpcQuests`, `NpcDialog`, `QuestJournal`, `WorldMap/Cards`, `SideQuests.future`.
 - Testy: `questfocus`, `trackerplan`, `questterms`, `sidequests`. Bez Studio.
+
+## 2026-12-27 Mira idzie do miejsca prawdziwej Miry
+- `Logic/Companion` (`walksOn`, `meetOf`, faza „meet”), `CompanionService.moveMap`, `Data/Quests/Main` (portal), `Config.Companion.meet*`. Test `companion`. Bez Studio.

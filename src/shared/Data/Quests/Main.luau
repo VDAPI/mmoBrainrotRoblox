@@ -256,8 +256,9 @@ q({
 	reward = { exp = exp(1, 0.4), gold = 100 },
 	barks = { accept = 1, done = 1 },
 	-- Q-pierwsza-godzina (SPOJNE §9 "Mira from the 2nd minute"): Mira comes down to the plaza after the raid and walks
-	-- the player to the gate (a clone of her figure in the city; the real Mira waits on the Meadows' side)
-	companion = Talk.joinAt(Talk.follow("scout_meadows", "city", { 1 }, { join = 1 }), "city.miraPlaza"),
+	-- the player to her post on the Meadows (a clone of her figure; owner 2026-12-27: it goes only where the real Mira
+	-- stands, not at the border)
+	companion = Talk.toMeet(Talk.joinAt(Talk.follow("scout_meadows", "city", { 1 }, { join = 1 }), "city.miraPlaza")),
 })
 q({
 	id = "firstHunt",

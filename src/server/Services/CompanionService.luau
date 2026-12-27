@@ -86,6 +86,7 @@ type Entry = {
 	quest: string,
 	kind: Companion.Kind,
 	def: Quests.CompanionDef,
+	map: string, -- the map it walks on: def.map, with `meet` also the NPC's own one (moveMap)
 	state: Companion.State,
 	model: Model?,
 	humanoid: Humanoid?,
@@ -283,7 +284,7 @@ local function buildRoute(player: Player, entry: Entry)
 		return
 	end
 	local token = entry.token
-	local mapId = entry.def.map
+	local mapId = entry.map
 	task.spawn(function()
 		local points: { NavPath.Point } = {}
 		local offset = offsetOf(mapId)
@@ -429,7 +430,7 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 	model:SetAttribute("CompanionQuest", entry.quest)
 	model:SetAttribute("CompanionPhase", entry.state.phase)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	local ground = groundAt(entry.def.map, point, refOf(entry.def.map, point, { playerRoot(player) }))
+	local ground = groundAt(entry.map, point, refOf(entry.map, point, { playerRoot(player) }))
 	local stand = CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0))
 	if entry.state.mode == "lead" and #entry.state.route >= 2 then
 		-- Q-zasadzki: a leader appears turned the way its route goes (its wagon behind it)
@@ -468,8 +469,8 @@ local function spawnFigure(player: Player, entry: Entry, point: { x: number, z: 
 		if objective and objective.wagon and wagonFolder then
 			local look = Vector3.new(stand.LookVector.X, 0, stand.LookVector.Z)
 			look = if look.Magnitude > 0.1 then look.Unit else Vector3.new(0, 0, -1)
-			local behind = toFlat(stand.Position - look * C.wagonBack, entry.def.map)
-			local floor = groundAt(entry.def.map, behind, stand.Position.Y)
+			local behind = toFlat(stand.Position - look * C.wagonBack, entry.map)
+			local floor = groundAt(entry.map, behind, stand.Position.Y)
 			entry.wagon = QuestWagon.new(wagonFolder, CFrame.lookAt(floor, floor + look), `QuestWagon_{player.UserId}`)
 		end
 	end
@@ -480,7 +481,7 @@ local function teleport(player: Player, entry: Entry, point: { x: number, z: num
 	if not root or not humanoid or not model then
 		return
 	end
-	local ground = groundAt(entry.def.map, point, refOf(entry.def.map, point, { playerRoot(player), root }))
+	local ground = groundAt(entry.map, point, refOf(entry.map, point, { playerRoot(player), root }))
 	model:PivotTo(CFrame.new(ground + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2 + 0.2, 0)))
 	root.AssemblyLinearVelocity = Vector3.zero
 	root.AssemblyAngularVelocity = Vector3.zero
@@ -506,7 +507,7 @@ local function keepUpright(player: Player, entry: Entry, now: number)
 		return
 	end
 	if now - since >= LYING_SECONDS then
-		teleport(player, entry, toFlat(root.Position, entry.def.map))
+		teleport(player, entry, toFlat(root.Position, entry.map))
 		humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
 	end
 end
@@ -619,7 +620,7 @@ local function stand(entry: Entry, face: { x: number, z: number }?)
 	end
 	humanoid:MoveTo(root.Position)
 	if face then
-		local offset = offsetOf(entry.def.map)
+		local offset = offsetOf(entry.map)
 		local look = Vector3.new(face.x + offset.X - root.Position.X, 0, face.z + offset.Z - root.Position.Z)
 		if look.Magnitude > 0.5 then
 			local wanted = CFrame.lookAt(root.Position, root.Position + look)
@@ -653,9 +654,9 @@ local function coverPoints(entry: Entry, def: Ambush.Def): ({ Vector3 }, Vector3
 	local dir = Ambush.direction(nodes, index)
 	local list = {}
 	for _, c in Ambush.covers(node, dir) do
-		table.insert(list, toWorld(c, entry.def.map))
+		table.insert(list, toWorld(c, entry.map))
 	end
-	return list, toWorld(node, entry.def.map), Vector3.new(dir.x, 0, dir.z)
+	return list, toWorld(node, entry.map), Vector3.new(dir.x, 0, dir.z)
 end
 
 -- The cover of every ambush of the escort stands while the player has it (the same bushes for everyone).
@@ -725,7 +726,7 @@ local function startFight(player: Player, entry: Entry)
 	local joined = AmbushService.Join(key, player, {
 		quest = entry.quest,
 		level = quest.level,
-		map = entry.def.map,
+		map = entry.map,
 		def = def,
 		centre = centre,
 		dir = dir,
@@ -830,7 +831,7 @@ local function rollWagon(entry: Entry, moved: number)
 		target = here - forward * back
 		ahead = here - forward * (back - WAGON_LOOK)
 	end
-	local mapId = entry.def.map
+	local mapId = entry.map
 	local ground = groundAt(mapId, toFlat(target :: Vector3, mapId), here.Y)
 	local front = groundAt(mapId, toFlat(ahead :: Vector3, mapId), here.Y)
 	local face = front - ground
@@ -873,6 +874,7 @@ local function create(player: Player, char: Types.CharacterData, want: Companion
 		quest = want.quest,
 		kind = want.kind,
 		def = def,
+		map = def.map,
 		state = Companion.newState(def, from, objective, escortDone),
 		pathIndex = 1,
 		pathAt = 0,
@@ -911,6 +913,9 @@ function CompanionService.Refresh(player: Player)
 		return
 	end
 	local entry = entries[player]
+	if entry and entry.def.meet and entry.model and questActive(char, entry.quest) then
+		return -- it stays until it reaches the NPC's own place (Companion.step "meet"), the objectives done or not
+	end
 	-- where the player stands: a companion that can walk with them there goes first (Logic/Companion.want)
 	local root = playerRoot(player)
 	if not root and entry then
@@ -964,7 +969,7 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 				elseif entry.state.mode == "lead" and not action.hurry then C.speedLead
 				else C.speedFollow
 		end
-		local target = toWorld(point, entry.def.map)
+		local target = toWorld(point, entry.map)
 		if entry.state.mode == "follow" or entry.state.phase == "arrived" or action.repath then
 			followTo(entry, target)
 		else
@@ -994,6 +999,20 @@ local function apply(player: Player, entry: Entry, action: Companion.Action)
 	end
 end
 
+-- Owner 2026-12-27: a companion with `meet` walks on over the border of its NPC's own map. Its flat points are then
+-- relative to that map (the start is moved over; a follower has no others).
+local function moveMap(entry: Entry, mapId: string)
+	if entry.map == mapId or not Companion.walksOn(entry.def, mapId) then
+		return
+	end
+	local old, new = offsetOf(entry.map), offsetOf(mapId)
+	local state = table.clone(entry.state)
+	state.from = { x = state.from.x + old.X - new.X, z = state.from.z + old.Z - new.Z }
+	entry.state = state
+	entry.map = mapId
+	entry.path, entry.pathTarget = nil, nil
+end
+
 local function tick(player: Player, entry: Entry, now: number)
 	local char = PlayerStateService.HasState(player) and character(player)
 	if not char or not questActive(char, entry.quest) then
@@ -1001,6 +1020,7 @@ local function tick(player: Player, entry: Entry, now: number)
 		return
 	end
 	local mapId = mapOf(player, char)
+	moveMap(entry, mapId)
 	local root = playerRoot(player)
 	-- a figure removed from the world or fallen through it: put it back next to the player
 	if entry.model and (not entry.model.Parent or not entry.root or not entry.root.Parent) then
@@ -1015,7 +1035,7 @@ local function tick(player: Player, entry: Entry, now: number)
 		end
 	end
 	if entry.root and root and entry.root.Position.Y < root.Position.Y - FALL_DEPTH then
-		teleport(player, entry, Companion.toward(toFlat(root.Position, entry.def.map), entry.state.from, C.followDist))
+		teleport(player, entry, Companion.toward(toFlat(root.Position, entry.map), entry.state.from, C.followDist))
 	end
 	keepUpright(player, entry, now)
 	-- Q-zasadzki: the fight of the player's escort (the body gone = lost)
@@ -1045,18 +1065,20 @@ local function tick(player: Player, entry: Entry, now: number)
 	local progress = progressOf(char, entry.quest)
 	local finished = quest ~= nil
 		and entry.state.mode == "follow"
+		and not entry.def.meet
 		and Companion.duringDone(entry.def, quest.objectives, progress)
 	local more = quest ~= nil and entry.state.mode == "lead" and Companion.moreAfterEscort(quest, progress)
 	local mode = entry.state.mode
 	local state, action = Companion.step(entry.state, {
-		figure = if figureRoot then toFlat(figureRoot.Position, entry.def.map) else nil,
-		player = if root then toFlat(root.Position, entry.def.map) else { x = 0, z = 0 },
+		figure = if figureRoot then toFlat(figureRoot.Position, entry.map) else nil,
+		player = if root then toFlat(root.Position, entry.map) else { x = 0, z = 0 },
 		alive = root ~= nil and not ResourceService.IsDead(player),
-		sameMap = mapId == entry.def.map,
+		sameMap = mapId == entry.map,
 		moved = moved,
 		inCombat = ResourceService.InCombat(player),
 		now = now,
 		finished = finished,
+		meet = Companion.meetOf(entry.def, entry.map),
 		more = more,
 		hold = entry.fightKey ~= nil,
 		ambushNode = if entry.objective then Ambush.nextNode(entry.objective, entry.won) else nil,

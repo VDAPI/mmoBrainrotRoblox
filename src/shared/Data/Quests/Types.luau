@@ -147,6 +147,8 @@ export type CompanionDef = {
 	map: string, -- one map
 	from: { x: number, z: number }?, -- where it joins (default: the NPC's own place when it stands on `map`)
 	fromAt: string?, -- Q-otwarty-swiat: the Data/QuestPlaces id `from` comes from
+	-- owner 2026-12-27 (follow): it walks on over to the map its NPC stands on and goes only at the NPC's own place
+	meet: boolean?,
 	-- variants of quest.<id>.comp.<event><n>; Q-zasadzki: ambush (the foes jump out), cleared (the ambush is won),
 	-- retreat (back to the last checkpoint)
 	lines: {
