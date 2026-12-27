@@ -57,6 +57,9 @@ local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
+-- Both footer buttons: 4 px of wood above and below them in the footer's row (WindowFrame.FOOTER).
+local FOOTER_BUTTON = UDim2.fromOffset(200, Theme.Size.ButtonHeight - 8)
+
 export type Props = {
 	NpcId: Fusion.UsedAs<string?>,
 	OnService: (service: string) -> (),
@@ -933,56 +936,78 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		return step ~= nil and reply ~= nil and reply.quest == step.quest
 	end)
 
-	-- The footer, right-aligned: [Nie teraz / Wróć / Zamknij]  [Przyjmij | Oddaj | Dalej]
-	local footer = {
-		Button(scope, {
-			Name = "Back",
-			LayoutOrder = 1,
-			Size = UDim2.fromOffset(170, Theme.Size.ButtonHeight),
-			Variant = "ghost",
-			Text = scope:Computed(function(use): string
-				local m = use(matter)
-				if m == nil then
-					return Text.get(use, "quest.dialog.close")
-				end
-				return Text.get(
-					use,
-					if m.kind == "quest" and use(questPane.Offer) then "quest.notNow" else "quest.back"
-				)
-			end),
-			OnClick = function()
-				if Fusion.peek(matter) == nil or not hasOthers() then
-					close()
-				else
-					show(nil)
-				end
-			end,
-		}),
-		QuestDialog.amber(scope, {
-			LayoutOrder = 2,
-			Text = scope:Computed(function(use): string?
-				local m = use(matter)
-				if m == nil then
-					return nil
-				elseif m.kind == "talk" then
-					return if use(talkSaid) then Text.get(use, "quest.next") else nil
-				end
-				return use(questPane.PrimaryText)
-			end),
-			Disabled = scope:Computed(function(use): boolean
-				local m = use(matter)
-				return m ~= nil and m.kind == "quest" and use(questPane.PrimaryDisabled)
-			end),
-			OnClick = function()
-				local m = Fusion.peek(matter)
-				if m and m.kind == "talk" then
-					show(pickMatter(false))
-				elseif m then
-					questPane.Primary()
-				end
-			end,
-		}),
-	}
+	-- The footer: [Nie teraz / Wróć / Zamknij]  [Przyjmij | Oddaj | Dalej]. Owner 2026-12-27 ("the buttons don't match, the
+	-- left one has no frame until hovered"): one pair of the same Button, size and rim: stone beside amber.
+	local primaryText = scope:Computed(function(use): string?
+		local m = use(matter)
+		if m == nil then
+			return nil
+		elseif m.kind == "talk" then
+			return if use(talkSaid) then Text.get(use, "quest.next") else nil
+		end
+		return use(questPane.PrimaryText)
+	end)
+	local footer = scope:New("Frame")({
+		Name = "Actions",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, Theme.Padding.Medium),
+			}),
+			Button(scope, {
+				Name = "Back",
+				LayoutOrder = 1,
+				Size = FOOTER_BUTTON,
+				Variant = "secondary",
+				Text = scope:Computed(function(use): string
+					local m = use(matter)
+					if m == nil then
+						return Text.get(use, "quest.dialog.close")
+					end
+					return Text.get(
+						use,
+						if m.kind == "quest" and use(questPane.Offer) then "quest.notNow" else "quest.back"
+					)
+				end),
+				OnClick = function()
+					if Fusion.peek(matter) == nil or not hasOthers() then
+						close()
+					else
+						show(nil)
+					end
+				end,
+			}),
+			Button(scope, {
+				Name = "Primary",
+				LayoutOrder = 2,
+				Size = FOOTER_BUTTON,
+				Variant = "primary",
+				Visible = scope:Computed(function(use): boolean
+					return use(primaryText) ~= nil
+				end),
+				Text = scope:Computed(function(use): string
+					return use(primaryText) or ""
+				end),
+				Disabled = scope:Computed(function(use): boolean
+					local m = use(matter)
+					return m ~= nil and m.kind == "quest" and use(questPane.PrimaryDisabled)
+				end),
+				OnClick = function()
+					local m = Fusion.peek(matter)
+					if m and m.kind == "talk" then
+						show(pickMatter(false))
+					elseif m then
+						questPane.Primary()
+					end
+				end,
+			}),
+		},
+	})
 	return { Content = content, Footer = footer }
 end
 

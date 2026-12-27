@@ -12,7 +12,7 @@
 --     (Components/QuestRewards with the EXP as a share of the level; on an arc's last hand-in the 3 items to pick from);
 --   * "Zapytaj (nie musisz)": the quest's answers as optional questions, each once, a badge for its effect (◎ map,
 --     ▶ first, + gift), the NPC's reply under it; nothing waits for them (QuestSay, Dialogue.canSay).
--- The main action ("Przyjmij" / "Oddaj") is the window's amber footer button (QuestDialog.amber, Theme.Mark.Primary);
+-- The main action ("Przyjmij" / "Oddaj") is the window's amber footer button (Components/Button "primary");
 -- NpcDialog reads it from the pane (`PrimaryText`, `Primary`). After a successful accept / hand-in `Done` tells the
 -- conversation, which shows the next matter in the same window.
 -- The hunting contracts never open here (the board, the journal's hunting tab: NpcController).
@@ -214,68 +214,6 @@ local function resolveWith(use: Fusion.Use, args: { [string]: any }?): { [string
 end
 
 local QuestDialog = {}
-
--- The amber main button of the conversation (SPOJNE §3: the main button is always amber, Theme.Mark.Primary with its
--- ink); `Text` nil hides it.
-function QuestDialog.amber(
-	scope: Scope,
-	props: {
-		Text: Fusion.UsedAs<string?>,
-		Disabled: Fusion.UsedAs<boolean>?,
-		OnClick: () -> (),
-		LayoutOrder: number?,
-		Width: number?,
-	}
-): Instance
-	local hovered = scope:Value(false)
-	local disabled = scope:Computed(function(use): boolean
-		return use(props.Disabled) == true
-	end)
-	return scope:New("TextButton")({
-		Name = "Primary",
-		LayoutOrder = props.LayoutOrder,
-		Size = UDim2.fromOffset(props.Width or 230, Theme.Size.ButtonHeight),
-		AutoButtonColor = false,
-		Visible = scope:Computed(function(use): boolean
-			return use(props.Text) ~= nil
-		end),
-		BackgroundColor3 = scope:Computed(function(use): Color3
-			if use(disabled) then
-				return Theme.mix(Theme.Mark.Primary, Theme.Paper.Surface, 0.6)
-			end
-			return if use(hovered) then Theme.mix(Theme.Mark.Primary, Theme.Shade, 0.12) else Theme.Mark.Primary
-		end),
-		Text = scope:Computed(function(use): string
-			return use(props.Text) or ""
-		end),
-		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Body,
-		TextColor3 = scope:Computed(function(use): Color3
-			return if use(disabled) then Theme.mix(Theme.MarkInk, Theme.Paper.TextMuted, 0.6) else Theme.MarkInk
-		end),
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		[OnEvent("MouseEnter")] = function()
-			hovered:set(true)
-		end,
-		[OnEvent("MouseLeave")] = function()
-			hovered:set(false)
-		end,
-		[OnEvent("Activated")] = function()
-			if not Fusion.peek(disabled) then
-				Sounds.play("click")
-				props.OnClick()
-			end
-		end,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Color = Theme.Brass.Line,
-				Thickness = Theme.Stroke.Normal,
-			}),
-		},
-	})
-end
 
 -- The NPC's line in a bubble at least `height` tall (it holds the longest line, so nothing jumps between matters).
 function QuestDialog.bubble(s: Scope, order: number, text: string, height: number): Instance

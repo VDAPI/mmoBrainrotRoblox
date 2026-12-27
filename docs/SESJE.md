@@ -19058,3 +19058,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 Jeden ekran ładowania
 - `src/first/Gate` (bez `setNotice`, `setBackdrop`, poświaty), `Loading.client.luau`, `WorldController` (przejścia, odrodzenie), klucz `loading.world`. Bez Studio.
+
+## 2026-12-27 Myszka w oknach w pierwszej osobie
+- `Controllers/WindowManager.luau` (`CursorRelease`): okna i pytania zwalniają kursor. Bez Studio.
+- `Screens/NpcDialog.luau`, `Screens/QuestDialog.luau`: stopka rozmowy jako równa para przycisków.
