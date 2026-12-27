@@ -20,7 +20,6 @@ local QuestJournal = require(script.Parent.Parent.UI.Screens.QuestJournal)
 local QuestRewardBanner = require(script.Parent.Parent.UI.QuestRewardBanner)
 local QuestText = require(script.Parent.Parent.UI.QuestText)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
-local NetCall = require(script.Parent.Parent.UI.NetCall)
 local QuestFocus = require(ReplicatedStorage.Shared.Logic.QuestFocus)
 local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
 local HudGate = require(script.Parent.Parent.UI.HudGate)
@@ -33,7 +32,6 @@ local BloodMoonPanel = require(script.Parent.Parent.UI.Screens.Hud.BloodMoonPane
 local TourneyPanel = require(script.Parent.Parent.UI.Screens.Hud.TourneyPanel)
 local QuestTracker = require(script.Parent.Parent.UI.Screens.Hud.QuestTracker)
 local TimerPanel = require(script.Parent.Parent.UI.Screens.Hud.TimerPanel)
-local DailyPanel = require(script.Parent.Parent.UI.Screens.Hud.DailyPanel)
 local WorldBossPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldBossPanel)
 local WorldEventPanel = require(script.Parent.Parent.UI.Screens.Hud.WorldEventPanel)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
@@ -81,12 +79,6 @@ end
 -- anywhere, the journal shows its Today / Week (the tab is shared between them).
 local boardTab = scope:Value("daily")
 function QuestController.OpenBoard()
-	WindowManager.Open("questboard")
-end
-
--- The board window on its "daily" or "weekly" tab, from anywhere (Hud/DailyPanel).
-function QuestController.OpenDailies(tab: string?)
-	boardTab:set(if tab == "weekly" then "weekly" else "daily")
 	WindowManager.Open("questboard")
 end
 
@@ -152,22 +144,6 @@ function QuestController.Track(focus: QuestTrack.Focus)
 			end
 		end)
 	end
-end
-
--- Q-fundament (SPOJNE §4): "Śledź": follow (on) or stop following (off) a quest in the tracker, beside the story (at
--- most Config.Quest.followMax others; a refusal shows its toast). `focus` as in Track (nil = the story, always
--- followed). Returns whether the server accepted.
-function QuestController.Follow(focus: QuestTrack.Focus, on: boolean): boolean
-	return NetCall.invoke("QuestFollow", QuestFocus.fromLegacy(focus), on)
-end
-
--- Whether a quest is followed in the tracker (the story and the led quest always are).
-function QuestController.IsFollowed(focus: QuestTrack.Focus): boolean
-	return QuestFocus.isFollowed(
-		Fusion.peek(QuestTrack.Saved),
-		State.Get({ "character", "quests" }),
-		QuestFocus.fromLegacy(focus)
-	)
 end
 
 local function refreshMarkers()
@@ -356,7 +332,6 @@ function QuestController.Init(registry)
 				Tracked = QuestTrack.Tracked,
 				Focus = QuestTrack.Focus,
 				Track = QuestController.Track,
-				Follow = QuestController.Follow,
 				ShowModal = WindowManager.ShowModal,
 				Tab = journalTab, -- S134k
 				OpenShop = function()
@@ -434,19 +409,8 @@ function QuestController.Init(registry)
 		OpenAchievement = function(id: string)
 			registry.Get("AchievementController").Open(id)
 		end,
-		-- Q-cele: "+N in Quests" opens the journal on the side quests
-		OpenQuests = function()
-			journalTab:set("side")
-			WindowManager.Open("quests")
-		end,
 	}).Parent =
 		hud
-	-- powroty 2026-12-15: the daily contracts' line of its own (one click opens the window), apart from the timers
-	DailyPanel(scope, {
-		Open = function()
-			QuestController.OpenDailies()
-		end,
-	}).Parent = hud
 	-- owner 2026-12-10: the Elite II timers (and the feasts) in a panel of their own, apart from the quests
 	-- 2026-12-15 turniej_wdr: the tournament's line opens its tab; audit R01 P1 (world events): a calendar line opens
 	-- the map at its place, the Blood Moon its window, the tournament its tab

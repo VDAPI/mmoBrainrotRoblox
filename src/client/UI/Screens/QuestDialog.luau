@@ -180,8 +180,13 @@ local function buildView(row: NpcQuests.Row?, quests: any, npcId: string?): View
 		say = questionsOf(quest, row.kind, mode, ids, npcId),
 	}
 	if mode == "later" then
-		view.lineText = "quest.nextAt"
-		view.lineArgs = { level = NpcQuests.minLevel(row) }
+		local at = NpcQuests.minLevel(row)
+		if at > (tonumber(State.Get({ "character", "level" })) or 1) then
+			view.lineText = "quest.nextAt"
+			view.lineArgs = { level = at }
+		else
+			view.lineText = "quest.later.after"
+		end
 		return view
 	elseif mode == "elsewhere" then
 		local npc = Npcs.get(quest.turnIn)
@@ -675,7 +680,7 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 		-- the goal and the reward, side by side when the pane is wide
 		local two = layout.cards == 2
 		local cardSize = if two then UDim2.new(0.5, -4, 0, 0) else UDim2.fromScale(1, 0)
-		local goal = QuestText.goalLine(use, quest, v.progress, q)
+		local goal = QuestText.goalLine(use, quest, v.progress, q, true)
 		local steps = QuestText.rows(use, quest.objectives, v.progress, quest.turnIn)
 		local goalRows: { Instance } = {
 			textLine(s, 1, QuestGoal.format(goal), Theme.Fonts.BodyBold, Theme.TextSize.Body, Theme.Paper.Text),

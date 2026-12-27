@@ -14,11 +14,10 @@
 --
 -- A row (QuestCard.row): the kind's colour stripe (Theme.Mark.*, no category tag), the title, one line (the "Now" goal
 -- line, QuestText.goalLine, or "Return to: <NPC>" in green once ready), the count and the land with its distance. One
--- sort rule everywhere (QuestRows.journalSort): ready to hand in, the led quest, the followed ones, the rest by the
--- level nearest the player's, the quests above the level muted at the bottom with their "Lv N" shown once.
+-- sort rule everywhere (QuestRows.journalSort): ready to hand in, the led quest, the rest by the
+-- level nearest the player's, the quests to come folded under them from the lowest level (2026-12-27).
 -- The details: the chapter / arc over the title, the "TERAZ" box (QuestCard.nowBox: the goal line and where it is with
--- its distance and direction), "◎ Prowadź" (amber, QuestController.Track: the one led quest) and "★ Śledź"
--- (QuestController.Follow, the story plus Config.Quest.followMax), "⋯" with "Idź do", "◎ Mapa", "Zamień" and
+-- its distance and direction), "◎ Prowadź" (amber, QuestController.Track: the one led quest), "⋯" with "Idź do", "◎ Mapa", "Zamień" and
 -- "Porzuć" (asks first); then the checklist, the rewards and the story folded with "Przypomnij rozmowę".
 --
 -- Earlier history kept: S27 side quests, S98 categories, S99 / S134k hunting contracts, S102 chapters and replays,
@@ -72,9 +71,9 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- Owner 2026-10-22 (Studio: the 36 px "▶" did not hold its glyph): the replay button, wide enough for its glyph
 local REPLAY_WIDTH = 44
--- the details panel's buttons: "◎ Prowadź", "★ Śledź" and the square "⋯"
+-- the details panel's buttons: "◎ Prowadź", a second one ("◎ Mapa") and the square "⋯"
 local LEAD_WIDTH = 150
-local FOLLOW_WIDTH = 140
+local SECOND_WIDTH = 140
 local MORE_WIDTH = 44
 -- a phone's icon tab: the glyph over its count
 local TAB_GLYPH: { [string]: string } = {
@@ -104,7 +103,6 @@ export type Props = {
 	Tracked: Fusion.Value<boolean>,
 	Focus: Fusion.Value<QuestTrack.Focus>,
 	Track: (focus: QuestTrack.Focus) -> (), -- "◎ Prowadź" (QuestController.Track)
-	Follow: ((focus: QuestTrack.Focus, on: boolean) -> boolean)?, -- "★ Śledź" (QuestController.Follow)
 	ShowModal: (spec: Modal.Spec) -> (),
 	Replay: ((sceneId: string) -> ())?, -- S102: watch a story cutscene again (CutsceneController.Play)
 	-- the selected tab (QuestController: "now" on every opening, "contract" at a hunting giver) and the Huntmaster's shop
@@ -117,6 +115,10 @@ export type Props = {
 }
 
 -- One entry of the "⋯" menu (or the details' main button of a quest that cannot be led).
+-- the later quests listed at once in a folded group (then "and N more"), the later hunting contracts
+local LATER_MAX = 30
+local HUNTS_LATER = 10
+
 type Action = { text: string, run: () -> (), danger: boolean? }
 
 -- One quest (or chronicle entry) of the journal: what its row, its sort and its details need.
@@ -127,7 +129,6 @@ type Item = {
 	ready: boolean?,
 	active: boolean?,
 	led: boolean?,
-	followed: boolean?,
 	milestone: boolean?, -- a hunting contract that pays with an item (a gift before its title)
 	title: string,
 	line: string?,
@@ -161,6 +162,7 @@ type Group = {
 	info: string?, -- behind an "i" at the note
 	items: { Item },
 	fold: string?, -- a Section id (Data/Folds/World): the group folds
+	more: string?, -- a folding group's last line ("and 12 more")
 	head: ((s: Scope, use: Fusion.Use) -> Instance?)?, -- above the rows (a giver's buttons)
 	foot: ((s: Scope, use: Fusion.Use) -> Instance?)?, -- under the rows (a set bonus)
 }
@@ -408,8 +410,8 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		}
 	end
 
-	-- the journal's content: every tab's groups and the badges, rebuilt when the quests, the level, the led or followed
-	-- quests, the language or the NPC beside the player change (not every second)
+	-- the journal's content: every tab's groups and the badges, rebuilt when the quests, the level, the led quest,
+	-- the language or the NPC beside the player change (not every second)
 	local model = scope:Computed(function(use): Model
 		local q = use(quests)
 		local lvl = use(level) or 1
@@ -423,18 +425,16 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		if type(q) ~= "table" then
 			return { tabs = tabs, badges = badges, byKey = byKey, empty = empty }
 		end
-		local saved = QuestFocus.read(q.focus)
 		local ledKey = QuestFocus.fromLegacy(use(props.Focus))
 		local map = use(mapNow)
 		local function register(item: Item): Item
 			byKey[item.key] = item
 			return item
 		end
-		-- the lead / follow state of a quest that can be led
+		-- the lead state of a quest that can be led
 		local function focusState(item: Item)
 			local key = QuestFocus.fromLegacy(item.focus)
 			item.led = ledKey == key
-			item.followed = key ~= QuestFocus.MAIN and QuestFocus.isFollowed(saved, q, key)
 		end
 
 		-- the story quest (active, or the next one and where to get it)
@@ -484,7 +484,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						title = Text.get(use, `quest.{nextQuest.id}.title`),
 						line = if ready
 							then Text.get(use, "quest.getFrom", { npc = npcName(use, nextQuest.giver) })
-							else Text.get(use, "quest.journal.later"),
+							else Text.get(use, "quest.nextAt", { level = at }),
 						lineTone = "muted",
 						progress = Text.get(use, "quest.card.level", { level = at }),
 						caption = Text.get(use, `story.chapter.{Quests.Main.chapterOf(nextQuest.id)}`),
@@ -536,6 +536,10 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		end
 		local function offerNpcItem(quest: Quests.SideQuest, caption: string, available: boolean): Item
 			local at = SideQuests.minLevel(quest)
+			-- a later quest: from its level, or (the level reached) after the quest before it
+			local waits = if at > lvl
+				then Text.get(use, "quest.nextAt", { level = at })
+				else Text.get(use, "quest.later.after")
 			local from = if quest.category == "boss"
 				then Text.get(use, "quest.boss.takeAt", {
 					region = (function(): string
@@ -551,12 +555,12 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				active = false,
 				muted = true,
 				title = Text.get(use, `quest.{quest.id}.title`),
-				line = if available then from else Text.get(use, "quest.journal.later"),
+				line = if available then from else waits,
 				lineTone = "muted",
 				progress = Text.get(use, "quest.card.level", { level = at }),
 				caption = caption,
 				status = if available then nil else Text.get(use, "quest.card.level", { level = at }),
-				now = if available then from else Text.get(use, "quest.nextAt", { level = at }),
+				now = if available then from else waits,
 				nowCaption = Text.get(use, "quest.journal.take"),
 				target = npcTarget(quest.giver),
 				focus = nil,
@@ -599,15 +603,38 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				local item = activeNpcItem(quest, entry, bossCaption)
 				table.insert(bossItems, item)
 				table.insert(bossActive, item)
-			else
-				local available = SideQuests.canAccept(q, lvl, quest)
-				local offer = offerNpcItem(quest, bossCaption, available == true)
+			elseif SideQuests.canAccept(q, lvl, quest) then
+				local offer = offerNpcItem(quest, bossCaption, true)
 				table.insert(bossItems, offer)
 				local giver = Npcs.get(quest.giver)
-				if available and giver and giver.map == map then
+				if giver and giver.map == map then
 					table.insert(nearby, offer)
 				end
 			end
+		end
+
+		-- owner 2026-12-27 ("too much chaos: show only what can be taken now; what comes later hidden, to unfold, from the
+		-- lowest level"): the later quests of a category in one folded group; its rows are made only while it is open
+		local function laterGroup(category: "side" | "boss", fold: string, captionOf: (quest: any) -> string): Group?
+			local list = SideQuests.future(q, lvl, nil, category)
+			if #list == 0 then
+				return nil
+			end
+			local items: { Item } = {}
+			if use(Section.Open(fold)) then
+				for i = 1, math.min(#list, LATER_MAX) do
+					table.insert(items, offerNpcItem(list[i], captionOf(list[i]), false))
+				end
+			end
+			return {
+				id = fold,
+				title = Text.get(use, "quest.later.title", { n = #list }),
+				items = items,
+				fold = fold,
+				more = if #items > 0 and #list > #items
+					then Text.get(use, "quest.later.more", { n = #list - #items })
+					else nil,
+			}
 		end
 
 		-- the board's notices of today and of the week
@@ -771,7 +798,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 			)
 		end
 		local huntNext: { Item } = {}
-		for _, contract in Contracts.upcoming(state, lvl, 3) do
+		for _, contract in Contracts.upcoming(state, lvl, HUNTS_LATER) do
 			local objective = QuestText.contractObjective(lookup, contract)
 			local monster = QuestText.contractMonster(lookup, contract)
 			table.insert(
@@ -1133,6 +1160,12 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				fold = "journalSideOffers",
 			})
 		end
+		local sideLater = laterGroup("side", "journalSideLater", function(quest: any): string
+			return Text.get(use, `quest.arc.{quest.arc}`)
+		end)
+		if sideLater then
+			table.insert(tabs.side, sideLater)
+		end
 		empty.side = Text.get(use, "quest.side.none")
 		local sideReady = countReady(sideActive)
 		badges.side = if sideReady > 0
@@ -1143,12 +1176,16 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		-- by `build`), the one place of the notices, their swaps and the chest; here only its badge
 		local dp = Dailies.progress(dailyList, Quests.Daily.PER_DAY)
 		empty.notices = Text.get(use, "quest.journal.emptyNotices")
-		local noticeReady = countReady(dailyItems) + countReady(weeklyItems)
+		-- a chest that waits counts too (2026-12-27: the HUD line that told of it is gone)
+		local noticeReady = countReady(dailyItems)
+			+ countReady(weeklyItems)
+			+ (if Dailies.bonusDue(daily, Quests.Daily.PER_DAY) then 1 else 0)
+			+ (if Dailies.bonusDue(weekly, Quests.Weekly.PER_WEEK) then 1 else 0)
 		badges.notices = if noticeReady > 0
 			then { text = `{noticeReady} ✓`, ready = true }
 			else { text = `{dp.complete}/{dp.need}`, ready = false }
 
-		-- "Łowy": the counts and a giver's buttons, the active ones, the ones to take (folded), the next three
+		-- "Łowy": the counts and a giver's buttons, the active ones, the ones to take, the next ones (folded)
 		local huntReady = countReady(huntActive)
 		table.insert(tabs.contract, {
 			id = "huntHead",
@@ -1277,13 +1314,14 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				id = "huntNext",
 				title = Text.get(use, "contract.upcoming"),
 				items = huntNext,
+				fold = "journalHuntLater",
 			})
 		end
 		badges.contract = if huntReady > 0
 			then { text = `{huntReady} ✓`, ready = true }
 			else { text = `{#huntActive}`, ready = false }
 
-		-- "Bossowie": the Slayer quests (the nearest level first, the ones above it at the bottom) and the contract
+		-- "Bossowie": the Slayer quests (under way and to take; the later ones folded
 		local bossList = table.clone(bossItems)
 		if #bossList > 0 then
 			table.insert(tabs.boss, {
@@ -1292,6 +1330,12 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				count = `{bossDone}/{#Quests.Boss.list}`,
 				items = sorted(bossList),
 			})
+		end
+		local bossLater = laterGroup("boss", "journalBossLater", function(): string
+			return bossCaption
+		end)
+		if bossLater then
+			table.insert(tabs.boss, bossLater)
 		end
 		empty.boss = Text.get(use, "quest.journal.emptyBoss")
 		local bossReady = countReady(bossList)
@@ -1352,11 +1396,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						return placeText(u, target, false)
 					end)
 					else nil,
-				Mark = if item.led and item.active
-					then "led"
-					elseif item.followed then "followed"
-					elseif item.milestone then "milestone"
-					else nil,
+				Mark = if item.led and item.active then "led" elseif item.milestone then "milestone" else nil,
 				Selected = s:Computed(function(u): boolean
 					return u(shown) == item.key
 				end),
@@ -1394,6 +1434,11 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					local inside: { Instance } = {}
 					for i, item in group.items do
 						table.insert(inside, rowOf(s, use, item, i))
+					end
+					if group.more then
+						local last = note(s, group.more);
+						(last :: any).LayoutOrder = #group.items + 1
+						table.insert(inside, last)
 					end
 					add(Section.new(s, {
 						Id = group.fold,
@@ -1529,7 +1574,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				}))
 			end
 
-			-- the buttons: "◎ Prowadź" / "★ Śledź" / "⋯" (a quest that cannot be led: its own action, "Idź do", "◎ Mapa")
+			-- the buttons: "◎ Prowadź" / "⋯" (a quest that cannot be led: its own action, "Idź do", "◎ Mapa")
 			local menu: { Action } = {}
 			local buttons: { Instance } = {}
 			local goTo, showOnMap = props.GoTo, props.ShowOnMap
@@ -1564,35 +1609,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						end,
 					})
 				)
-				local follow = props.Follow
-				if item.key ~= QuestFocus.MAIN and follow then
-					local followed = item.followed == true
-					local full = not followed
-						and #QuestFocus.followed(
-								QuestFocus.read((Fusion.peek(quests) or {}).focus),
-								Fusion.peek(quests)
-							)
-							>= QuestFocus.FOLLOW_MAX
-					local followButton = Button(s, {
-						Name = "Follow",
-						Size = UDim2.fromOffset(FOLLOW_WIDTH, small(use)),
-						Variant = "secondary",
-						Disabled = full,
-						TextSize = Theme.TextSize.Small,
-						Text = Text.get(use, if followed then "quest.journal.followed" else "quest.journal.follow"),
-						OnClick = function()
-							task.spawn(follow, item.focus, not followed) -- the server answers (a refusal shows its toast)
-						end,
-					})
-					if full then
-						Tooltip.attach(
-							s,
-							followButton :: GuiObject,
-							Text.T(s, "quest.journal.followFull", { n = QuestFocus.FOLLOW_MAX })
-						)
-					end
-					table.insert(buttons, followButton)
-				end
 				if goAction then
 					table.insert(menu, goAction)
 				end
@@ -1624,7 +1640,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						buttons,
 						Button(s, {
 							Name = "Map",
-							Size = UDim2.fromOffset(FOLLOW_WIDTH, small(use)),
+							Size = UDim2.fromOffset(SECOND_WIDTH, small(use)),
 							Variant = "secondary",
 							TextSize = Theme.TextSize.Small,
 							Text = mapAction.text,
@@ -1684,7 +1700,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 						entries,
 						Button(s, {
 							LayoutOrder = i,
-							Size = UDim2.fromOffset(LEAD_WIDTH + 8 + FOLLOW_WIDTH, small(use)),
+							Size = UDim2.fromOffset(LEAD_WIDTH + 8 + SECOND_WIDTH, small(use)),
 							Variant = if action.danger then "danger" else "ghost",
 							TextSize = Theme.TextSize.Small,
 							Text = action.text,

@@ -2,7 +2,7 @@
 -- Timers panel (owner 2026-12-10: "a separate window for the quests and for the timers, do not mix them in one
 -- window"). Everything that counts down left the quest tracker (Hud/QuestTracker) for this panel of the HUD column:
 -- the Elite II respawn timers (Hud/Elite2Timer). Powroty 2026-12-15 (audit C1): the daily and weekly contracts left it
--- for their own line (Hud/DailyPanel) and the "Zlecenia dnia" window; only real timers stay here. It shows
+-- for the journal ("Ogłoszenia") and the notice board; only real timers stay here. It shows
 -- only while one of them has something to say. Like the event panels it is moved by its tab and scaled by its corner
 -- (UI/HudDrag, HudLayout "timers"), its header folds it on the account (Section.state "hudTimers", Data/Folds/Hud)
 -- and its groups keep the tracker's group folds (Logic/TrackerFold "e2", "feast", "tourney").

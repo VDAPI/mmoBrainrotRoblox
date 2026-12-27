@@ -1,8 +1,7 @@
 --!strict
 -- Q-cele (docs/zespol/questy/R01/cele.md, SPOJNE §4): the plan of the HUD tracker "Cele" (Hud/QuestTracker).
---   * at most ROWS_MAX entry lines: the quests of UI/QuestTrack.Shown (the story, the led one, the followed ones),
---     then one "+N in Quests" line for the active side quests it leaves out, then one folding "Hunts 2 · Achievements 1"
---     line (the hunting contracts the tracker does not follow and the tracked achievements);
+--   * every quest under way (UI/QuestTrack.Shown: the story, the led one, the rest), one line each; past ROWS_MAX lines
+--     the list scrolls (`bodyMax`); then one folding "Achievements 1" line;
 --   * an unfolded entry shows its finished steps as one "✓ Done: 2" line, the current step and the next ones dimmed;
 --   * a finished step flashes its entry once (FLASH_TIME), never twice within COOLDOWN, and entries finishing together
 --     flash one after another (STAGGER), so a pull of monsters that ends three steps does not strobe the column.
@@ -21,26 +20,10 @@ TrackerPlan.COOLDOWN = 3
 -- the gap between the flashes of entries that finished together
 TrackerPlan.STAGGER = 0.45
 
-export type Layout = {
-	entries: number, -- the quest entries drawn
-	more: number, -- the side quests behind "+N in Quests" (0: no line)
-	extras: boolean, -- the "Hunts · Achievements" line
-}
-
--- The lines of the tracker: `entries` quest entries (the story or its waiting line first, then the led and followed
--- quests), `others` active side quests the tracker does not follow, `extras` whether a hunting contract or a tracked
--- achievement waits for the folding line. The first two entries (the story and the led quest) always stay; the
--- followed ones give way to the "+N" and the extras lines and are counted into the "+N".
-function TrackerPlan.layout(entries: number, others: number, extras: boolean): Layout
-	local rows = TrackerPlan.ROWS_MAX - (if extras then 1 else 0)
-	local shown = entries
-	local more = others
-	if shown + (if more > 0 then 1 else 0) > rows then
-		-- one line for "+N", the rest for the entries (never fewer than 2)
-		shown = math.max(math.min(entries, 2), rows - 1)
-		more += entries - shown
-	end
-	return { entries = math.max(0, shown), more = math.max(0, more), extras = extras }
+-- How tall the list may grow by itself: the "Now" line and ROWS_MAX entry lines (`gap` between them); the rest scrolls.
+-- A tracker the player sized keeps its own height.
+function TrackerPlan.bodyMax(now: number, row: number, gap: number): number
+	return now + TrackerPlan.ROWS_MAX * (row + gap)
 end
 
 export type Step = { index: number, state: "now" | "next" }
@@ -103,19 +86,6 @@ function TrackerPlan.flashPhase(start: number?, now: number): number?
 		return nil
 	end
 	return math.max(0, t)
-end
-
--- The parts of the folding line, in order: { kind, n } for the hunting contracts and the achievements it holds.
-export type Extra = { kind: "hunts" | "ach", n: number }
-function TrackerPlan.extras(hunts: number, ach: number): { Extra }
-	local out: { Extra } = {}
-	if hunts > 0 then
-		table.insert(out, { kind = "hunts", n = hunts })
-	end
-	if ach > 0 then
-		table.insert(out, { kind = "ach", n = ach })
-	end
-	return out
 end
 
 -- A distance in studs as the "Now" line says it: whole metres, rounded to 5 past 50 (it does not tick every frame);

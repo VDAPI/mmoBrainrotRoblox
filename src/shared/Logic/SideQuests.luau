@@ -144,18 +144,26 @@ function SideQuests.available(quests: any, level: number, npcId: string): { Side
 	return byLevel(out)
 end
 
--- Quests this NPC will give a little later (requirements met, level too low).
-function SideQuests.later(quests: any, level: number, npcId: string): { SideQuest }
-	local out = {}
+-- The quests that come later: not taken or done, and the level is too low or an earlier quest is missing; from the
+-- lowest level they open at up (owner 2026-12-27). `npcId`: only this giver's; `category`: only "side" or "boss".
+function SideQuests.future(quests: any, level: number, npcId: string?, category: string?): { SideQuest }
+	local out: { SideQuest } = {}
 	for _, quest in Quests.npcList do
-		if quest.giver == npcId then
+		if (npcId == nil or quest.giver == npcId) and (category == nil or (quest.category or "side") == category) then
 			local _, reason = SideQuests.canAccept(quests, level, quest)
-			if reason == "level" then
+			if reason == "level" or reason == "requires" then
 				table.insert(out, quest)
 			end
 		end
 	end
-	return byLevel(out)
+	table.sort(out, function(a, b)
+		local la, lb = SideQuests.minLevel(a), SideQuests.minLevel(b)
+		if la ~= lb then
+			return la < lb
+		end
+		return a.id < b.id
+	end)
+	return out
 end
 
 function SideQuests.isComplete(entry: any, quest: SideQuest): boolean

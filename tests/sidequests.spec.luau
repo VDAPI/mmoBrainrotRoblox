@@ -467,7 +467,7 @@ describe("S98 boss quests on the side machinery", function()
 		end
 		expect(table.find(ids(SideQuests.available(quests(), 15, "scout_meadows")), "boss_grimrok") ~= nil).toBe(true)
 		expect(table.find(ids(SideQuests.available(quests(), 14, "scout_meadows")), "boss_grimrok")).toBeNil()
-		expect(table.find(ids(SideQuests.later(quests(), 14, "scout_meadows")), "boss_grimrok") ~= nil).toBe(true)
+		expect(table.find(ids(SideQuests.future(quests(), 14, "scout_meadows")), "boss_grimrok") ~= nil).toBe(true)
 	end)
 end)
 
@@ -507,11 +507,24 @@ describe("SideQuests rules", function()
 		expect(#offered).toBe(1)
 		expect(offered[1].id).toBe("side_granary")
 		expect(#SideQuests.available(q, 1, "farmer_bartosz")).toBe(0)
-		-- side_totem (15) is later; side_wanted needs side_goods first and is not listed at all
-		local later = SideQuests.later(q, 1, "sergeant")
-		expect(#later).toBe(2) -- S106: side_moonOil (20) too
-		expect(later[1].id).toBe("side_totem")
-		expect(later[2].id).toBe("side_moonOil")
+		-- side_totem (15) and side_moonOil (20, S106) are later; owner 2026-12-27: a quest that needs an earlier one
+		-- (side_wanted after side_goods) is listed among them too, the lowest level first
+		local later = SideQuests.future(q, 1, "sergeant")
+		local laterIds: { string } = {}
+		for i, quest in later do
+			table.insert(laterIds, quest.id)
+			if i > 1 then
+				expect(SideQuests.minLevel(later[i - 1]) <= SideQuests.minLevel(quest)).toBe(true)
+			end
+		end
+		for _, id in { "side_totem", "side_moonOil", "side_wanted" } do
+			expect(table.find(laterIds, id) ~= nil).toBe(true)
+		end
+		-- what can be taken now is never among them
+		expect(#SideQuests.future(q, 1, "granary_keeper", "boss")).toBe(0)
+		for _, quest in SideQuests.future(q, 1) do
+			expect((SideQuests.canAccept(q, 1, quest))).toBe(false)
+		end
 		local givers = SideQuests.giversWithWork(q, 1, "innkeeper")
 		expect(table.find(givers, "granary_keeper") ~= nil).toBe(true)
 		expect(table.find(givers, "innkeeper")).toBeNil()

@@ -886,12 +886,8 @@ local Config = {
 	Quest = {
 		greyGap = 6,
 		contractBacklog = 3, -- S99: levels of backlog an existing character keeps at the first load after S99
-		trackerContracts = 3, -- S134k: hunting contracts on the HUD tracker (then "+N hunting contracts (J)")
-		-- Q-fundament (SPOJNE §4, Logic/QuestFocus): "Follow" = the story plus at most followMax other quests in the
-		-- tracker (followPhone on a phone), trackerRows lines of quests at most; "Lead" is always exactly one quest
-		followMax = 3,
-		followPhone = 1,
-		trackerRows = 6,
+		-- 2026-12-27: the tracker lists every quest under way; a list longer than this many lines scrolls
+		trackerRows = 8,
 		-- Q-nagrody (owner 2026-12-16): seconds the chapter card stays on the screen when not skipped (UI timing)
 		chapterCardSeconds = 5,
 	},

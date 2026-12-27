@@ -1,6 +1,7 @@
 --!strict
 -- What an NPC has for the local character (S27): one list for the NPC dialog and the world map card. Rows in the
--- order of DESIGN §20: to hand in (?), new (!), in progress (…), later (level too low). Story and side quests alike
+-- order of DESIGN §20: to hand in (?), new (!), in progress (…), later (level too low or an earlier quest
+-- missing; the conversation folds them under "Later", owner 2026-12-27). Story and side quests alike
 -- (S98: the scouts' boss quests too, with their category). S99: the hunting contract at the board and the scout of its
 -- region (kind "contract", id = contract_<level>). S134k: at most one contract row per mode at a giver (the board, the
 -- Huntmaster, the region's scout) for every contract it takes back ("turnIn"), gives ("offer") or has running ("active"),
@@ -40,7 +41,6 @@ NpcQuests.Hooks = {
 
 local ORDER: { [Mode]: number } = { turnIn = 1, offer = 2, active = 3, later = 4 }
 local KIND_ORDER: { [Kind]: number } = { main = 1, side = 2, contract = 3 }
-local MAX_LATER = 2
 
 local function row(kind: Kind, id: string, mode: Mode, level: number): Row
 	return {
@@ -50,6 +50,18 @@ local function row(kind: Kind, id: string, mode: Mode, level: number): Row
 		level = level,
 		category = Quests.categoryOf(id) or (if kind == "main" then "main" else "side"),
 	}
+end
+
+-- Minimum level of a row's quest (for "from level N").
+function NpcQuests.minLevel(row: Row): number
+	if row.kind == "main" then
+		local quest = Quests.Main.get(row.id)
+		return if quest then quest.level - Quests.Main.LEVEL_SLACK else 1
+	elseif row.kind == "contract" then
+		return row.level -- S99: no slack
+	end
+	local quest = Quests.npcQuest(row.id)
+	return if quest then SideQuests.minLevel(quest) else 1
 end
 
 function NpcQuests.rows(quests: any, level: number, npcId: string): { Row }
@@ -89,10 +101,7 @@ function NpcQuests.rows(quests: any, level: number, npcId: string): { Row }
 			table.insert(rows, row("side", quest.id, "active", quest.level))
 		end
 	end
-	for i, quest in SideQuests.later(quests, level, npcId) do
-		if i > MAX_LATER then
-			break
-		end
+	for _, quest in SideQuests.future(quests, level, npcId) do
 		table.insert(rows, row("side", quest.id, "later", quest.level))
 	end
 	-- S99: the hunting contract (only at its givers: the board and the scout of its region); S134k: one row per mode
@@ -118,24 +127,20 @@ function NpcQuests.rows(quests: any, level: number, npcId: string): { Row }
 		if ORDER[a.mode] ~= ORDER[b.mode] then
 			return ORDER[a.mode] < ORDER[b.mode]
 		end
+		if a.mode == "later" then
+			-- owner 2026-12-27: what comes later from the lowest level up, whatever its kind
+			local la, lb = NpcQuests.minLevel(a), NpcQuests.minLevel(b)
+			if la ~= lb then
+				return la < lb
+			end
+			return a.id < b.id
+		end
 		if a.kind ~= b.kind then
 			return KIND_ORDER[a.kind] < KIND_ORDER[b.kind]
 		end
 		return a.level < b.level
 	end)
 	return rows
-end
-
--- Minimum level of a row's quest (for "from level N").
-function NpcQuests.minLevel(row: Row): number
-	if row.kind == "main" then
-		local quest = Quests.Main.get(row.id)
-		return if quest then quest.level - Quests.Main.LEVEL_SLACK else 1
-	elseif row.kind == "contract" then
-		return row.level -- S99: no slack
-	end
-	local quest = Quests.npcQuest(row.id)
-	return if quest then SideQuests.minLevel(quest) else 1
 end
 
 return NpcQuests

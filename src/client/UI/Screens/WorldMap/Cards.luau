@@ -249,14 +249,14 @@ local function questSections(npcId: string, level: number): { Section }
 		offer = "worldmap.card.questNew",
 		active = "worldmap.card.questActive",
 	}
+	-- owner 2026-12-27: the quests to come are one line ("Later (4)"), the card lists what is there now
+	local later, from = 0, nil :: number?
 	for _, row in NpcQuests.rows(quests, level, npcId) do
 		-- S98: the quest's category in front of its title (quest.tab.<category>); S99: one title function per kind
 		local title = `{T(`quest.tab.{row.category}`)} · {rowTitle(row)}`
 		if row.mode == "later" then
-			table.insert(lines, {
-				text = `{title} ({T("quest.fromLevel", { level = NpcQuests.minLevel(row) })})`,
-				color = Theme.Paper.TextMuted,
-			})
+			later += 1
+			from = from or NpcQuests.minLevel(row)
 		else
 			local strong = row.mode ~= "active"
 			table.insert(lines, {
@@ -270,6 +270,13 @@ local function questSections(npcId: string, level: number): { Section }
 			local reward = rewardOf(row)
 			flush(if reward then { { id = row.id, reward = reward } } else nil)
 		end
+	end
+	if later > 0 then
+		local text = T("quest.later.title", { n = later })
+		table.insert(lines, {
+			text = if from and from > level then `{text} · {T("quest.fromLevel", { level = from })}` else text,
+			color = Theme.Paper.TextMuted,
+		})
 	end
 	if npcId == NpcMarks.BOARD and type(quests.daily) == "table" then
 		-- powroty: "Daily contracts: 1 of 3 left", and the chest / a contract waiting for room
