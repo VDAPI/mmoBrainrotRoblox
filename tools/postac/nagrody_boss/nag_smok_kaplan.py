@@ -1,6 +1,6 @@
 """The Priest of the Cold Flame (outfit_cleric_frostpeak), Vaelgrath's trophy for the cleric: behind the shoulders an almond of dark
-steel, like a dragon's eye, six of the dragon's claws on it and a cold flame for its pupil; a mantle of great scales, on the dark
-robe tongues of the same flame from the hem up, the stole of belly plates."""
+steel, like a dragon's eye, held by two scaled paws, six of the dragon's claws and a crest of three ice spikes on it, a small cold flame
+for its pupil; a mantle of great scales, the robe turning to the same hide towards its rimed hem, the stole of belly plates."""
 
 import math
 
@@ -39,17 +39,14 @@ def tongue(x, y, wide, high, lean, grow=0.0):
     return side[-1] + side[1][::-1]
 
 
-def flames(d, w, h):
-    """The cold fire on the hem: a tall flame up the back, lower ones to the sides; three tones, the lightest inside."""
-    row = [(0.500, 0.074, 0.98, 0.55), (0.405, 0.056, 0.66, -0.8), (0.600, 0.056, 0.78, 0.8), (0.318, 0.050, 0.50, -0.8), (0.690, 0.050, 0.46, 0.8),
-           (0.236, 0.048, 0.70, -0.7), (0.772, 0.048, 0.66, 0.7), (0.152, 0.044, 0.46, -0.6), (0.852, 0.044, 0.50, 0.6), (0.070, 0.040, 0.60, -0.5),
-           (0.932, 0.040, 0.56, 0.5)]
-    for tone, k, high, foot in ((DEEP, 1.16, 1.0, 0.20), (ICE, 0.84, 0.82, 0.09), (FROST, 0.44, 0.56, 0.025)):
-        d.rectangle((0, h * (1 - foot), w, h), fill=tone)
-        for x, wide, tall, lean in row:
-            d.polygon(tongue(x * w, h, wide * w * k, tall * h * high, lean), fill=tone)
-    for x, y, r in ((0.452, 0.36, 0.011), (0.548, 0.20, 0.012), (0.360, 0.44, 0.009), (0.645, 0.40, 0.009), (0.196, 0.40, 0.009), (0.812, 0.44, 0.009)):
-        d.polygon(tongue(x * w, y * h, r * w, 0.11 * h, 1.2), fill=ICE)  # sparks that broke off
+def licks(d, w, h):
+    """The rime on the hem: low, narrow tongues, the only trace of the flame on the cloth; two quiet tones."""
+    n = 22
+    for tone, k, high in (("#6A8FA8", 1.0, 0.150), ("#E4EEF3", 0.80, 0.125)):
+        d.rectangle((0, h * (1 - 0.045 * k), w, h), fill=tone)
+        for i in range(n):
+            a = np.sin(i * 12.9 + 1.3) * 43.7 % 1
+            d.polygon(tongue((i + 0.5 + 0.3 * (a - 0.5)) / n * w, h, 0.029 * w * k, high * h * (0.5 + 0.5 * a), 0.35 * (-1) ** i), fill=tone)
 
 
 def scales(u, z, w, h, seed=0):
@@ -112,18 +109,22 @@ def paint(p):
     p.even = np.maximum(p.even, body & ((p.z < -1.2) | (np.abs(p.z + 0.05) < 0.35)))
     p.lay(L(STEEL) * (fold * grain)[..., None], body * 1.0, cloth=True)
     p.m = np.maximum(p.m, body)
-    # scales come through the cloth over the hips, dark on dark
-    a, e = scales(turn * 1.15, p.z, 0.46, 0.27)
-    k = body * step(-0.1, -0.6, p.z) * 0.8
-    p.c = p.c * (1 + (np.clip(a, 0.35, 1.5) - 1) * k * 0.55)[..., None]
-    p.c = p.c * (1 + 1.1 * e * k)[..., None]
-    # the cold fire on the hem
+    # the cloth turns to the dragon's hide: great scales, dark at the hips, pale and rimed lower down
     lo = float(p.z[body].min())
-    col, al = around(p, flames, lo, 0.15)
-    al0, al = al, al * body
-    p.lay(col * (0.55 + 0.45 * np.clip(fold, 0.4, 1.3))[..., None] * (0.90 + 0.2 * noise(p.P, 6, 3))[..., None], al)
-    halo = np.clip(smooth(al, 9) - al, 0, 1) * body
-    p.c = p.c * (1 - 0.35 * halo[..., None]) + L(DEEP) * 0.35 * halo[..., None]
+    t = np.clip((p.z - lo) / (0.0 - lo), 0, 1)  # 0 the hem .. 1 the belt
+    a, e = scales(turn * 12 / (2 * math.pi) + 0.5, p.z - lo, 1.0, 0.27, 2)
+    n = fbm(p.P, 6, 21, 4)
+    pale = step(0.95, 0.10, t + 0.10 * (n - 0.5))[..., None]
+    crack = step(0.030, 0.012, np.abs(fbm(p.P, 7, 25, 3) - 0.5)) * 0.22
+    hide = (L("#47535F") * (1 - pale) + L("#B4BCC1") * pale) * (np.clip(a, 0.22, 1.3) ** 1.9 * (0.72 + 0.56 * n) * (1 - crack) * np.clip(fold, 0.65, 1.25))[..., None]
+    k = e[..., None] * (0.22 + 0.40 * pale)
+    hide = hide * (1 - k) + L("#C9DCE8") * k
+    k = body * step(1.0, 0.86, t)
+    p.lay(hide, k, cloth=True)
+    p.m = p.m * (1 - body * step(0.80, 0.55, t))  # the pale half keeps its own colour
+    # rime on the hem
+    col, al0 = around(p, licks, lo, 0.0)
+    p.lay(col * (0.80 + 0.35 * noise(p.P, 14, 3))[..., None], al0 * body * 0.92)
 
     # the sleeves: the dragon's hide from the elbow down
     side = np.sign(p.x)
@@ -135,10 +136,15 @@ def paint(p):
     p.m = np.maximum(p.m, up)
     p.even = np.maximum(p.even, np.maximum(k, up) > 0.5)
 
-    inner = robe & ~out & ~arm  # the lining and the under robe: dark, behind with the same fire, as both show through in a run
+    inner = robe & ~out & ~arm  # the lining and the under robe: dark, with the same rime, as both show through in a run
     p.lay(L("#38414B") * np.clip(fold, 0.6, 1.4)[..., None], p.pl.of("L1_Spodnia") * step(0.25, 0.1, p.z))
     p.lay(L("#313943") * grain[..., None], inner)
-    p.lay(col * 0.8, al0 * (p.pl.of("L1_Spodnia") | inner) * (p.y > 0.15))
+    p.lay(col * 0.8, al0 * inner)
+    # the under robe looks out of the robe's slits at the sides and behind, its lining in a run: there it is the same hide
+    under = p.pl.of("L1_Spodnia") * np.maximum(step(-0.45, -0.25, p.y), ~out)
+    p.lay(hide, under * step(1.0, 0.86, t))
+    p.lay(col * (0.80 + 0.35 * noise(p.P, 14, 3))[..., None], al0 * under * 0.92)
+    p.even = np.maximum(p.even, under * (t < 1) > 0.5)
     # the stole: the plates of the dragon's belly
     stole = p.pl.of("L3_Szal")
     mid = np.where(stole, np.abs(np.abs(p.x) - 0.42), 0)
@@ -158,7 +164,12 @@ def paint(p):
 # ---------------------------------------------------------------------------------------------------------------
 
 
-C, A, B, BACK = 1.24, 0.62, 1.00, 1.21  # the almond's middle, half width, half height, its place behind the back
+C, A, B, BACK = 1.22, 0.62, 1.00, 0.83  # the almond's middle, half width, half height, its place behind the back
+
+
+def far(z):
+    """The almond leans: its foot at the belt, its point away from the hair."""
+    return BACK + 0.24 * (z - C)
 
 
 def almond(s, k=1.0):
@@ -174,45 +185,53 @@ def eye(_worn):
         path, r = [], []
         for t in np.linspace(-1, 0.97, 10):
             x, z = almond(t)
-            path.append((s * x, BACK, z))
-            r.append(0.105 - 0.045 * max(t, 0) ** 2)
-        path.append((0, BACK, C + B + 0.24))
-        r.append(0.0)
+            path.append((s * x, far(z), z))
+            r.append(0.105 - 0.030 * max(t, 0) ** 2)
         o.tube(path, r, 5, "rama", flat=1.25, caps=False)
-    # six claws out of it, each in a knuckle of scales
+    # six claws out of it, each in a knuckle of scales; the upper pair spread clear of the head
     for s in (1, -1):
-        for t, long, wide, tilt, bend in ((-0.42, 0.74, 0.130, -22, 74), (0.10, 0.98, 0.160, 8, 78), (0.56, 1.10, 0.165, 40, 62)):
+        for t, long, wide, tilt, bend in ((-0.46, 0.74, 0.130, -24, 74), (0.12, 0.98, 0.160, -2, 74), (0.52, 1.10, 0.165, 24, 60)):
             x, z = almond(t)
             at, path, r = np.array((x - 0.04, 0.0, z)), [], []
             for i, k in enumerate(np.linspace(0, 1, 6)):
                 g = math.radians(tilt + bend * k)
                 if i:
                     at = at + np.array((math.cos(g), 0, math.sin(g))) * long / 5
-                path.append((s * at[0], BACK + 0.10 * math.sin(math.pi * k) - 0.06 * k, at[2]))
+                path.append((s * at[0], far(z) + 0.07 * math.sin(math.pi * k), at[2]))
                 r.append(wide * (1 - k) ** 0.72 * (1 + 0.25 * math.sin(math.pi * min(k * 2, 1))))
             r[-1] = 0.0
             o.tube(path, r, 6, "szpon", flat=0.85, caps=False)
             a, b = np.array(path[0]), np.array(path[1])
             o.tube([a + (b - a) * k for k in (-0.75, 0.10, 0.95)], [0.06, wide * 1.42, wide * 1.05], 6, "knykiec", flat=0.9, caps=False)
-    # the flame: a tall one that bends, two low ones round it
-    foot = C - B * 0.55
-    for x, high, wide, lean, y, n in ((0.0, 1.32, 0.200, 0.10, 0.06, 8), (0.21, 0.66, 0.120, 0.09, 0.09, 6), (-0.22, 0.80, 0.125, -0.09, 0.08, 6)):
-        path, r = [], []
-        for t in np.linspace(0, 1, n):
-            path.append((x + lean * (math.sin(t * 5.0) + 0.4 * t), BACK + y, foot + high * t))
-            r.append(wide * (0.45 + 0.75 * math.sin(math.pi * min(t * 1.6 + 0.12, 1)) if t < 0.32 else 1.18 * (1 - (t - 0.32) / 0.68) ** 0.85))
-        r[-1] = 0.0
-        o.tube(path, r, 6, "plomien", flat=0.55, caps=False)
+    # the set's sign: a crest of three ice spikes on the upper bow
+    for x, t, long, wide, lean in ((0.0, 0.93, 0.76, 0.160, 0), (1, 0.79, 0.54, 0.125, 25), (-1, 0.79, 0.54, 0.125, -25)):
+        z = almond(t)[1]
+        at = np.array((x * almond(t)[0], far(z), z))
+        g = math.radians(lean)
+        d = np.array((math.sin(g), 0.30, math.cos(g)))
+        o.shard(at - d * 0.05, at + d * long, wide, "lod", 5, twist=0.0, waist=0.30, wide=1.25, flat=0.75)
+    # the flame, small and quiet
+    foot, n = C - B * 0.42, 8
+    path, r = [], []
+    for t in np.linspace(0, 1, n):
+        path.append((0.07 * (math.sin(t * 5.0) + 0.4 * t), far(foot) + 0.10, foot + 0.86 * t))
+        r.append(0.135 * (0.45 + 0.75 * math.sin(math.pi * min(t * 1.6 + 0.12, 1)) if t < 0.32 else 1.18 * (1 - (t - 0.32) / 0.68) ** 0.85))
+    r[-1] = 0.0
+    o.tube(path, r, 6, "plomien", flat=0.65, caps=False)
     # the bowl it burns in: a scale of steel on the frame's foot
-    o.tube([(0, BACK, foot - 0.36), (0, BACK, foot - 0.16), (0, BACK, foot + 0.05), (0, BACK, foot + 0.02)], [0.05, 0.17, 0.27, 0.17], 7, "rama", flat=0.7)
-    # what carries it: two short forelegs of the dragon from under the mantle
+    y = far(foot) + 0.06
+    o.tube([(0, y - 0.05, foot - 0.44), (0, y, foot - 0.18), (0, y, foot + 0.05), (0, y, foot + 0.02)], [0.05, 0.16, 0.23, 0.14], 7, "rama", flat=0.7)
+    # what carries it: two thick paws of the dragon from under the mantle, their talons closed on the bows
     for s in (1, -1):
-        x, z = almond(-0.10)
-        o.tube([(s * 0.34, 0.38, 1.02), (s * 0.50, 0.74, 0.98), (s * x, BACK, z)], [0.17, 0.135, 0.10], 6, "knykiec", caps=False)
+        x, z = almond(-0.17)
+        y = far(z)
+        o.tube([(s * 0.46, 0.34, 1.50), (s * 0.60, 0.62, 1.36), (s * (x + 0.05), y - 0.03, z + 0.10), (s * (x + 0.02), y, z - 0.10)], [0.25, 0.235, 0.20, 0.12], 7, "knykiec")
+        for dz in (0.10, -0.10):
+            o.tube([(s * (x + 0.10), y + 0.09, z + dz), (s * (x - 0.03), y + 0.18, z + dz - 0.01), (s * (x - 0.19), y + 0.09, z + dz * 0.8 - 0.05)], [0.075, 0.082, 0], 5, "szpon", caps=False)
     mantle(o)
-    return o, {"rama": (48, 128, frame), "szpon": (64, 160, claw), "knykiec": (64, 48, knuckle), "plomien": (64, 160, flame), "luska": (96, 96, plate("#99A2A8")), "bok": (96, 96, plate("#6C7780")),
+    return o, {"rama": (48, 128, frame), "szpon": (64, 160, claw), "knykiec": (64, 64, knuckle), "plomien": (48, 112, flame), "luska": (96, 96, plate("#99A2A8")), "bok": (96, 96, plate("#6C7780")),
                "grzbiet": (96, 96, plate("#3C4650")),
-               "ciemno": (16, 16, swatch("#20262C", 0.7, 1.2, 4, 1)), "lod": (32, 64, gem)}
+               "ciemno": (16, 16, swatch("#20262C", 0.7, 1.2, 4, 1)), "lod": (48, 96, gem)}
 
 
 RINGS = ((0.40, 0.36, 1.93), (0.60, 0.50, 1.86), (0.90, 0.60, 1.74), (1.22, 0.66, 1.50), (1.36, 0.70, 1.22))
@@ -264,7 +283,7 @@ def out(q, k):
 def frame(w, h):
     """Dark steel with a cold light edge."""
     u, v, q = grid(w, h)
-    c = L("#61707D") * (0.6 + 0.8 * fbm(q * (5, 14, 1), 1.0, 2, 4))[..., None]
+    c = L("#8293A1") * (0.6 + 0.8 * fbm(q * (5, 14, 1), 1.0, 2, 4))[..., None]
     k = (step(0.12, 0.05, np.abs(u - 0.25)) * 0.7)[..., None]
     return c * (1 - k) + L("#D3E2EC") * k
 
@@ -313,10 +332,12 @@ def plate(tone):
 
 
 def gem(w, h):
+    """Ice as on the whole set: deep blue at the root, pale at the point, a light ridge on every facet."""
     u, v, q = grid(w, h)
-    c = L("#5CC4F5") * (0.8 + 0.5 * fbm(q, 5, 3, 3))[..., None]
-    k = step(0.35, 0.05, np.abs(v - 0.55))[..., None] * 0.7
-    return c * (1 - k) + L("#F0FBFF") * k
+    k = step(0.05, 0.85, v + 0.15 * (fbm(q, 5, 3, 3) - 0.5))[..., None]
+    c = (L("#2A78BC") * (1 - k) + L("#A9DDF5") * k) * (0.85 + 0.3 * fbm(q * (6, 2, 1), 1.0, 5, 3))[..., None]
+    k = (step(0.88, 0.97, np.abs(u * 5 % 1 - 0.5) * 2) * 0.6)[..., None]
+    return c * (1 - k) + L("#E6F6FD") * k
 
 
 OUTFIT = ("outfit_cleric_frostpeak", {

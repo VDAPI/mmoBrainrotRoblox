@@ -388,9 +388,13 @@ HeadB.OUTFIT_STYLES = table.freeze({
 		),
 	},
 	-- the ring of claws
-	nag_smok_kaplan = { swap = offNape("k_highpony k_waves") },
+	nag_smok_kaplan = {
+		swap = offNape(
+			"bob braid long mane sidetail straight twinbraids warrior k_curls k_fringe k_halfup k_highpony k_lowpony k_sidebraid k_twinbraids k_waves"
+		),
+	},
 	-- the folded wing
-	nag_smok_lowca = { swap = offNape("mane k_fringe k_sidebraid k_twinbraids k_waves") },
+	nag_smok_lowca = { swap = offNape("mane k_fringe k_halfup k_sidebraid k_twinbraids k_waves") },
 } :: { [string]: HairRule })
 
 return table.freeze(HeadB)

@@ -1,9 +1,11 @@
 """Dragonstalker (outfit_hunter_frostpeak), from Vaelgrath: a coat of the dragon's own hide (great pointed scales, the pale
 plates of its belly on the chest), slate cloth stiff with frost, and one folded wing worn as a half cape from the left
-shoulder: its wrist and claw stand over the shoulder, a comb of ice runs up its arm, the ice blue skin hangs to the knee.
+shoulder: a neck of scales grows out of the pauldron, a broad buckled strap ties it down over the breast; its wrist and claw
+stand over the shoulder, a comb of ice runs up its arm, the ice blue skin hangs to the thigh (over the knee: a saddle fits).
 
 The wing is on the left: the game's quiver (WeaponLooks.MOUNTS.quiver) stands behind the right shoulder, its foot at the
-back's middle. Below the shoulder the wing keeps off the back, so the left arm has room to swing in the run.
+back's middle. Below the shoulder the wing keeps off the back, so the left arm has room to swing in the run; the pauldron's
+scales stay over z 1.66, the top of the sleeve when the arm holds the bow out.
 Axes: +Y the back, +X the figure's left, Z up."""
 
 import math
@@ -98,10 +100,10 @@ def ornament(worn):
     unit = lambda q: np.array(q, float) / np.linalg.norm(q)  # noqa: E731
     A = lambda *q: np.array(q, float)  # noqa: E731
 
-    wrist = A(1.34, 0.74, 2.58)
+    wrist = A(1.34, 0.92, 2.58)
     # the fingers: (the curve's middle handle, its tip), from the outer one to the skin's edge on the back
-    fingers = [(A(2.24, 0.96, 2.02), A(1.96, 0.94, -0.16)), (A(1.72, 1.56, 1.45), A(1.30, 1.18, -1.08)), (A(0.98, 1.50, 1.50), A(0.76, 1.06, -0.50))]
-    edge = (A(0.62, 0.68, 2.05), A(0.60, 0.62, 0.55))
+    fingers = [(A(2.20, 1.14, 2.04), A(1.92, 1.12, 0.10)), (A(1.74, 1.74, 1.55), A(1.32, 1.38, -0.50)), (A(0.98, 1.68, 1.60), A(0.76, 1.24, -0.12))]
+    edge = (A(0.74, 0.90, 2.05), A(0.64, 0.84, 0.62))
     curves = [lambda t, m=m, e=e: (1 - t) ** 2 * wrist + 2 * t * (1 - t) * m + t * t * e for m, e in [*fingers, edge]]
 
     # the skin: a sheet between two fingers that sinks in the middle, its hem cut in an arc
@@ -114,7 +116,7 @@ def ornament(worn):
             u, s = k / across, r / rows
             t = s * (1 - cut * 4 * u * (1 - u))
             q = a(t) * (1 - u) + b(t) * u
-            return q - A(0.0, 0.20, 0) * 4 * u * (1 - u) * s
+            return q - A(0.0, 0.12, 0) * 4 * u * (1 - u) * s
         for r in range(rows):
             for k in range(across):
                 uv = [(k / across, 1 - r / rows), (k / across, 1 - (r + 1) / rows), ((k + 1) / across, 1 - (r + 1) / rows), ((k + 1) / across, 1 - r / rows)]
@@ -134,19 +136,20 @@ def ornament(worn):
         d = unit(curves[i](1.0) - curves[i](0.9))
         o.tube([path[-1] - d * 0.02, path[-1] + d * 0.14, path[-1] + d * 0.36 - A(0, 0.07, 0)], [0.075, 0.060, 0], 5, "pazur", caps=False)
 
-    # the arm of the wing: from the shoulder blade over the shoulder up to the wrist
-    arm = [A(0.60, 0.50, 1.32), A(0.72, 0.60, 1.66), A(0.90, 0.72, 2.00), A(1.12, 0.77, 2.31), wrist + A(0, 0.02, 0.02)]
-    o.tube(arm, [0.10, 0.17, 0.165, 0.135, 0.155], 7, "luska", v1=1.0)
+    # the arm of the wing: a neck of scales out of the pauldron, back and up to the wrist, and its root on the shoulder blade
+    neck = [A(0.87, -0.16, 1.85), A(0.91, 0.06, 1.90), A(1.00, 0.34, 2.00), A(1.10, 0.64, 2.17), A(1.21, 0.85, 2.37), wrist + A(0, 0.02, 0.02)]
+    o.tube(neck, [0.15, 0.19, 0.19, 0.17, 0.145, 0.155], 8, "luska")
+    o.tube([A(0.60, 0.42, 1.24), A(0.71, 0.55, 1.54), A(0.90, 0.64, 1.86), A(1.08, 0.68, 2.14)], [0.07, 0.14, 0.15, 0.12], 7, "luska", v1=0.8)
     # the great claw of the wrist, bent over the shoulder to the front
     claw = [wrist + A(0.50 * math.sin(a * 1.5) ** 2 - 0.03 * a, -0.18 * a * a, 0.74 * math.sin(a * 1.45)) for a in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
-    o.tube(claw, [0.150, 0.150, 0.130, 0.100, 0.058, 0], 7, "pazur", caps=False)
+    o.tube(claw, [0.150, 0.150, 0.130, 0.100, 0.058, 0], 10, "pazur", caps=False)
 
     # the comb of ice up the arm and down the outer finger, highest by the wrist
     def spike(at, go, long, r):
         go = unit(go)
         o.shard(A(*at) - go * 0.06, A(*at) + go * long, r, "lod", 4, 0.6, 0.30, 1.12, 0.62)
-    for q, go, long, r in ((A(0.76, 0.70, 1.84), (0.0, 0.85, 0.65), 0.42, 0.085), (A(0.90, 0.80, 2.08), (-0.08, 0.75, 0.8), 0.58, 0.100),
-                           (A(1.05, 0.84, 2.31), (-0.08, 0.55, 1.0), 0.74, 0.110), (A(1.20, 0.86, 2.52), (0.02, 0.60, 1.0), 0.82, 0.115)):
+    for q, go, long, r in ((A(0.96, 0.42, 2.16), (0.02, 0.55, 1.0), 0.36, 0.080), (A(1.07, 0.72, 2.30), (-0.02, 0.60, 0.9), 0.52, 0.095),
+                           (A(1.15, 0.92, 2.42), (-0.04, 0.60, 1.0), 0.70, 0.110), (A(1.22, 1.02, 2.56), (0.02, 0.60, 1.0), 0.82, 0.115)):
         spike(q, go, long, r)
     for t, long in ((0.05, 0.62), (0.15, 0.54), (0.26, 0.46), (0.38, 0.36), (0.50, 0.27)):
         q = curves[0](t)
@@ -179,12 +182,50 @@ def ornament(worn):
         low = [q - out * 0.02 for q in rim]
         flip = np.cross(low[1] - low[0], low[2] - low[0]) @ out > 0
         o.face(low[::-1] if flip else low, "tarcza", uv[::-1] if flip else uv)
-    for y, w in ((-0.27, 0.23), (0.24, 0.23)):
-        scale((1.10, y, 1.60), (1.50, y * 1.45, 1.02), w, 0.10)
-    scale((0.98, -0.02, 1.72), (1.52, -0.02, 1.18), 0.27, 0.12)
-    for y, w in ((-0.25, 0.22), (0.26, 0.22)):
-        scale((0.76, y, 1.82), (1.24, y * 1.5, 1.52), w, 0.09)
-    scale((0.68, 0.0, 1.86), (1.26, 0.0, 1.64), 0.26, 0.10)
+    scale((1.00, 0.25, 1.72), (1.60, 0.38, 1.50), 0.23, 0.09)
+    scale((1.00, -0.25, 1.82), (1.56, -0.40, 1.81), 0.23, 0.09)
+    scale((0.94, 0.0, 1.78), (1.68, 0.0, 1.58), 0.27, 0.11)
+    for y, w in ((-0.25, 0.22), (0.27, 0.22)):
+        scale((0.84, y, 1.88), (1.36, y * 1.5, 1.72), w, 0.08)
+    scale((0.84, -0.10, 1.92), (0.96, -0.66, 1.80), 0.23, 0.08)
+    scale((0.90, 0.0, 2.02), (1.45, 0.0, 1.90), 0.25, 0.09)
+
+    # the strap that holds the wing: from the belt over the breast and the shoulder down to the shoulder blade
+    XS = (0.38, 0.46, 0.54)
+
+    def on(way, x, h):
+        q = getattr(worn, way)(x, h, 0.022)
+        if way == "top" and (q is None or not 1.8 < q[2] < 1.945):  # the open neck, the edge of the collar
+            q = (x, h, 1.90)
+        return None if q is None else A(*q)
+    rows_ = []
+    for way, h in [("front", z) for z in (0.52, 0.76, 1.00, 1.24, 1.46, 1.64)] + [("top", y) for y in (-0.22, 0.0, 0.22)] + [("back", z) for z in (1.62, 1.42, 1.20)]:
+        rows_.append([on(way, x, h) for x in XS])
+    for row, way in zip(rows_, ["front"] * 6 + ["top"] * 3 + ["back"] * 3):  # stiff leather: straight across, over the deepest folds
+        k, best = (2, max) if way == "top" else (1, min if way == "front" else max)
+        good = [q[k] for q in row if q is not None]
+        for i, x in enumerate(XS):
+            if row[i] is None:
+                row[i] = next(q for q in row if q is not None).copy()
+                row[i][0] = x
+            row[i][k] = 0.6 * row[i][k] + 0.4 * best(good)
+    for i in range(len(rows_) - 1):
+        a, b = rows_[i], rows_[i + 1]
+        for j in range(2):
+            uv = [(j / 2, i / 3 % 1), ((j + 1) / 2, i / 3 % 1), ((j + 1) / 2, i / 3 % 1 + 1 / 3), (j / 2, i / 3 % 1 + 1 / 3)]
+            o.both([a[j], a[j + 1], b[j + 1], b[j]], "pas", uv)
+    # its buckle: a square of steel, the tongue across
+    mid = (rows_[2][1] + rows_[3][1]) / 2
+    up = unit(rows_[3][1] - rows_[2][1])
+    sd = unit(rows_[3][2] - rows_[3][0])
+    out = np.cross(sd, up)
+    out = out if out[1] < 0 else -out
+    mid = mid + out * 0.025
+    ring = [mid + sd * x * 0.135 + up * y * 0.125 for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for i in range(4):
+        d = unit(ring[(i + 1) % 4] - ring[i]) * 0.02
+        o.tube([ring[i] - d, ring[(i + 1) % 4] + d], 0.036, 4, "klamra", up=tuple(out))
+    o.tube([mid - up * 0.125 + out * 0.03, mid + up * 0.145 + out * 0.045], [0.030, 0.022], 4, "klamra", up=tuple(out))
 
     # --- swatches
     def skin(w, h):
@@ -245,10 +286,23 @@ def ornament(worn):
         c = c * (1 - 0.6 * step(0.06, 0.02, e))[..., None]
         c = c * (0.45 + 0.55 * step(1.0, 0.72, v))[..., None]
         return c + (L(FROST) - c) * (0.9 * step(0.20, 0.09, low + 0.12 * (noise(q * (9, 9, 1), 1.0, 5) - 0.5)))[..., None]
-    return o, {"blona": (200, 320, skin), "kosc": (40, 160, bone), "luska": (120, 128, hide), "pazur": (48, 96, horn), "lod": (64, 96, ice), "tarcza": (96, 112, shield)}
+
+    def strap(w, h):  # dark leather, pale stitches along both edges
+        u, v, q = grid(w, h)
+        n = fbm(q * (6, 6, 1), 1.0, 8, 4)
+        c = L("#3A3F47") * (0.55 + 0.85 * n)[..., None]
+        edge_ = np.minimum(u, 1 - u)
+        c = c * (0.45 + 0.55 * step(0.0, 0.08, edge_))[..., None]
+        seam = (np.abs(edge_ - 0.15) < 0.028) & ((v * 12) % 1 < 0.6)
+        return np.where(seam[..., None], L("#A9B8C2"), c)
+
+    def steel(w, h):
+        u, v, q = grid(w, h)
+        return L("#B4C2CB") * (0.6 + 0.6 * fbm(q * (4, 4, 1), 1.0, 6, 3))[..., None]
+    return o, {"blona": (200, 320, skin), "kosc": (40, 160, bone), "luska": (120, 128, hide), "pazur": (48, 96, horn), "lod": (64, 96, ice), "tarcza": (96, 112, shield), "pas": (56, 96, strap), "klamra": (32, 32, steel)}
 
 
 OUTFIT = ("outfit_hunter_frostpeak", {
     "look": "nag_smok_lowca", "name": "Łowca Smoków", "base": "cien", "off": ["L3_Kaptur", "L4_Szal"], "paint": paint, "ornament": ornament, "source_hair": "none",
-    "gloss": {"blona": (0.0, 0.42), "kosc": (0.0, 0.6), "luska": (0.0, 0.6), "pazur": (0.15, 0.32), "lod": (0.0, 0.18), "tarcza": (0.05, 0.5)},
+    "gloss": {"blona": (0.0, 0.42), "kosc": (0.0, 0.6), "luska": (0.0, 0.6), "pazur": (0.0, 0.7), "lod": (0.0, 0.18), "tarcza": (0.05, 0.5), "pas": (0.0, 0.8), "klamra": (0.6, 0.45)},
 })

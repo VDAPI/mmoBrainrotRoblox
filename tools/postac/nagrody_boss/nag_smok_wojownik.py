@@ -16,6 +16,7 @@ from nagrody import Ornament, cells, fbm, grid, noise, step
 L = D.hex_lin
 STEEL, STEEL_L, RIM, HIDE, BELLY = "#343D49", "#5A6775", "#9DB1C1", "#8B98A4", "#CBD3D6"
 ICE_D, ICE, ICE_L, RIME, DARK, EYE = "#2F6FA6", "#86BEE4", "#E6F5FD", "#DCE8EF", "#10151C", "#6FE4FF"
+LEAN = 12  # degrees
 
 
 def scales(a, b, wide, high):
@@ -68,8 +69,16 @@ def paint(p):
     p.lay(L(HIDE), seam, cloth=True)
     p.m = np.maximum(p.m, seam)
 
-    # the tabard: dragon hide in big scales; the scales stay the dyed cloth
-    on = p.pl.of(*tab)
+    # the tabard: dragon hide in big scales; the scales stay the dyed cloth. The mail under its back tail and on the back of the
+    # thighs has them too: in a run it comes through the tail, and dark mail looked like a slit in it
+    mail = p.pl.of("L1_Kolczuga") * step(0.42, 0.30, p.z)
+    tail = mail * (p.y > 0.33) * (p.N[..., 1] > 0) * step(0.08, 0.0, np.abs(p.x) - 0.32 - 0.26 * step(-0.42, -0.22, p.z))
+    thigh = mail * (p.y < 0.33) * (p.N[..., 1] > 0) * step(0.06, 0.20, p.y) * step(-0.25, -0.35, p.z) * step(-1.02, -0.85, p.z) * step(0.50, 0.38, np.abs(p.x))
+    under = np.maximum(tail, thigh)
+    p.lay(L(HIDE), under, cloth=True)
+    p.m = np.maximum(p.m, under)
+    p.even = np.maximum(p.even, under > 0.5)
+    on = np.maximum(p.pl.of(*tab), under)
     round_ = np.arctan2(p.x, np.where(p.y < 0, -p.y, p.y) + 0.35) * 0.95
     lit, line, r = scales(round_, p.z + 0.015 * noise(p.P, 6, 1), 0.235, 0.20)
     crack = step(0.05, 0.015, cells(p.P, 7, 2)[1]) * step(0.45, 0.6, fbm(p.P, 3, 6))
@@ -80,8 +89,10 @@ def paint(p):
     p.shade(0.30, on * p.m * line)
     p.shade(0.55, on * p.m * crack)
     p.shade(0.62, on * p.m * step(0.35, 0.75, np.abs(p.x)) * step(0.45, 0.65, p.z))
+    p.shade(0.62, on * p.m * (p.y > 0.2) * (p.N[..., 1] < 0))  # the inside of the tail
+    p.shade(0.45, thigh)
     # the belly: broad pale plates down the front, narrower towards the hem
-    front = on * step(0.05, 0.30, -p.N[..., 1])
+    front = p.pl.of(*tab) * (p.y < 0.2) * step(0.05, 0.30, -p.N[..., 1])
     half = 0.40 - 0.10 * np.clip((0.9 - p.z) / 1.6, 0, 1)
     side = np.abs(p.x) / half
     k = (p.z + 0.10 * side**2) / 0.235
@@ -93,7 +104,7 @@ def paint(p):
     p.shade(0.35, front * step(1.22, 1.02, side))
     p.lay(plate, mask)
     # the hem deep in ice
-    rime(p, on * step(-0.55, -1.02, p.z), 0.95, 2)
+    rime(p, np.maximum(p.pl.of(*tab), tail) * step(-0.55, -1.02, p.z), 0.95, 2)
 
     # the plate: black steel, its big faces cut into scales, rime where snow would lie
     dome = p.pl.of(*steel)
@@ -215,6 +226,9 @@ def head(o, at, d, big=1.0):
         # the great horn: up and out, then back
         b = q(0.10, 0.20 * g, 0.22)
         path = curve(b, b + d * 0.10 + s * 0.24 * g + up * 0.26, b + d * 0.12 + s * 0.46 * g + up * 0.62, b - d * 0.26 + s * 0.50 * g + up * 1.02, 5)
+        # both lean away from the wearer's hair (the inner one alone would hide the outer one from the back)
+        c, k = math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))
+        path = [b + ((v[0] - b[0]) * c + (v[2] - b[2]) * k, v[1] - b[1], (v[2] - b[2]) * c - (v[0] - b[0]) * k) for v in path]
         o.tube(path, [0.125 * big, 0.118 * big, 0.098 * big, 0.075 * big, 0.045 * big, 0], 6, "rog", caps=False)
         # the mane of ice behind the cheeks and under the jaw
         for t, x, z, to, w in ((0.04, 0.27, -0.02, (-0.12, 0.40, 0.05), 0.075), (0.08, 0.28, -0.14, (-0.02, 0.32, -0.26), 0.070), (0.12, 0.25, 0.14, (-0.10, 0.36, 0.26), 0.07)):
@@ -253,7 +267,7 @@ def shoulder(o):
 
 
 def spine(o, worn, stand=False):
-    """Kite plates down the back, three blades of ice on each: a long one down the middle, two spread to the sides."""
+    """Kite plates down the back, three blades of ice on each: a long heavy one that stands off the back, two short ones to the sides."""
     zs = (1.50, 1.16, 0.80, 0.42, 0.04)
     long = (0.52, 0.66, 0.70, 0.62, 0.56)
     #        length, degrees up, width, of the left and the right blade
@@ -271,9 +285,9 @@ def spine(o, worn, stand=False):
         if stand:
             blade(o, a, a + (0, ln * 1.25, ln * 0.25), (0, 0, 1), 0.12, 0.05)
         else:
-            blade(o, a + (0, 0, 0.03), a + (0.05 * (-1) ** i, ln * 0.74, -ln * 0.68), (1, 0, 0), 0.125, 0.075)
+            blade(o, a + (0, 0, 0.03), a + (0.03 * (-1) ** i, ln * 0.92, -ln * 0.62), (1, 0, 0), 0.165, 0.100)
         for g, (n, deg, wide) in zip((1, -1), pair):
-            t = math.radians(deg)
+            t, n = math.radians(deg), n * 0.65
             b = a + (0.10 * g, -0.03, 0.02)
             blade(o, b, b + (n * math.cos(t) * g, 0.20, n * math.sin(t)), (0, 0, 1), wide, 0.052)
 

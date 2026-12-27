@@ -165,7 +165,7 @@ local list: { Reward } = {
 		cosmetic = "outfit_warrior_frostpeak",
 		base = "rycerz_zmierzchu",
 		off = { "latarnia", "peleryna", "ozdoby" },
-		cloth = "#808E9B",
+		cloth = "#7E8C98",
 		normal = true,
 	},
 	{
@@ -173,7 +173,7 @@ local list: { Reward } = {
 		cosmetic = "outfit_mage_frostpeak",
 		base = "popielny_arcymag",
 		off = { "maska", "ozdoby" },
-		cloth = "#BBCBD9",
+		cloth = "#BAC9D7",
 		normal = true,
 	},
 	{
@@ -181,7 +181,7 @@ local list: { Reward } = {
 		cosmetic = "outfit_cleric_frostpeak",
 		base = "wyrocznia",
 		off = { "glowa", "welony", "ozdoby" },
-		cloth = "#3C4856",
+		cloth = "#424D58",
 		normal = true,
 	},
 	{
