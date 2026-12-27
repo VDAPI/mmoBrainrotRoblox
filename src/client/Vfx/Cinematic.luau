@@ -246,6 +246,14 @@ function Cinematic.title(opts: TitleOpts)
 	end)
 end
 
+-- Takes the title card away at once (the death screen comes).
+function Cinematic.clearTitle()
+	if card then
+		card:Destroy()
+		card = nil
+	end
+end
+
 -- A small line at the bottom (in the lower bar), e.g. how to skip; nil hides it.
 function Cinematic.hint(text: string?)
 	if not text then

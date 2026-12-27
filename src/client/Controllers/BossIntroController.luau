@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 
+local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local BossGates = require(Shared.Data.BossGates)
 local Bosses = require(Shared.Data.Bosses)
 local GateDread = require(Shared.Logic.GateDread)
@@ -314,7 +315,7 @@ end
 local function play(region: string, centre: Vector3, spawnAt: number, first: boolean)
 	local gate = BossGates.get(region)
 	local boss = Bosses.forRegion(region)
-	if not gate or not boss then
+	if not gate or not boss or State.Get({ "death" }) ~= nil then
 		return
 	end
 	token += 1
@@ -398,7 +399,25 @@ function BossIntroController.Start()
 			burst(run)
 		end
 	end)
-	-- a death or a teleport out mid-scene gives the camera back at once
+	-- Studio check 2026-12-27 (killed in the first moments: the scene played on over the death screen): a death ends the
+	-- whole scene, its card included; the body stays, so CharacterRemoving below comes only with the respawn
+	local scope = Fusion.scoped(Fusion)
+	scope:Observer(State.Value({ "death" })):onChange(function()
+		local run = current
+		if not run or State.Get({ "death" }) == nil then
+			return
+		end
+		current = nil
+		token += 1 -- the rise, the rumble and the fallback of this scene are off
+		finishCamera(run)
+		local release = run.releaseBars
+		run.releaseBars = nil
+		if release then
+			release()
+		end
+		Cinematic.clearTitle()
+	end)
+	-- a teleport out mid-scene gives the camera back at once
 	Players.LocalPlayer.CharacterRemoving:Connect(function()
 		local run = current
 		if run then

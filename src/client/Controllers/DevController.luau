@@ -46,6 +46,7 @@ function DevController.Init(registry)
 	})
 	local UIController = registry.Get("UIController")
 	local phase = State.Value({ "session", "phase" })
+	local death = State.Value({ "death" })
 	scope:New("TextButton")({
 		Name = "DevButton",
 		Parent = UIController.GetLayer("Screens"),
@@ -62,7 +63,8 @@ function DevController.Init(registry)
 		end),
 		Size = UDim2.fromOffset(Theme.Size.MinTouch + 16, Theme.Size.MinTouch),
 		Visible = scope:Computed(function(use): boolean
-			return use(isAdmin) and use(phase) == "playing"
+			-- not on the death screen (on a phone it covered the second choice)
+			return use(isAdmin) and use(phase) == "playing" and use(death) == nil
 		end),
 		AutoButtonColor = true,
 		BackgroundColor3 = Theme.Iron.Rule,
