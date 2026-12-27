@@ -19040,3 +19040,7 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-26 postac: ikony Garderoby wgrane
 - `Data/UiArtSheets` (id `ui_shop_12.png`), `UPLOADED` w `tests/uiart.spec.luau`. 59 kafelków z tego arkusza zastępuje stare obrazy i zastępniki (`UiArt.STAND_IN`).
+
+## 2026-12-27 Garderoba: zdjęcia strojów startowych
+- Kafelki strojów startowych miały symbol zamiast zdjęcia, gdy gracz nie otworzył wcześniej kreatora: arkusze `ui_starters_*`
+  nie są atlasem i ładował je tylko kreator. Garderoba ładuje je teraz sama (`Screens/Wardrobe/Model.luau`).

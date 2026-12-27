@@ -35,6 +35,7 @@ local PetProgress = require(ReplicatedStorage.Shared.Logic.PetProgress)
 local Premium = require(ReplicatedStorage.Shared.Logic.Premium)
 local PremiumConfirm = require(script.Parent.Parent.Parent.PremiumConfirm)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
+local StarterOutfits = require(ReplicatedStorage.Shared.Data.StarterOutfits)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -175,6 +176,12 @@ function Model.new(scope: Scope, props: Props, startKind: string?, startTry: Cos
 	local mountState = State.Value({ "character", "mounts" })
 	local passes = State.Value({ "passes" })
 	local saved = State.Value({ "account", "outfits" })
+
+	-- The free starting outfits are drawn from the creator's sheets (Logic/UiArt), which are no atlas: nothing else loads
+	-- them in the game, and without them their tiles stay a badge.
+	for _, file in StarterOutfits.SHEETS do
+		UiArtState.ensure(file)
+	end
 
 	local tried = scope:Value(if startTry then startTry.id else nil :: string?)
 	local keptOutfit = scope:Value(nil :: string?)
