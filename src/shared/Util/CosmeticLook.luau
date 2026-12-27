@@ -348,7 +348,13 @@ end
 
 -- Where a layer is born (Data/CosmeticStyles `at`): its host part, made for it on `root` (or the weapon), with the
 -- emitter's shape set.
-local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: BasePart, name: string): BasePart
+local function placeLayer(
+	e: ParticleEmitter,
+	l: CosmeticStyles.Layer,
+	root: BasePart,
+	name: string,
+	feet: number
+): BasePart
 	local S = CosmeticStyles
 	local at = l.at
 	local shift = if l.shift then CFrame.new(l.shift[1], l.shift[2], l.shift[3]) else CFrame.identity
@@ -373,10 +379,10 @@ local function placeLayer(e: ParticleEmitter, l: CosmeticStyles.Layer, root: Bas
 		local ring = l.ring or 1.6
 		return host(root, name, Vector3.new(ring * 2, 0.4, ring * 2), CFrame.new(0, S.ABOVE, 0))
 	elseif at == "heels" then
-		return host(root, name, Vector3.new(1.2, 0.2, 0.8), CFrame.new(0, S.FEET + 0.2, 0.3))
+		return host(root, name, Vector3.new(1.2, 0.2, 0.8), CFrame.new(0, feet + 0.2, 0.3))
 	end
 	-- head / feet: on (or inside) a circle, or at one point without a ring
-	local y = if at == "head" then S.HEAD else S.FEET
+	local y = if at == "head" then S.HEAD else feet
 	local ring = l.ring
 	if not ring then
 		return host(root, name, Vector3.new(0.4, 0.1, 0.4), CFrame.new(0, y, 0) * shift)
@@ -421,11 +427,16 @@ local function buildStyle(model: Model, style: CosmeticStyles.Style, c1: Color3,
 	if not root or not root:IsA("BasePart") then
 		return
 	end
+	-- 2026-12-27: over this body's own ground (a slim one stands 0.22 lower than a blocky one)
+	local feet = RibbonLook.ground(root, model:FindFirstChildOfClass("Humanoid")) + CosmeticStyles.OVER_GROUND
 	local walk = CosmeticStyles.walkOf(style, uploaded)
 	local layers: { CosmeticStyles.Layer } = if walk then walk.layers else style.layers
 	for _, l in layers do
 		local e = layerEmitter(l, c1, c2, name)
-		local part = placeLayer(e, l, root, name)
+		if name == AURA then
+			e:SetAttribute("LeastRate", CosmeticStyles.LEAST) -- Controllers/SettingsController
+		end
+		local part = placeLayer(e, l, root, name, feet)
 		if style.run then
 			-- 2026-12-12: a trail shows only while running (Controllers/CosmeticFxController switches it on)
 			e.Enabled = false
@@ -436,9 +447,7 @@ local function buildStyle(model: Model, style: CosmeticStyles.Style, c1: Color3,
 		e.Parent = part
 	end
 	local lamp = style.light
-	local at = if lamp and lamp.feet
-		then host(root, name, Vector3.one * 0.2, CFrame.new(0, CosmeticStyles.FEET + 0.5, 0))
-		else root
+	local at = if lamp and lamp.feet then host(root, name, Vector3.one * 0.2, CFrame.new(0, feet + 0.5, 0)) else root
 	addLight(at, style, c1, c2, name)
 end
 
@@ -567,7 +576,7 @@ function CosmeticLook.applyLight(model: Model, id: string?)
 	local layerPart, layerFlame = source(light.layersOn)
 	for _, l in (light.layers or {}) :: { CosmeticStyles.Layer } do
 		local e = layerEmitter(l, c1, c2, LIGHT)
-		local part = placeLayer(e, l, layerPart, LIGHT)
+		local part = placeLayer(e, l, layerPart, LIGHT, CosmeticStyles.FEET)
 		e.Parent = if part == layerPart then layerFlame else part
 	end
 	local spec = light.light

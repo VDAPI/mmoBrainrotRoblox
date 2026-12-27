@@ -8,7 +8,8 @@
 --          Roblox writes LocalTransparencyModifier on everything a character wears, so that would not hold there; whoever
 --          switches such an effect on (Controllers/CosmeticFxController) asks `held` first
 -- Every image is asked for once a session, in a task of its own: no caller waits, nothing runs per frame. One that does not
--- load is tried again a few times, then what shows it stays hidden and Textures.id gives the caller's old look.
+-- load is tried again a few times, then what shows it stays hidden and Textures.id gives the caller's old look; a few late
+-- tries follow (2026-12-27: a worn aura was gone for the whole session after one bad minute).
 -- (ImageLabels and BillboardGuis need none of this: they are clear until their image is here.)
 
 local CollectionService = game:GetService("CollectionService")
@@ -24,6 +25,7 @@ type Item = Beam | Trail | ParticleEmitter | Decal
 type List = { [Instance]: { worn: boolean, enabled: boolean } }
 
 local WAITS = { 0, 3, 10, 30 } -- seconds before every try
+local LATER = { 60, 120, 300, 600 } -- seconds before the tries after it was given up: a bad link gets better
 local DRAWN = 2 -- seconds at most that a fetched image is given to be ready to draw
 local CLEAR = 0.996 -- of an item that waits: not to be seen, yet drawn, so the engine gets its image ready
 
@@ -113,7 +115,17 @@ local function load(id: string)
 			end
 		end
 	end
-	warn(`[TextureLoad] {id}: not loaded, what shows it stays hidden`)
+	warn(`[TextureLoad] {id}: not loaded, what shows it stays hidden for now`)
+	for _, wait in LATER do
+		task.wait(wait)
+		if status[id] ~= "failed" then
+			return -- asked for anew in the meantime (clearFailed)
+		elseif fetch(id) then
+			status[id] = "ready"
+			release(id) -- the worn ones that still wait
+			return
+		end
+	end
 end
 
 -- Starts loading an image, once a session. Never waits.

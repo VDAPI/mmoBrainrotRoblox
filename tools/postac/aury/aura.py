@@ -126,7 +126,9 @@ class Aura:
                 u = age / life
                 vary = l.get("vary") or 0
                 size = l["size"][0] + (l["size"][1] - l["size"][0]) * u + rng.uniform(-vary, vary)
-                roll = rng.uniform(0, math.tau) + math.radians((l.get("spin") or 0) * rng.uniform(-1, 1)) * age
+                tilt = l.get("tilt")
+                first = rng.uniform(0, math.tau) if tilt is None else math.radians(rng.uniform(-tilt, tilt))
+                roll = first + math.radians((l.get("spin") or 0) * rng.uniform(-1, 1)) * age
                 out.append((l, u, pos, size, roll))
         return out
 
@@ -142,6 +144,8 @@ class Aura:
 
     def tint(self, l, u, painted, preview):
         c1, c2 = self.c
+        if l.get("tone"):
+            return rgb(l["tone"])
         if painted and not preview:
             return c2
         if l["color"] == 2:

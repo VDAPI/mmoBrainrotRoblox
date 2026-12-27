@@ -171,6 +171,10 @@ function PreviewFx.start(
 		local root = model:FindFirstChild("HumanoidRootPart")
 		return if root and root:IsA("BasePart") then root else nil
 	end
+	-- the height of the layers `at` the feet, over the ground this body stands on (as Util/CosmeticLook)
+	local function feet(root: BasePart): number
+		return RibbonLook.ground(root, model:FindFirstChildOfClass("Humanoid")) + CosmeticStyles.OVER_GROUND
+	end
 	local function weaponPart(): BasePart?
 		local weapon = model:FindFirstChild("VaelthornWeapon", true)
 		return if weapon and weapon:IsA("BasePart") then weapon else nil
@@ -527,7 +531,7 @@ function PreviewFx.start(
 			at = cf:PointToWorldSpace(Vector3.new(rng:NextNumber(-r, r), S.ABOVE, rng:NextNumber(-r, r)))
 			vel = direction(l, root) * speed
 		elseif l.at == "head" or l.at == "feet" then
-			local y = if l.at == "head" then S.HEAD else S.FEET
+			local y = if l.at == "head" then S.HEAD else feet(root)
 			local r = l.ring or 0
 			local a = rng:NextNumber(0, math.pi * 2)
 			local d = if l.edge then r else r * math.sqrt(rng:NextNumber())
@@ -585,7 +589,7 @@ function PreviewFx.start(
 			-- lying on the ground (just over it, a little higher every one so they never flicker into each other)
 			at = Vector3.new(
 				at.X,
-				cf.Position.Y + S.FEET + (if shift then shift[2] else 0) + 0.03 + rng:NextNumber(0, 0.03),
+				cf.Position.Y + feet(root) + (if shift then shift[2] else 0) + 0.03 + rng:NextNumber(0, 0.03),
 				at.Z
 			)
 			disc(
@@ -666,7 +670,7 @@ function PreviewFx.start(
 					else
 						x, z = PreviewFxPlan.trailPoint(u, clock)
 					end
-					local place = root.CFrame:PointToWorldSpace(Vector3.new(x, CosmeticStyles.FEET + 0.25, z))
+					local place = root.CFrame:PointToWorldSpace(Vector3.new(x, feet(root) + 0.25, z))
 					spawn(source, root, place, u * source.layer.life[2] * 0.8)
 				end
 			end

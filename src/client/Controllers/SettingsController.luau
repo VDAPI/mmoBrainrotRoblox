@@ -143,7 +143,9 @@ local function adjust(emitter: ParticleEmitter)
 		base = emitter.Rate
 		emitter:SetAttribute("VaelthornOriginalRate", base)
 	end
-	emitter.Rate = (base :: number) * particleFactor()
+	local least = emitter:GetAttribute("LeastRate") -- a worn aura stays an aura at every level (Data/CosmeticStyles.LEAST)
+	local factor = math.max(particleFactor(), if type(least) == "number" then least else 0)
+	emitter.Rate = (base :: number) * factor
 end
 
 local function adjustAll()

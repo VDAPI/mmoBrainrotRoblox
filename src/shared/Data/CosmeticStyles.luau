@@ -120,6 +120,10 @@ export type Style = {
 
 -- Heights over the root's centre (an R15 figure: the soles 3 studs under it, the head's top about 2.4 over it).
 CosmeticStyles.FEET = -2.85
+CosmeticStyles.OVER_GROUND = 0.15 -- the same place from the ground a body really stands on (Util/RibbonLook.ground)
+-- The least share of an aura's particles that low graphics leave (2026-12-27, owner: "auras seem to change nothing": a third
+-- of ten particles a second is next to nothing).
+CosmeticStyles.LEAST = 0.7
 CosmeticStyles.HEAD = 2.9
 CosmeticStyles.ABOVE = 4.6
 CosmeticStyles.BACK = table.freeze({ 0, 1.3, 0.9 }) -- x, y, z in the root's frame (z: behind)
