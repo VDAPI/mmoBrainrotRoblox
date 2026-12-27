@@ -462,7 +462,7 @@ end
 local function context(now: number, room: { [string]: number }?): NoticeQueue.Context
 	return {
 		combat = now < combatUntil,
-		window = Fusion.peek(HudCover.Open) or #Fusion.peek(HudCover.Modals) > 0,
+		window = Fusion.peek(HudCover.Open) or #Fusion.peek(HudCover.Modals) > 0 or Fusion.peek(HudCover.Dead),
 		room = room,
 		-- final UI review 2026-11-10: while the death screen shows, what waits keeps its time (Logic/NoticeQueue)
 		paused = Fusion.peek(HudCover.Dead),
@@ -1050,8 +1050,9 @@ function Notify.card(card: Card): Handle?
 		height = function(phone: boolean): number
 			return if phone then Theme.Size.HudLine else math.min(HudZones.CARDS[kind], card.h or plain)
 		end,
-		-- UI review 2: a touch screen's windows cover the screen; its cards wait until they close
-		windowWaits = Fusion.peek(Device.Touch) == true,
+		-- UI review 2: a touch screen's windows cover the screen, so its cards wait until they close; the "Nowe!" card
+		-- waits everywhere (it is never urgent)
+		windowWaits = card.class == "unlock" or Fusion.peek(Device.Touch) == true,
 		build = look,
 		gone = card.gone,
 	})

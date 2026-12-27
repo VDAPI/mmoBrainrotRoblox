@@ -445,8 +445,12 @@ local function waits(e: Entry, ctx: Context): boolean
 	if ctx.window == true and e.windowWaits then
 		return true
 	end
+	-- UI review 2: a started fight puts the "Nowe!" card away with the time it has left; it comes back after the fight
+	if ctx.combat == true and e.class == "unlock" and e.hold ~= nil then
+		return true
+	end
 	if e.shown then
-		return false -- what shows keeps showing: combat never takes a message off the screen
+		return false -- what else shows keeps showing: combat takes no other message off the screen
 	end
 	return ctx.combat == true and e.hold ~= nil
 end

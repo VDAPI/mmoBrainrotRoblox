@@ -169,9 +169,14 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 		-- the fight ends: it shows for its whole time, and combat never takes it off the screen
 		NoticeQueue.update(q, 301)
 		T.expect(unlock.shown).toBe(true)
-		NoticeQueue.update(q, 301 + NoticeQueue.SECONDS.unlock - 1, { combat = true })
+		-- UI review 2: the next fight puts it away with the time it has left, and it comes back after it
+		NoticeQueue.update(q, 302, { combat = true })
+		T.expect(unlock.shown).toBe(false)
+		NoticeQueue.update(q, 400, { combat = true })
+		T.expect(unlock.shown).toBe(false)
+		NoticeQueue.update(q, 401)
 		T.expect(unlock.shown).toBe(true)
-		NoticeQueue.update(q, 301 + NoticeQueue.SECONDS.unlock + 0.1)
+		NoticeQueue.update(q, 401 + NoticeQueue.SECONDS.unlock + 0.1)
 		T.expect(NoticeQueue.find(q, unlock.id)).toBeNil()
 	end)
 
