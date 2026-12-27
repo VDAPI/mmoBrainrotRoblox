@@ -65,6 +65,11 @@ klasy (`wayfarer`, `vip_herald`, `s1_`, `s2_`) na łowcy z kołczanem przetną g
 **Wersja 3.** Zmienione pliki: `nag_popiol_lowca`, `nag_tropiciel`, `nag_wilcza_noc`, `nag_bor_wojownik`, `nag_szron`. Nazwy i układ JSON bez
 zmian; inne są `offset`, `size` i `triangles` ozdoby (wszystkie pięć), `cloth` tropiciela i `own_normal` szronu (doszedł `nag_szron_normal.png`).
 
+**Kobiecy krój (K04, 2026-12-27).** `nag_popiol_wojownik`, `nag_alfa` i `nag_herold` są wycięte ze strojów tylko męskich (`BODY` = `"m"`),
+których nie było na liście `roblox_k.py`, więc kobieta nosiła męski krój. Źródła mają teraz `lbk_*`/`kbk_*` i wpisy w `Data/OutfitsK`; dostępność
+strojów źródłowych bez zmian. Pełna lista `--outfits` ma 41 strojów (38 poprzednich, z 4 `baza_*`, i te 3). Paczka `garderoba/do_importu/K04-nagrody-kobiece`,
+podgląd z gotowych FBX: `K04/v1_widoki.png`.
+
 ## Słabe miejsca
 
 - **`s2_alpha`**: z kamery gracza (1x) księżyc czyta się od razu, wilk dopiero z bliska; but w biegu przechodzi przez pelerynę pod nim.
