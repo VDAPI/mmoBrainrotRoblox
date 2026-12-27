@@ -518,7 +518,7 @@ add("frame_gladiator", "frame", 0, "⇔", "#8A5A2A", {
 })
 add("title_ironwill", "title", 0, "¶", "#B8B2A6", { obtain = { arena = "shop" }, title = "ironwill" })
 add("title_sandveteran", "title", 0, "¶", "#D9B26A", { obtain = { arena = "shop" }, title = "sandveteran" })
-add("aura_gladiator", "aura", 0, "⇔", "#D9A441", { color2 = "#8A5A2A", obtain = { arena = "shop" } })
+add("aura_gladiator", "aura", 0, "⇔", "#D9A441", { color2 = "#FFD070", obtain = { arena = "shop" } })
 -- 2026-12-09 (owner: the arena shop needs things worth the tokens): the exclusive looks of the arena, only for Arena
 -- Tokens (Data/Arena.SHOP group "look"): two weapon effects (a gradient from color to color2, sparks and a glow,
 -- Util/CosmeticLook.applyWeapon) and a gladiator's barding for every mount
@@ -540,7 +540,7 @@ add("frame_arena_season", "frame", 0, "⇔", "#C9D1D9", {
 	obtain = { arena = "season" },
 	frame = { stroke = "#C9D1D9", stroke2 = "#8A9098", thickness = 5, ornament = "⇔", glow = true },
 })
-add("aura_arena_season", "aura", 0, "⇔", "#8CCB4A", { color2 = "#FFE9A0", obtain = { arena = "season" } })
+add("aura_arena_season", "aura", 0, "⇔", "#8CCB4A", { color2 = "#9BE04E", obtain = { arena = "season" } })
 -- 2026-12-15 arena_ranking_wdr (owner accepted audit P5): the other season sets, one a month in turn (Data/Arena
 -- SEASON_LOOKS), each a frame and an aura with the set's sign; Diamond's own ice aura and the Grandmaster's weapon
 -- look. Never sold (obtain.arena = "season"), looks only.
@@ -549,7 +549,7 @@ for _, set in
 		{ id = "frost", sign = "✽", frame = { "#BFE4FF", "#5A86B0" }, aura = { "#A8DCFF", "#F2FAFF" } },
 		{ id = "ember", sign = "▲", frame = { "#E08A3A", "#6A3418" }, aura = { "#FF7A5A", "#FFE08A" } },
 		{ id = "storm", sign = "※", frame = { "#9A8CFF", "#3A3478" }, aura = { "#8C7CFF", "#E6ECFF" } },
-		{ id = "moon", sign = "◐", frame = { "#D6DAF0", "#4A5488" }, aura = { "#B0B4F0", "#5A68B8" } },
+		{ id = "moon", sign = "◐", frame = { "#D6DAF0", "#4A5488" }, aura = { "#B0B4F0", "#E4E8FF" } },
 		{ id = "crown", sign = "❖", frame = { "#F2C94E", "#7A5A18" }, aura = { "#D9A0FF", "#FFF0B0" } },
 	} :: { any }
 do
