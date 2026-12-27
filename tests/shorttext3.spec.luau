@@ -21,7 +21,6 @@ local LINES: { [string]: string | false } = {
 	["tracker.group.contracts"] = false,
 	["tracker.group.daily"] = false,
 	["tracker.group.weekly"] = false,
-	["tracker.contracts.toTake"] = false,
 	["contract.whereTurnIn.short"] = "contract.whereTurnIn",
 	["quest.bossContract.text.short"] = "quest.bossContract.text",
 	["quest.side.none"] = false,
