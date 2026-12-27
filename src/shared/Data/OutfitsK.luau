@@ -120,6 +120,7 @@ OutfitsK.outfits = table.freeze({
 	strazniczka_plomienia = {},
 	straznik_bramy = {},
 	straznik_lasu = {},
+	szlachcic = {},
 	tarczowniczka = {},
 	tropiciel = {},
 	uczen_akademii = {},
@@ -139,6 +140,7 @@ OutfitsK.outfits = table.freeze({
 			lb_wilcza_skora_ogon__Tail = { hinge = { 0, -0.4187, 0.7046 }, amp = 1.1, most = 0.47 },
 		},
 	},
+	wladca_nocy = {},
 	wydmowy_biegacz = {
 		swing = {
 			lb_wydmowy_biegacz_zawoj__TurbanTailL = { hinge = { -0.519, 0.1829, 0.775 }, amp = 1.6, most = 0.7 },
@@ -163,6 +165,7 @@ OutfitsK.outfits = table.freeze({
 		},
 	},
 	zelazna_pani = {},
+	zelazny_lord = {},
 	zimowe_swieto = {
 		glows = {
 			{ part = "UpperTorso", at = { -0.4331, -0.162, -0.4951 }, color = "#FFA23C", size = 0.145 },

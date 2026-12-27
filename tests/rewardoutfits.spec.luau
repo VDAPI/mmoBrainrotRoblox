@@ -109,13 +109,17 @@ T.describe("RewardOutfits", function()
 	T.it("a woman wears the woman's cut of the outfit it is cut from, unlit too", function()
 		for _, reward in RewardOutfits.list do
 			local cut = OutfitsK.of(reward.id)
-			T.expect({ reward.id, cut ~= nil }).toEqual({ reward.id, OutfitsK.outfits[reward.base] ~= nil } :: { any })
+			T.expect({ reward.id, cut ~= nil }).toEqual({ reward.id, true } :: { any })
 			if cut then
 				T.expect({ reward.id, cut.glow == nil and cut.glows == nil }).toEqual({ reward.id, true } :: { any })
 				T.expect(cut.swing).toEqual(OutfitsK.outfits[reward.base].swing)
 			end
 		end
 		T.expect((OutfitsK.of("zakon_lampy") :: any).glows ~= nil).toBe(true)
+		-- K04: the shop outfits three of them are cut from stay men only
+		for _, id in { "outfit_b_zelazny_lord", "outfit_lc_nightlord_black", "outfit_b_szlachcic" } do
+			T.expect({ id, assert(Cosmetics.get(id), id).body }).toEqual({ id, "m" } :: { any })
+		end
 	end)
 
 	T.it("is worn in its own colour, in the dye's once there is one", function()
