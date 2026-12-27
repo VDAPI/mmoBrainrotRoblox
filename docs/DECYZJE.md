@@ -9355,3 +9355,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-27 (droga w misji z towarzyszką): cel „dotrzyj na mapę” bez punktu prowadzi do NPC, któremu oddaje się misję, a bez niego do wejścia jaskini albo startu mapy (`QuestPlace.entry`). Mira dalej idzie za graczem, a drogę pokazuje szlak: gdyby to ona prowadziła, gracz biegnący przodem blokowałby misję. Na Łąkach towarzyszka znika celowo, bo prawdziwa Mira stoi na miejscu.
 - 2026-12-27 (znacznik celu): po ukończeniu prowadzonego zlecenia łowieckiego prowadzenie przechodzi na następne nieukończone (najpierw na tej mapie); dopiero gdy wszystkie są gotowe, prowadzi do oddania. „Idź do” prowadzonej misji zmienia cel razem z nią. Cel bez miejsca (łup, nauka, ulepszenie) oddaje znacznik następnemu, który ma miejsce.
 - 2026-12-27 (patrole): strażnik do 120 kroków od kamery rusza się w każdej klatce, a poza liczy się z wygładzonej prędkości (`NpcMotion`); idąc nie obraca się do gracza i nie robi gestów postoju.
+## 2026-12-27 Inwazja co 4 godziny (właściciel: „za szybko się farmi”)
+- Inwazja o 0:40, 4:40, 8:40, 12:40, 16:40 i 20:40, Wędrowny czempion godzinę później (czas polski, `Data/WorldEvents.schedule.hours`).
+  Losowania rodzaju już nie ma: dawało to samo wydarzenie całymi dniami.
+- Boss świata raz dziennie o 19:00 czasu polskiego (właściciel: „Raz dziennie 19”), bez 18:00, 22:00 i weekendowego 10:00. Zostaje do 45 minut
+  (było 90), szał po 30 (było 60), żeby zniknął przed Krwawym Księżycem i turniejem o 20:00. Nagroda za walkę bez zmian.

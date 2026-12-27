@@ -1,6 +1,5 @@
 --!strict
--- The world boss (S149, DESIGN §15.6): at fixed times of the day (audit R01 P7: 18:00 and 22:00 Polish time, 10:00 at
--- the weekend too) each world server (Arena/ServerMode.isWorld) wakes the same boss on the same spot of a late map (the
+-- The world boss (S149, DESIGN §15.6): once a day at 19:00 Polish time (owner 2026-12-27) each world server (Arena/ServerMode.isWorld) wakes the same boss on the same spot of a late map (the
 -- times from the clock; audit R01 P1: the servers only tell each other how many may come, `gather`); 10-20 players fight it in the open,
 -- everyone with enough contribution (Logic/Contribution, the S101 rule) and level gets one reward per account and
 -- occurrence. Logic/WorldBoss reads it, WorldBossService runs it; the boss itself (attacks, HP, `minLevel`, the time
@@ -23,23 +22,20 @@ export type Share = {
 -- `icon`: the plain sign for a picture (`art`, Logic/UiArt key) that did not load
 export type Threat = { id: string, icon: string, art: string, pattern: string }
 export type MaterialDrop = { id: string, chance: number, min: number, max: number }
--- a start in local time; `weekend` = on Saturday and Sunday only (audit lochy R01 P7)
-export type Start = { h: number, m: number, weekend: boolean? }
+-- a start in local time
+export type Start = { h: number, m: number }
 
 return table.freeze({
 	boss = "hrimvald", -- Data/Bosses id (world = true)
 	map = "frostpeak", -- the Frost Peaks (70-100)
 	schedule = table.freeze({
-		-- S149c (owner 2026-10-20) was 10:00 and 22:00 every day; audit lochy R01 P7 (owner 2026-12-15, changes the
-		-- decision of 2026-10-20): 18:00 and 22:00 every day, 10:00 on Saturday and Sunday only (`weekend`), Polish time
-		-- (Europe/Warsaw: CET = UTC+1, CEST = UTC+2 from the last Sunday of March 01:00 UTC to the last Sunday of October
-		-- 01:00 UTC, Logic/WorldBoss.utcOffset). With the 90 min window never over the Blood Moon (Tue / Thu 19:00-19:30
-		-- UTC with its quiet 10 min) nor the tournament start (Sat 19:00 UTC), tests/worldboss.spec
+		-- owner 2026-12-27 ("Raz dziennie 19"): 19:00 every day, Polish time (Europe/Warsaw: CET = UTC+1, CEST = UTC+2 from
+		-- the last Sunday of March 01:00 UTC to the last Sunday of October 01:00 UTC, Logic/WorldBoss.utcOffset); before:
+		-- 18:00 and 22:00, 10:00 at the weekend. He leaves after 45 min (Data/Bosses timeLimit), so he is gone before the
+		-- Blood Moon (Tue / Thu 19:00 UTC with its quiet 10 min) and the tournament (Sat 20:00), tests/worldboss.spec
 		times = table.freeze({
-			table.freeze({ h = 10, m = 0, weekend = true } :: Start),
-			table.freeze({ h = 18, m = 0 } :: Start),
-			table.freeze({ h = 22, m = 0 } :: Start),
-		}), -- local time, ascending; `weekend` = Saturday and Sunday (the zone's calendar day) only
+			table.freeze({ h = 19, m = 0 } :: Start),
+		}), -- local time, ascending
 		tz = table.freeze({ std = 1, dst = 2 }), -- hours ahead of UTC in winter and in summer (EU rule)
 		-- announcements, seconds before the start (descending); audit R01 P3: 30 min first (the occurrence, its HUD line
 		-- and the map's "wakes in" start there)
@@ -104,8 +100,8 @@ return table.freeze({
 	}),
 	reward = table.freeze({
 		-- EXP = expKills x Exp.monsterExp(character level, "normal"), gold = goldKills x MonsterStats.gold(character
-		-- level, "normal", 0.5) (like S101, from the character's level); S149c (owner 2026-10-20): x2 now that he comes
-		-- twice a day (one fight ~25 % of a level at 80-99, tests/Balance S149.exp.*)
+		-- level, "normal", 0.5) (like S101, from the character's level); S149c (owner 2026-10-20): x2 when he came
+		-- twice a day, kept at once a day since 2026-12-27 (one fight ~25 % of a level at 80-99, tests/Balance S149.exp.*)
 		-- walka-E (2026-12-15): 32 -> 157 (expToNext x4.9: one fight stays ~25 % of a level at 80-99) and 48 -> 160 (the
 		-- same gold after Combat.goldVariantMultiplier.normal 1 -> 0.3)
 		expKills = 157,

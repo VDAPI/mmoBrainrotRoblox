@@ -1,8 +1,7 @@
 --!strict
 -- The world boss (S149, DESIGN §15.6): pure rules WorldBossService (and S149b's HUD, map and wiki) run. Every server
 -- computes the same occurrences from the UTC clock (Util/Clock.now passed in, never os.time): S149c a start at each
--- local `times` of the day in the `tz` zone (Europe/Warsaw with the EU summer time; audit R01 P7: a `weekend` time only
--- on Saturday and Sunday), id "wbYYYYMMDDHH" of the UTC
+-- local `times` of the day in the `tz` zone (Europe/Warsaw with the EU summer time), id "wbYYYYMMDDHH" of the UTC
 -- start (the same on every server, the key of the one reward per account), warnings `warn` s before, the boss leaves `timeLimit` s after the start, the marker
 -- lingers `linger` s. An occurrence whose fight window meets a wall-clock event that blocks world events (the Blood
 -- Moon with its quiet time, Logic/Schedule.blocking) is skipped. The reward: Logic/Contribution with
@@ -116,20 +115,10 @@ function WorldBoss.utcOffset(t: number): number
 	return Schedule.utcOffset(t, Data.schedule.tz)
 end
 
--- Whether local day `day` (a UTC day number) is a Saturday or a Sunday (Logic/Schedule.weekday: ISO, 6 and 7).
-function WorldBoss.isWeekend(day: number): boolean
-	return Schedule.weekday(day * DAY) >= 6
-end
-
 -- Every start on local day `day` (the zone's calendar day with the UTC day number `day`), ascending, in UTC seconds.
--- Audit R01 P7: a `weekend` time only on Saturday and Sunday.
 function WorldBoss.startsOn(day: number): { number }
 	local out: { number } = {}
-	local weekend = WorldBoss.isWeekend(day)
 	for _, hm in Data.schedule.times do
-		if hm.weekend == true and not weekend then
-			continue
-		end
 		local naive = day * DAY + hm.h * 3600 + hm.m * 60
 		-- the offset near that instant (no start falls near the 01:00 UTC switch)
 		local start = naive - WorldBoss.utcOffset(naive - Data.schedule.tz.std * 3600) * 3600
@@ -138,14 +127,11 @@ function WorldBoss.startsOn(day: number): { number }
 	return out
 end
 
--- S149c: the local start times of every day as text ("18:00, 22:00"), the map card and the wiki; audit R01 P7: with
--- `weekend` true the times of Saturday and Sunday only ("10:00", "" when none).
-function WorldBoss.timesText(weekend: boolean?): string
+-- S149c: the local start times of every day as text ("19:00"), the map card and the wiki.
+function WorldBoss.timesText(): string
 	local parts: { string } = {}
 	for _, hm in Data.schedule.times do
-		if (hm.weekend == true) == (weekend == true) then
-			table.insert(parts, string.format("%02d:%02d", hm.h, hm.m))
-		end
+		table.insert(parts, string.format("%02d:%02d", hm.h, hm.m))
 	end
 	return table.concat(parts, ", ")
 end

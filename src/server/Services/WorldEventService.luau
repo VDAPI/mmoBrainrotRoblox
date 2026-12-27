@@ -1,6 +1,6 @@
 --!strict
--- World events (S101, docs/DESIGN-15.md §4). Every hour at :40 (audit R01 P2: the fixed starts of Logic/EventCalendar,
--- the kind drawn from the hour, the same on every server) each server starts one event in an open region with
+-- World events (S101, docs/DESIGN-15.md §4). At :40 of each kind's hours (the fixed starts of Logic/EventCalendar,
+-- owner 2026-12-27: the Invasion every 4 h; the same on every server) each server starts one event in an open region with
 -- players (weighted by players), on the hunting ground that fits the median level of the players there:
 --   * Invasion: S134d an invasion zone around the ground's centre (a rift / war camp, World/InvasionCamp, the map
 --     circle): its monsters spawn at spread points inside, keep their spot (zone leash, aggro from 25 studs) and are
@@ -1103,7 +1103,7 @@ end
 -- Audit R01 P2: the calendar slot from Clock time `c` on (its start not passed yet).
 local function slotFrom(c: number): number
 	local index = EventCalendar.slotAt(c)
-	return if EventCalendar.slotStart(index) < c then index + 1 else index
+	return EventCalendar.withKind(if EventCalendar.slotStart(index) < c then index + 1 else index)
 end
 
 -- The idle schedule: the admin's one-off start, else the calendar slot once its warning is due. A slot whose window
@@ -1131,12 +1131,13 @@ local function idle(t: number)
 	local nameKey = blockedBy(WorldEvents.window(true), slotAt - warn)
 	if nameKey then
 		log:info("world event slot %d skipped: %s", nextSlot, nameKey)
-		nextSlot += 1
+		nextSlot = EventCalendar.withKind(nextSlot + 1)
 		return
 	end
 	-- the slot's start in server time (Clock may be shifted by /time)
-	if plan(slotAt - (c - t), EventCalendar.kindOf(nextSlot)) then
-		nextSlot += 1
+	local kind: WorldEvents.KindId? = EventCalendar.kindOf(nextSlot)
+	if kind == nil or plan(slotAt - (c - t), kind :: WorldEvents.KindId) then
+		nextSlot = EventCalendar.withKind(nextSlot + 1)
 	else
 		retryAt = t + Data.schedule.retry
 	end

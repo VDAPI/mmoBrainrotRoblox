@@ -1460,7 +1460,7 @@ export const pl = {
   "block.titles.req.sideArc": "Ukończony łuk zadań pobocznych „{ach}”",
   "block.titles.req.sideRegion": "Wszystkie łuki zadań pobocznych: {ach}",
   "mech.topic.worldBoss": "Boss świata",
-  "mech.topic.worldBoss.desc": "Hrimvald dwa razy dziennie: wkład, nagrody, poczta i przedmioty z pity.",
+  "mech.topic.worldBoss.desc": "Hrimvald raz dziennie: wkład, nagrody, poczta i przedmioty z pity.",
   "mech.topic.dailies": "Zlecenia dzienne i tygodniowe",
   "mech.topic.dailies.desc": "Zestawy, seria dni, darmowa zamiana i premia za komplet.",
   "mech.topic.bestiaryBook": "Bestiariusz w grze",
