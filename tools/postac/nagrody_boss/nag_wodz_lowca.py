@@ -84,7 +84,7 @@ def paint(p):
     # sackcloth: thick crossed threads and dirt, so the breast and the sleeves are never taken for skin
     weave = (0.5 + 0.5 * np.sin(p.z * 105)) * (0.35 + 0.65 * noise(p.P * (5, 5, 1), 3, 21)) + (0.5 + 0.5 * np.sin(np.arctan2(p.x, p.y) * 62)) * 0.5
     dirt = step(0.42, 0.68, fbm(p.P, 3.2, 17, 4))
-    linen = L("#A08B66") * (wool * (0.78 + 0.44 * fbm(p.P, 6, 7, 4)) * (0.72 + 0.36 * weave) * (1 - 0.34 * dirt))[..., None]
+    linen = L("#A08B66") * (wool * (0.78 + 0.44 * fbm(p.P, 6, 7, 4)) * (0.81 + 0.16 * weave) * (1 - 0.34 * dirt))[..., None]
     p.c[dye] = linen[dye]
     p.m[dye] = 1
     skirt = dye * step(-0.02, -0.10, p.z - 0.36 * (p.y > 0.0))  # the skirt's torn mossy half: green only here and in the rags
@@ -192,7 +192,7 @@ def ornament(worn):
     n, hem = 8, FLAP["z1"]
     lie = lambda x, z: max(h[1] for h in (worn.back(min(max(x + e, 0.063), 0.79), max(z, -0.12) + 0.003) for e in (-0.05, 0, 0.05)) if h)  # noqa: E731
     rows = []
-    for z, out in ((FLAP["z0"], 0.075), (-0.01, 0.12), (hem, 0.245)):
+    for z, out in ((FLAP["z0"], 0.075), (-0.01, 0.13), (hem, 0.20)):
         row = []
         for i in range(n + 1):
             x = FLAP["x0"] + (FLAP["x1"] - FLAP["x0"]) * i / n - 0.38 * (z + 0.2)
@@ -281,7 +281,7 @@ def ornament(worn):
             d = np.abs(mark(x, z, k) + 0.02 * (fbm(at, 9, 5 + k) - 0.5))
             c = c * (1 - 0.5 * step(0.100, 0.088, d))[..., None]
             on = (step(0.079, 0.069, d) * step(0.25, 0.33, fbm(at, 6, 12 + k, 4)))[..., None]
-            c = c * (1 - on) + L(BONE) * (0.82 + 0.25 * fbm(at, 14, 2))[..., None] * on
+            c = c * (1 - on) + L("#D8C9A2") * (0.82 + 0.25 * fbm(at, 14, 2))[..., None] * on
         return c * (0.6 + 0.4 * step(1.0, 0.85, v))[..., None] * (0.35 + 0.65 * step(0.10, 0.17, v))[..., None]
 
     def tooth(w, h):
@@ -293,7 +293,7 @@ def ornament(worn):
         u, v, q = grid(w, h)
         n = fbm(q * (3, 9, 1), 1.0, 9, 4)
         t = step(np.quantile(n, 0.80), np.quantile(n, 0.92), n)[..., None]
-        return (L(IRON) * (1 - t) + L("#80582A") * t) * (0.75 + 0.5 * fbm(q * (1, 2.5, 1), 12, 5, 3))[..., None]
+        return (L("#6A5A4C") * (1 - t) + L("#80582A") * t) * (0.75 + 0.5 * fbm(q * (1, 2.5, 1), 12, 5, 3))[..., None]
 
     def dark(w, h):
         u, v, q = grid(w, h)
