@@ -643,7 +643,7 @@ add("levelup_gatherer", "levelup", 0, "♧", "#8FD18B", {
 	levelup = { style = "bloom", color = "#8FD18B", color2 = "#E8D8A0" },
 })
 add("aura_ancestorfrost", "aura", 0, "✽", "#7FE8D2", {
-	color2 = "#2F6F86",
+	color2 = "#C4FFF0",
 	obtain = { achievement = "worldBoss3" },
 	wiki = false,
 })
