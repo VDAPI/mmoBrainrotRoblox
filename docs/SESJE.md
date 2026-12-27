@@ -19076,3 +19076,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 Miasto: ogródek alchemików
 - `art/zespol/miasto/drzwi-alchemikow/ogrod.py`, `Data/Town/Models/city_alchemy_01`, `Data/Town/floors`. Do importu: `city_alchemy_01.glb`. Droga wokół Areny sprawdzona w danych i na podglądzie: pełne koło.
+
+## 2026-12-27 HUD: ramka gracza bez tła i zwierzak z pyszczkiem
+- `Hud/Portrait` (nowy układ `P`), `Hud/PetRing`, `Components/Bar` (`Under`), `Components/PortraitFrame` (`Slim`), `Hud/CooldownDial` (`Color`, `Alpha`), `Hud/AutoGroup` (zgłasza, czy przycisk widać), `HudZones.FRAME_PC`, `PhoneHud.PORTRAIT`, `Data/PetFaces` + `tests/petfaces.spec`. Projekty i oceny: `art/zespol/hud/ramka/`. Bez Studio.

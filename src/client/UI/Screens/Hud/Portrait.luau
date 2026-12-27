@@ -1,21 +1,23 @@
 --!strict
--- The HUD's portrait (HUD R02 postac, audit hud.postac P1-P5; cut out of Hud/init by package uklad): a forged medallion
--- with the character's bust (owner 2026-12-25, Hud/Bust; the class emblem is a badge) and the level plate, the PvP shield on its top left, and behind it an iron wedge with the name
--- (a VIP plaque after it) and the bars. Drawn at PC's portrait size (Logic/HudZones.FRAME_PC.portrait, 300 x
--- 94 on PC, about 85% of the mock-up) instead of a 340 x 110 tile under a UIScale; a phone and a tablet scale it to
--- their place.
+-- The HUD's portrait. Owner 2026-12-27 ("I just don't like it", picked variant A "no panel" of
+-- art/zespol/hud/ramka): the forged medallion and the iron wedge are gone. On the open picture of the game float the
+-- character's bust (Hud/Bust) in a thin brass ring, the name, the life bar with a brass end cap and the pointed
+-- resource bar coming out from under the bust, and one row of discs: PvP, Auto (Hud/AutoGroup, in its zone) and the pet
+-- (Hud/PetRing); the class emblem and the level share a capsule on the bust's lower edge. A dark contour round every
+-- piece, not a panel, keeps it readable on a bright sky. Drawn at PC's size (Logic/HudZones.FRAME_PC.portrait) under
+-- a UIScale; a phone and a tablet scale it to their place. All in code: no picture of its own.
 -- Life first (P2): a 22-px bar with its number on a dark pill (the maximum dimmed) and no "HP" word, mana and energy
 -- 14 px under it (the colour says which is which). P3: the absorb shield (the strongest "shield" effect on the
 -- character, Logic/EffectStack, read on the client: no new remote) as a pale segment after the life; on low health
--- (Logic/LowHp, setting `lowHpWarn`) the wedge and the ring redden and a red glow breathes round the life bar, on top
+-- (Logic/LowHp, setting `lowHpWarn`) the ring, the bust and the bar's cap redden and a red glow breathes round the life bar, on top
 -- of the bar's own pulse (WPISY smierc: the life bar pulses with the vignette). Mild on purpose: the vignette is red too.
--- P4: the Auto button stands in the medallion's lower right (Hud/AutoGroup). P5: PvP is a shield 32 px to click (critic
+-- P4: the Auto button stands in the portrait (Hud/AutoGroup). P5: PvP is a shield on a disc 36 px to click (critic
 -- R01: >= 32) instead of a 14-px dot.
 
 local Players = game:GetService("Players")
 -- Merged with main 2026-12-16: 2026-12-15 pvp_ochrona (P2) the shield is blue while the novice shield holds and a click
 -- asks to take it off for good (UI/NoviceShield, WindowManager.ShowModal); owner 2026-12-15 (pets variant A) the pet's
--- medallion (Hud/PetRing), since 2026-12-27 in the wedge's arrow, in the place of its rivet.
+-- disc (Hud/PetRing).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -26,6 +28,7 @@ local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local Bust = require(script.Parent.Bust)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
+local CosmeticRules = require(ReplicatedStorage.Shared.Logic.CosmeticRules)
 local EffectStack = require(ReplicatedStorage.Shared.Logic.EffectStack)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -54,32 +57,35 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- The frame's own size: PC's portrait place (HUD R02 uklad; top left since owner 2026-12-16), so PC draws it 1:1.
 local PORTRAIT = HudZones.FRAME_PC.portrait
--- Layout inside it (px). The medallion: a 49-px tile in the ring (ring = tile x 128 / 70, so 90). The Auto button
--- (HudZones.FRAME_PC.autoAt, 36) covers the ring's lower right; the bars start right of it (`content.x`) and end
--- before the wedge's arrow (`wedge.cut`: the px of the atlas wedge kept for the body, before its brass mark).
+-- Layout inside it (px). The bars start under the bust: `under` px of them are hidden, their 0..100 % runs over the rest.
 local P = table.freeze({
-	medallion = { x = 47, y = 47, tile = 49 },
-	badge = { x = 78, y = 15, side = 28, face = 24 }, -- the class emblem on the ring's upper right (PvP, Auto, level: the others)
-	level = { x = 40, y = 85, h = 18, min = 44, pad = 18 },
-	pvp = { x = 0, y = 0, side = 32, w = 24, h = 28 },
-	wedge = { x = 52, h = 82, cut = 200, edge = 2, rivet = 13 },
-	content = { x = 106, w = 140 },
-	name = { y = 10, h = 18 },
-	hp = { y = 30, h = 22 },
-	-- walka-E (merged): one class resource bar (a class has mana or energy, never both) in the mana bar's place
-	resource = { y = 55, h = 14 },
-	pet = { x = 267, y = 47 }, -- the pet's medallion in the arrow, right of the bars
-	rest = 16, -- walka-E's ⚔ / ☾ mark after the name (Hud/RestMark)
+	bust = { x = 44, y = 44, tile = 79 },
+	class = { x = 15, y = 75, w = 58, h = 21, emblem = 24 }, -- the capsule: the class emblem and the level
+	name = { x = 90, y = 0, w = 188, h = 18 },
+	bar = { x = 64, under = 23 },
+	hp = { y = 19, h = 22, w = 205 },
+	cap = { w = 5, h = 26, boss = 9 }, -- the brass end of the life bar
+	-- walka-E (merged): one class resource bar (a class has mana or energy, never both)
+	resource = { y = 44, h = 14, w = 168 }, -- without its point (half its height)
+	row = 79, -- the middle of the discs
+	disc = 36,
+	pvp = { x = 101, w = 18, h = 21 },
+	auto = 143, -- HudZones.FRAME_PC.autoAt + auto / 2
+	pet = 186,
+	rest = 16, -- walka-E's mark after the name (Hud/RestMark)
 	vip = { h = 16, pad = 10, gap = 6 },
 })
+local OUTLINE = 1.5 -- the dark outline of a text without a panel
+-- A worn frame cosmetic (Components/PortraitFrame draws it 1.4 times its tile) is scaled to the bust's place.
+local FRAMED = 2 * P.bust.x / (P.bust.tile * CosmeticRules.FRAME_ART)
 
--- the wedge on low health (an image multiply on the atlas piece) and the red of its edge and of the life's glow
-local WARN_TINT = Theme.mix(Theme.Plain, Theme.Zone.Red, 0.45)
+-- the red of the low health
+local INK = Theme.Resource.Track
 local WARN_EDGE = Theme.Zone.Red
 local GLOW_PEAK = 0.35 -- the red glow round the life bar at the top of a breath
 local GLOW_BREATH = TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
 
--- Stacking inside the frame (siblings): the wedge, the glow, the bars, the medallion, the plates over it.
+-- Stacking inside the frame (siblings): the glow, the bars, the bust, the capsule and the discs over it.
 local function z(instance: Instance, index: number): Instance
 	(instance :: GuiObject).ZIndex = index
 	return instance
@@ -187,118 +193,158 @@ local function shieldPoints(scope: Scope, model: Fusion.Value<Model?>): Fusion.V
 	return points
 end
 
--- The forged iron wedge behind the bars: its body is the atlas wedge's body (9-slice, cut before the piece's brass
--- arrow mark and its tip, which a 9-slice would stretch tall at this height), its arrow a square turned 45 degrees in
--- the same iron; all in code until the sheet has an id. The piece's body is 40 of its 64 px (12 transparent rows above
--- and below), so the image stands taller than the body.
-local function wedge(scope: Scope, warn: Fusion.Computed<boolean>, pet: Fusion.Computed<boolean>): Instance
-	local w = PORTRAIT.w - P.wedge.x
-	local tipSide = math.floor(P.wedge.h / math.sqrt(2) + 0.5)
-	local bodyW = w - P.wedge.h / 2 -- the body ends under the arrow's middle
-	local function iron(rotation: number): Instance
-		return scope:New("UIGradient")({
-			Rotation = rotation,
-			Color = scope:Computed(function(use): ColorSequence
-				local hot = use(warn)
-				local top = if hot then Theme.mix(Theme.Zone.Red, Theme.Shade, 0.45) else Theme.Iron.Selected
-				local bottom = if hot then Theme.mix(Theme.Zone.Red, Theme.Shade, 0.88) else Theme.Iron.Sunken
-				return ColorSequence.new({
-					ColorSequenceKeypoint.new(0, top:Lerp(Theme.Plain, 0.4)),
-					ColorSequenceKeypoint.new(0.06, top),
-					ColorSequenceKeypoint.new(1, bottom),
-				})
-			end),
-		})
-	end
-	local edge = scope:Computed(function(use): Color3
-		return if use(warn) then WARN_EDGE else Theme.Brass.Line
-	end)
-	local tip = scope:New("Frame")({
-		Name = "Tip",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0, bodyW, 0.5, 0),
-		Size = UDim2.fromOffset(tipSide, tipSide),
-		Rotation = 45,
-		BackgroundColor3 = Theme.Plain,
-		ZIndex = 0,
-		[Children] = {
-			iron(45),
-			scope:New("UIStroke")({ Thickness = P.wedge.edge, Color = edge }),
-		},
-	})
-	local body: Instance
-	local id, region = UiArt.regionArt(UiArt.hudFrame("wedge"))
-	if id and region and region.slice then
-		local cut = math.min(region.w, P.wedge.cut)
-		body = scope:New("ImageLabel")({
-			Name = "Body",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.fromScale(0, 0.5),
-			Size = UDim2.new(0, bodyW, 1, 24),
-			BackgroundTransparency = 1,
-			Image = id,
-			ImageRectOffset = Vector2.new(region.x, region.y),
-			ImageRectSize = Vector2.new(cut, region.h),
-			ScaleType = Enum.ScaleType.Slice,
-			SliceCenter = Rect.new(
-				region.slice[1],
-				region.slice[2],
-				math.min(region.slice[3], cut - 1),
-				region.slice[4]
-			),
-			ImageColor3 = scope:Computed(function(use): Color3
-				return if use(warn) then WARN_TINT else Theme.Plain
-			end),
-			ZIndex = 1,
-		})
-	else
-		body = scope:New("Frame")({
-			Name = "Body",
-			Size = UDim2.new(0, bodyW, 1, 0),
-			BackgroundColor3 = Theme.Plain,
-			ZIndex = 1,
-			[Children] = {
-				iron(90),
-				scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
-				scope:New("UIStroke")({ Thickness = P.wedge.edge, Color = edge }),
-			},
-		})
-	end
+-- The discs' and the capsule's face: dark iron lit from above, a thin brass rim in a dark contour.
+local function face(scope: Scope): { Instance }
+	return {
+		scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+		scope:New("UIGradient")({
+			Rotation = 90,
+			Color = ColorSequence.new(Theme.Iron.Selected, Theme.Iron.Sunken),
+		}),
+	}
+end
+
+local function plate(
+	scope: Scope,
+	name: string,
+	at: UDim2,
+	size: UDim2,
+	rim: any,
+	index: number,
+	visible: any?
+): Instance
 	return scope:New("Frame")({
-		Name = "Wedge",
-		Position = UDim2.fromOffset(P.wedge.x, (PORTRAIT.h - P.wedge.h) / 2),
-		Size = UDim2.fromOffset(w, P.wedge.h),
-		BackgroundTransparency = 1,
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = at,
+		Size = size,
+		BackgroundColor3 = INK,
+		Visible = visible,
+		ZIndex = index,
 		[Children] = {
-			tip,
-			body,
-			-- the brass rivet at the arrow's point (kit .pf-tip)
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 			scope:New("Frame")({
-				Name = "TipRivet",
+				Name = "Face",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(1, -P.wedge.rivet, 0.5, 0),
-				Size = UDim2.fromOffset(7, 7),
-				Visible = scope:Computed(function(use): boolean
-					return not use(pet) -- the pet's medallion sits there
-				end),
-				BackgroundColor3 = Theme.Brass.Bright,
-				ZIndex = 2,
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(1, -5, 1, -5),
+				BackgroundColor3 = Theme.Plain,
 				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					scope:New("UIGradient")({
-						Rotation = 45,
-						Color = ColorSequence.new(Theme.Brass.Light, Theme.Brass.Dark),
-					}),
-					scope:New("UIStroke")({ Thickness = 1, Color = Theme.Shade }),
+					face(scope) :: any,
+					scope:New("UIStroke")({ Thickness = 1.2, Color = rim }),
 				},
 			}),
 		},
 	})
 end
 
--- P5 (critic R01: a target of at least 32 px): the PvP shield on the medallion's top left. Its colour is the zone's
--- (green safe, amber where a click switches, red always on; orange while switching, grey locked); the crossed swords
--- light up while PvP is on and stay dim and struck through while off. UI plan phase 2: a click in a yellow zone
+-- The brass collar that ends the life bar: a post with a pointed boss and a garnet in it (it glows on low health).
+local function endCap(scope: Scope, warn: Fusion.Computed<boolean>): Instance
+	local function metal(rotation: number): Instance
+		return scope:New("UIGradient")({
+			Rotation = rotation,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Theme.Brass.Light),
+				ColorSequenceKeypoint.new(0.5, Theme.Brass.Frame),
+				ColorSequenceKeypoint.new(1, Theme.Brass.Dark),
+			}),
+		})
+	end
+	local function diamond(name: string, x: number, side: number, index: number, color: any, inside: any): Instance
+		return scope:New("Frame")({
+			Name = name,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0, x, 0.5, 0),
+			Size = UDim2.fromOffset(side, side),
+			Rotation = 45,
+			BackgroundColor3 = color,
+			ZIndex = index,
+			[Children] = inside,
+		})
+	end
+	local function contour(): Instance
+		return scope:New("UIStroke")({ Thickness = 1.7, Color = INK })
+	end
+	return scope:New("Frame")({
+		Name = "EndCap",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromOffset(P.bar.x + P.hp.w, P.hp.y + P.hp.h / 2),
+		Size = UDim2.fromOffset(P.cap.w, P.cap.h),
+		BackgroundTransparency = 1,
+		ZIndex = 4,
+		[Children] = {
+			diamond("BossEdge", P.cap.w - 1, P.cap.boss, 1, INK, contour()),
+			scope:New("Frame")({
+				Name = "Post",
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Theme.Plain,
+				ZIndex = 2,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0, 1) }),
+					metal(70),
+					contour(),
+				},
+			}),
+			diamond("Boss", P.cap.w - 1, P.cap.boss, 3, Theme.Plain, metal(45)),
+			diamond(
+				"Garnet",
+				P.cap.w - 1,
+				4,
+				4,
+				scope:Computed(function(use): Color3
+					return if use(warn)
+						then Theme.mix(WARN_EDGE, Theme.Plain, 0.25)
+						else Theme.mix(Theme.Resource.Hp, Theme.Shade, 0.45)
+				end),
+				nil
+			),
+		},
+	})
+end
+
+-- The resource bar's pointed end: a square turned 45 degrees under the bar's right edge, lit only by a full bar.
+local function point(scope: Scope, full: Fusion.Computed<boolean>, color: Fusion.Computed<Color3>): { Instance }
+	local side = P.resource.h / math.sqrt(2)
+	local shade = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Theme.Plain),
+		ColorSequenceKeypoint.new(0.6, Theme.mix(Theme.Plain, Theme.Shade, 0.12)),
+		ColorSequenceKeypoint.new(1, Theme.mix(Theme.Plain, Theme.Shade, 0.5)),
+	})
+	local lit = scope:Computed(function(use): Color3
+		return if use(full) then use(color) else Theme.Iron.Surface
+	end)
+	local x, y = P.bar.x + P.resource.w, P.resource.y + P.resource.h / 2
+	return {
+		scope:New("Frame")({
+			Name = "Point",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(x, y),
+			Size = UDim2.fromOffset(side, side),
+			Rotation = 45,
+			BackgroundColor3 = lit,
+			ZIndex = 2,
+			[Children] = {
+				-- turned back: its light falls from above like the bar's (Components/Bar `Under`)
+				scope:New("UIGradient")({ Rotation = 45, Color = shade }),
+				scope:New("UIStroke")({ Thickness = Theme.Stroke.Normal, Color = INK }),
+			},
+		}),
+		-- over the bar's own contour, so the point grows out of the bar
+		scope:New("Frame")({
+			Name = "PointJoin",
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.fromOffset(x, y),
+			Size = UDim2.fromOffset(Theme.Stroke.Normal, P.resource.h - 3),
+			BackgroundColor3 = lit,
+			ZIndex = 4,
+			[Children] = scope:New("UIGradient")({ Rotation = 90, Color = shade }),
+		}),
+	}
+end
+
+-- P5 (critic R01: a target of at least 32 px): the PvP shield, the first disc of the row. Its colour is the zone's
+-- (green safe, amber where a click switches, red always on; orange while switching, grey locked); crossed swords
+-- on it while PvP is on, a tick while it is off. UI plan phase 2: a click in a yellow zone
 -- switches (UI/PvpSwitch, the same request as the touch screens' toggle). Owner 2026-11-10 ("too much text"): its
 -- tooltip is one line, the state or the countdown ("Switching PvP: 7 s"); the zone's rules and, in a yellow zone,
 -- that the shield is the switch are its details. Package A review: a touch held for that tooltip
@@ -339,24 +385,24 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 		local s = use(state)
 		return s == "on" or s == "forced"
 	end)
-	local dim = scope:Computed(function(use): number
-		return if use(on) then 0 else 0.45
-	end)
 	local iconKey = UiArt.hudIcon("pvp")
 	local iconShown = ArtIcon.Shown(scope, iconKey)
-	-- the swords drawn in code until the icon loads: two crossed blades
-	local function blade(rotation: number): Instance
+	local off = scope:Computed(function(use): boolean
+		return not use(on)
+	end)
+	local blades = scope:Computed(function(use): boolean
+		return use(on) and not use(iconShown)
+	end)
+	-- the marks drawn in code: the tick, and two crossed blades until the swords' icon loads
+	local function stroke(name: string, x: number, y: number, length: number, rotation: number, shown: any): Instance
 		return scope:New("Frame")({
-			Name = "Blade",
+			Name = name,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.45),
-			Size = UDim2.fromOffset(3, 16),
+			Position = UDim2.new(0.5, x, 0.45, y),
+			Size = UDim2.fromOffset(2.5, length),
 			Rotation = rotation,
 			BackgroundColor3 = Theme.Iron.Text,
-			BackgroundTransparency = dim,
-			Visible = scope:Computed(function(use): boolean
-				return not use(iconShown)
-			end),
+			Visible = shown,
 			ZIndex = 7,
 			[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 1) }),
 		})
@@ -364,8 +410,9 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 	local pressedAt: number? = nil
 	local button = scope:New("TextButton")({
 		Name = "PvpSwitch",
-		Position = UDim2.fromOffset(P.pvp.x, P.pvp.y),
-		Size = UDim2.fromOffset(P.pvp.side, P.pvp.side),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(P.pvp.x, P.row),
+		Size = UDim2.fromOffset(P.disc, P.disc),
 		BackgroundTransparency = 1,
 		Text = "",
 		AutoButtonColor = false,
@@ -385,67 +432,61 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 				PvpSwitch.request()
 			end
 		end,
-		[Children] = scope:New("Frame")({
-			Name = "Shield",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(P.pvp.w, P.pvp.h),
-			BackgroundColor3 = color,
-			ZIndex = 6,
-			[Children] = {
-				-- a shield: a flat top over a rounded bottom
-				scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-				scope:New("UIGradient")({
-					Rotation = 90,
-					Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.55)),
-				}),
-				scope:New("UIStroke")({
-					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Thickness = 1.5,
-					Color = Theme.Shade,
-				}),
-				scope:New("Frame")({
-					Name = "Top",
-					Size = UDim2.fromScale(1, 0.5),
-					BackgroundColor3 = color,
-					BorderSizePixel = 0,
-					ZIndex = 6,
-					[Children] = scope:New("UIGradient")({
+		[Children] = {
+			plate(
+				scope,
+				"Disc",
+				UDim2.fromScale(0.5, 0.5),
+				UDim2.fromScale(1, 1),
+				scope:Computed(function(use): Color3
+					return if use(on) then WARN_EDGE else Theme.Brass.Frame
+				end),
+				5
+			),
+			scope:New("Frame")({
+				Name = "Shield",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(P.pvp.w, P.pvp.h),
+				BackgroundColor3 = color,
+				ZIndex = 6,
+				[Children] = {
+					-- a shield: a flat top over a rounded bottom
+					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+					scope:New("UIGradient")({
 						Rotation = 90,
-						Color = ColorSequence.new(
-							Theme.mix(Theme.Plain, Theme.Brass.Light, 0.2),
-							Theme.mix(Theme.Plain, Theme.Shade, 0.27)
-						),
+						Color = ColorSequence.new(Theme.Plain, Theme.mix(Theme.Plain, Theme.Shade, 0.55)),
 					}),
-				}),
-				ArtIcon.Image(scope, {
-					Name = "Swords",
-					Key = iconKey,
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.45),
-					Size = UDim2.fromOffset(18, 18),
-					Transparency = dim,
-					ZIndex = 7,
-				}),
-				blade(45),
-				blade(-45),
-				-- off: struck through
-				scope:New("Frame")({
-					Name = "Off",
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.45),
-					Size = UDim2.fromOffset(20, 2),
-					Rotation = -35,
-					BackgroundColor3 = Theme.Iron.Text,
-					BorderSizePixel = 0,
-					Visible = scope:Computed(function(use): boolean
-						return not use(on)
-					end),
-					ZIndex = 8,
-					[Children] = scope:New("UIStroke")({ Thickness = 1, Color = Theme.Shade }),
-				}),
-			},
-		}),
+					scope:New("Frame")({
+						Name = "Top",
+						Size = UDim2.fromScale(1, 0.5),
+						BackgroundColor3 = color,
+						BorderSizePixel = 0,
+						ZIndex = 6,
+						[Children] = scope:New("UIGradient")({
+							Rotation = 90,
+							Color = ColorSequence.new(
+								Theme.mix(Theme.Plain, Theme.Brass.Light, 0.2),
+								Theme.mix(Theme.Plain, Theme.Shade, 0.27)
+							),
+						}),
+					}),
+					ArtIcon.Image(scope, {
+						Name = "Swords",
+						Key = iconKey,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.45),
+						Size = UDim2.fromOffset(15, 15),
+						Visible = on,
+						ZIndex = 7,
+					}),
+					stroke("Blade", 0, 0, 12, 45, blades),
+					stroke("Blade", 0, 0, 12, -45, blades),
+					stroke("TickShort", -3, 1.5, 5.5, -45, off),
+					stroke("TickLong", 1.5, 0, 9.5, 40, off),
+				},
+			}),
+		},
 	})
 	Tooltip.attach(
 		scope,
@@ -471,103 +512,23 @@ local function pvpSwitch(scope: Scope, showModal: ((spec: any) -> ())?): Instanc
 	return button
 end
 
--- The level plate on the medallion's lower edge: a forged plate with two rivets, measured to its text.
-local function levelPlate(scope: Scope, level: Fusion.Computed<number>): Instance
-	local text = Text.T(scope, "hud.level", { level = level })
-	local function rivet(x: number, ax: number): Instance
-		return scope:New("Frame")({
-			Name = "Rivet",
-			AnchorPoint = Vector2.new(ax, 0.5),
-			Position = UDim2.new(x, if ax == 0 then 5 else -5, 0.5, 0),
-			Size = UDim2.fromOffset(4, 4),
-			BackgroundColor3 = Theme.Brass.Light,
-			ZIndex = 9,
-			[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(1, 0) }),
-		})
-	end
-	-- the text stands on the plate as its own label: a gradient tints its instance's text too (it was dark on dark)
-	return scope:New("Frame")({
-		Name = "Level",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(P.level.x, P.level.y),
-		Size = scope:Computed(function(use): UDim2
-			local width = TextMeasure.width(use, use(text), Theme.Fonts.BodyBold, Theme.TextSize.Tiny)
-			return UDim2.fromOffset(math.max(P.level.min, width + P.level.pad), P.level.h)
-		end),
-		BackgroundColor3 = Theme.Plain,
-		ZIndex = 8,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
-			scope:New("UIGradient")({
-				Rotation = 90,
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Theme.Iron.Selected:Lerp(Theme.Plain, 0.3)),
-					ColorSequenceKeypoint.new(0.12, Theme.Iron.Raised),
-					ColorSequenceKeypoint.new(1, Theme.Iron.Sunken),
-				}),
-			}),
-			scope:New("UIStroke")({
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Thin,
-				Color = Theme.Brass.Line,
-			}),
-			rivet(0, 0),
-			rivet(1, 1),
-			scope:New("TextLabel")({
-				Name = "Text",
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Text = text,
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Tiny,
-				TextColor3 = Theme.Iron.Heading,
-				TextStrokeColor3 = Theme.Shade,
-				TextStrokeTransparency = 0.4,
-				ZIndex = 9,
-			}),
-		},
-	})
-end
-
--- P2: the life's number on a dark pill over the bar (over the ghost and the shield too): the value in 15 px, the
--- maximum dimmed in 13 px, no "HP" word.
+-- P2: the life's number over the bar (over the ghost and the shield too): the value in 15 px, the maximum in 13 px, no
+-- "HP" word; a dark outline instead of the pill it had on the panel.
 local function lifeNumber(scope: Scope, hp: Fusion.Computed<number>, maxHp: Fusion.Computed<number>): Instance
-	local current = scope:Computed(function(use): string
-		return Format.number(use(hp))
-	end)
-	local maximum = scope:Computed(function(use): string
-		return `/ {Format.number(use(maxHp))}`
-	end)
 	return scope:New("TextLabel")({
 		Name = "Number",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = scope:Computed(function(use): UDim2
-			local a = TextMeasure.width(use, use(current), Theme.Fonts.BodyBold, Theme.TextSize.Caption)
-			local b = TextMeasure.width(use, use(maximum), Theme.Fonts.BodyBold, Theme.TextSize.Tiny)
-			return UDim2.new(0, math.min(P.content.w - 4, a + b + 4 + 2 * Theme.Padding.Small), 1, -4)
-		end),
-		BackgroundColor3 = Theme.Shade,
-		BackgroundTransparency = 0.4,
+		Position = UDim2.fromOffset(P.bar.under, 0),
+		Size = UDim2.new(1, -P.bar.under, 1, 0),
+		BackgroundTransparency = 1,
 		RichText = true,
 		Text = scope:Computed(function(use): string
-			return `{use(current)} <font size="{Theme.TextSize.Tiny}" transparency="0.25">{use(maximum)}</font>`
+			return `{Format.number(use(hp))} <font size="{Theme.TextSize.Tiny}">/ {Format.number(use(maxHp))}</font>`
 		end),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Caption,
 		TextColor3 = Theme.Iron.Text,
-		TextStrokeColor3 = Theme.Shade,
-		TextStrokeTransparency = 0.4,
 		ZIndex = 6,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-			scope:New("UIStroke")({
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Thin,
-				Color = Theme.Shade,
-				Transparency = 0.2,
-			}),
-		},
+		[Children] = scope:New("UIStroke")({ Thickness = OUTLINE, Color = INK }),
 	})
 end
 
@@ -576,8 +537,8 @@ local function lifeGlow(scope: Scope, pulse: Fusion.Computed<boolean>): Instance
 	local frame = scope:New("Frame")({
 		Name = "LowGlow",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(P.content.x + P.content.w / 2, P.hp.y + P.hp.h / 2),
-		Size = UDim2.fromOffset(P.content.w + 6, P.hp.h + 6),
+		Position = UDim2.fromOffset(P.bar.x + P.hp.w / 2, P.hp.y + P.hp.h / 2),
+		Size = UDim2.fromOffset(P.hp.w + 8, P.hp.h + 8),
 		BackgroundColor3 = WARN_EDGE,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -633,7 +594,7 @@ local function nameRow(scope: Scope): Instance
 		Name = "CharName",
 		LayoutOrder = 1,
 		Size = scope:Computed(function(use): UDim2
-			local room = P.content.w - (if use(vip) then use(vipWidth) + P.vip.gap else 0) - (P.rest + P.vip.gap)
+			local room = P.name.w - (if use(vip) then use(vipWidth) + P.vip.gap else 0) - (P.rest + P.vip.gap)
 			local width = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, Theme.TextSize.Caption)
 			return UDim2.new(0, math.min(width, room), 1, 0)
 		end),
@@ -642,17 +603,16 @@ local function nameRow(scope: Scope): Instance
 		FontFace = Theme.Fonts.Display,
 		TextSize = Theme.TextSize.Caption,
 		TextColor3 = Theme.Iron.Heading,
-		TextStrokeColor3 = Theme.Shade,
-		TextStrokeTransparency = 0.35,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 5,
+		[Children] = scope:New("UIStroke")({ Thickness = OUTLINE, Color = INK }),
 	})
 	Tooltip.attach(scope, label :: GuiObject, nameText)
 	return scope:New("Frame")({
 		Name = "NameRow",
-		Position = UDim2.fromOffset(P.content.x, P.name.y),
-		Size = UDim2.fromOffset(P.content.w, P.name.h),
+		Position = UDim2.fromOffset(P.name.x, P.name.y),
+		Size = UDim2.fromOffset(P.name.w, P.name.h),
 		BackgroundTransparency = 1,
 		ZIndex = 5,
 		[Children] = {
@@ -715,57 +675,50 @@ local function classEmblem(scope: Scope, class: Fusion.Computed<Classes.ClassDef
 	return ArtIcon(scope, props :: any)
 end
 
--- The class's small brass badge on the ring (owner 2026-12-27: finer, a sibling of the pet's medallion) while the medallion shows the character itself.
-local function classBadge(
+-- The capsule on the bust's lower edge: the class emblem and the character's level.
+local function classLevel(
 	scope: Scope,
 	class: Fusion.Computed<Classes.ClassDef?>,
-	color: Fusion.Computed<Color3>,
-	visible: Fusion.Value<boolean>
+	level: Fusion.Computed<number>
 ): Instance
-	return scope:New("Frame")({
-		Name = "ClassBadge",
+	local c = P.class
+	local capsule = plate(
+		scope,
+		"ClassLevel",
+		UDim2.fromOffset(c.x + c.w / 2, c.y + c.h / 2),
+		UDim2.fromOffset(c.w, c.h),
+		Theme.Brass.Frame,
+		6
+	)
+	classEmblem(scope, class, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(P.badge.x, P.badge.y),
-		Size = UDim2.fromOffset(P.badge.side, P.badge.side),
-		BackgroundColor3 = Theme.Plain,
-		Visible = visible,
-		ZIndex = 5,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-			scope:New("UIStroke")({ Thickness = Theme.Stroke.Thin, Color = Theme.Shade }),
-			scope:New("UIGradient")({
-				Rotation = 45,
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Theme.Brass.Light),
-					ColorSequenceKeypoint.new(0.5, Theme.Brass.Frame),
-					ColorSequenceKeypoint.new(1, Theme.Brass.Dark),
-				}),
-			}),
-			scope:New("Frame")({
-				Name = "Face",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(P.badge.face, P.badge.face),
-				BackgroundColor3 = scope:Computed(function(use): Color3
-					return Theme.mix(use(color), Theme.Iron.Sunken, 0.8)
-				end),
-				ZIndex = 2,
-				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-			}),
-			classEmblem(scope, class, {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(P.badge.face, P.badge.face),
-				ZIndex = 3,
-				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
-			}),
-		},
-	})
+		Position = UDim2.new(0, c.h / 2, 0.5, 0),
+		Size = UDim2.fromOffset(c.emblem, c.emblem),
+		ZIndex = 3,
+		Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Tiny },
+	}).Parent =
+		capsule
+	scope:New("TextLabel")({
+		Name = "Level",
+		Position = UDim2.fromOffset(c.emblem - 2, 0),
+		Size = UDim2.new(1, -c.emblem - 2, 1, 0),
+		BackgroundTransparency = 1,
+		Text = scope:Computed(function(use): string
+			return tostring(use(level))
+		end),
+		FontFace = Theme.Fonts.BodyBold,
+		TextSize = Theme.TextSize.Tiny,
+		TextColor3 = Theme.Iron.Heading,
+		ZIndex = 3,
+	}).Parent =
+		capsule
+	return capsule
 end
 
 export type Props = {
 	ShowModal: ((spec: any) -> ())?, -- pvp_ochrona P2: the novice shield's question
 	OpenPet: (() -> ())?, -- the pet ring's click (the pet window)
+	AutoShown: Fusion.Value<boolean>?, -- Hud/AutoGroup's button shows
 }
 
 local function Portrait(scope: Scope, props: Props?): Instance
@@ -783,6 +736,18 @@ local function Portrait(scope: Scope, props: Props?): Instance
 	local bustShown = scope:Value(false)
 	local petShown = PetRing.shown(scope)
 	local low = lowHpPulse(scope, hp, maxHp)
+	local frameId = State.Value({ "account", "cosmetics", "equipped", "frame" })
+	-- the Auto button stands in the row only on PC, while it shows and the player did not move or hide it; without it the
+	-- pet takes its place, so the row has no hole
+	local autoEntry = HudSlots.entry(scope, "auto")
+	local autoHere = scope:Computed(function(use): boolean
+		local entry = use(autoEntry)
+		if entry and (entry.x ~= nil or entry.hidden) then
+			return false
+		end
+		local shown = props and props.AutoShown
+		return shown ~= nil and use(shown) and not use(PhoneLayout.Compact) and use(HudSlots.Zones).topLeft == true
+	end)
 	-- walka-E: only the class's own resource (a class has mana or energy, never both)
 	local energyClass = scope:Computed(function(use): boolean
 		local c = use(class)
@@ -792,6 +757,18 @@ local function Portrait(scope: Scope, props: Props?): Instance
 	local maxMana = number(scope, { "derived", "values", "maxMana" })
 	local energy = number(scope, { "character", "energy" })
 	local maxEnergy = number(scope, { "derived", "values", "maxEnergy" })
+	local resource = scope:Computed(function(use): number
+		return if use(energyClass) then use(energy) else use(mana)
+	end)
+	local maxResource = scope:Computed(function(use): number
+		return if use(energyClass) then use(maxEnergy) else use(maxMana)
+	end)
+	local resourceColor = scope:Computed(function(use): Color3
+		return if use(energyClass) then Theme.Resource.Energy else Theme.Resource.Mana
+	end)
+	local resourceFull = scope:Computed(function(use): boolean
+		return use(maxResource) > 0 and use(resource) >= use(maxResource)
+	end)
 	local shield = shieldPoints(scope, myCharacter(scope))
 	local shieldTip = scope:Computed(function(use): string?
 		local points = use(shield)
@@ -800,8 +777,9 @@ local function Portrait(scope: Scope, props: Props?): Instance
 
 	local hpBar = Bar(scope, {
 		Name = "Hp",
-		Position = UDim2.fromOffset(P.content.x, P.hp.y),
-		Size = UDim2.fromOffset(P.content.w, P.hp.h),
+		Position = UDim2.fromOffset(P.bar.x, P.hp.y),
+		Size = UDim2.fromOffset(P.hp.w, P.hp.h),
+		Under = P.bar.under,
 		Value = hp,
 		Max = maxHp,
 		Color = Theme.Resource.Hp,
@@ -835,73 +813,105 @@ local function Portrait(scope: Scope, props: Props?): Instance
 					return if zones.topLeft == true then fit else math.min(1, fit)
 				end),
 			}),
-			wedge(scope, low, petShown),
 			lifeGlow(scope, low),
 			nameRow(scope),
 			hpBar,
+			endCap(scope, low),
+			point(scope, resourceFull, resourceColor) :: any,
 			-- walka-E (merged): the class's own resource bar (mana or energy)
 			z(
 				Bar(scope, {
 					Name = "Resource",
-					Position = UDim2.fromOffset(P.content.x, P.resource.y),
-					Size = UDim2.fromOffset(P.content.w, P.resource.h),
-					Value = scope:Computed(function(use): number
-						return if use(energyClass) then use(energy) else use(mana)
-					end),
-					Max = scope:Computed(function(use): number
-						return if use(energyClass) then use(maxEnergy) else use(maxMana)
-					end),
-					Color = scope:Computed(function(use): Color3
-						return if use(energyClass) then Theme.Resource.Energy else Theme.Resource.Mana
-					end),
+					Position = UDim2.fromOffset(P.bar.x, P.resource.y),
+					Size = UDim2.fromOffset(P.resource.w, P.resource.h),
+					Value = resource,
+					Max = maxResource,
+					Color = resourceColor,
 					ShowNumbers = true,
-					Pill = true,
+					Under = P.bar.under,
 				}),
 				3
 			),
 			-- walka-E: a potion's flash and "+N" over the bars
 			z(
 				DrinkPop(scope, {
-					Position = UDim2.fromOffset(P.content.x, P.hp.y),
-					Size = UDim2.fromOffset(P.content.w, P.resource.y + P.resource.h - P.hp.y),
+					Position = UDim2.fromOffset(P.bar.x + P.bar.under, P.hp.y),
+					Size = UDim2.fromOffset(P.hp.w - P.bar.under, P.resource.y + P.resource.h - P.hp.y),
 					HpRect = { y = 0, h = P.hp.h },
 					ResRect = { y = P.resource.y - P.hp.y, h = P.resource.h },
 				}),
 				4
 			),
-			-- P1 / S123: the medallion: the character's bust in the iron ring; a frame cosmetic replaces the ring
-			-- (Components/PortraitFrame)
-			z(
-				PortraitFrame(scope, {
-					Name = "Emblem",
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromOffset(P.medallion.x, P.medallion.y),
-					Size = P.medallion.tile,
-					FrameId = State.Value({ "account", "cosmetics", "equipped", "frame" }),
-					Ring = true,
-					Warn = low,
-					ClassColor = classColor,
-					-- the emblem stands in until the bust is there
-					Content = {
-						classEmblem(scope, class, {
-							Visible = scope:Computed(function(use): boolean
-								return not use(bustShown)
-							end),
-							ImageScale = 0.86,
-							Size = UDim2.fromScale(1, 1),
-							Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
-						}),
-						Bust(scope, { Shown = bustShown, ClassColor = classColor }),
-					},
-				}),
-				4
-			),
-			levelPlate(scope, level),
-			classBadge(scope, class, classColor, bustShown),
+			-- P1 / S123: the character's bust in its thin ring; a frame cosmetic replaces the ring
+			-- (Components/PortraitFrame) and is scaled to the same place
+			scope:New("Frame")({
+				Name = "BustPlace",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(P.bust.x, P.bust.y),
+				Size = UDim2.fromOffset(P.bust.tile, P.bust.tile),
+				BackgroundTransparency = 1,
+				ZIndex = 5,
+				[Children] = {
+					scope:New("UIScale")({
+						Scale = scope:Computed(function(use): number
+							return if CosmeticRules.frameOf(use(frameId)) then FRAMED else 1
+						end),
+					}),
+					PortraitFrame(scope, {
+						Name = "Emblem",
+						Size = P.bust.tile,
+						FrameId = frameId,
+						Slim = true,
+						Warn = low,
+						ClassColor = classColor,
+						Content = {
+							-- the emblem stands in until the bust is there
+							classEmblem(scope, class, {
+								Visible = scope:Computed(function(use): boolean
+									return not use(bustShown)
+								end),
+								ImageScale = 0.86,
+								Size = UDim2.fromScale(1, 1),
+								Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Large },
+							}),
+							Bust(scope, { Shown = bustShown, ClassColor = classColor }),
+							-- low health: a red veil, deeper at the bottom
+							scope:New("Frame")({
+								Name = "Warn",
+								Size = UDim2.fromScale(1, 1),
+								BackgroundColor3 = WARN_EDGE,
+								Visible = low,
+								ZIndex = 2,
+								[Children] = {
+									scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+									scope:New("UIGradient")({
+										Rotation = 90,
+										Transparency = NumberSequence.new(0.85, 0.45),
+									}),
+								},
+							}),
+						},
+					}),
+				},
+			}),
+			classLevel(scope, class, level),
+			-- the dark contour under the Auto button (Hud/AutoGroup draws the button itself, over the portrait)
+			scope:New("Frame")({
+				Name = "AutoEdge",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromOffset(P.auto, P.row),
+				Size = UDim2.fromOffset(P.disc + 3, P.disc + 3),
+				BackgroundColor3 = INK,
+				Visible = autoHere,
+				ZIndex = 4,
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			}),
 			pvpSwitch(scope, props and props.ShowModal),
-			-- owner 2026-12-15 (pets variant A), 2026-12-27: the pet's face, level and PD in the wedge's arrow
+			-- owner 2026-12-15 (pets variant A), 2026-12-27: the pet's face, level and PD at the end of the row
 			PetRing.new(scope, {
-				Position = UDim2.fromOffset(P.pet.x, P.pet.y),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(if use(autoHere) then P.pet else P.auto, P.row)
+				end),
 				Visible = petShown,
 				Open = function()
 					local open = props and props.OpenPet

@@ -219,6 +219,7 @@ local function Hud(scope: Scope, props: Props): Instance
 			myModel:set(model)
 		end)
 	)
+	local autoShown = scope:Value(false) -- the Auto button stands in the portrait's row (Hud/AutoGroup, Hud/Portrait)
 	return scope:New("Frame")({
 		Name = "Hud",
 		-- the HUD's own area (UI/Scale.HudSize: the layer's part on the screen), so what stands at its right edge stays
@@ -235,13 +236,14 @@ local function Hud(scope: Scope, props: Props): Instance
 				OpenPet = function()
 					props.OpenWindow("pet")
 				end,
+				AutoShown = autoShown,
 			}),
 			-- UI plan phase 2 (one row of effects) under the portrait (Hud/EffectsRow)
 			EffectsRow(scope, { Model = myModel }),
 			-- UI plan phase 2: the Cloak of Luring, Auto Hunt and Auto Potions behind one "Auto" button right of the
 			-- portrait (Hud/AutoGroup); package A: a phone has the same button at the start of the row under its
 			-- portrait. The login reward and the season pass moved to the row under the minimap (Hud/WaitingRow).
-			AutoGroup(scope) :: any,
+			AutoGroup(scope, autoShown) :: any,
 			cast,
 			MobileSkills(scope, {
 				Cast = props.CastSlot,

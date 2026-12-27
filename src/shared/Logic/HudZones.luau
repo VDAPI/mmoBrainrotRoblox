@@ -152,15 +152,15 @@ HudZones.ARENA_PANEL = table.freeze({ w = 420, h = 68 })
 -- Z1 on PC: the sizes of HUD R02 (the portrait hud.postac 340 x 112 at 85%: the medallion and the wedge with the
 -- bars; the target frame hud.cel, TARGET h 78 at 85%). Owner 2026-12-16 (changes R02's P2 console over the action
 -- bar): the portrait at MARGIN in the top left corner, its own effects row (`effects` tall) GAP under it; the Auto
--- button in the medallion (hud.postac P4, `auto` px at `autoAt` from the portrait's corner), its popover GAP under
+-- button in the portrait's row of discs (hud.postac P4; owner 2026-12-27, the frame without a panel; `auto` px at `autoAt` from the portrait's corner), its popover GAP under
 -- the effects row; the target frame GAP right of the portrait, top-aligned with it, its effect icons (left,
 -- `targetEffectsW`) and a player target's 'Actions' button (right, `actions`) GAP under it.
 HudZones.FRAME_PC = table.freeze({
-	portrait = table.freeze({ w = 300, h = 94 }),
+	portrait = table.freeze({ w = 280, h = 98 }),
 	target = table.freeze({ w = 300, h = 66 }),
 	effects = 34,
-	auto = 36,
-	autoAt = table.freeze({ x = 66, y = 54 }),
+	auto = 32,
+	autoAt = table.freeze({ x = 127, y = 63 }),
 	targetEffectsW = 196,
 	actions = table.freeze({ w = 96, h = 34 }),
 })

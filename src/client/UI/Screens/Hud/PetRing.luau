@@ -1,8 +1,8 @@
 --!strict
 -- The pet that is out, in the HUD portrait (owner 2026-12-15, pets variant A; its look: owner 2026-12-27, "make it look
--- like a pet, not a purple nothing"): a small brass medallion in the wedge's arrow with the pet's own face (the head
--- cut from the picture of its model, Data/PetFaces), an amber ring that fills clockwise with its PD towards the next
--- level (full at the top level) and its level on a plate. The tooltip says its name, category, level and PD; a click /
+-- like a pet, not a purple nothing"; the frame without a panel): the last disc of the portrait's row with the pet's own
+-- face (the head cut from the picture of its model, Data/PetFaces), a ring that fills clockwise with its PD towards the
+-- next level (full at the top level; it skips the part under the level) and its level in a small badge. The tooltip says its name, category, level and PD; a click /
 -- tap opens the pet window. It stands inside the portrait (Hud/Portrait), so it needs no HUD zone of its own. A still
 -- picture: nothing runs per frame.
 
@@ -26,19 +26,20 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 export type Props = {
-	Position: UDim2, -- the medallion's centre in the portrait
+	Position: Fusion.UsedAs<UDim2>, -- the medallion's centre in the portrait
 	Visible: Fusion.UsedAs<boolean>, -- a pet is out and the player did not hide it (PetRing.shown)
 	Open: () -> (),
 }
 
 -- diameters, from the outside in: the dark edge, the brass rim, the PD ring, the inner rim, the face
-local EDGE = 42
-local RIM = 40
-local RING = 38
-local INNER = 33
-local FACE = 32
+local EDGE = 40
+local RING = 37
+local INNER = 31.5
+local FACE = 30
 local TARGET = 44 -- the touch target over it
-local PLATE = { w = 24, h = 15, y = 20 } -- the level plate; `y`: its middle under the medallion's
+local BADGE = { x = 15.5, y = 9, h = 17, w = 17, wide = 22 } -- the level; `wide`: with two digits
+-- the ring's degrees (clockwise from the top) the badge covers: the fill jumps over them
+local GAP = { from = 92, span = 56 }
 
 local PetRing = {}
 
@@ -101,7 +102,8 @@ function PetRing.new(scope: Scope, props: Props): Instance
 		if e.lv >= PetLevels.MAX_LEVEL then
 			return 0
 		end
-		return 1 - math.clamp(e.xp / math.max(1, PetProgress.toNext(e.lv)), 0, 1)
+		local lit = math.clamp(e.xp / math.max(1, PetProgress.toNext(e.lv)), 0, 1) * (360 - GAP.span)
+		return 1 - (if lit > GAP.from then lit + GAP.span else lit) / 360
 	end)
 
 	local key = scope:Computed(function(use): string?
@@ -139,17 +141,16 @@ function PetRing.new(scope: Scope, props: Props): Instance
 			end
 		end,
 		[Children] = {
-			disc(scope, "Edge", EDGE, 5, Theme.Shade, nil),
-			disc(scope, "Rim", RIM, 6, Theme.Plain, brass(scope)),
+			disc(scope, "Edge", EDGE, 5, Theme.Resource.Track, nil),
 			disc(
 				scope,
 				"Pd",
 				RING,
 				7,
-				Theme.Accent.Hot,
+				Theme.Resource.Exp:Lerp(Theme.Plain, 0.25),
 				CooldownDial(
 					scope,
-					{ Fraction = left, Round = true, Color = Theme.Resource.Track, Alpha = 0, ZIndex = 7 }
+					{ Fraction = left, Round = true, Color = Theme.Iron.Selected, Alpha = 0, ZIndex = 7 }
 				)
 			),
 			disc(scope, "Inner", INNER, 8, Theme.Plain, brass(scope)),
@@ -218,24 +219,22 @@ function PetRing.new(scope: Scope, props: Props): Instance
 				end),
 				ZIndex = 10,
 			}),
-			-- the level, on the portrait's own kind of plate
+			-- the level
 			scope:New("Frame")({
 				Name = "Level",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0.5, 0, 0.5, PLATE.y),
-				Size = UDim2.fromOffset(PLATE.w, PLATE.h),
-				BackgroundColor3 = Theme.Plain,
+				Position = UDim2.new(0.5, BADGE.x, 0.5, BADGE.y),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.fromOffset(if use(level) > 9 then BADGE.wide else BADGE.w, BADGE.h)
+				end),
+				BackgroundColor3 = Theme.Iron.Sunken,
 				ZIndex = 11,
 				[Children] = {
-					scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
-					scope:New("UIGradient")({
-						Rotation = 90,
-						Color = ColorSequence.new(Theme.Iron.Raised, Theme.Iron.Sunken),
-					}),
+					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 						Thickness = Theme.Stroke.Thin,
-						Color = Theme.Brass.Line,
+						Color = Theme.Brass.Frame,
 					}),
 					scope:New("TextLabel")({
 						Name = "Text",
@@ -246,7 +245,7 @@ function PetRing.new(scope: Scope, props: Props): Instance
 						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Tiny,
-						TextColor3 = Theme.Iron.Heading,
+						TextColor3 = Theme.Iron.Text,
 						ZIndex = 12,
 					}),
 				},

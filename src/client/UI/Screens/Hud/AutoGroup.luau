@@ -49,7 +49,8 @@ local PART_KEYS: { [string]: string } = {
 	potion = "hud.auto.part.potion",
 }
 
-local function AutoGroup(scope: Scope): { Instance }
+-- `Shown`: set here, whether the button shows (the portrait's pet stands in its place while it does not).
+local function AutoGroup(scope: Scope, buttonShown: Fusion.Value<boolean>?): { Instance }
 	local open = scope:Value(false)
 	local hovered = scope:Value(false)
 	local parts: { GuiObject } = {
@@ -67,6 +68,9 @@ local function AutoGroup(scope: Scope): { Instance }
 			end
 		end
 		count:set(n)
+		if buttonShown then
+			buttonShown:set(n > 0)
+		end
 		if n == 0 then
 			open:set(false)
 		end
