@@ -341,8 +341,8 @@ UTC”), `VipBenefits`, `PremiumItems`, `PassList` (`shop?` z sekcjami `cat`, `p
   w `overrides.json`, żeby `npm run renders` ich nie nadpisał; elity biorą obrazek zwykłego potwora (model ten sam).
   Broń i druga ręka: `tools/wiki-renders/weapons.py` z paczek kuźni → `public/img/weapons/<przedmiot>.webp` i `-r5.webp`
   (mityczna), sekcja „Model w grze” na stronie przedmiotu. Garderoba, umiejętności i węzły drzewek:
-  `scripts/ui-icons.mjs` (na końcu `npm run data`) wycina komórki atlasów `art/ui` → `public/img/ui`. Stary generator z
-  brył zostaje tylko dla rodzaju bez pliku modelu. Nowy model w grze = nowy obrazek tą samą drogą.
+  `scripts/ui-icons.mjs` (na końcu `npm run data`) wycina komórki atlasów `art/ui` → `public/img/ui`. Wierzchowce: `models.py` → `public/img/mounts`. Stary
+  generator z brył zostaje tylko dla rodzaju bez pliku modelu (dziś żadnego). Nowy model w grze = nowy obrazek tą samą drogą.
 
 - **Generowanie:** `cd wiki && npm run renders` (Python 3.10+ z numpy i Pillow; instrukcja i parametry w
   `tools/wiki-renders/README.md`). Zrzut wyglądów: `lune run tools/lookdump.luau --wiki` (`tools/WikiLooks.luau`:

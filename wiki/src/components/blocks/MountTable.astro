@@ -1,6 +1,6 @@
 ---
 // Mounts (S97; 2026-12-15 tiers): the levels 1…5 of every tier (speed, mounting time, Condition, the character level,
-// gold and parts of the shoeing at the stablemaster), the mounts (colour swatch, name, tier and speed range, where they
+// gold and parts of the shoeing at the stablemaster), the mounts (picture of the model, name, tier and speed range, where they
 // come from: the stablemaster's quest or a boss with the kills on average and the sure kill) and the mount skins (shop, boss, quest). `part` = "levels" | "mounts" | "skins" shows one
 // table only. No prices of skins and never the premium mount (mounts.json leaves it out).
 import Item from "../mdx/Item.astro";
@@ -8,7 +8,7 @@ import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { getBoss, load } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
-import { uiIcon } from "../../lib/gamepics";
+import { mountPic, uiIcon } from "../../lib/gamepics";
 import { name, t } from "../../lib/i18n";
 import { sectionHref } from "../../lib/sections";
 interface Props {
@@ -63,7 +63,11 @@ const bossName = (id: string) => {
       const bossLink = m.boss ? sectionHref(lang, "bosses", m.boss) : null;
       return (
         <li>
-          <span class="sw" style={`--c1: ${m.color}; --c2: ${m.color2 ?? m.color}`} aria-hidden="true"><span>♞</span></span>
+          {mountPic(m.id) ? (
+            <img class="pic pic--big" src={mountPic(m.id)!} alt="" width="140" height="140" loading="lazy" decoding="async" />
+          ) : (
+            <span class="sw" style={`--c1: ${m.color}; --c2: ${m.color2 ?? m.color}`} aria-hidden="true"><span>♞</span></span>
+          )}
           <span class="txt">
             <strong>{name(m.name, lang)}</strong>
             <span>{t(lang, "block.mount.tier", { n: m.tier, min: mul(m.minMul), max: mul(m.maxMul) })}</span>
@@ -110,6 +114,7 @@ const bossName = (id: string) => {
   .vw-mounts li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .sw { flex-shrink: 0; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--c1) 0 55%, var(--c2) 55% 100%); border: 2px solid var(--vw-gold-dark); font-size: 26px; color: #fff; text-shadow: 0 1px 2px #000; }
   .pic { flex-shrink: 0; width: 96px; height: 96px; object-fit: contain; background: #14161b; border: 2px solid var(--vw-gold-dark); }
+  .pic--big { width: 140px; height: 140px; }
   .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
   .mat { display: inline-block; margin-right: 10px; white-space: nowrap; }

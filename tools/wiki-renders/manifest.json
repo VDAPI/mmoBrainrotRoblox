@@ -14,8 +14,8 @@
     },
     "ashVulture": {
       "asset": true,
-      "bytes": 19562,
-      "hash": "53477ca39c70a4ba3e63653172a4a88c4cf8719547103d76b01bbf65193ee86c",
+      "bytes": 43848,
+      "hash": "48b261e5aaa5909ef84430eb0a64e537dd0d8d4823c3d3e5c4f15102c6126364",
       "id": "ashVulture",
       "kind": "monster",
       "outputs": [
@@ -23,30 +23,6 @@
         "ashVulture-128.webp"
       ],
       "variant": "normal"
-    },
-    "ashVulture-elite": {
-      "asset": true,
-      "bytes": 22302,
-      "hash": "5d4715fcc96ca101e47cb215ab8f89e8643d94ffe3215c83f1444ad5718d83e6",
-      "id": "ashVulture",
-      "kind": "monster",
-      "outputs": [
-        "ashVulture-elite.webp",
-        "ashVulture-elite-128.webp"
-      ],
-      "variant": "elite"
-    },
-    "ashVulture-elite2": {
-      "asset": true,
-      "bytes": 23270,
-      "hash": "5a91033eb787d4b2c1b4b760ecce9a93137b66c97f15199e9a99f2edea450f81",
-      "id": "ashVulture",
-      "kind": "monster",
-      "outputs": [
-        "ashVulture-elite2.webp",
-        "ashVulture-elite2-128.webp"
-      ],
-      "variant": "elite2"
     },
     "azgor": {
       "asset": true,
@@ -89,8 +65,8 @@
     },
     "blackBear": {
       "asset": true,
-      "bytes": 27130,
-      "hash": "6e081d9ab765b1c8b10dff32bd0b20f9ec3c63864891c2c069e886734f5d6ac7",
+      "bytes": 40360,
+      "hash": "a7b0e5c432b439cf230ae8c4e32434ea97e629d599d5a8f75b04e4e4d3afb569",
       "id": "blackBear",
       "kind": "monster",
       "outputs": [
@@ -99,34 +75,10 @@
       ],
       "variant": "normal"
     },
-    "blackBear-elite": {
-      "asset": true,
-      "bytes": 28374,
-      "hash": "ac6bffd371541546a30b259e60ef2a20e57b6d4affc3e518cc592151615d7169",
-      "id": "blackBear",
-      "kind": "monster",
-      "outputs": [
-        "blackBear-elite.webp",
-        "blackBear-elite-128.webp"
-      ],
-      "variant": "elite"
-    },
-    "blackBear-elite2": {
-      "asset": true,
-      "bytes": 29346,
-      "hash": "7d820ea122e535d2858d03d377222f9b96a10f893672418daf6a40fc5616ca7b",
-      "id": "blackBear",
-      "kind": "monster",
-      "outputs": [
-        "blackBear-elite2.webp",
-        "blackBear-elite2-128.webp"
-      ],
-      "variant": "elite2"
-    },
     "bloodBat": {
       "asset": true,
-      "bytes": 16218,
-      "hash": "fff9ad9be4216e2d40533988838b98d9bd9a02eb5322d190accdab3a2eec3971",
+      "bytes": 43442,
+      "hash": "ebbfc02a408b99fcdd8b6697a16b2a205234d2d2842ce778f5961958c3e66d68",
       "id": "bloodBat",
       "kind": "monster",
       "outputs": [
@@ -134,30 +86,6 @@
         "bloodBat-128.webp"
       ],
       "variant": "normal"
-    },
-    "bloodBat-elite": {
-      "asset": true,
-      "bytes": 17250,
-      "hash": "9e3e2eb5205a6d295e90ffe9d9c333a4e4d5755d0c4a8e3ca535c7e161fa4e6c",
-      "id": "bloodBat",
-      "kind": "monster",
-      "outputs": [
-        "bloodBat-elite.webp",
-        "bloodBat-elite-128.webp"
-      ],
-      "variant": "elite"
-    },
-    "bloodBat-elite2": {
-      "asset": true,
-      "bytes": 18446,
-      "hash": "ce0d7b98b54b4aa91ae2625a79823f22cc12d3e9d125d759780abaa0b620be40",
-      "id": "bloodBat",
-      "kind": "monster",
-      "outputs": [
-        "bloodBat-elite2.webp",
-        "bloodBat-elite2-128.webp"
-      ],
-      "variant": "elite2"
     },
     "boar": {
       "asset": true,
@@ -185,8 +113,8 @@
     },
     "brownBear": {
       "asset": true,
-      "bytes": 26828,
-      "hash": "c77fcd96af265c094feb489198c542dbb2e8ef62cf5e6fe1f2d0d12ae4d904dd",
+      "bytes": 42094,
+      "hash": "09bf19006081030947effe78f77acdcb017aa18101fb80ea354c05673b7e70b2",
       "id": "brownBear",
       "kind": "monster",
       "outputs": [
@@ -195,34 +123,10 @@
       ],
       "variant": "normal"
     },
-    "brownBear-elite": {
-      "asset": true,
-      "bytes": 28032,
-      "hash": "53647f20e07a4989e1366cf61d170feb8d21d37ea3f9c95f9e711328768f11ed",
-      "id": "brownBear",
-      "kind": "monster",
-      "outputs": [
-        "brownBear-elite.webp",
-        "brownBear-elite-128.webp"
-      ],
-      "variant": "elite"
-    },
-    "brownBear-elite2": {
-      "asset": true,
-      "bytes": 29070,
-      "hash": "b27f14ffc7cc324dc252538bb5672987d129d39bb41fb4921fd8c862ec2520a1",
-      "id": "brownBear",
-      "kind": "monster",
-      "outputs": [
-        "brownBear-elite2.webp",
-        "brownBear-elite2-128.webp"
-      ],
-      "variant": "elite2"
-    },
     "carrionCrow": {
       "asset": true,
-      "bytes": 18568,
-      "hash": "5470009bb0e34eb6020e61f9c2ffdfcf50cab952583e89e9aeb4916dac2326c5",
+      "bytes": 41648,
+      "hash": "960d22b8ad69522be3c36b6318b6d2109e9570538c2fb75728cd2e2e71079571",
       "id": "carrionCrow",
       "kind": "monster",
       "outputs": [
@@ -231,33 +135,9 @@
       ],
       "variant": "normal"
     },
-    "carrionCrow-elite": {
-      "asset": true,
-      "bytes": 20186,
-      "hash": "10063a0e9fcf7e7dd8e3355f7562335fa8184715b771d6d0f4346c972072a8a3",
-      "id": "carrionCrow",
-      "kind": "monster",
-      "outputs": [
-        "carrionCrow-elite.webp",
-        "carrionCrow-elite-128.webp"
-      ],
-      "variant": "elite"
-    },
-    "carrionCrow-elite2": {
-      "asset": true,
-      "bytes": 21724,
-      "hash": "a6dc5c450a668fe5b99681ad882eb64ac59dc36e1186b8d37ca889f975e6a27b",
-      "id": "carrionCrow",
-      "kind": "monster",
-      "outputs": [
-        "carrionCrow-elite2.webp",
-        "carrionCrow-elite2-128.webp"
-      ],
-      "variant": "elite2"
-    },
     "caveSpider": {
       "asset": true,
-      "bytes": 60584,
+      "bytes": 51878,
       "hash": "077cfc66a8245a970d39040df1313865dde4fa5a0305927d81f81df0ddc664f6",
       "id": "caveSpider",
       "kind": "monster",
@@ -305,7 +185,7 @@
     },
     "desertScorpion": {
       "asset": true,
-      "bytes": 47038,
+      "bytes": 46086,
       "hash": "90b9c71efdd15c7e3deb8efd0369db7b17804e6d5b6bafe623d6cb7c25d77e74",
       "id": "desertScorpion",
       "kind": "monster",
@@ -940,8 +820,8 @@
     },
     "youngFrostDragon": {
       "asset": true,
-      "bytes": 22962,
-      "hash": "03a4f9433edda0c58d53e130049d058039e32362be272fbf23ce6eea4a63fc81",
+      "bytes": 57768,
+      "hash": "a1534b7323344615f9e1381b04e99164926e122c03888806e1089052e02fa6c8",
       "id": "youngFrostDragon",
       "kind": "monster",
       "outputs": [
@@ -949,30 +829,6 @@
         "youngFrostDragon-128.webp"
       ],
       "variant": "normal"
-    },
-    "youngFrostDragon-elite": {
-      "asset": true,
-      "bytes": 24474,
-      "hash": "5b2eca70376712fcc9ef3d8c95f6a5581bbf8d3adaaa7048f76f4d78f27e69f5",
-      "id": "youngFrostDragon",
-      "kind": "monster",
-      "outputs": [
-        "youngFrostDragon-elite.webp",
-        "youngFrostDragon-elite-128.webp"
-      ],
-      "variant": "elite"
-    },
-    "youngFrostDragon-elite2": {
-      "asset": true,
-      "bytes": 24892,
-      "hash": "9a06d6eb2c17b24934e32720c0515d481dc2c9445eae0264d51bbaeffbd5f6a5",
-      "id": "youngFrostDragon",
-      "kind": "monster",
-      "outputs": [
-        "youngFrostDragon-elite2.webp",
-        "youngFrostDragon-elite2-128.webp"
-      ],
-      "variant": "elite2"
     }
   },
   "rendererVersion": 1

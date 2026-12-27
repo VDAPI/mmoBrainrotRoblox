@@ -11,6 +11,11 @@ export function uiIcon(kind: UiIconKind, id: string | null | undefined): string 
   return id && `${kind}/${id}` in uiIcons ? `/img/ui/${kind}/${id}` : null;
 }
 
+/** Render of a mount's model (public/img/mounts, tools/wiki-renders/models.py), or null. */
+export function mountPic(id: string): string | null {
+  return existsSync(join(process.cwd(), "public", "img", "mounts", `${id}.webp`)) ? `/img/mounts/${id}.webp` : null;
+}
+
 export const WEAPONS_DIR = join(process.cwd(), "public", "img", "weapons");
 let weapons: Set<string> | null = null;
 

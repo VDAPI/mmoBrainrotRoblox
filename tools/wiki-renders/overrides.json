@@ -1,7 +1,4 @@
 {
-  "youngFrostDragon": { "azimuth": 75, "elevation": 22 },
-  "youngFrostDragon-elite": { "azimuth": 75, "elevation": 22 },
-  "youngFrostDragon-elite2": { "azimuth": 75, "elevation": 22 },
   "pet_fox": { "fixed": true },
   "pet_owl": { "fixed": true },
   "pet_dragon": { "fixed": true },
@@ -63,5 +60,11 @@
   "werewolf": { "fixed": true },
   "wolf": { "fixed": true },
   "wyvern": { "fixed": true },
-  "yeti": { "fixed": true }
+  "yeti": { "fixed": true },
+  "ashVulture": { "fixed": true },
+  "blackBear": { "fixed": true },
+  "bloodBat": { "fixed": true },
+  "brownBear": { "fixed": true },
+  "carrionCrow": { "fixed": true },
+  "youngFrostDragon": { "fixed": true }
 }
