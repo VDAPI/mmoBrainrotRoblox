@@ -311,6 +311,9 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: s
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.BreakJointsOnDeath = false -- walka-F: the body falls whole (PlayDeathFall), the outfit never scatters
+		-- 2026-12-27: the server alone decides when a character dies (Services/ResourceService); a head joint missing for a
+		-- frame while a look or a mount changes is no death
+		humanoid.RequiresNeck = false
 	end
 	if humanoid and humanoid.RigType ~= Enum.HumanoidRigType.R15 then
 		if not warnedRig then

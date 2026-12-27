@@ -13,9 +13,12 @@ local Shared = ReplicatedStorage.Shared
 
 local Config = require(Shared.Config)
 local Formula = require(Shared.Data.Stats).Formula
+local Log = require(Shared.Util.Log)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Types = require(Shared.Types)
 local UseGuards = require(script.Parent.Parent.UseGuards)
+
+local log = Log.new("ResourceService")
 
 local ResourceService = {
 	Name = "ResourceService",
@@ -444,6 +447,16 @@ local function onModelSpawned(player: Player, model: Model)
 		if current and not current.dead and player.Character == model then
 			current.hp = 0
 			current.dead = true
+			-- 2026-12-27: where and how, for the log: the death screen calls every one of these a fall
+			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			log:warn(
+				"%s died without the server's doing at %s (falling %s studs/s, state %s, health %s)",
+				player.Name,
+				if root then tostring(root.Position) else "no root left",
+				if root then string.format("%.0f", -root.AssemblyLinearVelocity.Y) else "?",
+				humanoid:GetState().Name,
+				string.format("%.0f", humanoid.Health)
+			)
 			publish(player, current)
 			ResourceService.Died:Fire(player, "world")
 		end
