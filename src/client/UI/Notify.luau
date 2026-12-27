@@ -957,7 +957,7 @@ function Notify.card(card: Card): Handle?
 							s:New("TextLabel")({
 								Name = "Mark",
 								AnchorPoint = Vector2.new(1, 0.5),
-								Position = UDim2.new(1, 0, 0.5, 0),
+								Position = UDim2.fromScale(1, 0.5),
 								Size = UDim2.fromOffset(openW, OPEN_MARK),
 								-- the amber of a primary button (PC's card has the real one)
 								BackgroundColor3 = Theme.Accent.Top,

@@ -1466,20 +1466,22 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		end
 	end)
 
-	-- UI review 2: a phone's layer ends at its notch and home bar, the world stayed bright beside it: the same shade over
-	-- both side strips, in a gui of its own over the whole screen
+	-- UI review 2: a phone's layer ends at its notch, top bar and home bar, the world stayed bright beside it: the same
+	-- shade over what is left, in a gui of its own over the whole screen. The side strips are as tall as the layer's
+	-- shade, so their gradients meet without a seam; above and below it lie flat strips in the gradient's end colour.
 	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
-	local screenW = scope:Value(0)
-	local safe = scope:Value(Vector2.zero) -- the HUD layer's left edge from the screen's, its width (real pixels)
+	-- the layer's shade on the screen, as shares of it (offsets are whole pixels: a bright line stayed at the seam)
+	local from = scope:Value(Vector2.zero)
+	local to = scope:Value(Vector2.zero)
 	local function edge(right: boolean): Instance
 		return scope:New("Frame")({
 			Name = if right then "Right" else "Left",
-			AnchorPoint = Vector2.new(if right then 1 else 0, 0),
-			Position = UDim2.fromScale(if right then 1 else 0, 0),
+			Position = scope:Computed(function(use): UDim2
+				return UDim2.fromScale(if right then use(to).X else 0, use(from).Y)
+			end),
 			Size = scope:Computed(function(use): UDim2
-				local at: Vector2 = use(safe)
-				local w = if right then use(screenW) - at.X - at.Y else at.X
-				return UDim2.new(0, math.max(0, math.ceil(w)), 1, 0)
+				local w = if right then 1 - use(to).X else use(from).X
+				return UDim2.fromScale(math.max(0, w), math.max(0, use(to).Y - use(from).Y))
 			end),
 			BackgroundColor3 = Theme.Plain,
 			BackgroundTransparency = SHADE,
@@ -1487,12 +1489,41 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			[Children] = shadeGradient(scope),
 		})
 	end
+	local function strip(bottom: boolean): Instance
+		return scope:New("Frame")({
+			Name = if bottom then "Bottom" else "Top",
+			Position = scope:Computed(function(use): UDim2
+				return UDim2.fromScale(0, if bottom then use(to).Y else 0)
+			end),
+			Size = scope:Computed(function(use): UDim2
+				local h = if bottom then 1 - use(to).Y else use(from).Y
+				return UDim2.fromScale(1, math.max(0, h))
+			end),
+			BackgroundColor3 = NAVY_SHADE,
+			BackgroundTransparency = SHADE,
+			BorderSizePixel = 0,
+		})
+	end
+	local shade = scope:New("Frame")({
+		Name = "Shade",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = Scale.CoverSize,
+		BackgroundColor3 = Theme.Plain,
+		BackgroundTransparency = SHADE,
+		BorderSizePixel = 0,
+		[Children] = shadeGradient(scope),
+	}) :: Frame
 	local layer: GuiObject
 	local edges: ScreenGui
 	local function measure()
 		if layer and edges then
-			safe:set(Vector2.new(layer.AbsolutePosition.X - edges.AbsolutePosition.X, layer.AbsoluteSize.X))
-			screenW:set(edges.AbsoluteSize.X)
+			local all = edges.AbsoluteSize
+			if all.X > 0 and all.Y > 0 then
+				local a = shade.AbsolutePosition - edges.AbsolutePosition
+				from:set(a / all)
+				to:set((a + shade.AbsoluteSize) / all)
+			end
 		end
 	end
 	edges = scope:New("ScreenGui")({
@@ -1505,7 +1536,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		Enabled = scope:Computed(function(use): boolean
 			return use(shown) and use(compact)
 		end),
-		[Children] = { edge(false), edge(true) },
+		[Children] = { edge(false), edge(true), strip(false), strip(true) },
 	}) :: ScreenGui
 
 	layer = scope:New("Frame")({
@@ -1516,21 +1547,12 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		ZIndex = 50,
 		[Children] = {
 			-- P4: the world dimmed in cold navy, darker at the top and bottom (no red glow)
-			scope:New("Frame")({
-				Name = "Shade",
-				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.fromScale(0, 1),
-				Size = Scale.CoverSize,
-				BackgroundColor3 = Theme.Plain,
-				BackgroundTransparency = SHADE,
-				BorderSizePixel = 0,
-				[Children] = shadeGradient(scope),
-			}),
+			shade,
 			content,
 		},
 	}) :: GuiObject
 	for _, property in { "AbsolutePosition", "AbsoluteSize" } do
-		table.insert(scope, layer:GetPropertyChangedSignal(property):Connect(measure))
+		table.insert(scope, shade:GetPropertyChangedSignal(property):Connect(measure))
 	end
 	measure()
 	scope:Observer(shown):onChange(measure)

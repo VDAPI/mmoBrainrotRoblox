@@ -9395,3 +9395,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Telefon, boss: pasek bossa na górze (portret, fazy, szał), cel w jednej niższej linii. Zwykły cel zostaje przy portrecie gracza (decyzja 2026-12-16).
 - Rozwiązywanie: klik w przedmiot tylko go wybiera, zwój zużywa dopiero przycisk „Rozwiąż”.
 - Przycisk z ceną: napis na środku, cena na ciemnym polu (`Components/Button`). Puste listy: `Components/EmptyState`; ucięty wiersz listy gaśnie (`Components/ScrollFade`).
+- Po kontroli w Studio: podróż przerwana śmiercią odpada (`TravelService`, `WorldController`), więc ekran wczytywania nie wchodzi na ekran śmierci. Mapa do 320 studów (komnata bossa) wypełnia tarczę minimapy przy każdym przybliżeniu.

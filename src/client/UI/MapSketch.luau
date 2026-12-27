@@ -93,6 +93,7 @@ local BACKGROUND: { [string]: string } = {
 	cave = "#1E1C1A",
 	crypt = "#16141C",
 	dungeon = "#1E1C1A",
+	indoor = "#08080A", -- the minimap's disc under a painted cave: its picture ends in black
 }
 
 function MapSketch.background(biome: string): Color3

@@ -1264,6 +1264,9 @@ function WorldController.Start()
 
 	-- (mapId, reason?): reason "respawn" for a death respawn (CharacterService), "enter" for the world's entry
 	Net.On("MapTransition", function(mapId: string?, reason: string?)
+		if mapId and reason == nil and State.Get({ "death" }) ~= nil then
+			return -- a trip that a death overtook (the server drops it as well)
+		end
 		showLoading(mapId, reason)
 		-- Studio check 2026-10-31 (the map's name and the tip stood over the character select's slot cards): a screen
 		-- that comes while no character plays (a spawn cut short by a character switch never sends its "done") goes
@@ -1275,6 +1278,14 @@ function WorldController.Start()
 					showLoading(nil)
 				end
 			end)
+		end
+	end)
+	-- Studio check 2026-12-27 (the cave's loading screen came over the death screen): a death takes a trip's screen down
+	-- at once, its tip not waited for; the respawn's own screen comes after the choice
+	scope:Observer(State.Value({ "death" })):onChange(function()
+		if State.Get({ "death" }) ~= nil and gate and gate.isShown() then
+			tipAt = nil
+			hideLoading()
 		end
 	end)
 	-- ...and leaving the world for the character select takes it down at once

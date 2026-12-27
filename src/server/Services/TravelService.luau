@@ -102,8 +102,8 @@ end
 -- MapTransition(mapId) shows it, the target area is streamed in, then MapTransition(nil) hides it. Yields.
 function TravelService.TeleportToMap(player: Player, mapId: string, at: CFrame?)
 	local model = player.Character
-	if not model then
-		return
+	if not model or DeathService.IsDead(player) then
+		return -- the dead leave by their own choice (DeathService)
 	end
 	local target = at or DeathService.SpawnCFrame(mapId, nil)
 	-- S96: riding goes on to maps where it is allowed (the mount is welded and moves along); elsewhere a quiet
@@ -129,6 +129,11 @@ function TravelService.TeleportToMap(player: Player, mapId: string, at: CFrame?)
 	end)
 	model = player.Character
 	if not model or player.Parent == nil then
+		return
+	end
+	if DeathService.IsDead(player) then
+		-- Studio check 2026-12-27: killed on the way: the death screen has the word, not the loading screen
+		Net.Fire(player, "MapTransition", nil)
 		return
 	end
 	-- Anchored while moving (the client, network owner, cannot snap the character back, S18) and until the

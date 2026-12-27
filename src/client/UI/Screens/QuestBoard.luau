@@ -699,7 +699,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			Size = scope:Computed(function(use): UDim2
 				return if use(tab) == "hunt"
 					then UDim2.fromScale(0.6, 1)
-					elseif use(phone) then UDim2.new(0.29, 0, 1, 0)
+					elseif use(phone) then UDim2.fromScale(0.29, 1)
 					else UDim2.new(0, 250, 1, 0)
 			end),
 			RichText = true,
@@ -758,7 +758,7 @@ local function QuestBoard(scope: Scope, props: Props?): Fusion.Child
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.fromScale(1, 0),
 			Size = scope:Computed(function(use): UDim2
-				return if use(phone) then UDim2.new(0.3, 0, 1, 0) else UDim2.new(0, 180, 1, 0)
+				return if use(phone) then UDim2.fromScale(0.3, 1) else UDim2.new(0, 180, 1, 0)
 			end),
 			RichText = true,
 			TextWrapped = true,

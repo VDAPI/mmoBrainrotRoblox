@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DevWindow = require(script.Parent.Parent.UI.Screens.DevWindow)
 local Dev = require(script.Parent.Parent.UI.Screens.DevWindow.Dev)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local PhoneLayout = require(script.Parent.Parent.UI.PhoneLayout)
 local State = require(script.Parent.Parent.UI.State)
 local Theme = require(script.Parent.Parent.UI.Theme)
 
@@ -48,8 +49,17 @@ function DevController.Init(registry)
 	scope:New("TextButton")({
 		Name = "DevButton",
 		Parent = UIController.GetLayer("Screens"),
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 12, 1, -230),
+		-- on a phone under the PvP button (its old place there covered AUTO)
+		AnchorPoint = scope:Computed(function(use): Vector2
+			return if use(PhoneLayout.Compact) then Vector2.new(1, 0) else Vector2.new(0, 1)
+		end),
+		Position = scope:Computed(function(use): UDim2
+			if use(PhoneLayout.Compact) then
+				local pvp = use(PhoneLayout.Places).pvp
+				return UDim2.new(1, -pvp.x, 0, pvp.y + pvp.h + 6)
+			end
+			return UDim2.new(0, 12, 1, -230)
+		end),
 		Size = UDim2.fromOffset(Theme.Size.MinTouch + 16, Theme.Size.MinTouch),
 		Visible = scope:Computed(function(use): boolean
 			return use(isAdmin) and use(phase) == "playing"

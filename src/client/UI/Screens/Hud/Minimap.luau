@@ -143,6 +143,8 @@ local PLATE_LEAST = 80
 local CHIP_PAD = 6
 local ZOOMS = { 0.25, 0.4, 0.6, 0.9 }
 local ZOOM_DEFAULT = 2
+local ROOM_SIDE = 320 -- a map this small (studs) is one room: a boss chamber, the arena
+local ROOM_FILL = 0.7 -- the share of its side the disc shows at the most
 local ZOOM_SEND_DELAY = 0.6 -- s: wheel steps of a moment go to the server as one SetSetting (rate limit 2/s)
 -- Audit P5: monster dots as far as the disc shows, never past this (streaming radius 512, a dense hunting ground).
 local MONSTER_RANGE_MAX = 440
@@ -316,7 +318,11 @@ local function Minimap(scope: Scope, props: Props): Instance
 	local mapId = State.Value({ "character", "location", "map" })
 	local zoomIndex = scope:Value(ZOOM_DEFAULT)
 	local scale = scope:Computed(function(use): number
-		return ZOOMS[use(zoomIndex)]
+		local zoom = ZOOMS[use(zoomIndex)]
+		-- Studio check 2026-12-27: a boss chamber (one small room) fills the disc at every zoom
+		local map = Maps.get(use(mapId) or "")
+		local side = if map then math.max(map.size.x, map.size.z) else math.huge
+		return if side <= ROOM_SIDE then math.max(zoom, SIZE / (side * ROOM_FILL)) else zoom
 	end)
 	-- Audit P5: the zoom step is the account's (SetSetting "minimapZoom"); the steps of a moment are sent once.
 	local savedZoom = State.Value({ "account", "settings", "minimapZoom" })
@@ -2245,7 +2251,12 @@ local function Minimap(scope: Scope, props: Props): Instance
 		ZIndex = 2,
 		BackgroundColor3 = scope:Computed(function(use): Color3
 			local map = Maps.get(use(mapId) or "")
-			return MapSketch.background(if map then map.biome else "grass")
+			local biome = if map then map.biome else "grass"
+			return if biome == "cave"
+					or biome == "crypt"
+					or biome == "dungeon"
+				then MapSketch.background("indoor")
+				else MapSketch.background(biome)
 		end),
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
