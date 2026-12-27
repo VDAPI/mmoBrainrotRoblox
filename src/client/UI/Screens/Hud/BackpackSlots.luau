@@ -1,6 +1,6 @@
 --!strict
 -- Audit przedmioty-lup 2026-12-15 (P6): a small iron button in the "something waits" row (Hud/WaitingRow) with the
--- number of free backpack slots, only while few are left (Config.Loot.fewSlots or fewer): brass, red at 0. A click
+-- number of free backpack slots, only while few are left (Config.Loot.fewSlots or fewer): brass, a red "!" at 0. A click
 -- opens the backpack (to sell or drop before loot stays on the ground). Free slots: Logic/Inventory over the
 -- character's inventory and its capacity (the backpack item and the pockets pass).
 
@@ -81,7 +81,7 @@ function BackpackSlots.new(scope: Scope, props: Props, free: Fusion.Computed<num
 			props.Open()
 		end,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			scope:New("UIStroke")({
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 				Thickness = Theme.Stroke.Normal,
@@ -102,14 +102,16 @@ function BackpackSlots.new(scope: Scope, props: Props, free: Fusion.Computed<num
 				Position = UDim2.new(1, -6, 0, 6),
 				Size = UDim2.fromOffset(22, 22),
 				BackgroundColor3 = scope:Computed(function(use): Color3
-					return if use(full) then Theme.Iron.Danger else Theme.Iron.Sunken
+					return if use(full) then Theme.Badge.Urgent else Theme.Iron.Sunken
 				end),
 				Text = scope:Computed(function(use): string
-					return tostring(use(free) or "")
+					return if use(full) then "!" else tostring(use(free) or "")
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Iron.Text,
+				TextColor3 = scope:Computed(function(use): Color3
+					return if use(full) then Theme.Badge.UrgentText else Theme.Iron.Text
+				end),
 				ZIndex = 2,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
@@ -123,7 +125,9 @@ function BackpackSlots.new(scope: Scope, props: Props, free: Fusion.Computed<num
 		scope,
 		button :: GuiObject,
 		scope:Computed(function(use): string
-			return Text.get(use, "loot.slots", { n = use(free) or 0 })
+			return if use(full)
+				then Text.get(use, "loot.slots.full")
+				else Text.get(use, "loot.slots", { n = use(free) or 0 })
 		end)
 	)
 	return button

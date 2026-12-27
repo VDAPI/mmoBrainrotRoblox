@@ -287,7 +287,7 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 				local width = contentOf("rankings", screen).w - 30
 				for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
 					for _, board in { "week", "guild_week", "arena", "arena3" } do
-						local time = string.gsub(string.gsub(t["arena.time.dh"], "{d}", "88"), "{h}", "88")
+						local time = string.gsub(string.gsub(t["lure.left.d"], "{d}", "88"), "{h}", "88")
 						local left = string.gsub(t["leaderboard.endsIn"], "{time}", time)
 						local title = `{t["leaderboard.board." .. board]} · {left}`
 						-- the arena's mode switch stands in the filter row (arena_ranking_wdr), not in the title row
@@ -329,7 +329,8 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 			if screen.device == "phone" then
 				for lang, t in { pl = pl, en = en } :: { [string]: { [string]: string } } do
 					for _, def in Seasons.list do
-						local ends = string.gsub(string.gsub(t["season.endsShort"], "{d}", "88"), "{h}", "88")
+						local time = string.gsub(string.gsub(t["lure.left.d"], "{d}", "88"), "{h}", "88")
+						local ends = string.gsub(t["season.endsShort"], "{time}", time)
 						local grace = string.gsub(t["season.graceShort"], "{date}", "88.88.8888")
 						for _, left in { ends, grace } do
 							local line = `{t[def.nameKey]} · {left}`
@@ -641,7 +642,6 @@ T.describe("WorldLayout (UI plan L10, package E)", function()
 		-- the area picker counts its own rows under its header and warning (the next test)
 		local windows = {
 			{ id = "dungeon", file = "DungeonWindow.luau", scroll = true },
-			{ id = "bloodmoon", file = "BloodMoonWindow.luau", scroll = true },
 			{ id = "login", file = "LoginReward.luau", scroll = true },
 			{ id = "whatsnew", file = "WhatsNew.luau", scroll = true },
 			{ id = "areapicker", file = "AreaPicker.luau", scroll = false, ownRows = true },

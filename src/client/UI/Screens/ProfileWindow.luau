@@ -476,7 +476,12 @@ local function ProfileWindow(scope: Scope, data: Fusion.Value<any>, props: Props
 			ScrollBarImageColor3 = Theme.Paper.Label,
 			[Children] = {
 				s:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
-				s:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
+				-- the cards' frame lines are drawn outside them and the scroll clips
+				s:New("UIPadding")({
+					PaddingRight = UDim.new(0, 8),
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
+				}),
 				s:New("Frame")({
 					LayoutOrder = 1,
 					Size = UDim2.new(1, 0, 0, TILE + 2 * REACH),

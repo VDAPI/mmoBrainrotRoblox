@@ -53,6 +53,7 @@ local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
+local TimeText = require(script.Parent.Parent.TimeText)
 local TourneyTab = require(script.Tourney)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
@@ -358,10 +359,7 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		local items: { any } = {}
 		local rewardText = if p.tier
 			then Text.get(use, "arena.season.reward.got", { tier = Text.get(use, `arena.tier.{p.tier}`) })
-			else Text.get(use, "arena.season.reward.need", {
-				n = p.need,
-				mode = Text.get(use, `arena.mode.{p.needMode or Arena.MODE_ORDER[1]}`),
-			})
+			else Text.get(use, "arena.season.reward.need", { min = min })
 		table.insert(
 			items,
 			label(
@@ -388,13 +386,12 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				if enough then Theme.Paper.Success else Theme.Paper.Warning
 			)
 		)
-		local d, h = Time.split(ArenaRules.seasonEndsAt(season) - t)
 		table.insert(
 			items,
 			label(
 				s,
 				7,
-				Text.get(use, "arena.season.ends", { time = Text.get(use, "arena.time.dh", { d = d, h = h }) }),
+				Text.get(use, "arena.season.ends", { time = TimeText.left(use, ArenaRules.seasonEndsAt(season) - t) }),
 				nil,
 				Theme.Paper.TextMuted
 			)
@@ -576,16 +573,6 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		local bracket = ArenaRules.bracketOf(use(myLevel))
 		local q = l.queue
 		local global = queueScope(use) == "global"
-		table.insert(
-			items,
-			label(
-				s,
-				nextOrder(),
-				Text.get(use, if global then "arena.scope.global" else "arena.scope.local"),
-				nil,
-				Theme.Paper.Heading
-			)
-		)
 		local waiting: number? = nil
 		local waitingField = if chosen == "3v3" then "waiting3" else "waiting" -- S128
 		if type(q) == "table" and q.mode == chosen and type(q.waiting) == "number" then
@@ -593,9 +580,11 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 		elseif not global and bracket and type(status) == "table" and type(status[waitingField]) == "table" then
 			waiting = tonumber(status[waitingField][bracket])
 		end
+		local scopeText = Text.get(use, if global then "arena.scope.global" else "arena.scope.local")
 		if bracket and waiting then
-			table.insert(items, label(s, nextOrder(), Text.get(use, "arena.waiting", { n = waiting })))
+			scopeText ..= ` · {Text.get(use, "arena.waiting", { n = waiting })}`
 		end
+		table.insert(items, label(s, nextOrder(), scopeText, nil, Theme.Paper.Heading))
 		if type(q) == "table" and q.mode == chosen and tonumber(q.typical) then
 			-- audit 2026-12-15 (P5): how long it usually takes (not the rating window); "searching wider" later
 			local n = ArenaWait.minutes(tonumber(q.typical) or 0)
@@ -1021,13 +1010,12 @@ local function ArenaWindow(scope: Scope, props: Props): Fusion.Child
 				if enough then Theme.Paper.Success else Theme.Paper.Warning
 			)
 		)
-		local d, h = Time.split(ArenaRules.seasonEndsAt(season) - t)
 		table.insert(
 			items,
 			label(
 				s,
 				nextOrder(),
-				Text.get(use, "arena.season.ends", { time = Text.get(use, "arena.time.dh", { d = d, h = h }) }),
+				Text.get(use, "arena.season.ends", { time = TimeText.left(use, ArenaRules.seasonEndsAt(season) - t) }),
 				nil,
 				Theme.Paper.TextMuted
 			)

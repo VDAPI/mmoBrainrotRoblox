@@ -39,6 +39,7 @@ local Tabs = require(script.Parent.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
+local Toggle = require(script.Parent.Parent.Parent.Components.Toggle)
 local Types = require(ReplicatedStorage.Shared.Types)
 local ViewSize = require(script.Parent.Parent.Parent.ViewSize)
 
@@ -459,19 +460,11 @@ local function Craft(scope: Scope, crafter: string): { View: Instance, Footer: F
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					Padding = UDim.new(0, 8),
 				}),
-				Button(scope, {
+				Toggle(scope, {
 					LayoutOrder = 1,
-					Size = UDim2.new(0, 150, 1, 0),
-					TextSize = Theme.TextSize.Small,
-					Variant = scope:Computed(function(use): any
-						return if use(mine) then "primary" else "secondary"
-					end),
-					Text = scope:Computed(function(use): string
-						return Text.get(use, if use(mine) then "smith.filter.mine" else "smith.filter.all")
-					end),
-					OnClick = function()
-						mine:set(not Fusion.peek(mine))
-					end,
+					Size = UDim2.new(0, 190, 1, 0),
+					Value = mine,
+					Label = Text.T(scope, "smith.filter.mine"),
 				}),
 				Button(scope, {
 					LayoutOrder = 2,

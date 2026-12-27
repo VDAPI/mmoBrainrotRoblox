@@ -816,7 +816,7 @@ local function Reroll_(scope: Scope, props: Props): { View: Instance, Footer: Fu
 				[Children] = {
 					scope:New("UIGridLayout")({
 						CellSize = UDim2.fromOffset(56, 56),
-						CellPadding = UDim2.fromOffset(6, 6),
+						CellPadding = UDim2.fromOffset(8, 8),
 						SortOrder = Enum.SortOrder.LayoutOrder,
 					}),
 					candidates :: any,

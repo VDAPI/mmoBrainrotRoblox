@@ -15,7 +15,7 @@
 --
 --   VendorShop.new(scope, { Wallet = ..., Line = ..., Groups = ..., Entries = ... })   -- a whole vendor window
 --   VendorShop.shelf / VendorShop.bar / VendorShop.wallet                              -- its parts (ShopWindow)
--- R02 (hud.sloty P6): the price under a card is a dark plaque over the icon's lower edge, its amount red while the
+-- R02 (hud.sloty P6): the price under a card is a dark plaque, its amount red while the
 -- wallet does not cover one piece; the bar's main button (a "primary" action of a priced card) is Button's price
 -- variant (the action, then the price of the amount picked, red while short) when both fit its width, and the line
 -- under the name then drops its own price. The wallet comes from VendorShop.new, or `wallet` of shelf / bar.
@@ -68,7 +68,6 @@ export type Entry = {
 	TipDetails: string?,
 	Badge: string?, -- the corner badge: "1/2", "×3", "✓"; class vendors 2026-12-15: "▲" better than worn, "=" as good
 	BadgeColor: Color3?, -- the badge's text colour (default Theme.Paper.Heading)
-	Level: number?, -- 2026-12-15: the item's level, small in the top-left corner
 	Short: boolean?, -- 2026-12-15: not enough of the currency for one piece: the price in red
 	Caption: string?, -- under the icon where a card without a price has none (the wardrobe: an owned look's name)
 	Dim: boolean?, -- cannot be bought now (level, class, limit, owned)
@@ -102,7 +101,7 @@ VendorShop.MIN_HEIGHT = V.top + V.header + 4 + V.card.h + 10 + V.gap + V.bar
 local RED = Theme.hex(Theme.Paper.Danger)
 -- R02: the card's price plaque (height, how far it lies over the icon's lower edge, side padding, coin size)
 local PLAQUE_H = 22
-local PLAQUE_OVER = 4
+local PLAQUE_OVER = 0 -- under the icon: the slot's own strip ("Lv 45") and tier plaque stay readable
 local PLAQUE_PAD = 6 -- the most; a long amount takes it down to 2 so the plaque stays inside the card
 local PRICE_ICON = 15
 
@@ -321,7 +320,7 @@ local function card(
 							Name = "Dim",
 							Size = UDim2.fromScale(1, 1),
 							BackgroundColor3 = Theme.Shade,
-							BackgroundTransparency = 0.45,
+							BackgroundTransparency = 0.72,
 							Active = false,
 							ZIndex = 8,
 							[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
@@ -329,7 +328,7 @@ local function card(
 						else nil :: any,
 				} :: any,
 			}),
-			-- the price under the icon: a dark plaque over the icon's lower edge (R02), red while short
+			-- the price under the icon: a dark plaque (R02), red while short
 			if price
 				then s:New("Frame")({
 					Name = "Price",
@@ -406,25 +405,6 @@ local function card(
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Caption,
 					TextColor3 = entry.BadgeColor or Theme.Paper.Heading,
-					ZIndex = 9,
-					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				})
-				else nil :: any,
-			-- the item's level in the other corner
-			if entry.Level
-				then s:New("TextLabel")({
-					Name = "Level",
-					Position = UDim2.fromOffset(3, 3),
-					Size = UDim2.fromOffset(
-						TextMeasure.width(use, tostring(entry.Level), Theme.Fonts.BodyBold, Theme.TextSize.Caption) + 6,
-						18
-					),
-					BackgroundColor3 = Theme.Paper.Raised,
-					BackgroundTransparency = 0.1,
-					Text = tostring(entry.Level),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Caption,
-					TextColor3 = if entry.Dim then Theme.Paper.TextMuted else Theme.Paper.Text,
 					ZIndex = 9,
 					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				})

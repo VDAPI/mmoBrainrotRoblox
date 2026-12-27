@@ -414,7 +414,9 @@ local function Button(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 				BackgroundColor3 = Theme.Brass.Frame,
 				BorderSizePixel = 0,
 				Visible = scope:Computed(function(use): boolean
-					return use(palette).clear == true and not use(disabled)
+					-- not under a lone sign ("×"): it read as a stray line
+					local sign = (utf8.len(use(props.Text)) or 0) <= 1
+					return use(palette).clear == true and not use(disabled) and not sign
 				end),
 				[Children] = scope:New("UIGradient")({
 					Transparency = NumberSequence.new({

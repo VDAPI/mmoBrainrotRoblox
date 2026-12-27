@@ -29,6 +29,7 @@ local Scale = require(script.Parent.Parent.Scale)
 local Theme = require(script.Parent.Parent.Theme)
 local TipText = require(ReplicatedStorage.Shared.Logic.TipText)
 local Tooltip = require(script.Parent.Tooltip)
+local TouchPad = require(script.Parent.TouchPad)
 local Wood = require(script.Parent.Parent.Wood)
 
 local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
@@ -157,7 +158,7 @@ function InfoTip.new(scope: Scope, props: Props): Instance
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = scope:Computed(function(use): UDim2
 			local d = use(drawn)
-			local side = if use(Device.Touch) then math.max(Theme.Size.MinTouch, d) else d + PC_HIT_EXTRA
+			local side = if use(Device.Touch) then math.max(TouchPad.side(use), d) else d + PC_HIT_EXTRA
 			return UDim2.fromOffset(side, side)
 		end),
 		BackgroundTransparency = 1,

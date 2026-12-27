@@ -16,6 +16,7 @@ local FigureLight = require(script.Parent.FigureLight)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PreviewOrbit = require(ReplicatedStorage.Shared.Logic.PreviewOrbit)
 local Theme = require(script.Parent.Parent.Theme)
+local TouchPad = require(script.Parent.TouchPad)
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -62,6 +63,10 @@ local function PreviewTurn(scope: Scope, props: Props): Turn
 	}) :: Frame
 	local sides: { number } = if props.Buttons == false then {} else { -1, 1 }
 	for _, side in sides do
+		local function turn()
+			-- ◀ turns the model's front towards the left
+			PreviewOrbit.turn(state, -side * PreviewOrbit.STEP)
+		end
 		local button = Button(scope, {
 			Name = if side < 0 then "TurnLeft" else "TurnRight",
 			Text = if side < 0 then "◀" else "▶",
@@ -70,11 +75,9 @@ local function PreviewTurn(scope: Scope, props: Props): Turn
 			Size = UDim2.fromOffset(BUTTON, BUTTON),
 			AnchorPoint = Vector2.new(if side < 0 then 0 else 1, 0.5),
 			Position = UDim2.new(if side < 0 then 0 else 1, -side * EDGE, 0.5, 0),
-			OnClick = function()
-				-- ◀ turns the model's front towards the left
-				PreviewOrbit.turn(state, -side * PreviewOrbit.STEP)
-			end,
+			OnClick = turn,
 		}) :: GuiObject
+		TouchPad.attach(scope, button, turn)
 		button.ZIndex = 3
 		button.Parent = parent
 	end

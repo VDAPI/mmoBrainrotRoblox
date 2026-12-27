@@ -134,7 +134,7 @@ export type FitOptions = {
 	good: number, -- a good icon's side
 	gap: number,
 	chip: number, -- the '+N' chip's (and the good counter's) width
-	foldGood: boolean?, -- a phone: every good one goes into one counter chip
+	foldGood: boolean?, -- a phone: every good one goes into one counter chip (a single one keeps its icon)
 	target: boolean?, -- big icons only for my bad ones; everyone else's are `good` px
 	max: number?, -- at most this many icons (the row's pool)
 }
@@ -168,6 +168,11 @@ function EffectRow.fit(ordered: { Entry }, opts: FitOptions): Fit
 		else
 			table.insert(candidates, entry)
 		end
+	end
+	if #folded == 1 then
+		-- UI review 2: one good effect shows its own icon, a counter "1" says less in the same room
+		table.insert(candidates, folded[1])
+		folded = {}
 	end
 	local room = opts.width
 	if #folded > 0 then

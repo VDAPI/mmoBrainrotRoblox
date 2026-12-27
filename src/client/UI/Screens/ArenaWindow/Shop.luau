@@ -9,7 +9,7 @@
 --   * a week line over the shelf: the tokens of the week against the cap, the daily bonus left and when the limits
 --     start over (Monday 00:00 UTC);
 --   * a goal: one arena look (the cheapest one not owned until the player picks another with "Goal") with a bar of the
---     tokens against its price and how many are missing; the pick lasts the play session;
+--     tokens against its price; the pick lasts the play session;
 --   * "Preview" on a look opens the wardrobe with it tried on (props.Preview, UI/WardrobeStart.try).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +28,7 @@ local ItemText = require(script.Parent.Parent.Parent.ItemText)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TimeText = require(script.Parent.Parent.Parent.TimeText)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 local VendorShop = require(script.Parent.Parent.Parent.Components.VendorShop)
@@ -319,8 +320,8 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 			if dailyLeft > 0 then
 				table.insert(parts, Text.get(use, "arena.tokens.bonusLeft", { n = dailyLeft }))
 			end
-			local d, h = Time.split(Time.weekStart(ArenaRules.weekOf(t) + 1) - t)
-			table.insert(parts, Text.get(use, "arena.shop.reset", { d = d, h = h }))
+			local left = Time.weekStart(ArenaRules.weekOf(t) + 1) - t
+			table.insert(parts, Text.get(use, "arena.shop.reset", { time = TimeText.left(use, left) }))
 			return table.concat(parts, " · ")
 		end),
 		FontFace = Theme.Fonts.Body,
@@ -329,7 +330,7 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
-	-- the goal row: the look, a bar of the tokens against its price, how many are missing
+	-- the goal row: the look, a bar of the tokens against its price
 	local goalRow = scope:Computed(function(use, s: Scope): Instance?
 		local entry = use(goal)
 		if entry == nil then
@@ -339,9 +340,6 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 		local tokens = tonumber(use(props.Arena).tokens) or 0
 		local missing = math.max(0, e.price - tokens)
 		local label = Text.get(use, "arena.shop.goal", { name = shopName(use, e) })
-		local status = if missing > 0
-			then Text.get(use, "arena.shop.goalMissing", { n = missing })
-			else Text.get(use, "arena.shop.goalReady")
 		return s:New("Frame")({
 			Name = "Goal",
 			Position = UDim2.fromOffset(0, WEEK_LINE + GAP),
@@ -378,10 +376,11 @@ function ArenaShop.new(scope: Scope, props: Props): { Instance }
 					Size = UDim2.fromScale(0, 1),
 					AutomaticSize = Enum.AutomaticSize.X,
 					BackgroundTransparency = 1,
-					Text = status,
+					Text = Text.get(use, "arena.shop.goalReady"),
+					Visible = missing == 0, -- before it the bar's "0 / 1 000" says it
 					FontFace = Theme.Fonts.Body,
 					TextSize = Theme.TextSize.Small,
-					TextColor3 = if missing > 0 then Theme.Paper.TextMuted else Theme.Paper.Success,
+					TextColor3 = Theme.Paper.Success,
 				}),
 			},
 		})

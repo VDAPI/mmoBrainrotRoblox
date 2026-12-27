@@ -643,6 +643,7 @@ local function PlayerMenu(scope: Scope, props: Props): Instance
 					return UDim2.fromOffset(0, use(heights).list)
 				end),
 				ScrollBarThickness = 4,
+				ScrollBarImageColor3 = Theme.Paper.Label,
 				BorderSizePixel = 0,
 				BackgroundTransparency = 1,
 				[Children] = {

@@ -397,7 +397,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(HudZones.barkSlot({ touch = true, party = 2 })).toBeNil()
 	end)
 
-	T.it("the card slot stands beside the centred backpack window on 16:9 and 16:10 screens", function()
+	T.it("the card slot stands beside the centred backpack window on full size 16:9 and 16:10 screens", function()
 		-- final UI review 2026-11-10 (known item 4): the legendary card is the only way to the reveal; it met the
 		-- centred backpack window (Controllers/ScreenController: "character") by 12 px, so it waited while the player
 		-- looked at the new item, then dropped
@@ -405,7 +405,8 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		local from = assert(string.find(src, 'id = "character",', 1, true), "the backpack window's registration")
 		local cw, ch = string.match(src, "size = Vector2%.new%((%d+), (%d+)%)", from)
 		local size = { w = assert(tonumber(cw), "its width"), h = assert(tonumber(ch), "its height") }
-		for _, screen in { { 1920, 1080 }, { 1366, 768 }, { 1280, 720 }, { 1920, 1200 }, { 2560, 1080 } } do
+		-- UI review 2: a smaller screen draws larger (UiScale.SMALL_PC); there the card waits until the window closes
+		for _, screen in { { 1920, 1080 }, { 1920, 1200 }, { 2560, 1080 } } do
 			for _, bar in BARS do
 				local w, h = HudZones.layer(screen[1], screen[2], false, bar)
 				local window = WindowFrame.rect({ w = w, h = h }, size, nil, false, bar).window
@@ -466,12 +467,6 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(busy.actionBar).toEqual(rect(479, h - 84, 1441, h - 28))
 		-- audit uklad problem 7: the EXP bar as wide as the action bar, no longer edge to edge
 		T.expect(busy.expBar).toEqual(rect(479, h - 12, 1441, h - 2))
-		-- 2026-12-16: the "next reward" line stands between the action bar and the EXP bar, on neither
-		local line = HudZones.nextReward(w, h, 200)
-		T.expect(line.top >= busy.actionBar.bottom).toBe(true)
-		T.expect(line.bottom <= busy.expBar.top).toBe(true)
-		T.expect(line.right).toBe(busy.expBar.right)
-		T.expect(line.left >= busy.actionBar.left).toBe(true)
 		-- the band: the boss bar (hud.cel at 85%) and the add's low frame under it, or the arena panel at the top
 		local arena = HudZones.pc(w, h, { target = "monster", arena = "match" })
 		T.expect(arena.arenaPanel).toEqual(rect(750, 22, 1170, 90))
@@ -484,7 +479,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		T.expect(HudZones.messageZone(w, h, {})).toEqual(rect(470, 172, 1450, h * 0.4))
 		T.expect(HudZones.messageZone(w, h, { arena = "return" }).top).toBe(172)
 		T.expect(HudZones.messageZone(w, h, { bossBar = true }).top).toBe(172)
-		for _, case in { { 1366, 768, 399.4 }, { 1280, 720, 397.2 } } do
+		for _, case in { { 1366, 768, 357.6 }, { 1280, 720, 355.8 } } do
 			local lw, lh = HudZones.layer(case[1], case[2], false, 58)
 			T.expect(HudZones.messageZone(lw, lh, {}).bottom).toBeNear(case[3], 0.05)
 		end

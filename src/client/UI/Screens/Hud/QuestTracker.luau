@@ -451,6 +451,13 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local n = use(now)
 			return if n then n.color else Theme.Iron.Text
 		end)
+		local compassShown = s:Computed(function(use): boolean
+			return use(arrow) ~= nil and use(QuestTrack.Tracked)
+		end)
+		-- UI review 2: the text takes the compass's room while none shows
+		local textInset = s:Computed(function(use): number
+			return if use(compassShown) then 9 + COMPASS + 6 else 9
+		end)
 		return {
 			s:New("Frame")({
 				Name = "Bar",
@@ -462,7 +469,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			s:New("TextLabel")({
 				Name = "Caption",
 				Position = UDim2.fromOffset(9, 3),
-				Size = UDim2.new(1, -(9 + COMPASS + 6), 0, 16),
+				Size = s:Computed(function(use): UDim2
+					return UDim2.new(1, -use(textInset), 0, 16)
+				end),
 				BackgroundTransparency = 1,
 				Text = caption,
 				FontFace = Theme.Fonts.BodyBold,
@@ -475,7 +484,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				Name = "Line",
 				AnchorPoint = Vector2.new(0, 1),
 				Position = UDim2.new(0, 9, 1, -3),
-				Size = UDim2.new(1, -(9 + COMPASS + 6), 0, 22),
+				Size = s:Computed(function(use): UDim2
+					return UDim2.new(1, -use(textInset), 0, 22)
+				end),
 				BackgroundTransparency = 1,
 				[Children] = {
 					s:New("UIListLayout")({
@@ -529,9 +540,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				FontFace = Theme.Fonts.BodyBold,
 				TextColor3 = Theme.Brass.Bright,
 				TextStrokeTransparency = 0.3,
-				Visible = s:Computed(function(use): boolean
-					return use(arrow) ~= nil and use(QuestTrack.Tracked)
-				end),
+				Visible = compassShown,
 				Rotation = s:Computed(function(use): number
 					return use(arrow) or 0
 				end),
@@ -1377,8 +1386,12 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						-- what the grip and the "Prowadź" button leave
 						Size = scope:Computed(function(use): UDim2
 							local grip = if use(touch) then GRIP_TOUCH else GRIP
-							local lead = if use(touch) then math.max(GUIDE_W, Theme.Size.MinTouch) else GUIDE_W
-							return UDim2.new(1, -(grip + lead + 8), 1, 0)
+							-- UI review 2: the button's room only while it shows, so the "i" and the arrow stand at the end
+							local lead = if not use(canGuide)
+								then 0
+								elseif use(touch) then math.max(GUIDE_W, Theme.Size.MinTouch) + 8
+								else GUIDE_W + 8
+							return UDim2.new(1, -(grip + lead), 1, 0)
 						end),
 						Visible = scope:Computed(function(use): boolean
 							return not (use(PhoneLayout.Compact) and use(now) ~= nil)

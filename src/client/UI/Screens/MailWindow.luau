@@ -412,20 +412,15 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 				})
 			)
 		end
-		if #list == 0 then
-			table.insert(
-				list,
-				s:New("TextLabel")({
-					Size = UDim2.new(1, 0, 0, 60),
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "mail.empty"),
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.TextMuted,
-				})
-			)
-		end
 		return list
+	end)
+
+	-- an empty box: one line in the middle of the window, no empty panes (an undo waiting keeps them)
+	local nothing = scope:Computed(function(use): boolean
+		return #use(shown) == 0 and use(undoId) == nil
+	end)
+	local some = scope:Computed(function(use): boolean
+		return not use(nothing)
 	end)
 
 	local preview = scope:Computed(function(use, s: Scope): Instance?
@@ -738,8 +733,20 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 			BackgroundTransparency = 1,
 			[Children] = Tabs(scope, { Selected = tab, Tabs = tabs }),
 		}),
+		scope:New("TextLabel")({
+			Name = "Empty",
+			Position = UDim2.fromOffset(0, top),
+			Size = UDim2.new(1, 0, 1, -(top + BAR_H + 8)),
+			BackgroundTransparency = 1,
+			Visible = nothing,
+			Text = Text.T(scope, "mail.empty"),
+			FontFace = Theme.Fonts.Body,
+			TextSize = Theme.TextSize.Body,
+			TextColor3 = Theme.Paper.TextMuted,
+		}),
 		scope:New("Frame")({
 			Name = "List",
+			Visible = some,
 			Position = UDim2.fromOffset(0, top),
 			Size = UDim2.new(0.42, -6, 1, -(top + BAR_H + 8)),
 			BackgroundTransparency = 1,
@@ -799,6 +806,7 @@ local function MailWindow(scope: Scope, props: Props): Fusion.Child
 		}),
 		scope:New("Frame")({
 			Name = "Preview",
+			Visible = some,
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, 0, 0, top),
 			Size = UDim2.new(0.58, -6, 1, -(top + BAR_H + 8)),

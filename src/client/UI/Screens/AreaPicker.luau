@@ -286,6 +286,7 @@ local function AreaPicker(scope: Scope, props: Props): Window.Parts
 					BackgroundTransparency = 1,
 					BorderSizePixel = 0,
 					ScrollBarThickness = 6,
+					ScrollBarImageColor3 = Theme.Paper.Label,
 					[Children] = {
 						scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
 						scope:New("UIListLayout")({

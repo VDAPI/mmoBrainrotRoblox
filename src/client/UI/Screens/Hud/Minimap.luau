@@ -138,6 +138,7 @@ local SHIELD_ANGLE = 45
 -- the row under the medallion: the area plate right-aligned, the game clock left of it
 local ROW_Y = INSET + OUTER + 6
 local PLATE_W, PLATE_H = 186, 26
+local PLATE_LEAST = 80
 local CHIP_PAD = 6
 local ZOOMS = { 0.25, 0.4, 0.6, 0.9 }
 local ZOOM_DEFAULT = 2
@@ -1909,11 +1910,32 @@ local function Minimap(scope: Scope, props: Props): Instance
 		local text = use(levels)
 		return if text == "" then 0 else TextMeasure.width(use, text, chipFont, chipSize) + 2 * CHIP_PAD
 	end)
+	local plateText = scope:Computed(function(use): string
+		local area = use(AreaState.Current)
+		if area then
+			return Text.get(use, area.nameKey)
+		end
+		-- audit 2026-12-15: in a cave the room the player stands in (an Elite II's room with its sign), else the cave
+		local room = use(AreaState.CaveRoom)
+		if room then
+			return Text.get(use, room.nameKey)
+		end
+		return use(mapName)
+	end)
+	-- UI review 2: as wide as its text (up to PLATE_W), its right edge fixed
+	local plateW = scope:Computed(function(use): number
+		local chip = use(chipW)
+		local text = TextMeasure.width(use, use(plateText), Theme.Fonts.Display, Theme.TextSize.Caption)
+		local need = CHIP_PAD + 2 + signRoom(use) + text + (if chip > 0 then chip + 2 * 4 else CHIP_PAD + 2)
+		return math.clamp(need, PLATE_LEAST, PLATE_W)
+	end)
 	local plate = scope:New("Frame")({
 		Name = "AreaPlate",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromOffset(FRAME_W, ROW_Y),
-		Size = UDim2.fromOffset(PLATE_W, PLATE_H),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.fromOffset(use(plateW), PLATE_H)
+		end),
 		BackgroundColor3 = Theme.Iron.Surface,
 		BackgroundTransparency = Theme.HudAlpha,
 		Visible = scope:Computed(function(use): boolean
@@ -1964,18 +1986,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 						0
 					)
 				end),
-				Text = scope:Computed(function(use): string
-					local area = use(AreaState.Current)
-					if area then
-						return Text.get(use, area.nameKey)
-					end
-					-- audit 2026-12-15: in a cave the room the player stands in (an Elite II's room with its sign), else the cave
-					local room = use(AreaState.CaveRoom)
-					if room then
-						return Text.get(use, room.nameKey)
-					end
-					return use(mapName)
-				end),
+				Text = plateText,
 				FontFace = Theme.Fonts.Display,
 				TextSize = Theme.TextSize.Caption,
 				TextColor3 = Theme.Iron.Heading,
@@ -2100,7 +2111,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			if use(PhoneLayout.Compact) then
 				return UDim2.fromOffset(0, FRAME_H)
 			end
-			return UDim2.fromOffset(FRAME_W - PLATE_W - 6, ROW_Y + PLATE_H / 2)
+			return UDim2.fromOffset(FRAME_W - use(plateW) - 6, ROW_Y + PLATE_H / 2)
 		end),
 	})
 	scope:New("UIScale")({ Scale = clockScale, Parent = clock })
@@ -2313,9 +2324,17 @@ local function Minimap(scope: Scope, props: Props): Instance
 						Name = "North",
 						AnchorPoint = Vector2.new(0.5, 0.5),
 						Position = northPosition,
-						Size = UDim2.fromOffset(RIVET, RIVET),
-						BackgroundColor3 = Theme.Iron.Sunken,
-						Text = "N",
+						-- UI review 2: a phone's minimap is drawn at half size, its "N" was 5 px: a brass stud there
+						Size = scope:Computed(function(use): UDim2
+							local side = if use(PhoneLayout.Compact) then RIVET * 0.75 else RIVET
+							return UDim2.fromOffset(side, side)
+						end),
+						BackgroundColor3 = scope:Computed(function(use): Color3
+							return if use(PhoneLayout.Compact) then Theme.Brass.Bright else Theme.Iron.Sunken
+						end),
+						Text = scope:Computed(function(use): string
+							return if use(PhoneLayout.Compact) then "" else "N"
+						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Tiny,
 						TextColor3 = Theme.Iron.Heading,

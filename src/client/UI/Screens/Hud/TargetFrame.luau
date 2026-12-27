@@ -37,6 +37,7 @@ local Combat = require(ReplicatedStorage.Shared.Data.Combat)
 local Device = require(script.Parent.Parent.Parent.Device)
 local EffectIcons = require(script.Parent.EffectIcons)
 local EliteInfo = require(ReplicatedStorage.Shared.Logic.EliteInfo)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
@@ -409,10 +410,12 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			return UDim2.fromOffset((r.right - r.left) / k, (r.bottom - r.top) / k)
 		end)
 	)
-	local layout = scope:Computed(function(use): TargetHud.FrameLayout
+	-- the frame with a one-line name: what the name's own measures read (`layout` follows them, below)
+	local plain = scope:Computed(function(use): TargetHud.FrameLayout
 		local s: UDim2 = use(size)
 		return TargetHud.frame(s.X.Offset, s.Y.Offset)
 	end)
+	local layout: Fusion.Computed<TargetHud.FrameLayout>
 	local function at(part: string): Fusion.Computed<UDim2>
 		return scope:Computed(function(use): UDim2
 			local b = (use(layout) :: any)[part] :: TargetHud.Box
@@ -479,12 +482,12 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		if i.classKey then
 			table.insert(parts, Text.get(use, i.classKey))
 		end
-		if use(layout).low then
+		if use(plain).low then
 			table.insert(parts, Text.get(use, "hud.level", { level = i.level }))
 		end
 		return table.concat(parts, " · ")
 	end)
-	local tagText = scope:Computed(function(use): string
+	local fullTag = scope:Computed(function(use): string
 		local i = use(info)
 		if i and i.locked and i.cap then
 			return Text.get(use, "hud.target.cap", { max = i.cap })
@@ -492,10 +495,9 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		local key = TargetHud.tagKey(use(rank) :: TargetHud.Rank)
 		return if key then Text.get(use, key) else ""
 	end)
-	local tagW = scope:Computed(function(use): number
-		local t = use(tagText)
+	local function tagWidth(use: Fusion.Use, t: string): number
 		return if t == "" then 0 else TextMeasure.width(use, t, Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 2 * TAG_PAD
-	end)
+	end
 	local farText = scope:Computed(function(use): string
 		local i = use(info)
 		-- walka-A (merged): shown past our own basic attack's reach (melee or ranged), not only past the longest one
@@ -507,6 +509,49 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 	local farW = scope:Computed(function(use): number
 		local t = use(farText)
 		return if t == "" then 0 else TextMeasure.width(use, t, Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 4
+	end)
+	local nameSize = scope:Computed(function(use): number
+		return if use(plain).low then Theme.TextSize.Caption else Theme.TextSize.Small
+	end)
+	-- the name row's room beside the mark and the distance
+	local nameRoom = scope:Computed(function(use): number
+		local far = use(farW)
+		return use(plain).name.w - use(markW) - (if far > 0 then far + GAP else 0)
+	end)
+	-- UI review 2: ELITE / ELITE II give way to a name that needs the room (the stars and the frame's colour say it)
+	local tagText = scope:Computed(function(use): string
+		local tag = use(fullTag)
+		local r = use(rank)
+		if r ~= "elite" and r ~= "elite2" then
+			return tag
+		end
+		local need = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, use(nameSize))
+		return if need + GAP + tagWidth(use, tag) > use(nameRoom) then "" else tag
+	end)
+	local tagW = scope:Computed(function(use): number
+		return tagWidth(use, use(tagText))
+	end)
+	-- UI review 2: a monster's name that does not fit one line at Caption takes a second one where the frame has the room
+	layout = scope:Computed(function(use): TargetHud.FrameLayout
+		local s: UDim2 = use(size)
+		local long = use(suffix) == ""
+			and TextMeasure.width(use, use(nameText), Theme.Fonts.Display, Theme.TextSize.Caption) > use(nameRoom)
+		return TargetHud.frame(s.X.Offset, s.Y.Offset, long)
+	end)
+	local twoLines = scope:Computed(function(use): boolean
+		return not use(plain).low and use(layout).name.h > TargetHud.NAME_H
+	end)
+	-- on one line it shrinks as far as Tiny before it is cut
+	local fittedSize = scope:Computed(function(use): number
+		if use(twoLines) then
+			return Theme.TextSize.Caption
+		end
+		if use(suffix) ~= "" and not use(plain).low then
+			return use(nameSize)
+		end
+		local tag = use(tagW)
+		local room = use(nameRoom) - (if tag > 0 then tag + GAP else 0)
+		return TextMeasure.fitSize(use, use(nameText), Theme.Fonts.Display, use(nameSize), Theme.TextSize.Tiny, room)
 	end)
 	local ring = scope:Computed(function(use): Color3
 		return RING_COLORS[use(rank)] or Theme.Brass.Line
@@ -666,13 +711,18 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 					if rest == "" then
 						return name
 					end
+					-- a low frame's level gives way to a name that needs the room
+					local need = TextMeasure.width(use, use(nameText), Theme.Fonts.Display, use(fittedSize))
+						+ TextMeasure.width(use, ` {rest}`, Theme.Fonts.Display, Theme.TextSize.Tiny)
+					if use(plain).low and need > use(nameRoom) then
+						return name
+					end
 					local muted = Theme.hex(Theme.Iron.TextMuted)
 					return `{name} <font color="{muted}" size="{Theme.TextSize.Tiny}">{escape(rest)}</font>`
 				end),
 				FontFace = Theme.Fonts.Display,
-				TextSize = scope:Computed(function(use): number
-					return if use(layout).low then Theme.TextSize.Caption else Theme.TextSize.Small
-				end),
+				TextSize = fittedSize,
+				TextWrapped = twoLines,
 				TextColor3 = scope:Computed(function(use): Color3
 					return NAME_COLORS[use(rank)] or Theme.Iron.Text
 				end),
@@ -804,7 +854,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 								if not i or i.isPlayer then
 									return ""
 								end
-								return `{math.ceil(i.hp)} / {math.floor(i.maxHp)}`
+								return `{Format.number(math.ceil(i.hp))} / {Format.number(math.floor(i.maxHp))}`
 							end),
 							FontFace = Theme.Fonts.BodyBold,
 							TextSize = Theme.TextSize.Tiny,

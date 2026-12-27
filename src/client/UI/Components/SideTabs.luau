@@ -153,6 +153,7 @@ local function SideTabs(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 			-- the rows' edges stay inside the scrolling frame, which would cut them at its sides (2026-12-09)

@@ -47,6 +47,7 @@ export type Props = {
 }
 
 local MARK = 16 -- the corner mark's side (px)
+local MARK_WIDE = 22 -- "9+"
 
 -- The corner mark now: "urgent", "count", "spark" or nil.
 local function markOf(use: Fusion.Use, props: Props): string?
@@ -196,7 +197,11 @@ local function IconButton(scope: Fusion.Scope<typeof(Fusion)>, props: Props): In
 				Name = "Badge",
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.new(1, 4, 0, -4),
-				Size = UDim2.fromOffset(MARK, MARK),
+				-- a two-character count ("9+") gets a wider plate
+				Size = scope:Computed(function(use): UDim2
+					local count = if markOf(use, props) == "count" and props.Count ~= nil then use(props.Count) else nil
+					return UDim2.fromOffset(if (count or 0) > 9 then MARK_WIDE else MARK, MARK)
+				end),
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if markOf(use, props) == "count" then Theme.Badge.Waiting else Theme.Badge.Urgent
 				end),

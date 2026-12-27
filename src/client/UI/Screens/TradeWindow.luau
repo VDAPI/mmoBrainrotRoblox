@@ -46,17 +46,18 @@ local Children = Fusion.Children
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local SLOTS = 12
-local SLOT = 60
--- one side: title, 3 rows of slots (40..238), the gold line (244), my gold field (272) and quick amounts (318), the
--- value line (364)
-local COLUMN = 394
-local GOLD_Y, FIELD_Y, QUICK_Y, VALUE_Y = 244, 272, 318, 364
+local SLOT = 48
+local PER_ROW = 6
+-- one side: title, 2 rows of slots (40..148), the gold line (152), my gold field (180) and quick amounts (226), the
+-- value line (272)
+local COLUMN = 302
+local GOLD_Y, FIELD_Y, QUICK_Y, VALUE_Y = 152, 180, 226, 272
 local ROW = Theme.Size.ButtonHeightSmall -- the field and the quick buttons (40; a finger on a phone)
 -- a side's frame line: drawn outside the side, so the sides stand this far in from the scroll's edge, which clips
 local STROKE = 3
 -- the footer's buttons ("Akceptuj", "Potwierdź"); on touch the value warning takes the row's room left of them
 local ACCEPT, CONFIRM = 200, 220
-local WIDTH = 4 * (SLOT + 6) + 16
+local WIDTH = PER_ROW * (SLOT + 6) + 10
 -- the quick gold amounts (P2) and their labels
 local QUICK: { { add: number?, key: string } } = {
 	{ add = 100, key = "trade.gold.add100" },
@@ -179,7 +180,7 @@ local function grid(scope: Scope, sideKey: string, editable: boolean): Instance
 	return scope:New("Frame")({
 		Name = "Grid",
 		Position = UDim2.fromOffset(0, 40),
-		Size = UDim2.fromOffset(4 * (SLOT + 6), 3 * (SLOT + 6)),
+		Size = UDim2.fromOffset(PER_ROW * (SLOT + 6), SLOTS / PER_ROW * (SLOT + 6)),
 		BackgroundTransparency = 1,
 		[Children] = {
 			scope:New("UIGridLayout")({
@@ -471,6 +472,7 @@ local function TradeWindow(scope: Scope): Window.Parts
 	local content = {
 		scope:New("UIListLayout")({
 			SortOrder = Enum.SortOrder.LayoutOrder,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center, -- a phone's window is wider than the two sides
 			Padding = UDim.new(0, 6),
 		}),
 		-- P1: the partner changed the offer since my last acceptance

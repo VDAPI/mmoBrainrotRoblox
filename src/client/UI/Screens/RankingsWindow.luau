@@ -36,6 +36,7 @@ local InfoLine = require(script.Parent.Parent.Components.InfoLine)
 local Leaderboard = require(ReplicatedStorage.Shared.Logic.Leaderboard)
 local Leaderboards = require(ReplicatedStorage.Shared.Data.Leaderboards)
 local LeadIcon = require(script.Parent.Parent.Components.LeadIcon)
+local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local PhoneLayout = require(script.Parent.Parent.PhoneLayout)
@@ -863,8 +864,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 		if not left then
 			return ""
 		end
-		local d, h = Time.split(left)
-		return Text.get(use, "leaderboard.endsIn", { time = Text.get(use, "arena.time.dh", { d = d, h = h }) })
+		return Text.get(use, "leaderboard.endsIn", { time = Text.get(use, Lure.timeKey(left)) })
 	end)
 	-- When the board was read, and the warning of a board of this server only (rich text).
 	local updated = scope:Computed(function(use): string
@@ -1232,6 +1232,7 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 		Name = "WeekCard",
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -1275,6 +1276,9 @@ local function RankingsWindow(scope: Scope, props: Props?): Window.Parts
 			}),
 			small(scope, {
 				LayoutOrder = 3,
+				Visible = scope:Computed(function(use): boolean
+					return use(myScore) > 0
+				end),
 				Text = scope:Computed(hoursText),
 				TextColor3 = Theme.Paper.TextMuted,
 			}),

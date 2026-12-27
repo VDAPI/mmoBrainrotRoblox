@@ -31,6 +31,7 @@ export type Props = {
 	Position: UsedAs<UDim2>?,
 	AnchorPoint: UsedAs<Vector2>?,
 	LayoutOrder: UsedAs<number>?,
+	Visible: UsedAs<boolean>?,
 	Name: string?,
 	Surface: Theme.SurfaceName?, -- S135: the bar always draws its dark track; kept so callers can say where it stands
 	Ghost: boolean?, -- W28: trailing segment of a loss (a bar whose owner never changes: the player's own HP)
@@ -220,6 +221,7 @@ local function Bar(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instance
 		Position = props.Position,
 		AnchorPoint = props.AnchorPoint,
 		LayoutOrder = props.LayoutOrder,
+		Visible = props.Visible,
 		BackgroundColor3 = if open then Theme.Iron.Surface else Theme.Resource.Track,
 		ClipsDescendants = true,
 

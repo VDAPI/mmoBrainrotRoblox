@@ -288,6 +288,7 @@ local function Select(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				ScrollBarThickness = 5,
+				ScrollBarImageColor3 = Theme.Paper.Label,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({

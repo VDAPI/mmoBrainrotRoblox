@@ -23,6 +23,8 @@ export type Shown = { [string]: boolean }
 export type Rect = { left: number, top: number, right: number, bottom: number }
 
 TopBand.GAP = 8
+-- An open window's footer row (its buttons), kept clear by a toast that has to stand inside the window.
+TopBand.WINDOW_FOOTER = 76
 TopBand.TOAST_TOP = 90 -- the toasts' own place under the target frame
 TopBand.MAX_TOASTS = 2 -- was 4
 -- HUD R02 komunikaty (owner 2026-12-15: smaller than the mock-ups): a toast is a pill as wide as its line, at most this
@@ -128,8 +130,9 @@ end
 
 -- An open window in the whole screen's pixels, with its title bar's height.
 export type Window = { left: number, top: number, right: number, bottom: number, header: number }
--- A message of the band: its id, width and height.
-export type Item = { id: string, w: number, h: number }
+-- A message of the band: its id, width and height; UI review 2: a `toast` never stands on an open window's tabs (over
+-- the window, else at its lower end), a `clear` one (a window's first-opening hint) only over it or not at all.
+export type Item = { id: string, w: number, h: number, toast: boolean?, clear: boolean? }
 export type Device = "pc" | "tablet" | "phone"
 -- What `slots` lays out. w x h: the whole screen (the Toasts layer) in virtual pixels; bar: Roblox's top bar in virtual
 -- pixels (UI/Scale.TopBar / scale), where the HUD's layer starts; hud: what the HUD shows (PC and tablet);
@@ -148,6 +151,7 @@ export type Context = {
 	items: { Item },
 	held: { [string]: number }?,
 	card: HudZones.CardKind?,
+	cardH: number?, -- the card's own height (its content's), at most its kind's
 	bark: boolean?,
 }
 
@@ -294,6 +298,8 @@ end
 --   (on PC and a tablet it may reach below a zone shorter than itself; a phone's item is cut to M's height instead);
 -- - an open modal dialog: an item that would meet it waits (review 2026-11-10: the Modals layer stands under the
 --   Toasts layer, so a toast covered a question's buttons).
+-- - UI review 2: a toast while a window covers its place: over the window where it fits between Roblox's top bar and
+--   the window, else inside it over its footer (WINDOW_FOOTER; the content's lower end, never its title or tabs).
 -- A PC card stands in HudZones.cardSlot and the bark in HudZones.barkSlot, each unless a window, the tile or a modal
 -- covers its place (then it waits).
 function TopBand.slots(ctx: Context): Placed
@@ -376,6 +382,53 @@ function TopBand.slots(ctx: Context): Placed
 	end
 	local cursor = zone.top
 	local rects: { [string]: Rect } = {}
+	-- a toast's place while a window lies on the zone: over the window, else (not a `clear` one) over its footer; the
+	-- next one goes on beside the last (`above` downwards, `low` upwards)
+	local hud: HudZones.State = ctx.hud or {}
+	local bandUsed = hud.bossBar == true or hud.arena == "match" or hud.arena == "return"
+	local above = if phone or bandUsed then math.huge else ctx.bar + TopBand.GAP
+	local low = math.huge
+	local function toastPlace(item: Item, left: number, w: number, h: number): Rect?
+		local lane = { left = left, top = zone.top, right = left + w, bottom = math.max(limit, zone.top + h) }
+		local top: number, bottom: number = math.huge, -math.huge
+		local under = -math.huge
+		for _, win in windows do
+			if meets(lane, win) then
+				top = math.min(top, win.top)
+				bottom = math.max(bottom, win.bottom)
+				under = math.max(under, win.top + win.header)
+			end
+		end
+		if top == math.huge then
+			return nil
+		end
+		local function ok(r: Rect): boolean
+			if onModal(r) or (tile and meets(r, tile)) then
+				return false
+			end
+			for _, other in rects do
+				if meets(r, other) then
+					return false
+				end
+			end
+			return true
+		end
+		local over = { left = left, top = above, right = left + w, bottom = above + h }
+		if over.bottom + TopBand.GAP <= top and ok(over) then
+			above = over.bottom + TopBand.GAP
+			return over
+		end
+		if item.clear then
+			return nil
+		end
+		local floor = math.min(bottom - TopBand.WINDOW_FOOTER, screenFloor, low)
+		local inside = { left = left, top = floor - h, right = left + w, bottom = floor }
+		if inside.top >= under + TopBand.GAP and ok(inside) then
+			low = inside.top - TopBand.GAP
+			return inside
+		end
+		return nil
+	end
 	local held = ctx.held or {}
 	for _, item in ctx.items do
 		local w = math.min(item.w, width)
@@ -383,6 +436,13 @@ function TopBand.slots(ctx: Context): Placed
 		local left = (zone.left + zone.right) / 2 - w / 2
 		local top = TopBand.holdTop(cursor, held[item.id], held[item.id] ~= nil)
 		local placed: Rect? = nil
+		if #windows > 0 and (item.toast or item.clear) then
+			local own = toastPlace(item, left, w, h)
+			if own then
+				rects[item.id] = own
+				continue
+			end
+		end
 		for _ = 1, 2 * (#blocks + #windows) + 1 do
 			local rect = { left = left, top = top, right = left + w, bottom = top + h }
 			local under, window = hit(rect)
@@ -398,6 +458,13 @@ function TopBand.slots(ctx: Context): Placed
 			-- under a title bar or the tile the stack has the zone's height again
 			limit = math.max(limit, (under :: number) + math.max(height, h))
 			top = under :: number
+		end
+		if placed and item.clear then
+			for _, win in windows do
+				if placed and meets(placed, win) then
+					placed = nil
+				end
+			end
 		end
 		if placed and placed.bottom <= math.min(limit, screenFloor) and not onModal(placed) then
 			rects[item.id] = placed
@@ -417,6 +484,7 @@ function TopBand.slots(ctx: Context): Placed
 		local hh = ctx.h - ctx.bar
 		if ctx.card then
 			local card = down(HudZones.cardSlot(ctx.w, hh, ctx.card), ctx.bar)
+			card.top = math.max(card.top, card.bottom - (ctx.cardH or math.huge))
 			out.card = if free(card) then card else nil
 		end
 		if ctx.bark then

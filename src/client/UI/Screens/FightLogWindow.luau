@@ -170,21 +170,14 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 		return out
 	end)
 
+	local empty = scope:Computed(function(use): boolean
+		return #use(props.Recent) == 0
+	end)
 	local detail = scope:Computed(function(use, s: Scope): { Instance }
 		local recent = use(props.Recent)
 		local summary = recent[use(props.Selected)] or recent[1]
 		if not summary then
-			return {
-				s:New("TextLabel")({
-					Size = UDim2.new(1, 0, 0, 60),
-					BackgroundTransparency = 1,
-					Text = Text.get(use, "fight.recent.none"),
-					TextWrapped = true,
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Body,
-					TextColor3 = Theme.Paper.TextMuted,
-				}),
-			}
+			return {}
 		end
 		local outcome = Text.get(use, "fight.outcome." .. summary.outcome)
 		local showHits = use(tab) == "hits"
@@ -255,6 +248,9 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 	local picker = if compact
 		then scope:New("Frame")({
 			Name = "Picker",
+			Visible = scope:Computed(function(use): boolean
+				return not use(empty)
+			end),
 			Size = UDim2.new(1, 0, 0, top),
 			BackgroundTransparency = 1,
 			ZIndex = 5,
@@ -276,6 +272,18 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 
 	return {
 		picker :: any,
+		-- no fight yet: one line in the middle of the whole window
+		scope:New("TextLabel")({
+			Name = "Empty",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Visible = empty,
+			Text = Text.T(scope, "fight.recent.none"),
+			TextWrapped = true,
+			FontFace = Theme.Fonts.Body,
+			TextSize = Theme.TextSize.Body,
+			TextColor3 = Theme.Paper.TextMuted,
+		}),
 		scope:New("ScrollingFrame")({
 			Name = "Recent",
 			Visible = not compact,
@@ -285,22 +293,13 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 4,
+			ScrollBarImageColor3 = Theme.Paper.Label,
 			[Children] = {
 				scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 				scope:New("UIPadding")({
 					PaddingRight = UDim.new(0, 6),
 					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
-				}),
-				scope:New("TextLabel")({
-					LayoutOrder = 0,
-					Size = UDim2.new(1, 0, 0, 26),
-					BackgroundTransparency = 1,
-					Text = Text.T(scope, "fight.recent"),
-					FontFace = Theme.Fonts.BodyBold,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.TextMuted,
-					TextXAlignment = Enum.TextXAlignment.Left,
 				}),
 				list :: any,
 			},
@@ -314,6 +313,7 @@ local function FightLogWindow(scope: Scope, props: Props): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = Theme.Paper.Label,
 			[Children] = {
 				scope:New("UIPadding")({
 					PaddingRight = UDim.new(0, 8),

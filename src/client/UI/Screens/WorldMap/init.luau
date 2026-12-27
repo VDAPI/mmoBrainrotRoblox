@@ -65,6 +65,7 @@ local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local TouchPad = require(script.Parent.Parent.Components.TouchPad)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -1548,9 +1549,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end)
 	local markStroke = scope:New("UIStroke")({
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		Color = Theme.Brass.Bright,
-		Thickness = 2,
-		Enabled = markMode,
+		Color = scope:Computed(function(use): Color3
+			return if use(markMode) then Theme.Brass.Bright else Theme.Brass.Line
+		end),
+		Thickness = scope:Computed(function(use): number
+			return if use(markMode) then Theme.Stroke.Normal else Theme.Stroke.Thin
+		end),
 	})
 	-- "Where should the mark go?" at the bottom of the map while the button is on.
 	scope:New("TextLabel")({
@@ -1644,14 +1648,13 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end
 	end
 
-	-- S3: the level buttons (World / Region / Nearby / Me with its sign) on the view's side; the active level is lit.
+	-- S3: the level buttons (World / Region / Nearby) on the view's side; the active level is lit.
 	do
 		local function levelButton(
 			order: number,
 			text: Fusion.UsedAs<string>,
 			which: number?, -- lit at this closeness of the world (Logic/WorldAtlas.tierAt)
-			onClick: () -> (),
-			sign: ButtonSign?
+			onClick: () -> ()
 		)
 			local active = scope:Computed(function(use): boolean
 				return which ~= nil and use(selected) == WORLD and use(tierNow) == which
@@ -1681,11 +1684,14 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({
 						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Color = Theme.Brass.Bright,
-						Thickness = 2,
-						Enabled = active,
+						Color = scope:Computed(function(use): Color3
+							return if use(active) then Theme.Brass.Bright else Theme.Brass.Line
+						end),
+						Thickness = scope:Computed(function(use): number
+							return if use(active) then Theme.Stroke.Normal else Theme.Stroke.Thin
+						end),
 					}),
-					signedPadding(scope, 10, sign, Theme.Iron.Text) :: any,
+					scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }) :: any,
 				} :: any,
 			})
 		end
@@ -1705,13 +1711,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 					jumpTo(Fusion.peek(regionNow))
 				end),
 				levelButton(3, Text.T(scope, "worldmap.level.local"), 3, showNearby),
-				levelButton(
-					4,
-					Text.T(scope, "worldmap.level.me"),
-					nil,
-					centreOnMe,
-					{ key = UiArt.hudIcon("target"), glyph = "◎" }
-				),
 			},
 		})
 	end
@@ -1829,11 +1828,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				ZoomBy = zoomStep,
 				CentreOnMe = centreOnMe,
 			}),
-			-- P8: the Mark button right of the bar's + − "Centre on me" (34 + 34 + 140 px and the gaps)
+			-- P8: the Mark button right of the bar's + − "Centre on me" (34 + 34 + CENTRE_W px and the gaps)
 			scope:New("TextButton")({
 				Name = "MarkButton",
 				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(0, listWidth + 226, 1, -20),
+				Position = UDim2.new(0, listWidth + 34 + 34 + Panels.CENTRE_W + 3 * 6, 1, -20),
 				Size = UDim2.fromOffset(140, 34),
 				BackgroundColor3 = markOnColor,
 				Text = Text.T(scope, "worldmap.mark.button"),
@@ -1977,7 +1976,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		})
 	end
 	local function side(order: number, text: Fusion.UsedAs<string>, onClick: () -> (), extra: { any }?): Instance
-		return scope:New("TextButton")({
+		local function tapped()
+			gestures.consume()
+			onClick()
+		end
+		local button = scope:New("TextButton")({
 			LayoutOrder = order,
 			Size = UDim2.fromOffset(SIDE, SIDE),
 			BackgroundColor3 = if order == 4 then markOnColor else Theme.Iron.Surface,
@@ -1987,15 +1990,22 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			TextSize = Theme.TextSize.Large,
 			TextColor3 = Theme.Iron.Text,
 			ZIndex = 26,
-			[OnEvent("Activated")] = function()
-				gestures.consume()
-				onClick()
-			end,
+			[OnEvent("Activated")] = tapped,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				-- the Mark button brings its own stroke
+				(if order == 4
+					then {}
+					else scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = Theme.Stroke.Thin,
+						Color = Theme.Brass.Line,
+					})) :: any,
 				(extra or {}) :: any,
 			},
 		})
+		TouchPad.attach(scope, button, tapped)
+		return button
 	end
 	scope:New("Frame")({
 		Name = "SideButtons",

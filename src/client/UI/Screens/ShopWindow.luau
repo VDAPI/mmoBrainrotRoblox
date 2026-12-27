@@ -60,6 +60,7 @@ local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local TooltipModel = require(ReplicatedStorage.Shared.Logic.TooltipModel)
@@ -81,6 +82,7 @@ export type Props = {
 local TRADE_ROW = 60 -- the rows of "Recently sold" (buy back, return)
 local TRADE_SLOT = 48
 local TICK = 5 -- seconds between checks whether a buyback or a refund ran out
+local FEW_GOODS = 8 -- a vendor with up to this many goods shows them in one group
 local SELL_RETRY = 0.3 -- S134f: pause before a rate-limited single sale is retried as one batch (seconds)
 -- FIX 2026-10-14: the buy bar under the Buy list.
 local BUY_BAR = GearLayout.NPC_SHOP.buyBar
@@ -268,11 +270,11 @@ local function buyEntry(
 				end,
 			})
 		end,
-		Dim = blocked,
+		-- gear the character cannot wear carries its own veil and strip (ItemSlot "Lv 45")
+		Dim = afford < 1 or (blocked and not entry.ilvl),
 		Short = afford < 1,
 		Badge = if mark == "up" then "▲" elseif mark == "same" then "=" else nil,
 		BadgeColor = if mark == "up" then Theme.Paper.Success else Theme.Paper.TextMuted,
-		Level = if entry.ilvl then entry.ilvl else nil,
 		Note = note,
 		Max = maxStack,
 		Afford = math.clamp(afford, 1, maxStack),
@@ -308,7 +310,9 @@ local function vendorBar(
 	use: Fusion.Use,
 	shopId: string,
 	guide: (npcId: string) -> (),
-	order: number
+	order: number,
+	tiers: Instance?, -- another class's shop: its "All tiers ▼" stands here, so the goods start one row higher
+	note: string? -- and what the shop sells, behind the same "i"
 ): Instance?
 	local vendorId = Shops.vendorOf(State.Get({ "character", "class" }))
 	local vendor = vendorId and Npcs.get(vendorId)
@@ -326,7 +330,7 @@ local function vendorBar(
 			-- who sells the player's gear, where they stand behind the "i"
 			s:New("Frame")({
 				Position = UDim2.fromOffset(10, 0),
-				Size = UDim2.new(1, -170, 1, 0),
+				Size = UDim2.new(1, -(if tiers then 170 + 188 else 170), 1, 0),
 				BackgroundTransparency = 1,
 				[Children] = {
 					s:New("UIListLayout")({
@@ -352,16 +356,16 @@ local function vendorBar(
 						Text = Text.get(use, "shop.vendor.otherClass", {
 							name = Text.get(use, vendor.nameKey),
 							where = Text.get(use, `npc.{vendorId}.where`),
-						}),
+						}) .. (if note then `\n\n{note}` else ""),
 						LayoutOrder = 2,
 					}),
 				},
 			}),
+			tiers :: any,
 			Button(s, {
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = UDim2.new(1, -6, 0.5, 0),
 				Size = UDim2.fromOffset(150, 40),
-				Variant = "primary",
 				Text = Text.get(use, "shop.vendor.guide"),
 				TextSize = Theme.TextSize.Small,
 				OnClick = function()
@@ -470,6 +474,14 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 			end
 		end
 		local groups = ShopGroups.group(entries)
+		-- a few goods stand under one title: a header over every single card is noise (2026-12-27)
+		if not shop.class and #groups > 1 and #entries <= FEW_GOODS then
+			local all: ShopGroups.Group = { id = "all", kind = "all", entries = {} }
+			for _, group in groups do
+				table.move(group.entries, 1, #group.entries, #all.entries + 1, all.entries)
+			end
+			groups = { all }
+		end
 		-- a class vendor: the player's tier and the next one per group (all with "All levels"), ▲ / = on the cards and
 		-- the upgrade set from the player's tiers
 		local marks: { [string]: ShopGroups.Mark } = {}
@@ -754,14 +766,16 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		ItemTooltip.setMerchantOpen(false)
 	end)
 
-	-- Review 2026-11-11: the drop strip on Buy; on touch only while a backpack item is picked (a tap
-	-- in the backpack, then "‹ Sklep" and a tap on the strip sells it), so a phone's Buy list keeps its rows.
+	-- Review 2026-11-11: the drop strip on Buy, only while a backpack item is dragged or, on touch, picked (a tap in the
+	-- backpack, then "‹ Sklep" and a tap on the strip sells it), so the Buy list keeps its rows.
 	local dropShown = scope:Computed(function(use): boolean
 		if use(tab) == "sell" then
 			return false
 		end
-		if not use(Device.Touch) or use(DragDrop.Dragging) ~= nil then
+		if use(DragDrop.Dragging) ~= nil then
 			return true
+		elseif not use(Device.Touch) then
+			return false
 		end
 		local picked = use(DragDrop.Selected)
 		return picked ~= nil and string.sub(picked, 1, 4) == "inv:"
@@ -793,117 +807,101 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		local npc = id and Npcs.get(id)
 		local shop = npc and npc.shop and Shops.get(npc.shop)
 		if current == "buy" then
-			-- the cards of buyShelf (VendorShop.shelf); S95: a class vendor's header and "who sells your gear" bar
-			-- stay on top
+			-- the cards of buyShelf (VendorShop.shelf); S95: a class vendor's "who sells your gear" bar
+			-- stays on top
 			local rows = {}
 			if shop and id then
 				if shop.class then
-					table.insert(
-						rows,
-						s:New("TextLabel")({
-							Name = "VendorHeader",
-							LayoutOrder = -4,
-							Size = UDim2.new(1, 0, 0, 30),
-							BackgroundTransparency = 1,
-							Text = Text.get(
-								use,
-								"shop.vendor.header",
-								{ class = Text.get(use, `class.{shop.class}.name`) }
-							),
-							FontFace = Theme.Fonts.Display,
-							TextSize = Theme.TextSize.Large,
-							TextColor3 = Theme.Paper.Heading,
-							TextXAlignment = Enum.TextXAlignment.Left,
-						})
-					)
-					local bar = vendorBar(s, use, shop.id, props.Guide, -3)
-					if bar then
-						table.insert(rows, bar)
-					end
-					-- 2026-12-15: "Common only · better: loot and the Great Forge" with its "i"
-					table.insert(
-						rows,
-						s:New("Frame")({
-							Name = "VendorCommon",
-							LayoutOrder = -2,
-							Size = UDim2.new(1, 0, 0, 24),
-							BackgroundTransparency = 1,
-							[Children] = {
-								s:New("UIListLayout")({
-									FillDirection = Enum.FillDirection.Horizontal,
-									VerticalAlignment = Enum.VerticalAlignment.Center,
-									SortOrder = Enum.SortOrder.LayoutOrder,
-									Padding = UDim.new(0, 6),
-								}),
-								s:New("TextLabel")({
-									LayoutOrder = 1,
-									Size = UDim2.new(),
-									AutomaticSize = Enum.AutomaticSize.XY,
-									BackgroundTransparency = 1,
-									Text = Text.get(use, "shop.vendor.common"),
-									FontFace = Theme.Fonts.BodyMedium,
-									TextSize = Theme.TextSize.Small,
-									TextColor3 = Theme.Paper.TextMuted,
-									TextXAlignment = Enum.TextXAlignment.Left,
-									[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
-								}),
-								InfoTip.new(s, { Text = Text.get(use, "shop.vendor.common.info"), LayoutOrder = 2 }),
-							},
-						})
-					)
-					-- 2026-12-15: "Buy upgrades" with "n pcs · sum" on the left, "All tiers ▼" on the right
+					local tiers = Button(s, {
+						LayoutOrder = 6,
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -164, 0.5, 0), -- (only in the bar: the row below lays it out itself)
+						Size = UDim2.fromOffset(180, 40),
+						Variant = "secondary",
+						Text = Text.get(use, if use(allTiers) then "shop.tier.near" else "shop.tier.all"),
+						TextSize = Theme.TextSize.Small,
+						OnClick = function()
+							allTiers:set(not Fusion.peek(allTiers))
+						end,
+					})
+					local common = `{Text.get(use, "shop.vendor.common")}\n{Text.get(use, "shop.vendor.common.info")}`
+					local bar = vendorBar(s, use, shop.id, props.Guide, -3, tiers, common)
+					-- one row (2026-12-27): "Buy upgrades" with its sum (the player's own vendor), "Common only" with its
+					-- "i", "All tiers ▼"
 					local set = use(buyShelf).set
 					local wallet = use(gold) or 0
-					table.insert(
-						rows,
-						s:New("Frame")({
-							Name = "VendorTools",
-							LayoutOrder = -1,
-							Size = UDim2.new(1, 0, 0, 44),
-							BackgroundTransparency = 1,
-							[Children] = {
-								Button(s, {
-									Size = UDim2.fromOffset(220, 42),
+					local own = shop.class == use(class)
+					local sum = if own and #set.keys > 0
+						then Text.get(use, "shop.upgrades.sum", { n = #set.keys, gold = Format.number(set.total) })
+						else ""
+					table.insert(rows, bar or s:New("Frame")({
+						Name = "VendorTools",
+						LayoutOrder = -1,
+						Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch),
+						BackgroundTransparency = 1,
+						[Children] = {
+							s:New("UIListLayout")({
+								FillDirection = Enum.FillDirection.Horizontal,
+								VerticalAlignment = Enum.VerticalAlignment.Center,
+								SortOrder = Enum.SortOrder.LayoutOrder,
+								Padding = UDim.new(0, 8),
+							}),
+							if own and #set.keys > 0
+								then Button(s, {
+									LayoutOrder = 1,
+									Size = UDim2.fromOffset(170, Theme.Size.MinTouch),
 									Variant = "primary",
 									Text = Text.get(use, "shop.upgrades.buy"),
 									TextSize = Theme.TextSize.Small,
-									Disabled = #set.keys == 0 or set.total > wallet,
+									Disabled = set.total > wallet,
 									OnClick = buyUpgrades,
-								}),
-								-- the set's sum, red when the gold does not cover it
-								if #set.keys > 0
-									then s:New("TextLabel")({
-										Name = "UpgradeSum",
-										Position = UDim2.fromOffset(230, 0),
-										Size = UDim2.new(0, 200, 1, 0),
-										BackgroundTransparency = 1,
-										Text = Text.get(
-											use,
-											"shop.upgrades.sum",
-											{ n = #set.keys, gold = Format.number(set.total) }
-										),
-										FontFace = Theme.Fonts.BodyBold,
-										TextSize = Theme.TextSize.Small,
-										TextColor3 = if set.total > wallet
-											then Theme.Paper.Danger
-											else Theme.Paper.Heading,
-										TextXAlignment = Enum.TextXAlignment.Left,
-									})
-									else nil :: any,
-								Button(s, {
-									AnchorPoint = Vector2.new(1, 0),
-									Position = UDim2.fromScale(1, 0),
-									Size = UDim2.fromOffset(200, 42),
-									Variant = "secondary",
-									Text = Text.get(use, if use(allTiers) then "shop.tier.near" else "shop.tier.all"),
+								})
+								else nil :: any,
+							-- the set's sum, red when the gold does not cover it
+							if sum ~= ""
+								then s:New("TextLabel")({
+									Name = "UpgradeSum",
+									LayoutOrder = 2,
+									Size = UDim2.new(
+										0,
+										TextMeasure.width(use, sum, Theme.Fonts.BodyBold, Theme.TextSize.Small),
+										1,
+										0
+									),
+									BackgroundTransparency = 1,
+									Text = sum,
+									FontFace = Theme.Fonts.BodyBold,
 									TextSize = Theme.TextSize.Small,
-									OnClick = function()
-										allTiers:set(not Fusion.peek(allTiers))
-									end,
-								}),
-							},
-						})
-					)
+									TextColor3 = if set.total > wallet then Theme.Paper.Danger else Theme.Paper.Heading,
+									TextXAlignment = Enum.TextXAlignment.Left,
+								})
+								else nil :: any,
+							s:New("TextLabel")({
+								Name = "VendorCommon",
+								LayoutOrder = 3,
+								Size = UDim2.fromScale(0, 1),
+								AutomaticSize = Enum.AutomaticSize.X,
+								BackgroundTransparency = 1,
+								Text = Text.get(use, "shop.vendor.common"),
+								FontFace = Theme.Fonts.BodyMedium,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = Theme.Paper.TextMuted,
+								TextWrapped = true,
+								TextXAlignment = Enum.TextXAlignment.Left,
+								[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
+							}),
+							InfoTip.new(s, { Text = Text.get(use, "shop.vendor.common.info"), LayoutOrder = 4 }),
+							-- what is left pushes the button to the right end
+							s:New("Frame")({
+								Name = "Space",
+								LayoutOrder = 5,
+								Size = UDim2.new(),
+								BackgroundTransparency = 1,
+								[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Grow }),
+							}),
+							tiers,
+						} :: any,
+					}))
 				end
 				if shop.weekly then
 					table.insert(

@@ -349,13 +349,15 @@ T.describe("Top band of messages (UI plan phase 2, package B)", function()
 		T.expect(after.rects.toast2.top).toBe(held.toast2)
 		T.expect(TopBand.slots({ w = sw, h = sh, bar = 0, device = "pc", items = rest }).rects.toast1.top < held.toast1)
 			.toBe(true)
-		-- what shows keeps showing: combat or a window that opens never takes a message off the screen
+		-- what shows keeps showing: combat or a window that opens never takes a message off the screen, except one that
+		-- waits for windows (UI review 2): it steps off an opened one and comes back after it
 		local q = NoticeQueue.new("pc", 0)
 		local info = NoticeQueue.push(q, 0, { class = "toast", text = "Zapisano." }) :: Entry
 		local ach = banner(q, 0, "achievement", { windowWaits = true })
 		NoticeQueue.update(q, 0.1)
 		local still = shownIds(NoticeQueue.update(q, 0.2, { combat = true, window = true }))
-		T.expect(still[info.id] == true and still[ach.id] == true).toBe(true)
+		T.expect(still[info.id] == true and still[ach.id] == nil).toBe(true)
+		T.expect(shownIds(NoticeQueue.update(q, 0.3))[ach.id]).toBe(true)
 		-- the client hands the shown tops back to TopBand.slots
 		local notify = fs.readFile("src/client/UI/Notify.luau")
 		T.expect(string.find(notify, "ctx.held = held", 1, true) ~= nil).toBe(true)
@@ -592,6 +594,7 @@ local SCREEN_GUIS: { [string]: number } = {
 	["src/client/Controllers/WorldController.luau"] = 1,
 	["src/client/Controllers/FilmController.luau"] = 1, -- admin /film: the black screen between shots, not a message
 	["src/client/Controllers/WagonController.luau"] = 1, -- open world S2: the wagon ride's 3 s fade to black, not a message
+	["src/client/UI/Screens/Hud/DeathScreen.luau"] = 1, -- the shade beside a phone's safe area while dead, not a message
 	["src/client/Vfx/Textures.luau"] = 1,
 	["src/client/Vfx/TextureLoad.luau"] = 1, -- the clear dot an effect texture loads on
 	-- 2026-12-13: the letterbox bars and the boss's title card at the boss gates and the arrival (a cinematic, not a message)

@@ -931,10 +931,28 @@ local function phoneTile(
 			s:New("Frame")({
 				Name = "Emblem",
 				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 4),
-				Size = UDim2.fromOffset(26, 26),
+				Position = UDim2.new(0.5, 0, 0, 2),
+				Size = UDim2.fromOffset(18, 18),
 				BackgroundTransparency = 1,
 				[Children] = emblem(s, m.member, m.dead, UDim2.fromScale(1, 1)),
+			}),
+			-- UI review 2: who it is (cut to the tile)
+			s:New("TextLabel")({
+				Name = "MemberName",
+				Position = UDim2.fromOffset(2, 19),
+				Size = UDim2.new(1, -4, 0, 14),
+				BackgroundTransparency = 1,
+				Text = s:Computed(function(use): string
+					local member = use(m.member)
+					return if type(member) == "table" then tostring(member.name or "") else ""
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = Theme.Iron.Text,
+				TextTransparency = dim,
+				TextStrokeColor3 = Theme.Shade,
+				TextStrokeTransparency = 0.5,
+				TextTruncate = Enum.TextTruncate.AtEnd,
 			}),
 			crown(s, m.leader, UDim2.fromOffset(9, -4), 14),
 			readyMark(s, m.ready, UDim2.new(1, -7, 0, 7), 15),

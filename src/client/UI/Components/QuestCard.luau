@@ -32,6 +32,7 @@ local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
+local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
@@ -450,18 +451,24 @@ function QuestCard.row(s: Scope, spec: RowSpec): Instance
 				else nil,
 			if spec.Place
 				then s:New("TextLabel")({
-					Name = "Place",
-					AnchorPoint = Vector2.new(1, 1),
-					Position = UDim2.new(1, -10, 1, -5),
-					Size = UDim2.fromOffset(right - 10, Theme.TextSize.Small + 2),
-					BackgroundTransparency = 1,
-					Text = spec.Place,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.TextMuted,
-					TextXAlignment = Enum.TextXAlignment.Right,
-				}) :: any
+						Name = "Place",
+						AnchorPoint = Vector2.new(1, 1),
+						Position = UDim2.new(1, -10, 1, -5),
+						-- all the room a short line leaves ("Do ubicia: 13" beside "Wiedźmie Moczary")
+						Size = s:Computed(function(use): UDim2
+							local line =
+								TextMeasure.width(use, spec.Line or "", Theme.Fonts.BodyMedium, Theme.TextSize.Small)
+							return UDim2.new(1, -(QuestCard.PAD + 24 + line), 0, Theme.TextSize.Small + 2)
+						end),
+						[Children] = s:New("UISizeConstraint")({ MinSize = Vector2.new(right - 10, 0) }),
+						BackgroundTransparency = 1,
+						Text = spec.Place,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						FontFace = Theme.Fonts.Body,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Paper.TextMuted,
+						TextXAlignment = Enum.TextXAlignment.Right,
+					}) :: any
 				else nil,
 		},
 	})

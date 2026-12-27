@@ -500,6 +500,15 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 		}),
 		label(scope, {
 			LayoutOrder = 3,
+			Visible = scope:Computed(function(use): boolean
+				local mine = branch(use(owned) :: any) :: any
+				for _, def in Cosmetics.list do
+					if def.obtain and def.obtain.vipMonth and mine[def.id] == true then
+						return true
+					end
+				end
+				return false
+			end),
 			Text = Text.T(scope, "vip.month.collection"),
 			TextColor3 = Theme.Paper.TextMuted,
 		}),
@@ -558,7 +567,7 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 		Button(scope, {
 			LayoutOrder = 5,
 			Size = UDim2.new(1, 0, 0, 44),
-			Variant = "ghost",
+			Variant = "secondary",
 			TextSize = Theme.TextSize.Small,
 			Text = Text.T(scope, "window.wardrobe.title"),
 			Visible = props ~= nil and props.OpenWardrobe ~= nil,
@@ -612,6 +621,7 @@ function VipWindow.build(scope: Scope, props: Props?): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,

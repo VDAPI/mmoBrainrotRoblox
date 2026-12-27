@@ -630,6 +630,7 @@ local function page(scope: Scope, id: string, selected: Fusion.Value<string>, ro
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		Visible = scope:Computed(function(use): boolean
 			return use(selected) == id
 		end),
@@ -789,7 +790,7 @@ local function hudLayoutControl(scope: Scope, close: () -> ()): Instance
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.fromScale(1, 0),
 				Size = UDim2.fromOffset(openW, Theme.Size.MinTouch),
-				Variant = "primary",
+				Variant = "secondary",
 				Text = Text.T(scope, "menu.hudLayout.open"),
 				OnClick = function()
 					close()

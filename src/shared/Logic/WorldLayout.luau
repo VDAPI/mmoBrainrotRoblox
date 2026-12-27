@@ -288,7 +288,6 @@ end
 export type QuestBoard = {
 	status: number, -- the status panel's height (under the tabs, 4 px gap)
 	top: number, -- where the body starts
-	footer: number, -- the footer's height (0 = none)
 	columns: number,
 	card: number, -- a card's height
 	side: number, -- the side column's width beside the cards (0 = under them)
@@ -298,11 +297,10 @@ export type QuestBoard = {
 WorldLayout.BOARD = table.freeze({
 	status = 64,
 	statusPhone = 84,
-	footer = 30,
 	side = 300,
-	card = 156,
+	card = 124, -- three rows (five notices) in the NPC window without scrolling
 	cardPhone = 128,
-	gap = 12,
+	gap = 8,
 })
 
 function WorldLayout.questBoard(content: Size, device: Device): QuestBoard
@@ -310,16 +308,14 @@ function WorldLayout.questBoard(content: Size, device: Device): QuestBoard
 	local phone = device == "phone"
 	local status = if phone then B.statusPhone else B.status
 	local top = TABS + 4 + status + B.gap
-	local footer = if phone then 0 else B.footer
 	local card = if phone then B.cardPhone else B.card
 	return {
 		status = status,
 		top = top,
-		footer = footer,
 		columns = if phone then 1 else 2,
 		card = card,
 		side = if phone then 0 else B.side,
-		list = { top = top, height = content.h - top - (if footer > 0 then footer + 6 else 0), row = card, gap = B.gap },
+		list = { top = top, height = content.h - top, row = card, gap = B.gap },
 	}
 end
 
@@ -363,7 +359,7 @@ function WorldLayout.conversation(content: Size, device: Device): Conversation
 	if phone then
 		portrait = { w = 56, h = 64 }
 	elseif content.h >= 460 then
-		portrait = { w = 200, h = 240 }
+		portrait = { w = 200, h = 210 }
 	else
 		portrait = { w = 150, h = 180 }
 	end

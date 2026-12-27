@@ -253,7 +253,7 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 				[Children] = {
 					scope:New("UIGridLayout")({
 						CellSize = UDim2.fromOffset(56, 56),
-						CellPadding = UDim2.fromOffset(6, 6),
+						CellPadding = UDim2.fromOffset(8, 8),
 						SortOrder = Enum.SortOrder.LayoutOrder,
 					}),
 					candidates :: any,
@@ -446,6 +446,9 @@ local function Upgrade_(scope: Scope, props: Props): { View: Instance, Footer: F
 					scope:New("TextButton")({
 						Name = "Protect",
 						LayoutOrder = 4,
+						Visible = scope:Computed(function(use): boolean
+							return use(item) ~= nil
+						end),
 						Size = scope:Computed(function(use): UDim2
 							return UDim2.new(1, 0, 0, if use(Device.Touch) then Theme.Size.MinTouch else 36)
 						end),

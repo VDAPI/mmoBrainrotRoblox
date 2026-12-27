@@ -50,6 +50,8 @@ type Live = { id: number, count: Fusion.Value<number>, phone: boolean, close: ()
 
 local Toast = {}
 
+local HINT_WAIT = 1.5 -- seconds a hint looks for its place (the window opens with a motion)
+
 -- S135: an iron toast with a brass edge; the kind colours the edge (roles of the iron surface).
 local ACCENT: { [Kind]: Color3 } = {
 	info = Theme.Brass.Line,
@@ -267,6 +269,26 @@ local function view(text: string, kind: Kind, info: string?): (Scope, Live) -> I
 end
 
 -- `info`: the whole text behind the toast's "i" (rich text allowed), nil for a plain toast.
+-- A window's first-opening sentence (UnlockController): only where it covers no open window, dropped at once when there
+-- is no such place; `shown` once it is on the screen.
+function Toast.hint(text: string, seconds: number, shown: () -> ()): { close: () -> () }?
+	if silent(text) then
+		return nil
+	end
+	return Notify.push({
+		class = "toast",
+		text = text,
+		tone = "info",
+		seconds = seconds,
+		wait = HINT_WAIT,
+		clear = true,
+		w = Toast.widthOf(text, false),
+		inset = SIGN + SIGN_GAP,
+		build = view(text, "info", nil),
+		shown = shown,
+	})
+end
+
 function Toast.push(text: string, kind: Kind?, duration: number?, info: string?)
 	if silent(text) then
 		return

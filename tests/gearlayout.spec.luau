@@ -47,7 +47,7 @@ local WINDOWS: { [string]: Size } = {
 	auction = WindowFrame.NPC,
 	alchemy = WindowFrame.NPC,
 	backpacks = WindowFrame.NPC,
-	trade = { w = 640, h = 660 }, -- audit handel 2026-12-15 (SocialController)
+	trade = WindowFrame.SIZES.M, -- SocialController
 	shop = WindowFrame.NPC,
 }
 
@@ -233,6 +233,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			local column = assert(tonumber(string.match(source, "local COLUMN = (%d+)")), "COLUMN")
 			local stroke = assert(tonumber(string.match(source, "local STROKE = (%d+)")), "STROKE")
 			local slot = assert(tonumber(string.match(source, "local SLOT = (%d+)")), "SLOT")
+			local perRow = assert(tonumber(string.match(source, "local PER_ROW = (%d+)")), "PER_ROW")
 			T.expect(string.find(source, "Scroll = true", 1, true) ~= nil).toBe(true)
 			-- review 2026-11-11: a side's frame line is drawn outside it and the window's Scroll clips at its edge, so
 			-- the sides stand the line's width in from the scroll's top and left, in a holder that ends past the
@@ -246,7 +247,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					-- audit handel P1 (2026-12-15): a one-line summary (30 px) between the sides and the warning
 					'Name = "Summary"',
 					"Size = UDim2.new(1, -2 * STROKE, 0, 30),",
-					"local WIDTH = 4 * (SLOT + 6) + 16",
+					"local WIDTH = PER_ROW * (SLOT + 6) + 10",
 				}
 			do
 				T.expect({ needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ needle, true })
@@ -255,7 +256,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			-- the sides, the summary line and the warning (one 26-px line of Small 17) fit the PC body
 			local pc = GearLayout.area({ w = 1920, h = 1080 }, WINDOWS.trade, false, nil, nil, true)
 			T.expect(column + 2 * stroke + 30 + 26 <= pc.h).toBe(true)
-			T.expect(2 * (4 * (slot + 6) + 16) + 24 + 2 * stroke <= pc.w).toBe(true)
+			T.expect(2 * (perRow * (slot + 6) + 10) + 24 + 2 * stroke <= pc.w).toBe(true)
 			-- on a phone the body above the footer is lower than one side, so the sides scroll (and never reach the footer)
 			local device = PhoneHud.DEVICES[1]
 			local w, h = PhoneHud.area(device)
@@ -1138,7 +1139,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				"GearLayout.npcShop(use(tab), use(dropShown))",
 				'string.sub(picked, 1, 4) == "inv:"',
 				"Visible = dropShown,",
-				"if not use(Device.Touch) or use(DragDrop.Dragging) ~= nil then",
+				"if use(DragDrop.Dragging) ~= nil then", -- only while dragging, on every device (2026-12-27)
 			}
 		do
 			T.expect({ needle, string.find(source, needle, 1, true) ~= nil }).toEqual({ needle, true })

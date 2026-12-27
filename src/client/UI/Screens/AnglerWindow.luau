@@ -14,6 +14,7 @@ local FishOrders = require(ReplicatedStorage.Shared.Logic.FishOrders)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local ItemBadge = require(ReplicatedStorage.Shared.Logic.ItemBadge)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemSlot = require(script.Parent.Parent.Components.ItemSlot)
 local ItemText = require(script.Parent.Parent.ItemText)
@@ -104,7 +105,8 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		local trophies = if Angler.trophyOf(have) then 1 else 0
 		local out: { VendorShop.Entry } = {}
-		for _, rod in Rods.list do
+		for index, rod in Rods.list do
+			local tier = ItemBadge.ROMAN[index] -- the rods share one picture
 			local plus = Angler.plusOf(state, rod.id)
 			local stats = Angler.stats(rod.id, plus) :: Angler.Stats
 			local name = ItemText.get(use, rod.id) .. (if plus > 0 then ` +{plus}` else "")
@@ -133,7 +135,7 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 					Group = "rods",
 					Name = name,
 					Icon = rodIcon(rod.id),
-					Badge = "✓",
+					Badge = if tier then `✓ {tier}` else "✓",
 					Note = note,
 					Actions = {
 						{
@@ -159,6 +161,7 @@ local function AnglerWindow(scope: Scope, props: Props): Fusion.Child
 					Name = name,
 					Price = { currency = "gold", amount = rod.price },
 					Icon = rodIcon(rod.id),
+					Badge = tier,
 					Dim = not ok,
 					Note = note,
 					Actions = {

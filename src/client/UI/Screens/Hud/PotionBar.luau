@@ -83,6 +83,13 @@ local function liquidMask(level: number): NumberSequence
 	})
 end
 
+-- the light on the glass: bright at the top edge, gone at half the flask
+local GLEAM = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.68),
+	NumberSequenceKeypoint.new(0.45, 0.9),
+	NumberSequenceKeypoint.new(1, 1),
+})
+
 local LOW_COUNT = 10 -- walka-E: the count turns yellow under this many potions
 local FLASH = 0.45 -- walka-E: seconds of a drink's flash on the flask
 local AUTO_SHOWN = 1.2 -- walka-E: seconds the "A" of Auto Potions stays on the flask
@@ -404,13 +411,15 @@ local function PotionBar(scope: Scope, props: Props): Instance
 				-- the glass's gleam
 				scope:New("Frame")({
 					Name = "Gleam",
-					Position = UDim2.fromScale(0.22, 0.12),
-					Size = UDim2.fromScale(0.3, 0.16),
+					Position = UDim2.fromScale(0.12, 0.05),
+					Size = UDim2.fromScale(0.76, 0.44),
 					BackgroundColor3 = Theme.Plain,
-					BackgroundTransparency = 0.8,
 					BorderSizePixel = 0,
 					ZIndex = 2,
-					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+						scope:New("UIGradient")({ Rotation = 90, Transparency = GLEAM }),
+					},
 				}),
 				-- S119: nothing assigned (or none left): the empty flask's silhouette in the potion colour
 				ArtIcon(scope, {
@@ -505,6 +514,9 @@ local function PotionBar(scope: Scope, props: Props): Instance
 				}),
 				scope:New("TextLabel")({
 					Name = "Key",
+					Visible = scope:Computed(function(use): boolean
+						return use(Device.Touch) ~= true
+					end),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.fromScale(0.5, 1),
 					Size = UDim2.fromOffset(PLATE_H, PLATE_H),

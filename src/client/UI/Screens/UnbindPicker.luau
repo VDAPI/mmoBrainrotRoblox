@@ -100,11 +100,16 @@ local function UnbindPicker(scope: Scope, close: () -> ()): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = Theme.Paper.Label,
 			[Children] = {
 				scope:New("UIGridLayout")({
 					CellSize = UDim2.fromOffset(64, 64),
 					CellPadding = UDim2.fromOffset(6, 6),
 					SortOrder = Enum.SortOrder.LayoutOrder,
+				}),
+				scope:New("UIPadding")({
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 				}),
 				slots :: any,
 			},

@@ -63,6 +63,9 @@ local PLATE_TEXT = Theme.TextSize.Caption
 local PLATE_H = PLATE_TEXT + 4
 -- The forged diamond between the groups 1-5 and 6-0 (audit P3) and the build set column at the bar's left end.
 local DIVIDER_W = 10
+-- an empty slot's plate and rim (transparency)
+local EMPTY_PLATE = 0.5
+local EMPTY_RIM = 0.7
 local SET_W = 22
 
 -- The forged diamond between the two groups of five (audit hud.pasek P3).
@@ -269,7 +272,10 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 			BackgroundColor3 = scope:Computed(function(use): Color3
 				return if use(empty) then Theme.Slot.Empty else Theme.Iron.Raised
 			end),
-			BackgroundTransparency = Theme.HudAlpha,
+			-- UI review 2: an empty slot is quieter than a filled one (its plate, rim, "+" and key fade)
+			BackgroundTransparency = scope:Computed(function(use): number
+				return if use(empty) then EMPTY_PLATE else Theme.HudAlpha
+			end),
 			Text = "",
 			[OnEvent("Activated")] = function()
 				if os.clock() - DragDrop.LastDropAt < 0.3 then
@@ -308,7 +314,7 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 						return Theme.Brass.Line
 					end),
 					Transparency = scope:Computed(function(use): number
-						return if use(empty) then 0.4 else 0
+						return if use(empty) then EMPTY_RIM else 0
 					end),
 				}),
 				-- S119: the skill's picture over the whole slot once loaded (glyph hidden), frame and overlays on top.
@@ -345,6 +351,7 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = PLATE_TEXT,
 					TextColor3 = Theme.Iron.TextMuted,
+					TextTransparency = 0.35,
 					Visible = empty,
 				}),
 				-- the one veil of a state channel: grey for the wrong weapon (S18), lighter grey out of range (S28), dim
@@ -523,13 +530,16 @@ local function SkillBar(scope: Scope, props: Props): { Instance }
 						return if use(outOfRange) then Theme.Badge.Urgent else Theme.Iron.Sunken
 					end),
 					BackgroundTransparency = scope:Computed(function(use): number
-						return if use(outOfRange) then 0 else Theme.BadgeAlpha
+						return if use(outOfRange) then 0 elseif use(empty) then 1 else Theme.BadgeAlpha
 					end),
 					Text = key,
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = PLATE_TEXT,
 					TextColor3 = scope:Computed(function(use): Color3
 						return if use(outOfRange) then Theme.Badge.UrgentText else Theme.Iron.Text
+					end),
+					TextTransparency = scope:Computed(function(use): number
+						return if use(empty) then 0.4 else 0
 					end),
 					ZIndex = 7,
 					[Children] = {

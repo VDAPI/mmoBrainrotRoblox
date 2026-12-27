@@ -43,7 +43,7 @@ export type Props = {
 -- The slots a reward choice picks from (SideQuests.choiceIds: the class weapon first, then armour pieces).
 local CHOICE_SLOTS = { "weapon", "armor", "helmet" }
 
--- Q-dialogi: EXP as a whole percent of the level's requirement ("<1" under one percent), nil without a requirement.
+-- Q-dialogi: EXP as a whole percent of the level's requirement nil under one percent or without a requirement.
 local function levelShare(exp: number, level: number?): string?
 	if not level or exp <= 0 or level >= Config.MaxLevel then
 		return nil
@@ -53,7 +53,7 @@ local function levelShare(exp: number, level: number?): string?
 		return nil
 	end
 	local pct = math.floor(exp * 100 / need + 0.5)
-	return if pct < 1 then "<1" else tostring(pct)
+	return if pct < 1 then nil else tostring(pct)
 end
 
 -- Icon and a number (EXP, gold; S35: CurrencyIcon when `iconColor` is nil) or a short note, as tall as the slots

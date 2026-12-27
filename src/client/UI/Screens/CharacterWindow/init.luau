@@ -92,7 +92,7 @@ local function heroHeader(scope: Scope, touch: boolean, order: number): Instance
 	local name = State.Value({ "character", "name" })
 	local classId = State.Value({ "character", "class" })
 	local level = State.Value({ "character", "level" })
-	local tile = if touch then 48 else 64
+	local tile = if touch then 48 else 52 -- PC: the equipment and the sets under it fit without a scroll
 	-- the ring and its glow reach outside the tile: room on every side inside the clipping column (owner 2026-12-09:
 	-- "ucina w plecaku")
 	local reach = CosmeticRules.frameReach(tile)

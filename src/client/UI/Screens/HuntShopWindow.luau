@@ -26,6 +26,7 @@ local ItemText = require(script.Parent.Parent.ItemText)
 local Modal = require(script.Parent.Parent.Components.Modal)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Rarities = require(ReplicatedStorage.Shared.Data.Rarities)
+local RarityFrame = require(script.Parent.Parent.Components.RarityFrame)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -35,6 +36,8 @@ local Toast = require(script.Parent.Parent.Components.Toast)
 local Trophies = require(ReplicatedStorage.Shared.Logic.Trophies)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local VendorShop = require(script.Parent.Parent.Components.VendorShop)
+
+local Children = Fusion.Children
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 type Use = Fusion.Use
@@ -75,13 +78,30 @@ local function entryIcon(
 			})
 		elseif entry.kind == "chest" then
 			local rarity = HuntShop.chestRarity(entry) or Rarities.UNIQUE
-			return ArtIcon(s, {
+			-- both chests share the picture: the frame of what is inside tells them apart
+			return s:New("Frame")({
+				Name = "Chest",
 				Size = UDim2.fromOffset(size, size),
-				Key = UiArt.hudIcon("login"), -- the treasure chest
-				ImageScale = 0.85,
-				Glyph = "▣",
-				GlyphColor = ItemText.rarityName(rarity, "paper"),
-				Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Hero },
+				BackgroundColor3 = Theme.Paper.Raised,
+				[Children] = {
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+					RarityFrame.back(s, { Rarity = rarity, Size = size, Surface = "paper" }),
+					RarityFrame.stroke(s, {
+						Rarity = rarity,
+						Size = size,
+						EmptyColor = Theme.Paper.Border,
+						EmptyTransparency = 0.2,
+					}),
+					RarityFrame.front(s, { Rarity = rarity, Size = size, Surface = "paper" }),
+					ArtIcon(s, {
+						Size = UDim2.fromOffset(size, size),
+						Key = UiArt.hudIcon("login"), -- the treasure chest
+						ImageScale = 0.8,
+						Glyph = "▣",
+						GlyphColor = ItemText.rarityName(rarity, "paper"),
+						Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Hero },
+					}),
+				} :: any,
 			})
 		end
 		return DyeLook.icon(s, assert(Cosmetics.get(entry.id)), size)

@@ -496,7 +496,7 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Name = "Blocked",
 				Size = UDim2.fromScale(1, 1),
 				BackgroundColor3 = Theme.Shade,
-				BackgroundTransparency = 0.55,
+				BackgroundTransparency = 0.7, -- the picture stays recognisable (2026-12-27)
 				Visible = scope:Computed(function(use): boolean
 					return use(blocked) ~= ""
 				end),
@@ -569,6 +569,10 @@ local function ItemSlot(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Inst
 				Position = UDim2.new(0, 2, 1, -2),
 				AutomaticSize = Enum.AutomaticSize.XY,
 				BackgroundTransparency = 1,
+				-- the requirement strip ("Lv 45") stands here on an item that cannot be used
+				Visible = scope:Computed(function(use): boolean
+					return use(blocked) == ""
+				end),
 				ZIndex = 3, -- W28: above the rarity frame
 				[Children] = {
 					scope:New("UIListLayout")({

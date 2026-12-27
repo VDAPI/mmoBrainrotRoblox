@@ -317,7 +317,16 @@ local function Window(scope: Scope, props: Props): Instance
 				then Theme.surface(props.Surface).TextMuted
 				else Wood.Tokens.BrassMid,
 			VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
-			[Children] = content :: any,
+			-- the scroll clips at its edge: room for the frame lines of fields and cards, and a gap before its bar
+			[Children] = {
+				scope:New("UIPadding")({
+					PaddingTop = UDim.new(0, Theme.Stroke.Room),
+					PaddingBottom = UDim.new(0, Theme.Padding.Small),
+					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingRight = UDim.new(0, Theme.Padding.Small),
+				}),
+				content :: any,
+			},
 		})
 	elseif footer then
 		content = scope:New("Frame")({

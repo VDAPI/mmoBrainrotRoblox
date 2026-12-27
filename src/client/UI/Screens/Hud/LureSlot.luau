@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Config = require(ReplicatedStorage.Shared.Config)
 local CooldownDial = require(script.Parent.CooldownDial)
+local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Keybinds = require(script.Parent.Parent.Parent.Keybinds)
 local Lure = require(ReplicatedStorage.Shared.Logic.Lure)
@@ -163,6 +164,9 @@ function LureSlot.new(scope: Scope, props: Props): Instance
 			}),
 			scope:New("TextLabel")({
 				Name = "Key",
+				Visible = scope:Computed(function(use): boolean
+					return use(Device.Touch) ~= true
+				end),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 1),
 				Size = UDim2.fromOffset(props.PlateText + 4, props.PlateText + 4),

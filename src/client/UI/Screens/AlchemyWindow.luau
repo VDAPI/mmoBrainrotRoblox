@@ -217,7 +217,7 @@ local function recipeRow(s: Scope, props: Props, ctx: Ctx, recipe: Recipes.Recip
 
 	local name = ItemText.name(recipe.result.id)
 	if amount > 1 then
-		name ..= ` x{amount}`
+		name ..= ` ×{amount}`
 	end
 	return s:New("Frame")({
 		Name = recipe.id,
@@ -886,7 +886,7 @@ local function AlchemyWindow(scope: Scope, props: Props): Window.Parts
 				Variant = scope:Computed(function(use): any
 					return if use(size) == n then "primary" else "secondary"
 				end),
-				Text = `x{n}`,
+				Text = `×{n}`,
 				OnClick = function()
 					size:set(n)
 				end,

@@ -809,19 +809,28 @@ export type BarProps = {
 	CentreOnMe: () -> (),
 }
 
+Panels.CENTRE_W = 164 -- "Wyśrodkuj na mnie" in BodyBold Small with room on both sides
+
 -- Bottom bar: zoom buttons, "Centre on me" (the layer toggles became the filter panel's chips).
 function Panels.bar(scope: Scope, props: BarProps): Instance
 	local function smallButton(order: number, text: Fusion.UsedAs<string>, onClick: () -> ()): Instance
 		return scope:New("TextButton")({
 			LayoutOrder = order,
-			Size = UDim2.fromOffset(if type(text) == "string" and #text <= 3 then 34 else 140, 34),
+			Size = UDim2.fromOffset(if type(text) == "string" and #text <= 3 then 34 else Panels.CENTRE_W, 34),
 			BackgroundColor3 = Theme.Paper.Raised,
 			Text = text,
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Small,
 			TextColor3 = Theme.Paper.Text,
 			[OnEvent("Activated")] = onClick,
-			[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Thickness = Theme.Stroke.Thin,
+					Color = Theme.Brass.Line,
+				}),
+			},
 		})
 	end
 	return scope:New("Frame")({

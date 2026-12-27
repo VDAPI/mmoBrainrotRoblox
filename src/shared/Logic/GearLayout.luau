@@ -417,7 +417,7 @@ GearLayout.ALCHEMY = table.freeze({
 	effect = 28,
 	-- the footer's order size pills and the "Tylko gotowe" switch
 	sizePill = 52,
-	filter = 170,
+	filter = 200,
 })
 
 function GearLayout.alchemy(area: Size): Alchemy

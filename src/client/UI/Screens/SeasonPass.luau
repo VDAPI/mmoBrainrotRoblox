@@ -52,6 +52,7 @@ local SectionLabel = require(script.Parent.Parent.Components.SectionLabel)
 local Sounds = require(script.Parent.Parent.Sounds)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
+local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
@@ -541,6 +542,7 @@ local function strip(scope: Scope, ctx: Ctx, def: SeasonDef, focus: number): Ins
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 8,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		-- explicit (not AutomaticCanvasSize): scrollTo runs before the first layout pass and would be clamped to 0
 		CanvasSize = UDim2.fromOffset(def.tiers * (STRIP.col + GAP) + 4, 0),
@@ -640,6 +642,7 @@ local function list(scope: Scope, ctx: Ctx, def: SeasonDef, focus: number, layou
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.fromOffset(0, def.tiers * (rowHeight + GAP) + 4), -- explicit, as in strip()
 		[OnChange("CanvasPosition")] = function()
@@ -733,7 +736,7 @@ local function preview(scope: Scope, ctx: Ctx, sheet: boolean): Instance
 					LayoutOrder = 1,
 					Size = UDim2.new(1, 0, 0, 20),
 					BackgroundTransparency = 1,
-					Text = string.upper(Text.get(use, `season.preview.{p.track}`, { tier = p.tier })),
+					Text = TextCase.upper(Text.get(use, `season.preview.{p.track}`, { tier = p.tier })),
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Caption,
 					TextColor3 = if p.track == "premium" then Theme.Brass.Bright else Theme.Paper.TextMuted,
@@ -798,7 +801,8 @@ local function preview(scope: Scope, ctx: Ctx, sheet: boolean): Instance
 					Text = Text.get(use, if st == "claimable" then "season.cell.claim" else "season.unlock"),
 					Price = if st == "claimable" then nil else Format.number(Products.seasonPass.price),
 					PriceCurrency = "dragon",
-					Visible = st == "claimable" or canBuy,
+					-- on PC the footer sells the pass
+					Visible = st == "claimable" or (sheet and canBuy),
 					OnClick = function()
 						if st == "claimable" then
 							ctx.props.Claim(p.tier, p.track, def.id)
@@ -940,8 +944,11 @@ local function weekLine(use: Fusion.Use, v: View): string
 	if v.newIn <= 0 then
 		return Text.get(use, "season.ch.countLast", { done = v.weekDone, total = total })
 	end
-	local d, h = SeasonView.daysHours(v.newIn)
-	return Text.get(use, "season.ch.count", { done = v.weekDone, total = total, d = d, h = h })
+	return Text.get(use, "season.ch.count", {
+		done = v.weekDone,
+		total = total,
+		time = Text.get(use, Lure.timeKey(v.newIn)),
+	})
 end
 
 -- The rows of this week's challenges (rebuilt when the week changes); `limit` = at most so many, the open ones first.
@@ -1093,6 +1100,7 @@ local function challengesTab(scope: Scope, ctx: Ctx): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		[Children] = {
@@ -1257,6 +1265,7 @@ local function howTab(scope: Scope, ctx: Ctx): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		[Children] = {
@@ -1331,8 +1340,7 @@ end
 -- When the season ends (or its grace days, or "soon").
 local function whenText(use: Fusion.Use, v: View): string
 	if v.mode == "running" then
-		local d, h = SeasonView.daysHours(v.endsIn)
-		return Text.get(use, "season.endsShort", { d = d, h = h })
+		return Text.get(use, "season.endsShort", { time = Text.get(use, Lure.timeKey(v.endsIn)) })
 	elseif v.mode == "grace" and v.def then
 		return Text.get(use, "season.grace", {
 			season = Text.get(use, v.def.nameKey),
@@ -1346,8 +1354,7 @@ end
 -- "" without a season.
 local function phoneWhen(use: Fusion.Use, v: View): string
 	if v.mode == "running" then
-		local d, h = SeasonView.daysHours(v.endsIn)
-		return Text.get(use, "season.endsShort", { d = d, h = h })
+		return Text.get(use, "season.endsShort", { time = Text.get(use, Lure.timeKey(v.endsIn)) })
 	elseif v.mode == "grace" and v.def then
 		return Text.get(use, "season.graceShort", { date = date((v.claimUntil :: number) - 1) })
 	end

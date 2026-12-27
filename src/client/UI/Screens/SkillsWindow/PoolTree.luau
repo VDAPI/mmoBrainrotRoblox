@@ -17,14 +17,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Actions = require(script.Parent.Actions)
-local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Context = require(script.Parent.Context)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
-local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local PathView = require(ReplicatedStorage.Shared.Logic.PathView)
-local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local SectionLabel = require(script.Parent.Parent.Parent.Components.SectionLabel)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillInfo = require(script.Parent.Parent.Parent.SkillInfo)
@@ -163,7 +160,6 @@ end
 
 function PoolTree.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): Fusion.Computed<any>
 	local geometry = if touch then TOUCH else PC
-	local buttonHeight = if touch then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
 	local width = geometry.level + #PathView.COLUMNS * geometry.column
 
 	return scope:Computed(function(use, s: Scope): { Instance }
@@ -214,42 +210,6 @@ function PoolTree.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 			return item
 		end
 
-		-- Toolbar: "Spend as the pool suggests", "Reset" (free below Progression.freeRespecLevel or with respecFree;
-		-- S138: else with a Scroll of Skill Renewal in the backpack).
-		local free = character.respecFree == true or character.level < Progression.freeRespecLevel
-		local inventory = use(ctx.inventory)
-		local scrolls = if type(inventory) == "table" then Inventory.count(inventory, "scroll_skillreset") else 0
-		add(s:New("Frame")({
-			Name = "Toolbar",
-			BackgroundTransparency = 1,
-			Size = UDim2.new(1, -8, 0, buttonHeight),
-			[Children] = {
-				s:New("UIListLayout")({
-					FillDirection = Enum.FillDirection.Horizontal,
-					VerticalAlignment = Enum.VerticalAlignment.Center,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, Theme.Padding.Small),
-				}),
-				Button(s, {
-					LayoutOrder = 1,
-					Size = UDim2.new(0.6, -Theme.Padding.Small, 1, 0),
-					Variant = "secondary",
-					TextSize = Theme.TextSize.Small,
-					Text = Text.get(use, "skills.points.suggest"),
-					Disabled = view.free <= 0,
-					OnClick = actions.suggest,
-				}),
-				Button(s, {
-					LayoutOrder = 2,
-					Size = UDim2.fromScale(0.4, 1),
-					Variant = "ghost",
-					TextSize = Theme.TextSize.Small,
-					Text = Text.get(use, if free then "skills.points.resetFree" else "skills.points.resetScroll"),
-					Disabled = not free and scrolls < 1,
-					OnClick = actions.resetSkills,
-				}),
-			},
-		}))
 		if not view.active then
 			note(Text.get(use, "skills.pool.preview.short"), nil, Text.get(use, "skills.pool.preview"))
 		end
@@ -408,14 +368,15 @@ function PoolTree.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 								Name = `Thread{i}`,
 								AnchorPoint = Vector2.new(0.5, 0),
 								Position = UDim2.fromOffset(x, above.y),
-								Size = UDim2.fromOffset(THREAD, centre - above.y),
+								Size = UDim2.fromOffset(THREAD, y + 4 - above.y),
 								BackgroundColor3 = if lit then Theme.Brass.Frame else Theme.Paper.Rule,
 								BorderSizePixel = 0,
 								ZIndex = 2,
 							})
 						)
 					end
-					lastInColumn[column] = { y = centre, lit = tile.rank > 0 }
+					-- from under the caption ("2/10"), so the line never runs through it
+					lastInColumn[column] = { y = y + 4 + geometry.tile + Tile.CAPTION, lit = tile.rank > 0 }
 				end
 			else
 				-- an empty rung: its code in a faint plaque where its skill will stand

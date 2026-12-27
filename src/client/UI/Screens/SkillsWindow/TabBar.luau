@@ -39,7 +39,8 @@ TabBar.HEIGHT_TOUCH = 50
 type Entry = { id: string, name: string, state: string?, stateColor: Color3?, icon: Instance, badge: string? }
 
 function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
-	local height = if touch then TabBar.HEIGHT_TOUCH else TabBar.HEIGHT
+	-- the selected card's frame line is drawn outside it and the strip clips: that much room on top and at the left
+	local height = (if touch then TabBar.HEIGHT_TOUCH else TabBar.HEIGHT) - Theme.Stroke.Normal
 
 	-- S119: with `key` the picture (class emblem) replaces the glyph once loaded.
 	local function glyph(s: Scope, text: string, color: Color3, key: string?): Instance
@@ -106,7 +107,11 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 					Size = UDim2.fromOffset(0, height),
 					AutomaticSize = Enum.AutomaticSize.X,
 					[Children] = {
-						s:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 18) }),
+						-- the "+N" stands right of the name, never over it
+						s:New("UIPadding")({
+							PaddingLeft = UDim.new(0, 10),
+							PaddingRight = UDim.new(0, if badge then 48 else 18),
+						}),
 						s:New("UIListLayout")({
 							FillDirection = Enum.FillDirection.Horizontal,
 							VerticalAlignment = Enum.VerticalAlignment.Center,
@@ -170,7 +175,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 							-- P5: the free points while something can be bought ("+3")
 							Name = "Points",
 							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.new(1, -3, 0, 3),
+							Position = UDim2.new(1, -6, 0.5, -9),
 							Size = UDim2.fromOffset(0, 18),
 							AutomaticSize = Enum.AutomaticSize.X,
 							BackgroundColor3 = Theme.Paper.Accent,
@@ -296,7 +301,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 
 	return scope:New("ScrollingFrame")({
 		Name = "Tabs",
-		Size = UDim2.new(1, 0, 0, height),
+		Size = UDim2.new(1, 0, 0, height + Theme.Stroke.Normal),
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		ScrollingDirection = Enum.ScrollingDirection.X,
@@ -308,6 +313,11 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 				FillDirection = Enum.FillDirection.Horizontal,
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 6),
+			}),
+			scope:New("UIPadding")({
+				PaddingTop = UDim.new(0, Theme.Stroke.Normal),
+				PaddingLeft = UDim.new(0, Theme.Stroke.Normal),
+				PaddingRight = UDim.new(0, Theme.Stroke.Normal),
 			}),
 			tabs :: any,
 		},

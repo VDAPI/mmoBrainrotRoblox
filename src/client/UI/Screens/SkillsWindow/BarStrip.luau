@@ -16,6 +16,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local SkillPoints = require(ReplicatedStorage.Shared.Logic.SkillPoints)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TouchPad = require(script.Parent.Parent.Parent.Components.TouchPad)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiArtState = require(script.Parent.Parent.Parent.UiArtState)
 
@@ -87,101 +88,102 @@ function BarStrip.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 		local target = scope:Computed(function(use): boolean
 			return use(id) == nil and use(selected) ~= nil and use(armed) == nil
 		end)
-		table.insert(
-			cells,
-			scope:New("TextButton")({
-				Name = `Slot{index}`,
-				LayoutOrder = index,
-				Size = UDim2.new(1 / SkillData.HOTBAR_SLOTS, -GAP, 1, 0),
-				AutoButtonColor = true,
-				BackgroundColor3 = Theme.Paper.Raised,
-				Text = "",
-				[OnEvent("Activated")] = function()
-					tap(index)
-				end,
-				[Children] = {
-					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					scope:New("UIStroke")({
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Thickness = scope:Computed(function(use): number
-							return if use(isArmed) or use(target) then Theme.Stroke.Thick else Theme.Stroke.Thin
-						end),
-						Color = scope:Computed(function(use): Color3
-							return if use(isArmed)
-								then Theme.Brass.Bright
-								elseif use(target) then Theme.Paper.Success
-								else Theme.Paper.Rule
-						end),
+		local cell = scope:New("TextButton")({
+			Name = `Slot{index}`,
+			LayoutOrder = index,
+			Size = UDim2.new(1 / SkillData.HOTBAR_SLOTS, -GAP, 1, 0),
+			AutoButtonColor = true,
+			BackgroundColor3 = Theme.Paper.Raised,
+			Text = "",
+			[OnEvent("Activated")] = function()
+				tap(index)
+			end,
+			[Children] = {
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UIStroke")({
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+					Thickness = scope:Computed(function(use): number
+						return if use(isArmed) or use(target) then Theme.Stroke.Thick else Theme.Stroke.Thin
+					end),
+					Color = scope:Computed(function(use): Color3
+						return if use(isArmed)
+							then Theme.Brass.Bright
+							elseif use(target) then Theme.Paper.Success
+							else Theme.Paper.Rule
+					end),
+				}),
+				ArtIcon.Image(scope, {
+					Key = artKey,
+					Size = UDim2.fromScale(0.78, 0.78),
+					Position = UDim2.fromScale(0.5, 0.5),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Corner = Theme.Corner.Small,
+				}),
+				scope:New("UIAspectRatioConstraint")({
+					AspectRatio = 1,
+					DominantAxis = Enum.DominantAxis.Height,
+					AspectType = Enum.AspectType.ScaleWithParentSize,
+				}),
+				scope:New("TextLabel")({
+					Name = "Glyph",
+					BackgroundTransparency = 1,
+					Size = UDim2.fromScale(1, 1),
+					Text = scope:Computed(function(use): string
+						local skillId = use(id)
+						local skill = skillId and SkillData.get(skillId)
+						return if use(artShown) or not skill then "" else skill.glyph
+					end),
+					TextScaled = true,
+					FontFace = Theme.Fonts.BodyBold,
+					TextColor3 = Theme.Paper.Text,
+					[Children] = scope:New("UIPadding")({
+						PaddingTop = UDim.new(0.22, 0),
+						PaddingBottom = UDim.new(0.22, 0),
+						PaddingLeft = UDim.new(0.22, 0),
+						PaddingRight = UDim.new(0.22, 0),
 					}),
-					ArtIcon.Image(scope, {
-						Key = artKey,
-						Size = UDim2.fromScale(0.78, 0.78),
-						Position = UDim2.fromScale(0.5, 0.5),
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Corner = Theme.Corner.Small,
-					}),
-					scope:New("UIAspectRatioConstraint")({
-						AspectRatio = 1,
-						DominantAxis = Enum.DominantAxis.Height,
-						AspectType = Enum.AspectType.ScaleWithParentSize,
-					}),
-					scope:New("TextLabel")({
-						Name = "Glyph",
-						BackgroundTransparency = 1,
-						Size = UDim2.fromScale(1, 1),
-						Text = scope:Computed(function(use): string
-							local skillId = use(id)
-							local skill = skillId and SkillData.get(skillId)
-							return if use(artShown) or not skill then "" else skill.glyph
-						end),
-						TextScaled = true,
-						FontFace = Theme.Fonts.BodyBold,
-						TextColor3 = Theme.Paper.Text,
-						[Children] = scope:New("UIPadding")({
-							PaddingTop = UDim.new(0.22, 0),
-							PaddingBottom = UDim.new(0.22, 0),
-							PaddingLeft = UDim.new(0.22, 0),
-							PaddingRight = UDim.new(0.22, 0),
-						}),
-					}),
-					scope:New("TextLabel")({
-						Name = "Key",
-						Position = UDim2.fromOffset(3, 1),
-						Size = UDim2.fromOffset(14, 14),
-						BackgroundTransparency = 1,
-						Text = key,
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Paper.Label,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						ZIndex = 2,
-					}),
-					scope:New("TextButton")({
-						Name = "Clear",
-						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.new(1, 4, 0, -4),
-						Size = UDim2.fromOffset(CLEAR, CLEAR),
-						BackgroundColor3 = Theme.Paper.Danger,
-						Text = "×",
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Caption,
-						TextColor3 = Theme.Paper.DangerText,
-						ZIndex = 3,
-						Visible = scope:Computed(function(use): boolean
-							return use(isArmed) and use(id) ~= nil
-						end),
-						[OnEvent("Activated")] = function()
-							local pool = Fusion.peek(ctx.pool)
-							armed:set(nil)
-							if pool then
-								actions.barSteps(pool, { { slot = index, skillId = nil } })
-							end
-						end,
-						[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					}),
-				},
-			})
-		)
+				}),
+				scope:New("TextLabel")({
+					Name = "Key",
+					Position = UDim2.fromOffset(3, 1),
+					Size = UDim2.fromOffset(14, 14),
+					BackgroundTransparency = 1,
+					Text = key,
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = Theme.Paper.Label,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					ZIndex = 2,
+				}),
+				scope:New("TextButton")({
+					Name = "Clear",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, 4, 0, -4),
+					Size = UDim2.fromOffset(CLEAR, CLEAR),
+					BackgroundColor3 = Theme.Paper.Danger,
+					Text = "×",
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = Theme.Paper.DangerText,
+					ZIndex = 3,
+					Visible = scope:Computed(function(use): boolean
+						return use(isArmed) and use(id) ~= nil
+					end),
+					[OnEvent("Activated")] = function()
+						local pool = Fusion.peek(ctx.pool)
+						armed:set(nil)
+						if pool then
+							actions.barSteps(pool, { { slot = index, skillId = nil } })
+						end
+					end,
+					[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				}),
+			},
+		})
+		TouchPad.attach(scope, cell, function()
+			tap(index)
+		end)
+		table.insert(cells, cell)
 	end
 
 	return scope:New("Frame")({

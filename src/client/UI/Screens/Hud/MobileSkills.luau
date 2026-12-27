@@ -308,7 +308,10 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 			BackgroundColor3 = scope:Computed(function(use): Color3
 				return if use(empty) then Theme.Slot.Empty else Theme.Iron.Raised
 			end),
-			BackgroundTransparency = Theme.HudAlpha,
+			-- UI review 2: an empty slot is quieter than a filled one
+			BackgroundTransparency = scope:Computed(function(use): number
+				return if use(empty) then 0.5 else Theme.HudAlpha
+			end),
 			Text = scope:Computed(function(use): string
 				local s = use(skill)
 				if s and use(artShown) then
@@ -410,7 +413,7 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 						return Theme.Brass.Line
 					end),
 					Transparency = scope:Computed(function(use): number
-						return if use(empty) then 0.4 else 0
+						return if use(empty) then 0.7 else 0
 					end),
 				}),
 				ArtIcon.Image(scope, { Key = artKey, Corner = UDim.new(0.5, 0) }),

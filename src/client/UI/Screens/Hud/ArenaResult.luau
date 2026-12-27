@@ -24,6 +24,7 @@ local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
+local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local TierCrest = require(script.Parent.Parent.Parent.Components.TierCrest)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
@@ -195,7 +196,7 @@ local function ArenaResult(scope: Scope, props: Props): Instance
 						Position = UDim2.fromOffset(28, 0),
 						Text = scope:Computed(function(use): string
 							local v = use(view)
-							return if v then string.upper(Text.get(use, OUTCOME_KEY[v.outcome])) else ""
+							return if v then TextCase.upper(Text.get(use, OUTCOME_KEY[v.outcome])) else ""
 						end),
 						FontFace = Theme.Fonts.Display,
 						TextSize = Theme.TextSize.Title,

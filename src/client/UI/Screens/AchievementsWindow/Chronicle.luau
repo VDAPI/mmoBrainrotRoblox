@@ -41,7 +41,7 @@ Chronicle.TAB = "chronicle"
 Chronicle.GLYPH = "◆"
 
 local B = WorldLayout.STATS_BOOK
-local ROW_H = 56 -- a deed row (a touch target on every device)
+local ROW_H = 64 -- a deed row (a touch target on every device)
 local NUM_W = 118 -- the fixed column of the numbers
 local CHIP_H = 44
 local TIP = 28 -- the (i) column
@@ -185,7 +185,7 @@ local function deedRow(s: Scope, order: number, live: Fusion.Computed<Row?>): In
 			Bar(s, {
 				Name = "Progress",
 				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 40, 1, -6),
+				Position = UDim2.new(0, 40, 1, -8),
 				Size = UDim2.new(1, -(40 + TIP + 16), 0, 4),
 				Value = field(function(row: Row): number
 					return row.pct

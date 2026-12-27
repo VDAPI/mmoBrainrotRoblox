@@ -414,9 +414,9 @@ T.describe("Windows (L7, owner 2026-11-10)", function()
 		for _, case in
 			{
 				{ 1024, 576, 0.6, 0.68 },
-				{ 1280, 720, 0.667, 0.85 },
-				{ 1366, 768, 0.711, 0.907 },
-				{ 1600, 900, 0.833, 1 },
+				{ 1280, 720, 0.744, 0.85 },
+				{ 1366, 768, 0.794, 0.907 },
+				{ 1600, 900, 0.93, 1 },
 				{ 1920, 1080, 1, 1 },
 				{ 2560, 1440, 1.333, 1.333 },
 			}
@@ -432,7 +432,7 @@ T.describe("Windows (L7, owner 2026-11-10)", function()
 		T.expect(string.find(source, size, 1, true) ~= nil).toBe(true)
 		-- the look windows (docs/zespol/kreator/okno/OKNO.md): the same share of a small screen
 		T.expect(LookLayout.GAME).toEqual(WindowFrame.WARDROBE)
-		for _, case in { { 1024, 576, 0.6 }, { 1366, 768, 0.711 }, { 1920, 1080, 1 } } do
+		for _, case in { { 1024, 576, 0.6 }, { 1366, 768, 0.794 }, { 1920, 1080, 1 } } do
 			local drawn = WindowFrame.zoom(case[1], case[2], case[3], LookLayout.CREATOR) * case[3]
 			T.expect({ case[1], LookLayout.CREATOR.w * drawn <= case[1], LookLayout.CREATOR.h * drawn <= case[2] - 58 })
 				.toEqual({ case[1], true, true })
@@ -639,31 +639,29 @@ T.describe("Window sizes (HUD R02)", function()
 		end
 	end)
 
-	T.it(
-		"on a 1280 x 720 PC: centred under the top bar, L under a third of the screen, the pair side by side",
-		function()
-			local k = UiScale.factor(1280, 720, false)
-			local canvas = { w = 1280 / k, h = 720 / k }
-			local bar = UiScale.TOP_BAR / k
-			local layer = { left = 0, top = bar + WindowFrame.TOP_GAP, right = canvas.w, bottom = canvas.h }
-			for class, size in WindowFrame.SIZES do
-				local frame = WindowFrame.rect(canvas, size, nil, false, bar)
-				T.expect({ class, inside(frame.window, layer) }).toEqual({ class, true })
-				local share = (size.w * size.h) / (canvas.w * canvas.h)
-				T.expect({ class, share <= 0.32 }).toEqual({ class, true })
-			end
-			-- the mock-up's pair: the lower backpack's bottom on the service's bottom, both under the top bar
-			local left, right = WindowFrame.pair(WindowFrame.SIZES.L, WindowFrame.BACKPACK)
-			local bag = WindowFrame.rect(canvas, WindowFrame.BACKPACK, left, false, bar).window
-			local service = WindowFrame.rect(canvas, WindowFrame.SIZES.L, right, false, bar).window
-			T.expect(bag.bottom).toBe(service.bottom)
-			T.expect(service.left - bag.right).toBe(WindowFrame.PAIR_GAP)
-			T.expect(inside(bag, layer) and inside(service, layer)).toBe(true)
-			-- the narrowest PC (1024 px: 1707 virtual) still takes the pair
-			local narrow = 1024 / UiScale.factor(1024, 600, false)
-			T.expect(WindowFrame.BACKPACK.w + WindowFrame.PAIR_GAP + WindowFrame.SIZES.L.w <= narrow).toBe(true)
+	T.it("on a 1280 x 720 PC: centred under the top bar, L under 2/5 of the screen, the pair side by side", function()
+		local k = UiScale.factor(1280, 720, false)
+		local canvas = { w = 1280 / k, h = 720 / k }
+		local bar = UiScale.TOP_BAR / k
+		local layer = { left = 0, top = bar + WindowFrame.TOP_GAP, right = canvas.w, bottom = canvas.h }
+		for class, size in WindowFrame.SIZES do
+			local frame = WindowFrame.rect(canvas, size, nil, false, bar)
+			T.expect({ class, inside(frame.window, layer) }).toEqual({ class, true })
+			-- UI review 2 (UiScale.SMALL_PC): a small screen draws everything larger, so a window takes more of it
+			local share = (size.w * size.h) / (canvas.w * canvas.h)
+			T.expect({ class, share <= 0.4 }).toEqual({ class, true })
 		end
-	)
+		-- the mock-up's pair: the lower backpack's bottom on the service's bottom, both under the top bar
+		local left, right = WindowFrame.pair(WindowFrame.SIZES.L, WindowFrame.BACKPACK)
+		local bag = WindowFrame.rect(canvas, WindowFrame.BACKPACK, left, false, bar).window
+		local service = WindowFrame.rect(canvas, WindowFrame.SIZES.L, right, false, bar).window
+		T.expect(bag.bottom).toBe(service.bottom)
+		T.expect(service.left - bag.right).toBe(WindowFrame.PAIR_GAP)
+		T.expect(inside(bag, layer) and inside(service, layer)).toBe(true)
+		-- the narrowest PC (1024 px: 1707 virtual) still takes the pair
+		local narrow = 1024 / UiScale.factor(1024, 600, false)
+		T.expect(WindowFrame.BACKPACK.w + WindowFrame.PAIR_GAP + WindowFrame.SIZES.L.w <= narrow).toBe(true)
+	end)
 
 	T.it("on a 667 x 375 phone: every class covers the screen the same way and keeps 280 px of content", function()
 		local device = PhoneHud.DEVICES[2]

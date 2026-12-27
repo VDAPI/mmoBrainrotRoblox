@@ -7,7 +7,8 @@
 -- with a `mark` lights the "!" of its HUD view, saved on the account, until its window is first opened
 -- (UI/MenuAttention). Fishing has no level: its card comes once with the first rod in the backpack. The first opening
 -- of ~13 windows (Logic/FirstTime.WINDOWS) shows one sentence about it, once per account (the S151b achHint pattern),
--- not while the tutorial runs. It also hands the level-up card (UI/LevelUpCard) its window opener.
+-- not while the tutorial runs; UI review 2: on PC over the window, where it covers nothing, gone with the window (a
+-- touch screen's windows cover the screen: no hint there). It also hands the level-up card (UI/LevelUpCard) its window opener.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -141,10 +142,21 @@ function UnlockController.Start()
 	for _, id in FirstTime.WINDOWS do
 		local open = WindowManager.IsOpen(id)
 		local key = FirstTime.hintKey(id)
+		local hint: { close: () -> () }? = nil
 		scope:Observer(open):onChange(function()
-			if Fusion.peek(open) and tutorialDone() and not FirstTimeState.Seen.has(key) then
-				FirstTimeState.Seen.set(key, true)
-				Toast.push(Text.now(`hint.{key}`), "info", HINT_SECONDS)
+			if hint then
+				hint.close()
+				hint = nil
+			end
+			if
+				Fusion.peek(open)
+				and tutorialDone()
+				and Fusion.peek(Device.Touch) ~= true
+				and not FirstTimeState.Seen.has(key)
+			then
+				hint = Toast.hint(Text.now(`hint.{key}`), HINT_SECONDS, function()
+					FirstTimeState.Seen.set(key, true)
+				end)
 			end
 		end)
 	end

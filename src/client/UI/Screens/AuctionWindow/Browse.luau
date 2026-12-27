@@ -48,6 +48,7 @@ type Use = Fusion.Use
 -- the view's size on PC (1080 x 700: under the window's tabs, above its footer) until it is measured
 local AREA_PC = { w = 1036, h = 494 }
 local TOUCH = GearLayout.TOUCH
+local BAR_PAD = 20 -- the top strip's chips: narrower, so every category shows on PC
 local ROW = 64
 local PRICE_W = 130 -- the price column (the whole price over the price per piece)
 local BUY_W = 100
@@ -215,7 +216,7 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 				local q = use(qty)
 				if q >= n then
 					return Text.get(use, "auction.buy.confirm", {
-						item = `{name} x{n}`,
+						item = `{name} ×{n}`,
 						price = Format.number(entry.price),
 					})
 				end
@@ -261,13 +262,14 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 		order: number,
 		label: Fusion.UsedAs<string>,
 		selected: (use: Use) -> boolean,
-		onClick: () -> ()
+		onClick: () -> (),
+		pad: number? -- both sides together
 	): Instance
 		return Button(s, {
 			LayoutOrder = order,
 			Size = s:Computed(function(use): UDim2
 				local width = TextMeasure.width(use, use(label), Theme.Fonts.BodyBold, Theme.TextSize.Small)
-				return UDim2.fromOffset(math.max(TOUCH, width + 32), TOUCH)
+				return UDim2.fromOffset(math.max(TOUCH, width + (pad or 32)), TOUCH)
 			end),
 			TextSize = Theme.TextSize.Small,
 			Variant = s:Computed(function(use): any
@@ -338,13 +340,30 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 			return use(filtersOpen)
 		end, function()
 			filtersOpen:set(not Fusion.peek(filtersOpen))
-		end),
-		chip(scope, 2, Text.T(scope, "auction.forMe"), function(use)
-			return use(forMe)
-		end, function()
-			forMe:set(not Fusion.peek(forMe))
-			changed()
-		end),
+		end, BAR_PAD),
+		-- a quiet box of its own before the categories, never a second amber chip among them
+		chip(
+			scope,
+			2,
+			scope:Computed(function(use): string
+				return `{if use(forMe) then "▣" else "□"} {Text.get(use, "auction.forMe")}`
+			end),
+			function()
+				return false
+			end,
+			function()
+				forMe:set(not Fusion.peek(forMe))
+				changed()
+			end,
+			BAR_PAD
+		),
+		scope:New("Frame")({
+			Name = "Divider",
+			LayoutOrder = 3,
+			Size = UDim2.fromOffset(2, TOUCH - 14),
+			BackgroundColor3 = Theme.Paper.Rule,
+			BorderSizePixel = 0,
+		}),
 	}
 	local allCategories: { { id: string?, nameKey: string } } = { { id = nil, nameKey = "auction.category.all" } }
 	for _, c in Market.categories do
@@ -353,13 +372,13 @@ local function Browse(scope: Scope, showModal: (spec: any) -> ()): { View: Insta
 	for i, c in allCategories do
 		table.insert(
 			barChips,
-			chip(scope, 2 + i, Text.T(scope, c.nameKey), function(use)
+			chip(scope, 3 + i, Text.T(scope, c.nameKey), function(use)
 				return use(category) == c.id
 			end, function()
 				category:set(c.id)
 				slot:set(nil)
 				changed()
-			end)
+			end, BAR_PAD)
 		)
 	end
 

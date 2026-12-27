@@ -389,32 +389,21 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 							}),
 						},
 					}),
-					LeadIcon(
-						scope,
-						label(scope, {
-							Name = "Cost",
-							AnchorPoint = Vector2.new(0.5, 1),
-							Position = UDim2.new(0.5, 0, 1, -66),
-							Size = UDim2.new(1, 0, 0, 28),
-							RichText = true,
-							Text = scope:Computed(function(use): string
-								local enough = (use(gold) or 0) >= use(cost)
-								local color = if enough
-									then Theme.hex(Theme.Paper.Heading)
-									else Theme.hex(Theme.Paper.Danger)
-								return `{Text.get(use, "cauldron.cost")} <font color="{color}">{Format.number(use(cost))}</font>`
-							end),
-							TextXAlignment = Enum.TextXAlignment.Center,
-						}),
-						{ Currency = "gold" }
-					),
 					Button(scope, {
 						Name = "BrewButton",
 						AnchorPoint = Vector2.new(0.5, 1),
 						Position = UDim2.new(0.5, 0, 1, -6),
-						Size = UDim2.fromOffset(200, Theme.Size.ButtonHeight),
-						Variant = "primary",
+						Size = UDim2.fromOffset(240, Theme.Size.ButtonHeight),
+						-- the cost stands on the button (on a phone its own line lay over the status)
+						Variant = "price",
 						Text = Text.T(scope, "cauldron.brew"),
+						Price = scope:Computed(function(use): string?
+							return Format.number(use(cost))
+						end),
+						PriceCurrency = "gold",
+						PriceShort = scope:Computed(function(use): boolean
+							return (use(gold) or 0) < use(cost)
+						end),
 						Disabled = scope:Computed(function(use): boolean
 							return use(CauldronState.Brewing) ~= nil
 								or #use(CauldronState.Picked) < Experiments.MIN_INGREDIENTS

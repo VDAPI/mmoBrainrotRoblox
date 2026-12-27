@@ -204,6 +204,7 @@ local function FightTable(scope: Scope, props: Props): Instance
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 4,
+			ScrollBarImageColor3 = Theme.Paper.Label,
 			CanvasSize = UDim2.new(),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollingDirection = Enum.ScrollingDirection.Y,

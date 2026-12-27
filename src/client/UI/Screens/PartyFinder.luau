@@ -24,7 +24,6 @@ local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local Classes = require(ReplicatedStorage.Shared.Data.Classes)
 local Config = require(ReplicatedStorage.Shared.Config)
-local Device = require(script.Parent.Parent.Device)
 local FinderNav = require(script.Parent.Parent.FinderNav)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
@@ -33,6 +32,7 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NetCall = require(script.Parent.Parent.NetCall)
 local PartyFinder = require(ReplicatedStorage.Shared.Logic.PartyFinder)
+local Segmented = require(script.Parent.Parent.Components.Segmented)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
@@ -569,6 +569,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 6,
+				ScrollBarImageColor3 = Theme.Paper.Label,
 				Visible = scope:Computed(function(use): boolean
 					local k = use(formKind)
 					return k ~= "invasion" and k ~= "worldboss"
@@ -676,30 +677,13 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 
 	-- The board ------------------------------------------------------------------------------------------------------
 	local filter = scope:Value("all")
-	local filterButtons = {}
-	-- review 2026-11-11 (the filters 40 high on touch): whole touch targets on touch, 40 on PC (the strip is 48)
-	local filterSize = scope:Computed(function(use): UDim2
-		return UDim2.fromOffset(
-			110,
-			if use(Device.Touch) == true then Theme.Size.MinTouch else Theme.Size.ButtonHeightSmall
-		)
-	end)
-	for i, id in PartyFinder.FILTERS do
-		table.insert(
-			filterButtons,
-			Button(scope, {
-				LayoutOrder = i,
-				Size = filterSize,
-				TextSize = Theme.TextSize.Small,
-				Text = Text.T(scope, if id == "all" then "finder.all" else `finder.filter.{id}`),
-				Variant = scope:Computed(function(use): any
-					return if use(filter) == id then "primary" else "secondary"
-				end),
-				OnClick = function()
-					filter:set(id)
-				end,
-			})
-		)
+	-- quiet segments (the gold button is the listing's alone)
+	local filterOptions: { Segmented.Option } = {}
+	for _, id in PartyFinder.FILTERS do
+		table.insert(filterOptions, {
+			value = id,
+			label = Text.T(scope, if id == "all" then "finder.all" else `finder.filter.{id}`),
+		})
 	end
 
 	local function row(
@@ -896,9 +880,8 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 			table.insert(out, row(s, use, i * 2, listing, joiner, t))
 		end
 		if #out == 0 then
-			-- P8: the empty board offers the one-click listing
+			-- the one-click listing is the bar over the filters
 			local near = if type(b) == "table" then tonumber(b.near) or 0 else 0
-			local target0 = use(target)
 			table.insert(
 				out,
 				s:New("Frame")({
@@ -918,26 +901,10 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 							TextColor3 = Theme.Paper.TextMuted,
 							TextXAlignment = Enum.TextXAlignment.Center,
 						}),
-						Button(s, {
+						small(s, {
 							LayoutOrder = 2,
-							Size = UDim2.fromOffset(320, CELL.button),
-							Variant = "primary",
-							TextSize = Theme.TextSize.Small,
-							Visible = target0 ~= nil and use(mine) == nil,
-							Text = Text.get(use, "finder.here"),
-							OnClick = postNow,
-						}),
-						small(s, {
-							LayoutOrder = 3,
 							Size = UDim2.new(1, 0, 0, 20),
-							Visible = target0 ~= nil and use(mine) == nil,
-							Text = use(targetText),
-							TextColor3 = Theme.Paper.TextMuted,
-							TextXAlignment = Enum.TextXAlignment.Center,
-						}),
-						small(s, {
-							LayoutOrder = 4,
-							Size = UDim2.new(1, 0, 0, 20),
+							Visible = near > 0,
 							Text = Text.get(use, "finder.near", { n = near }),
 							TextColor3 = Theme.Paper.TextMuted,
 							TextXAlignment = Enum.TextXAlignment.Center,
@@ -957,6 +924,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Theme.Paper.Label,
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }),
 			-- room at the edges for a chosen button's frame (owner 2026-12-09: "Wszystkie" was cut at the left)
@@ -977,6 +945,7 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ScrollBarThickness = 4,
+				ScrollBarImageColor3 = Theme.Paper.Label,
 				[Children] = {
 					hlist(scope, 6),
 					-- the chosen chip's frame is drawn outside it: room at the strip's ends
@@ -984,7 +953,11 @@ local function PartyFinderTab(scope: Scope, props: Props): Instance
 						PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 						PaddingRight = UDim.new(0, Theme.Stroke.Room),
 					}),
-					filterButtons :: any,
+					Segmented(scope, {
+						Options = filterOptions,
+						Selected = filter :: any,
+						Size = UDim2.fromOffset(#filterOptions * 116, Theme.Size.MinTouch),
+					}),
 				},
 			}),
 			scope:New("Frame")({

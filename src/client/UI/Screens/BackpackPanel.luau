@@ -51,6 +51,7 @@ local State = require(script.Parent.Parent.State)
 local Tabs = require(script.Parent.Parent.Components.Tabs)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
+local TouchPad = require(script.Parent.Parent.Components.TouchPad)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -875,7 +876,10 @@ local function BackpackPanel(scope: Scope, props: Props): Fusion.Child
 							Name = "PurseToggle",
 							LayoutOrder = 3,
 							Size = scope:Computed(function(use): UDim2
-								return UDim2.fromOffset(if use(touch) then GearLayout.TOUCH else 28, 28)
+								return UDim2.fromOffset(
+									if use(touch) then TouchPad.side(use) else 28,
+									if use(touch) then TouchPad.side(use) else 28
+								)
 							end),
 							BackgroundTransparency = 1,
 							Text = scope:Computed(function(use): string

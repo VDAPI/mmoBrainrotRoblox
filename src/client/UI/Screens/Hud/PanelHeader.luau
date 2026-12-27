@@ -479,7 +479,7 @@ function PanelHeader.caption(scope: Scope, props: CaptionProps): Instance
 			scope:New("TextLabel")({
 				Name = "Arrow",
 				LayoutOrder = 4,
-				Size = UDim2.new(0, 10, 1, 0),
+				Size = UDim2.new(0, ARROW, 1, 0), -- in one column with the header's
 				BackgroundTransparency = 1,
 				Text = "▲",
 				Rotation = scope:Computed(function(use): number

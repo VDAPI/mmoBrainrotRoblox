@@ -280,10 +280,14 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 		table.insert(ruleLines, line(scope, i, Text.T(scope, rule.key, rule.args), Theme.Paper.Text))
 	end
 
-	-- the player's own place or points: the footer's one line, beside no button
+	-- the player's own place or points, over the list; hidden until a board exists (the list says so itself)
 	local own = scope:New("TextLabel")({
 		Name = "You",
-		Size = UDim2.fromScale(0, 1),
+		LayoutOrder = 5,
+		Size = UDim2.new(1, 0, 0, 28),
+		Visible = scope:Computed(function(use): boolean
+			return type(use(board)) == "table"
+		end),
 		BackgroundTransparency = 1,
 		Text = you,
 		TextColor3 = Theme.Paper.Text,
@@ -291,12 +295,10 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 		FontFace = Theme.Fonts.BodyBold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
 	})
 
 	return {
 		Scroll = true,
-		Footer = own,
 		Content = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 			line(
@@ -322,9 +324,10 @@ local function BloodMoonWindow(scope: Scope): Window.Parts
 				LayoutOrder = 4,
 				Scroll = true,
 			}),
+			own,
 			scope:New("Frame")({
 				Name = "Rows",
-				LayoutOrder = 5,
+				LayoutOrder = 6,
 				BackgroundTransparency = 1,
 				Size = UDim2.fromScale(1, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,

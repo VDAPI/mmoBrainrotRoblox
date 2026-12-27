@@ -29,7 +29,7 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local PAD = HudStack.LIST_PAD
-local SEAL = 20 -- the chip's medallions (PC; a touch chip 44 tall takes 26)
+local SEAL = 20 -- the chip's medallions (PC, phone; a tablet's chip 72 x 44 takes 26)
 local SEAL_TOUCH = 26
 local SEAL_OVERLAP = 8
 local SEALS_SHOWN = 2
@@ -58,16 +58,18 @@ local function StackChip(scope: Scope): Instance
 	-- the kinds of the first hidden panels (Hud/PanelHeader.KIND_OF; the party strip and the guide have none)
 	local seals = scope:Computed(function(use): { string }
 		local out: { string } = {}
+		-- UI review 2: a phone's chip is 52 wide: one medallion beside the count
+		local most = if use(compact) then 1 else SEALS_SHOWN
 		for _, id in use(hidden) do
 			local kind = PanelHeader.KIND_OF[id]
-			if kind and not table.find(out, kind) and #out < SEALS_SHOWN then
+			if kind and not table.find(out, kind) and #out < most then
 				table.insert(out, kind)
 			end
 		end
 		return out
 	end)
 	local sealSide = scope:Computed(function(use): number
-		return if use(Device.Touch) then SEAL_TOUCH else SEAL
+		return if use(Device.Touch) and not use(compact) then SEAL_TOUCH else SEAL
 	end)
 
 	local button = scope:New("TextButton")({

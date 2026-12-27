@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Device = require(script.Parent.Parent.Parent.Device)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local DragDrop = require(script.Parent.Parent.Parent.DragDrop)
 local EquipFit = require(ReplicatedStorage.Shared.Logic.EquipFit)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -46,14 +47,14 @@ type ItemInstance = Types.ItemInstance
 export type Props = {
 	LayoutOrder: number?,
 	SlotSize: number?, -- default 72
-	Gap: number?, -- default 12
+	Gap: number?, -- default 10
 	Unequip: ((slot: string) -> ())?, -- shows the "Unequip" button for the selected slot
 }
 
 local SLOT = 72
-local GAP = 12
+local GAP = 10
 local HINT_HEIGHT = 22
-local POWER_HEIGHT = 54 -- the power bar: a Caption name over a Body number
+local POWER_HEIGHT = 52 -- the power bar: a Caption name over a Body number
 local DELTA_SIZE = 15 -- the change after a number (Caption)
 
 -- The glyph of an empty slot until its picture loads (P8: a boot, a coat, gloves instead of a skate and a kimono).
@@ -310,13 +311,13 @@ local function Equipment(scope: Scope, props: Props): Instance
 				elseif entry.field == "armor" then "armor"
 				else "maxHp"
 			local v = if type(d) == "table" and type(d.values) == "table" then d.values[key] or 0 else 0
-			local text = tostring(math.floor(v + 0.5))
+			local text = Format.number(math.floor(v + 0.5))
 			local diff = use(change)
 			local delta: number = if diff then (diff :: any)[entry.field] else 0
 			if delta > 0 then
-				return `{text} <font color="{success}" size="{DELTA_SIZE}">+{delta}</font>`
+				return `{text} <font color="{success}" size="{DELTA_SIZE}">+{Format.number(delta)}</font>`
 			elseif delta < 0 then
-				return `{text} <font color="{danger}" size="{DELTA_SIZE}">−{-delta}</font>`
+				return `{text} <font color="{danger}" size="{DELTA_SIZE}">−{Format.number(-delta)}</font>`
 			end
 			return text
 		end)
@@ -376,12 +377,18 @@ local function Equipment(scope: Scope, props: Props): Instance
 
 	local gridHeight = GearSlots.ROWS * slot + (GearSlots.ROWS - 1) * gap
 	local powerTop = gridHeight + gap
-	local hintTop = powerTop + POWER_HEIGHT + 2
+	-- PC: the change, the reason it does not fit and "Unequip" take turns in one row (the character card beside it holds
+	-- the numbers), so the sets under it stay in sight; touch: one under another, the numbers always shown
+	local touch = Fusion.peek(Device.Touch) == true
+	local hintTop = if touch then powerTop + POWER_HEIGHT + 2 else powerTop
+	local unequipTop = if touch then hintTop + HINT_HEIGHT else powerTop
+	local unequipHeight = if props.Unequip and touch then Theme.Size.ButtonHeightSmall else 0
+	local height = powerTop + POWER_HEIGHT + (if touch then 2 + HINT_HEIGHT + unequipHeight else 0)
 
 	return scope:New("Frame")({
 		Name = "Equipment",
 		LayoutOrder = props.LayoutOrder,
-		Size = UDim2.new(1, 0, 0, hintTop + HINT_HEIGHT + (if props.Unequip then Theme.Size.ButtonHeightSmall else 0)),
+		Size = UDim2.new(1, 0, 0, height),
 		BackgroundTransparency = 1,
 		[Children] = {
 			-- P1: the character between the slot columns, four rows high (the backpack stands under it)
@@ -396,6 +403,9 @@ local function Equipment(scope: Scope, props: Props): Instance
 				Position = UDim2.fromOffset(0, powerTop),
 				Size = UDim2.new(1, 0, 0, POWER_HEIGHT),
 				BackgroundTransparency = 1,
+				Visible = scope:Computed(function(use): boolean
+					return touch or (use(change) ~= nil and use(hintText) == "" and use(selectedSlot) == nil)
+				end),
 				[Children] = {
 					scope:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
@@ -419,7 +429,7 @@ local function Equipment(scope: Scope, props: Props): Instance
 			if props.Unequip
 				then Button(scope, {
 					Name = "Unequip",
-					Position = UDim2.fromOffset(0, hintTop + HINT_HEIGHT),
+					Position = UDim2.fromOffset(0, unequipTop),
 					Size = UDim2.new(1, 0, 0, Theme.Size.ButtonHeightSmall),
 					Text = Text.T(scope, "inventory.action.unequip"),
 					TextSize = Theme.TextSize.Small,

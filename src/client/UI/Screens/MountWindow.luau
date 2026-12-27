@@ -100,7 +100,9 @@ end
 local function sourceText(use: Fusion.Use, def: MountData.MountDef): string
 	if def.source == "boss" and def.boss then
 		local boss = Bosses.get(def.boss)
-		return Text.get(use, "mount.source.boss", { boss = if boss then Text.get(use, boss.nameKey) else def.boss })
+		-- the boss's first name ("Grimrok, Wódz Goblinów" was cut on every row)
+		local name = if boss then Text.get(use, boss.nameKey) else def.boss
+		return Text.get(use, "mount.source.boss", { boss = string.match(name, "^[^,]+") or name })
 	elseif def.source == "quest" then
 		return Text.get(use, "mount.source.quest")
 	elseif def.source == "premium" then
@@ -166,14 +168,23 @@ local function MountWindow(scope: Scope, props: Props): Fusion.Child
 	end
 	local picked = scope:Value(nil :: string?)
 
-	-- The mount shown on the right: the picked one, else the active one, else nothing.
+	-- The mount shown on the right: the picked one, else the active one, else the first of the list.
 	local selected = scope:Computed(function(use): string?
 		local id = use(picked)
 		if id and MountData.get(id) then
 			return id
 		end
-		local active = Mounts.activeOf(use(mounts))
-		return active
+		local state = use(mounts)
+		local first = Mounts.activeOf(state) or (ownedList(state)[1] or {} :: any).id
+		if first then
+			return first
+		end
+		for _, def in MountData.list do
+			if Mounts.isObtainable(def, premiumOnSale) then
+				return def.id
+			end
+		end
+		return nil
 	end)
 	local ownedLevel = scope:Computed(function(use): number?
 		local id = use(selected)

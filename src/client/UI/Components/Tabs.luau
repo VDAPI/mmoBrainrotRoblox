@@ -396,6 +396,9 @@ local function Tabs(scope: Scope, props: Props): Instance
 	-- ‹ / › while tabs stand past that edge of the strip.
 	local function chevron(right: boolean): Instance
 		local shown = scope:Computed(function(use): boolean
+			if #props.Tabs < 2 then
+				return false
+			end
 			local from = use(stripPos).X
 			local to = from + use(stripSize).X
 			if right then

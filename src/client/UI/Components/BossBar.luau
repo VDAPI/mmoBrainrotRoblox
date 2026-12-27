@@ -22,6 +22,7 @@ local Bar = require(script.Parent.Bar)
 local BossCast = require(ReplicatedStorage.Shared.Logic.BossCast)
 local Bosses = require(ReplicatedStorage.Shared.Data.Bosses)
 local CastLine = require(script.Parent.CastLine)
+local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local Medallion = require(script.Parent.Medallion)
@@ -151,6 +152,10 @@ local function BossBar(scope: Scope, props: Props): Instance
 	end)
 	local share = scope:Computed(function(use): number
 		return math.clamp(use(hp) / use(maxHp), 0, 1)
+	end)
+	local percent = scope:Computed(function(use): string
+		local s = use(share)
+		return `{if s > 0 then math.max(1, math.floor(s * 100 + 0.5)) else 0}%`
 	end)
 	local enraged = scope:Computed(function(use): boolean
 		local b = use(boss)
@@ -345,7 +350,11 @@ local function BossBar(scope: Scope, props: Props): Instance
 			scope:New("Frame")({
 				Name = "Plate",
 				Position = at("plate"),
-				Size = sized("plate"),
+				-- UI review 2: no empty row under the bar while nothing is cast
+				Size = scope:Computed(function(use): UDim2
+					local b = use(layout).plate
+					return UDim2.fromOffset(b.w, if use(cast) then b.h else math.min(b.h, TargetHud.BOSS_PLATE_IDLE))
+				end),
 				BackgroundColor3 = Theme.Iron.Surface,
 				BackgroundTransparency = Theme.HudAlpha,
 				ZIndex = 1,
@@ -445,7 +454,7 @@ local function BossBar(scope: Scope, props: Props): Instance
 				Size = sized("bar", -60),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
-					return `{math.floor(use(hp))} / {math.floor(use(maxHp))}`
+					return `{Format.number(math.floor(use(hp)))} / {Format.number(math.floor(use(maxHp)))}`
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Tiny,
@@ -466,10 +475,7 @@ local function BossBar(scope: Scope, props: Props): Instance
 					return UDim2.fromOffset(60, use(layout).bar.h)
 				end),
 				BackgroundTransparency = 1,
-				Text = scope:Computed(function(use): string
-					local s = use(share)
-					return `{if s > 0 then math.max(1, math.floor(s * 100 + 0.5)) else 0}%`
-				end),
+				Text = percent,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Tiny,
 				TextColor3 = Theme.Iron.Text,
@@ -628,7 +634,7 @@ local function BossBar(scope: Scope, props: Props): Instance
 				Size = UDim2.new(1, -(12 + STRIP_CLOCK), 1, 0),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
-					return `{use(name)} · {use(phaseText)}`
+					return `{use(percent)} · {use(name)} · {use(phaseText)}`
 				end),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Tiny,

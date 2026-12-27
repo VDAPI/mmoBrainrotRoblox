@@ -177,10 +177,10 @@ PhoneHud.NAVBAR_WIDTH = 236
 PhoneHud.PANEL_WIDTH = PhoneHud.STACK_WIDTH - PhoneHud.CHIP.w - 6
 PhoneHud.TRACKER_WIDTH = PhoneHud.PANEL_WIDTH
 -- HUD R02 uklad-2 (WPISY grupa, P5): four `PARTY_TILE` tiles, no "+N" tile (a party holds four others), the strip as
--- wide as before (209, inside PANEL_WIDTH).
+-- wide as fits PANEL_WIDTH (208 of 210).
 PhoneHud.PARTY_TILES = 4
-PhoneHud.PARTY_TILE = 50
-PhoneHud.PARTY_GAP = 3
+PhoneHud.PARTY_TILE = 49
+PhoneHud.PARTY_GAP = 4
 PhoneHud.PARTY_MORE = 0
 PhoneHud.PARTY_WIDTH = PhoneHud.PARTY_TILES * PhoneHud.PARTY_TILE
 	+ (PhoneHud.PARTY_TILES - 1) * PhoneHud.PARTY_GAP

@@ -30,6 +30,7 @@ TargetHud.LOW_H = 50
 -- between them; at 66 tall (Logic/HudZones.FRAME_PC.target) they fill it.
 TargetHud.MEDAL_MAX = 64
 TargetHud.NAME_H = 20
+TargetHud.NAME2_H = 38 -- a name in two lines of Caption (the display face is 1.26 tall)
 TargetHud.BAR_H = 17
 TargetHud.CAST_H = 16
 TargetHud.GAP = 3
@@ -40,6 +41,7 @@ TargetHud.LOW_BAR_H = 15
 TargetHud.BOSS_MEDAL = 72
 TargetHud.BOSS_CLOCK = 56
 TargetHud.BOSS_PLATE_TOP = 12
+TargetHud.BOSS_PLATE_IDLE = 54 -- the plate's height while the boss casts nothing (UI review 2: no empty row)
 TargetHud.BOSS_NAME_H = 20
 TargetHud.BOSS_BAR_H = 20
 TargetHud.BOSS_CAST_H = 16
@@ -63,7 +65,8 @@ export type FrameLayout = {
 	cast: Box,
 }
 
-function TargetHud.frame(w: number, h: number): FrameLayout
+-- `longName`: the name needs a second line; only a tall frame (a phone's) has the room, a lower one keeps one line.
+function TargetHud.frame(w: number, h: number, longName: boolean?): FrameLayout
 	if h < TargetHud.LOW_H then
 		local side = math.max(0, h - 4)
 		local x = 2 + side + 6
@@ -82,15 +85,17 @@ function TargetHud.frame(w: number, h: number): FrameLayout
 	local mx = 4
 	local x = mx + side + 8
 	local cw = w - x - 8
-	local rows = TargetHud.NAME_H + TargetHud.BAR_H + TargetHud.CAST_H + 2 * TargetHud.GAP
-	local top = math.max(3, math.floor((h - rows) / 2))
-	local barTop = top + TargetHud.NAME_H + TargetHud.GAP
+	local rest = TargetHud.BAR_H + TargetHud.CAST_H + 2 * TargetHud.GAP
+	local nameH = if longName and h >= TargetHud.NAME2_H + rest then TargetHud.NAME2_H else TargetHud.NAME_H
+	local rows = nameH + rest
+	local top = math.max(1, math.floor((h - rows) / 2))
+	local barTop = top + nameH + TargetHud.GAP
 	return {
 		low = false,
 		-- the medallion a little over the middle: its level plaque hangs on its bottom rim
 		medal = box(mx, math.max(2, math.floor((h - side) / 2) - 2), side, side),
 		plaque = true,
-		name = box(x, top, cw, TargetHud.NAME_H),
+		name = box(x, top, cw, nameH),
 		bar = box(x, barTop, cw, TargetHud.BAR_H),
 		cast = box(x, barTop + TargetHud.BAR_H + TargetHud.GAP, cw, TargetHud.CAST_H),
 	}

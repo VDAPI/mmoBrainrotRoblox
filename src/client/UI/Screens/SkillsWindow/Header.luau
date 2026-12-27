@@ -28,6 +28,8 @@ local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local PathView = require(ReplicatedStorage.Shared.Logic.PathView)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillPools = require(ReplicatedStorage.Shared.Logic.SkillPools)
+local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
+local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Parent.Theme)
@@ -39,10 +41,12 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local Header = {}
 
 Header.HEIGHT = 44
-Header.HEIGHT_TOUCH = 52
+Header.HEIGHT_TOUCH = 46
 
 local CONFIRM_W = 150
 local CANCEL_W = 100
+local SUGGEST_W = 150
+local RESET_W = 150
 local SET_W = 80 -- the set switch's buttons here ("Zestaw 1", "Kopiuj"), 96 elsewhere
 
 function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): Instance
@@ -79,6 +83,35 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 			if not view or not def then
 				return out
 			end
+			-- "Spend as the pool suggests" and "Reset" (free below Progression.freeRespecLevel or with respecFree; S138:
+			-- else with a Scroll of Skill Renewal in the backpack) beside the set switch: the tree keeps the row
+			local free = c.respecFree == true or c.level < Progression.freeRespecLevel
+			local inventory = use(ctx.inventory)
+			local scrolls = if type(inventory) == "table" then Inventory.count(inventory, "scroll_skillreset") else 0
+			table.insert(
+				out,
+				Button(s, {
+					LayoutOrder = 2,
+					Size = UDim2.fromOffset(SUGGEST_W, buttonHeight),
+					Variant = "secondary",
+					TextSize = Theme.TextSize.Small,
+					Text = Text.get(use, "skills.points.suggest"),
+					Disabled = view.free <= 0,
+					OnClick = actions.suggest,
+				})
+			)
+			table.insert(
+				out,
+				Button(s, {
+					LayoutOrder = 3,
+					Size = UDim2.fromOffset(RESET_W, buttonHeight),
+					Variant = "ghost",
+					TextSize = Theme.TextSize.Small,
+					Text = Text.get(use, if free then "skills.points.resetFree" else "skills.points.resetScroll"),
+					Disabled = not free and scrolls < 1,
+					OnClick = actions.resetSkills,
+				})
+			)
 			-- audit R01 P5 (2026-12-16): the free points stand only on the tab ("+N", TabBar), not here again
 			-- the reservation and its buttons (PC; the phone pins them to the bottom)
 			if view.reserved > 0 and not touch then

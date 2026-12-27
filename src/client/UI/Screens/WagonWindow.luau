@@ -383,7 +383,7 @@ local function routeMap(
 					Size = UDim2.fromOffset(size, size),
 					BackgroundColor3 = color,
 					BackgroundTransparency = if open or isHere then 0 else 0.4,
-					ZIndex = 3,
+					ZIndex = if isHere then 4 else 3, -- its name over the other dots
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
 						s:New("UIStroke")({ Color = Theme.Paper.Sunken, Thickness = Theme.Stroke.Normal }),
@@ -398,7 +398,8 @@ local function routeMap(
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Small,
 								TextColor3 = Theme.Accent.Top,
-								TextStrokeTransparency = 0.4,
+								TextStrokeColor3 = Theme.Paper.Sunken,
+								TextStrokeTransparency = 0,
 								ZIndex = 4,
 							})
 							else nil :: any,
@@ -769,7 +770,11 @@ local function WagonWindow(scope: Scope, props: Props): Window.Parts
 		scope:New("TextLabel")({
 			Name = "Duration",
 			LayoutOrder = 1,
-			Visible = onWagon,
+			-- only for a ride: nothing to say without a destination
+			Visible = scope:Computed(function(use): boolean
+				local r = use(chosenRow)
+				return use(onWagon) and r ~= nil and not r.here
+			end),
 			Size = UDim2.fromOffset(170, Theme.Size.ButtonHeight),
 			BackgroundTransparency = 1,
 			Text = Text.T(scope, "wagon.duration", { seconds = Outposts.FADE_SECONDS }),

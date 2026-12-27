@@ -28,6 +28,7 @@
 -- Cleric near the body (`death.cleric`) shows in the cleric strip with "Wait" (DeathWait). Keys 1 / 2 only once the
 -- countdown is over (a skill key pressed a moment before death never picks a place).
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -45,6 +46,7 @@ local KillerCard = require(script.Parent.KillerCard)
 local InfoLine = require(script.Parent.Parent.Parent.Components.InfoLine)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local Net = require(ReplicatedStorage.Shared.Net)
+local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
@@ -61,13 +63,18 @@ local peek = Fusion.peek
 type Scope = Fusion.Scope<typeof(Fusion)>
 type UsedAs<T> = Fusion.UsedAs<T>
 
--- Base sizes (HUD units at the base resolution): head + GAP + plate = HudZones.DEATH.h (440).
+-- Base sizes (HUD units at the base resolution): head + GAP + plate fit HudZones.DEATH.h. UI review 2: the plate is as
+-- tall as what it shows (`plateH`); a phone draws two columns (HudZones.deathPhone: the head left, the plate right)
+-- with taller tiles, so its texts keep their size.
 local CARD_W = 400
 local HEAD_H = 196 -- ring, countdown, title, ornament, killer line, finishing blow
-local PLATE_H = 236 -- the iron plate with the cleric line, tiles, skip button and footer
 local GAP = 8
 local RING = 80 -- merge: 96 before the finishing blow's line
 local TILE_H = 58
+local TILE_PHONE = 64 -- >= 44 pt at HudZones.deathPhone's smallest scale
+local PLATE_PAD = 14 -- the plate's body from its edges
+local PLATE_ROW = 8 -- between its rows
+local WHERE_H, FOOTER_H, REVIVER_H, HINT_H = 20, 24, 42, 20
 local Z = 52
 
 -- Family A colours of this screen (cold navy dusk, silver title, amber accents; no red), from Theme roles.
@@ -132,6 +139,24 @@ local function greyWorld(on: boolean)
 			end
 		end)
 	end
+end
+
+-- The dimmed world's shade (P4): cold navy, darker at the top and bottom.
+local SHADE = 0.2
+local function shadeGradient(scope: Scope): Instance
+	return scope:New("UIGradient")({
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, NAVY_SHADE),
+			ColorSequenceKeypoint.new(0.5, NAVY_MID),
+			ColorSequenceKeypoint.new(1, NAVY_SHADE),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.5, 0.12), -- the HUD under the content stays in the dark
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+	})
 end
 
 -- Countdown ring ------------------------------------------------------------------------------------------------
@@ -399,7 +424,7 @@ local function tile(scope: Scope, props: TileProps): Instance
 	return scope:New("TextButton")({
 		Name = props.Name,
 		LayoutOrder = props.LayoutOrder,
-		Size = UDim2.new(0.5, -4, 0, TILE_H),
+		Size = UDim2.new(0.5, -4, 1, 0),
 		AutoButtonColor = false,
 		Text = "",
 		BackgroundColor3 = scope:Computed(function(use): Color3
@@ -463,7 +488,7 @@ local function tile(scope: Scope, props: TileProps): Instance
 			}),
 			label(scope, {
 				Name = "Title",
-				Position = UDim2.fromOffset(0, 11),
+				Position = UDim2.new(0, 0, 0.5, -19),
 				Size = UDim2.new(1, 0, 0, 22),
 				Text = props.Title,
 				FontFace = Theme.Fonts.BodyBold,
@@ -477,7 +502,7 @@ local function tile(scope: Scope, props: TileProps): Instance
 			}),
 			label(scope, {
 				Name = "Sub",
-				Position = UDim2.fromOffset(0, 33),
+				Position = UDim2.new(0, 0, 0.5, 4),
 				Size = UDim2.new(1, 0, 0, 18),
 				Text = props.Sub,
 				TextSize = Theme.TextSize.Tiny,
@@ -497,6 +522,7 @@ export type Props = {
 
 local function DeathScreen(scope: Scope, props: Props?): Instance
 	local openShop = props and props.OpenShop
+	local compact = PhoneLayout.Compact
 	local death = State.Value({ "death" })
 	local shards = State.Value({ "account", "dragonShards" })
 	local gold = State.Value({ "character", "gold" })
@@ -757,7 +783,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			countdownRing(scope, share),
 			label(scope, {
 				Name = "Countdown",
-				LayoutOrder = 2,
+				LayoutOrder = 3,
 				Size = UDim2.new(1, 0, 0, 24),
 				Text = scope:Computed(function(use): string
 					if use(waiting) then
@@ -776,7 +802,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			}),
 			label(scope, {
 				Name = "Title",
-				LayoutOrder = 3,
+				LayoutOrder = 2,
 				Size = UDim2.new(1, 0, 0, 36),
 				Text = Text.T(scope, "death.fallen"),
 				FontFace = Theme.Fonts.Display,
@@ -858,7 +884,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local reviverStrip = scope:New("Frame")({
 		Name = "Reviver",
 		LayoutOrder = 1,
-		Size = UDim2.new(1, 0, 0, 42),
+		Size = UDim2.new(1, 0, 0, REVIVER_H),
 		BackgroundColor3 = NAVY_MID,
 		BackgroundTransparency = 0.1,
 		Visible = scope:Computed(function(use): boolean
@@ -943,7 +969,9 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 	local tiles = scope:New("Frame")({
 		Name = "Tiles",
 		LayoutOrder = 3,
-		Size = UDim2.new(1, 0, 0, TILE_H),
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, 0, 0, if use(compact) then TILE_PHONE else TILE_H)
+		end),
 		BackgroundTransparency = 1,
 		ZIndex = Z,
 		[Children] = {
@@ -1050,10 +1078,32 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		end,
 	})
 
+	-- the plate's height: its rows on the screen now
+	local plateH = scope:Computed(function(use): number
+		local h = 2 * PLATE_PAD
+			+ WHERE_H
+			+ PLATE_ROW
+			+ (if use(compact) then TILE_PHONE else TILE_H)
+			+ PLATE_ROW
+			+ FOOTER_H
+		if use(cleric) ~= nil then
+			h += REVIVER_H + PLATE_ROW
+		end
+		if use(canSkip) then
+			h += Theme.Size.MinTouch + PLATE_ROW -- "Rise now" or the VIP's free one
+		elseif use(counting) and use(moonBlocked) then
+			h += HINT_H + PLATE_ROW
+		end
+		return h
+	end)
 	local plate = scope:New("Frame")({
 		Name = "Plate",
 		LayoutOrder = 3,
-		Size = UDim2.new(1, 0, 0, PLATE_H),
+		Size = scope:Computed(function(use): UDim2
+			local h = use(plateH)
+			local P = HudZones.DEATH_PHONE
+			return if use(compact) then UDim2.new(1 - P.split, -P.gap, 0, h) else UDim2.new(1, 0, 0, h)
+		end),
 		BackgroundColor3 = Theme.Plain,
 		BackgroundTransparency = 0.04,
 		BorderSizePixel = 0,
@@ -1084,22 +1134,22 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 			Wood.rivet(scope, { Position = UDim2.new(1, -9, 1, -9), Size = 7, ZIndex = Z + 1 }),
 			scope:New("Frame")({
 				Name = "Body",
-				Position = UDim2.fromOffset(16, 14),
-				Size = UDim2.new(1, -32, 1, -26),
+				Position = UDim2.fromOffset(16, PLATE_PAD),
+				Size = UDim2.new(1, -32, 1, -2 * PLATE_PAD),
 				BackgroundTransparency = 1,
 				ZIndex = Z,
 				[Children] = {
 					scope:New("UIListLayout")({
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						HorizontalAlignment = Enum.HorizontalAlignment.Center,
-						VerticalAlignment = Enum.VerticalAlignment.Bottom,
-						Padding = UDim.new(0, 6),
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, PLATE_ROW),
 					}),
 					reviverStrip,
 					label(scope, {
 						Name = "Where",
 						LayoutOrder = 2,
-						Size = UDim2.new(1, 0, 0, 20),
+						Size = UDim2.new(1, 0, 0, WHERE_H),
 						Text = Text.T(scope, "death.where"),
 						FontFace = Theme.Fonts.Display,
 						TextSize = Theme.TextSize.Small,
@@ -1111,7 +1161,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 					label(scope, {
 						Name = "BloodMoonHint",
 						LayoutOrder = 4,
-						Size = UDim2.new(1, 0, 0, 20),
+						Size = UDim2.new(1, 0, 0, HINT_H),
 						Visible = scope:Computed(function(use): boolean
 							return use(counting) and use(moonBlocked)
 						end),
@@ -1122,7 +1172,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 					scope:New("Frame")({
 						Name = "Footer",
 						LayoutOrder = 5,
-						Size = UDim2.new(1, 0, 0, 22),
+						Size = UDim2.new(1, 0, 0, FOOTER_H),
 						BackgroundTransparency = 1,
 						ZIndex = Z,
 						[Children] = {
@@ -1191,33 +1241,67 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		Position = UDim2.fromScale(0.5, 0.5),
 		-- phones: 92% of the width, at most DEATH.w; P7: taller by the killer's card
 		Size = scope:Computed(function(use): UDim2
+			if use(compact) then
+				return UDim2.fromOffset(HudZones.DEATH_PHONE.w, HudZones.DEATH_PHONE.h)
+			end
 			return UDim2.new(DEATH.share, 0, 0, HudZones.deathHeight(use(hasCard)))
 		end),
 		BackgroundTransparency = 1,
 		ZIndex = Z - 1,
 		[Children] = {
-			scope:New("UISizeConstraint")({ MaxSize = Vector2.new(DEATH.w, math.huge) }),
+			scope:New("UISizeConstraint")({
+				MaxSize = scope:Computed(function(use): Vector2
+					return Vector2.new(if use(compact) then HudZones.DEATH_PHONE.w else DEATH.w, math.huge)
+				end),
+			}),
 			-- inside the layer, DEATH.edge px from its edges, shrinking on a short one
 			scope:New("UIScale")({
 				Scale = scope:Computed(function(use): number
 					local size: Vector2 = use(Scale.HudSize)
+					if use(compact) then
+						local _, _, _, k = HudZones.deathPhone(size.X, size.Y)
+						return k
+					end
 					return HudZones.deathScale(size.Y, use(hasCard))
 				end),
 			}),
 			scope:New("UIListLayout")({
+				FillDirection = scope:Computed(function(use): Enum.FillDirection
+					return if use(compact) then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+				end),
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				HorizontalAlignment = Enum.HorizontalAlignment.Center,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
-				Padding = UDim.new(0, GAP),
+				Padding = scope:Computed(function(use): UDim
+					return UDim.new(0, if use(compact) then HudZones.DEATH_PHONE.gap else GAP)
+				end),
 			}),
-			head,
-			KillerCard(scope, {
-				LayoutOrder = 2,
-				Card = pvpDeath,
-				Shown = hasCard,
-				OnIgnore = function()
-					ignored:set(true)
-				end,
+			-- the head and, after a PvP death, the killer's card: over the plate, on a phone its left column
+			scope:New("Frame")({
+				Name = "Who",
+				LayoutOrder = 1,
+				Size = scope:Computed(function(use): UDim2
+					local h = HEAD_H + (if use(hasCard) then DEATH.card else 0)
+					return UDim2.new(if use(compact) then HudZones.DEATH_PHONE.split else 1, 0, 0, h)
+				end),
+				BackgroundTransparency = 1,
+				ZIndex = Z - 1,
+				[Children] = {
+					scope:New("UIListLayout")({
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						Padding = UDim.new(0, GAP),
+					}),
+					head,
+					KillerCard(scope, {
+						LayoutOrder = 2,
+						Card = pvpDeath,
+						Shown = hasCard,
+						OnIgnore = function()
+							ignored:set(true)
+						end,
+					}),
+				},
 			}),
 			plate,
 		},
@@ -1250,7 +1334,49 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		end
 	end)
 
-	return scope:New("Frame")({
+	-- UI review 2: a phone's layer ends at its notch and home bar, the world stayed bright beside it: the same shade over
+	-- both side strips, in a gui of its own over the whole screen
+	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local screenW = scope:Value(0)
+	local safe = scope:Value(Vector2.zero) -- the HUD layer's left edge from the screen's, its width (real pixels)
+	local function edge(right: boolean): Instance
+		return scope:New("Frame")({
+			Name = if right then "Right" else "Left",
+			AnchorPoint = Vector2.new(if right then 1 else 0, 0),
+			Position = UDim2.fromScale(if right then 1 else 0, 0),
+			Size = scope:Computed(function(use): UDim2
+				local at: Vector2 = use(safe)
+				local w = if right then use(screenW) - at.X - at.Y else at.X
+				return UDim2.new(0, math.max(0, math.ceil(w)), 1, 0)
+			end),
+			BackgroundColor3 = Theme.Plain,
+			BackgroundTransparency = SHADE,
+			BorderSizePixel = 0,
+			[Children] = shadeGradient(scope),
+		})
+	end
+	local layer: GuiObject
+	local edges: ScreenGui
+	local function measure()
+		if layer and edges then
+			safe:set(Vector2.new(layer.AbsolutePosition.X - edges.AbsolutePosition.X, layer.AbsoluteSize.X))
+			screenW:set(edges.AbsoluteSize.X)
+		end
+	end
+	edges = scope:New("ScreenGui")({
+		Name = "Vaelthorn_DeathEdges",
+		Parent = playerGui,
+		DisplayOrder = 1, -- the HUD's (Controllers/UIController)
+		IgnoreGuiInset = true,
+		ScreenInsets = Enum.ScreenInsets.None,
+		ResetOnSpawn = false,
+		Enabled = scope:Computed(function(use): boolean
+			return use(shown) and use(compact)
+		end),
+		[Children] = { edge(false), edge(true) },
+	}) :: ScreenGui
+
+	layer = scope:New("Frame")({
 		Name = "DeathScreen",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
@@ -1264,27 +1390,19 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Position = UDim2.fromScale(0, 1),
 				Size = Scale.CoverSize,
 				BackgroundColor3 = Theme.Plain,
-				BackgroundTransparency = 0.3,
+				BackgroundTransparency = SHADE,
 				BorderSizePixel = 0,
-				[Children] = {
-					scope:New("UIGradient")({
-						Rotation = 90,
-						Color = ColorSequence.new({
-							ColorSequenceKeypoint.new(0, NAVY_SHADE),
-							ColorSequenceKeypoint.new(0.5, NAVY_MID),
-							ColorSequenceKeypoint.new(1, NAVY_SHADE),
-						}),
-						Transparency = NumberSequence.new({
-							NumberSequenceKeypoint.new(0, 0),
-							NumberSequenceKeypoint.new(0.5, 0.35),
-							NumberSequenceKeypoint.new(1, 0),
-						}),
-					}),
-				},
+				[Children] = shadeGradient(scope),
 			}),
 			content,
 		},
-	})
+	}) :: GuiObject
+	for _, property in { "AbsolutePosition", "AbsoluteSize" } do
+		table.insert(scope, layer:GetPropertyChangedSignal(property):Connect(measure))
+	end
+	measure()
+	scope:Observer(shown):onChange(measure)
+	return layer
 end
 
 return DeathScreen

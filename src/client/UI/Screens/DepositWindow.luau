@@ -436,28 +436,22 @@ local function DepositWindow(scope: Scope, props: Props?): Fusion.Child
 						end),
 						OnClick = stackAll,
 					}),
-					LeadIcon(
-						scope,
-						Button(scope, {
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.fromScale(1, 0.5),
-							Size = UDim2.new(0.5, -4, 0, Theme.Size.MinTouch),
-							TextSize = Theme.TextSize.Small,
-							Visible = scope:Computed(function(use): boolean
-								return use(nextPrice) ~= nil
-							end),
-							Text = scope:Computed(function(use): string
-								-- a wide button (half the window) with the price in its text: longer than a button's cap (UI-ZASADY §2)
-								local line = Text.get(use, "deposit.upgrade", {
-									slots = Config.Deposit.upgradeSlots,
-									price = Format.number(use(nextPrice) or 0),
-								})
-								return `{line}`
-							end),
-							OnClick = upgrade,
-						}),
-						{ Key = UiArt.hudIcon("unlock"), Glyph = "■", Side = 20 }
-					),
+					Button(scope, {
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.fromScale(1, 0.5),
+						Size = UDim2.new(0.5, -4, 0, Theme.Size.MinTouch),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						Visible = scope:Computed(function(use): boolean
+							return use(nextPrice) ~= nil
+						end),
+						Text = Text.T(scope, "deposit.upgrade", { n = Config.Deposit.upgradeSlots }),
+						Price = scope:Computed(function(use): string?
+							return Format.number(use(nextPrice) or 0)
+						end),
+						PriceCurrency = "gold",
+						OnClick = upgrade,
+					}),
 				},
 			}),
 			-- the account's gold
@@ -473,23 +467,27 @@ local function DepositWindow(scope: Scope, props: Props?): Fusion.Child
 						Color = Theme.Paper.Rule,
 						Thickness = Theme.Stroke.Thin,
 					}),
-					scope:New("TextLabel")({
-						Position = UDim2.fromOffset(12, 0),
-						Size = UDim2.new(1, -260, 1, 0),
-						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							return Text.get(
-								use,
-								"deposit.gold",
-								{ gold = Format.number(tonumber(use(depositGold)) or 0) }
-							)
-						end),
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Body,
-						TextColor3 = Theme.Brass.Bright,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextTruncate = Enum.TextTruncate.AtEnd,
-					}),
+					LeadIcon(
+						scope,
+						scope:New("TextLabel")({
+							Position = UDim2.fromOffset(12, 0),
+							Size = UDim2.new(1, -260, 1, 0),
+							BackgroundTransparency = 1,
+							Text = scope:Computed(function(use): string
+								return Text.get(
+									use,
+									"deposit.gold",
+									{ gold = Format.number(tonumber(use(depositGold)) or 0) }
+								)
+							end),
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Body,
+							TextColor3 = Theme.Brass.Bright,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+						}),
+						{ Currency = "gold" }
+					),
 					goldButton("deposit.gold.in", -128, true, nil),
 					goldButton(
 						"deposit.gold.out",

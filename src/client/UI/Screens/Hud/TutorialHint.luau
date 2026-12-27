@@ -16,6 +16,7 @@ local Button = require(script.Parent.Parent.Parent.Components.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudAnchors = require(script.Parent.Parent.Parent.HudAnchors)
 local Text = require(script.Parent.Parent.Parent.Text)
+local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -156,7 +157,7 @@ local function TutorialHint(scope: Scope, props: Props): Api
 								BackgroundTransparency = 1,
 								Text = scope:Computed(function(use): string
 									local v = view(use)
-									return if v then string.upper(v.caption) else ""
+									return if v then TextCase.upper(v.caption) else ""
 								end),
 								FontFace = Theme.Fonts.BodyBold,
 								TextSize = Theme.TextSize.Caption,

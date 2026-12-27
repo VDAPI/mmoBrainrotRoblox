@@ -44,6 +44,7 @@ local CutsceneController: any
 local NavController: any
 
 local CARD_ART = UiArt.hudIcon("gift")
+local PLAIN_H = 116 -- the card without a gift row (Hud/EntryCard: title, line, buttons)
 local CARD_SECONDS = 20
 local SLOT = 36
 
@@ -165,6 +166,7 @@ function ReturningController.ShowWelcome(): Notify.Handle?
 		else nil
 	return Notify.card({
 		class = "welcome",
+		h = if gift then nil else PLAIN_H,
 		art = CARD_ART,
 		title = title,
 		line = line,

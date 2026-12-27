@@ -186,7 +186,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 	local enter = Button(scope, {
 		Name = "Enter",
 		LayoutOrder = 2,
-		Size = UDim2.fromOffset(260, Theme.Size.ButtonHeight),
+		Size = UDim2.fromOffset(240, Theme.Size.ButtonHeight),
 		Variant = "primary",
 		Text = scope:Computed(function(use): string
 			local data = use(info)
@@ -372,7 +372,7 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 	local find = Button(scope, {
 		Name = "FindParty",
 		LayoutOrder = 1,
-		Size = UDim2.fromOffset(220, Theme.Size.ButtonHeight),
+		Size = UDim2.fromOffset(176, Theme.Size.ButtonHeight), -- with "Wejdź" and the gap within the small window's 426
 		Variant = "secondary",
 		Visible = props.FindParty ~= nil,
 		Text = Text.T(scope, "dungeon.findParty"),

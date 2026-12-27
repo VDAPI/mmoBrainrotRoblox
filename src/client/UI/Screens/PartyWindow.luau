@@ -573,6 +573,7 @@ local function PartyWindow(scope: Scope, options: Options): Fusion.Child
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ScrollBarThickness = 6,
+			ScrollBarImageColor3 = Theme.Paper.Label,
 			[Children] = {
 				scope:New("UIListLayout")({
 					SortOrder = Enum.SortOrder.LayoutOrder,

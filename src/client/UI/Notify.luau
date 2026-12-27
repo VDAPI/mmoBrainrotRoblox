@@ -58,6 +58,7 @@ export type Spec = {
 	deadline: number?,
 	crossServer: boolean?,
 	windowWaits: boolean?,
+	clear: boolean?, -- only where it covers no open window (a window's hint; with no such place it waits and drops)
 	wait: number?,
 	hold: (number | boolean)?,
 	penalty: boolean?, -- a prompt whose silence costs something (the arena's offer): first among the prompts
@@ -307,6 +308,10 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 		return a.order < b.order
 	end)
 	ctx.card = if cardEntry then cardKind(cardEntry) else nil
+	if cardEntry then
+		local _, h = sizeOf(cardEntry, false, zoneWidth)
+		ctx.cardH = h
+	end
 	ctx.bark = barkEntry ~= nil
 	-- where the band is too short for all of them, the lowest of them waits (a prompt never waits for a toast)
 	local placed: TopBand.Placed
@@ -314,7 +319,14 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 		local items: { TopBand.Item } = {}
 		for _, e in band do
 			local w, h = sizeOf(e, phone, zoneWidth)
-			table.insert(items, { id = tostring(e.id), w = w, h = h })
+			local spec = specs[e.id]
+			table.insert(items, {
+				id = tostring(e.id),
+				w = w,
+				h = h,
+				toast = e.kind == "toast",
+				clear = spec ~= nil and spec.clear == true,
+			})
 		end
 		ctx.items = items
 		placed = TopBand.slots(ctx)
@@ -450,7 +462,7 @@ end
 local function context(now: number, room: { [string]: number }?): NoticeQueue.Context
 	return {
 		combat = now < combatUntil,
-		window = Fusion.peek(HudCover.Open),
+		window = Fusion.peek(HudCover.Open) or #Fusion.peek(HudCover.Modals) > 0,
 		room = room,
 		-- final UI review 2026-11-10: while the death screen shows, what waits keeps its time (Logic/NoticeQueue)
 		paused = Fusion.peek(HudCover.Dead),
@@ -671,6 +683,7 @@ export type Card = {
 	details: (() -> ())?, -- 'Szczegóły': the full view (Notify.details)
 	action: { text: string, run: () -> () }?, -- a second button (the better item's "Załóż")
 	build: ((s: Scope, live: Live) -> Instance)?, -- its own look on PC (the better item's card with its icon)
+	h: number?, -- its height on PC with its own look, else its kind's
 	gone: (() -> ())?,
 }
 
@@ -963,7 +976,7 @@ function Notify.card(card: Card): Handle?
 				-- takes the room that is left
 				s:New("Frame")({
 					Name = "Texts",
-					Size = UDim2.new(1, 0, 1, -(Theme.Size.MinTouch + 6)),
+					Size = UDim2.new(1, 0, 1, -(if #buttons > 0 then Theme.Size.MinTouch + 6 else 0)),
 					BackgroundTransparency = 1,
 					[Children] = {
 						s:New("UIListLayout")({
@@ -1014,14 +1027,31 @@ function Notify.card(card: Card): Handle?
 		elseif card.class == "bossReward" then "bossReward"
 		elseif card.class == "legendary" then "legend"
 		else "fight"
+	-- UI review 2: a plain card is as tall as its texts and its button row, not its kind's tallest
+	local plain = math.huge
+	if not card.build then
+		local inner = HudZones.CARD_W - Theme.Padding.Medium - Theme.Padding.Small
+		local lead = if card.art then CARD_ICON + CARD_ICON_GAP else 0
+		local size = Theme.TextSize
+		-- a line of at most 40 characters fits (docs/UI-ZASADY.md §2); the width model is wider than the font
+		local lineCount = if (utf8.len(card.line or "") or 99) <= 40
+			then 1
+			else lines(card.line or "", size.Small, inner)
+		plain = 2 * Theme.Padding.Small
+			+ lines(card.title, size.Body, inner - Theme.Size.MinTouch - lead) * (size.Body + LINE)
+			+ (if card.line then 4 + lineCount * (size.Small + LINE) else 0)
+			+ (if card.details or card.action then Theme.Size.MinTouch + 12 else 0)
+	end
 	return Notify.push({
 		class = card.class,
 		seconds = card.seconds,
 		wait = card.wait,
 		w = HudZones.CARD_W,
 		height = function(phone: boolean): number
-			return if phone then Theme.Size.HudLine else HudZones.CARDS[kind]
+			return if phone then Theme.Size.HudLine else math.min(HudZones.CARDS[kind], card.h or plain)
 		end,
+		-- UI review 2: a touch screen's windows cover the screen; its cards wait until they close
+		windowWaits = Fusion.peek(Device.Touch) == true,
 		build = look,
 		gone = card.gone,
 	})

@@ -708,6 +708,16 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		local function lookup(key: string, args: { [string]: any }?): string
 			return Text.get(use, key, args)
 		end
+		-- a contract's goal without its place: the card and the detail name the place on their own
+		local function kill(contract: Quests.ContractQuest): string
+			return Text.get(use, "contract.kill", {
+				n = contract.objectives[1].n,
+				monster = QuestText.contractMonster(lookup, contract),
+			})
+		end
+		local function killCount(contract: Quests.ContractQuest): string
+			return Text.get(use, "contract.killCount", { n = contract.objectives[1].n })
+		end
 		local huntActive: { Item } = {}
 		for _, taken in Contracts.activeList(state) do
 			local contract = taken.contract
@@ -746,11 +756,13 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				ready = done,
 				active = true,
 				title = `{contract.level}. {QuestText.contractMonster(lookup, contract)}`,
-				line = if done then `✓ {Text.get(use, "contract.whereTurnIn.short")}` else goal.text,
+				line = if done then `✓ {Text.get(use, "contract.whereTurnIn.short")}` else killCount(contract),
 				lineTone = if done then "success" else "muted",
 				progress = goal.progress,
 				caption = Text.get(use, "quest.journal.kind.contract"),
-				now = if done then Text.get(use, "contract.whereTurnIn.short") else QuestGoal.format(goal),
+				now = if done
+					then Text.get(use, "contract.whereTurnIn.short")
+					else `{kill(contract)}  {goal.progress or ""}`,
 				nowCaption = Text.get(use, if done then "quest.journal.turnIn" else "quest.journal.now"),
 				target = QuestText.contractTarget(contract, taken.entry, lvl, map),
 				focus = focus,
@@ -767,7 +779,6 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		for _, contract in Contracts.eligible(state, lvl) do
 			local here = atGiver and npcId ~= nil and Contracts.isGiver(npcId, contract)
 			local giver = npcId
-			local objective = QuestText.contractObjective(lookup, contract)
 			table.insert(
 				huntOffers,
 				register({
@@ -776,12 +787,12 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					level = contract.level,
 					active = false,
 					muted = true,
-					title = `{contract.level}. {QuestText.contractMonster(lookup, contract)}`,
-					line = objective,
+					title = QuestText.contractMonster(lookup, contract),
+					line = killCount(contract),
 					lineTone = "muted",
 					progress = Text.get(use, "quest.card.level", { level = contract.level }),
 					caption = Text.get(use, "quest.journal.kind.contract"),
-					now = objective,
+					now = kill(contract),
 					nowCaption = Text.get(use, "quest.journal.take"),
 					target = QuestText.contractTarget(contract, nil, lvl, map),
 					focus = nil,
@@ -813,7 +824,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					level = contract.level,
 					active = false,
 					muted = true,
-					title = `{contract.level}. {monster}`,
+					title = monster,
 					milestone = contract.reward.items ~= nil,
 					line = if contract.reward.items then Text.get(use, "contract.milestone") else objective,
 					lineTone = "muted",
@@ -1217,15 +1228,22 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					local giver = npcId
 					local canTake = #Contracts.acceptable(state, lvl, giver)
 					local canHand = #Contracts.ready(state, giver)
+					local openShop = props.OpenShop
+					local shop = giver == Contracts.HUNTMASTER and openShop ~= nil
+					-- one row: two buttons, three at the Huntmaster
+					local width = if shop then UDim.new(1 / 3, -4) else UDim.new(0.5, -3)
+					local buttonSize = UDim2.new(width, UDim.new(0, small(u)))
 					local buttons: { any } = {
 						s:New("UIListLayout")({
 							FillDirection = Enum.FillDirection.Horizontal,
-							Padding = UDim.new(0, 8),
-							Wraps = true,
+							Padding = UDim.new(0, 6),
+							SortOrder = Enum.SortOrder.LayoutOrder,
 						}),
 						QuestCard.primaryButton(s, {
 							Name = "AcceptAll",
-							Size = UDim2.fromOffset(190, small(u)),
+							LayoutOrder = 1,
+							Size = buttonSize,
+							TextSize = Theme.TextSize.Small,
 							Text = Text.get(u, "contract.acceptAll", { n = canTake }),
 							OnClick = function()
 								if canTake > 0 then
@@ -1234,7 +1252,9 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 							end,
 						}),
 						Button(s, {
-							Size = UDim2.fromOffset(190, small(u)),
+							LayoutOrder = 2,
+							Size = buttonSize,
+							TextSize = Theme.TextSize.Small,
 							Variant = "secondary",
 							Disabled = canHand == 0,
 							Text = Text.get(u, "contract.turnInAll", { n = canHand }),
@@ -1243,14 +1263,15 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 							end,
 						}),
 					}
-					local openShop = props.OpenShop
-					if giver == Contracts.HUNTMASTER and openShop then
+					if shop and openShop then
 						table.insert(
 							buttons,
 							Button(s, {
-								Size = UDim2.fromOffset(190, small(u)),
+								LayoutOrder = 3,
+								Size = buttonSize,
+								TextSize = Theme.TextSize.Small,
 								Variant = "secondary",
-								Text = Text.get(u, "huntshop.title"),
+								Text = Text.get(u, "npc.service.shop"),
 								OnClick = function()
 									openShop()
 								end,

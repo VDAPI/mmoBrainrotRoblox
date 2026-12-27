@@ -59,7 +59,8 @@ export type Spec = {
 	seconds: number?, -- time on the screen; nil: the class's (a prompt: until answered or its deadline)
 	deadline: number?, -- seconds from now when it goes, shown or not (an invitation's time to answer)
 	crossServer: boolean?, -- a banner from another server: waits in combat
-	windowWaits: boolean?, -- waits while a window is open (the achievement's banner, UI-ZASADY §6)
+	windowWaits: boolean?, -- waits while a window or a dialog is open (the achievement's banner, UI-ZASADY §6; a touch
+	-- screen's cards: its windows cover the screen)
 	wait: number?, -- the longest wait for a place, else the class's (math.huge: never drops)
 	hold: (number | boolean)?, -- the combat wait: false none, a number its own, nil the class's (HOLD)
 	penalty: boolean?, -- a prompt whose silence costs something: first among the prompts
@@ -440,13 +441,14 @@ function NoticeQueue.setDevice(q: Queue, device: Device): boolean
 end
 
 local function waits(e: Entry, ctx: Context): boolean
-	if e.shown then
-		return false -- what shows keeps showing: combat or a window never takes a message off the screen
-	end
-	if ctx.combat and e.hold ~= nil then
+	-- UI review 2: a message that waits for a window also steps off an opened one (it keeps the time it has left)
+	if ctx.window == true and e.windowWaits then
 		return true
 	end
-	return ctx.window == true and e.windowWaits
+	if e.shown then
+		return false -- what shows keeps showing: combat never takes a message off the screen
+	end
+	return ctx.combat == true and e.hold ~= nil
 end
 
 -- Moves the clock to `now`: the shown entries spend their time, the expired and the dropped ones go, and each place

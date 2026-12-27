@@ -685,7 +685,8 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 		local goalRows: { Instance } = {
 			textLine(s, 1, QuestGoal.format(goal), Theme.Fonts.BodyBold, Theme.TextSize.Body, Theme.Paper.Text),
 		}
-		if #steps.rows > 1 or goal.fromGoal then
+		-- a single objective is the goal sentence itself (2026-12-27)
+		if #steps.rows > 1 then
 			local lines = QuestText.richRows(use, steps, false, "paper")
 			table.insert(
 				goalRows,

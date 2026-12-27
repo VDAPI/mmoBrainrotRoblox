@@ -1,7 +1,7 @@
 --!strict
 -- On/off switch with a label (S23). R02 F0b-2 (hud.kontrolki P1, family A): a switch, not a check box: the label on
 -- the left, a groove on the right (Theme.Size.ToggleWidth x ToggleHeight, ~85% of the mock-up's 64x28): off = a dark
--- sunken groove with a dark knob in a brass ring on the left, on = an amber groove with a glowing lamp knob on the
+-- sunken groove in a light rim with a grey knob on the left (dark on dark vanished), on = an amber groove with a glowing lamp knob on the
 -- right. The whole row (default 44 px, a touch target) clicks; hover lights the groove's rim; disabled dims the row
 -- and takes no input. Click flips the Value and calls OnChange.
 
@@ -113,7 +113,7 @@ local function Toggle(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 							if use(hovered) and not use(off) then
 								return Theme.Accent.Top
 							end
-							return if use(on) then Theme.Brass.Frame else Theme.Brass.Dark
+							return if use(on) then Theme.Brass.Frame else Theme.Paper.Border
 						end),
 						Transparency = fade,
 					}),
@@ -131,7 +131,7 @@ local function Toggle(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 						end),
 						Size = UDim2.fromOffset(KNOB, KNOB),
 						BackgroundColor3 = scope:Computed(function(use): Color3
-							return if use(on) then Theme.Accent.Hot else Theme.Iron.Raised
+							return if use(on) then Theme.Accent.Hot else Theme.Paper.TextMuted
 						end),
 						BackgroundTransparency = fade,
 						ZIndex = 2,
@@ -140,9 +140,9 @@ local function Toggle(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instan
 							scope:New("UIStroke")({
 								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 								Thickness = Theme.Stroke.Normal,
-								-- off: a brass ring; on: the lamp's glow
+								-- off: a dark ring round a grey knob; on: the lamp's glow
 								Color = scope:Computed(function(use): Color3
-									return if use(on) then Theme.Glow.Lamp else Theme.Brass.Dark
+									return if use(on) then Theme.Glow.Lamp else Theme.Paper.Sunken
 								end),
 								Transparency = fade,
 							}),
