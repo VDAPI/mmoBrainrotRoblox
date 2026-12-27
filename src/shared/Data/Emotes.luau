@@ -86,20 +86,21 @@ local function bend(depth: number): Pose
 	}
 end
 
--- Kneeling on the left knee.
+-- Kneeling on the left knee. 2026-12-27: this pose, SIT and CROSSED are measured on the slim bodies: the knee, the seat
+-- and both soles are on the ground together (before, the feet hung up to a stud under it).
 local KNEEL: Pose = {
-	root = { 0, 0, 0, -1.3 },
-	rHip = { 80, 0, 6 },
+	root = { 0, 0, 0, -1.1 },
+	rHip = { 99, 0, 6 },
 	lHip = { -8, 0, -4 },
-	rKnee = { 85 },
-	lKnee = { 100 },
+	rKnee = { 95 },
+	lKnee = { 95 },
 }
 
--- Sitting on the ground, legs forward, leaning on the hands behind.
+-- Sitting on the ground, the knees up and the soles down, leaning on the hands behind.
 local SIT: Pose = {
 	root = { 0, 0, 0, -2 },
-	rHip = { 84, 0, 6 },
-	lHip = { 84, 0, -6 },
+	rHip = { 120, 0, 6 },
+	lHip = { 128, 0, -6 },
 	rKnee = { 50 },
 	lKnee = { 62 },
 	waist = { 12, 0, 0 },
@@ -107,6 +108,15 @@ local SIT: Pose = {
 	rElbow = { 8, 0, 0 },
 	lShoulder = { -32, 0, -16 },
 	lElbow = { 8, 0, 0 },
+}
+
+-- The legs crossed on the ground, the knees out to the sides.
+local CROSSED: Pose = {
+	root = { 0, 0, 0, -2.02 },
+	rHip = { 0, -120, -105 },
+	lHip = { 0, 120, 105 },
+	rKnee = { 120 },
+	lKnee = { 120 },
 }
 
 -- The right hand to the chin, the left arm across the chest under the right elbow.
@@ -402,7 +412,7 @@ local list: { Emote } = {
 				k(
 					2.45,
 					merge(KNEEL, {
-						root = { 0, 0, 0, -1.33 },
+						root = { 0, 0, 0, -1.13 },
 						rShoulder = { 35, 0, 4 },
 						rElbow = { 46, 0, 0 },
 						lShoulder = { 9, 0, -6 },
@@ -1338,45 +1348,39 @@ local list: { Emote } = {
 			smooth = true,
 			keys = {
 				k(0.45, merge(bend(1.2), { waist = { -12, 0, 0 } })),
-				k(1.0, {
-					root = { 0, 0, 0, -2.2 },
-					rHip = { 80, -40, 30 },
-					lHip = { 80, 40, -30 },
-					rKnee = { 150 },
-					lKnee = { 150 },
-					rShoulder = { 26, 0, 12 },
-					rElbow = { 34, 0, 0 },
-					lShoulder = { 26, 0, -12 },
-					lElbow = { 34, 0, 0 },
-					waist = { 2, 0, 0 },
-					neck = { -6, 0, 0 },
-				}),
-				k(2.5, {
-					root = { 0, 0, 0, -2.12 },
-					rHip = { 80, -40, 30 },
-					lHip = { 80, 40, -30 },
-					rKnee = { 150 },
-					lKnee = { 150 },
-					rShoulder = { 28, 0, 14 },
-					rElbow = { 32, 0, 0 },
-					lShoulder = { 28, 0, -14 },
-					lElbow = { 32, 0, 0 },
-					waist = { 6, 0, 0 },
-					neck = { -2, 0, 0 },
-				}),
-				k(4.0, {
-					root = { 0, 0, 0, -2.2 },
-					rHip = { 80, -40, 30 },
-					lHip = { 80, 40, -30 },
-					rKnee = { 150 },
-					lKnee = { 150 },
-					rShoulder = { 26, 0, 12 },
-					rElbow = { 34, 0, 0 },
-					lShoulder = { 26, 0, -12 },
-					lElbow = { 34, 0, 0 },
-					waist = { 2, 0, 0 },
-					neck = { -6, 0, 0 },
-				}),
+				k(
+					1.0,
+					merge(CROSSED, {
+						rShoulder = { 26, 0, 12 },
+						rElbow = { 34, 0, 0 },
+						lShoulder = { 26, 0, -12 },
+						lElbow = { 34, 0, 0 },
+						waist = { 2, 0, 0 },
+						neck = { -6, 0, 0 },
+					})
+				),
+				k(
+					2.5,
+					merge(CROSSED, {
+						rShoulder = { 28, 0, 14 },
+						rElbow = { 32, 0, 0 },
+						lShoulder = { 28, 0, -14 },
+						lElbow = { 32, 0, 0 },
+						waist = { 6, 0, 0 },
+						neck = { -2, 0, 0 },
+					})
+				),
+				k(
+					4.0,
+					merge(CROSSED, {
+						rShoulder = { 26, 0, 12 },
+						rElbow = { 34, 0, 0 },
+						lShoulder = { 26, 0, -12 },
+						lElbow = { 34, 0, 0 },
+						waist = { 2, 0, 0 },
+						neck = { -6, 0, 0 },
+					})
+				),
 			},
 			recover = 0.8,
 			loop = { from = 1.0, to = 4.0 },

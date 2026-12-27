@@ -3,6 +3,8 @@
 -- the window's scene (the view has no box of its own), wearing the tried-on thing or the picked set.
 --   * it stands still until the player turns it (owner 2026-12-09): a drag, the mouse wheel, the half-turn button
 --     (Components/PreviewTurn); a gesture or a level-up plays when tried and on "Play";
+--   * its soles stand on the dais in every outfit, and no gesture sinks into it (Anim/PreviewRig, Logic/PreviewStand);
+--     under a gesture that sits or kneels the dais is a drum, so a cloak or a skirt that reaches lower is hidden in it;
 --   * a pet or a mount stands alone and close on a wider dais, every paw on it; the pet is alive (Anim/PetActor);
 --   * a high headgear, a mount, a circling light and the ribbons of an aura or a level-up move the camera back (Logic/PreviewOrbit
 --     `stand`), nothing is cut;
@@ -63,6 +65,7 @@ local HALF = 2.1
 local HALF_LIGHT = 3.2
 local HALF_RIBBONS = 3.7
 local DAIS = 1.8 -- the radius under a figure
+local DRUM = 3 -- studs: the dais's height under a tried gesture (its foot is out of the frame)
 local GROUND = PreviewOrbit.SOLE
 local AWAIT = 0.25 -- s between two looks for a character that is not there yet
 local PET_PLACE = CFrame.new(0, GROUND, 0) * CFrame.Angles(0, math.rad(15), 0)
@@ -167,7 +170,9 @@ local function bounds(model: Instance): (Vector3, Vector3)
 end
 
 -- The dais: a slate disc in a brass ring with a soft dark spot under the feet, its top just under the soles.
-local function dais(viewport: ViewportFrame): { set: (radius: number, spot: number) -> (), folder: Folder }
+local function dais(
+	viewport: ViewportFrame
+): { set: (radius: number, spot: number, deep: number?) -> (), folder: Folder }
 	local folder = Instance.new("Folder")
 	folder.Name = "Dais"
 	local function disc(name: string, color: Color3, transparency: number): Part
@@ -193,8 +198,8 @@ local function dais(viewport: ViewportFrame): { set: (radius: number, spot: numb
 	end
 	return {
 		folder = folder,
-		set = function(radius: number, dark: number)
-			lay(base, radius + 0.04, 0.22, 0.1)
+		set = function(radius: number, dark: number, deep: number?)
+			lay(base, radius + 0.04, deep or 0.22, 0.1)
 			lay(ring, radius + 0.05, 0.05, 0.05)
 			lay(top, radius, 0.06, 0.03)
 			lay(spot, dark, 0.02, 0.015)
@@ -408,7 +413,7 @@ local function Preview(scope: Scope, props: Props): Instance
 		model = figure
 		PreviewRig.prepare(figure)
 		figure.Parent = viewport
-		rig = PreviewRig.start(figure)
+		rig = PreviewRig.start(figure, GROUND)
 		if rig and def and def.kind == "emote" and def.emote then
 			rig.play(def.emote)
 		end
@@ -426,7 +431,7 @@ local function Preview(scope: Scope, props: Props): Instance
 			local room = LevelUpScene.VIEW
 			aim.top, aim.half, aim.whole = GROUND + room.top, room.half, true
 		end
-		floor.set(DAIS, 1.15)
+		floor.set(DAIS, 1.15, if def and def.kind == "emote" then DRUM else nil)
 		-- the figure turns only when this changes: after that it stays as the player turned it
 		local worn = if avatar then nil else CharacterLook.bodyBOf(outfitId, other or mine)
 		local back = entry == nil

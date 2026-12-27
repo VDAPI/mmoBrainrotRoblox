@@ -9365,3 +9365,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   27.12.2026 (`Data/WorldBoss.schedule.fromDay`), te same na każdym serwerze. Zostaje do 45 minut (było 90), szał po 30 (było 60), żeby
   zniknął przed Krwawym Księżycem i turniejem o 20:00; godziny według regionu gracza może kiedyś, na razie jeden termin. Nagroda za walkę bez zmian. Minutnik, karta
   na mapie i okno nagrody pokazują dzień tygodnia, gdy start jest dalej niż 20 h.
+- 2026-12-27 (podest Garderoby, właściciel: „animacje zapadają się w podest”): figura podglądu stoi na podeszwach zmierzonych z ciała (`Logic/PreviewStand`, `Anim/PreviewRig.start(model, ground)`), nie na stałej wysokości ciała klockowego (smukłe ciała mają nogi dłuższe o 0,22). Gest nigdy nie schodzi pod podest, skok zostaje w powietrzu, siad i klęk opadają do ziemi. Pozy KNEEL, SIT i CROSSED (`Data/Emotes`) ułożone pod smukłe ciało: stopy były do 1,1 studa pod ziemią, także w świecie.

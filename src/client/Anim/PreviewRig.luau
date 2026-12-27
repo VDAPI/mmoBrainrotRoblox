@@ -10,7 +10,8 @@
 -- The pose: the held weapon's rest grip (Data/WeaponLooks.REST_POSES, the game's own), a slow breath, and a tried-on
 -- gesture (Data/Emotes through Logic/SkillPose) played again and again with a short rest between.
 -- Of two joints between the same parts the AnimationConstraint wins (the avatar joint upgrade; AnimationController's
--- jointRank does the same). PreviewRig.prepare puts the kit's swinging cloth back at rest before the figure is shown.
+-- jointRank does the same). With a `ground` the figure stands on it and never sinks under it in a gesture
+-- (Logic/PreviewStand, 2026-12-27). PreviewRig.prepare puts the kit's swinging cloth back at rest before the figure is shown.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -20,6 +21,7 @@ local ClothSway = require(ReplicatedStorage.Shared.Logic.ClothSway)
 local Emotes = require(ReplicatedStorage.Shared.Data.Emotes)
 local HandFit = require(ReplicatedStorage.Shared.Logic.HandFit)
 local JointPose = require(script.Parent.JointPose)
+local PreviewStand = require(ReplicatedStorage.Shared.Logic.PreviewStand)
 local SkillPose = require(ReplicatedStorage.Shared.Logic.SkillPose)
 local TwoHands = require(ReplicatedStorage.Shared.Logic.TwoHands)
 local WeaponLooks = require(ReplicatedStorage.Shared.Data.WeaponLooks)
@@ -38,6 +40,9 @@ type Link = {
 	back: boolean, -- placed from p1: p0 = p1 * c1 * T^-1 * c0^-1
 }
 
+-- A part that can touch the ground; `sole`: how far the boot on it reaches under it.
+type Contact = { part: BasePart, kind: PreviewStand.Kind, sole: number }
+
 export type Rig = {
 	-- a gesture played again and again (nil stops it); `fromStart` plays the same one again from its beginning
 	play: (emoteId: string?, fromStart: boolean?) -> (),
@@ -49,7 +54,7 @@ export type Rig = {
 
 local BREATH = 3.6 -- seconds per breath
 local GAP = 0.9 -- seconds at rest between two plays of a gesture
-local LOOP_FOR = 3.2 -- seconds a looping gesture keeps its loop in the preview
+local LOOP_FOR = 3.2 -- seconds at least that a looping gesture keeps its loop in the preview (once through it, whatever it takes)
 local GRIP_BLEND = 0.3 -- seconds the weapon's grip takes to come back after a gesture (REST_BLEND in the world)
 
 local JOINT_OF: { [string]: string } = {}
@@ -187,8 +192,25 @@ function PreviewRig.prepare(model: Model)
 	end
 end
 
--- Poses `model` (in a viewport, every part anchored) every frame until stopped; nil without a root.
-function PreviewRig.start(model: Model): Rig?
+-- The lowest point of what carries the body (feet, legs, torso) and of the hands and forearms.
+local function lowest(contacts: { Contact }): (number, number)
+	local low, arms = math.huge, math.huge
+	for _, c in contacts do
+		local cf, size = c.part.CFrame, c.part.Size
+		local up = { cf.XVector.Y, cf.YVector.Y, cf.ZVector.Y }
+		local bottom = cf.Position.Y - PreviewStand.half(c.kind, up, { size.X, size.Y, size.Z })
+		if c.kind == "arm" then
+			arms = math.min(arms, bottom)
+		else
+			low = math.min(low, bottom - c.sole)
+		end
+	end
+	return low, arms
+end
+
+-- Poses `model` (in a viewport, every part anchored) every frame until stopped; nil without a root. `ground`: the height
+-- it stands on; its root moves there and its Humanoid's HipHeight says how high that root is, for what is drawn at its feet.
+function PreviewRig.start(model: Model, ground: number?): Rig?
 	local root = model:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") then
 		return nil
@@ -230,6 +252,48 @@ function PreviewRig.start(model: Model): Rig?
 		end
 	end
 
+	-- the ground: the root once at the height where the soles stand on it, then every pose against it
+	local contacts: { Contact } = {}
+	local function stand(on: number)
+		for name, kind in PreviewStand.PARTS do
+			local part = model:FindFirstChild(name)
+			if part and part:IsA("BasePart") then
+				table.insert(contacts, { part = part, kind = kind, sole = 0 })
+			end
+		end
+		apply({}, nil, 0)
+		for _, c in contacts do
+			if c.kind ~= "foot" then
+				continue
+			end
+			local flat = c.part.CFrame.Position.Y - c.part.Size.Y / 2
+			for _, link in order do
+				local worn = if link.p0 == c.part then link.p1 elseif link.p1 == c.part then link.p0 else nil
+				if worn and not PreviewStand.PARTS[worn.Name] and worn.Transparency < 1 then
+					local cf, size = worn.CFrame, worn.Size
+					local up = { cf.XVector.Y, cf.YVector.Y, cf.ZVector.Y }
+					local under = flat - (cf.Position.Y - PreviewStand.half("foot", up, { size.X, size.Y, size.Z }))
+					if under > c.sole and under <= PreviewStand.SOLE_MAX then
+						c.sole = under
+					end
+				end
+			end
+		end
+		local low = lowest(contacts)
+		if low == math.huge then
+			table.clear(contacts)
+			return
+		end
+		root.CFrame += Vector3.new(0, on - low, 0)
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.HipHeight = root.Position.Y - on - root.Size.Y / 2
+		end
+	end
+	if ground then
+		stand(ground)
+	end
+
 	local function step(dt: number)
 		clock += dt
 		local over: Pose? = nil
@@ -248,7 +312,7 @@ function PreviewRig.start(model: Model): Rig?
 			end
 		elseif playing then
 			local motion = playing.motion
-			local loopUntil = if motion.loop then LOOP_FOR else nil
+			local loopUntil = if motion.loop then math.max(LOOP_FOR, motion.loop.to) else nil
 			local duration = SkillPose.duration(motion, loopUntil)
 			local t = clock - started
 			if t > duration + GAP then
@@ -267,6 +331,19 @@ function PreviewRig.start(model: Model): Rig?
 		local rate = if dt > 0 then dt / GRIP_BLEND else 1
 		gripShare = if want > gripShare then math.min(want, gripShare + rate) else math.max(want, gripShare - rate)
 		apply(basePose(grip, gripShare, clock), over, weight)
+		if ground and over and #contacts > 0 then
+			local low, arms = lowest(contacts)
+			local body = over.root
+			local lowered = if body then -(body[4] or 0) else 0
+			local shift = PreviewStand.shift(ground, low, arms, lowered)
+			if math.abs(shift) > 0.002 then
+				local up = Vector3.new(0, shift, 0)
+				for _, link in order do
+					local part = if link.back then link.p0 else link.p1
+					part.CFrame += up
+				end
+			end
+		end
 	end
 
 	step(0)
