@@ -19073,3 +19073,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 Wytwarzanie: wszystkie rzadkości na jednej liście
 - `BlacksmithWindow/Craft` (nagłówki rzadkości zamiast pigułek, liczby złota i materiałów zmieniają się bez przebudowy listy, zakładka „slot.ring” = „Pierścień”), `GearLayout.CRAFT.header` zamiast `strip`, klucze `smith.empty.legendary` / `.mythic` usunięte. Bez Studio.
+
+## 2026-12-27 Miasto: ogródek alchemików
+- `art/zespol/miasto/drzwi-alchemikow/ogrod.py`, `Data/Town/Models/city_alchemy_01`, `Data/Town/floors`. Do importu: `city_alchemy_01.glb`. Droga wokół Areny sprawdzona w danych i na podglądzie: pełne koło.

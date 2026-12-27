@@ -1,3 +1,3 @@
-MIASTO uwagi 27.12 (2026-12-27): 2 pliki, te same nazwy, podmienic w Kit.city:
+MIASTO uwagi 27.12 (2026-12-27), te same nazwy, podmienic w Kit.city (city_bridge_castle_01 juz weszlo, zapis 959):
   city_bridge_castle_01.glb  Most Zamkowy: krata w bramie podciagnieta pod luk (glowa postaci przechodzila przez prety)
-  city_alchemy_01.glb        Dom alchemikow: skrzydla drzwi stoja pionowo po bokach (lezaly plasko w wejsciu)
+  city_alchemy_01.glb        Dom alchemikow: skrzydla drzwi stoja po bokach, trawa i ziemia ogrodka na tarasie (druga wersja z 27.12, zastepuje te z rana)

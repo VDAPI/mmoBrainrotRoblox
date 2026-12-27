@@ -4,12 +4,6 @@
 -- Data/Town adds them to the models' `collide`, marked `floor`.
 
 return {
-	city_alchemy_01 = {
-		{ kind = "box", x = { -4.5, -3.5 }, y = { -26.5, -25.5 }, z = { 1.5, 3 }, floor = true },
-		{ kind = "box", x = { -39.5, -38.5 }, y = { -18.5, -17.5 }, z = { 5, 7.45 }, floor = true },
-		{ kind = "box", x = { -39.5, -38.5 }, y = { -14.5, -13.5 }, z = { 5, 7.45 }, floor = true },
-		{ kind = "box", x = { -39.5, -38.5 }, y = { -10.5, 1.5 }, z = { 5, 7.45 }, floor = true },
-	},
 	city_archery_01 = {
 		{ kind = "box", x = { -13.5, -11.5 }, y = { -30.5, -29.5 }, z = { -2.5, -1.3 }, floor = true },
 		{ kind = "box", x = { -1.5, 1.5 }, y = { -29.5, -26.5 }, z = { -4.25, 0 }, floor = true },
