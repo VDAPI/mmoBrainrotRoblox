@@ -4308,6 +4308,12 @@
    "i": 92,
    "src": "tylko_2d/kosmetyki/mountskin_cinder.png"
   },
+  "kosmetyki/mountskin_cinder_b": {
+   "atlas": "shop",
+   "h": "3694a25302d2",
+   "i": 832,
+   "src": "tylko_2d/kosmetyki/mountskin_cinder_b.png"
+  },
   "kosmetyki/mountskin_dapple": {
    "atlas": "shop",
    "h": "38b217369083",
@@ -9115,6 +9121,7 @@
   "ui_shop_11.png": "f11e2f8e7b46",
   "ui_shop_12.png": "612da39f6a8d",
   "ui_shop_13.png": "f166c3911b76",
+  "ui_shop_14.png": "45661bdd5213",
   "ui_skills_01.png": "093ffdd90d5b",
   "ui_skills_02.png": "52edeb2adf93",
   "ui_skills_03.png": "7ecdaa730f85",

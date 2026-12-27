@@ -851,6 +851,7 @@ local ICONS: { [string]: Cell } = {
 	["kosmetyki/look_skin_dusk"] = { atlas = "shop", s = 5, x = 512, y = 384, h = "cf89c34287fa" },
 	["kosmetyki/look_skin_frost"] = { atlas = "shop", s = 5, x = 640, y = 384, h = "dcfee1a227b2" },
 	["kosmetyki/mountskin_cinder"] = { atlas = "shop", s = 2, x = 512, y = 384, h = "046eb0dc6a4b" },
+	["kosmetyki/mountskin_cinder_b"] = { atlas = "shop", s = 14, x = 0, y = 0, h = "3694a25302d2" },
 	["kosmetyki/mountskin_dapple"] = { atlas = "shop", s = 2, x = 640, y = 384, h = "38b217369083" },
 	["kosmetyki/mountskin_dapple_b"] = { atlas = "shop", s = 12, x = 384, y = 0, h = "48b74afb3717" },
 	["kosmetyki/mountskin_dragonslayer"] = { atlas = "shop", s = 2, x = 768, y = 384, h = "9cc9c1c1a1cd" },
@@ -1624,6 +1625,7 @@ local ATLASES: { [string]: { string } } = {
 		"ui_shop_11.png",
 		"ui_shop_12.png",
 		"ui_shop_13.png",
+		"ui_shop_14.png",
 	},
 	hudicons = {
 		"ui_hudicons_01.png",
@@ -1665,6 +1667,7 @@ local SHEET_HASH: { [string]: string } = {
 	["ui_shop_11.png"] = "f11e2f8e7b46",
 	["ui_shop_12.png"] = "612da39f6a8d",
 	["ui_shop_13.png"] = "f166c3911b76",
+	["ui_shop_14.png"] = "45661bdd5213",
 	["ui_skills_01.png"] = "093ffdd90d5b",
 	["ui_skills_02.png"] = "52edeb2adf93",
 	["ui_skills_03.png"] = "7ecdaa730f85",

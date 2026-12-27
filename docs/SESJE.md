@@ -19050,3 +19050,8 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 Garderoba: pusty podgląd zaraz po wejściu do świata
 - `Screens/Wardrobe/Preview.luau`: okno otwarte, zanim gracz miał postać, nie miało czego skopiować i zostawało puste (sam bok podstawy). Teraz stoi manekin w stroju gracza, a postać wchodzi na jego miejsce, gdy tylko się pojawi. Przyczyna z kodu, nie odtworzona w Studio.
+
+## 2026-12-27 postac R26: Popiół Azgora i poprawiony lew
+- `tools/mountgear/lew_popiol.py`, `art/mounts/gear/gear_mountskin_cinder.glb`, `Logic/UiArt` (`REDRAWN`), `art/ui/ui_shop_14.png`, `ui_art.json`, `Data/UiArt`, `Data/UiArtSheets`.
+- `tools/mountgear/lew_wagi.py`, `lew_wagi_studio.luau`, `lew_wagi_obraz.py` (wagi lwa). `import_ui.py --only` gubi z `UiArtSheets` arkusze kreatora i zmienia ramkę `city`: po nim dopisać tylko nowy arkusz.
+- Paczka poza repo: `garderoba/do_importu/R26-lew-popiol`, `CO-WGRAC-R26.txt`. Bez Studio.
