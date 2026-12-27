@@ -365,7 +365,7 @@ add("mountskin_lantern", "mountskin", 0, "◊", "#8A8884", {
 add("aura_vip_hearth", "aura", 0, "✽", "#FFB04A", { color2 = "#FFE3A0", obtain = { vipMonth = "202611" } })
 add("trail_vip_snowfall", "trail", 0, "✽", "#EAF6FF", { color2 = "#9ED8FF", obtain = { vipMonth = "202612" } })
 add("weapon_vip_starlight", "weapon", 0, "☆", "#7C8CFF", { color2 = "#E8ECFF", obtain = { vipMonth = "202701" } })
-add("aura_vip_bloodrose", "aura", 0, "♧", "#F06C9B", { color2 = "#7CC46A", obtain = { vipMonth = "202702" } })
+add("aura_vip_bloodrose", "aura", 0, "♧", "#F06C9B", { color2 = "#FFC4DA", obtain = { vipMonth = "202702" } })
 add("trail_vip_thaw", "trail", 0, "≈", "#8FD18B", { color2 = "#E8F6E0", obtain = { vipMonth = "202703" } })
 add("outfit_vip_herald", "outfit", 0, "❖", "#1F2E5A", {
 	color2 = "#E8C25A",
