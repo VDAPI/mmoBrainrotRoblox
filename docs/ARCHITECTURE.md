@@ -327,7 +327,7 @@ type CharacterData = {
 - Detale świata (S20): drobne dekoracje tworzy tylko klient (`DecorController`, chunki 128 st. z seeda mapy, pula
   części, promień wg opcji). Serwer: rekwizyty, drogowskazy i punkty charakterystyczne obszarów z `Data/Areas`
   (`Prefabs.areaFeatures`), dekoracje bez `CanQuery`/`CanTouch`. Streaming: TargetRadius 512,
-  MinRadius 128, IntegrityMode MinimumRadiusPause. Mapa (M) buforuje statyczną warstwę na mapę, zoom przez `UIScale`.
+  MinRadius 128, IntegrityMode PauseOutsideLoadedArea (2026-12-27; wcześniej MinimumRadiusPause: pauza w biegu, choć ziemia pod postacią była). Mapa (M) buforuje statyczną warstwę na mapę, zoom przez `UIScale`.
 
 - Miasto startowe (S21, `docs/miasto/MIASTO.md`): plan w `Shared/Data/Town` (wygenerowany), czyste moduły
   `Logic/TownTerrain` (jedyne źródło wysokości, materiały, woksele), `Logic/TownGeom`, `Logic/TownGen/*` (Blueprinty
