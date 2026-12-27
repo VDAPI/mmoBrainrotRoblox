@@ -513,9 +513,9 @@ T.describe("Class looks: outfits of the classes (S132)", function()
 			end
 			T.expect({ classId, sold, earned }).toEqual({ classId, if classId == "Hunter" then 6 else 7, 2 })
 			local lower = string.lower(classId)
-			T.expect(CharacterLook.questOutfits(QUEST, classId)).toEqual({ `outfit_{lower}_duskwood` })
+			T.expect(CharacterLook.questOutfits(QUEST, classId)).toEqual({})
 			T.expect(CharacterLook.bossWinOutfits("azgor", classId)).toEqual({ `outfit_{lower}_ashen` })
-			T.expect(CharacterLook.bossWinOutfits("morvane", classId)).toEqual({})
+			T.expect(CharacterLook.bossWinOutfits("morvane", classId)).toEqual({ `outfit_{lower}_duskwood` })
 		end
 		for _, def in Cosmetics.list do
 			if def.class ~= nil then
@@ -534,16 +534,16 @@ T.describe("Class looks: outfits of the classes (S132)", function()
 			end
 		end
 		-- earned again from the save: only what the proof says
-		local got = CharacterLook.earnedOutfits("Hunter", function(id)
-			return id == QUEST
-		end, function(_id)
+		local got = CharacterLook.earnedOutfits("Hunter", function(_id)
 			return false
+		end, function(id)
+			return id == "morvane"
 		end)
 		T.expect(got).toEqual({ "outfit_hunter_duskwood" })
 		local both = CharacterLook.earnedOutfits("Mage", function(_id)
 			return true
 		end, function(id)
-			return id == "azgor"
+			return id == "azgor" or id == "morvane"
 		end)
 		T.expect(table.find(both, "outfit_mage_ashen") ~= nil and table.find(both, "outfit_mage_duskwood") ~= nil)
 			.toBe(true)

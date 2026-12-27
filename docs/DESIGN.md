@@ -1693,7 +1693,7 @@ Stan po serii DESIGN-15 (S95–S109); szczegóły i liczby: `docs/DESIGN-15.md` 
 
   | Klasa | Strój domyślny | Części | Stroje klasowe |
   |---|---|---|---|
-  | Wojownik | Strój Wojownika | napierśnik, płytowe naramienniki, rękawice, nagolenniki, pas, peleryna | 7 za odłamki (600–1800), Strażnik Boru (finał rozdziału II), Zahartowany w Popiele (Azgor tą klasą) |
+  | Wojownik | Strój Wojownika | napierśnik, płytowe naramienniki, rękawice, nagolenniki, pas, peleryna | 7 za odłamki (600–1800), Strażnik Boru (wygrana z Morvane), Zahartowany w Popiele (Azgor tą klasą) |
   | Kapłan | Szata Kapłana | szata do ziemi, kaptur, święty symbol, szarfa, stuła | 7 za odłamki (600–1800), Opiekun Kapliczek, Popielny Kapłan |
   | Łowca | Strój Łowcy | skórzany kaftan, kaptur, kołczan na plecach, karwasze, pas, buty | 6 za odłamki (500–1600), Leśny Strzelec, Łowca Salamander |
   | Mag | Szata Maga | szata do ziemi, wysoki kołnierz, pas z księgą, szarfa, narzutka | 7 za odłamki (500–1800), Wiedźmi Strój Boru, Mag Popielisk |

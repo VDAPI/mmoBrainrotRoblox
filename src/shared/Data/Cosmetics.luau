@@ -913,12 +913,12 @@ add("trail_scout", "trail", 0, "≈", "#7FA36A", { color2 = "#D9C79A", obtain = 
 add("title_faithful", "title", 0, "¶", "#D9B26A", { obtain = { login = true }, title = "faithful" })
 
 -- S132 (DESIGN-17 §9a): class outfits. Each replaces the default outfit of its class (Data/ClassLooks): per class
--- three for Dragon Shards, one for the end of the story's chapter II and one for defeating Azgor with that class. All
+-- three for Dragon Shards and one for defeating a region boss with that class (owner 2026-12-27: Morvane too). All
 -- catalog ids 0 (procedural garments, docs/WYGLAD-KLAS.md). `color` / `color2` are the wardrobe and wiki swatch. A
 -- garment's catalog item: `wear(g, role, { catalog = id, type = ..., order = ..., hides = { ... } })` (the fields of
 -- ClassLooks.Garment); the outfit's classic Shirt / Pants: `shirt = id` / `pants = id` in the last table of
 -- classOutfit.
-local QUEST_CHAPTER2_END = "queensLegacy" -- the last story quest of chapter II "Zapomniany Ród" (S103)
+local DUSKWOOD_BOSS = "morvane"
 local ASHEN_BOSS = "azgor"
 
 type Garment = ClassLooks.Garment
@@ -1010,7 +1010,7 @@ classOutfit("outfit_warrior_duskwood", "Warrior", 0, "♧", {
 	wear("belt", "leather"),
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
-}, { obtain = { quest = QUEST_CHAPTER2_END } })
+}, { obtain = { bossWin = DUSKWOOD_BOSS } })
 classOutfit("outfit_warrior_ashen", "Warrior", 0, "▲", {
 	main = "#3A3432",
 	second = "#2A2422",
@@ -1055,7 +1055,7 @@ classOutfit("outfit_cleric_duskwood", "Cleric", 0, "♧", {
 	wear("wreath", "trim"),
 	wear("holy_symbol", "second"),
 	wear("sash", "leather"),
-}, { obtain = { quest = QUEST_CHAPTER2_END } })
+}, { obtain = { bossWin = DUSKWOOD_BOSS } })
 classOutfit("outfit_cleric_ashen", "Cleric", 0, "▲", {
 	main = "#5A5654",
 	second = "#8A6A2E",
@@ -1096,7 +1096,7 @@ classOutfit("outfit_hunter_duskwood", "Hunter", 0, "♧", {
 	wear("quiver_back", "leather"),
 	wear("bracers", "leather"),
 	wear("boots", "leather"),
-}, { obtain = { quest = QUEST_CHAPTER2_END } })
+}, { obtain = { bossWin = DUSKWOOD_BOSS } })
 classOutfit("outfit_hunter_ashen", "Hunter", 0, "▲", {
 	main = "#8A3E22",
 	second = "#4A2A1A",
@@ -1124,7 +1124,7 @@ classOutfit("outfit_mage_duskwood", "Mage", 0, "♧", {
 	wear("amulet", "trim"),
 	wear("sash", "second"),
 	wear("belt_book", "leather"),
-}, { obtain = { quest = QUEST_CHAPTER2_END } })
+}, { obtain = { bossWin = DUSKWOOD_BOSS } })
 classOutfit("outfit_mage_ashen", "Mage", 0, "▲", {
 	main = "#141214",
 	second = "#2A2628",
