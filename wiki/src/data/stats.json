@@ -18,7 +18,7 @@
     {"decimals":0,"format":"flat","group":"offense","id":"magAtk","name":{"en":"Magic attack","pl":"Atak magiczny"},"order":2},
     {"cap":60,"decimals":1,"format":"pct","group":"offense","id":"critChance","name":{"en":"Critical chance","pl":"Szansa na krytyk"},"order":3},
     {"decimals":0,"format":"pct","group":"offense","id":"critDmg","name":{"en":"Critical damage","pl":"Obrażenia krytyczne"},"order":4},
-    {"cap":2.5,"decimals":2,"format":"flat","group":"offense","id":"atkSpeed","name":{"en":"Attack speed (per s)","pl":"Szybkość ataku (na s)"},"order":5},
+    {"cap":2.5,"decimals":2,"format":"flat","group":"offense","id":"atkSpeed","name":{"en":"Attack speed","pl":"Szybkość ataku"},"order":5},
     {"decimals":1,"format":"pct","group":"offense","id":"accuracy","name":{"en":"Accuracy","pl":"Celność"},"order":6},
     {"cap":50,"decimals":1,"format":"pct","group":"offense","id":"pierce","name":{"en":"Armor pierce","pl":"Przebicie pancerza"},"order":7},
     {"cap":50,"decimals":1,"format":"pct","group":"offense","id":"magicPierce","name":{"en":"Magic pierce","pl":"Przebicie magii"},"order":8},

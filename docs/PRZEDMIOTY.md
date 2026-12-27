@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych a3165bd6 (`wiki/src/data/meta.json`).
+> Odcisk danych 50fbf5df (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1332,9 +1332,9 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Olej Kamieniołupa | Mikstura | 50 | — | — | 1 |
 | Olej Kata | Mikstura | 30 | — | — | 1 |
 | Srebrny Olej | Mikstura | 35 | — | — | 1 |
-| Smocza Kość | Mikstura | 1 | Przysmak zwierzaka: +400 PD. | — | 1 |
-| Miodowe Serce | Mikstura | 1 | Przysmak zwierzaka: +120 PD. | — | 1 |
-| Suchar Tropiciela | Mikstura | 1 | Przysmak zwierzaka: +30 PD. Najwyżej 2 dziennie. | 15 | 5 |
+| Smocza Kość | Mikstura | 1 | Przysmak zwierzaka: +400 EXP. | — | 1 |
+| Miodowe Serce | Mikstura | 1 | Przysmak zwierzaka: +120 EXP. | — | 1 |
+| Suchar Tropiciela | Mikstura | 1 | Przysmak zwierzaka: +30 EXP. Najwyżej 2 dziennie. | 15 | 5 |
 | Kilof | Narzędzie | 1 | Potrzebny do kopania rud. | 300 | 25 |
 | Mała Mikstura Energii | Mikstura | 1 | — | 10 | 2 |
 | Średnia Mikstura Energii | Mikstura | 10 | — | 60 | 15 |
