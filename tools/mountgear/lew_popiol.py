@@ -3,9 +3,10 @@ that rise past the rider's head and a mantle of a few large slabs of cooling lav
 them. Up close: chipped basalt, seams of ember under every shoulder plate, horned chanfron, slabs on the knees and on all
 four paws, a scorched saddle with iron rivets.
 
-  MG_LIBS=<scipy folder> LUNE=<lune> python -I lew_popiol.py --variant v2 --out DIR [--only sheet,close,...] [--fast]
+  MG_LIBS=<scipy folder> LUNE=<lune> python -I lew_popiol.py --variant v3 --out DIR [--only sheet,close,...] [--fast]
 
-v1a = lyre horns, slabs like a jigsaw; v1b = bull horns, a river of fire down the spine with ribs; v2 = the river's slabs with horns between the two.
+v1a = lyre horns, slabs like a jigsaw; v1b = bull horns, a river of fire down the spine with ribs; v2 = the river's slabs with horns between the two;
+v3 = the same shapes, calmer stone, wider and longer fire on the horns, fewer cracks on chest and greaves.
 Saddle, girth, stirrups come from lew_baza.py, the fit of shoulders and girth from lew_slonce.py. `crust` is the tool of this set: a slab of any
 outline laid on any surface, its picture seen from above, so cracks and chips keep their true shape. The gaps are real: they show a bed
 (`lava`) that lies under the slabs and goes with the same skin. Fire is orange to yellow on black stone, never red beside brown: it must not read as flesh.
@@ -30,6 +31,7 @@ from lew_slonce import SunLion  # noqa: E402
 from lew_wojna import WarLion  # noqa: E402
 
 ASH, STONE, COAL, SOOT, CHIP = "#7D7770", "#55514C", "#2C2A29", "#151314", "#A9A198"
+CALM = 0.32  # how much of the difference between pale and dark patches of the stone is left; only broken edges are pale
 HOT, CORE, DEEP = "#F86C12", "#FFB648", "#B8440A"
 IRON, IRON_E = "#3A3A3D", "#A3A29F"
 BURNT, BURNT_D, SINGE = "#33251D", "#1E1714", "#7A5A40"
@@ -63,12 +65,14 @@ def lay_stone(seed=1, pale=1.0, facet=0.26):
         k = np.clip(0.42 + 0.30 * n + 0.55 * (tone - 0.5) + 0.10 * q, 0, 1) * pale
         cv.img = L.mix(np.broadcast_to(P.hexf(COAL), cv.img.shape).astype(np.float32), STONE, smooth(0.05, 0.45, k))
         cv.img = L.mix(cv.img, ASH, smooth(0.40, 0.80, k))
+        calm = 0.45 * P.hexf(COAL) + 0.55 * P.hexf(STONE)  # the faces stay near one dark tone: strong pale patches on black read as camouflage
+        cv.img = (calm + (cv.img - calm) * CALM).astype(np.float32)
         edge = np.exp(-((d2 - d1) / 0.05) ** 2)
         cv.img = L.mix(cv.img, CHIP, 0.20 * pale * edge * smooth(-0.1, 0.5, q))
         cv.mul(1 + 0.07 * g)
         pit = smooth(0.62, 0.80, noise(cv, 0.035, seed + 5) + 0.25 * q)
-        cv.img = L.mix(cv.img, SOOT, 0.55 * pit)
-        cv.hgt = 0.5 * tone - 0.35 * edge - 0.7 * pit + 0.10 * g
+        cv.img = L.mix(cv.img, SOOT, 0.30 * pit)
+        cv.hgt = 0.32 * tone - 0.25 * edge - 0.45 * pit + 0.10 * g
     return f
 
 
@@ -94,13 +98,14 @@ def line_d(x, y, pts):
     return best, at
 
 
-def crack(cv, x, y, pts, w, glow=0.9, seed=1):
-    """One deep crack, widest at its first point: glassy black lips, fire inside. w = half width in studs."""
+def crack(cv, x, y, pts, w, glow=0.9, seed=1, taper=0.80, cool=0.6):
+    """One deep crack, widest at its first point: glassy black lips, fire inside. w = half width in studs, `taper` and `cool` = how much of the
+    width and of the heat is gone at its end."""
     d, s = line_d(x, y, pts)
     q = noise(cv, 0.05, seed + 60)
-    ww = np.maximum(w * (1 - 0.80 * s) * (1 + 0.30 * q), 0.004)
+    ww = np.maximum(w * (1 - taper * s) * (1 + 0.30 * min(1.0, 0.045 / w) * q), 0.004)
     cv.img = L.mix(cv.img, SOOT, 0.92 * smooth(ww * 1.0 + 0.055, ww * 0.9, d))
-    fire(cv, smooth(ww, ww * 0.55, d), 1.05 * (1 - 0.6 * s) - 0.45 * d / ww, glow)
+    fire(cv, smooth(ww, ww * 0.55, d), 1.05 * (1 - cool * s) - 0.45 * d / ww, glow)
     cv.hgt = cv.hgt - 1.6 * smooth(ww + 0.03, ww * 0.5, d)
 
 
@@ -134,8 +139,8 @@ def lay_slab(poly, cracks, seed, pale, foot, wall):
         n, q = noise(cv, 0.12, seed + 7), noise(cv, 0.04, seed + 8)
         d = poly_d(x, y, poly)
         # the edge cooled first: a dark band with a broken inner border of its own, no soft shade (that made cushions of the slabs)
-        cv.img = L.mix(cv.img, COAL, 0.80 * smooth(0.012, -0.012, d - 0.13 - 0.10 * n - 0.03 * q))
-        cv.hgt = cv.hgt + 0.5 * smooth(-0.012, 0.012, d - 0.13 - 0.10 * n - 0.03 * q)
+        cv.img = L.mix(cv.img, COAL, 0.42 * smooth(0.012, -0.012, d - 0.13 - 0.10 * n - 0.03 * q))
+        cv.hgt = cv.hgt + 0.22 * smooth(-0.012, 0.012, d - 0.13 - 0.10 * n - 0.03 * q)
         for i, (pts, w) in enumerate(cracks):
             crack(cv, x, y, pts, w, 0.95 * (foot > 0), seed + i)
         lip = smooth(0.042, 0.026, d) * smooth(-0.012, 0.008, d) * np.clip(0.50 + 0.9 * n + 0.4 * q, 0, 0.85)
@@ -184,7 +189,7 @@ def lay_broken(start=0.10, sides=True, foot=0.0, w=0.055):
         x = cv.sv - start
         if sides and not cv.closed:
             x = np.minimum(x, cv.edge - start)
-        cv.img = L.mix(cv.img, COAL, 0.70 * smooth(0.24, 0.05, x + 0.06 * n))
+        cv.img = L.mix(cv.img, COAL, 0.42 * smooth(0.24, 0.05, x + 0.06 * n))
         cv.img = L.mix(cv.img, CHIP, smooth(w, w * 0.6, x + 0.02 * n) * np.clip(0.55 + 0.9 * n + 0.3 * q, 0.05, 0.9))
         side = smooth(0.004, -0.010, x)
         cv.img = L.mix(cv.img, SOOT, 0.92 * side)
@@ -208,7 +213,7 @@ def stone(seed, layers=(), pale=1.0, facet=0.26, dens=1.0):
 
 def lay_horn():
     """A horn (V 0 the root, U round it, U 0.5 its outer side): coal with rings of growth worn pale, a crack of fire that climbs
-    its outer side from the root and dies at two thirds, a grey worn point."""
+    its outer side from the root to three quarters (with a long cape at night the horns carry the whole look), a grey worn point."""
     def f(cv):
         n, q = (0.7 * (a + a[:, ::-1]) for a in (noise(cv, 0.14, 5), noise(cv, 0.04, 6)))  # (both halves alike, so that the seam closes)
         r = cv.V * 15 + 0.25 * n
@@ -219,8 +224,11 @@ def lay_horn():
         cv.img = L.mix(cv.img, CHIP, 0.80 * smooth(0.66, 0.92, cv.V + 0.04 * n))
         cv.hgt = 0.9 * np.sin(np.pi * t) ** 0.7
         x = (cv.U - 0.5) * 0.62
-        for side, end, w in ((0.0, 0.80, 0.060), (0.235, 0.42, 0.038), (-0.235, 0.50, 0.038)):
-            crack(cv, x, cv.V * 2.6, jag((side, 0.0), (side * 0.7, end * 2.6), 9, 40 + int(side * 100), 0.022), w, 1.0, 9)
+        for side, end, w, taper in ((0.0, 0.78, 0.090, 0.58), (0.235, 0.40, 0.050, 0.80), (-0.235, 0.56, 0.050, 0.80)):
+            pts = jag((side, 0.0), (side * 0.7, end * 2.6), 9, 40 + int(side * 100), 0.022)
+            if not side:  # where the horn rises, its fire turns to the back, toward the player's camera
+                pts = [q + np.array([0.095 * smooth(0.40, 0.65, q[1] / (end * 2.6)), 0]) for q in pts]
+            crack(cv, x, cv.V * 2.6, pts, w, 1.0, 9, taper, 0.35)
         fire(cv, smooth(0.045, 0.015, cv.V + 0.012 * n), np.full(cv.U.shape, 0.55), 0.8)
     return f
 
@@ -297,7 +305,7 @@ def styles():
         st["pauld%d" % k] = stone(40 + k, ([lay_seam(0.10, (0, 0.21, 0.255, 0.245)[k], k)] if k else [
             lay_cracks([(jag((-0.35, 0.16), (0.22, 0.86), 6, 4, 0.10), 0.050), (jag((0.02, 0.50), (0.62, 0.42), 4, 8, 0.10), 0.034)], seed=3)]) + [lay_broken(0.11, True, 0.0)], 1.0)
     st["face"] = stone(53, [lay_cracks([(jag((0.05, 0.98), (-0.10, 0.18), 7, 5, 0.03), 0.040), (jag((0.02, 0.70), (0.52, 0.80), 4, 6, 0.12), 0.026)], seed=5), lay_broken(0.055)], 0.95, 0.16)
-    st["greave"] = stone(54, [lay_cracks([(jag((0.03, 0.92), (-0.06, 0.20), 6, 9, 0.05), 0.050), (jag((0.0, 0.60), (0.30, 0.42), 4, 3, 0.1), 0.030)], seed=7), lay_broken(0.115, False)], 0.95, 0.20)
+    st["greave"] = stone(54, [lay_cracks([(jag((0.03, 0.92), (-0.06, 0.20), 6, 9, 0.05), 0.056)], seed=7), lay_broken(0.115, False)], 0.95, 0.20)
     iron = dict(kind="cloth", col=IRON, weave=0.0, mottle=0.0, fold_amount=0.0, edge_light=0.0, layers=[lay_iron(2)])
     st["cantle"] = stone(18, [lay_cracks([(jag((-0.18, 0.98), (0.10, 0.25), 6, 14, 0.06), 0.045), (jag((-0.03, 0.62), (0.48, 0.50), 4, 15, 0.10), 0.030)], seed=9)], 0.9, 0.20)
     st["pommel"] = dict(iron, layers=[lay_iron(5), lay_rivets(0.07, 0.10, "top", 0.018)])
@@ -547,7 +555,7 @@ class CinderLion(WarLion):
                         p.rows[j][i].x += sd * r.uniform(-0.012, 0.012)
 
     def breast(self):
-        """Three slabs on a bed of fire under the beard of the mane."""
+        """Three slabs on a bed of fire under the beard of the mane; one crack, the gaps are the drawing."""
         SunLion.breast(self)
         self.drop("disc")
         bed = next(p for p in self.st.pieces if p.name == "breastplate")
@@ -570,9 +578,9 @@ class CinderLion(WarLion):
         flat = lambda x, y, off: surf(x, y / H, off)  # noqa: E731
         b = self.st.binds[id(bed)]
         for i, (poly, c) in enumerate((
-                ([(-W * 0.93, 0.62), (-W * 0.97, 0.36), (-0.52, 0.16), (-0.24, 0.10), (-0.33, 0.64)], [(jag((-0.28, 0.35), (-W * 0.72, 0.44), 5, 3, 0.1), 0.040)]),
-                ([(-0.21, 0.62), (-0.11, 0.05), (0.10, 0.03), (0.30, 0.62)], [(jag((0.03, 0.60), (-0.02, 0.20), 5, 4, 0.1), 0.045)]),
-                ([(0.42, 0.64), (0.23, 0.10), (0.55, 0.17), (W * 0.97, 0.36), (W * 0.93, 0.62)], [(jag((0.32, 0.30), (W * 0.70, 0.46), 5, 5, 0.1), 0.040)]))):
+                ([(-W * 0.93, 0.62), (-W * 0.97, 0.36), (-0.52, 0.16), (-0.24, 0.10), (-0.33, 0.64)], []),
+                ([(-0.21, 0.62), (-0.11, 0.05), (0.10, 0.03), (0.30, 0.62)], [(jag((0.03, 0.60), (-0.02, 0.20), 5, 4, 0.1), 0.054)]),
+                ([(0.42, 0.64), (0.23, 0.10), (0.55, 0.17), (W * 0.97, 0.36), (W * 0.93, 0.62)], []))):
             self.crust(f"chest{i}", poly, flat, b, "Napiersnik", -0.01, 0.10, 80 + i, c, 1.05, 0.7, n=12, chip=0.035, dens=1.0)
 
     def greaves(self):
@@ -702,4 +710,4 @@ def game_model():
 if __name__ == "__main__":
     lew_board.rays_clear.__defaults__ = ("Rogi",)
     lew_board.NOT_WORN += ("Rogi", "Lapy")
-    B.run(CinderLion, styles, "gear_mountskin_cinder", "Popiol Azgora", game_model(), "v2", icon=8.0, icon_mid=(0.05, 3.3, 0.0), mid=(0.05, 3.2, 0.0), wide=7.8, close=CLOSE, quick=QUICK, beside="nad plytami i przy rogach")
+    B.run(CinderLion, styles, "gear_mountskin_cinder", "Popiol Azgora", game_model(), "v3", icon=8.0, icon_mid=(0.05, 3.3, 0.0), mid=(0.05, 3.2, 0.0), wide=7.8, close=CLOSE, quick=QUICK, beside="nad plytami i przy rogach")
