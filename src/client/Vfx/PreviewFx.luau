@@ -589,7 +589,11 @@ function PreviewFx.start(
 			-- lying on the ground (just over it, a little higher every one so they never flicker into each other)
 			at = Vector3.new(
 				at.X,
-				cf.Position.Y + feet(root) + (if shift then shift[2] else 0) + 0.03 + rng:NextNumber(0, 0.03),
+				cf.Position.Y
+					+ (if l.at == "head" then S.HEAD else feet(root))
+					+ (if shift then shift[2] else 0)
+					+ 0.03
+					+ rng:NextNumber(0, 0.03),
 				at.Z
 			)
 			disc(

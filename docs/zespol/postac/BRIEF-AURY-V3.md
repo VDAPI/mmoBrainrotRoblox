@@ -11,5 +11,5 @@ Każda aura ma trzy piętra, które działają razem:
 3. **Ruch**: drobiny własnego kształtu wokół całej postaci, po obu stronach sylwetki, także z przodu na bokach, z rytmem.
 
 Zasady: twarz i środek stroju zostają czyste (nic dużego i jasnego przed torsem); barwa mocna i czysta, nie szara mgła;
-żywych najwyżej 60, emiterów najwyżej 5, krycie 12–40; znak i ziemia z `keep`; 24 aury różne w sylwetce, nie tylko kolorem.
+żywych najwyżej 60, emiterów najwyżej 5, krycie 12–45; znak i ziemia z `keep`; 24 aury różne w sylwetce, nie tylko kolorem.
 Nic nie może wyglądać jak krew. Każdą da się odróżnić od „bez aury” na miniaturze wysokiej na 150 px, w dzień i w nocy.

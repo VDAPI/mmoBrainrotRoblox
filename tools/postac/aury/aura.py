@@ -44,6 +44,8 @@ def texture(key, frame=0):
             n = int(row["grid"][0])
             s = img.size[0] // n
             img = img.crop((frame % n * s, frame // n * s, frame % n * s + s, frame // n * s + s))
+        if img.size[0] != img.size[1]:  # a particle is a square: the engine stretches the picture over it
+            img = img.resize((max(img.size),) * 2, Image.BICUBIC)
         _textures[key, frame] = img
     return _textures[key, frame]
 
