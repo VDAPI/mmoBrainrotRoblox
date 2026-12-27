@@ -64,6 +64,7 @@ local HALF_LIGHT = 3.2
 local HALF_RIBBONS = 3.7
 local DAIS = 1.8 -- the radius under a figure
 local GROUND = PreviewOrbit.SOLE
+local AWAIT = 0.25 -- s between two looks for a character that is not there yet
 local PET_PLACE = CFrame.new(0, GROUND, 0) * CFrame.Angles(0, math.rad(15), 0)
 
 -- What a character in the world carries that is no part of its look (2026-12-09): the respawn protection's glowing
@@ -109,10 +110,17 @@ local function notLook(item: Instance): boolean
 	return false
 end
 
--- Clone of the local character without scripts, for the viewport: on foot, without the cloak of luring, nothing but
--- its look (the pose and the cloth: PreviewRig).
-local function cloneCharacter(): Model?
+-- The local character once its body is there.
+local function ownCharacter(): Model?
 	local character = Players.LocalPlayer.Character
+	local whole = character and character:FindFirstChild("Head") and character:FindFirstChild("HumanoidRootPart")
+	return if whole then character else nil
+end
+
+-- Clone of the local character without scripts, for the viewport: on foot, without the cloak of luring, nothing but
+-- its look (the pose and the cloth: PreviewRig). Nil while the character is not there yet or still has no body.
+local function cloneCharacter(): Model?
+	local character = ownCharacter()
 	if not character then
 		return nil
 	end
@@ -367,10 +375,10 @@ local function Preview(scope: Scope, props: Props): Instance
 				true
 			)
 		else
-			local clone = cloneCharacter()
-			if not clone then
-				return
-			end
+			-- 2026-12-27: opened right after entering the world, the window had no character to copy and stayed empty: the
+			-- mannequin stands in until the character comes (`awaitCharacter`)
+			local copy = cloneCharacter()
+			local clone = copy or AvatarBuild.previewFigure()
 			figure = clone
 			if mine then
 				local spec = CharacterLook.resolve({
@@ -384,7 +392,9 @@ local function Preview(scope: Scope, props: Props): Instance
 				-- catalog clothing 2026-11-01: the clone wears the catalog items of the character's description; another
 				-- set (a tried outfit with other items) shows the procedural stand-ins, on the mannequin in the class look
 				local same = clone:GetAttribute(AvatarBuild.LOOK_KEY) == CharacterLook.lookKey(spec)
-				if not same and spec.mode == "class" then
+				if not copy then
+					AvatarBuild.applyProcedural(clone, spec, true)
+				elseif not same and spec.mode == "class" then
 					clone:Destroy()
 					figure = AvatarBuild.previewFigure()
 					AvatarBuild.applyProcedural(figure, spec, true)
@@ -499,8 +509,22 @@ local function Preview(scope: Scope, props: Props): Instance
 	do
 		scope:Observer(source):onChange(queue)
 	end
+	-- the character that comes while the window is open takes the mannequin's place
+	local awaitCharacter: thread? = nil
+	if not ownCharacter() then
+		awaitCharacter = task.spawn(function()
+			repeat
+				task.wait(AWAIT)
+			until ownCharacter()
+			awaitCharacter = nil
+			queue()
+		end)
+	end
 	table.insert(scope, function()
 		alive = false
+		if awaitCharacter then
+			task.cancel(awaitCharacter)
+		end
 		clear()
 		clearPet()
 	end)

@@ -19047,3 +19047,6 @@ Powiadomienia (bestiariusz: herb rodziny potwora), HUD, okna, mapa i okno K rysu
 
 ## 2026-12-27 postac K04: kobiecy krój trzech strojów z nagród
 - `Data/OutfitsK` (3 wpisy; `roblox_k.py` z pełną listą 41, 38 dotychczasowych bez zmian), `tests/rewardoutfits.spec.luau` (każda z 14 nagród ma kobiecy krój, 3 źródła dalej tylko męskie), `docs/zespol/postac/NAGRODY.md`. Paczka poza repo: `garderoba/do_importu/K04-nagrody-kobiece`. Bez Studio.
+
+## 2026-12-27 Garderoba: pusty podgląd zaraz po wejściu do świata
+- `Screens/Wardrobe/Preview.luau`: okno otwarte, zanim gracz miał postać, nie miało czego skopiować i zostawało puste (sam bok podstawy). Teraz stoi manekin w stroju gracza, a postać wchodzi na jego miejsce, gdy tylko się pojawi. Przyczyna z kodu, nie odtworzona w Studio.
