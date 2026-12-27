@@ -74,6 +74,8 @@ end
 type Runtime = {
 	busy: boolean,
 	spawnToken: number,
+	-- the spawn (its token) that wrote the new map while the old body still lies elsewhere; nil once the new one is placed
+	moving: number?,
 	playStartedAt: number?,
 	-- S127: on an arena server, the saved location the character came from. The location in memory is the pit; this
 	-- one goes back into the profile before the session ends (ProfileReleasing), so the save never keeps the pit.
@@ -264,6 +266,7 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: s
 		-- faced north, often with a house right behind)
 		cframe = WorldService.OpenFacing(map, cframe)
 	end
+	rt.moving = token -- no fall rescue until the new model stands there (Logic/FallRescue.watches)
 	if map ~= loc.map then
 		PlayerStateService.Set(player, { "character", "location", "map" }, map)
 	end
@@ -305,6 +308,7 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: s
 	end
 	local model = player.Character
 	if not model then
+		rt.moving = nil
 		return
 	end
 	-- S132: the game's motions (S110-S117) and the saddle (S96) assume R15; R6 from the game settings still plays
@@ -326,6 +330,9 @@ local function spawnModel(player: Player, at: CFrame?, mapId: string?, reason: s
 	setNameplate(model, character)
 	-- Anchored at the target until the client has streamed the ground under it (Placement).
 	local placement = Placement.place(player, model, cframe)
+	if rt.moving == token then
+		rt.moving = nil
+	end
 	CharacterService.ModelSpawned:Fire(player, model, described)
 	Placement.release(player, model, cframe, placement)
 	if rt.spawnToken ~= token or player.Parent ~= Players then
@@ -806,7 +813,20 @@ function CharacterService.Start()
 				local model = player.Character
 				local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
 				local map = character and Maps.get(character.location.map)
-				if character and model and root and map and not root.Anchored and not Placement.IsPlacing(player) then
+				local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+				local rt = runtimes[player]
+				if
+					character
+					and model
+					and root
+					and map
+					and FallRescue.watches({
+						anchored = root.Anchored,
+						placing = Placement.IsPlacing(player),
+						moving = rt ~= nil and rt.moving ~= nil and rt.moving == rt.spawnToken,
+						dead = humanoid ~= nil and humanoid.Health <= 0,
+					})
+				then
 					local lx, lz = root.Position.X - map.offset.x, root.Position.Z - map.offset.z
 					local at = root.Position
 					local ground = FallRescue.ground(map.id, at.X, at.Z)

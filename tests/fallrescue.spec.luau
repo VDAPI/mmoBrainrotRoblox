@@ -59,6 +59,18 @@ describe("FallRescue", function()
 		expect(FallRescue.stands(floor + 3, floor)).toBe(true)
 	end)
 
+	it("leaves the dead and the ones on their way to another map alone", function()
+		-- a body in Grimrok's chamber while the city is already written as its map
+		expect(FallRescue.fell(0.5, FallRescue.ground("city", 4313.9, 3999.3))).toBe(true)
+		local walking = { anchored = false, placing = false, moving = false, dead = false }
+		expect(FallRescue.watches(walking)).toBe(true)
+		for key in walking do
+			local body = table.clone(walking);
+			(body :: any)[key] = true
+			expect(FallRescue.watches(body)).toBe(false)
+		end
+	end)
+
 	it("brings the character back to where it stood, not to the map's spawn", function()
 		expect(FallRescue.back(20, 0)).toBe("stood")
 		expect(FallRescue.back(20, 1)).toBe("stood")

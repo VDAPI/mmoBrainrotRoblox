@@ -47,6 +47,14 @@ function FallRescue.stands(y: number, ground: number): boolean
 	return y >= ground - FallRescue.STAND_UNDER and y <= ground + FallRescue.STAND_OVER
 end
 
+-- Whether the rescue looks at a character now. Not while it is held in place (`anchored`, `placing`), not when it is dead,
+-- and not while a fresh model loads for another map (`moving`): the map is written before the body is there, so a death
+-- in Grimrok's chamber was measured against the city's ground (2026-12-27).
+export type Body = { anchored: boolean, placing: boolean, moving: boolean, dead: boolean }
+function FallRescue.watches(body: Body): boolean
+	return not (body.anchored or body.placing or body.moving or body.dead)
+end
+
 export type Way = "stood" | "ground" | "spawn"
 
 -- Where a fallen character comes back: "stood" (where it last stood, `away` studs from the fall; nil = unknown),
