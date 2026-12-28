@@ -142,11 +142,13 @@ function QuestRewardBanner.show(title: string, reward: StoryRewards.Summary)
 				+ (if (reward.marks or 0) > 0 then 2 else 0)
 				+ (if (reward.shards or 0) > 0 then 2 else 0)
 			local bar = math.clamp(BAR - math.max(0, chipCount - 2) * (SLOT + Theme.Padding.Medium), 0, BAR)
-			local share = RewardSummary.share(s, reward, 1, Theme.TextSize.Large, if bar < 40 then 0 else bar)
+			local crowded = chipCount > 6
+			local size = if crowded then Theme.TextSize.Body else Theme.TextSize.Large
+			local share = RewardSummary.share(s, reward, 1, size, if bar < 40 then 0 else bar)
 			if share then
 				table.insert(line, share)
 			end
-			local chips = RewardSummary.chips(s, reward, key, 2, SLOT)
+			local chips = RewardSummary.chips(s, reward, key, 2, if crowded then 28 else SLOT)
 			if chips then
 				table.insert(line, chips)
 			end

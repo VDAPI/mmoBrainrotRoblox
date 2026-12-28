@@ -120,6 +120,8 @@ local OBJECTIVE_CHARS = 32 -- letters (with the count) that fit one line
 local LONG_PRESS = 0.45 -- Components/Tooltip: a touch held this long shows the tooltip
 -- Q-cele: the "Now" line (PC / touch) and its compass
 local NOW_PC, NOW_TOUCH = 46, 52
+local NOW_MORE = 16 -- 2026-12-28: ... with a goal that takes a second line
+local NOW_CHARS = 32 -- letters (with the count) that fit one line of it
 local COMPASS = 20
 -- the triangle that unfolds an entry (PC; touch: Theme.Size.MinTouch)
 local FOLD_PC = 20
@@ -451,6 +453,14 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	-- Q-cele: the content of the "Now" line: the led quest's name and the metres (UI review 2: the name first, was
 	-- "TERAZ") over what to do now and its count, the compass on the right.
 	-- PC / tablet: the first line of the body; phone: the header line itself (the pill).
+	local nowLong = scope:Computed(function(use): boolean
+		local n = use(now)
+		if not n then
+			return false
+		end
+		local room = if use(arrow) ~= nil and use(QuestTrack.Tracked) then NOW_CHARS - 4 else NOW_CHARS
+		return (utf8.len(n.text) or #n.text) + (if n.progress then #n.progress + 1 else 0) > room
+	end)
 	local function nowContent(s: Scope): { Instance }
 		local caption = s:Computed(function(use): string
 			local m = use(metres)
@@ -521,7 +531,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				AnchorPoint = Vector2.new(0, 1),
 				Position = UDim2.new(0, 9, 1, -3),
 				Size = s:Computed(function(use): UDim2
-					return UDim2.new(1, -use(textInset), 0, 22)
+					return UDim2.new(1, -use(textInset), 0, if use(nowLong) then 22 + NOW_MORE else 22)
 				end),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -546,6 +556,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						TextStrokeTransparency = 0.4,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
+						TextWrapped = nowLong,
 						[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
 					}),
 					s:New("TextLabel")({
@@ -1280,8 +1291,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	-- the list scrolls inside; owner 2026-10-22: never past the floor, HudStack.trackerBody)
 	local function bodyTo(use: Fusion.Use, e: HudLayout.Entry?, top: number, floor: number): number
 		local isTouch = use(touch)
-		local most =
-			TrackerPlan.bodyMax(if isTouch then NOW_TOUCH else NOW_PC, if isTouch then ROW_TOUCH else ROW_PC, GAP)
+		local most = TrackerPlan.bodyMax(
+			(if isTouch then NOW_TOUCH else NOW_PC) + (if use(nowLong) then NOW_MORE else 0),
+			if isTouch then ROW_TOUCH else ROW_PC,
+			GAP
+		)
 		local content = math.min(use(contentHeight), most)
 		return HudStack.trackerBody(top, floor, chromeOf(use), content, if e then e.h else nil)
 	end
@@ -1573,7 +1587,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						Name = "Now",
 						LayoutOrder = -2,
 						Size = scope:Computed(function(use): UDim2
-							return UDim2.new(1, 0, 0, if use(touch) then NOW_TOUCH else NOW_PC)
+							local more = if use(nowLong) then NOW_MORE else 0
+							return UDim2.new(1, 0, 0, (if use(touch) then NOW_TOUCH else NOW_PC) + more)
 						end),
 						Visible = scope:Computed(function(use): boolean
 							return not use(PhoneLayout.Compact) and use(now) ~= nil
