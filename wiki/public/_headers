@@ -1,5 +1,9 @@
-# Cloudflare Pages headers (S44, docs/WIKI.md "Wdrożenie"). Hashed bundles never change; images daily; search index hourly.
+# Cloudflare Pages headers (S44, docs/WIKI.md "Wdrożenie"). Hashed bundles and the hashed picture folder
+# (scripts/lib/image-folder.mjs) never change; share pictures daily; search index hourly.
 /_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/img-*
   Cache-Control: public, max-age=31536000, immutable
 
 /img/*

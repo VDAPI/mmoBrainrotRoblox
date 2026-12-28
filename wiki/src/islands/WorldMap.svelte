@@ -254,11 +254,14 @@
     updateCounts();
   }
 
+  // the build serves pictures from a folder named by their content (scripts/lib/image-folder.mjs)
+  const IMAGES: string = import.meta.env.PUBLIC_IMAGES ?? "/img";
+
   // ---- maps ---------------------------------------------------------------------------------------------------
   async function loadSvg(id: string): Promise<string> {
     const cached = svgCache.get(id);
     if (cached) return cached;
-    const response = await fetch(`/img/maps/${id}.svg`);
+    const response = await fetch(`${IMAGES}/maps/${id}.svg`);
     const text = await response.text();
     svgCache.set(id, text);
     return text;
@@ -626,7 +629,7 @@
         <p class="muted">{L("map.loading")}</p>
       {:else if card?.kind === "map"}
         {@const m = card.map}
-        {#if m.svg}<img class="thumb" src={m.relief ?? `/img/maps/${card.id}.svg`} alt="" loading="lazy" />{/if}
+        {#if m.svg}<img class="thumb" src={m.relief ?? `${IMAGES}/maps/${card.id}.svg`} alt="" loading="lazy" />{/if}
         <h2 class="title">{m.name}</h2>
         <div class="badges"><span class="vw-rank">{levels(m.min, m.max)}</span><span class={`vw-zone vw-zone--${m.zone}`}>{data?.zones[m.zone]?.name}</span></div>
         <p class="desc">{m.desc} <strong>{data?.zones[m.zone]?.rule}</strong></p>
