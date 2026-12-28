@@ -6,12 +6,12 @@
   // family / class markers with their variants) and the mythic pool.
   import ItemIcon from "../components/ItemIcon.svelte";
   import { formatChance, formatNumber } from "../lib/format";
-  import { bonusText, statValue, type ItemDetail, type Lang, type StatRow } from "../lib/item-model";
+  import { bonusText, statValue, traitGain, type ItemDetail, type Lang, type StatRow } from "../lib/item-model";
   import { itemState, startItemState, type ItemState } from "../lib/itemState";
 
   type L = Record<
     | "gold" | "stats" | "level" | "chance" | "onFail" | "cost" | "base" | "noRisk" | "dropTo" | "protected"
-    | "scroll" | "calc" | "pool" | "poolText" | "poolLegendary" | "poolLegendaryText" | "bonus" | "fixed" | "levels"
+    | "scroll" | "calc" | "traitGrows" | "pool" | "poolText" | "poolLegendary" | "poolLegendaryText" | "bonus" | "fixed" | "levels"
     | "dmg" | "mdmg" | "caption" | "trait" | "poolMythic" | "poolMythicText" | "poolForClass"
     | "poolBoost" | "variantFamily" | "variantClass",
     string
@@ -121,7 +121,7 @@
         </tbody>
       </table>
       <p class="note">
-        {#if scrollHref}<a href={scrollHref}>{labels.scroll}</a>{:else}{labels.scroll}{/if} — {labels.protected}
+        {#if scrollHref}<a href={scrollHref}>{labels.scroll}</a>{:else}{labels.scroll}{/if} — {labels.protected}{#if traitGain(detail, state.rarity, 0, 9, lang)}{` ${labels.traitGrows}`}{/if}
       </p>
       {#if calcHref}<p><a class="calc" href={`${calcHref}?item=${detail.id}&r=${state.rarity}${state.element ? `&el=${state.element}` : ""}&from=0&to=${state.up || 9}`}>{labels.calc}</a></p>{/if}
     </section>
@@ -231,7 +231,9 @@
   .up { height: 48px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text-soft); font: 800 16px/1 var(--vw-font-ui); cursor: pointer; }
   .up:hover { border-color: var(--vw-gold-dark); color: var(--vw-text); }
   .up[aria-checked="true"] { background: linear-gradient(180deg, var(--vw-gold-bright), var(--vw-gold)); border-color: var(--vw-gold-bright); color: var(--vw-text-on-gold); }
-  .uptable td { height: 42px; }
+  .uptable td { height: 42px; padding: 0 8px; }
+  .uptable th { padding: 6px 8px; height: auto; min-height: 44px; white-space: normal; line-height: 1.25; letter-spacing: .06em; }
+  .uptable .fail { white-space: nowrap; }
   .lv { font-weight: 800; }
   .num { font-weight: 800; font-variant-numeric: tabular-nums; }
   .good { color: var(--vw-success); } .mid { color: var(--vw-warning); } .bad { color: var(--vw-danger-text); }
@@ -270,6 +272,10 @@
   @media (max-width: 767px) {
     .pool td { padding: 0; }
     .pool tr { grid-template-columns: minmax(0, 1fr) auto; }
+    .ups { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  /* 861 to 1100 px: the page has two columns, so the table has as little room as on a phone */
+  @media (max-width: 767px), (min-width: 861px) and (max-width: 1100px) {
     .ups { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     /* two lines per level: the numbers, then what a failure does and what an attempt costs */
     .uptable, .uptable thead, .uptable tbody { display: block; }

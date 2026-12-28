@@ -20,7 +20,7 @@ import type { ItemState } from "../lib/itemState";
 import { forgeOnly, itemDetail, itemTooltip, tooltipLabels } from "../lib/items";
 import { dropRarities, itemSources, tiersWith, usedInAlchemy } from "../lib/itemsources";
 import { bossRuleText } from "../lib/bossitems";
-import { itemEffect } from "../lib/itemeffect";
+import { itemEffect, pageNote, rodEffect } from "../lib/itemeffect";
 import { sectionHref } from "../lib/sections";
 
 interface Props {
@@ -40,12 +40,16 @@ const groupHref = `${listHref}?slot=${item.slot ?? item.category}`;
 const groupName = name(d.slotName ?? d.categoryName, lang);
 const FIRST = 7;
 const sources = sourceSets.find((s) => s.key === rarity)!.sources;
-const shopPrice = item.sources.shops.length > 0 ? Math.min(...item.sources.shops.map((s) => s.gold)) : null;
+const rod = load("fish").rods.find((r) => r.id === id);
+const level = rod?.level ?? d.level;
+const prices = [...item.sources.shops.map((s) => s.gold), ...(rod ? [rod.gold] : [])];
+const shopPrice = prices.length > 0 ? Math.min(...prices) : null;
 const tiers = d.generated ? items().filter((x) => x.type === item.type && x.id === `${x.type}_${x.tier}`).sort((a, b) => (a.tier ?? 0) - (b.tier ?? 0)) : [];
 const classText = d.allClasses ? t(lang, "item.allClasses") : d.classes.map((c) => name(c.name, lang)).join(", ");
+// (a chance under 0.05% stays in the list of sources, not in the text)
 // the monsters of the rarity the page opens on; when none drops it, of the best rarity that monsters do drop, named in the text
-const monsterSet = [sourceSets.find((s) => s.key === rarity), ...[...sourceSets].reverse()].find((s) => s?.sources.some((x) => x.kind === "monster"));
-const allMonsters = [...new Set((monsterSet?.sources ?? []).filter((s) => s.kind === "monster").map((s) => s.title))];
+const monsterSet = [sourceSets.find((s) => s.key === rarity), ...[...sourceSets].reverse()].find((s) => s?.sources.some((x) => x.kind === "monster" && (!d.equipment || x.sort >= 0.0005)));
+const allMonsters = [...new Set((monsterSet?.sources ?? []).filter((s) => s.kind === "monster" && (!d.equipment || s.sort >= 0.0005)).map((s) => s.title))];
 const topMonsters = allMonsters.slice(0, 3);
 const more = allMonsters.length > 3 ? t(lang, "item.desc.more") : "";
 const list = (keys: string[]) => keys.map((k) => name(rarities().find((r) => r.key === k)?.name, lang)).join(", ");
@@ -65,11 +69,12 @@ const sentences = [
   drops.length > 0 && d.rarities.length > 1 ? t(lang, "item.desc.rarities", { list: list(drops) }) : "",
   forged.length > 0 && d.rarities.length > 1 ? t(lang, "item.desc.forge", { list: list(forged) }) : "",
   namedBoss && forged.length === d.rarities.length ? t(lang, "item.desc.bossForge", { boss: name(namedBoss.name, lang) }) : bossSource ? t(lang, "item.desc.boss", { boss: bossSource.title }) : topMonsters.length > 0 ? (d.equipment && d.rarities.length > 1 ? t(lang, "item.desc.fromRarity", { rarity: name(rarities().find((r) => r.key === monsterSet!.key)?.name, lang), list: topMonsters.join(", "), more }) : t(lang, "item.desc.from", { list: topMonsters.join(", "), more })) : "",
-  !d.equipment && d.desc ? name(d.desc, lang) : "",
+  d.equipment ? "" : (rodEffect(id, lang) ?? pageNote(item, lang)),
   !d.equipment ? (itemEffect(item, lang) ?? "") : "",
 ].filter(Boolean);
 if (sentences.length === 0) sentences.push(`${name(d.typeName, lang)}.`);
-const crafted = item.sources.crafting.length > 0 || d.equipment || usedInAlchemy(item).length > 0 || (item.usedFor?.upgrade ?? []).length > 0 || (item.usedFor?.crafting ?? 0) > 0;
+const isScroll = id === load("upgrade").protection;
+const crafted = isScroll || item.sources.crafting.length > 0 || d.equipment || usedInAlchemy(item).length > 0 || (item.usedFor?.upgrade ?? []).length > 0 || (item.usedFor?.crafting ?? 0) > 0;
 const upgradeLabels = {
   gold: t(lang, "item.gold"),
   stats: t(lang, "item.statsByUp"),
@@ -94,6 +99,7 @@ const upgradeLabels = {
   mdmg: t(lang, "tooltip.mdmg"),
   caption: t(lang, "item.statsByUp"),
   trait: t(lang, "item.trait"),
+  traitGrows: t(lang, "item.up.traitGrows"),
   poolMythic: t(lang, "item.pool.mythic"),
   poolMythicText: t(lang, "item.pool.mythicText"),
   poolForClass: t(lang, "item.pool.forClass"),
@@ -104,9 +110,6 @@ const upgradeLabels = {
 const liveLabels = {
   bind: t(lang, "tooltip.bind"),
   id: "ID",
-  binding: t(lang, "item.tech.binding"),
-  bindYes: t(lang, "item.tech.bindYes"),
-  bindNo: t(lang, "item.tech.bindNo"),
   bonuses: t(lang, "item.tech.bonuses"),
   effects: t(lang, "item.tech.effects"),
   bonusesFixed: t(lang, "item.tech.fixed"),
@@ -145,12 +148,12 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
         <div class="chips">
           {d.rarities.map((r) => <span class="vw-rank rar" data-for-rarity={r.key} hidden={r.key !== rarity}>{name(r.name, lang)}</span>)}
           <span class="vw-rank">{name(d.typeName, lang)}</span>
-          {(d.equipment || d.level > 1) && <span class="vw-rank">{t(lang, "level", { level: d.level })}</span>}
+          {(d.equipment || level > 1) && <span class="vw-rank">{t(lang, "level", { level })}</span>}
           {d.equipment && <span class="vw-rank">{classText}</span>}
           {d.stackable && d.maxStack > 1 && <span class="vw-rank">{t(lang, "tooltip.stack", { n: d.maxStack })}</span>}
         </div>
         {/* the chips above already name the type, level and class of equipment */}
-        <p class="lead">{(d.equipment && sentences.length > 1 ? sentences.slice(1) : sentences).join(" ")}</p>
+        <p class={`lead${d.equipment ? "" : " lead--first"}`}>{(d.equipment && sentences.length > 1 ? sentences.slice(1) : sentences).join(" ")}</p>
         <p class="tosrc"><a href="#sources">{t(lang, "item.toSources")}</a></p>
         {d.desc && d.equipment && <p class="flavor">{quoted(name(d.desc, lang), lang)}</p>}
 
@@ -239,7 +242,7 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
     .page { padding: 16px 16px 48px; }
     .grid { display: flex; flex-direction: column; gap: 22px; margin-top: 12px; }
     .right, .left { display: contents; }
-    .h1, .chips, .tosrc { order: -2; }
+    .h1, .chips, .tosrc, .lead--first { order: -2; }
     .tosrc { display: block; margin-top: -16px; margin-bottom: -10px; }
     .left > :global(astro-island > .live) { order: -1; }
     .right > :global(astro-island > .switches) { order: -2; }

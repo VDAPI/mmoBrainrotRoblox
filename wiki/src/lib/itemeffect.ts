@@ -4,7 +4,7 @@ import type { Item } from "../data/types";
 import type { Lang } from "../i18n/routes";
 import { statName, statValue } from "./blocks";
 import { load } from "./data";
-import { formatDuration, formatNumber } from "./format";
+import { formatChance, formatDuration, formatNumber } from "./format";
 import { name, t, type Key } from "./i18n";
 
 export function itemEffect(item: Item, lang: Lang): string | null {
@@ -31,6 +31,27 @@ export function itemEffect(item: Item, lang: Lang): string | null {
     default:
       return null;
   }
+}
+
+/** What a rod does in numbers, instead of the game's "a wider zone, quicker bites". */
+export function rodEffect(id: string, lang: Lang): string | null {
+  const rod = load("fish").rods.find((r) => r.id === id);
+  if (!rod) return null;
+  const waters = ["fresh", "coastal", "deep", "lava", "ice"].filter((w) => rod.waters.includes(w)).map((w) => t(lang, `block.fish.water.${w}` as Key));
+  const fish = load("items").items.find((i) => i.id === rod.upgradeFish);
+  return [
+    t(lang, "item.effect.rodWaters", { list: waters.join(", ") }),
+    t(lang, "item.effect.rod", { zone: formatNumber(rod.base.zone, lang), bite: formatNumber(rod.base.bite, lang), find: formatChance(rod.base.find, lang), range: rod.range }),
+    t(lang, "item.effect.rodUpgrade", { max: rod.upgrades.length, n: rod.upgrades[0].n, fish: name(fish?.name, lang) }),
+  ].join(" ");
+}
+
+/** The description of an item for its page: a material's bare "A monster part." says less than what it is used for. */
+export function pageNote(item: Item, lang: Lang): string {
+  const desc = item.desc ? name(item.desc, lang) : "";
+  // the tooltip beside it already says that the item is bound
+  const text = (itemEffect(item, lang) ? desc : itemNote(item, lang)).replace(/ (Związany z kontem|Account-bound)\.$/, "");
+  return [text, item.useHint ? name(item.useHint, lang) : ""].filter(Boolean).join(" ");
 }
 
 /** One line for the item list: the effect, else the game's description, else what the material is used for. */

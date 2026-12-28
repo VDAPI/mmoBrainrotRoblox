@@ -83,6 +83,18 @@ local Sources = rec("ItemSources", {
 	fishingChest = "bool",
 	gathering = arr(rec("SourceGather", { node = "string", chance = "number", min = "int", max = "int" })),
 	dismantle = "bool",
+	-- what the wandering merchant may bring (Data/WanderingMerchant); one price of gold / goldPerLevel (x the buyer's
+	-- level) / goldShare (of the alchemist's price) / marks; `map` = only at this region's spots, `rare` = the rarity
+	["wanderer?"] = arr(rec("SourceWanderer", {
+		n = "int",
+		["gold?"] = "int",
+		["goldPerLevel?"] = "int",
+		["goldShare?"] = "number",
+		["marks?"] = "int",
+		minLevel = "int",
+		["map?"] = "ref:maps",
+		["rare?"] = "bool",
+	})),
 	["page?"] = "string", -- the mechanics topic that tells how to get it (fishing, pets, cauldron)
 })
 
@@ -100,6 +112,7 @@ S.file(
 			name = "name",
 			["nameByElement?"] = map("name"),
 			["desc?"] = "name",
+			["useHint?"] = "name", -- where it is used ("at the blacksmith, in the ... tab")
 			glyph = "string",
 			color = "color",
 			["iconKey?"] = "string",
@@ -352,6 +365,52 @@ local function activityPages(): { [string]: string }
 end
 local PAGES = activityPages()
 
+-- Item id -> the wandering merchant's offers of it.
+local function wandererItems(): { [string]: { any } }
+	local out: { [string]: { any } } = {}
+	local function add(id: string, e: any, mapId: string?, rare: boolean)
+		out[id] = out[id] or {}
+		table.insert(out[id], {
+			n = e.n,
+			gold = if e.currency == "gold" and e.kind ~= "potion" then e.price else nil,
+			goldPerLevel = if e.currency == "gold" then e.perLevel else nil,
+			goldShare = if e.kind == "potion" then e.price else nil,
+			marks = if e.currency == "marks" then e.price else nil,
+			minLevel = e.minLevel,
+			map = mapId,
+			rare = if rare then true else nil,
+		})
+	end
+	for _, pool in { Wanderer.materials, Wanderer.consumables, Wanderer.rare } do
+		for _, e in pool :: { any } do
+			if e.kind == "item" then
+				add(e.id, e, nil, pool == Wanderer.rare)
+			elseif e.kind == "blessing" then
+				for _, line in Wanderer.blessingLines do
+					add(`blessing_{line}_{e.rarity or 3}`, e, nil, false)
+				end
+			elseif e.kind == "potion" then
+				-- the class's resource and the level's quality decide (Logic/WanderingMerchant.grant)
+				for _, resource in if e.id == "hp" then { "hp" } else { "mana", "energy" } do
+					for _, band in LoginReward.potionBands do
+						local own = table.clone(e)
+						own.minLevel = math.max(e.minLevel, band.from)
+						add(`potion_{resource}_{band.quality}`, own, nil, false)
+					end
+				end
+			end
+		end
+	end
+	for _, mapId in Clean.keys(Wanderer.localMaterials) do
+		for _, e in Wanderer.localMaterials[mapId] do
+			add(e.id, e, mapId, false)
+		end
+	end
+	return out
+end
+
+local wandererOf = wandererItems()
+
 local function sourcesFor(
 	ctx: any,
 	id: string,
@@ -384,6 +443,7 @@ local function sourcesFor(
 		fishingChest = chest,
 		gathering = gather[id] or {},
 		dismantle = dismantled[id] == true,
+		wanderer = if ctx.hidden.wanderer then nil else wandererOf[id],
 		page = PAGES[id],
 	}
 end
@@ -684,6 +744,7 @@ function Items.build(ctx: any): any
 				name = Names.item(def.id),
 				nameByElement = nameByElement,
 				desc = Names.opt(def.descKey),
+				useHint = Names.opt(`item.{def.id}.useHint`),
 				glyph = def.icon.glyph,
 				color = def.icon.color,
 				iconKey = iconKey,

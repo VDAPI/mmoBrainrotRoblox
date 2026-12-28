@@ -463,11 +463,13 @@
   {#if !s.passive}
     <button type="button" class="sp-btn" aria-disabled={!onBar && (rank <= 0 || bar.length >= rules.barSlots)} onclick={() => flipBar(s.id)}>{onBar ? L.fromBar : rank > 0 && bar.length >= rules.barSlots ? L.barFull : L.toBar}</button>
   {/if}
-  <div class="sp-detail__desc">
-    <span class="sp-label">{L.current}</span>
-    <p>{rank > 0 ? numbersAt(s, rank).desc : L.notLearned}</p>
-  </div>
-  {#if rank < s.maxLevel}
+  {#if rank > 0}
+    <div class="sp-detail__desc">
+      <span class="sp-label">{L.current}</span>
+      <p>{numbersAt(s, rank).desc}</p>
+    </div>
+  {/if}
+  {#if rank > 0 && rank < s.maxLevel}
     <div class="sp-detail__desc">
       <span class="sp-label">{L.next}</span>
       <p class="is-next">{numbersAt(s, rank + 1).desc}</p>
@@ -679,7 +681,7 @@
         </header>
         {@const bands = treeBands(tree.rows)}
         {@const columns = COLUMNS.filter((c) => bands.some((b) => b.cells[c]))}
-        <p class="sp-detail__note sp-legend">{L.bpLegend}</p>
+        {#if skills.some((s) => s.breakpoints.some((b) => bpRank(ctx, build, s.id) >= b.rank))}<p class="sp-detail__note sp-legend">{L.bpLegend}</p>{/if}
         <div class="sp-tree" role="group" aria-label={pool.name} style={`--cols: 56px repeat(${columns.length - 1}, minmax(0, 1fr)) minmax(0, 2fr)`}>
           <div class="sp-tree__head" aria-hidden="true">
             <span></span>

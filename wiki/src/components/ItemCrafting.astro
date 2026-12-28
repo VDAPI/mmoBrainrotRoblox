@@ -27,6 +27,13 @@ const dismantle = d.rarities.some((r) => dismantleOf[r.key]);
 const alchemy = usedInAlchemy(item);
 const usedUpgrade = item.usedFor?.upgrade ?? [];
 const usedCrafting = item.usedFor?.crafting ?? 0;
+const isScroll = id === load("upgrade").protection;
+// the levels of the forge recipes that take the material, and where the link opens the forge
+const forgeRows = usedCrafting > 0 ? load("crafting").rows.filter((r) => r.materials.some((m) => m.id === id)) : [];
+const forgeLevels = forgeRows.map((r) => r.level);
+const [forgeMin, forgeMax] = [Math.min(...forgeLevels), Math.max(...forgeLevels)];
+const order = rarities().map((r) => r.key as string);
+const forgeRarity = forgeRows.filter((r) => r.level === forgeMin).map((r) => r.rarity as string).sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
 const rarityText = (key: string) => name(rarities().find((r) => r.key === key)?.name, lang);
 // results of one name (blessings of one line) share a row: a link per rarity
 const alchemyResults = [...Map.groupBy(alchemy, (a) => name(getItem(a.result)?.name, lang))].map(([title, list]) => ({
@@ -74,7 +81,7 @@ const ref = (rid: string) => materialRef(rid);
       </div>
     );
   })}
-  {(alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
+  {(isScroll || alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
     <div class="box">
       {d.equipment && <h3 class="vw-label">{t(lang, "item.usedFor")}</h3>}
       <ul class="used">
@@ -89,7 +96,8 @@ const ref = (rid: string) => materialRef(rid);
           </li>
         ))}
         {usedUpgrade.length > 0 && <li>{t(lang, "item.usedUpgrade", { levels: usedUpgrade.map((u) => `+${u}`).join(", ") })}</li>}
-        {usedCrafting > 0 && <li><a href={href(lang, "crafting")}>{t(lang, "item.usedCrafting", { n: usedCrafting })}</a></li>}
+        {isScroll && <li><a href={href(lang, "upgrading")}>{t(lang, "item.usedScroll")}</a></li>}
+        {forgeRows.length > 0 && <li><a href={`${href(lang, "crafting")}?lv=${forgeMin}&r=${forgeRarity}#blacksmith`}>{t(lang, forgeMin === forgeMax ? "item.usedCrafting.one" : "item.usedCrafting", { min: forgeMin, max: forgeMax })}</a></li>}
       </ul>
     </div>
   )}

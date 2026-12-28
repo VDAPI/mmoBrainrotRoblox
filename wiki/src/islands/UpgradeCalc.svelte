@@ -4,10 +4,11 @@
   // the Markov chain in src/lib/upgrade.ts over the exported steps and costs (chance on the first try, expected gold,
   // materials, scrolls and attempts, the risk ladder, per-step table) and the tooltip after the upgrade.
   // State in the URL (?item=&r=&el=&from=&to=&prot=).
+  import { onMount } from "svelte";
   import ItemIcon from "../components/ItemIcon.svelte";
   import ItemTooltip from "../components/ItemTooltip.svelte";
   import { formatChance, formatNumber } from "../lib/format";
-  import { buildTooltip, pickRarity, statValue, type ItemDetail, type Lang, type TooltipLabels } from "../lib/item-model";
+  import { buildTooltip, pickRarity, statValue, traitGain, type ItemDetail, type Lang, type TooltipLabels } from "../lib/item-model";
   import { normalize } from "../lib/search";
   import { expected, firstTryChance } from "../lib/upgrade";
 
@@ -39,7 +40,8 @@
   const cache = new Map<string, ItemDetail>([[initialDetail.id, initialDetail]]);
   const fill = (text: string, args: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (w, k: string) => (k in args ? String(args[k]) : w));
 
-  $effect(() => {
+  // Once, on load: as an effect it ran again after the item of the link had loaded and took back the first one.
+  onMount(() => {
     const p = new URLSearchParams(location.search);
     const id = p.get("item");
     const num = (k: string, lo: number, hi: number) => {
@@ -115,6 +117,7 @@
   const before = $derived(buildTooltip(detail, { rarity, upgrade: from, lang, element: element ?? undefined }, tooltip));
   const after = $derived(buildTooltip(detail, { rarity, upgrade: to, lang, element: element ?? undefined }, tooltip));
   const compare = $derived((detail.stats[rarity] ?? []).filter((r) => r.key !== "speed" && r.values.length > 1 && r.values.some((v) => v > 0)).slice(0, 2));
+  const trait = $derived(traitGain(detail, rarity, from, to, lang));
   const mats = $derived(Object.entries(result?.materials ?? {}).filter(([, n]) => n > 0.0001));
   const n1 = (v: number) => formatNumber(Math.round(v * 10) / 10, lang);
   const n0 = (v: number) => formatNumber(Math.round(v), lang);
@@ -276,11 +279,12 @@
   <div class="right">
     <h2 class="vw-label">{labels.after}</h2>
     <ItemTooltip data={after} labels={{ bind: labels.bind }} />
-    {#if compare.length > 0}
+    {#if compare.length > 0 || trait}
       <dl class="cmp">
         {#each compare as c (c.key)}
           <div><dt>{c.key === "dmg" ? tooltip.dmg : c.key === "mdmg" ? tooltip.mdmg : (c.label?.[lang] ?? c.key)}</dt><dd>{statValue(c, from, lang)} → <strong>{statValue(c, to, lang)}</strong></dd></div>
         {/each}
+        {#if trait}<div><dt>{labels.trait}: {detail.trait?.name[lang]}</dt><dd><strong>{trait}</strong></dd></div>{/if}
       </dl>
     {/if}
     <span class="vw-sr">{before.name}</span>

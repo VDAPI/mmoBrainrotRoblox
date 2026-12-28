@@ -1158,6 +1158,7 @@ export interface Item {
   tier?: number;
   type: string;
   use?: Json;
+  useHint?: Name;
   usedFor?: ItemUsedFor;
   value: Record<string, number[]>;
 }
@@ -1196,6 +1197,7 @@ export interface ItemSources {
   page?: string;
   quests: SourceQuest[];
   shops: SourceShop[];
+  wanderer?: SourceWanderer[];
 }
 
 export interface ItemUsedFor {
@@ -2392,6 +2394,17 @@ export interface SourceShop {
   gold: number;
   ilvl?: number;
   shop: string; // id in shops.json
+}
+
+export interface SourceWanderer {
+  gold?: number;
+  goldPerLevel?: number;
+  goldShare?: number;
+  map?: string; // id in maps.json
+  marks?: number;
+  minLevel: number;
+  n: number;
+  rare?: boolean;
 }
 
 export interface SpawnGroup {
