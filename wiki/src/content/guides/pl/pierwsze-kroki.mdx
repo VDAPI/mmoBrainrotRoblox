@@ -46,11 +46,15 @@ Ta ścieżka pokazuje obszar, który gra poleca na każdy poziom, oraz zadania g
 
 ## Punkty po awansie
 
-Każdy awans daje <Stat path="progression.statPointsPerLevel" /> punktów atrybutów. Wojownik wkłada je w Siłę, Łowca w Zręczność, Mag i Kapłan w Intelekt, a trochę Witalności przyda się każdemu. Umiejętności rozwijasz punktami umiejętności: każda pula broni ma ich <Stat path="skills.rules.skillPointsByLevel.0" /> na pierwszym poziomie i jeden więcej z każdym awansem, a jeden punkt kupuje jedną rangę wybranej umiejętności (limit rangi rośnie z poziomem). Pulę wybiera założona broń, a każda pula ma własny pasek <Stat path="skills.rules.barSlots" /> miejsc. Wszystko znajdziesz w oknie <Key action="win_skills" /> i na <Link to="classes">stronach klas</Link>. Co <Stat path="skills.rules.pathPointsEvery" /> poziomy dostajesz też punkt talentu w tym samym oknie, w drzewku klasy. Drzewko otwiera się na dziesiątym poziomie: najpierw wybierasz kierunek, czyli styl gry, a wyżej drzewko dzieli się na gałęzie. Do poziomu <Stat path="skills.rules.freeRespecLevel" /> cofniesz punkty za darmo, więc możesz próbować.
+- **Atrybuty.** Każdy awans daje <Stat path="progression.statPointsPerLevel" /> punktów. Wojownik wkłada je w Siłę, Łowca w Zręczność, Mag i Kapłan w Intelekt. Trochę Witalności przyda się każdemu.
+- **Umiejętności.** Każdy awans daje punkt, a punkt kupuje jedną rangę umiejętności (limit rangi rośnie z poziomem). Każdy rodzaj broni ma własną pulę umiejętności i własny pasek na <Stat path="skills.rules.barSlots" /> z nich.
+- **Talenty.** Co <Stat path="skills.rules.pathPointsEvery" /> poziomy dostajesz punkt do drzewka klasy. Otwiera się ono na dziesiątym poziomie wyborem kierunku, czyli stylu gry.
+
+Umiejętności i talenty są w oknie <Key action="win_skills" />, a ich opisy na <Link to="classes">stronach klas</Link>. Do poziomu <Stat path="skills.rules.freeRespecLevel" /> cofniesz punkty za darmo, więc możesz próbować.
 
 ## Strefy
 
-Kolor strefy mówi, czy inni gracze mogą cię zaatakować.
+Kolor strefy mówi, czy inni gracze mogą cię zaatakować. Na początku nie musisz się tym martwić: do <Stat path="mechanics.pvpProtection.noviceLevel" />. poziomu chroni cię tarcza nowicjusza.
 
 <ZoneCards compact />
 

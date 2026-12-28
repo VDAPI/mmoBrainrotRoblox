@@ -228,10 +228,7 @@
     {"color":"#2A2F5A","color2":"#C9D3F2","icon":"◐","id":"mountskin_stag_moon","kind":"mountskin","name":{"en":"Moon Stag","pl":"Księżycowy Jeleń"}},
     {"color":"#8C1C1C","color2":"#D4AF37","icon":"◈","id":"mountskin_drake_rider","kind":"mountskin","name":{"en":"Drake Rider's Tack","pl":"Rząd Smoczego Jeźdźca"}},
     {"color":"#141418","color2":"#D4AF37","icon":"◆","id":"mountskin_drake_obsidian","kind":"mountskin","name":{"en":"Obsidian Drake","pl":"Obsydianowy Smok"}},
-    {"color":"#203A5A","color2":"#7FE8FF","icon":"※","id":"mountskin_drake_storm","kind":"mountskin","name":{"en":"Storm Drake","pl":"Smok Burzy"}},
-    {"color":"#2E6DB4","color2":"#E8EEF5","icon":"〜","id":"mountskin_griffin_sky","kind":"mountskin","name":{"en":"Sky Griffin","pl":"Gryf Niebios"}},
-    {"color":"#5E1018","color2":"#C4922F","icon":"❖","id":"mountskin_griffin_gold","kind":"mountskin","name":{"en":"Golden Griffin","pl":"Złoty Gryf"}},
-    {"color":"#B08A5A","color2":"#C8553D","icon":"✽","id":"mountskin_griffin_wild","kind":"mountskin","name":{"en":"Wild Griffin","pl":"Dziki Gryf"}}
+    {"color":"#203A5A","color2":"#7FE8FF","icon":"※","id":"mountskin_drake_storm","kind":"mountskin","name":{"en":"Storm Drake","pl":"Smok Burzy"}}
   ],
   "kinds": [
     {"id":"outfit","name":{"en":"Outfits","pl":"Stroje"}},

@@ -1534,10 +1534,11 @@ T.describe("Wiki export: mounts (S97)", function()
 		for _, key in { '"productId"', '"robux"', '"enabled"', '"price"', '"product"', "mount_royal" } do
 			T.expect(string.find(text, key, 1, true)).toBe(nil)
 		end
-		local SOURCES = { shop = true, boss = true, quest = true }
+		local SOURCES = { shop = true, boss = true, quest = true, arena = true }
 		T.expect(#d.mounts.skins >= 8).toBe(true)
 		for _, s in d.mounts.skins do
 			T.expect(SOURCES[s.source]).toBe(true)
+			T.expect(ids[s.mount]).toBe(true)
 		end
 	end)
 

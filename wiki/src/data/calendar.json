@@ -15,9 +15,9 @@
   ],
   "levels": [1,25,50,75,100],
   "milestones": [
-    {"cosmetics":[{"en":"Title: Faithful Wanderer","pl":"Tytuł: Wierny Wędrowiec"}],"day":14,"tag":"title"},
-    {"cosmetics":[{"en":"Spark Trail","pl":"Iskrzący Ślad"},{"en":"Mist Trail","pl":"Mglisty Ślad"}],"day":21,"tag":"trail"},
-    {"cosmetics":[{"en":"Shade","pl":"Cień"},{"en":"Runic Frame","pl":"Runiczna ramka"},{"en":"Dusk Wanderer","pl":"Wędrowiec Zmierzchu"},{"en":"Runes","pl":"Runy"},{"en":"Frost Aura","pl":"Mroźna Aura"},{"en":"Thorned Frame","pl":"Cierniowa ramka"}],"day":28,"tag":"cosmetic"}
+    {"cosmetics":[{"id":"title_faithful","name":{"en":"Title: Faithful Wanderer","pl":"Tytuł: Wierny Wędrowiec"}}],"day":14,"tag":"title"},
+    {"cosmetics":[{"id":"trail_spark","name":{"en":"Spark Trail","pl":"Iskrzący Ślad"}},{"id":"trail_mist","name":{"en":"Mist Trail","pl":"Mglisty Ślad"}}],"day":21,"tag":"trail"},
+    {"cosmetics":[{"id":"outfit_lc_shade_night","name":{"en":"Shade","pl":"Cień"}},{"id":"frame_runic","name":{"en":"Runic Frame","pl":"Runiczna ramka"}},{"id":"outfit_lc_wanderer_indigo","name":{"en":"Dusk Wanderer","pl":"Wędrowiec Zmierzchu"}},{"id":"levelup_runes","name":{"en":"Runes","pl":"Runy"}},{"id":"aura_frost","name":{"en":"Frost Aura","pl":"Mroźna Aura"}},{"id":"frame_thorns","name":{"en":"Thorned Frame","pl":"Cierniowa ramka"}}],"day":28,"tag":"cosmetic"}
   ],
   "weeks": 4
 }

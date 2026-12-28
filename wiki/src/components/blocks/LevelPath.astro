@@ -57,6 +57,6 @@ const range = (a: number, b: number) => (a === b ? t(lang, "level", { level: a }
   .lv { font-weight: 800; color: var(--vw-gold-bright); }
   .body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .meta, .qs { font-size: 14px; color: var(--vw-text-muted); }
-  .prof { color: var(--pc); font-weight: 700; }
+  .prof { color: color-mix(in srgb, var(--pc) 45%, var(--vw-text)); font-weight: 700; }
   @media (max-width: 767px) { .vw-path li { grid-template-columns: 1fr; gap: 4px; } }
 </style>

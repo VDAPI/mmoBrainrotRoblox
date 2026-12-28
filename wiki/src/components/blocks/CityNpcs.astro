@@ -14,6 +14,8 @@ const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const services = load("npcs").services;
 const quests = [...load("quests").main, ...load("quests").side];
 const npcs = cityNpcs();
+// places without a signboard in the game (Npc.building, or the NPC when it stands in the open)
+const PLACES = ["stacja", "stol", "wartownia", "kapliczka", "karczma", "arenamaster"];
 const groups = CITY_GROUPS.map((id) => ({ id, list: npcs.filter((n) => cityGroupOf(n) === id), img: GROUP_IMAGE[id] ? cityImage(GROUP_IMAGE[id]!) : null })).filter((g) => g.list.length > 0);
 ---
 <div class="folk">
@@ -28,13 +30,14 @@ const groups = CITY_GROUPS.map((id) => ({ id, list: npcs.filter((n) => cityGroup
           </figure>
         )}
         {g.list.map((n) => {
-          const where = n.buildingName ? name(n.buildingName, lang) : n.building?.startsWith("stall_") ? t(lang, "city.stall") : "";
+          const where = n.buildingName ? name(n.buildingName, lang) : n.building?.startsWith("stall_") ? t(lang, "city.stall") : PLACES.includes(n.building ?? n.id) ? t(lang, `city.place.${n.building ?? n.id}` as Key) : "";
           const gives = quests.filter((q) => q.giver === n.id);
           const does = n.services.filter((s) => s !== "talk" && s !== "story");
           return (
             <article class="vw-npc" id={`npc-${n.id}`}>
               <h4 class="who"><span class="icon" aria-hidden="true">{n.icon}</span> {npcLabel(n.id, lang)}</h4>
               {does.length > 0 && <p class="does">{does.map((s) => <span><ArtIcon kind="service" id={s} size={16} />{(name(services[s], lang) || s).replace(/ ›$/, "")}</span>)}</p>}
+              {does.length === 0 && gives.length === 0 && <p class="does">{t(lang, quests.some((q) => q.turnIn === n.id) ? "city.ends" : "city.talk")}</p>}
               {gives.length > 0 && (
                 <details>
                   <summary>{t(lang, "city.quests")} {gives.length}</summary>
@@ -57,7 +60,7 @@ const groups = CITY_GROUPS.map((id) => ({ id, list: npcs.filter((n) => cityGroup
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
   .place { position: relative; margin: 0; min-height: 120px; border: 1px solid var(--vw-border); overflow: hidden; }
   .place img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .place figcaption { position: absolute; inset: auto 0 0; padding: 14px 12px 6px; font-size: 14px; font-weight: 700; color: var(--vw-text); background: linear-gradient(transparent, rgba(12,14,18,.85)); }
+  .place figcaption { position: absolute; inset: auto 0 0; padding: 14px 12px 6px; font-size: 14px; font-weight: 700; color: #f4ead2; background: linear-gradient(transparent, rgba(12,14,18,.9) 60%); }
   .vw-npc { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); font-size: 15px; line-height: 1.4; scroll-margin-top: 96px; min-width: 0; }
   .vw-npc:target { border-color: var(--vw-gold); box-shadow: 0 0 0 1px var(--vw-gold); }
   .who { margin: 0; font: 800 17px/1.25 var(--vw-font-ui); color: var(--vw-text); }

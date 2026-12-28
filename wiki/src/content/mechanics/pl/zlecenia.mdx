@@ -8,22 +8,22 @@ tags: [Zadania, Nagrody]
 ---
 
 <Callout kind="tip" title="W skrócie">
-- Codziennie wykonaj dowolne <Stat path="quests.daily.perDay" /> z podanych zleceń, co tydzień dowolne <Stat path="quests.weekly.perWeek" />. Każde płaci od razu.
+- Codziennie masz <Stat path="quests.daily.offer" /> zleceń i robisz dowolne <Stat path="quests.daily.perDay" />. Co tydzień masz <Stat path="quests.weekly.offer" /> i robisz dowolne <Stat path="quests.weekly.perWeek" />. Każde płaci od razu.
 - Po komplecie otwierasz Skrzynię dnia albo Skrzynię tygodnia, gdziekolwiek jesteś.
 - Seria rośnie każdego dnia, w którym grasz, i poprawia Skrzynię dnia.
 </Callout>
 
 ## Tablica zleceń
 
-Zleceń nie trzeba brać ani oddawać. Widzisz je w oknie questów, w części „Ogłoszenia”, i na tablicy ogłoszeń w mieście oraz w osadach. Dzienne zmieniają się o północy czasu UTC, tygodniowe w poniedziałek o tej samej porze. Każda postać ma własny zestaw. Jest w nim więcej zleceń, niż musisz zrobić, więc wybierasz te, które ci pasują.
+Zleceń nie trzeba brać ani oddawać. Widzisz je w oknie questów, w części „Ogłoszenia”, i na tablicy ogłoszeń w mieście oraz w osadach. Dzienne zmieniają się o północy czasu UTC, tygodniowe w poniedziałek o tej samej porze. Każda postać ma własny zestaw.
 
 Zlecenie płaci w chwili, gdy je wykonasz: doświadczenie, złoto i Odznaki Łowieckie. Na najwyższym poziomie zamiast doświadczenia dostajesz złoto.
 
-W dziennym zestawie jest zawsze walka, jaskinia, zbieranie i zadanie z miasta, na przykład ulepszanie albo rozkładanie u kowala. Zlecenie na pojedynki albo arenę trafia się najwyżej jedno i nigdy nie musisz go robić. Polowania i Elity liczą potwory od pięciu poziomów poniżej twojego w górę, więc szare łowiska nie pomagają. Wydarzenia świata są tylko wśród zleceń tygodniowych.
+W dziennym zestawie jest zawsze walka i zbieranie. Od <Stat path="quests.daily.templates[cave].minLevel" />. poziomu dochodzi zlecenie na jaskinię, od <Stat path="quests.daily.templates[handin].minLevel" />. oddanie zadania, a od <Stat path="quests.daily.templates[upgrade].minLevel" />. ulepszanie i rozkładanie przedmiotów u kowala. Zlecenie na pojedynki albo arenę trafia się najwyżej jedno i nigdy nie musisz go robić. Polowania i Elity liczą potwory od pięciu poziomów poniżej twojego w górę, więc szare łowiska nie pomagają. Wydarzenia świata są tylko wśród zleceń tygodniowych.
 
 ## Co możesz dostać do zrobienia
 
-Wybierz poziom swojej postaci. Cele i nagrody rosną razem z nim.
+Wybierz poziom swojej postaci. Cele i nagrody rosną razem z nim. Trudniejsze zlecenia dają trochę więcej doświadczenia, a łatwiejsze trochę mniej, niż podaje tabela.
 
 ### Zlecenia dzienne
 
@@ -39,9 +39,9 @@ Raz dziennie możesz zamienić jedno niewykonane zlecenie dzienne na inne, gdzie
 
 ## Skrzynia dnia i seria
 
-Gdy wykonasz <Stat path="quests.daily.perDay" /> zlecenia, otwierasz Skrzynię dnia jednym kliknięciem. Są w niej doświadczenie, dwa błogosławieństwa, Odznaki Łowieckie i, od poziomu <Stat path="quests.daily.set.shardMinLevel" />, kilka Smoczych Odłamków. Odłamki ze Skrzyni dnia przychodzą raz na konto i dzień, a ze Skrzyni tygodnia raz na konto i tydzień, bez względu na to, iloma postaciami grasz.
+Gdy wykonasz <Stat path="quests.daily.perDay" /> zlecenia, otwierasz Skrzynię dnia jednym kliknięciem. Są w niej doświadczenie, dwa błogosławieństwa, Odznaki Łowieckie i, od poziomu <Stat path="quests.daily.set.shardMinLevel" />, trochę Smoczej Waluty. Waluta ze Skrzyni dnia przychodzi raz na konto i dzień, a ze Skrzyni tygodnia raz na konto i tydzień, bez względu na to, iloma postaciami grasz.
 
-Skrzynia dnia rośnie z serią w cyklu <Stat path="quests.daily.set.streakCap" /> dni: najpierw jest drewniana, potem żelazna, na końcu złota. Od <Stat path="quests.daily.set.streakShardsFrom" />. dnia cyklu daje też więcej Odłamków. Potem cykl zaczyna się od nowa.
+Skrzynia dnia rośnie z serią w cyklu <Stat path="quests.daily.set.streakCap" /> dni: najpierw jest drewniana, potem żelazna, na końcu złota. Od <Stat path="quests.daily.set.streakShardsFrom" />. dnia cyklu daje też więcej Smoczej Waluty. Potem cykl zaczyna się od nowa.
 
 Seria jest wspólna dla całego konta i rośnie każdego dnia, w którym wejdziesz do gry. Jeden opuszczony dzień w tygodniu nic nie psuje. Dłuższa przerwa zostawia połowę serii. Za długą serię dostajesz kosmetyki.
 
@@ -57,4 +57,4 @@ Skrzynię tygodnia otwierasz po wykonaniu <Stat path="quests.weekly.perWeek" /> 
 
 - <Link to="quests">Zadania główne, poboczne i łowieckie</Link>
 - <Link to="mechanics" id="worldEvents">Wydarzenia świata</Link>
-- <Link to="mechanics" id="premiumShop">Sklep premium i Smocze Odłamki</Link>
+- <Link to="mechanics" id="premiumShop">Sklep premium i Smocza Waluta</Link>

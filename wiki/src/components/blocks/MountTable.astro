@@ -99,23 +99,30 @@ const bossName = (id: string) => {
   </ul>
 )}
 {show("skins") && (
-  <ul class="vw-mounts">
-    {file.skins.map((s) => (
-      <li>
-        {uiIcon("cosmetic", s.id) && <img class="pic" src={`${uiIcon("cosmetic", s.id)}-128.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />}
-        <span class="txt">
-          <strong>{name(s.name, lang)}</strong>
-          <span>
-            {s.source === "boss" && s.boss
-              ? `${t(lang, "block.mount.skinBoss", { boss: bossName(s.boss) })}${s.chance !== undefined ? ` · ${formatChance(s.chance, lang)}` : ""}`
-              : s.source === "quest" && s.quest
-                ? t(lang, "block.mount.skinQuest", { quest: name(s.quest, lang) })
-                : t(lang, "block.mount.skinShop")}
-          </span>
-        </span>
-      </li>
+  <div class="skins">
+    {file.mounts.map((m) => ({ m, list: file.skins.filter((s) => s.mount === m.id) })).filter((g) => g.list.length > 0).map((g, i) => (
+      <details class="vw-fold" open={i === 0}>
+        <summary>{name(g.m.name, lang)} <span class="meta">{t(lang, "block.mount.skinCount", { n: g.list.length })}</span></summary>
+        <ul class="vw-mounts looks">
+          {g.list.map((s) => (
+            <li>
+              {uiIcon("cosmetic", s.id) && <img class="pic" src={`${uiIcon("cosmetic", s.id)}-128.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />}
+              <span class="txt">
+                <strong>{name(s.name, lang)}</strong>
+                <span>
+                  {s.source === "boss" && s.boss
+                    ? `${t(lang, "block.mount.skinBoss", { boss: bossName(s.boss) })}${s.chance !== undefined ? ` · ${formatChance(s.chance, lang)}` : ""}`
+                    : s.source === "quest" && s.quest
+                      ? t(lang, "block.mount.skinQuest", { quest: name(s.quest, lang) })
+                      : t(lang, s.source === "arena" ? "block.mount.skinArena" : "block.mount.skinShop")}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
     ))}
-  </ul>
+  </div>
 )}
 <style>
   .vw-mounts { margin: 0 0 8px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
@@ -125,6 +132,9 @@ const bossName = (id: string) => {
   .pic--big { width: 140px; height: 140px; }
   .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
+  .looks { padding: 12px; margin: 0; }
+  .skins { display: flex; flex-direction: column; gap: 8px; }
+  .skins .vw-fold { margin: 0; }
   .tiers { display: flex; flex-direction: column; gap: 8px; }
   .tiers .vw-fold { margin: 0; }
   .levels { border: 0; font-size: 16px; }

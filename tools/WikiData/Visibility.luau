@@ -90,6 +90,12 @@ function Visibility.collect(): { [string]: boolean }
 		Cosmetics.list,
 		MountData.list, -- S97
 	})
+	-- the look of an unpublished mount fits nothing a player can own
+	for _, c in Cosmetics.list do
+		if c.kind == "mountskin" and c.mount and out[c.mount] then
+			out[c.id] = true
+		end
+	end
 	local fromPaths = Visibility.fromPaths(PathData.list, SkillData.byId)
 	for id in fromPaths do
 		out[id] = true

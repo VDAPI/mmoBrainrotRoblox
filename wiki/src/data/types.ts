@@ -554,8 +554,13 @@ export interface CalendarFlame {
   pct: number;
 }
 
+export interface CalendarLook {
+  id: string;
+  name: Name;
+}
+
 export interface CalendarMilestone {
-  cosmetics: Name[];
+  cosmetics: CalendarLook[];
   day: number;
   tag: string;
 }
@@ -799,6 +804,7 @@ export interface DailyLevel {
 }
 
 export interface DailyQuests {
+  offer: number;
   perDay: number;
   set?: DailySet;
   templates: DailyTemplate[];
@@ -1403,8 +1409,10 @@ export interface MechanicsFile {
   market: MarketInfo;
   potionInterval: PotionInterval[];
   pvp: PvpInfo;
+  pvpProtection: PvpProtection;
   reduction: ReductionTable;
   variants: Record<string, VariantInfo>;
+  weekRanking: WeekRanking;
   worldEvents?: WorldEventsInfo;
   zones: Record<string, ZoneInfo>;
 }
@@ -1564,6 +1572,7 @@ export interface MountSkin {
   boss?: string; // id in bosses.json
   chance?: number;
   id: string;
+  mount?: string;
   name: Name;
   quest?: Name;
   source: string;
@@ -1836,6 +1845,13 @@ export interface PvpCase {
 export interface PvpInfo {
   rows: PvpCase[];
   toggleMatters: Record<string, boolean>;
+}
+
+export interface PvpProtection {
+  gap: number;
+  noviceLevel: number;
+  provokeSeconds: number;
+  redGap: number;
 }
 
 export interface QuestAnchorInfo {
@@ -2628,6 +2644,21 @@ export interface WandererSpot {
   z: number;
 }
 
+export interface WeekGoal {
+  goldPerLevel?: number;
+  id: string;
+  points: number;
+}
+
+export interface WeekRanking {
+  dayCap: number;
+  goals: WeekGoal[];
+  guildTop: number;
+  mailTop: number;
+  minLevel: number;
+  topPct: number;
+}
+
 export interface WeeklyBonusItem {
   id: string; // id in items.json
   n: number;
@@ -2643,6 +2674,7 @@ export interface WeeklyBonusLevel {
 export interface WeeklyQuests {
   bonus?: WeeklyBonusLevel[];
   bossContract: BossContract;
+  offer: number;
   perWeek: number;
   templates: WeeklyTemplate[];
 }

@@ -10,8 +10,8 @@ const variants = load("mechanics").variants;
 const order = (["normal", "elite", "elite2", "boss"] as const).filter((v) => variants[v]);
 const x = (v: number) => `×${formatNumber(v, lang)}`;
 ---
-<div class="vw-scroll" tabindex="0">
-  <table class="vw-table vw-table--plain vw-table--keep">
+<div>
+  <table class="vw-table vw-table--plain vw-table--stack ranks">
     <caption class="vw-sr">{t(lang, "block.var.caption")}</caption>
     <thead>
       <tr>
@@ -29,14 +29,22 @@ const x = (v: number) => `×${formatNumber(v, lang)}`;
         return (
           <tr>
             <th scope="row" class="rowhead"><RankBadge rank={v} lang={lang} /></th>
-            <td style="text-align: right">{r.levelAdd > 0 ? `+${r.levelAdd}` : "0"}</td>
-            <td style="text-align: right">{x(r.hpMul)}</td>
-            <td style="text-align: right">{x(r.dmgMul)}</td>
-            <td style="text-align: right">{x(r.expMul)}</td>
-            <td style="text-align: right">{x(r.goldMul)}</td>
+            <td class="num" data-label={t(lang, "block.var.level")}>{r.levelAdd > 0 ? `+${r.levelAdd}` : "0"}</td>
+            <td class="num" data-label={t(lang, "block.var.hp")}>{x(r.hpMul)}</td>
+            <td class="num" data-label={t(lang, "block.var.dmg")}>{x(r.dmgMul)}</td>
+            <td class="num" data-label={t(lang, "block.var.exp")}>{x(r.expMul)}</td>
+            <td class="num" data-label={t(lang, "block.var.gold")}>{x(r.goldMul)}</td>
           </tr>
         );
       })}
     </tbody>
   </table>
 </div>
+<style>
+  .num { text-align: right; }
+  @media (max-width: 767px) {
+    .ranks tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ranks tbody th { grid-column: 1 / -1; }
+    .num { text-align: left; font-weight: 700; }
+  }
+</style>

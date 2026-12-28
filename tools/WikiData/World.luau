@@ -553,7 +553,10 @@ function World.npcs(ctx: any): any
 				greeting = Names.opt(n.greetingKey),
 				role = Names.opt(`npc.{n.id}.role`),
 				building = World.buildingOf(n.id),
-				buildingName = World.buildingOf(n.id) and Names.opt(`town.sign.{World.buildingOf(n.id)}`),
+				buildingName = World.buildingOf(n.id)
+					and (
+						Names.opt(`town.sign.{World.buildingOf(n.id)}`) or Names.opt(`map.building.{World.buildingOf(n.id)}`)
+					),
 				map = n.map,
 				x = n.position.x,
 				z = n.position.z,

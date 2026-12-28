@@ -1,6 +1,6 @@
 ---
 // PvP zones (S42): one card per zone with the game's rule and the maps of that zone (maps.json `zone`).
-// `compact` = rule only (guides).
+// `compact` = rule only (guides). The red card names the novice shield, which the game's short rule leaves out.
 import ZoneBadge from "../ZoneBadge.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
@@ -21,7 +21,7 @@ const mapsOf = (z: string) => maps.filter((m) => m.zone === z).sort((a, b) => ki
   {order.map((z) => (
     <article class="vw-zonecard" style={`--zc: var(--vw-zone-${z})`}>
       <ZoneBadge zone={z} lang={lang} />
-      <p>{name(zones[z].rule, lang)}</p>
+      <p>{z === "red" ? t(lang, "block.zones.red", { level: load("mechanics").pvpProtection.noviceLevel }) : name(zones[z].rule, lang)}</p>
       {!compact && (
         <p class="vw-zonecard__maps">
           <span class="vw-label">{t(lang, "block.zones.maps")}</span>

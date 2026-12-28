@@ -193,6 +193,17 @@ S.file(
 		config = map("number"),
 		-- owner 2026-10-20 / S157: the level lock on Elites, Elites II and dungeon bosses (Config.LevelLock.gap)
 		levelLockGap = "int",
+		-- Config.PvpProtection: who is protected from other players outside duels and the arena
+		pvpProtection = rec("PvpProtection", { gap = "int", provokeSeconds = "int", noviceLevel = "int", redGap = "int" }),
+		-- the weekly ranking (Data/Leaderboards WEEK_*): no amounts of Dragon Shards
+		weekRanking = rec("WeekRanking", {
+			minLevel = "int",
+			dayCap = "int",
+			goals = arr(rec("WeekGoal", { id = "string", points = "int", ["goldPerLevel?"] = "int" })),
+			topPct = "int",
+			mailTop = "int", -- places that get Dragon Shards by mail
+			guildTop = "int",
+		}),
 		zones = map(rec("ZoneInfo", { name = "name", rule = "name", color = "color" })),
 		variants = map(rec("VariantInfo", {
 			["name?"] = "name",
@@ -726,6 +737,21 @@ function Basics.potionInterval(): { any }
 	return rows
 end
 
+function Basics.weekRanking(): any
+	local goals = {}
+	for i, tier in Leaderboards.WEEK_TIERS do
+		table.insert(goals, { id = tostring(i), points = tier.points, goldPerLevel = tier.goldPerLevel })
+	end
+	return {
+		minLevel = Leaderboards.WEEK_POINTS.minLevel,
+		dayCap = Leaderboards.WEEK_POINTS.dayCap,
+		goals = goals,
+		topPct = Leaderboards.WEEK_REWARDS.topPct,
+		mailTop = Leaderboards.WEEK_REWARDS.band.to,
+		guildTop = Config.Leaderboard.guildTop,
+	}
+end
+
 function Basics.mechanics(ctx: any): any
 	local config = {}
 	for _, key in Basics.CONFIG_KEYS do
@@ -786,6 +812,13 @@ function Basics.mechanics(ctx: any): any
 		formula = Clean.clean(Stats.Formula),
 		config = config,
 		levelLockGap = Config.LevelLock.gap,
+		pvpProtection = {
+			gap = Config.PvpProtection.gap,
+			provokeSeconds = Config.PvpProtection.provokeSeconds,
+			noviceLevel = Config.PvpProtection.noviceLevel,
+			redGap = PvpRules.RED_LEVEL_GAP,
+		},
+		weekRanking = Basics.weekRanking(),
 		zones = zones,
 		variants = variants,
 		areaProfiles = profiles,

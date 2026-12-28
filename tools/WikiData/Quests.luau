@@ -134,6 +134,7 @@ S.file(
 			),
 		})),
 		daily = rec("DailyQuests", {
+			offer = "int", -- contracts on the list a day
 			perDay = "int",
 			templates = arr(rec("DailyTemplate", {
 				id = "string",
@@ -170,6 +171,7 @@ S.file(
 		})),
 		-- S109: the weekly contracts (Data/Quests/Weekly) and the weekly boss contract
 		weekly = rec("WeeklyQuests", {
+			offer = "int",
 			perWeek = "int",
 			templates = arr(rec("WeeklyTemplate", {
 				id = "string",
@@ -544,6 +546,10 @@ function Quests.build(ctx: any): any
 	end
 	local templates = {}
 	for _, t in QuestData.Daily.templates do
+		-- a template that is never drawn any more (the world event of the daily list)
+		if t.hidden then
+			continue
+		end
 		local byLevel = {}
 		for _, level in Quests.DAILY_LEVELS do
 			if level >= t.minLevel then
@@ -672,9 +678,10 @@ function Quests.build(ctx: any): any
 		main = main,
 		chapters = chapters,
 		side = side,
-		daily = { perDay = QuestData.Daily.PER_DAY, templates = templates, set = Quests.dailySet(ctx.hidden) },
+		daily = { offer = QuestData.Daily.OFFER, perDay = QuestData.Daily.PER_DAY, templates = templates, set = Quests.dailySet(ctx.hidden) },
 		bossQuests = bossQuests,
 		weekly = {
+			offer = QuestData.Weekly.OFFER,
 			perWeek = QuestData.Weekly.PER_WEEK,
 			templates = weeklyTemplates,
 			bonus = Quests.weeklyBonus(ctx.hidden),

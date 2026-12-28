@@ -6,7 +6,7 @@ import type { Lang } from "../../i18n/routes";
 import { formatNumber } from "../../lib/format";
 import { name, t } from "../../lib/i18n";
 import { materialRef } from "../../lib/items";
-import { dailyTemplates, weeklyTemplates } from "../../lib/quests";
+import { dailyTemplates, goalText, weeklyTemplates } from "../../lib/quests";
 import { sectionHref } from "../../lib/sections";
 interface Props {
   kind: "daily" | "weekly";
@@ -18,11 +18,6 @@ const title = t(lang, kind === "daily" ? "quests.daily" : "quests.weekly");
 const LEVELS = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const START = LEVELS[0];
 const rows = LEVELS.map((level) => ({ level, reward: templates.flatMap((d) => d.byLevel).find((b) => b.level === level)?.reward })).filter((r) => r.reward);
-// the game's line ends its goal with the number ("Złów ryby 4"): shown apart, so it does not read as a level
-const goalOf = (label: string, n: number) => {
-  const at = label.lastIndexOf(` ${n}`);
-  return at < 0 ? { text: label, n: "" } : { text: label.slice(0, at) + label.slice(at + ` ${n}`.length), n: `×${formatNumber(n, lang)}` };
-};
 ---
 <div class="contracts" data-contracts>
   <div class="chips" role="group" aria-label={t(lang, "quests.dailyLevel")}>
@@ -31,8 +26,8 @@ const goalOf = (label: string, n: number) => {
   </div>
   <ul class="goals">
     {templates.flatMap((d) => d.byLevel.filter((b) => LEVELS.includes(b.level)).map((b) => {
-      const goal = goalOf(name(b.objective.label, lang), b.objective.n);
-      return <li data-chip={b.level} hidden={b.level !== START}><strong>{name(d.title, lang)}</strong><span>{goal.text} <b>{goal.n}</b></span></li>;
+      const goal = goalText(name(b.objective.label, lang), b.objective.n, lang);
+      return <li data-chip={b.level} hidden={b.level !== START}><strong>{name(d.title, lang)}</strong><span>{goal.text} {goal.n && <b>{goal.n}</b>}</span></li>;
     }))}
   </ul>
   <details class="vw-fold">

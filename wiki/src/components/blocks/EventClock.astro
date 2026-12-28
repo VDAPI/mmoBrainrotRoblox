@@ -9,18 +9,18 @@ const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const clock = load("clock");
 const two = (v: number) => String(v).padStart(2, "0");
 const rows = [
-  ...clock.events.map((e) => ({
-    id: e.id,
-    name: name(e.name, lang),
-    when: e.hours.map((h) => `${h}:${two(clock.minute)}`).join(", "),
-    href: mechanicsHref(lang, "worldEvents"),
-  })),
   {
     id: "boss",
     name: name(getWorldBoss("hrimvald")?.name, lang),
     when: t(lang, "clock.bossWhen", { days: clock.boss.everyDays, time: `${clock.boss.hour}:${two(clock.boss.minute)}` }),
     href: mechanicsHref(lang, "worldBoss"),
   },
+  ...clock.events.map((e) => ({
+    id: e.id,
+    name: name(e.name, lang),
+    when: e.hours.map((h) => `${h}:${two(clock.minute)}`).join(", "),
+    href: mechanicsHref(lang, "worldEvents"),
+  })),
 ];
 ---
 <div class="clock" data-clock={JSON.stringify(clock)} data-lang={lang}>

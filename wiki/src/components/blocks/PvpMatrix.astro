@@ -51,7 +51,7 @@ const allowed = (row: Row, zone: string): boolean => {
   .dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--vw-success); }
   .dot--yellow { background: var(--vw-warning); }
   .dot--red { background: var(--vw-danger); }
-  .yes strong { color: var(--vw-danger); }
+  .yes strong { color: color-mix(in srgb, var(--vw-danger) 65%, var(--vw-text)); }
   .no strong { color: var(--vw-success); }
   @media (max-width: 767px) {
     .vw-matrix tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }

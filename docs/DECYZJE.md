@@ -9409,3 +9409,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wydarzenia i boss świata są w menu pod „Świat”.
 - WIKI (2026-12-28, runda 3, przedmioty i klasy): szansa przy potworze jest podpisana „w dowolnej rzadkości”, cena sklepu „(Zwykły)”;
   przedmiot bossa pokazuje szansę i pewne zabicie; `classlooks.json` podaje bossa stroju (`boss`); na telefonie ulepszanie pokazuje koszt.
+- 2026-12-28 (wiki, runda krytyka, działy poza bestiariuszem i przedmiotami): waluta premium po polsku to na wiki „Smocza Waluta" (EN Dragon Shards), jak w grze. Wyglądy nieopublikowanego wierzchowca nie wychodzą do eksportu, a ukryty szablon zlecenia „event" też nie. Ochrona w PvP i progi tygodnia idą z danych (`mechanics.pvpProtection`, `mechanics.weekRanking`).

@@ -64,6 +64,7 @@ S.file(
 		skins = arr(rec("MountSkin", {
 			id = "string",
 			name = "name",
+			["mount?"] = "string", -- the only mount that wears it
 			source = "string",
 			["boss?"] = "ref:bosses",
 			["chance?"] = "number",
@@ -144,10 +145,13 @@ function Mounts.build(ctx: any): any
 		end
 		local obtain = c.obtain
 		local bossId, chance = skinDrop(c.id)
-		local source = if obtain and obtain.boss then "boss" elseif obtain and obtain.quest then "quest" else "shop"
+		local source = if obtain and obtain.boss then "boss" elseif obtain and obtain.quest then "quest"
+			elseif obtain and obtain.arena then "arena"
+			else "shop"
 		table.insert(skins, {
 			id = c.id,
 			name = Names.of(c.nameKey),
+			mount = c.mount,
 			source = source,
 			boss = if source == "boss" then bossId or (obtain and obtain.boss) else nil,
 			chance = if source == "boss" then chance else nil,

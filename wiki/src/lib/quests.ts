@@ -5,6 +5,7 @@
 import type { BossQuest, Contract, DailyTemplate, MainQuest, QuestChapter, QuestObjective, SideQuest, WeeklyTemplate } from "../data/types";
 import type { Lang } from "../i18n/routes";
 import { getItem, load } from "./data";
+import { formatNumber } from "./format";
 import { name } from "./i18n";
 import { npcHref } from "./links";
 import { sectionHref } from "./sections";
@@ -148,6 +149,13 @@ export function arcQuests(arc: string): SideQuest[] {
 }
 
 /** Link of the thing an objective is about (monster, boss, item, NPC, place), or null. */
+/** The game's goal line ends with the number ("Złów ryby 4"): the number apart ("×4"), so it does not read as a level. */
+export function goalText(label: string, n: number, lang: Lang): { text: string; n: string } {
+  const at = n > 1 ? label.lastIndexOf(` ${n}`) : -1;
+  if (at < 0) return { text: n > 1 ? label : label.replace(/ 1$/, ""), n: "" };
+  return { text: label.slice(0, at) + label.slice(at + ` ${n}`.length), n: `×${formatNumber(n, lang)}` };
+}
+
 export function objectiveHref(lang: Lang, o: QuestObjective): string | null {
   if (o.monster) return sectionHref(lang, "bestiary", o.monster);
   if (o.boss) return sectionHref(lang, "bosses", o.boss);
