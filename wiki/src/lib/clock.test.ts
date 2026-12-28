@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextBoss, nextEvent, polishOffset } from "./clock";
+import { nextBoss, nextEvent, polishOffset, resetLabel } from "./clock";
 import { load } from "./data";
 
 const clock = load("clock");
@@ -25,5 +25,11 @@ describe("event clock (2026-12-28)", () => {
     expect(iso(nextBoss(clock, at("2026-12-28T12:00:00Z")))).toBe("2026-12-29T18:00");
     expect(iso(nextBoss(clock, at("2026-12-29T18:00:00Z")))).toBe("2026-12-31T18:00");
     expect(iso(nextBoss(clock, at("2027-06-29T18:00:00Z"))).slice(11)).toBe("17:00");
+  });
+  it("tells the reset in the reader's own time", () => {
+    const monday = new Date("2026-12-28T12:00:00Z");
+    expect(resetLabel(monday, false, true, "Europe/Warsaw")).toBe("(u ciebie: 01:00)");
+    expect(resetLabel(monday, true, true, "Europe/Warsaw")).toBe("(u ciebie: poniedziałek, 01:00)");
+    expect(resetLabel(monday, true, false, "America/New_York")).toBe("(for you: Sunday, 19:00)");
   });
 });

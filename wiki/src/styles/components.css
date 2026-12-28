@@ -479,7 +479,7 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
 .vw-table .gold { color: var(--vw-gold-bright); font-weight: 800; }
 .vw-table--prose td { height: auto; padding: 10px 14px; }
 .vw-tnote { margin: 8px 0 16px; font-size: 15px; line-height: 1.45; color: var(--vw-text-muted); }
-.vw-table--plain tbody th[scope="row"] { font: 800 16px/1.3 var(--vw-font-ui); letter-spacing: 0; text-transform: none; color: var(--vw-text); }
+.vw-table--plain tbody th[scope="row"] { border-bottom-color: var(--vw-border-subtle); font: 800 16px/1.3 var(--vw-font-ui); letter-spacing: 0; text-transform: none; color: var(--vw-text); }
 .vw-table--wrap td, .vw-table--wrap tbody th { height: auto; padding: 10px 12px; line-height: 1.35; }
 /* data cards: one card per thing with its rows, instead of a table too wide for the article */
 .vw-dcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }

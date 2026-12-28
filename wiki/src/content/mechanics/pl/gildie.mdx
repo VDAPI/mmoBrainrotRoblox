@@ -7,6 +7,12 @@ updated: 2026-12-27
 tags: [Gracze, Skarbiec]
 ---
 
+<Callout kind="tip" title="W skrócie">
+- Gildię zakładasz od poziomu <Stat path="mechanics.guild.rules.createLevel" /> za <Stat path="mechanics.guild.rules.createCost" format="gold" />. Dołączyć możesz z tablicy gildii albo z zaproszenia.
+- Gildia rośnie, gdy jej członkowie po prostu grają. Poziomu gildii nie da się kupić.
+- Co tydzień są trzy wspólne cele. Gdy wykonacie wszystkie, w następnym tygodniu działa Zryw: więcej EXP i złota.
+</Callout>
+
 ## Założenie
 
 Gildię zakładasz u <Npc id="guildmaster" />. Potrzebujesz poziomu <Stat path="mechanics.guild.rules.createLevel" /> i <Stat path="mechanics.guild.rules.createCost" format="gold" />.
@@ -33,7 +39,7 @@ Poziom otwiera kolejne poziomy umiejętności gildii, miejsca w Schowku gildii o
 
 ## Cele tygodnia i Zryw
 
-Co tydzień (od poniedziałku według UTC) gildia dostaje trzy cele: walki, przygody i rzemiosła. Są takie same na każdym serwerze, a ich wielkość zależy od liczby członków na początku tygodnia. Wykonany cel daje gildii EXP i złoto do skarbca. Każdy członek, który w tym tygodniu zdobył co najmniej <Stat path="mechanics.guild.progress.claimMin" /> EXP gildii, odbiera w oknie gildii Smoczą Walutę za ten cel, raz na konto i tydzień.
+Co tydzień (od poniedziałku o północy czasu UTC) gildia dostaje trzy cele: walki, przygody i rzemiosła. Są takie same na każdym serwerze, a ich wielkość zależy od liczby członków na początku tygodnia. Wykonany cel daje gildii EXP i złoto do skarbca. Każdy członek, który w tym tygodniu zdobył co najmniej <Stat path="mechanics.guild.progress.claimMin" /> EXP gildii, odbiera w oknie gildii Smoczą Walutę za ten cel, raz na konto i tydzień.
 
 Gdy gildia wykona wszystkie trzy cele, zaczyna się **Zryw**: do końca następnego tygodnia członkowie dostają <Stat path="mechanics.guild.progress.rallyExp" format="pct" /> więcej doświadczenia i <Stat path="mechanics.guild.progress.rallyGold" format="pct" /> więcej złota.
 

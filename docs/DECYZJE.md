@@ -9431,3 +9431,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28, runda 7): podpisy na mapach (statycznych i na mapie świata) układa jeden kod, `scripts/maplabels.ts`: podpis nie
   zasłania innego podpisu ani znaku i trzyma się swojego obszaru.
 - WIKI (2026-12-28), lista przedmiotów: materiał, mikstura i błogosławieństwo mają pod nazwą jedno zdanie, co robią (`itemNote`, z danych gry).
+- WIKI (2026-12-28), mechaniki, runda 7: każdy temat zaczyna się ramką „W skrócie” (3 punkty), a reset o północy UTC ma obok
+  godzinę czytelnika (`<Reset />`). Wkład przy bossie świata jest tabelą, pierwsza godzina listą kroków.
