@@ -50,6 +50,19 @@ export function rodEffect(id: string, lang: Lang): string | null {
   ].filter(Boolean).join(" ");
 }
 
+/** How soon the next potion of the kind works (page only, the list is short). */
+export function potionCooldown(item: Item, lang: Lang): string {
+  return (item.use as { kind?: string } | undefined)?.kind === "potion" ? t(lang, "item.effect.cooldown", { n: load("mechanics").config.PotionCooldown }) : "";
+}
+
+/** What a rod gains at its highest level. */
+export function rodTop(id: string, lang: Lang): string | null {
+  const rod = load("fish").rods.find((r) => r.id === id);
+  if (!rod) return null;
+  const pct = (n: number) => formatNumber(Math.round(Math.abs(n - 1) * 100), lang);
+  return t(lang, "item.effect.rodTop", { max: rod.upgrades.length, zone: pct(rod.top.zone), bite: pct(rod.top.bite), find: formatChance(rod.top.find, lang) });
+}
+
 /** The description of an item for its page: a material's bare "A monster part." says less than what it is used for. */
 export function pageNote(item: Item, lang: Lang): string {
   const desc = item.desc ? name(item.desc, lang) : "";

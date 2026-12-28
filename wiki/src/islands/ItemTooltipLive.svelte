@@ -35,7 +35,10 @@
   // the text beside it already quotes the description of an item without stats
   const data = $derived.by(() => {
     const tip = buildTooltip(detail, { rarity: state.rarity, upgrade: state.up, lang, element: state.element ?? undefined }, tooltip);
-    return detail.equipment ? tip : { ...tip, flavor: undefined };
+    if (detail.equipment) return tip;
+    // the chips name the stack; the value says its unit
+    const meta = tip.meta.filter((r) => r.value !== "").map((r) => (r.label === tooltip.value ? { ...r, value: `${r.value} ${labels.gold}` } : r));
+    return { ...tip, flavor: undefined, meta };
   });
   // an item without stats: on a phone the picture and its value are enough
   const plain = $derived(!detail.equipment && !data.bind);

@@ -107,7 +107,7 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
       kind: "shop",
       title: npc ? name(npc.name, lang) : src.shop,
       href: npc ? mapHref(lang, mapLinkFor(npc.id)) : null,
-      line: `${t(lang, "item.src.shop")} · ${formatNumber(src.gold, lang)} ${t(lang, "item.gold")}${shop?.weekly ? ` · ${t(lang, "item.src.weekly")}` : ""}`,
+      line: [t(lang, "item.src.shop"), npc ? name(getMap(npc.map)?.name, lang) : null, `${formatNumber(src.gold, lang)} ${t(lang, "item.gold")}`, shop?.weekly ? t(lang, "item.src.weekly") : null].filter(Boolean).join(" · "),
       sort: 3,
     });
   }
@@ -134,6 +134,13 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
       line: `${t(lang, "item.src.quest")} · ×${q.n}`,
       sort: 2.4,
     });
+  }
+  if (s.starting) out.push({ kind: "page", title: t(lang, "item.src.starting"), href: null, line: t(lang, "item.src.startingLine"), sort: 3 });
+  if (!equipment) out.push(...contractSources(item, lang));
+  if (!equipment && s.dismantle) {
+    const from = rarities().filter((r) => (load("crafting").dismantle as Record<string, { id: string }[] | undefined>)[r.key]?.some((x) => x.id === item.id));
+    const page = sectionHref(lang, "crafting");
+    out.push({ kind: "crafting", title: t(lang, "item.src.dismantle"), href: page ? `${page}#dismantle` : null, line: t(lang, "item.src.dismantleLine", { list: from.map((r) => name(r.name, lang)).join(", ") }), sort: 2.6 });
   }
   const gather = load("gather");
   const nodes = gather.nodes;
@@ -181,7 +188,7 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
       kind: "shop",
       title: name(angler.name, lang),
       href: mapHref(lang, mapLinkFor(angler.id)),
-      line: [t(lang, "item.src.shop"), `${formatNumber(rod.gold, lang)} ${t(lang, "item.gold")}`, rod.level > 1 ? t(lang, "item.src.from", { n: rod.level }) : null].filter(Boolean).join(" · "),
+      line: [t(lang, "item.src.shop"), name(getMap(angler.map)?.name, lang), `${formatNumber(rod.gold, lang)} ${t(lang, "item.gold")}`, rod.level > 1 ? t(lang, "item.src.from", { n: rod.level }) : null].filter(Boolean).join(" · "),
       sort: 3,
     });
   }
@@ -213,7 +220,24 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
   }
   // an activity with its own page: how to get the item is told there
   // (the fishing page has a row of its own only when no fishing spot or chest is listed)
-  if ((s.page === "fishing" && !rod && s.fishing.length === 0 && !s.fishingChest) || s.page === "pets" || s.page === "cauldron") {
+  // deep fish, finds and legends: the spots, and the water a rod has to reach
+  const special = s.page === "fishing" && !rod && s.fishing.length === 0
+    ? load("fish").spots.flatMap((spot) => {
+        const kind = spot.finds.some((x) => x.id === item.id) ? "find" : spot.legendary === item.id ? "legend" : (spot.deep ?? []).some((x) => x.id === item.id) ? "deep" : null;
+        return kind ? [{ spot, kind }] : [];
+      })
+    : [];
+  for (const { spot, kind } of special) {
+    out.push({
+      kind: "fishing",
+      title: spotName(spot.id, lang),
+      href: mechanicsHref(lang, "fishing"),
+      line: [t(lang, `item.src.fishing.${kind}` as Key), t(lang, "block.fish.waterN", { w: t(lang, `block.fish.water.${spot.water}` as Key) })].join(" · "),
+      sort: 1.5,
+      item: item.id,
+    });
+  }
+  if ((s.page === "fishing" && !rod && s.fishing.length === 0 && special.length === 0 && !s.fishingChest) || s.page === "pets" || s.page === "cauldron") {
     out.push({ kind: "page", title: t(lang, `mech.topic.${s.page}` as Key), href: mechanicsHref(lang, s.page), line: t(lang, "item.src.page"), sort: 2.6 });
   }
   const pages = [...(load("premium").shop.some((x) => x.item === item.id) ? ["premiumShop"] : []), ...(item.id === "hrimvald_seal" ? ["worldBoss"] : [])];
@@ -226,6 +250,44 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
     }
   }
   return out.sort((a, b) => b.sort - a.sort);
+}
+
+/** What the contracts give: the daily and weekly ones, their chests, a character without EXP, the Hunter's Marks shop. */
+function contractSources(item: Item, lang: Lang): SourceCard[] {
+  const out: SourceCard[] = [];
+  const { daily, weekly, contracts } = load("quests");
+  const has = (list: { id: string }[]) => list.some((x) => x.id === item.id);
+  const page = mechanicsHref(lang, "dailies");
+  const levels = (list: { level: number }[]) => {
+    const all = list.map((x) => x.level);
+    const [min, max] = [Math.min(...all), Math.max(...all)];
+    // the tables end at level 100 or at the next step of five levels
+    return max >= 100 ? (min > 1 ? t(lang, "item.src.from", { n: min }) : null) : t(lang, "levelRangeCap", { min, max: max + 4 });
+  };
+  const rewards: [Key, { level: number }[]][] = [
+    ["item.src.daily", daily.templates.flatMap((x) => x.byLevel).filter((x) => has(x.reward.items))],
+    ["item.src.dailyChest", (daily.set?.bonus ?? []).filter((x) => has(x.items))],
+    ["item.src.weekly.contract", weekly.templates.flatMap((x) => x.byLevel).filter((x) => has(x.reward.items))],
+    ["item.src.weeklyChest", (weekly.bonus ?? []).filter((x) => has(x.items))],
+  ];
+  for (const [title, rows] of rewards) {
+    if (rows.length > 0) out.push({ kind: "quest", title: t(lang, title), href: page, line: [t(lang, "item.src.reward"), levels(rows)].filter(Boolean).join(" · "), sort: 2.35 });
+  }
+  const noExp = daily.set?.noExp;
+  if (noExp?.contract === item.id) out.push({ kind: "quest", title: t(lang, "item.src.daily"), href: page, line: t(lang, "item.src.noExp"), sort: 2.34 });
+  if (noExp?.chest === item.id) out.push({ kind: "quest", title: t(lang, "item.src.dailyChest"), href: page, line: t(lang, "item.src.noExp"), sort: 2.34 });
+  const master = load("npcs").npcs.find((n) => n.id === contracts.huntmaster);
+  for (const e of contracts.shop) {
+    if (e.item !== item.id || !master) continue;
+    out.push({
+      kind: "shop",
+      title: name(master.name, lang),
+      href: mapHref(lang, mapLinkFor(master.id)),
+      line: [t(lang, "item.src.shop"), t(lang, "item.src.marks", { n: e.marks }), (e.n ?? 1) > 1 ? `×${e.n}` : null, e.maxLevel ? t(lang, "levelRangeCap", { min: e.minLevel ?? 1, max: e.maxLevel }) : e.minLevel ? t(lang, "item.src.from", { n: e.minLevel }) : null].filter(Boolean).join(" · "),
+      sort: 2.3,
+    });
+  }
+  return out;
 }
 
 /** The other levels of a generated type that have a source in a rarity. */

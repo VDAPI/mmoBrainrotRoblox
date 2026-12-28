@@ -8,7 +8,9 @@ import { getItem, load, rarities } from "../lib/data";
 import { formatNumber } from "../lib/format";
 import { name, t } from "../lib/i18n";
 import { craftRecipe, itemDetail, materialRef } from "../lib/items";
+import { rodTop } from "../lib/itemeffect";
 import { usedInAlchemy } from "../lib/itemsources";
+import { guideHref } from "../lib/links";
 import { sectionHref } from "../lib/sections";
 
 interface Props {
@@ -30,6 +32,12 @@ const usedCrafting = item.usedFor?.crafting ?? 0;
 const isScroll = id === load("upgrade").protection;
 // the levels of the forge recipes that take the material, and where the link opens the forge
 const forgeRows = usedCrafting > 0 ? load("crafting").rows.filter((r) => r.materials.some((m) => m.id === id)) : [];
+// a pearl or another find that stands in for a part of the materials
+const altRows = load("crafting").rows.filter((r) => r.materials.some((m) => m.alt === id));
+const altLevel = Math.min(...altRows.map((r) => r.level));
+const altRarity = altRows.find((r) => r.level === altLevel)?.rarity;
+// the stones: the smith's tab that takes them, told in the upgrading guide
+const smith = ({ reroll_stone: ["item.usedReroll", "reroll"], transmute_scroll: ["item.usedReroll", "reroll"], effect_stone: ["item.usedEffect", "effect"] } as const)[id as "reroll_stone"];
 const forgeLevels = forgeRows.map((r) => r.level);
 const [forgeMin, forgeMax] = [Math.min(...forgeLevels), Math.max(...forgeLevels)];
 const order = rarities().map((r) => r.key as string);
@@ -90,10 +98,11 @@ const ref = (rid: string) => materialRef(rid);
       <p class="mats">
         <span class="mat"><ItemIcon glyph={ref(rod.upgradeFish).glyph} color={ref(rod.upgradeFish).color} rarity={ref(rod.upgradeFish).rarity} size={28} src={ref(rod.upgradeFish).icon} /><a href={href(lang, "items", rod.upgradeFish)}>{name(ref(rod.upgradeFish).name, lang)}</a> ×{rod.upgrades[0].n}</span>
       </p>
+      <p class="note">{rodTop(id, lang)}</p>
       <p class="note">{t(lang, "item.effect.rodUpgrade", { max: rod.upgrades.length, from: formatNumber(rod.upgrades[0].gold, lang), to: formatNumber(rod.upgrades[rod.upgrades.length - 1].gold, lang) })}</p>
     </div>
   )}
-  {(isScroll || upgradedRods.length > 0 || alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
+  {(isScroll || id === "pickaxe" || smith || altRows.length > 0 || upgradedRods.length > 0 || alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
     <div class="box">
       {d.equipment && <h3 class="vw-label">{t(lang, "item.usedFor")}</h3>}
       <ul class="used">
@@ -110,8 +119,11 @@ const ref = (rid: string) => materialRef(rid);
         {upgradedRods.map((r) => (
           <li><ItemIcon glyph={ref(r.id).glyph} color={ref(r.id).color} rarity={ref(r.id).rarity} size={28} src={ref(r.id).icon} /><span><a href={href(lang, "items", r.id)}>{name(ref(r.id).name, lang)}</a> <span class="muted">({t(lang, "item.note.upgrade")}, ×{r.upgrades[0].n})</span></span></li>
         ))}
-        {usedUpgrade.length > 0 && <li>{t(lang, "item.usedUpgrade", { levels: usedUpgrade.map((u) => `+${u}`).join(", ") })}</li>}
+        {usedUpgrade.length > 0 && <li><a href={href(lang, "upgrading")}>{t(lang, "item.usedUpgrade", { levels: usedUpgrade.map((u) => `+${u}`).join(", ") })}</a></li>}
         {isScroll && <li><a href={href(lang, "upgrading")}>{t(lang, "item.usedScroll")}</a></li>}
+        {smith && <li><a href={`${guideHref(lang, "upgrading")}#${t(lang, `item.anchor.${smith[1]}`)}`}>{t(lang, smith[0])}</a></li>}
+        {altRows.length > 0 && <li><a href={`${href(lang, "crafting")}?lv=${altLevel}&r=${altRarity}#blacksmith`}>{t(lang, "item.usedAlt")}</a></li>}
+        {id === "pickaxe" && <li><a href={`${href(lang, "crafting")}#gathering`}>{t(lang, "item.usedPickaxe")}</a></li>}
         {forgeRows.length > 0 && <li><a href={`${href(lang, "crafting")}?lv=${forgeMin}&r=${forgeRarity}#blacksmith`}>{t(lang, forgeMin === forgeMax ? "item.usedCrafting.one" : "item.usedCrafting", { min: forgeMin, max: forgeMax })}</a></li>}
       </ul>
     </div>

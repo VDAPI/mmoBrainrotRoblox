@@ -442,14 +442,13 @@
     <div class="sp-detail__title">
       <h3 id="sp-detail-name">{s.name}</h3>
       <span class="sp-detail__meta">{[roleName(s), metaOf(s, rank)].filter(Boolean).join(" · ")}</span>
-      <span class="sp-detail__meta">{poolName(poolId)}</span>
+      {#if !s.elementNote}<span class="sp-detail__meta">{poolName(poolId)}</span>{/if}
     </div>
   </div>
   <div class="sp-detail__desc">
     <span class="sp-label">{L.whatItDoes}</span>
-    <p>{s.short}</p>
-    <!-- a text without a number: what the first rank gives -->
-    {#if rank === 0 && !/\d/.test(s.short)}<p>{T("rankN", { n: 1 })}: {numbersAt(s, 1).desc}</p>{/if}
+    <!-- a text without a number says less than the first rank does -->
+    {#if rank === 0 && !/\d/.test(s.short)}<p>{T("rankN", { n: 1 })}: {numbersAt(s, 1).desc}</p>{:else}<p>{s.short}</p>{/if}
   </div>
   {#if s.elementNote}<p class="sp-detail__element">{s.elementNote}</p>{/if}
   <div class="sp-detail__rank">
