@@ -17,7 +17,7 @@ tags: [Damage, Monsters]
 
 The server counts everything, in this order:
 
-1. **Hit.** The target's dodge chance minus your accuracy, at most <Stat path="mechanics.combat.dodgeCap" format="pct" />. A dodge means no damage. So does a block: a separate chance, at most <Stat path="mechanics.combat.blockCap" format="pct" />, that stops the whole blow. Monsters dodge only your basic attacks (skills always hit them); you can dodge a monster's regular attack (not a red zone) and another player's hits.
+1. **Hit.** The target's dodge chance minus your accuracy, at most <Stat path="mechanics.combat.dodgeCap" format="pct" />. A dodge means no damage. So does a block: a separate chance, at most <Stat path="mechanics.combat.blockCap" format="pct" />, that stops the whole blow.
 2. **Strength of the blow.** Your attack (physical or magic) times the skill multiplier.
 3. **Armor.** The target's armor (after your armor penetration) stops part of the damage, a smaller part the higher your level. Magic uses magic resistance the same way.
 4. **Randomness.** The result is multiplied by a value from <Stat path="mechanics.combat.randomMin" format="frac" /> to <Stat path="mechanics.combat.randomMax" format="frac" />.
@@ -94,6 +94,7 @@ Elite abilities can poison, burn or slow, but never stun. Your stun interrupts a
 
 ## Attacks to dodge
 
+- **The dodge stat.** It works on a monster's regular attack and on players' hits, not on red zones. Monsters dodge only your basic attacks; skills always hit.
 - **A regular melee blow.** A step back does not save you from it. The dodge stat or a block does.
 - **Projectiles of archers and casters.** They fly to where you will be a moment later, so change direction late. Dodge from your stats and block work too.
 - **Red zones.** Leave them before the blow lands.

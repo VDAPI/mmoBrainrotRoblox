@@ -4,6 +4,7 @@
 // shop, costs in tokens) or "rewards" (season rewards by tier; Dragon Shards only as "yes", never an amount).
 import type { Lang } from "../../i18n/routes";
 import { load, rarityOf } from "../../lib/data";
+import { uiIcon } from "../../lib/gamepics";
 import { formatNumber } from "../../lib/format";
 import { name, neuter, t, type Key } from "../../lib/i18n";
 import { mechanicsHref } from "../../lib/links";
@@ -51,6 +52,12 @@ const shop = arena.shop.filter((e, i) => {
   const rar = rarityKey(e);
   return !rar || arena.shop.findIndex((x) => rarityKey(x) === rar && x.tokens === e.tokens && x.weekly === e.weekly) === i;
 });
+// what a look is ("Gladiator's Edge" alone does not say that it is an effect on the weapon)
+const cosmetics = load("cosmetics").cosmetics;
+const lookKind = (e: ShopRow) => {
+  const kind = cosmetics.find((c) => c.id === e.cosmetic)?.kind;
+  return kind ? t(lang, `cos.kind.${kind}` as Key) : "";
+};
 const nextMin = (i: number) => arena.tiers[i + 1]?.min;
 ---
 {part === "brackets" && (
@@ -101,7 +108,7 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
             <>
             {e.group !== shop[i - 1]?.group && <tr class="group"><td colspan="2">{t(lang, `arena.shop.group.${e.group}` as Key)}</td></tr>}
             <tr>
-              <td style="white-space: normal">{h ? <a href={h}>{label}</a> : label}{rarity && <span style={`color: var(--vw-r-${rarity}-text)`}> · {neuter(name(rarityOf(rarity)?.name, lang), lang)}</span>}{band(e) && <span class="band"> · {band(e)}</span>}</td>
+              <td style="white-space: normal"><span class={e.cosmetic ? "row" : undefined}>{e.cosmetic && uiIcon("cosmetic", e.cosmetic) && <img class="look" src={`${uiIcon("cosmetic", e.cosmetic)}-64.webp`} width="40" height="40" alt="" loading="lazy" decoding="async" />}<span>{h ? <a href={h}>{label}</a> : label}{rarity && <span style={`color: var(--vw-r-${rarity}-text)`}> · {neuter(name(rarityOf(rarity)?.name, lang), lang)}</span>}{lookKind(e) && <span class="band"> · {lookKind(e)}</span>}</span>{band(e) && <span class="band"> · {band(e)}</span>}</span></td>
               <td style="text-align: right" class="gold">{n(e.tokens)}</td>
             </tr>
             </>
@@ -127,7 +134,7 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
           <tr>
             <th scope="row">{name(s.name, lang)}</th>
             <td>{s.title ? name(s.title, lang) : "—"}</td>
-            <td>{[s.frame, s.aura, s.weapon].filter((x) => x !== undefined).map((x) => name(x, lang)).join(", ") || "—"}</td>
+            <td>{[s.frame && `${name(s.frame, lang)} (${t(lang, "arena.rewards.frame")})`, s.aura && name(s.aura, lang), s.weapon && `${name(s.weapon, lang)} (${t(lang, "arena.rewards.weapon")})`].filter(Boolean).join(", ") || "—"}</td>
             <td>{[s.tokens ? t(lang, "arena.rewards.tokens", { n: n(s.tokens) }) : null, s.currency ? t(lang, "arena.rewards.currency") : null].filter(Boolean).join(", ") || "—"}</td>
           </tr>
         ))}
@@ -137,6 +144,8 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
 <style>
   .brackets { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .group td { height: auto; padding-top: 12px; padding-bottom: 6px; font: 800 13px/1.2 var(--vw-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--vw-gold); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .look { flex: none; width: 40px; height: 40px; }
   .band { color: var(--vw-text-muted); }
   .gold { color: var(--vw-gold-bright); }
   /* label/value tables stay two columns on phones; long Polish labels wrap instead of widening the page */

@@ -24,7 +24,7 @@ const places = (list: Parameters<typeof name>[0][]) => {
 <div class="vw-pitems">
   <section>
     <h3 class="vw-h3">{t(lang, "premiumItems.elixir")}</h3>
-    <p>{t(lang, "premiumItems.elixir.cooldown", { n: n(elixir.cooldown / 60) })}</p>
+    <p>{t(lang, "premiumItems.elixir.what")} {t(lang, "premiumItems.elixir.cooldown", { n: n(elixir.cooldown / 60) })}</p>
     <details>
     <summary>{t(lang, "premiumItems.rules")}</summary>
     <ul>

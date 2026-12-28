@@ -1372,6 +1372,9 @@ export interface LureInfo {
 }
 
 export interface MailRules {
+  feeBase: number;
+  feePerItem: number;
+  feePerLevel: number;
   letterItems: number;
   lettersPerDay: number;
   lifetimeDays: number;

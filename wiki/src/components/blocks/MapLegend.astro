@@ -19,11 +19,11 @@ const cats = load("mechanics").mapCategories.map((c) => (c.id === "area" ? { ...
           if (!pic) return <span>{c.glyph}</span>;
           return /^(map|service|mark)_/.test(c.art ?? "") ? <span class="mask" style={`--m: url(${pic}-64.webp)`} /> : <span><img src={`${pic}-64.webp`} width="22" height="22" alt="" loading="lazy" decoding="async" /></span>;
         })()}</span>
-      <span class="label">{c.name ? name(c.name, lang) : t(lang, "block.map.partyground")}{c.live && <span class="live"> · {t(lang, "block.map.live")}</span>}</span>
+      <span class="label">{c.name ? name(c.name, lang) : t(lang, "block.map.partyground")}{c.live && <span class="live"> *</span>}</span>
     </li>
   ))}
 </ul>
-<p class="vw-tnote">{t(lang, "block.map.shapes")}</p>
+<p class="vw-tnote">{t(lang, "block.map.shapes")} {t(lang, "block.map.live")}</p>
 <style>
   .legend { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 16px; }
   .legend li { display: flex; align-items: center; gap: 10px; }
