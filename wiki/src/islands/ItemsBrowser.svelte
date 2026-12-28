@@ -22,7 +22,7 @@
   interface Row {
     id: string; base: string; name: string; type: string; trait?: string; slot: string; category: string; classes: string[];
     allClasses: boolean; level: number; tier: number | null; rarities: string[]; stats: Record<string, string>;
-    statNum: Record<string, number>; statLabel: string; glyph: string; color: string; icon: string | null; href: string; key: string;
+    statNum: Record<string, number>; statLabel: string; note?: string; glyph: string; color: string; icon: string | null; href: string; key: string;
   }
   type Opt = { id: string; name: string };
 
@@ -241,6 +241,7 @@
                 <td class="name">
                   <a href={withR(e.row, r)} style={`color: var(--vw-r-${r}-text)`} onfocus={() => { if (!inline) select(e.row, r); }} onclick={(ev) => { if (!inline && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); select(e.row, r); } }}>{e.row.name}</a>
                   {#if e.row.category === "equipment"}<span class="cls">{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}</span>{/if}
+                  {#if e.row.note}<span class="does">{e.row.note}</span>{/if}
                 </td>
                 <td class="type">{#if e.row.category !== "equipment" && twins.has(e.row.name)}<span class="twin">{rarityName(r)}</span>&nbsp;·&nbsp;{/if}{e.row.type}{#if e.row.trait}&nbsp;<span class="trait">· {e.row.trait}</span>{/if}{#if e.row.category === "equipment" || e.row.level > 1}<span class="meta">{labels.lv.replace("{level}", String(e.row.level))}{#if e.row.category === "equipment"}&nbsp;·&nbsp;{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}{/if}</span>{/if}</td>
                 <td class="lvcell">
@@ -250,9 +251,9 @@
                       <span>{e.row.level}</span>
                       <button type="button" aria-label={labels.nextTier} disabled={e.group.tiers.indexOf(e.row) === e.group.tiers.length - 1} onclick={(ev) => { ev.stopPropagation(); step(e.group.base, e.group.tiers, e.row, 1); }}>›</button>
                     </span>
-                  {:else}{e.row.category === "equipment" || e.row.level > 1 ? e.row.level : "—"}{/if}
+                  {:else}{e.row.category === "equipment" || e.row.level > 1 ? e.row.level : ""}{/if}
                 </td>
-                <td class="r stat">{#if e.row.stats[r]}<small>{e.row.statLabel}</small>{e.row.stats[r]}{:else}—{/if}</td>
+                <td class="r stat">{#if e.row.stats[r]}<small>{e.row.statLabel}</small>{e.row.stats[r]}{/if}</td>
               </tr>
               {#if inline && open === e.row.id && tip}
                 <tr class="tiprow"><td colspan="5"><ItemTooltip data={tip} href={withR(e.row, r)} labels={{ bind: labels.bind }} /><a class="openlink" href={withR(e.row, r)}>{labels.open}</a></td></tr>
@@ -262,7 +263,7 @@
         </table>
         {#if mobile}
           {#if visible.length < entries.length}
-            <button type="button" class="vw-btn morebtn" onclick={() => set({ page: page + 1 }, true)}>{fill(labels.more, { n: Math.min(PER_PAGE, entries.length - visible.length) })}</button>
+            <button type="button" class="vw-btn morebtn" onclick={() => set({ page: page + 1 }, true)}>{fill(labels.more, { n: Math.min(PER_PAGE, entries.length - visible.length), total: entries.length })}</button>
           {/if}
         {:else if pages > 1}
           <nav class="vw-pager" aria-label={labels.pages}>
@@ -323,6 +324,7 @@
   .icon { width: 52px; padding-right: 0; }
   .name a { display: block; font-weight: 800; font-size: 17px; }
   .cls { display: block; font-size: 13px; color: var(--vw-text-muted); }
+  .does { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 14px; line-height: 1.35; color: var(--vw-text-soft); }
   .type { color: var(--vw-text-soft); }
   .type .trait { white-space: pre-wrap; color: var(--vw-text-muted); }
   .lvcell { font-weight: 800; white-space: nowrap; }
@@ -372,6 +374,7 @@
     .meta { display: block; margin-top: 3px; color: var(--vw-text-soft); font-weight: 700; }
     .items td.stat { grid-column: 3; grid-row: 1 / 3; }
     .items td.name .cls { display: none; }
+    .does { display: block; }
     .items tr.tiprow { display: block; padding: 0; background: none; border: 0; }
     .items tr.tiprow td { display: block; }
   }

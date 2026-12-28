@@ -160,7 +160,7 @@ export function startingGear(c: ClassInfo, lang: Lang): GearRef[] {
 
 const PLANNER_KEYS = [
   "close",
-  "lvl", "lvlDec", "lvlInc", "slider", "skillPoints", "skillPointsLive", "talentPoints", "talentPointsLive", "leading",
+  "lvl", "lvlDec", "lvlInc", "slider", "free", "skillPoints", "skillPointsLive", "talentPoints", "talentPointsLive", "leading",
   "leadingNone", "code", "copy", "copied", "reset", "warn", "old", "poolOver", "ranksOver", "nodesOver", "unreached",
   "tabs", "directions", "poolFree", "weapons", "col.S", "col.A", "col.K", "col.O", "col.P", "col.U", "col.C", "level",
   "fromDirections", "others", "bar", "barEmpty", "barRemove", "barHint", "rank", "rankLimit", "nextAt", "rankMax",

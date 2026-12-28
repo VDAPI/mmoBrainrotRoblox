@@ -68,7 +68,7 @@ a:hover { color: #FFE7C2; text-decoration: underline; text-underline-offset: 3px
 /* on a light page the wide rarity glow reads as a stain: a plain drop shadow instead */
 [data-theme="light"] .vw-tooltip { box-shadow: 0 6px 20px rgba(20,22,27,.28); }
 .vw-tooltip__head { display: flex; gap: 14px; align-items: flex-start; }
-.vw-tooltip__icon { width: 56px; height: 56px; flex-shrink: 0; border: 1px solid var(--c); background: #14161B; box-shadow: inset 0 0 14px color-mix(in srgb, var(--c) 33%, transparent); }
+.vw-tooltip__icon { width: 56px; height: 56px; flex-shrink: 0; border: 1px solid var(--c); background: radial-gradient(circle at 50% 45%, #4a5261, #20252f 80%); box-shadow: inset 0 0 14px color-mix(in srgb, var(--c) 33%, transparent); }
 .vw-tooltip__name { font: 800 21px/1.1 var(--vw-font-ui); color: var(--c); }
 .vw-tooltip__up { height: 27px; padding: 0 7px; font: 800 19px/27px var(--vw-font-ui); background: #E8C25A; color: #14161B; }
 .vw-tooltip__type { font-size: 15px; color: #9A9DA8; }

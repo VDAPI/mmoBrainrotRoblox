@@ -237,9 +237,9 @@
   .good { color: var(--vw-success); } .mid { color: var(--vw-warning); } .bad { color: var(--vw-danger-text); }
   .muted { color: var(--vw-text-muted); }
   .cost { white-space: nowrap; }
-  .gold { color: var(--vw-gold-bright); font-weight: 800; margin-right: 8px; }
+  .gold { color: var(--vw-gold-bright); font-weight: 800; margin-right: 8px; vertical-align: middle; }
   .gold small { font-weight: 500; color: var(--vw-text-muted); }
-  .mat { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; font-size: 14px; font-weight: 700; }
+  .mat { vertical-align: middle; display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; font-size: 14px; font-weight: 700; }
   .note { margin: 0; font-size: 15px; color: var(--vw-text-muted); }
   .calc { font-weight: 800; }
   .lead { margin: 0; color: var(--vw-text-soft); }

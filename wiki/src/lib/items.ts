@@ -5,6 +5,7 @@ import type { Item, ItemEffect, RarityKey } from "../data/types";
 import type { Lang } from "../i18n/routes";
 import { getItem, items, load, rarities } from "./data";
 import { itemHd } from "./art";
+import { itemNote } from "./itemeffect";
 import { iconFor } from "./icons";
 import { name, t } from "./i18n";
 import {
@@ -280,6 +281,7 @@ export interface IndexRow {
   stats: Record<string, string>; // rarity -> main stat text
   statNum: Record<string, number>; // rarity -> main stat value at +0 (sorting)
   statLabel: string;
+  note?: string; // what a material or a consumable is for (itemNote)
   sources: string[];
   glyph: string;
   color: string;
@@ -333,6 +335,7 @@ export function indexRows(lang: Lang, hrefOf: (id: string) => string, normalize:
       stats,
       statNum,
       statLabel,
+      note: item.category === "equipment" ? undefined : itemNote(item, lang) || undefined,
       sources: sourceKinds(item),
       glyph: item.glyph,
       color: item.color,

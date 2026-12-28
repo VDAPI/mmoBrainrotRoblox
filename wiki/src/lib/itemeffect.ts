@@ -32,3 +32,18 @@ export function itemEffect(item: Item, lang: Lang): string | null {
       return null;
   }
 }
+
+/** One line for the item list: the effect, else the game's description, else what the material is used for. */
+export function itemNote(item: Item, lang: Lang): string {
+  const effect = itemEffect(item, lang);
+  if (effect) return effect;
+  const uses = [
+    (item.usedFor?.crafting ?? 0) > 0 ? "forge" : null,
+    (item.usedFor?.alchemy ?? []).length > 0 ? "alchemy" : null,
+    (item.usedFor?.upgrade ?? []).length > 0 ? "upgrade" : null,
+  ].filter((x) => x !== null);
+  const desc = item.desc ? name(item.desc, lang) : "";
+  // "A monster part." or "A smithing material." alone says nothing the type does not
+  if (uses.length === 0 || desc.replace(/\.$/, "").includes(". ") || desc.split(" ").length > 5) return desc;
+  return t(lang, "item.note.uses", { list: uses.map((u) => t(lang, `item.note.${u}` as Key)).join(", ") });
+}

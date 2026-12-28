@@ -61,3 +61,12 @@ describe("item browser", () => {
     expect(ids.has(ROUTES.bossItems.en.split("/")[1])).toBe(false);
   });
 });
+
+describe("notes of the item list", () => {
+  it("says what every material and consumable does", () => {
+    const other = rows.filter((r) => r.category !== "equipment");
+    expect(other.filter((r) => !r.note).map((r) => r.id)).toEqual([]);
+    const fortune = other.filter((r) => r.id.startsWith("blessing_fortune_"));
+    expect(new Set(fortune.map((r) => r.note)).size).toBe(fortune.length);
+  });
+});

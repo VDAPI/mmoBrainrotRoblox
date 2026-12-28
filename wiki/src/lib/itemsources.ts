@@ -160,10 +160,11 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
     });
   }
   if (s.fishingChest) {
-    out.push({ kind: "chest", title: t(lang, "item.src.chest"), href: sectionHref(lang, "crafting") ? `${sectionHref(lang, "crafting")}#fishing` : null, line: t(lang, "item.src.fishing"), sort: 0.5, item: "fishing_rod" });
+    out.push({ kind: "chest", title: t(lang, "item.src.chest"), href: mechanicsHref(lang, "fishing"), line: t(lang, "item.src.fishing"), sort: 0.5, item: "fishing_rod" });
   }
   // an activity with its own page: how to get the item is told there
-  if (s.page === "fishing" || s.page === "pets" || s.page === "cauldron") {
+  // (the fishing page has a row of its own only when no fishing spot or chest is listed)
+  if ((s.page === "fishing" && s.fishing.length === 0 && !s.fishingChest) || s.page === "pets" || s.page === "cauldron") {
     out.push({ kind: "page", title: t(lang, `mech.topic.${s.page}` as Key), href: mechanicsHref(lang, s.page), line: t(lang, "item.src.page"), sort: 2.6 });
   }
   const pages = [...(load("premium").shop.some((x) => x.item === item.id) ? ["premiumShop"] : []), ...(item.id === "hrimvald_seal" ? ["worldBoss"] : [])];

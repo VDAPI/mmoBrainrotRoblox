@@ -9430,3 +9430,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   tej samej krawędzi co tabele; wędki i łowiska są na telefonie zwinięte poza pierwszą kartą.
 - WIKI (2026-12-28, runda 7): podpisy na mapach (statycznych i na mapie świata) układa jeden kod, `scripts/maplabels.ts`: podpis nie
   zasłania innego podpisu ani znaku i trzyma się swojego obszaru.
+- WIKI (2026-12-28), lista przedmiotów: materiał, mikstura i błogosławieństwo mają pod nazwą jedno zdanie, co robią (`itemNote`, z danych gry).

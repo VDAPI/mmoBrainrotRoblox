@@ -147,7 +147,8 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
           {d.equipment && <span class="vw-rank">{classText}</span>}
           {d.stackable && d.maxStack > 1 && <span class="vw-rank">{t(lang, "tooltip.stack", { n: d.maxStack })}</span>}
         </div>
-        <p class="lead">{sentences.join(" ")}</p>
+        {/* the chips above already name the type, level and class of equipment */}
+        <p class="lead">{(d.equipment && sentences.length > 1 ? sentences.slice(1) : sentences).join(" ")}</p>
         <p class="tosrc"><a href="#sources">{t(lang, "item.toSources")}</a></p>
         {d.desc && d.equipment && <p class="flavor">{quoted(name(d.desc, lang), lang)}</p>}
 
