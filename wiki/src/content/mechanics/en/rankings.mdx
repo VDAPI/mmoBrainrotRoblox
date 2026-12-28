@@ -7,13 +7,15 @@ updated: 2026-12-27
 tags: [Rankings, Players]
 ---
 
-<Callout kind="tip" title="Fair for everyone">
-Rankings count only the game: level, experience, the arena rating and event points. Purchases, the VIP and Dragon Shards change nothing in them.
+<Callout kind="tip" title="In short">
+- Rankings count only the game. Purchases, the VIP and Dragon Shards change nothing in them.
+- The weekly ranking starts from zero every Monday, so you can always join in.
+- Everyone who plays regularly can earn the three weekly goals.
 </Callout>
 
 ## Where to see them
 
-You open the "Rankings" window from the on-screen menu or with <Key action="win_rankings" />. It has five tabs: This week, Level, Guilds, Arena and Fame. It shows your own line with your place and the time of the last refresh. The board by the town hall shows the highest levels, last week's winners and the Hall of Fame, next to statues of the first Hall of Fame character of each class.
+You open the "Rankings" window from the on-screen menu or with <Key action="win_rankings" />. It has five tabs: This week, Level, Guilds, Arena and Fame. It shows your own line with your place and the time of the last refresh. In the city the Hall of Fame stands on the south side of the market square, facing the place where you start. Its board shows the highest levels and last week's winners, and its statues the first character of each class.
 
 Rankings are shared by all servers. When the Roblox services do not answer, the window says plainly that it shows this server only instead of an empty list. Boards refresh every few minutes, so a new level may show up with a delay.
 
@@ -29,15 +31,18 @@ The first characters of each class to reach the highest level enter the Hall of 
 
 The weekly ranking counts **Diligence Points**. One point is a minute of typical EXP gain at your level, so low and high levels have equal chances. EXP from monsters, bosses, quests, contracts and events counts. EXP bonuses, Auto Hunt and monsters pulled by the Cloak of Luring do not.
 
-The points are shared by the whole account. You earn them from a certain level and up to a daily limit, both shown in the rankings window. The week starts on Monday at midnight UTC. On equal points, whoever got there first stands higher.
+The points are shared by the whole account. You earn them from level <Stat path="mechanics.weekRanking.minLevel" />, at most <Stat path="mechanics.weekRanking.dayCap" /> a day. The week starts on Monday at midnight UTC. On equal points, whoever got there first stands higher.
 
-- **Three personal goals** can be claimed in the window as soon as you reach them: gold with potions, upgrade essences and an item for your class.
-- **The top tenth** of the players gets a title for a week.
-- **The top ten** get Dragon Shards by mail, and the top three a title as well.
+You claim a goal in the rankings window as soon as you reach it, and the rewards for a place come after the week ends:
+
+<WeekGoals />
+
+- **The top <Stat path="mechanics.weekRanking.topPct" format="pct" />** of the players get a title for a week.
+- **The first <Stat path="mechanics.weekRanking.mailTop" />** get Dragon Shards by mail, and the top three a title as well.
 
 ## Guilds
 
-A guild's score is the sum of the Diligence Points of its best members this week. On Monday every guild starts from zero.
+A guild's score is the sum of the Diligence Points of its <Stat path="mechanics.weekRanking.guildTop" /> best members this week. On Monday every guild starts from zero.
 
 ## Arena
 

@@ -1,0 +1,35 @@
+---
+// Weekly ranking goals (2026-12-28): the points of the three personal goals and what each gives
+// (mechanics.json weekRanking).
+import type { Lang } from "../../i18n/routes";
+import { load } from "../../lib/data";
+import { formatNumber } from "../../lib/format";
+import { t, type Key } from "../../lib/i18n";
+const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
+const week = load("mechanics").weekRanking;
+const n = (v: number) => formatNumber(v, lang);
+---
+<div class="vw-scroll" tabindex="0">
+  <table class="vw-table vw-table--plain vw-table--keep week">
+    <caption class="vw-sr">{t(lang, "block.week.caption")}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{t(lang, "block.week.goal")}</th>
+        <th scope="col" style="text-align: right">{t(lang, "block.week.points")}</th>
+        <th scope="col">{t(lang, "block.week.reward")}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {week.goals.map((g) => (
+        <tr>
+          <th scope="row">{g.id}</th>
+          <td style="text-align: right">{n(g.points)}</td>
+          <td>{t(lang, `block.week.reward.${g.id}` as Key, { gold: n(g.goldPerLevel ?? 0) })}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  .week td:last-child { white-space: normal; }
+</style>

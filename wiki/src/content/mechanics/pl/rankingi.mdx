@@ -7,13 +7,15 @@ updated: 2026-12-27
 tags: [Rankingi, Gracze]
 ---
 
-<Callout kind="tip" title="Uczciwie dla wszystkich">
-Rankingi liczą się tylko z gry: poziomu, doświadczenia, ratingu areny i punktów wydarzeń. Zakupy, VIP i Smocze Odłamki nie zmieniają w nich niczego.
+<Callout kind="tip" title="W skrócie">
+- Rankingi liczą się tylko z gry. Zakupy, VIP i Smocza Waluta niczego w nich nie zmieniają.
+- Ranking tygodnia rusza od zera w każdy poniedziałek, więc zawsze możesz dołączyć.
+- Nagrody za trzy progi tygodnia zdobędzie każdy, kto gra regularnie.
 </Callout>
 
 ## Gdzie je widać
 
-Okno „Rankingi” otwierasz z menu na ekranie albo klawiszem <Key action="win_rankings" />. Ma pięć zakładek: Tydzień, Poziom, Gildie, Arena i Sława. Widzisz w nim swoją linię z miejscem i czas ostatniego odświeżenia. Plansza przy ratuszu w mieście pokazuje najwyższe poziomy, zwycięzców zeszłego tygodnia i Salę Sław, a obok stoją posągi pierwszych postaci każdej klasy z Sali Sław.
+Okno „Rankingi” otwierasz z menu na ekranie albo klawiszem <Key action="win_rankings" />. Ma pięć zakładek: Tydzień, Poziom, Gildie, Arena i Sława. Widzisz w nim swoją linię z miejscem i czas ostatniego odświeżenia. W mieście Sala Sław stoi po południowej stronie Rynku, na wprost miejsca startu. Jej plansza pokazuje najwyższe poziomy i zwycięzców zeszłego tygodnia, a posągi pierwsze postacie każdej klasy.
 
 Rankingi są wspólne dla wszystkich serwerów. Gdy usługi Roblox nie odpowiadają, okno mówi wprost, że pokazuje tylko ten serwer, zamiast udawać pustą listę. Tablice odświeżają się co kilka minut, więc nowy poziom może pojawić się z opóźnieniem.
 
@@ -29,15 +31,18 @@ Pierwsze postacie każdej klasy, które osiągną najwyższy poziom, trafiają n
 
 Ranking tygodnia liczy **Punkty Pilności**. Jeden punkt to minuta typowego zdobywania EXP na twoim poziomie, więc niskie i wysokie poziomy mają równe szanse. Liczy się EXP z potworów, bossów, zadań, zleceń i wydarzeń. Nie liczą się premie do EXP, Samodzielne Łowy ani potwory ściągnięte Płaszczem Przynęty.
 
-Punkty są wspólne dla całego konta. Zbierasz je od określonego poziomu i do dziennego limitu, które podaje okno rankingu. Tydzień zaczyna się w poniedziałek o północy czasu UTC. Przy równej liczbie punktów wyżej stoi ten, kto zdobył je wcześniej.
+Punkty są wspólne dla całego konta. Zbierasz je od <Stat path="mechanics.weekRanking.minLevel" />. poziomu, najwyżej <Stat path="mechanics.weekRanking.dayCap" /> dziennie. Tydzień zaczyna się w poniedziałek o północy czasu UTC. Przy równej liczbie punktów wyżej stoi ten, kto zdobył je wcześniej.
 
-- **Trzy progi osobiste** odbierasz w oknie od razu po ich osiągnięciu: złoto z miksturami, esencje do ulepszania i przedmiot dla twojej klasy.
-- **Czołówka Tygodnia** to tytuł na tydzień dla najlepszej dziesiątej części graczy.
-- **Pierwsza dziesiątka** dostaje pocztą Smocze Odłamki, a pierwsza trójka także tytuł „Najpilniejszy Tygodnia”.
+Progi odbierasz w oknie rankingu od razu po ich osiągnięciu, a nagrody za miejsce przychodzą po końcu tygodnia:
+
+<WeekGoals />
+
+- **Najlepsze <Stat path="mechanics.weekRanking.topPct" format="pct" />** graczy dostaje na tydzień tytuł „Czołówka Tygodnia”.
+- **Pierwsza <Stat path="mechanics.weekRanking.mailTop" />** dostaje pocztą Smoczą Walutę, a pierwsza trójka także tytuł „Najpilniejszy Tygodnia”.
 
 ## Gildie
 
-Wynik gildii to suma Punktów Pilności jej najlepszych członków w tym tygodniu. W poniedziałek wszystkie gildie zaczynają od zera.
+Wynik gildii to suma Punktów Pilności jej <Stat path="mechanics.weekRanking.guildTop" /> najlepszych członków w tym tygodniu. W poniedziałek wszystkie gildie zaczynają od zera.
 
 ## Arena
 

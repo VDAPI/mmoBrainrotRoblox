@@ -31,8 +31,8 @@ Grupa i gildia chronią zawsze, niezależnie od strefy. Ochronę gildii może wy
 
 Te zasady działają też w czerwonej strefie. Nie dotyczą pojedynków ani areny.
 
-- **Różnica poziomów.** Nie zaatakujesz gracza o wiele poziomów słabszego, chyba że sam cię przed chwilą uderzył. W stałych czerwonych strefach gracze o bardzo odległych poziomach nie walczą ze sobą wcale.
-- **Tarcza nowicjusza.** Postać na niskim poziomie nie walczy z graczami i nikt jej nie zaatakuje. Tarczę możesz zdjąć wcześniej, klikając jej ikonę, ale tego nie da się cofnąć.
+- **Różnica poziomów.** Nie zaatakujesz gracza słabszego o <Stat path="mechanics.pvpProtection.gap" /> poziomów albo więcej, chyba że sam cię uderzył w ciągu ostatnich <Stat path="mechanics.pvpProtection.provokeSeconds" format="s" />. W czerwonej strefie gracze, których dzieli <Stat path="mechanics.pvpProtection.redGap" /> poziomów albo więcej, nie walczą ze sobą wcale.
+- **Tarcza nowicjusza.** Postać poniżej <Stat path="mechanics.pvpProtection.noviceLevel" />. poziomu nie walczy z graczami i nikt jej nie zaatakuje, także w jaskini. Tarczę możesz zdjąć wcześniej, klikając jej ikonę, ale tego nie da się cofnąć.
 - **Zielona strefa.** Stojąc w niej, nikogo nie zaatakujesz, nawet gdy cel stoi poza nią.
 - **Boss świata.** W jego kręgu gracze nie walczą ze sobą.
 
@@ -61,7 +61,13 @@ Pojedynki, arena, turniej i Krwawy Księżyc się nie liczą. Na ekranie śmierc
 
 ## Pojedynki
 
-Kliknij gracza prawym przyciskiem i wybierz „Wyzwij na pojedynek”. Pojedynek toczy się tam, gdzie stoicie: na ziemi pojawia się krąg ze sztandarem, bez przenoszenia do miasta i bez kolejki. Działa w strefie żółtej i czerwonej, poza miastem, lochami i kręgiem bossa świata; na jednym serwerze może trwać wiele pojedynków naraz. Zaproszenie ważne jest <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> i pokazuje poziom, klasę i bilans pojedynków rywala. Przed walką jest odliczanie <Stat path="mechanics.config.DuelCountdown" format="s" />, a pojedynek trwa najwyżej <Stat path="mechanics.config.DuelTimeLimit" format="min" />. Walczycie, aż komuś zostanie jeden punkt życia, potem oboje macie pełne zdrowie; wyjście z kręgu to poddanie. Nikt inny nie może was bić, leczyć ani wejść do kręgu. Wynik widzą gracze w pobliżu oraz wasi znajomi i gildie. W ustawieniach (Społeczność) wybierzesz, kto może cię wyzywać: wszyscy, znajomi i gildia albo nikt.
+Kliknij gracza prawym przyciskiem i wybierz „Wyzwij na pojedynek”.
+
+- **Gdzie.** Tam, gdzie stoicie: na ziemi pojawia się krąg ze sztandarem. Działa w strefie żółtej i czerwonej, poza miastem, lochami i kręgiem bossa świata.
+- **Zaproszenie** jest ważne <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> i pokazuje poziom, klasę i bilans pojedynków rywala.
+- **Walka** rusza po odliczaniu <Stat path="mechanics.config.DuelCountdown" format="s" /> i trwa najwyżej <Stat path="mechanics.config.DuelTimeLimit" format="min" />. Kończy się, gdy komuś zostanie jeden punkt życia, i nikt nie ginie. Wyjście z kręgu to poddanie.
+- **Bez wtrącania.** Nikt inny nie może was bić ani leczyć. Po walce oboje macie pełne zdrowie.
+- **Kto może cię wyzwać,** wybierasz w ustawieniach (Społeczność): wszyscy, znajomi i gildia albo nikt.
 
 ## Tytuły
 

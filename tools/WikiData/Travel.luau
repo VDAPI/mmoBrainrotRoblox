@@ -104,7 +104,7 @@ Schema.file(
 			["blessing?"] = "name", -- rarity of the class blessing
 			["chest?"] = "name", -- rarity of the item in the class chest
 		})),
-		milestones = arr(rec("CalendarMilestone", { day = "int", tag = "string", cosmetics = arr("name") })),
+		milestones = arr(rec("CalendarMilestone", { day = "int", tag = "string", cosmetics = arr(rec("CalendarLook", { id = "string", name = "name" })) })),
 		flame = arr(rec("CalendarFlame", { days = "int", pct = "int" })),
 	})
 )
@@ -142,7 +142,7 @@ function Travel.calendar(_ctx: any): any
 			local list = {}
 			for _, id in m.pool or { (assert(m.cosmetic)) } do
 				local c: any = assert(Cosmetics.get(id), id)
-				table.insert(list, Names.of(c.nameKey))
+				table.insert(list, { id = id, name = Names.of(c.nameKey) })
 			end
 			table.insert(milestones, { day = field, tag = m.tag, cosmetics = list })
 		end

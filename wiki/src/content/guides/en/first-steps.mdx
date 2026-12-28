@@ -46,11 +46,15 @@ This path shows the area the game recommends for every level, with the main ques
 
 ## Points after a level up
 
-Every level up gives <Stat path="progression.statPointsPerLevel" /> attribute points. Warriors put them into Strength, Hunters into Dexterity, Mages and Clerics into Intellect, and some Vitality helps everyone. Skills grow with skill points: every weapon pool has <Stat path="skills.rules.skillPointsByLevel.0" /> of them at the first level and one more with every level up, and one point buys one rank of the skill you pick (the rank cap grows with the level). The equipped weapon picks the pool, and every pool has its own bar of <Stat path="skills.rules.barSlots" /> slots. You find it all in the <Key action="win_skills" /> window and on the <Link to="classes">class pages</Link>. Every <Stat path="skills.rules.pathPointsEvery" /> levels you also get a talent point in the same window, in your class tree. The tree opens at level ten: first you pick a direction, which is your way of playing, and higher up the tree splits into branches. Up to level <Stat path="skills.rules.freeRespecLevel" /> you take points back for free, so feel free to experiment.
+- **Attributes.** Every level up gives <Stat path="progression.statPointsPerLevel" /> points. Warriors put them into Strength, Hunters into Dexterity, Mages and Clerics into Intellect. Some Vitality helps everyone.
+- **Skills.** Every level up gives a point, and a point buys one rank of a skill (the rank cap grows with the level). Every kind of weapon has its own pool of skills and its own bar for <Stat path="skills.rules.barSlots" /> of them.
+- **Talents.** Every <Stat path="skills.rules.pathPointsEvery" /> levels you get a point for your class tree. It opens at level ten with the choice of a direction, which is your way of playing.
+
+Skills and talents are in the <Key action="win_skills" /> window, and their descriptions on the <Link to="classes">class pages</Link>. Up to level <Stat path="skills.rules.freeRespecLevel" /> you take points back for free, so feel free to experiment.
 
 ## Zones
 
-The zone colour tells you whether other players can attack you.
+The zone colour tells you whether other players can attack you. You need not worry at first: below level <Stat path="mechanics.pvpProtection.noviceLevel" /> the novice shield protects you.
 
 <ZoneCards compact />
 

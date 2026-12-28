@@ -26,7 +26,7 @@ import { formatNumber } from "../lib/format";
 import { name, t } from "../lib/i18n";
 import { materialRef } from "../lib/items";
 import { chapterHref, mechanicsHref, npcHref, questHref } from "../lib/links";
-import { bossQuests, chapterOf, contractsByMap, mainChapters, mainQuests, neighboursOf, npcLabel, objectiveHref, questById, questRegion, regionOfMap, sideByLand } from "../lib/quests";
+import { bossQuests, chapterOf, contractsByMap, goalText, mainChapters, mainQuests, neighboursOf, npcLabel, objectiveHref, questById, questRegion, regionOfMap, sideByLand } from "../lib/quests";
 import { sectionHref } from "../lib/sections";
 import { tooltipData } from "../lib/tooltip";
 import { areaOf, getMapInfo, placeHref } from "../lib/world";
@@ -123,8 +123,9 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
             <ul class="goals">
               {q.objectives.map((o) => {
                 const h = objectiveHref(lang, o);
+                const goal = goalText(name(o.label, lang), o.n, lang);
                 const pic = o.item ? artFor("quest", o.item) : null;
-                return <li class:list={[{ "has-pic": pic }]}>{pic && <ArtIcon kind="quest" id={o.item} size={22} class="goal-pic" />}{h ? <a href={h}>{name(o.label, lang)}</a> : name(o.label, lang)}</li>;
+                return <li class:list={[{ "has-pic": pic }]}>{pic && <ArtIcon kind="quest" id={o.item} size={22} class="goal-pic" />}{h ? <a href={h}>{goal.text}</a> : goal.text}{goal.n && <strong class="goal-n">{" "}{goal.n}</strong>}</li>;
               })}
             </ul>
           </section>
@@ -244,7 +245,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
                       <tr>
                         <th scope="row" class="rowhead">{c.level}</th>
                         <td>{placeHref(lang, c.area) ? <a href={placeHref(lang, c.area)!}>{areaName(c.area)}</a> : areaName(c.area)}</td>
-                        <td>{name(c.label, lang)}</td>
+                        <td>{(() => { const g = goalText(name(c.label, lang), c.n, lang); return <Fragment>{g.text.replace(/\s*\([^)]*\)$/, "")} <strong class="goal-n">{g.n}</strong></Fragment>; })()}</td>
                         <td style="text-align: right">{c.reward.exp > 0 ? formatNumber(c.reward.exp, lang) : "–"}</td>
                         <td style="text-align: right">{formatNumber(c.reward.gold, lang)}</td>
                         <td style="text-align: right">{c.reward.marks ? formatNumber(c.reward.marks, lang) : "–"}</td>
@@ -334,17 +335,17 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
         <Fragment>
           <h2 class="vw-section-title vw-h2" id="boss">{t(lang, "quests.boss")}</h2>
           <p>{t(lang, "quests.bossText", { n: bossContract.n })}</p>
-          <div class="vw-scroll" tabindex="0">
-            <table class="vw-table vw-table--plain vw-table--keep">
+          <div>
+            <table class="vw-table vw-table--plain vw-table--stack bossq">
               <caption class="vw-sr">{t(lang, "quests.boss")}</caption>
               <thead><tr><th scope="col">{t(lang, "quests.bossName")}</th><th scope="col">{t(lang, "quests.level")}</th><th scope="col">{t(lang, "quests.giver")}</th><th scope="col">{t(lang, "quests.rewards")}</th></tr></thead>
               <tbody>
                 {bosses.map((b) => (
                   <tr>
                     <th scope="row" class="rowhead">{sectionHref(lang, "bosses", b.boss) ? <a href={sectionHref(lang, "bosses", b.boss)!}>{bossName(b.boss)}</a> : bossName(b.boss)}<span class="sub">{name(b.title, lang)}</span></th>
-                    <td>{t(lang, "level", { level: b.level })}</td>
-                    <td>{(() => { const n = npcCell(b.giver); return n.href ? <a href={n.href}>{n.label}</a> : n.label; })()}</td>
-                    <td>{rewardLine(b.reward)}</td>
+                    <td data-label={t(lang, "quests.level")}>{b.level}</td>
+                    <td data-label={t(lang, "quests.giver")}>{(() => { const n = npcCell(b.giver); return n.href ? <a href={n.href}>{n.label}</a> : n.label; })()}</td>
+                    <td data-label={t(lang, "quests.rewards")}>{rewardLine(b.reward)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -406,6 +407,8 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   .goals { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 18px; }
   .goals li { position: relative; padding-left: 26px; }
   .goals li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 9px; height: 9px; background: var(--vw-gold); transform: rotate(45deg); }
+  .goals a { text-decoration: underline; text-underline-offset: 3px; }
+  .goal-n { white-space: nowrap; }
   .goals li.has-pic { padding-left: 30px; }
   .goals li.has-pic::before { content: none; }
   .goals :global(.goal-pic) { position: absolute; left: 0; top: 0.05em; }

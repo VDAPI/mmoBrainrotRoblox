@@ -9404,3 +9404,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   pokazuje jeden poziom i jedną rzadkość. Strona przedmiotu pokazuje model broni, a przepis, rozbijanie i opis cechy idą za
   wybraną rzadkością. Lista przedmiotów zaczyna od ekwipunku z najniższego progu.
 - WIKI (2026-12-28): długie listy i liczby na wiki są zwinięte (`vw-fold`, `<More>`), na wierzchu zostaje skrót. Godziny wydarzeń liczy `EventClock` z danych gry; receptury kociołka i ukryta szansa na Legendę z wydarzeń nadal nie trafiają na wiki.
+- 2026-12-28 (wiki, runda krytyka, działy poza bestiariuszem i przedmiotami): waluta premium po polsku to na wiki „Smocza Waluta" (EN Dragon Shards), jak w grze. Wyglądy nieopublikowanego wierzchowca nie wychodzą do eksportu, a ukryty szablon zlecenia „event" też nie. Ochrona w PvP i progi tygodnia idą z danych (`mechanics.pvpProtection`, `mechanics.weekRanking`).

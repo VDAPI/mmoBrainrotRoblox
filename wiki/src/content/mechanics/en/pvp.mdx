@@ -31,8 +31,8 @@ Your party and your guild are always protected, whatever the zone. A guild leade
 
 These rules hold in red zones too. They do not apply to duels or the arena.
 
-- **Level gap.** You cannot attack a player many levels below you unless they have just hit you. In permanent red zones players of very distant levels do not fight each other at all.
-- **Novice shield.** A low level character does not fight players and nobody can attack it. You can drop the shield early by clicking its icon, but this cannot be undone.
+- **Level gap.** You cannot attack a player <Stat path="mechanics.pvpProtection.gap" /> or more levels below you, unless they hit you within the last <Stat path="mechanics.pvpProtection.provokeSeconds" format="s" />. In a red zone players <Stat path="mechanics.pvpProtection.redGap" /> or more levels apart do not fight each other at all.
+- **Novice shield.** A character below level <Stat path="mechanics.pvpProtection.noviceLevel" /> does not fight players and nobody can attack it, in caves either. You can drop the shield early by clicking its icon, but this cannot be undone.
 - **Green zone.** While you stand in one you cannot attack anyone, even a target outside it.
 - **World boss.** Players do not fight each other inside its circle.
 
@@ -61,7 +61,13 @@ Duels, the arena, the tournament and the Blood Moon do not count. On the death s
 
 ## Duels
 
-Right-click a player and pick "Challenge to a duel". The duel takes place where you stand: a ring with a banner appears on the ground, no trip to the city and no queue. It works in yellow and red zones, outside the city, dungeons and the world boss's circle; a server can run many duels at once. An invitation lasts <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> and shows the challenger's level, class and duel record. The fight starts after a <Stat path="mechanics.config.DuelCountdown" format="s" /> countdown and lasts at most <Stat path="mechanics.config.DuelTimeLimit" format="min" />. You fight until one of you is down to a single point of health, then both get full health back; leaving the ring means surrender. Nobody else can hit you, heal you or step into the ring. The result is seen by players nearby and by your friends and guilds. In the settings (Social) you choose who may challenge you: everyone, friends and guild, or nobody.
+Right-click a player and pick "Challenge to a duel".
+
+- **Where.** Where you stand: a ring with a banner appears on the ground. It works in yellow and red zones, outside the city, dungeons and the world boss's circle.
+- **The invitation** lasts <Stat path="mechanics.config.DuelInviteSeconds" format="s" /> and shows the challenger's level, class and duel record.
+- **The fight** starts after a <Stat path="mechanics.config.DuelCountdown" format="s" /> countdown and lasts at most <Stat path="mechanics.config.DuelTimeLimit" format="min" />. It ends when one of you is down to a single point of health, and nobody dies. Leaving the ring means surrender.
+- **No interference.** Nobody else can hit or heal you. Afterwards both of you have full health.
+- **Who may challenge you** is up to you in the settings (Social): everyone, friends and guild, or nobody.
 
 ## Titles
 

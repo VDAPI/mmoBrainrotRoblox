@@ -2,6 +2,7 @@
 // Quests with a goal at a place: title (link once the quests section exists) and "Lv. 31 · goal".
 import type { Lang } from "../../i18n/routes";
 import { name, t } from "../../lib/i18n";
+import { goalText } from "../../lib/quests";
 import { searchHref, sectionHref } from "../../lib/sections";
 import { objectiveAt, type AnyQuest } from "../../lib/world";
 interface Props {
@@ -23,7 +24,7 @@ const shown = quests.slice(0, limit);
       return (
         <a class="quest" href={sectionHref(lang, "quests", q.id) ?? searchHref(lang, title)} data-el={o?.where?.area ? `area-${o.where.area}` : o?.where?.cave ? `cave-${o.where.cave}` : o?.where?.npc ? `npc-${o.where.npc}` : undefined}>
           <span class="title">{title}</span>
-          <span class="line">{t(lang, "level", { level: q.level })}{o ? ` · ${name(o.label, lang)}` : ""}</span>
+          <span class="line">{t(lang, "level", { level: q.level })}{o ? ` · ${Object.values(goalText(name(o.label, lang), o.n, lang)).join(" ").trim()}` : ""}</span>
         </a>
       );
     })}

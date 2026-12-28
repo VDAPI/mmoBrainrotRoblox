@@ -9,6 +9,7 @@ import { mdxComponents } from "../components/mdx";
 import { href, type Lang } from "../i18n/routes";
 import { contentEntries } from "../lib/content";
 import { t } from "../lib/i18n";
+import { renderSrc } from "../lib/renders";
 interface Props {
   lang: Lang;
   page?: "index" | "guide";
@@ -22,6 +23,17 @@ const toc = (rendered?.headings ?? []).filter((h) => h.depth === 2 || h.depth ==
 const sectionTitle = t(lang, "guides.title");
 const Content = rendered?.Content;
 const levels = entry?.data.levels;
+// One picture per guide card, by the article key.
+const PICS: Record<string, string> = {
+  "first-steps": "/img/city/brama-500.webp",
+  "leveling-1-30": renderSrc("goblinShaman")!,
+  "leveling-30-60": renderSrc("marshWitch")!,
+  "leveling-60-100": renderSrc("frostGiant")!,
+  upgrading: "/img/city/kuznia-500.webp",
+  "pvp-zones": "/img/city/arena-500.webp",
+  guilds: "/img/city/stol-500.webp",
+  "map-and-phone": "/img/maps/world-painted-800.webp",
+};
 const list = contentEntries("guides").filter((e) => e.lang === lang);
 ---
 {entry && Content ? (
@@ -52,7 +64,7 @@ const list = contentEntries("guides").filter((e) => e.lang === lang);
         {list.map((g, i) => (
           <li>
             <a class="card" href={href(lang, "guides", g.slug)}>
-              <span class="no">{String(i + 1).padStart(2, "0")}</span>
+              {PICS[g.key] && <img class="pic" src={PICS[g.key]} alt="" width="132" height="132" loading={i < 4 ? "eager" : "lazy"} decoding="async" />}
               <span class="text">
                 <span class="title">{g.title}</span>
                 {g.levels && <span class="lv">{t(lang, "levelRange", { min: g.levels[0], max: g.levels[1] })}</span>}
@@ -70,11 +82,11 @@ const list = contentEntries("guides").filter((e) => e.lang === lang);
   .cards { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .card { display: flex; align-items: center; gap: 18px; min-height: 110px; height: 100%; padding: 18px; background: var(--vw-metal-gradient); border: 1px solid var(--vw-border); box-shadow: var(--vw-elev-1); color: var(--vw-text); }
   .card:hover { border-color: var(--vw-gold-dark); text-decoration: none; }
-  .no { font: 700 40px/1 var(--vw-font-display); color: var(--vw-gold); min-width: 52px; }
+  .pic { width: 132px; height: 132px; object-fit: cover; flex: none; background: #14161b; border: 1px solid var(--vw-gold-dark); }
   .text { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
   .title { font: 800 20px/1.2 var(--vw-font-ui); }
   .desc { font-size: 15px; color: var(--vw-text-muted); }
   .lv { font-weight: 700; font-size: 15px; color: var(--vw-gold); }
   @media (max-width: 1023px) { .cards { grid-template-columns: 1fr; } }
-  @media (max-width: 767px) { .card { align-items: flex-start; min-height: 0; padding: 14px; gap: 12px; } .no { font-size: 30px; min-width: 40px; } }
+  @media (max-width: 767px) { .card { align-items: flex-start; min-height: 0; padding: 14px; gap: 12px; } .pic { width: 84px; height: 84px; } }
 </style>
