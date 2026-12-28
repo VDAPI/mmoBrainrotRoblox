@@ -29,6 +29,7 @@ local Rng = require("../../src/shared/Logic/Rng")
 local Schema = require("./Schema")
 local Spawns = require("../../src/shared/Data/Spawns")
 local StubRng = require("./StubRng")
+local WayDangers = require("../../src/shared/Data/WayDangers")
 
 local S = Schema
 local arr, map, rec, enum = S.arr, S.map, S.rec, S.enum
@@ -111,6 +112,7 @@ local Spawn = rec("MonsterSpawn", {
 	map = "ref:maps",
 	["area?"] = "ref:areas",
 	["cave?"] = "ref:caves",
+	["way?"] = "string", -- the guards of a mountain shortcut (maps.json ways)
 	["lair?"] = "string", -- S134i: an Elite II hideout of the region map (areas.json lairs)
 	["profile?"] = "string",
 	groups = "int",
@@ -379,7 +381,11 @@ function Monsters.build(ctx: any): any
 						n = 1
 					end
 					local isArea = s.areaId and areaMap[s.areaId] ~= nil
-					local key = `{entry.map}|{s.areaId or ""}`
+					local way = if s.id then string.match(s.id, "^(.+)_guard_%d+$") else nil
+					if way and not WayDangers.ways[way] then
+						way = nil -- a lair's guards
+					end
+					local key = `{entry.map}|{s.areaId or ""}|{way or ""}`
 					local g = spawnGroups[key]
 					if not g then
 						g = {
@@ -388,6 +394,7 @@ function Monsters.build(ctx: any): any
 								else (Areas.caves.get(s.areaId or "") or {}).region or entry.map,
 							area = if isArea then s.areaId else nil,
 							cave = if not isArea and Areas.caves.get(s.areaId or "") then s.areaId else nil,
+							way = way,
 							lair = s.lair, -- S134i
 							profile = if isArea then (Areas.areaById(s.areaId) :: any).profile else nil,
 							groups = 0,

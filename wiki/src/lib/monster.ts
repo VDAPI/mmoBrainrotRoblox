@@ -6,7 +6,7 @@ import type { Lang } from "../i18n/routes";
 import { bosses, getItem, load, monsters, rarities } from "./data";
 import { formatChance, formatDuration, formatNumber } from "./format";
 import { name, t, type Key } from "./i18n";
-import { occurringVariants, type MonsterRank } from "./bestiary";
+import { occurringVariants, spawnPlace, type MonsterRank } from "./bestiary";
 import { forgeOnly } from "./items";
 import { sectionHref } from "./sections";
 import { respawn, respawnWindow } from "./world";
@@ -382,10 +382,18 @@ export function questsFor(id: string): { id: string; title: { pl: string; en: st
     .map((x) => ({ id: x.id, title: x.title, type: x.objectives.find((o) => HUNT.includes(o.type) && o.monster === id)!.type, level: x.level }));
 }
 
+/** Hunting contracts on a monster kind, by level. */
+export function contractsFor(id: string): { level: number; map: string; n: number }[] {
+  return load("quests")
+    .contracts.list.filter((c) => c.monster === id)
+    .map(({ level, map, n }) => ({ level, map, n }))
+    .sort((a, b) => a.level - b.level);
+}
+
 /** Other kinds a player meets there: the same area / cave (or the open land) and levels that touch the kind's own. */
 export function neighboursOf(m: Monster): Monster[] {
   const spawns = (x: Monster) =>
-    occurringVariants(x).flatMap((v) => x.variants[v].spawns.map((s) => ({ place: s.cave ?? s.lair ?? s.area ?? s.map, min: s.levelMin, max: s.levelMax })));
+    occurringVariants(x).flatMap((v) => x.variants[v].spawns.map((s) => ({ place: spawnPlace(s), min: s.levelMin, max: s.levelMax })));
   const mine = spawns(m);
   return monsters().filter(
     (o) => o.id !== m.id && spawns(o).some((s) => mine.some((a) => a.place === s.place && s.min <= a.max && s.max >= a.min)),

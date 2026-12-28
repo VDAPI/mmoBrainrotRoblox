@@ -105,6 +105,8 @@ export interface MapMonster {
   areas: string[];
   /** The Elite II lair it stands in, outside the named areas. */
   lair?: string;
+  /** The mountain shortcut it guards, outside the named areas. */
+  way?: string;
 }
 
 /** Levels a rank stands above its spawn (an elite of a level 3 pack is level 5), as the bestiary shows them. */
@@ -133,6 +135,7 @@ export function monstersOn(mapId: string, only?: { area?: string }): MapMonster[
         respawnMax: Math.max(...spawns.map((s) => s.respawnMax)),
         areas: [...new Set(spawns.map((s) => s.area).filter((a): a is string => !!a))],
         lair: spawns.find((s) => s.lair)?.lair,
+        way: spawns.every((s) => s.way) ? spawns[0].way : undefined,
       });
     }
   }

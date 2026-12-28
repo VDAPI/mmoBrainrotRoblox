@@ -92,6 +92,9 @@ export function spawnsInOrder(spawns: Spawn[]): Spawn[] {
   return [...spawns].sort((a, b) => kind(a) - kind(b) || a.levelMin - b.levelMin || b.groups - a.groups);
 }
 
+/** The place a pack stands in: a cave, an Elite II lair, a named area, a mountain shortcut, else the open land. */
+export const spawnPlace = (s: Spawn): string => s.cave ?? s.lair ?? s.area ?? s.way ?? s.map;
+
 /** Places of a variant from its spawns (areas and caves), unique, in the order of spawnsInOrder. */
 export function placesOf(m: Monster, variant: MonsterRank, lang: Lang): Place[] {
   const out: Place[] = [];
@@ -99,7 +102,7 @@ export function placesOf(m: Monster, variant: MonsterRank, lang: Lang): Place[] 
   const caves = load("caves").caves;
   const lairs = load("areas").lairs ?? [];
   for (const s of spawnsInOrder(m.variants[variant]?.spawns ?? [])) {
-    const id = s.cave ?? s.lair ?? s.area ?? s.map;
+    const id = spawnPlace(s);
     if (out.some((p) => p.id === id)) continue;
     if (s.cave) {
       const cave = caves.find((c) => c.id === s.cave);
@@ -108,6 +111,9 @@ export function placesOf(m: Monster, variant: MonsterRank, lang: Lang): Place[] 
       // S134i: an Elite II lair of the region map (its own name, the zone of the map)
       const lair = lairs.find((l) => l.id === s.lair) ?? areas.find((a) => a.id === s.lair);
       out.push({ id, map: s.map, region: s.map, zone: getMap(s.map)?.zone ?? "yellow", name: name(lair?.name, lang) || id });
+    } else if (s.way) {
+      const way = load("maps").ways.find((w) => w.id === s.way);
+      out.push({ id, map: s.map, region: s.map, zone: getMap(s.map)?.zone ?? "yellow", name: name(way?.name, lang) || id });
     } else {
       const area = areas.find((a) => a.id === s.area);
       const map = getMap(s.map);

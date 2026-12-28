@@ -17,11 +17,11 @@ import SectionTitle from "../components/SectionTitle.astro";
 import Telegraph from "../components/Telegraph.astro";
 import ZoneBadge from "../components/ZoneBadge.astro";
 import { href, type Lang } from "../i18n/routes";
-import { bossHref, familyName, finalLevels, monsterHref, placesOf, spawnsInOrder, type MonsterRank } from "../lib/bestiary";
+import { bossHref, familyName, finalLevels, monsterHref, placesOf, spawnPlace, spawnsInOrder, type MonsterRank } from "../lib/bestiary";
 import { getMonster, load } from "../lib/data";
 import { formatChance, formatNumber, pluralForm } from "../lib/format";
 import { name, t } from "../lib/i18n";
-import { abilityText, kitText, levelCells, lootRows, neighboursOf, pageVariants, questsFor, respawnText, shapeText, summonedBy } from "../lib/monster";
+import { abilityText, kitText, levelCells, lootRows, neighboursOf, pageVariants, contractsFor, questsFor, respawnText, shapeText, summonedBy } from "../lib/monster";
 import { sectionHref } from "../lib/sections";
 import { tooltipData } from "../lib/tooltip";
 import { levels, placeHref, respawn } from "../lib/world";
@@ -42,6 +42,7 @@ const firstPlaces = placesOf(m, first, lang);
 const crumbPlace = firstPlaces[0];
 const title = name(m.variants[first].name, lang);
 const quests = questsFor(id);
+const contracts = contractsFor(id);
 const others = neighboursOf(m);
 const countText = (what: "groups" | "monsters", n: number) => t(lang, `monster.where.${what}.${pluralForm(n, lang)}`, { n });
 // the first places only: all of them stand under "where"
@@ -293,10 +294,10 @@ const statCols = [
               {view.places.length === 0 && <p class="muted">{t(lang, "monster.none", { bosses: summonerNames })}</p>}
               {view.mini && <MiniMap map={view.mini.map} lang={lang} size="md" highlight={view.mini.highlight} />}
               {view.spawns.map((s) => {
-                const place = view.places.find((p) => p.id === (s.cave ?? s.lair ?? s.area ?? s.map));
-                const label = place?.wide && view.places.length > 1 ? t(lang, "monster.whereWide", { name: place.name }) : place?.name;
+                const place = view.places.find((p) => p.id === spawnPlace(s));
+                const label = place?.wide && view.places.length > 1 ? t(lang, "monster.whereWide", { name: place.name }) : s.way ? `${place?.name} (${name(load("maps").maps.find((m) => m.id === s.map)?.name, lang)})` : place?.name; // a shortcut has two lands
                 const profile = s.profile ? mech.areaProfiles?.[s.profile] : undefined;
-                const target = placeHref(lang, place?.id ?? s.map) ?? (s.lair ? placeHref(lang, s.map) : null);
+                const target = placeHref(lang, place?.id ?? s.map) ?? (s.lair || s.way ? placeHref(lang, s.map) : null);
                 return (
                   <article class="wcard">
                     <div class="wbody">
@@ -316,7 +317,7 @@ const statCols = [
     })}
 
     <div class="related">
-      {quests.length > 0 && (
+      {quests.length + contracts.length > 0 && (
         <section>
           <SectionTitle>{t(lang, "monster.quests")}</SectionTitle>
           <ul class="rel">
@@ -324,6 +325,7 @@ const statCols = [
               const qh = sectionHref(lang, "quests", q.id);
               return <li>{qh ? <a href={qh}>{name(q.title, lang)}</a> : <strong>{name(q.title, lang)}</strong>} <span class="muted">· {t(lang, q.type === "collect" ? "monster.quest.collect" : q.type === "kill" ? "monster.quest.kill" : "monster.quest.leader")} · {t(lang, "level", { level: q.level })}</span></li>;
             })}
+            {contracts.map((c) => <li><a href={`${sectionHref(lang, "quests")}#contracts-${c.map}`}>{t(lang, "monster.contract")}</a> <span class="muted">· {t(lang, "monster.quest.kill")} {c.n} · {t(lang, "level", { level: c.level })}</span></li>)}
           </ul>
         </section>
       )}

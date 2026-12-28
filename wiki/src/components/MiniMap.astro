@@ -115,7 +115,7 @@ const pin = highlight.point ? { x: ((highlight.point.x - view.x) / view.w) * 100
   <div class={`vw-mapframe vw-mapframe--${info?.zone ?? "yellow"}`} data-lod="2" style={`aspect-ratio:${dims.w} / ${dims.h}`}>
     <Fragment set:html={html} />
     {pin && <span class="pin" style={`left:${pin.x}%;top:${pin.y}%`} aria-hidden="true">⚑</span>}
-    {pin && highlight.point?.label && marks.length === 0 && <span class={`pinlabel${pin.x > 60 ? " left" : ""}`} style={`left:${pin.x}%;top:${pin.y}%`}>{highlight.point.label}</span>}
+    {pin && highlight.point?.label && marks.length === 0 && <span class={`pinlabel${pin.x > 60 ? " left" : ""}`} style={`left:${pin.x}%;top:${pin.y}%;max-width:calc(${pin.x > 60 ? pin.x : 100 - pin.x}% - 22px)`}>{highlight.point.label}</span>}
     {link && <a class="open" href={link}>{t(lang, "minimap.open")} ›</a>}
   </div>
 </figure>
@@ -131,7 +131,7 @@ const pin = highlight.point ? { x: ((highlight.point.x - view.x) / view.w) * 100
   }
   .open:hover { text-decoration: none; border-color: var(--vw-gold); }
   .pin { position: absolute; transform: translate(-30%, -90%); color: #e8c25a; font-size: 26px; line-height: 1; text-shadow: 0 0 2px #000, 0 0 6px #000; }
-  .pinlabel { position: absolute; transform: translate(18px, -100%); padding: 3px 8px; font: 800 14px/1.2 var(--vw-font-ui); color: #f0ece2; background: rgba(16, 18, 22, .84); border: 1px solid #e8c25a; white-space: nowrap; }
+  .pinlabel { position: absolute; transform: translate(18px, -100%); padding: 3px 8px; font: 800 14px/1.2 var(--vw-font-ui); color: #f0ece2; background: rgba(16, 18, 22, .84); border: 1px solid #e8c25a; width: max-content; }
   .pinlabel.left { transform: translate(calc(-100% - 12px), -100%); }
   @media (max-width: 767px) { .vw-minimap--sm, .vw-minimap--md { max-width: none; } .open { min-height: 44px; } }
 </style>

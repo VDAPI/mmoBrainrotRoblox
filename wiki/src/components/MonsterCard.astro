@@ -48,6 +48,9 @@ const drop = dropId ? getItem(dropId) : undefined;
 const dropRarity = drop ? drop.rarities[drop.rarities.length - 1] : undefined;
 const dropRarityName = dropRarity ? name(load("rarities").rarities.find((r) => r.key === dropRarity)?.name, lang) : "";
 const borders = { normal: "var(--vw-gold-dark)", elite: "var(--vw-gold-bright)", elite2: "var(--vw-r-legendary)", boss: "var(--vw-zone-red)" };
+// the usual physical blow says nothing on a card: the badge stands there for an element or magic only
+const element = monster?.element ?? (boss ? bossElement(boss) : undefined);
+const damageKind = monster?.damageKind ?? boss?.damageKind;
 const Tag = href ? "a" : "article";
 ---
 <Tag class={`vw-monster card${boss ? " vw-monster--boss" : ""}`} href={href ?? undefined} style={`border-top-color: ${borders[rank]}`}>
@@ -57,7 +60,7 @@ const Tag = href ? "a" : "article";
   </div>
   <div class="vw-monster__name name">{count ? `${count}× ` : ""}{title}</div>
   <div class="meta"><span class="lv">{levelText}</span>{family && <> · {family}</>}</div>
-  <div class="element"><ElementBadge element={monster?.element ?? (boss ? bossElement(boss) : undefined)} damageKind={monster?.damageKind ?? boss?.damageKind} lang={lang} /></div>
+  {(element || damageKind === "magic") && <div class="element"><ElementBadge element={element} damageKind={damageKind} lang={lang} /></div>}
   {place && (
     <div class="place">
       <span class="dot" style={`--c: var(--vw-zone-${place.zone})`}></span>

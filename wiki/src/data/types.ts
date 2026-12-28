@@ -1597,6 +1597,7 @@ export interface MonsterSpawn {
   profile?: string;
   respawnMax: number;
   respawnMin: number;
+  way?: string;
 }
 
 export interface MonsterVariant {

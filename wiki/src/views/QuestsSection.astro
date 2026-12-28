@@ -78,7 +78,7 @@ const pointOf = (o: QuestObjective): { map: string; x: number; z: number } | und
   }
   return undefined;
 };
-const spot = q?.objectives.map(pointOf).find((p) => p && ["city", "region"].includes(getMapInfo(p.map)?.kind ?? ""));
+const spot = q?.objectives.map((o) => ({ at: pointOf(o), place: o.place })).find((p) => p.at && ["city", "region"].includes(getMapInfo(p.at.map)?.kind ?? ""));
 const placed = q?.objectives.find((o) => o.where && (getMapInfo(regionOfMap(o.where.cave ?? o.where.map) ?? "")?.kind === "region" || getMapInfo(o.where.map)?.kind === "city"));
 const mini = gate
   ? { map: regionOfMap(gate.map)!, highlight: { caves: [gate.map] } }
@@ -86,8 +86,8 @@ const mini = gate
   ? placed.where.cave
     ? { map: regionOfMap(placed.where.cave)!, highlight: { caves: [placed.where.cave] } }
     : { map: placed.where.map, highlight: placed.where.area ? { areas: [placed.where.area] } : placed.where.npc ? { npcs: [placed.where.npc] } : {} }
-  : spot
-    ? { map: spot.map, highlight: { point: { x: spot.x, z: spot.z } } }
+  : spot?.at
+    ? { map: spot.at.map, highlight: { point: { x: spot.at.x, z: spot.at.z, label: name(spot.place, lang) || undefined } } }
     : undefined;
 const miniOk = mini && ["city", "region"].includes(getMapInfo(mini.map)?.kind ?? "");
 const choiceRarity = side?.reward.choice ? file.sideChoice.rarity[side.reward.choice] : undefined;
@@ -153,7 +153,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
                 const h = objectiveHref(lang, o);
                 const goal = goalText(name(o.label, lang), o.n, lang);
                 const pic = o.item ? artFor("quest", o.item) : null;
-                return <li class:list={[{ "has-pic": pic }]}>{pic && <ArtIcon kind="quest" id={o.item} size={22} class="goal-pic" />}{h ? <a href={h}>{goal.text}</a> : goal.text}{goal.n && <strong class="goal-n">{" "}{goal.n}</strong>}</li>;
+                return <li class:list={[{ "has-pic": pic, "has-mob": !pic && o.monster }]}>{!pic && o.monster && <span class="goal-mob"><MonsterImage id={o.monster} size="thumb" alt="" /></span>}{pic && <ArtIcon kind="quest" id={o.item} size={22} class="goal-pic" />}{h ? <a href={h}>{goal.text}</a> : goal.text}{goal.n && <strong class="goal-n">{" "}{goal.n}</strong>}</li>;
               })}
             </ul>
           </section>
@@ -438,7 +438,9 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   .goals a { text-decoration: underline; text-underline-offset: 3px; }
   .goal-n { white-space: nowrap; }
   .goals li.has-pic { padding-left: 30px; }
-  .goals li.has-pic::before { content: none; }
+  .goals li.has-pic::before, .goals li.has-mob::before { content: none; }
+  .goals li.has-mob { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; min-height: 48px; padding-left: 60px; }
+  .goal-mob { position: absolute; left: 0; top: 0; width: 48px; height: 48px; border: 1px solid var(--vw-border); }
   .goals :global(.goal-pic) { position: absolute; left: 0; top: 0.05em; }
   .rewards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
   .reward { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); }

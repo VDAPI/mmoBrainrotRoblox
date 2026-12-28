@@ -22,6 +22,7 @@ export function mapData(lang: Lang): MapData {
     caves: {},
     monsters: {},
     bosses: {},
+    gather: {},
     portals: {},
     npcs: {},
     quests: [],
@@ -65,6 +66,7 @@ export function mapData(lang: Lang): MapData {
     };
   }
   const gather = new Map(load("gather").nodes.map((n) => [n.id, n]));
+  for (const n of gather.values()) out.gather[n.id] = n.id.startsWith("fishing_coast") ? `${t(lang, "map.legend.fishing")}: ${name(n.name, lang)}` : name(n.name, lang);
   for (const c of caves()) {
     const boss = bossOfCave(c.id);
     out.caves[c.id] = {

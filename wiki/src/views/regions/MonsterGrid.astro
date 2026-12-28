@@ -19,6 +19,7 @@ interface Props {
   compact?: boolean;
 }
 const lairName = (id: string) => name(load("areas").lairs?.find((l) => l.id === id)?.name, lang);
+const wayName = (id: string) => name(load("maps").ways.find((w) => w.id === id)?.name, lang);
 const { lang, monsters, notes = {}, outside = false, compact = false } = Astro.props;
 ---
 <ul class:list={["grid", { compact }]}>
@@ -31,7 +32,7 @@ const { lang, monsters, notes = {}, outside = false, compact = false } = Astro.p
           <span class="pic"><MonsterImage id={m.monster.id} variant={m.rank} size="thumb" alt="" element={m.monster.element} /></span>
           <span class="txt">
             <span class="nm">{label}</span>
-            <span class="lv">{levels(lang, m.levelMin, m.levelMax)}{outside && m.areas.length === 0 ? ` · ${m.lair ? lairName(m.lair) : t(lang, "region.outside")}` : ""}</span>
+            <span class="lv">{levels(lang, m.levelMin, m.levelMax)}{outside && m.areas.length === 0 ? ` · ${m.lair ? lairName(m.lair) : m.way ? wayName(m.way) : t(lang, "region.outside")}` : ""}</span>
             {note && <span class="note">{note}</span>}
           </span>
           {m.rank !== "normal" && <RankBadge rank={m.rank} lang={lang} />}

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { occurringVariants, signatureDrop } from "./bestiary";
+import { occurringVariants, placesOf, signatureDrop } from "./bestiary";
 import { getBoss, load, getItem, getMonster, monsters } from "./data";
 import { formatNumber } from "./format";
-import { attackAdvice, attackText, castText, castWhen, levelCells, lootRarities, lootRows, pageVariants } from "./monster";
+import { attackAdvice, attackText, castText, castWhen, contractsFor, levelCells, lootRarities, lootRows, pageVariants } from "./monster";
 import { monstersOn } from "./world";
 
 describe("monster page", () => {
@@ -97,5 +97,20 @@ describe("monster page", () => {
     const wolf = signatureDrop(getMonster("wolf")!, "normal");
     expect(wolf).toBe("wolf_pelt");
     expect(getItem(wolf!)?.category).toBe("material");
+  });
+});
+
+describe("contractsFor", () => {
+  it("lists every hunting contract once, on the page of its monster", () => {
+    const all = monsters().flatMap((m) => contractsFor(m.id));
+    expect(all.length).toBe(load("quests").contracts.list.length);
+  });
+});
+
+describe("packs on the mountain shortcuts", () => {
+  it("stand under the name of the way, not under the open land", () => {
+    const ways = monsters().flatMap((m) => occurringVariants(m).flatMap((v) => m.variants[v].spawns.filter((s) => s.way).map((s) => ({ m, v, way: s.way! }))));
+    expect(ways.length).toBeGreaterThan(0);
+    for (const { m, v, way } of ways) expect(placesOf(m, v, "pl").find((p) => p.id === way)?.name).toBe(load("maps").ways.find((w) => w.id === way)?.name?.pl);
   });
 });

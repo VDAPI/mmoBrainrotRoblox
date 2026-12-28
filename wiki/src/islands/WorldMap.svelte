@@ -34,6 +34,7 @@
   let layersOpen = $state(true); // desktop: the lists of layers and signs can be folded to see more of the map
   let legendOpen = $state(true);
   let gatherKey = $state(false); // opened by an ore or herb link: the legend is a short key of those signs, on phones too
+  let gatherKinds = $state<[string, string, string][]>([]); // the ores, herbs and fishing spots of the map: id, sign, colour
   let gatherKind = $state<string | null>(null); // the one ore or herb a link points at: the others are dimmed
   let layersOn = $state<Set<Layer>>(new Set(DEFAULT_ON));
   let counts = $state<Record<string, number>>({});
@@ -112,7 +113,7 @@
       const world = mapId === null;
       // markers and labels a bit smaller on phones (the mock-up shows short labels there)
       const shrink = mobile ? (world ? 0.6 : 0.85) : 1;
-      stage.toggleAttribute("data-caves", !world && !mobile); // the caves' names from the first level of detail
+      stage.toggleAttribute("data-caves", !world); // the caves' names from the first level of detail
       const k = shrink / (c.f * scale);
       stage.style.setProperty("--k", String(k));
       stage.dataset.lod = world ? (scale < 1.6 ? "1" : "2") : scale < 1.8 ? "1" : scale < 3.5 ? "2" : "3";
@@ -239,7 +240,9 @@
     const svg = svgEl();
     if (!svg) return;
     const n = (sel: string) => svg.querySelectorAll(sel).length;
-    drawn = Object.fromEntries(["boss", "dungeon", "group", "elite", "elite2", ...GATHER.map((g) => g[0])].map((k) => [k, n(`.m-${k}`) > 0]));
+    drawn = Object.fromEntries(["boss", "dungeon", "group", "elite", "elite2"].map((k) => [k, n(`.m-${k}`) > 0]));
+    const kinds = new Set([...svg.querySelectorAll<SVGElement>("#layer-gather [data-kind]")].map((e) => e.dataset.kind!));
+    gatherKinds = GATHER.flatMap(([family, sign, color]) => [...kinds].filter((k) => k.startsWith(`${family}_`)).map((k): [string, string, string] => [k, sign, color]));
     passages = n(".m-portal, .m-gate, .m-pass") > 0 ? "portal" : n(".m-exit") > 0 ? "exit" : null;
     counts = {
       zones: n(".m-glow-red"),
@@ -266,6 +269,12 @@
     }
     svgEl()?.querySelectorAll<SVGElement>("#layer-gather [data-kind]").forEach((e) => e.classList.toggle("is-dim", gatherKind !== null && e.dataset.kind !== gatherKind));
     mark();
+  }
+
+  /** One ore or herb of the key alone in full colour; again: all of them. */
+  function pickKind(id: string) {
+    gatherKind = gatherKind === id ? null : id;
+    syncLayers();
   }
 
   function toggleLayer(l: Layer) {
@@ -637,7 +646,7 @@
   </div>
 
   {#snippet gatherSigns()}
-    {#if layersOn.has("gather")}{#each GATHER.filter((g) => drawn[g[0]]) as [family, sign, color] (family)}<li><span class={sign} style={`--c:${color}`}></span>{L(`map.legend.${family}`)}</li>{/each}{/if}
+    {#if layersOn.has("gather")}{#each gatherKinds as [id, sign, color] (id)}<li><button type="button" class="kind" aria-pressed={gatherKind === id} onclick={() => pickKind(id)}><span class={sign} style={`--c:${color}`}></span>{data?.gather[id] ?? id}</button></li>{/each}{/if}
   {/snippet}
   {#snippet signs()}
     <ul>
@@ -856,6 +865,12 @@
   .legend { position: absolute; right: 90px; bottom: 24px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); pointer-events: none; }
   .legend summary { cursor: pointer; pointer-events: auto; }
   .legend[open] summary { margin: 0 0 8px; }
+  .kind { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; pointer-events: auto; }
+  .kind > span { flex: none; }
+  .kind:hover, .kind[aria-pressed="true"] { color: var(--vw-gold-bright); }
+  .kind[aria-pressed="true"] { font-weight: 800; }
+  .mobile .kind { min-height: 44px; width: 100%; }
+  .mobile .legend.key ul { gap: 0; }
   .signs { padding: 12px 14px; background: var(--vw-panel-raised); border: 1px solid var(--vw-border); }
   .signs .vw-label { margin: 0 0 8px; }
   .signs ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; font-size: 14px; color: var(--vw-text-soft); }
