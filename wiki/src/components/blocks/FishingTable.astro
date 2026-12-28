@@ -30,10 +30,11 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
 ---
 {part === "rods" && (
   <>
-    <ul class="vw-dcards" aria-label={t(lang, "block.fish.rods", { n: file.rules.maxPlus })}>
+    <ul class="vw-dcards fish" aria-label={t(lang, "block.fish.rods", { n: file.rules.maxPlus })}>
       {file.rods.map((r) => (
         <li>
-          <div class="head"><ItemIcon glyph={materialRef(r.id).glyph} color={materialRef(r.id).color} rarity="common" size={64} src={materialRef(r.id).icon} alt="" /><a href={sectionHref(lang, "items", r.id) ?? undefined}>{name(materialRef(r.id).name, lang)}</a><span class="aside">{t(lang, "block.fish.levelN", { n: r.level })}</span></div>
+          <details open>
+          <summary class="head"><ItemIcon glyph={materialRef(r.id).glyph} color={materialRef(r.id).color} rarity="common" size={64} src={materialRef(r.id).icon} alt="" /><span>{name(materialRef(r.id).name, lang)}</span><span class="aside">{t(lang, "block.fish.levelN", { n: r.level })}</span></summary>
           <dl>
             <div><dt>{t(lang, "block.fish.gold")}</dt><dd class="gold">{n(r.gold)}</dd></div>
             <div><dt>{t(lang, "block.fish.waters")}</dt><dd>{waters(r.waters)}</dd></div>
@@ -42,6 +43,8 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
             <div><dt>{t(lang, "block.fish.find")}</dt><dd>{formatChance(r.base.find, lang)} → {formatChance(r.top.find, lang)}</dd></div>
             <div><dt>{t(lang, "block.fish.upgrade")}</dt><dd>{t(lang, "block.fish.upgradeCost", { a: n(r.upgrades[0].gold), b: n(r.upgrades[r.upgrades.length - 1].gold) })}<br /><Item id={r.upgradeFish} n={r.upgrades[0].n} /></dd></div>
           </dl>
+          <a class="open" href={sectionHref(lang, "items", r.id) ?? undefined}>{t(lang, "items.open")}</a>
+          </details>
         </li>
       ))}
     </ul>
@@ -50,10 +53,11 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
 )}
 {part === "spots" && (
   <>
-    <ul class="vw-dcards" aria-label={t(lang, "block.fish.spots")}>
+    <ul class="vw-dcards fish" aria-label={t(lang, "block.fish.spots")}>
       {spots.map((s) => (
         <li>
-          <div class="head">{name(s.name, lang)}<span class="aside">{t(lang, "block.fish.levelN", { n: s.level })}</span></div>
+          <details open>
+          <summary class="head"><span>{name(s.name, lang)}</span><span class="aside">{t(lang, "block.fish.levelN", { n: s.level })}</span></summary>
           <p class="sub">{mapOf(s.id)} · {t(lang, "block.fish.waterN", { w: water(s.water) })}</p>
           <dl>
             <div><dt>{t(lang, "block.fish.anyRod")}</dt><dd>{s.fish.map((f) => <span class="row"><Item id={f.id} />{" "}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</dd></div>
@@ -61,16 +65,28 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
             <div><dt>{t(lang, "block.fish.finds")}</dt><dd>{s.finds.map((f) => <span class="row">{f.chest ? t(lang, "block.fish.chest") : <Item id={f.id} />}{"\u00a0"}{f.max > 1 && `×${n(f.min)}–${n(f.max)} `}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</dd></div>
             <div><dt>{t(lang, "block.fish.legendary")}</dt><dd><Item id={s.legendary} /></dd></div>
           </dl>
+          </details>
         </li>
       ))}
     </ul>
     <p class="vw-tnote">{t(lang, "block.fish.spotsNote")}</p>
   </>
 )}
+<script is:inline>
+  // a phone starts with only the first card of the list open; it runs while the page is read, so nothing jumps
+  if (matchMedia("(max-width: 767px)").matches) for (const d of document.querySelectorAll(".fish > li:not(:first-child) > details")) d.open = false;
+</script>
 <style>
   .head :global(.vw-item-icon) { background: radial-gradient(#59616f, #2c313c); }
+  summary.head { list-style: none; cursor: pointer; }
+  summary.head::-webkit-details-marker { display: none; }
+  summary.head::before { content: "▸"; width: 12px; flex-shrink: 0; color: var(--vw-gold); }
+  details[open] > summary.head::before { content: "▾"; }
+  details:not([open]) > summary.head { margin-bottom: 0; }
+  .open { display: inline-block; margin-top: 8px; font-size: 15px; font-weight: 700; }
   .row { display: block; }
   .pct { margin-left: 6px; color: var(--vw-text-muted); }
   .gold { color: var(--vw-gold-bright); font-weight: 800; }
+  @media (max-width: 767px) { .fish { align-items: start; } summary.head { min-height: var(--vw-touch); } .open { padding: 10px 0; } }
   .sub { margin: -4px 0 8px; font-size: 14px; color: var(--vw-text-muted); }
 </style>

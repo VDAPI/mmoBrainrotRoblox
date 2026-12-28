@@ -62,6 +62,7 @@ Basics.CONFIG_KEYS = {
 	"FastRespawnMultiplier",
 	"DeathChoiceTimeout",
 	"RespawnShieldSeconds",
+	"RespawnHereGoldPerLevel",
 	"RespawnSearchRadius",
 	"PvpToggleDelay",
 	"PvpCombatLock",

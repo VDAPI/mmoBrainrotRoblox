@@ -9424,3 +9424,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przełącznik rzadkości stoi w telefonie nad kartą przedmiotu (`ItemSwitch`), przepis i rozbicie pod kartą (`ItemCrafting`).
 - WIKI (2026-12-28, runda 5, mechaniki i poradniki): rzadkość błogosławieństwa odmienia się przez `neuter` (`lib/i18n.ts`: Zwykłe, Heroiczne);
   strona zleceń ma jeden wybór poziomu dla obu list; grupy mieszkańców miasta są na telefonie zwinięte, a `#npc-<id>` otwiera swoją.
+- WIKI (2026-12-28, runda 6, mechaniki i poradniki): `npcLabel` pomija rolę, gdy imię już ma jej słowo; karty w artykule kończą się na
+  tej samej krawędzi co tabele; wędki i łowiska są na telefonie zwinięte poza pierwszą kartą.

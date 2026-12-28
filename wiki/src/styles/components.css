@@ -425,6 +425,7 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
 .vw-article__data { margin: 14px 0 0; color: var(--vw-text-muted); }
 .vw-prose { font-size: var(--vw-fs-body-l); line-height: 1.6; color: var(--vw-text-soft); }
 .vw-prose > p, .vw-prose > ul, .vw-prose > ol { max-width: 72ch; margin: 0 0 var(--vw-s-5); }
+.vw-prose > ul[class], .vw-prose > ol[class] { max-width: none; } /* cards end at the same edge as tables and folds */
 .vw-prose > * + .vw-section-title { margin-top: var(--vw-s-10); }
 .vw-prose > .vw-section-title:first-child { margin-top: 0; }
 .vw-prose > ul, .vw-callout__body ul { padding-left: 0; list-style: none; }
