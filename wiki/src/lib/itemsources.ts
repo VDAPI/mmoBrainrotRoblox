@@ -4,7 +4,7 @@
 import type { Item } from "../data/types";
 import type { Lang } from "../i18n/routes";
 import { bossHref, finalLevels, monsterHref, placesOf } from "./bestiary";
-import { getBoss, getWorldBoss, getItem, getMonster, items, load, rarities } from "./data";
+import { getBoss, getWorldBoss, getItem, getMap, getMonster, items, load, rarities } from "./data";
 import { bossSure, worldClasses } from "./bossitems";
 import { formatChance, formatNumber } from "./format";
 import { craftRecipe, forgeOnly, isGenerated } from "./items";
@@ -162,9 +162,47 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
   if (s.fishingChest) {
     out.push({ kind: "chest", title: t(lang, "item.src.chest"), href: mechanicsHref(lang, "fishing"), line: t(lang, "item.src.fishing"), sort: 0.5, item: "fishing_rod" });
   }
+  // the Master Angler's rods (fish.json): sold outside the shops
+  const rod = load("fish").rods.find((r) => r.id === item.id);
+  const angler = npcs.find((n) => n.services.includes("angler"));
+  if (rod && angler) {
+    out.push({
+      kind: "shop",
+      title: name(angler.name, lang),
+      href: mapHref(lang, mapLinkFor(angler.id)),
+      line: [t(lang, "item.src.shop"), `${formatNumber(rod.gold, lang)} ${t(lang, "item.gold")}`, rod.level > 1 ? t(lang, "item.src.from", { n: rod.level }) : null].filter(Boolean).join(" · "),
+      sort: 3,
+    });
+  }
+  // the arena shop: Arena Tokens only, a few items a week
+  for (const e of load("arena").shop) {
+    if (e.item !== item.id) continue;
+    const { minLevel: level, maxLevel } = e;
+    out.push({
+      kind: "shop",
+      title: t(lang, "item.src.arena"),
+      href: mechanicsHref(lang, "arena"),
+      line: [t(lang, "item.src.tokens", { n: e.tokens }), (e.n ?? 1) > 1 ? `×${e.n}` : null, e.weekly ? t(lang, "item.src.perWeek", { n: e.weekly }) : null, level ? (maxLevel ? t(lang, "levelRangeCap", { min: level, max: maxLevel }) : t(lang, "item.src.from", { n: level })) : null].filter(Boolean).join(" · "),
+      sort: 2.3,
+    });
+  }
+  for (const o of s.wanderer ?? []) {
+    const price =
+      o.marks !== undefined ? t(lang, "item.src.marks", { n: formatNumber(o.marks, lang) })
+      : o.goldPerLevel !== undefined ? t(lang, "item.src.goldPerLevel", { n: formatNumber(o.goldPerLevel, lang) })
+      : o.goldShare !== undefined ? t(lang, "item.src.goldShare", { pct: Math.round(o.goldShare * 100) })
+      : `${formatNumber(o.gold ?? 0, lang)} ${t(lang, "item.gold")}`;
+    out.push({
+      kind: "shop",
+      title: t(lang, "mech.topic.wanderer"),
+      href: mechanicsHref(lang, "wanderer"),
+      line: [t(lang, o.rare ? "item.src.rare" : "item.src.sometimes"), o.n > 1 ? `×${o.n}` : null, price, o.minLevel > 1 ? t(lang, "item.src.from", { n: o.minLevel }) : null, o.map ? name(getMap(o.map)?.name, lang) : null].filter(Boolean).join(" · "),
+      sort: 2.2,
+    });
+  }
   // an activity with its own page: how to get the item is told there
   // (the fishing page has a row of its own only when no fishing spot or chest is listed)
-  if ((s.page === "fishing" && s.fishing.length === 0 && !s.fishingChest) || s.page === "pets" || s.page === "cauldron") {
+  if ((s.page === "fishing" && !rod && s.fishing.length === 0 && !s.fishingChest) || s.page === "pets" || s.page === "cauldron") {
     out.push({ kind: "page", title: t(lang, `mech.topic.${s.page}` as Key), href: mechanicsHref(lang, s.page), line: t(lang, "item.src.page"), sort: 2.6 });
   }
   const pages = [...(load("premium").shop.some((x) => x.item === item.id) ? ["premiumShop"] : []), ...(item.id === "hrimvald_seal" ? ["worldBoss"] : [])];

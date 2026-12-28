@@ -53,6 +53,7 @@ for (const row of [...crafting.rows].sort((x, y) => x.level - y.level || rarityO
 }
 const forgeLevels = [...new Set(forge.map((f) => f.level))];
 const forgeRarities = rarityOrder.filter((k) => forge.some((f) => f.rarity === k));
+const firstLevel = (rarity: string) => Math.min(...forge.filter((f) => f.rarity === rarity).map((f) => f.level));
 const steps = upgrade.steps;
 const firstCost = upgrade.costs[String(upgrade.tiers[0])].common;
 const essenceIds = [...new Set(Object.values(upgrade.costs).flatMap((r) => Object.values(r).flatMap((list) => list.flatMap((c) => c.materials.map((m) => m.id)))))];
@@ -78,7 +79,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
       <div class="main">
         <section id="blacksmith" data-page-panel="craft">
           <SectionTitle>{t(lang, "craft.blacksmith")}</SectionTitle>
-          <p>{t(lang, "craft.blacksmith.text", { npc: crafters.map((c) => name(c.name, lang)).join(", ") })} {smith && <a href={npcLink(smith.id)!}>{t(lang, "craft.onMap")}</a>}</p>
+          <p>{t(lang, "craft.blacksmith.text", { npc: crafters.map((c) => name(c.name, lang)).join(", "), legendary: firstLevel("legendary"), mythic: firstLevel("mythic") })} {smith && <a href={npcLink(smith.id)!}>{t(lang, "craft.onMap")}</a>}</p>
           <div class="pick" data-forge-pick>
             <label>{t(lang, "craft.pick.level")}
               <select data-forge-level>{forgeLevels.map((l) => <option value={l}>{l}</option>)}</select>
@@ -103,7 +104,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
                         <span class="mats">{r.row.materials.map((m) => {
                           const x = ref(m.id);
                           const h = itemLink(m.id);
-                          return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} />{h ? <a href={h}>{name(x.name, lang)}</a> : name(x.name, lang)} ×{m.n}{m.alt && <small class="muted">({t(lang, "craft.alt", { n: m.altMax ?? 1, name: name(ref(m.alt).name, lang) })})</small>}</span>;
+                          return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} />{h ? <a href={h}>{name(x.name, lang)}</a> : name(x.name, lang)} ×{m.n}{m.alt && <small class="muted alt">{t(lang, "craft.alt", { n: m.altMax ?? 1 })} <a href={itemLink(m.alt) ?? undefined}>{name(ref(m.alt).name, lang)}</a></small>}</span>;
                         })}</span>
                       </td>
                       <td class="wide">
@@ -296,8 +297,16 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
   for (const b of buttons)
     b.addEventListener("click", () => {
       for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+      // a rarity that starts later (Legendary, Mythic) opens on its first level
+      const levels = blocks.filter((f) => f.dataset.forge?.endsWith(`:${b.dataset.forgeRarity}`)).map((f) => f.dataset.forge!.split(":")[0]);
+      if (level && levels.length > 0 && !levels.includes(level.value) && Number(level.value) < Number(levels[0])) level.value = levels[0];
       show();
     });
+  // a link from a material's page: ?lv=20&r=unique
+  const query = new URLSearchParams(location.search);
+  const [lv, r] = [query.get("lv"), query.get("r")];
+  if (level && lv && [...level.options].some((o) => o.value === lv)) level.value = lv;
+  if (r && buttons.some((b) => b.dataset.forgeRarity === r)) for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.forgeRarity === r));
   show();
 </script>
 
@@ -315,6 +324,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
   .mat { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
   .mat a { display: inline-flex; align-items: center; min-height: 24px; min-width: 24px; }
   .mat small { font-weight: 500; }
+  .mat .alt a { display: inline; }
   .part { margin-top: 40px; }
   .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 18px 0; }
   .pick label { display: flex; align-items: center; gap: 10px; font-weight: 800; }
@@ -352,6 +362,8 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
     .forge .vw-table tbody tr > td.slot:first-child { grid-column: 1; }
     .forge .vw-table tbody td { padding: 0; }
     .forge .gold::before { margin-right: 6px; }
+    .forge .mat { flex-wrap: wrap; }
+    .forge .mat .alt { flex-basis: 100%; padding-left: 34px; }
     .forge .itemsd summary { min-height: 36px; }
   }
 </style>

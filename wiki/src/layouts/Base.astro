@@ -363,6 +363,12 @@ const ICON_AUTHORS =
   .vw-topbar { justify-content: flex-start; }
   .vw-topbar__logo:hover { text-decoration: none; color: var(--vw-gold-bright); }
   @media (min-width: 1024px) { .vw-topbar__links { display: flex; gap: 28px; } }
+  /* small laptops and tablets on their side: the same bar, tighter */
+  @media (min-width: 1024px) and (max-width: 1179px) {
+    .vw-topbar { gap: 24px; padding: 0 24px; }
+    .vw-topbar__links { gap: 16px; }
+    .vw-topbar__link { font-size: 14px; letter-spacing: .04em; }
+  }
   /* top navigation: dropdowns (desktop) */
   .vw-dd { position: relative; }
   .vw-dd summary { list-style: none; cursor: pointer; gap: 6px; user-select: none; }
@@ -389,6 +395,7 @@ const ICON_AUTHORS =
   .vw-menu__panel a[aria-current="page"] { color: var(--vw-gold-bright); }
   .tools { margin-left: auto; display: flex; align-items: center; gap: 12px; }
   .vw-search { width: 212px; justify-content: space-between; font-size: 15px; }
+  @media (min-width: 1024px) and (max-width: 1179px) { .vw-search { width: 150px; } }
   .vw-search:hover { text-decoration: none; color: var(--vw-text-muted); }
   .play { min-height: 40px; }
   .theme :global(.half) { transition: transform var(--vw-dur-base); transform-origin: center; }

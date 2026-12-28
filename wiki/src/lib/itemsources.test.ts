@@ -37,3 +37,21 @@ describe("item sources by rarity", () => {
     expect(tiersWith(item, "mythic", "pl").length).toBeGreaterThan(0);
   });
 });
+
+describe("sources outside the drops", () => {
+  it("a rod names its seller, price and level", () => {
+    for (const rod of load("fish").rods) {
+      const shop = itemSources(getItem(rod.id)!, "en").find((s) => s.kind === "shop" && s.title.includes("Bors"));
+      expect(shop?.line, rod.id).toContain("gold");
+      if (rod.level > 1) expect(shop?.line).toContain(`from Lv. ${rod.level}`);
+    }
+  });
+
+  it("the arena shop and the wandering merchant are listed", () => {
+    for (const e of load("arena").shop) if (e.item) expect(itemSources(getItem(e.item)!, "en").some((s) => s.title === "Arena shop"), e.item).toBe(true);
+    const lines = (id: string) => itemSources(getItem(id)!, "en").filter((s) => s.title === "Wandering merchant").map((s) => s.line);
+    expect(lines("scroll_protection")).toEqual(["rare offer · 400 gold × your level · from Lv. 20"]);
+    expect(lines("legend_core")[0]).toContain("150 Hunter's Marks");
+    expect(lines("rare_frostcore")).toHaveLength(1);
+  });
+});

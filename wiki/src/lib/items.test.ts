@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { href, ROUTES } from "../i18n/routes";
 import { items, load } from "./data";
-import { listRarity, mainStat } from "./item-model";
+import { listRarity, mainStat, traitGain } from "./item-model";
 import { indexRows, itemDetail } from "./items";
 import { DEFAULT_ITEM_FILTERS, groupTiers, itemMatches, parseItemFilters, serializeItemFilters, type ItemFilters } from "./items-filters";
 import { normalize } from "./search";
@@ -68,5 +68,14 @@ describe("notes of the item list", () => {
     expect(other.filter((r) => !r.note).map((r) => r.id)).toEqual([]);
     const fortune = other.filter((r) => r.id.startsWith("blessing_fortune_"));
     expect(new Set(fortune.map((r) => r.note)).size).toBe(fortune.length);
+  });
+});
+
+describe("traitGain", () => {
+  it("names only the numbers of the trait that change", () => {
+    const d = itemDetail("staff_10")!;
+    expect(traitGain(d, "legendary", 0, 9, "pl")).toMatch(/^[\d,]+% → [\d,]+%$/);
+    expect(traitGain(d, "legendary", 5, 5, "pl")).toBeNull();
+    expect(traitGain(itemDetail("ring_35")!, "common", 0, 9, "pl")).toBeNull();
   });
 });

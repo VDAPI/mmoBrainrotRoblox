@@ -26,6 +26,7 @@ const keys = [
 ] as const;
 const labels: Record<string, string> = Object.fromEntries(keys.map((k) => [k, t(lang, `calc.${k}` as Key)]));
 labels.bind = t(lang, "tooltip.bind");
+labels.trait = t(lang, "item.trait");
 const scrollId = load("upgrade").protection;
 const scrollRef = materialRef(scrollId);
 const scroll = { name: name(scrollRef.name, lang), desc: name(getItem(scrollId)?.desc, lang), glyph: scrollRef.glyph, color: scrollRef.color, icon: scrollRef.icon };

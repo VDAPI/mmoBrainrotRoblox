@@ -279,6 +279,14 @@ export function mainStat(detail: Pick<ItemDetail, "stats">, rarity: string, lang
   return pick ? { key: pick.key, label: pick.label, text: statValue(pick, 0, lang) } : null;
 }
 
+/** What the trait of a type gains between two upgrade levels ("59,3% → 67,5%"): the numbers of its line that change. */
+export function traitGain(detail: Pick<ItemDetail, "trait">, rarity: string, from: number, to: number, lang: Lang): string | null {
+  const numbers = (up: number) => detail.trait?.line[rarity]?.[up]?.[lang].match(/\d+(?:[.,]\d+)?%?/g) ?? [];
+  const [a, b] = [numbers(from), numbers(to)];
+  const changed = a.map((v, i) => [v, b[i]]).filter(([v, w]) => w !== undefined && v !== w);
+  return changed.length > 0 ? changed.map(([v, w]) => `${v} → ${w}`).join(", ") : null;
+}
+
 /** Rarity a list row shows: the highest allowed one checked in the filter, else the lowest allowed (common). */
 export function listRarity(allowed: string[], checked: string[], order: string[]): string {
   const hits = allowed.filter((r) => checked.includes(r)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
