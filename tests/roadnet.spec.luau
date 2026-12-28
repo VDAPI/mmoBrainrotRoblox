@@ -212,6 +212,17 @@ describe("RoadNet", function()
 		expect(route).toBeNil()
 	end)
 
+	it("a goal among stronger monsters is still walked to the short way (2026-12-28)", function()
+		-- the Marsh Toads beside the fisherman: along the shore, not 2400 studs of road
+		local walk = assert(RoadNet.route(1102, 428, 1258, 620, { level = 5, pause = function() end }))
+		local length, x, z = 0, 1102, 428
+		for _, p in walk do
+			length += math.sqrt((p.x - x) ^ 2 + (p.z - z) ^ 2)
+			x, z = p.x, p.z
+		end
+		expect(length < 1000).toBe(true)
+	end)
+
 	it("monsters above the character's level make the path the better way", function()
 		-- the same pairs: never more shortcuts for a novice than for a veteran
 		local list = places()

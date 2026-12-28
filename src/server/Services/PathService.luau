@@ -193,7 +193,13 @@ local function syncPool(player: Player, fromWeapon: boolean): boolean
 	-- S139 (DESIGN-18 §12 F2): "Pool: <name>" on a weapon change (the HUD also shows it over the bar)
 	local def = if fromWeapon then SkillPools.def(char.class, pool) else nil
 	if def then
-		Net.Fire(player, "Toast", "skills.toast.pool", { pool = "@" .. def.nameKey }, "info")
+		-- 2026-12-28: a pool with nothing bought leaves the bar empty: say what to do
+		local empty = next(swap.hotbar) == nil and SkillPoints.free(char, pool) > 0
+		if empty then
+			Net.Fire(player, "Toast", "skills.toast.poolEmpty", { pool = "@" .. def.nameKey }, "warning")
+		else
+			Net.Fire(player, "Toast", "skills.toast.pool", { pool = "@" .. def.nameKey }, "info")
+		end
 	end
 	return true
 end

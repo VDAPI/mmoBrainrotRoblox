@@ -71,6 +71,7 @@ export type Spec = {
 	-- HUD R02 (optional):
 	Icon: string?, -- the seal's glyph over the message (e.g. "!")
 	IconKey: string?, -- the seal's picture (Logic/UiArt key; the glyph shows until it is uploaded)
+	Window: string?, -- 2026-12-28: the window that asks: closed (walked away from the merchant), it takes the question along
 	Hold: number?, -- seconds the confirm button must be held instead of a click
 }
 

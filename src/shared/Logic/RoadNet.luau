@@ -34,6 +34,7 @@ RoadNet.BLOCKED = 12 -- ... through water, a cliff or a building this many times
 RoadNet.REACH = 450 -- studs: farther than this no road is walked onto
 RoadNet.SHORTCUT = 700 -- studs: the farthest target a shortcut across country is looked for
 RoadNet.DANGER = 2 -- ... among monsters that threaten the character this many times more
+RoadNet.ROUND = 6 -- a road this many times longer than the straight line: the ground the goal lies in is no danger
 RoadNet.NEAR = 45 -- a goal this near with nothing in the way: straight to it
 
 local STEEP = 0.65 -- the rise between two samples of a straight walk that is a cliff or a retaining wall
@@ -235,10 +236,14 @@ function RoadNet.landData(id: string): any
 	return (require :: any)("./LandTerrain").data(id)
 end
 
-local function danger(x: number, z: number, level: number?): number
+-- `gx, gz` = a goal: the ground it lies in does not count (the walker goes there anyway).
+local function danger(x: number, z: number, level: number?, gx: number?, gz: number?): number
 	if level then
 		for _, g in grounds() do
 			if g.level > level and x >= g.x1 and x <= g.x2 and z >= g.z1 and z <= g.z2 then
+				if gx and gz and gx >= g.x1 and gx <= g.x2 and gz >= g.z1 and gz <= g.z2 then
+					continue
+				end
 				return RoadNet.DANGER
 			end
 		end
@@ -348,7 +353,8 @@ local function across(
 	bz: number,
 	limit: number,
 	level: number?,
-	pause: () -> ()
+	pause: () -> (),
+	intoGoal: boolean
 ): ({ Point }?, number)
 	local WIDE = 65536
 	local function keyAt(x: number, z: number): number
@@ -405,7 +411,8 @@ local function across(
 						continue
 					end
 				end
-				local total = cost[key] + step * danger(ox, oz, level) * (if wall then INDOORS else 1)
+				local total = cost[key]
+					+ step * danger(ox, oz, level, if intoGoal then bx else nil, bz) * (if wall then INDOORS else 1)
 				if total < (cost[other] or math.huge) then
 					cost[other] = total
 					from[other] = key
@@ -1090,7 +1097,9 @@ function RoadNet.route(ax: number, az: number, bx: number, bz: number, options: 
 		if clear and cost <= bestCost then
 			return { goal }, true
 		elseif opts.pause then
-			local bends, studs = across(ax, az, bx, bz, bestCost / RoadNet.OFF_ROAD, opts.level, opts.pause)
+			-- 2026-12-28: the toads beside the fisherman were led to by 2400 studs of road instead of 700 along the shore
+			local round = bestCost > straight * RoadNet.ROUND
+			local bends, studs = across(ax, az, bx, bz, bestCost / RoadNet.OFF_ROAD, opts.level, opts.pause, round)
 			if bends and studs * RoadNet.OFF_ROAD <= bestCost then
 				return bends, true
 			end

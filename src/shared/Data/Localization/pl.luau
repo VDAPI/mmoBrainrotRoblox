@@ -11440,6 +11440,7 @@ return {
 	["skills.header.points"] = "Punkty puli {pool}: {n}",
 	["skills.points.confirmN"] = "Zatwierdź +{n}",
 	["skills.toast.pool"] = "Pula: {pool}",
+	["skills.toast.poolEmpty"] = "{pool}: pasek pusty. Rozdaj punkty w Umiejętnościach.",
 	["skills.tab.wearElement"] = "załóż broń: {element}",
 	-- S140 (DESIGN-18 §6.1): pula Ognia Maga, węzły kierunków Maga
 	["skill.flameWave.name"] = "Fala Płomieni",
@@ -13899,6 +13900,7 @@ return {
 	-- przedmioty/lup
 	["loot.gather"] = "Zbierz ({n})",
 	["loot.full"] = "Plecak pełny: łup czeka w worku.",
+	["loot.fullBigger"] = "Plecak pełny: załóż większy, który masz w środku.",
 	["loot.tag.mine"] = "twój",
 	["loot.tag.free"] = "wolny",
 	["loot.seconds"] = "{n} s",

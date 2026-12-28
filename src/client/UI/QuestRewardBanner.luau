@@ -135,7 +135,14 @@ function QuestRewardBanner.show(title: string, reward: StoryRewards.Summary)
 					Padding = UDim.new(0, Theme.Padding.Large),
 				}),
 			}
-			local share = RewardSummary.share(s, reward, 1, Theme.TextSize.Large, BAR)
+			-- 2026-12-28: with many chips the bar gives way (the share's text hung over the plaque's edge)
+			local chipCount = #reward.items
+				+ (if reward.item then 1 else 0)
+				+ (if reward.gold > 0 then 2 else 0)
+				+ (if (reward.marks or 0) > 0 then 2 else 0)
+				+ (if (reward.shards or 0) > 0 then 2 else 0)
+			local bar = math.clamp(BAR - math.max(0, chipCount - 2) * (SLOT + Theme.Padding.Medium), 0, BAR)
+			local share = RewardSummary.share(s, reward, 1, Theme.TextSize.Large, if bar < 40 then 0 else bar)
 			if share then
 				table.insert(line, share)
 			end

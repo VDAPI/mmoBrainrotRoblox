@@ -39,6 +39,7 @@ local Areas = require(Shared.Data.Areas)
 local Binding = require(Shared.Logic.Binding)
 local ChatLoot = require(Shared.Logic.ChatLoot)
 local Config = require(Shared.Config)
+local Inventory = require(Shared.Logic.Inventory)
 local ItemRoll = require(Shared.Logic.ItemRoll)
 local ItemValue = require(Shared.Logic.ItemValue)
 local Items = require(Shared.Data.Items)
@@ -221,6 +222,12 @@ end
 local function settingsOf(player: Player): { [string]: any }
 	local settings = PlayerStateService.Get(player, { "account", "settings" })
 	return if type(settings) == "table" then settings else {}
+end
+
+local function biggerBackpack(player: Player): boolean
+	local char = PlayerStateService.GetCharacter(player)
+	local worn = char and char.equipment.backpack
+	return char ~= nil and Inventory.biggerInside(char.inventory, worn and worn.id, char.level)
 end
 
 local function decision(player: Player, item: ItemInstance): LootFilter.Decision
@@ -942,7 +949,13 @@ function LootService.Start()
 			local now = os.clock()
 			if now >= (fullToastAt[owner] or 0) then
 				fullToastAt[owner] = now + FULL_TOAST_GAP
-				Net.Fire(owner, "Toast", "loot.full", nil, "warning")
+				Net.Fire(
+					owner,
+					"Toast",
+					if biggerBackpack(owner) then "loot.fullBigger" else "loot.full",
+					nil,
+					"warning"
+				)
 			end
 		end
 	end

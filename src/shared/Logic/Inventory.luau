@@ -30,6 +30,18 @@ function Inventory.capacityOf(backpackId: string?, pockets: boolean?): number
 	return base + (if pockets == true then Products.POCKETS_SLOTS else 0)
 end
 
+-- 2026-12-28: whether a backpack bigger than the worn one lies inside it, wearable at `level` (the "full" toast says so).
+function Inventory.biggerInside(inv: Inventory, wornId: string?, level: number): boolean
+	local now = Inventory.capacityOf(wornId)
+	for _, item in inv do
+		local def = Items.get(item.id)
+		if def and def.slot == "backpack" and (def.level or 1) <= level and Inventory.capacityOf(item.id) > now then
+			return true
+		end
+	end
+	return false
+end
+
 -- S121: the highest occupied slot (0 for an empty backpack); above the capacity it is overflow.
 function Inventory.lastIndex(inv: Inventory): number
 	local last = 0

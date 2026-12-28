@@ -922,5 +922,10 @@
 - **FIX 2026-10-14: przegląd w grze nie zrobiony** (konto moderowane, bez Studio): duch przeciągania, NPC i tablice
   miasta, siatka sklepu i drzewka ścieżek (PC i telefon) sprawdzone tylko w kodzie i testach Lune.
 
+- Poprawki po teście 1–20 (2026-12-28), nieobejrzane w grze. Zostały: prześwietlone miasto nocą (3, 12), kamera w koronach drzew
+  i ścianach domów (4, 41, 47, 77), postać Ilvara z klocków i miejsce sceny `ch1_close` (90), pierwsze ujęcie wstępu (95), ikony
+  Ognia maga wyglądające jak lód (98), brakujące obrazy (69), miecz +1 „9 → 9” przez zaokrąglenie (22), tytuł krainy na mapie
+  świata (92), etykieta celu na minimapie (39), „Załóż nowy przedmiot” zalicza stary przedmiot (24).
+
 ## Zgłoszone błędy
 (Właściciel wpisuje tu błędy po testach albo przekazuje je przez sesję poprawek.)

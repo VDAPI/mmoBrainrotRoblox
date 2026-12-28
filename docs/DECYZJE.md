@@ -9469,3 +9469,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - **Wiki, runda 17 mechanik (2026-12-28):** tabela rang na stronie walki liczy mnożniki względem zwykłego potwora
   (w danych gry baza to nie on: życie ×0,7, złoto ×0,3), a nagrody sezonu Areny podają „Ramka / Aura sezonu” zamiast
   nazw z jednego miesiąca (`seasonLooks`; `aura` to tylko własna aura progu).
+- 2026-12-28 (poprawki po teście 1–20): trudność zostaje bez zmian (Grimrok, Elita II: „uniki to podstawa”); naprawiany jest tylko znak ostrzegawczy. Kolory i przezroczystości znaków na ziemi mieszczą się w limicie 20 punktów (`Logic/TelegraphCue`).
+- 2026-12-28: trasa „Idź do” omija drogę, gdy ta jest ponad 6 razy dłuższa od linii prostej, także przez teren silniejszych potworów, w którym leży cel (`RoadNet.ROUND`); w innych wypadkach zasada bez zmian.
+- 2026-12-28: klasa bez many dostaje z questów miksturę życia tego samego stopnia zamiast mikstury many (`Logic/ClassItems`, dane questów bez zmian).
+- 2026-12-28: moc postaci może spaść po awansie, bo liczy się względem potwora z poziomu postaci (wzór z R01); to nie błąd.

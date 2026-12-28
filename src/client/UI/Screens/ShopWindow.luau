@@ -597,6 +597,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		local keys = table.clone(set.keys)
 		props.ShowModal({
+			Window = "shop",
 			Title = Text.now("shop.upgrades.title"),
 			Message = Text.now("shop.upgrades.message", { n = #keys, gold = Format.number(set.total) }),
 			ConfirmText = Text.now("shop.buy"),
@@ -707,6 +708,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		if valuable and State.Get({ "account", "settings", "sellConfirm" }) ~= false then
 			props.ShowModal({
+				Window = "shop",
 				Title = Text.now("shop.confirm.title"),
 				Message = Text.now("shop.confirm.message", { gold = Format.number(total) }),
 				ConfirmText = Text.now("shop.sell"),

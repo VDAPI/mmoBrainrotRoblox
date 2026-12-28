@@ -149,6 +149,30 @@ local function refreshFilter()
 	rayParams.FilterDescendantsInstances = if rayFolder then { Workspace.Terrain, rayFolder } else { Workspace.Terrain }
 end
 
+-- 2026-12-28: a wall right behind the character holds the camera in its head: the body is hidden then. (Roblox fades it
+-- by the zoom, which is still the player's own: it knows nothing of our pull. FirstPersonController shows the weapon.)
+local HIDE_UNDER = 2.5 -- studs from the focus
+local hiddenModel: Model? = nil
+local function hideBody(model: Model?)
+	if hiddenModel == model then
+		return
+	end
+	local function set(of: Model, modifier: number)
+		for _, item in of:GetDescendants() do
+			if item:IsA("BasePart") or item:IsA("Decal") then
+				(item :: any).LocalTransparencyModifier = modifier
+			end
+		end
+	end
+	if hiddenModel then
+		set(hiddenModel, 0)
+	end
+	hiddenModel = model
+	if model then
+		set(model, 1)
+	end
+end
+
 -- How far from `focus` the camera may stand along `direction` (unit) when it wants `wanted` studs. One ray.
 local function clearReach(focus: Vector3, direction: Vector3, wanted: number, dt: number): number
 	refreshFilter()
@@ -341,6 +365,7 @@ local function topStep(camera: Camera, root: BasePart, humanoid: Humanoid, dt: n
 	local at = focus + direction * clearReach(focus, direction, distance, dt)
 	camera.CFrame = CFrame.lookAt(at, focus)
 	camera.Focus = CFrame.new(focus)
+	hideBody(if (at - focus).Magnitude < HIDE_UNDER then player.Character else nil)
 end
 
 -- The Roblox camera (Classic / Follow) as it placed itself, moved along its own line in front of the geometry its
@@ -351,6 +376,7 @@ local function freeStep(camera: Camera, dt: number)
 	local wanted = offset.Magnitude
 	if wanted < 1 then
 		held = nil
+		hiddenModel = nil -- first person: Roblox hides the body itself
 		return
 	end
 	local direction = offset / wanted
@@ -358,6 +384,7 @@ local function freeStep(camera: Camera, dt: number)
 	if reach < wanted then
 		camera.CFrame += direction * (reach - wanted)
 	end
+	hideBody(if reach < wanted and reach < HIDE_UNDER then player.Character else nil)
 end
 
 local function step(dt: number)

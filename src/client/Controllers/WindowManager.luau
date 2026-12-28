@@ -111,6 +111,7 @@ local zCounter = 1
 
 local modalQueue: { Modal.Spec } = {}
 local modalScope: Scope? = nil
+local modalWindow: string? = nil -- the window the visible modal belongs to (Modal.Spec.Window)
 local modalCancel: (() -> ())? = nil -- Escape action for the visible modal (nil = cannot be dismissed)
 
 local function openValue(id: string): Fusion.Value<boolean>
@@ -235,6 +236,8 @@ local function closeLater(scope: Scope, closing: Fusion.Value<boolean>, root: Gu
 end
 
 -- Removes one window from the screen (no pairing rules). W28: with the closing motion unless `instant`.
+local dropModalsOf: (id: string) -> ()
+
 local function destroyWindow(id: string, instant: boolean?)
 	local window = open[id]
 	if not window then
@@ -253,6 +256,7 @@ local function destroyWindow(id: string, instant: boolean?)
 	end
 	openValue(id):set(false)
 	reportCover()
+	dropModalsOf(id)
 end
 
 local function destroyAll(ids: { string })
@@ -634,6 +638,7 @@ local function showNextModal()
 	local spec = table.remove(modalQueue, 1) :: Modal.Spec
 	local scope = rootScope:innerScope()
 	modalScope = scope
+	modalWindow = spec.Window
 	updateCursor()
 	local closing = scope:Value(false)
 	local root: GuiObject? = nil
@@ -667,6 +672,18 @@ end
 function WindowManager.ShowModal(spec: Modal.Spec)
 	table.insert(modalQueue, spec)
 	showNextModal()
+end
+
+-- A closed window's questions: the waiting ones go, the visible one is cancelled.
+function dropModalsOf(id: string)
+	for i = #modalQueue, 1, -1 do
+		if modalQueue[i].Window == id then
+			table.remove(modalQueue, i)
+		end
+	end
+	if modalScope and modalWindow == id and modalCancel then
+		modalCancel()
+	end
 end
 
 -- Cancels the visible modal (as if Cancel was pressed) and drops queued ones.

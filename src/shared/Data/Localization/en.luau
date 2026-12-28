@@ -11442,6 +11442,7 @@ return {
 	["skills.header.points"] = "{pool} pool points: {n}",
 	["skills.points.confirmN"] = "Confirm +{n}",
 	["skills.toast.pool"] = "Pool: {pool}",
+	["skills.toast.poolEmpty"] = "{pool}: empty bar. Spend points in Skills.",
 	["skills.tab.wearElement"] = "wear a weapon: {element}",
 	-- S140 (DESIGN-18 §6.1): the Mage's fire pool, the Mage's direction nodes
 	["skill.flameWave.name"] = "Flame Wave",
@@ -13901,6 +13902,7 @@ return {
 	-- przedmioty/lup
 	["loot.gather"] = "Gather ({n})",
 	["loot.full"] = "Backpack full: the loot waits in the bag.",
+	["loot.fullBigger"] = "Backpack full: wear the bigger one you carry.",
 	["loot.tag.mine"] = "yours",
 	["loot.tag.free"] = "free",
 	["loot.seconds"] = "{n} s",

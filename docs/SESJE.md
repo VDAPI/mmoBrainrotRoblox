@@ -19116,3 +19116,9 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 ## 2026-12-27 UI-przeglad-2: cały interfejs z krytykiem
 - Podgląd prawdziwych okien bez Studio: `tools/uiview/` (`docs/JAK-DODAC.md` → „Podgląd interfejsu bez Studio”). Cztery tury: HUD (`Screens/Hud/*`, `PartyFrames`, `Notify`, `HudCover`, `BossBar`, `Toast`, `Logic/{HudZones,PhoneHud,TargetHud,TopBand,HudStack,EffectRow,NoticeQueue,UiScale}`), sklepy i rozmowy (`VendorShop`, `ItemSlot`, `ShopWindow`, `NpcDialog`, `QuestDialog`, `QuestBoard`, `QuestJournal`, kowal, alchemia, arena, aukcja, poczta, wierzchowce), pozostałe okna (`Window`, `Button`, `WindowFrame`, umiejętności, handel, sezon, profil, rankingi, lochy, gildia i inne).
 - Nowe pliki: `Components/{TouchPad,EmptyState,ScrollFade}`, `UI/TimeText`.
+
+## 2026-12-28 Poprawki po teście poziomów 1–20
+- „Idź do”: schody i niskie murki pieszo, własny skok nie przerywa marszu, wolne miejsce przy przeszkodzie, droga wzdłuż jeziora (`Util/PathAgent`, `NavController`, `Logic/{NavPath,WalkRamp,RoadNet}`). Prowadzenie: `UI/QuestAim`, `Logic/{QuestPlace,GatherSpot}`, `QuestText`.
+- Walka: kręgi Elity II i „spread” znów się rysują (`Vfx/GroundTelegraph`, `Logic/TelegraphCue`).
+- Okna: podpowiedzi znikają z elementem (`Tooltip`, `ItemTooltip`), pasek nawigacji, śledzenie celów w dwóch liniach, ramka nagrody, minimapa, panel najazdu, pytanie sklepu (`Modal.Spec.Window`), sprzedaż śmieci bez rzeczy na później (`ShopSell`), pusta pula broni, pełny plecak (`Inventory.biggerInside`), samouczek ruchu (`LOOK_STUDS`).
+- Kamera ściśnięta przy ścianie chowa postać (`CameraController.hideBody`); w scenkach nie ma „Rozmawiaj [E]”.

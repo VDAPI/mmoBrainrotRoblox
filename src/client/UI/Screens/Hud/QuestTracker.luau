@@ -115,6 +115,8 @@ local ROW_PC, ROW_TOUCH = 24, 44
 local INDENT = 12
 -- an objective's line (Theme.TextSize.Small and a little room)
 local OBJECTIVE = 20
+local OBJECTIVE_LONG = 36 -- 2026-12-28: a long objective takes two lines instead of ending in "…"
+local OBJECTIVE_CHARS = 32 -- letters (with the count) that fit one line
 local LONG_PRESS = 0.45 -- Components/Tooltip: a touch held this long shows the tooltip
 -- Q-cele: the "Now" line (PC / touch) and its compass
 local NOW_PC, NOW_TOUCH = 46, 52
@@ -795,6 +797,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local full = QuestRows.line(row)
 				local head, count = QuestRows.oneLine(full, row.have, row.need)
 				local color = if step.state == "now" then Theme.Iron.Text else Theme.Iron.TextMuted
+				local long = (utf8.len(head) or #head) + (if count then #count + 1 else 0) > OBJECTIVE_CHARS
 				local function part(name: string, text: Fusion.UsedAs<string>, fill: boolean): TextLabel
 					return s:New("TextLabel")({
 						Name = name,
@@ -809,6 +812,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						TextStrokeTransparency = 0.5,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = if fill then Enum.TextTruncate.AtEnd else Enum.TextTruncate.None,
+						TextWrapped = fill and long,
 						[Children] = if fill
 							then s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }) :: any
 							else nil,
@@ -835,7 +839,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					s:New("Frame")({
 						Name = "Objective",
 						LayoutOrder = order,
-						Size = UDim2.new(1, 0, 0, OBJECTIVE),
+						Size = UDim2.new(1, 0, 0, if long then OBJECTIVE_LONG else OBJECTIVE),
 						BackgroundTransparency = 1,
 						[Children] = {
 							s:New("UIPadding")({ PaddingLeft = UDim.new(0, INDENT) }),
