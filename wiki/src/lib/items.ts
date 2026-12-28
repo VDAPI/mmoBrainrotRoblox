@@ -315,6 +315,9 @@ export function indexRows(lang: Lang, hrefOf: (id: string) => string, normalize:
       if (m) {
         stats[r.key] = m.text;
         statNum[r.key] = d.stats[r.key].find((x) => x.key === m.key)?.values[0] ?? 0;
+        // a ring raises both kinds of attack by the same share: one number, both named
+        const pair = ["physAtk", "magAtk"].map((id) => d.stats[r.key].find((x) => x.key.startsWith(id)));
+        if (pair[0] && pair[0].values[0] === pair[1]?.values[0] && pair.some((x) => x?.key === m.key)) statLabel ||= t(lang, "items.bothAttacks");
         statLabel ||= m.key === "dmg" ? t(lang, "tooltip.dmg") : m.key === "mdmg" ? t(lang, "tooltip.mdmg") : (m.label?.[lang] ?? "");
       }
     }

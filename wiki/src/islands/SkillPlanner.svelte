@@ -491,7 +491,7 @@
               class="sp-bp__opt"
               role="radio"
               tabindex={open && choice === o ? 0 : -1}
-              aria-checked={choice === o}
+              aria-checked={open && choice === o}
               data-option={o}
               onclick={() => choose(s.id, bp.rank, o)}
               onkeydown={(e) => onRadioKey(e, s.id, bp.rank, bp.b !== null)}

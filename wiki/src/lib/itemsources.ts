@@ -173,7 +173,7 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
   if (rarity && isGenerated(item) && !forgeOnly(item, rarity)) {
     for (const c of load("items").gearChests) {
       if (item.requiredLevel < c.minLevel || !(c.rarities as string[]).includes(rarity)) continue;
-      out.push({ kind: "page", title: t(lang, `mech.topic.${c.topic}` as Key), href: mechanicsHref(lang, c.topic), line: t(lang, "item.src.yourLevel"), sort: 0 });
+      out.push({ kind: c.topic === "wanderer" ? "shop" : "page", title: t(lang, `mech.topic.${c.topic}` as Key), href: mechanicsHref(lang, c.topic), line: t(lang, "item.src.yourLevel"), sort: 0 });
     }
   }
   return out.sort((a, b) => b.sort - a.sort);
