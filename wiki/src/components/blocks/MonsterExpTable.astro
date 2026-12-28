@@ -16,7 +16,7 @@ const label = (v: string) => (v === "boss" ? t(lang, "rank.boss") : name(variant
     <thead><tr><th scope="col">{t(lang, "block.col.level")}</th>{cols.map((v) => <th scope="col" style="text-align: right">{label(v)}</th>)}</tr></thead>
     <tbody>
       {rows.map((r) => (
-        <tr><td class="strong">{r.level}</td>{cols.map((v) => <td style="text-align: right">{formatNumber(r.exp[v], lang)}</td>)}</tr>
+        <tr><td class="strong">{r.level}</td>{cols.map((v) => <td style="text-align: right">{formatNumber(Math.floor(r.exp[v]), lang)}</td>)}</tr>
       ))}
     </tbody>
   </table>

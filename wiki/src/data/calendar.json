@@ -1,11 +1,11 @@
 {
   "days": [
     {"day":1,"gold":[20,210,410,610,810],"stones":2},
-    {"day":2,"gold":[],"potions":true},
-    {"day":3,"essence":true,"gold":[20,210,410,610,810]},
+    {"day":2,"gold":[],"potions":[1,5]},
+    {"day":3,"essence":[1,3],"gold":[20,210,410,610,810]},
     {"blessing":{"en":"Common","pl":"Zwykły"},"day":4,"gold":[],"stones":1},
-    {"day":5,"gold":[25,315,615,915,1215],"potions":true},
-    {"day":6,"essence":true,"gold":[20,210,410,610,810]},
+    {"day":5,"gold":[25,315,615,915,1215],"potions":[1,5]},
+    {"day":6,"essence":[1,3],"gold":[20,210,410,610,810]},
     {"blessing":{"en":"Unique","pl":"Unikatowy"},"chest":{"en":"Heroic","pl":"Heroiczny"},"day":7,"gold":[25,315,615,915,1215]}
   ],
   "fields": 28,

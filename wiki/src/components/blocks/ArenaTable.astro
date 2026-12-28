@@ -3,7 +3,7 @@
 // (match, queue and rating rules), "tokens" (Arena Tokens per match and the weekly cap), "shop" (the Arena Master's
 // shop, costs in tokens) or "rewards" (season rewards by tier; Dragon Shards only as "yes", never an amount).
 import type { Lang } from "../../i18n/routes";
-import { load } from "../../lib/data";
+import { load, rarityOf } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
 import { name, t, type Key } from "../../lib/i18n";
 import { sectionHref } from "../../lib/sections";
@@ -13,6 +13,7 @@ interface Props {
 const { part } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const arena = load("arena");
+const blessings = load("blessings").blessings;
 const n = (v: number) => formatNumber(v, lang);
 const r = arena.rules;
 const tok = arena.tokens;
@@ -67,25 +68,27 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
 )}
 {part === "shop" && (
   <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
+    <table class="vw-table vw-table--plain vw-table--prose">
       <caption class="vw-sr">{t(lang, "arena.shop.caption")}</caption>
       <thead>
         <tr>
           <th scope="col">{t(lang, "arena.shop.name")}</th>
-          <th scope="col">{t(lang, "arena.shop.group")}</th>
           <th scope="col" style="text-align: right">{t(lang, "arena.shop.tokens")}</th>
         </tr>
       </thead>
       <tbody>
-        {arena.shop.map((e) => {
+        {arena.shop.map((e, i) => {
           const h = e.item ? sectionHref(lang, "items", e.item) : null;
+          const rarity = blessings.find((b) => b.item === e.item)?.rarity;
           const label = `${name(e.name, lang)}${e.n !== undefined ? ` ×${n(e.n)}` : ""}${e.weekly !== undefined ? ` (${t(lang, "arena.shop.weekly")} ${n(e.weekly)})` : ""}`;
           return (
+            <>
+            {e.group !== arena.shop[i - 1]?.group && <tr class="group"><td colspan="2">{t(lang, `arena.shop.group.${e.group}` as Key)}</td></tr>}
             <tr>
-              <td>{h ? <a href={h}>{label}</a> : label}</td>
-              <td>{t(lang, `arena.shop.group.${e.group}` as Key)}</td>
+              <td style="white-space: normal">{h ? <a href={h}>{label}</a> : label}{e.group === "blessing" && rarity && <span style={`color: var(--vw-r-${rarity}-text)`}> · {name(rarityOf(rarity)?.name, lang)}</span>}</td>
               <td style="text-align: right" class="gold">{n(e.tokens)}</td>
             </tr>
+            </>
           );
         })}
       </tbody>
@@ -118,6 +121,7 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
   </div>
 )}
 <style>
+  .group td { height: auto; padding-top: 12px; padding-bottom: 6px; font: 800 13px/1.2 var(--vw-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--vw-gold); }
   .gold { color: var(--vw-gold-bright); }
   /* label/value tables stay two columns on phones; long Polish labels wrap instead of widening the page */
   .vw-table.arena-kv { width: 100%; }

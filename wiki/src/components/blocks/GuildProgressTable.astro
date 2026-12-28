@@ -27,7 +27,6 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
         <tr>
           <th scope="col">{t(lang, "block.gprog.level")}</th>
           <th scope="col" style="text-align: right">{t(lang, "block.gprog.next")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.gprog.total")}</th>
           <th scope="col" style="text-align: right">{t(lang, "block.gprog.vault")}</th>
           <th scope="col" style="text-align: right">{t(lang, "block.gprog.skill")}</th>
           <th scope="col" style="text-align: right">{t(lang, "block.gprog.banner")}</th>
@@ -38,7 +37,6 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
           <tr>
             <th scope="row">{n(row.level)}</th>
             <td style="text-align: right">{row.exp > 0 ? n(row.exp) : "—"}</td>
-            <td style="text-align: right">{n(row.total)}</td>
             <td style="text-align: right">{n(row.vault)}</td>
             <td style="text-align: right">{n(row.skillLevel)}</td>
             <td style="text-align: right">{t(lang, "block.gprog.bannerCount", { e: row.emblems, c: row.colours })}</td>
@@ -76,7 +74,7 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
         )}
       </tbody>
     </table>
-    <p class="vw-label note">{t(lang, "block.gprog.goalNote", { n: progress.goalMembers })}</p>
+    <p class="vw-tnote">{t(lang, "block.gprog.goalNote", { n: progress.goalMembers })}</p>
   </>
 )}
 {progress && part === "banner" && (
@@ -94,7 +92,6 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
   </div>
 )}
 <style>
-  .note { margin: 6px 0 14px; color: var(--vw-text-muted); }
   .chips { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .glyph { color: var(--vw-gold); font-size: 18px; }
   .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--vw-border); vertical-align: -2px; }

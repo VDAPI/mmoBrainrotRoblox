@@ -20,7 +20,7 @@ const label = t(lang, "block.diff.aria", {
 });
 ---
 <figure class="vw-chart">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+  <div class="vw-scroll" tabindex="0"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
     {[0, 0.5, 1].map((v) => (
       <g>
         <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} class="grid" />
@@ -36,7 +36,7 @@ const label = t(lang, "block.diff.aria", {
       <text x={pad.l + rows.indexOf(r) * bw + bw / 2} y={H - pad.b + 18} text-anchor="middle" class="tick">{sign(r.diff)}</text>
     ))}
     <text x={W / 2} y={H - 4} text-anchor="middle" class="tick">{t(lang, "block.diff.axis")}</text>
-  </svg>
+  </svg></div>
   <details class="vw-chart__data">
     <summary>{t(lang, "block.chart.data")}</summary>
     <div class="vw-scroll" tabindex="0">

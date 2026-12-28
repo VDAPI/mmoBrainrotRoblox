@@ -26,8 +26,8 @@ const range = (i: number) => {
 <style>
   .vw-bands { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
   .vw-bands li { display: flex; flex-direction: column; gap: 4px; padding: 0 0 10px; background: var(--vw-panel); border: 1px solid var(--vw-border-subtle); }
-  .sw { height: 10px; background: var(--band); }
+  .sw { height: 14px; background: var(--band); border-bottom: 1px solid rgba(0,0,0,.45); }
   .vw-bands strong, .r { padding: 0 10px; }
   .r { color: var(--vw-text-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-  @media (max-width: 767px) { .vw-bands { grid-template-columns: 1fr; } .vw-bands li { flex-direction: row; align-items: center; padding: 8px 10px 8px 0; } .sw { width: 10px; height: 28px; } .r { margin-left: auto; } }
+  @media (max-width: 767px) { .vw-bands { grid-template-columns: 1fr; } .vw-bands li { flex-direction: row; align-items: center; padding: 8px 10px 8px 0; } .sw { width: 14px; height: 28px; border: 1px solid rgba(0,0,0,.45); } .r { margin-left: auto; } }
 </style>

@@ -41,7 +41,7 @@ const list = contentEntries("guides").filter((e) => e.lang === lang);
     <Article
       lang={lang}
       crumbs={[{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: sectionTitle, href: href(lang, "guides") }, { label: entry.data.title }]}
-      kicker={entry.data.kicker ?? (levels ? t(lang, "guides.kickerLevels", { min: levels[0], max: levels[1] }) : t(lang, "guides.kicker"))}
+      kicker={entry.data.kicker ?? t(lang, "guides.kicker")}
       title={entry.data.title}
       lead={entry.data.description}
       toc={toc}

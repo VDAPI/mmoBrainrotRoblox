@@ -18,19 +18,19 @@ const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
 ---
 {part === "party" && (
   <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
+    <table class="vw-table vw-table--plain vw-table--wrap">
       <caption class="vw-sr">{t(lang, "block.ground.party")}</caption>
       <thead><tr><th scope="col">{t(lang, "block.ground.place")}</th><th scope="col" style="text-align: right">{t(lang, "block.ground.levels")}</th><th scope="col" style="text-align: right">{t(lang, "block.ground.groups")}</th><th scope="col">{t(lang, "block.ground.guard")}</th><th scope="col">{t(lang, "block.ground.shooter")}</th><th scope="col">{t(lang, "block.ground.healer")}</th><th scope="col">{t(lang, "block.ground.elite")}</th></tr></thead>
       <tbody>
         {file.grounds.map((g) => (
           <tr>
             <th scope="row"><Region id={g.area} plain /><span class="sub"><Region id={mapOf.get(g.area) ?? g.area} plain /></span></th>
-            <td style="text-align: right">{n(g.levelMin)}–{n(g.levelMax)}</td>
-            <td style="text-align: right">{n(g.groups)}</td>
-            <td><Monster id={g.guard} /></td>
-            <td><Monster id={g.shooter} /></td>
-            <td><Monster id={g.healer} /></td>
-            <td><Monster id={g.elite} variant="elite" /></td>
+            <td data-label={t(lang, "block.ground.levels")} style="text-align: right">{n(g.levelMin)}–{n(g.levelMax)}</td>
+            <td data-label={t(lang, "block.ground.groups")} style="text-align: right">{n(g.groups)}</td>
+            <td data-label={t(lang, "block.ground.guard")}><Monster id={g.guard} /></td>
+            <td data-label={t(lang, "block.ground.shooter")}><Monster id={g.shooter} /></td>
+            <td data-label={t(lang, "block.ground.healer")}><Monster id={g.healer} /></td>
+            <td data-label={t(lang, "block.ground.elite")}><Monster id={g.elite} variant="elite" /></td>
           </tr>
         ))}
       </tbody>
@@ -38,16 +38,16 @@ const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
   </div>
 )}
 {part === "wilds" && (
-  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--keep">
+  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--wrap">
     <caption class="vw-sr">{t(lang, "block.ground.wilds")}</caption>
     <thead><tr><th scope="col">{t(lang, "block.ground.place")}</th><th scope="col" style="text-align: right">{t(lang, "block.ground.levels")}</th><th scope="col" style="text-align: right">{t(lang, "block.ground.herds")}</th><th scope="col">{t(lang, "block.ground.kinds")}</th></tr></thead>
     <tbody>
       {file.wilds.map((w) => (
         <tr>
           <th scope="row"><Region id={w.map} plain />{w.land && <span class="sub">{name(w.land, lang)}</span>}</th>
-          <td style="text-align: right">{n(w.levelMin)}–{n(w.levelMax)}</td>
-          <td style="text-align: right">{n(w.herds)}</td>
-          <td>{w.kinds.map((k, i) => <>{i > 0 && ", "}<Monster id={k} /></>)}</td>
+          <td data-label={t(lang, "block.ground.levels")} style="text-align: right">{n(w.levelMin)}–{n(w.levelMax)}</td>
+          <td data-label={t(lang, "block.ground.herds")} style="text-align: right">{n(w.herds)}</td>
+          <td class="full" data-label={t(lang, "block.ground.kinds")}>{w.kinds.map((k, i) => <>{i > 0 && ", "}<Monster id={k} /></>)}</td>
         </tr>
       ))}
     </tbody>
@@ -55,4 +55,8 @@ const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
 )}
 <style>
   .sub { display: block; font-weight: 400; font-size: 14px; color: var(--vw-text-muted); }
+  @media (max-width: 767px) {
+    td { text-align: left !important; }
+    td:not([style]), .full { grid-column: 1 / -1; }
+  }
 </style>

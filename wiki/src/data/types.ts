@@ -534,9 +534,9 @@ export interface CalendarDay {
   blessing?: Name;
   chest?: Name;
   day: number;
-  essence?: boolean;
+  essence?: number[];
   gold: number[];
-  potions?: boolean;
+  potions?: number[];
   stones?: number;
 }
 

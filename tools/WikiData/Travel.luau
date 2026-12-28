@@ -98,8 +98,8 @@ Schema.file(
 		days = arr(rec("CalendarDay", {
 			day = "int",
 			gold = arr("int"), -- by level, empty when the day gives none
-			["potions?"] = "bool",
-			["essence?"] = "bool",
+			["potions?"] = arr("int"), -- of each kind: the fewest and the most, by character level
+			["essence?"] = arr("int"), -- the fewest and the most, by character level
 			["stones?"] = "int",
 			["blessing?"] = "name", -- rarity of the class blessing
 			["chest?"] = "name", -- rarity of the item in the class chest
@@ -108,6 +108,16 @@ Schema.file(
 		flame = arr(rec("CalendarFlame", { days = "int", pct = "int" })),
 	})
 )
+
+-- Fewest and most pieces over the level bands (LoginReward.contents: n x the multiple of the day, at least 1).
+local function range(bands: { any }, mul: number): { number }
+	local lo, hi = math.huge, 0
+	for _, band in bands do
+		local n = math.max(1, math.floor(band.n * mul + 0.5))
+		lo, hi = math.min(lo, n), math.max(hi, n)
+	end
+	return { lo, hi }
+end
 
 function Travel.calendar(_ctx: any): any
 	local levels = { 1, 25, 50, 75, 100 }
@@ -128,8 +138,8 @@ function Travel.calendar(_ctx: any): any
 		table.insert(days, {
 			day = day,
 			gold = gold,
-			potions = if def.potions then true else nil,
-			essence = if def.essence then true else nil,
+			potions = if def.potions then range(LoginData.potionBands, def.potions) else nil,
+			essence = if def.essence then range(LoginData.essenceBands, def.essence) else nil,
 			stones = def.stones,
 			blessing = if def.blessing then Names.of(Rarities.get(def.blessing).nameKey) else nil,
 			chest = if def.chest then Names.of(Rarities.get(chest).nameKey) else nil,

@@ -22,6 +22,8 @@ const picOf = (id: string): string => {
   return src;
 };
 const rendered = await Promise.all(notes.map(async (u) => ({ u, slug: u.id.slice(lang.length + 1), Content: (await render(u)).Content })));
+const FRESH = 5; // open on the page; the rest behind the fold
+const parts = [rendered.slice(0, FRESH), rendered.slice(FRESH)];
 ---
 <Base lang={lang} title={t(lang, "updates.title")} description={t(lang, "updates.lead")} section="updates">
   <div class="vw-article">
@@ -29,8 +31,13 @@ const rendered = await Promise.all(notes.map(async (u) => ({ u, slug: u.id.slice
     <p class="vw-label vw-article__kicker kicker">{t(lang, "updates.kicker")}</p>
     <h1 class="vw-article__title">{t(lang, "updates.title")}</h1>
     <p class="vw-article__lead">{t(lang, "updates.lead")}</p>
+    {parts.map((list, p) => {
+      const Wrap = p === 0 ? "div" : "details";
+      return list.length > 0 && (
+    <Wrap class={p === 0 ? undefined : "vw-fold older"}>
+    {p > 0 && <summary>{t(lang, "updates.older")} <span class="meta">{list.length}</span></summary>}
     <ol class="notes">
-      {rendered.map(({ u, slug, Content }) => (
+      {list.map(({ u, slug, Content }) => (
         <li id={slug} class="note">
           <time class="date" datetime={u.data.date.toISOString().slice(0, 10)}>{formatDate(u.data.date.toISOString(), lang)}</time>
           <div class="body">
@@ -43,11 +50,21 @@ const rendered = await Promise.all(notes.map(async (u) => ({ u, slug: u.id.slice
         </li>
       ))}
     </ol>
+    </Wrap>
+      );
+    })}
   </div>
 </Base>
+<script>
+  import { revealTarget } from "../lib/reveal";
+  revealTarget();
+</script>
 <style>
   .kicker { margin-top: 24px; }
   .notes { margin: 40px 0 0; padding: 0; list-style: none; max-width: 980px; }
+  .older { max-width: 980px; margin-top: 24px; }
+  .older .notes { margin: 0; padding: 0 16px; }
+  .older .note:first-child { border-top: 0; }
   .note { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 24px; padding: 24px 0; border-top: 1px solid var(--vw-border-subtle); scroll-margin-top: 96px; }
   .note:target .title { color: var(--vw-gold-bright); }
   .date { font: 800 13px/1.6 var(--vw-font-ui); letter-spacing: .1em; color: var(--vw-gold); }
