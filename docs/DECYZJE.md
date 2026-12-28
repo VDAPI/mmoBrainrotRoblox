@@ -9458,3 +9458,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Mapa świata: warstwy i legenda zwinięte poniżej 1500 px; link ze złoża lub zioła (`l=gather&n=<rodzaj>`) przygasza pozostałe rodzaje.
 - 2026-12-28 wiki, runda 13 krytyka (mechaniki, poradniki): akapit dłuższy niż 3 zdania to punkty; „W skrócie” musi zgadzać się z treścią i danymi. EXP w grupie to tabela z `progression.party` (`PartyShareTable`, z `PartyLoot.poolMul`), a średnia prób ulepszania „ze zwojem” liczy zwój od +5, tak jak radzi poradnik.
 - 2026-12-28 (wiki, runda 14 krytyka): każda rzecz w sklepie premium i sklepie Areny mówi, co robi albo czym jest (opis z gry, rodzaj kosmetyku); opłata pocztowa jest w eksporcie (`market.mail.feeBase/feePerLevel/feePerItem`).
+- 2026-12-28 (wiki, runda 16 krytyka): `LevelPath` pokazuje miniatury potworów z każdego etapu; nagroda z wydarzeń świata jest opisana słowami, bo S101 trzyma jej wzory i wagi skrzyni poza wiki.
