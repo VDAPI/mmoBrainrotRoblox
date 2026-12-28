@@ -10,6 +10,7 @@ import { formatChance, formatNumber } from "../../lib/format";
 import { name, t, type Key } from "../../lib/i18n";
 import { materialRef } from "../../lib/items";
 import { sectionHref } from "../../lib/sections";
+import { placeHref } from "../../lib/world";
 interface Props {
   part: "rods" | "spots";
 }
@@ -24,7 +25,7 @@ const water = (id: string) => t(lang, `block.fish.water.${id}` as Key);
 const waters = (ids: string[]) => WATERS.filter((w) => ids.includes(w)).map(water).join(", ");
 const mapOf = (spot: string) => {
   const id = Object.keys(placements).find((m) => placements[m].some((p) => p.kind === `fishing_${spot}`));
-  return id ? name(getMap(id)?.name, lang) : "—";
+  return id ? { name: name(getMap(id)?.name, lang), href: placeHref(lang, id) } : null;
 };
 const spots = [...file.spots].sort((a, b) => a.level - b.level);
 ---
@@ -54,11 +55,13 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
 {part === "spots" && (
   <>
     <ul class="vw-dcards fish" aria-label={t(lang, "block.fish.spots")}>
-      {spots.map((s) => (
+      {spots.map((s) => {
+        const where = mapOf(s.id);
+        return (
         <li>
           <details open>
           <summary class="head"><span>{name(s.name, lang)}</span><span class="aside">{t(lang, "block.fish.levelN", { n: s.level })}</span></summary>
-          <p class="sub">{mapOf(s.id)} · {t(lang, "block.fish.waterN", { w: water(s.water) })}</p>
+          <p class="sub">{where?.href ? <a href={where.href}>{where.name}</a> : (where?.name ?? "—")} · {t(lang, "block.fish.waterN", { w: water(s.water) })}</p>
           <dl>
             <div><dt>{t(lang, "block.fish.anyRod")}</dt><dd>{s.fish.map((f) => <span class="row"><Item id={f.id} />{" "}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</dd></div>
             {s.deep.length > 0 && <div><dt>{t(lang, "block.fish.deep")}</dt><dd>{s.deep.map((f) => <span class="row"><Item id={f.id} />{" "}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</dd></div>}
@@ -67,7 +70,8 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
           </dl>
           </details>
         </li>
-      ))}
+        );
+      })}
     </ul>
     <p class="vw-tnote">{t(lang, "block.fish.spotsNote")}</p>
   </>

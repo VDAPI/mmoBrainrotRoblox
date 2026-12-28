@@ -9463,3 +9463,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-28 (wiki): legenda zbieractwa na mapie wymienia rudy, zioła i łowiska z nazwy, a klik w nazwę przygasza resztę;
   karta potwora pokazuje żywioł tylko wtedy, gdy nie jest to zwykły cios fizyczny.
 - 2026-12-28 (wiki, runda 16, mechaniki): wiki po angielsku pisze „armour”, „colour”, „defence”, jak większość tekstów gry. Obrazek kotła (`wiki/public/img/city/cauldron.webp`) to render modelu z gry `art/zespol/miasto/gospodarstwo/v3_kociol.glb` (`tools/wiki-renders/models.py`).
+- 2026-12-28 (wiki, runda 16 krytyka): `LevelPath` pokazuje miniatury potworów z każdego etapu; nagroda z wydarzeń świata jest opisana słowami, bo S101 trzyma jej wzory i wagi skrzyni poza wiki.

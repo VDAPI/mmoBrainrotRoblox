@@ -438,7 +438,7 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
 .vw-prose strong { color: var(--vw-text); }
 .vw-prose > .vw-callout, .vw-prose > .vw-scroll, .vw-prose > table, .vw-prose > figure, .vw-prose > div { margin: 0 0 var(--vw-s-5); }
 /* 2026-12-28: a fold ("More"): the details of a long text under its short version */
-.vw-fold { margin: 0 0 var(--vw-s-5); background: var(--vw-panel); border: 1px solid var(--vw-border); }
+.vw-fold { display: flow-root; margin: 0 0 var(--vw-s-5); background: var(--vw-panel); border: 1px solid var(--vw-border); }
 .vw-fold > summary { min-height: var(--vw-touch); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 8px 16px; font: 800 17px/1.3 var(--vw-font-ui); color: var(--vw-gold-bright); cursor: pointer; list-style: none; scroll-margin-top: 96px; }
 .vw-fold > summary::-webkit-details-marker { display: none; }
 .vw-fold > summary::before { content: "▸"; color: var(--vw-gold); width: 14px; flex-shrink: 0; }
