@@ -1,6 +1,6 @@
 ---
 title: Stats
-description: "The four attributes, points per level, how attributes turn into health, attack and defence, stat limits and resetting points."
+description: "The four attributes, points per level, how attributes turn into health, attack and armor, stat limits and resetting points."
 key: stats
 order: 2
 updated: 2026-12-28
@@ -10,7 +10,7 @@ tags: [Attributes, Character]
 <Callout kind="tip" title="In short">
 - Every level up gives <Stat path="progression.statPointsPerLevel" /> points. Put most of them into your class's main attribute.
 - Some stats have a cap. Anything above it does nothing.
-- You change skills for free up to <Stat path="skills.rules.freeRespecLevel" format="lvl" />. A scroll takes back attributes.
+- You change skills for free below level <Stat path="skills.rules.freeRespecLevel" />. A scroll takes back attributes.
 </Callout>
 
 ## Attributes
@@ -25,11 +25,13 @@ Every level up gives you <Stat path="progression.statPointsPerLevel" /> attribut
 
 ## Formulas
 
-Attributes turn into stats by the game's formulas. Bonuses from gear, blessings and the guild are added on top. Dexterity gives its full crit chance, attack speed and dodge up to <Stat path="mechanics.dexRatingLevel" format="lvl" />; after that each point gives proportionally less, while attack from Dexterity stays the same.
+Attributes turn into stats by the game's formulas. Bonuses from gear, blessings and the guild are added on top. Dexterity gives its full crit chance, attack speed and dodge up to level <Stat path="mechanics.dexRatingLevel" />. After that a point gives less and less.
 
 <StatFormulaTable />
 
-<More title="Energy and rest">
+<More title="Dexterity, energy and rest">
+Above level <Stat path="mechanics.dexRatingLevel" /> a Dexterity point's crit, speed and dodge are multiplied by <Stat path="mechanics.dexRatingLevel" /> / character level. Attack from Dexterity stays the same.
+
 Energy regenerates more slowly in combat than outside it (<Stat path="stats.formula.energyRegenBase" /> a second outside combat, <Stat path="stats.formula.energyRegenCombatMul" format="x" /> of that in combat), so in a longer fight Warriors and Hunters drink energy potions. Energy regen bonuses from gear and directions work in full in combat.
 
 After <Stat path="mechanics.config.CombatTimeout" format="s" /> without fighting you rest: the pace climbs over a moment to <Stat path="mechanics.formula.hpRegenPct" format="pct" /> of your health and <Stat path="mechanics.formula.manaRestPct" format="pct" /> of your mana per second.
@@ -49,7 +51,7 @@ Anything above the limit does nothing, so once you reach it, look for other bonu
 
 You take back spent attribute points with a <Item id="scroll_oblivion" />: <Npc id="oblivion_monk" /> sells it and the price grows with your level. The scroll works on the character's active set.
 
-Changing skills is free up to <Stat path="skills.rules.freeRespecLevel" format="lvl" />, anywhere outside combat. After that, taking back a single rank costs gold and works in the city or at a dungeon entrance, and a full reset needs a <Item id="scroll_skillreset" />. The scroll resets the ranks of every weapon pool and the direction nodes of the active set, while the breakpoints you chose stay. The same monk sells it and so does the premium shop.
+Changing skills is free below level <Stat path="skills.rules.freeRespecLevel" />, anywhere outside combat. After that, taking back a single rank costs gold and works in the city or at a dungeon entrance, and a full reset needs a <Item id="scroll_skillreset" />. The scroll resets the ranks of every weapon pool and the direction nodes of the active set, while the breakpoints you chose stay. The same monk sells it and so does the premium shop.
 
 ## What next
 

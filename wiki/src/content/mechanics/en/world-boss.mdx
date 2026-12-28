@@ -19,13 +19,19 @@ tags: [Bosses, Events, Rewards]
 
 <EventClock only="boss" />
 
-<Monster id="hrimvald" /> sleeps in the Forefather's Barrow in the <Region id="frostpeak" />. <Stat path="bosses.world[hrimvald].schedule.warn.0" format="min" />, <Stat path="bosses.world[hrimvald].schedule.warn.1" format="min" /> and <Stat path="bosses.world[hrimvald].schedule.warn.2" format="min" /> before the start the whole server sees a red announcement in the chat and on screen.
+- **Where:** the Forefather's Barrow, a stone plaza under the eastern mountains of the <Region id="frostpeak" />.
+- **How long:** until slain, at most <Stat path="bosses.world[hrimvald].timeLimit" format="min" />. You can join at any moment.
+- **PvP:** off in the fight circle during the fight and for a moment after it, always off in the vestibule.
 
-From the warning to the end of the fight a line with a crown stays on the screen: first the time until he wakes, then the time the boss has left. Tap the line to open the world map on the boss card, and the "Go to" button marks the way. A quarter of an hour before the fight "Join the fight" appears too: it moves you to the server where most players gather. It works from the reward's level.
+<More title="Warnings and &quot;Join the fight&quot;">
 
-The barrow is a wide stone plaza at the foot of the eastern mountains. The main way leads through a vestibule with fires. PvP is always off in the vestibule, and in the fight circle it is off during the fight and for a moment after it.
+- <Stat path="bosses.world[hrimvald].schedule.warn.0" format="min" />, <Stat path="bosses.world[hrimvald].schedule.warn.1" format="min" /> and <Stat path="bosses.world[hrimvald].schedule.warn.2" format="min" /> before the start the whole server sees a red announcement.
+- From level <Stat path="bosses.world[hrimvald].minLevel" /> you also see a line with a crown and the time on every map. A lower character sees it only on the boss's map. Tap it to open the map with the "Go to" button.
+- A quarter of an hour before the fight "Join the fight" appears: it moves you to the server where most players gather. It works from the reward's level.
 
-The boss stays until slain, at most <Stat path="bosses.world[hrimvald].timeLimit" format="min" />. You can join at any moment. When the circle stays empty for a while, Hrimvald starts to heal, so do not leave him alone.
+</More>
+
+When the circle stays empty for a while, Hrimvald starts to heal, so do not leave him alone.
 
 ## The fight
 
@@ -37,9 +43,10 @@ Most of his blows you run from, and three need the whole group to work together.
 
 Most of his blows are things you run from:
 
+- **Forefather's Fist** strikes in a cone in front of the giant. Step aside.
 - **Boulder** flies in an arc at one player; its shadow and the circle on the ground show where it lands.
 - **Wave of ice spikes** runs along the ground in three lanes. Stand between them.
-- **Ice blocks** fall on several players at once, each on its own circle, and a moment later a second fall comes down all over the plaza.
+- **Ice blocks** (from the second phase) fall on several players at once, each on its own circle, and a moment later a second fall comes down all over the plaza.
 - **Stomp** pushes two low rings along the ground: jump over both. The second one is weaker but runs as far as the archers.
 - **Shard rain** drops small icicles over the whole field, each with its own circle.
 - **Frost breath** is a cone that turns in front of the giant. Get behind him or run ahead of it to the side.
@@ -79,8 +86,8 @@ Better loot is the chance of a Legendary and a Mythic. Between these steps the r
 
 For defeating Hrimvald you get:
 
-- **Experience:** <Stat path="bosses.world[hrimvald].reward.expKills" format="x" /> as much as for a normal monster of your level.
-- **Gold:** <Stat path="bosses.world[hrimvald].reward.goldKills" format="x" /> as much as for a normal monster of your level.
+- **Experience:** <Stat path="bosses.world[hrimvald].reward.expKills" /> times as much as for a normal monster of your level.
+- **Gold:** <Stat path="bosses.world[hrimvald].reward.goldKills" /> times as much as for a normal monster of your level.
 - **One item,** Heroic, Legendary or Mythic, and materials. The full tables are on the <Link to="bosses" id="hrimvald">boss page</Link>.
 
 If Hrimvald leaves unbeaten but you reached at least the second phase, you get a part of the experience and gold, without an item. The further the phase, the bigger the part.
@@ -91,7 +98,7 @@ Each class can win two of Hrimvald's Mythic items from him: a weapon and one mor
 
 Below the item's own level you get Hrimvald's Seal in its place. You exchange it for the item once you reach that level.
 
-The chance is <Stat path="bosses.world[hrimvald].reward.named.chance" format="frac" /> times the contribution multiplier. Each rewarded fight without one of Hrimvald's items raises it by <Stat path="bosses.world[hrimvald].reward.named.step" format="frac" />, and after <Stat path="bosses.world[hrimvald].reward.named.pityAt" /> such fights the item is certain. With an average contribution it drops about once every <Stat path="bosses.world[hrimvald].reward.named.expectedFights" /> fights.
+The chance is <Stat path="bosses.world[hrimvald].reward.named.chance" format="frac" /> times the contribution multiplier. Each rewarded fight without one of Hrimvald's items raises it by <Stat path="bosses.world[hrimvald].reward.named.step" format="frac" />, and after <Stat path="bosses.world[hrimvald].reward.named.pityAt" /> such fights the item is certain. With an average contribution it drops about once every <Stat path="bosses.world[hrimvald].reward.named.expectedFights" decimals={0} /> fights.
 
 <More title="When you are gone">
 

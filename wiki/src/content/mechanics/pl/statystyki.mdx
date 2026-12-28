@@ -10,7 +10,7 @@ tags: [Atrybuty, Postać]
 <Callout kind="tip" title="W skrócie">
 - Każdy awans daje <Stat path="progression.statPointsPerLevel" /> punktów. Większość wkładaj w główny atrybut swojej klasy.
 - Niektóre statystyki mają limit. Nadmiar ponad niego nic nie daje.
-- Umiejętności zmieniasz za darmo do <Stat path="skills.rules.freeRespecLevel" format="lvl" />. Atrybuty cofa zwój.
+- Umiejętności zmieniasz za darmo poniżej <Stat path="skills.rules.freeRespecLevel" />. poziomu. Atrybuty cofa zwój.
 </Callout>
 
 ## Atrybuty
@@ -25,11 +25,13 @@ Za każdy awans dostajesz <Stat path="progression.statPointsPerLevel" /> punktó
 
 ## Wzory
 
-Atrybuty zamieniają się w statystyki według wzorów gry. Bonusy z ekwipunku, błogosławieństw i gildii dochodzą na końcu. Zręczność daje pełną premię do krytyka, szybkości ataku i uniku do <Stat path="mechanics.dexRatingLevel" format="lvl" />; potem każdy punkt daje proporcjonalnie mniej, a atak ze Zręczności się nie zmienia.
+Atrybuty zamieniają się w statystyki według wzorów gry. Bonusy z ekwipunku, błogosławieństw i gildii dochodzą na końcu. Zręczność daje pełną premię do krytyka, szybkości ataku i uniku do <Stat path="mechanics.dexRatingLevel" />. poziomu. Potem punkt daje coraz mniej.
 
 <StatFormulaTable />
 
-<More title="Energia i odpoczynek">
+<More title="Zręczność, energia i odpoczynek">
+Powyżej <Stat path="mechanics.dexRatingLevel" />. poziomu premię punktu Zręczności do krytyka, szybkości i uniku mnoży się przez <Stat path="mechanics.dexRatingLevel" /> / poziom postaci. Atak ze Zręczności się nie zmienia.
+
 Energia odnawia się wolniej w walce niż poza nią (<Stat path="stats.formula.energyRegenBase" /> na sekundę poza walką, w walce <Stat path="stats.formula.energyRegenCombatMul" format="x" /> tego), więc w dłuższej walce Wojownik i Łowca piją mikstury energii. Premie do regeneracji energii z ekwipunku i kierunków działają w walce w pełni.
 
 Po <Stat path="mechanics.config.CombatTimeout" format="s" /> bez walki odpoczywasz: tempo rośnie przez chwilę do <Stat path="mechanics.formula.hpRegenPct" format="pct" /> życia i <Stat path="mechanics.formula.manaRestPct" format="pct" /> many na sekundę.
@@ -49,7 +51,7 @@ Nadmiar ponad limit nic nie daje, więc przy pełnej wartości szukaj innych bon
 
 Rozdane punkty atrybutów cofa <Item id="scroll_oblivion" />: sprzedaje go <Npc id="oblivion_monk" />, a cena rośnie z poziomem. Zwój działa na aktywny zestaw postaci.
 
-Umiejętności zmieniasz za darmo do <Stat path="skills.rules.freeRespecLevel" format="lvl" />, wszędzie poza walką. Potem cofnięcie pojedynczej rangi kosztuje złoto i działa w mieście albo przy wejściu do lochu, a pełny reset wymaga przedmiotu <Item id="scroll_skillreset" />. Zwój resetuje rangi wszystkich pul broni i węzły kierunków aktywnego zestawu, a wybrane przełomy zostają. Kupisz go u tego samego mnicha i w sklepie premium.
+Umiejętności zmieniasz za darmo poniżej <Stat path="skills.rules.freeRespecLevel" />. poziomu, wszędzie poza walką. Potem cofnięcie pojedynczej rangi kosztuje złoto i działa w mieście albo przy wejściu do lochu, a pełny reset wymaga przedmiotu <Item id="scroll_skillreset" />. Zwój resetuje rangi wszystkich pul broni i węzły kierunków aktywnego zestawu, a wybrane przełomy zostają. Kupisz go u tego samego mnicha i w sklepie premium.
 
 ## Co dalej
 

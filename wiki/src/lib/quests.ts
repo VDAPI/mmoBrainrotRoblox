@@ -154,6 +154,9 @@ export function arcQuests(arc: string): SideQuest[] {
  */
 export function goalText(full: string, n: number, lang: Lang): { text: string; n: string } {
   const label = full.replace(/^(\w+) The /, "$1 the "); // a place name with its article inside the sentence
+  // an escort: who walks with you and where to, instead of "Idź z: Name (Place)" (a name has no cases here)
+  const escort = /^(?:Idź z:|Go with) (.+) \(([^)]+)\)$/.exec(label);
+  if (escort) return { text: t(lang, "quests.escort", { npc: escort[1], place: escort[2] }), n: "" };
   const waves = /:? (?:fala|wave) \d+\/(\d+)$/.exec(label);
   if (waves) return { text: label.slice(0, waves.index), n: t(lang, `quests.waves.${pluralForm(Number(waves[1]), lang)}`, { n: Number(waves[1]) }) };
   const counter = / 0\/(\d+)$/.exec(label);

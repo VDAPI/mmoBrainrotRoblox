@@ -9442,3 +9442,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - **Wiki, mechaniki, runda 10 (2026-12-28).** `EventSchedule` ma wymagane `part`: tabela stoi w sekcji, której dotyczy. „Ścieżka poziomów” bierze zadania główne po obszarze celu.
   `ui-icons.mjs`: `KEEP_FIRST` zostawia pierwszy rysunek ikony, gdy późniejsza wersja jest ucięta (ślad Roztopy).
 - Wiki, runda 11 krytyka (przedmioty): strona przedmiotu zaczyna od działania, potem źródła; źródła obejmują też rozbijanie, zlecenia, skrzynie dnia i tygodnia, sklep Łowczego i plecaki startowe (`daily.set.noExp`, `sources.starting`).
+- **Wiki, runda 11 (mechaniki, poradniki, zadania):** zasady poprawione według kodu (pierwszy goblin na targu, wydarzenia tylko w czterech krainach, linia bossa świata od poziomu nagrody, darmowy reset poniżej 20. poziomu, bramy na Łąki, Wyspa z targiem). Cel eskorty wiki składa sama („Eskorta: X · cel: Y”), bo nazwy z gry nie mają odmiany.
