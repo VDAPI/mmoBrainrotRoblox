@@ -38,7 +38,6 @@ local Recipes = require("../../src/shared/Data/Recipes")
 local Rng = require("../../src/shared/Logic/Rng")
 local Rods = require("../../src/shared/Data/Rods")
 local Schema = require("./Schema")
-local StubRng = require("./StubRng")
 local TooltipModel = require("../../src/shared/Logic/TooltipModel")
 local UpgradeLogic = require("../../src/shared/Logic/Upgrade")
 local CraftData = require("../../src/shared/Data/Crafting")
@@ -50,7 +49,6 @@ local Items = {}
 
 Items.UPS = 10 -- +0..+9
 Items.BONUS_TIER_ROLLS = 10000
-Items.TYPE_ROLLS = 2000 -- S68: rolls per base type, class and rarity for the line frequency
 
 local Weapon = rec("ItemWeapon", {
 	dmg = arr("int"),
@@ -196,7 +194,6 @@ S.file(
 		params = map(rec("BonusParam", { name = "name", over = "string", variants = arr("ref:bonuses") })),
 		frequency = map(map(map(map("number")))), -- S68: base type -> class -> rarity key -> line or marker -> share
 		classStats = map(arr(enum("ClassId"))),
-		rolls = "int",
 	})
 )
 
@@ -808,31 +805,29 @@ function Items.bonuses(ctx: any): any
 			variants = table.clone(Bonuses.variants(id)),
 		}
 	end
-	-- How often each line appears on a rolled item of a base type, for each class it rolls for, and rarity (Monte
-	-- Carlo, fixed seed per type, class and rarity). A variant counts under its marker (S68, STATY 13).
-	local rolls = math.min(Items.TYPE_ROLLS, ctx.rolls)
+	-- How often each line appears on a rolled item of a base type, for each class it rolls for, and rarity: exact,
+	-- from the game's own weighted draw without repeats (ItemRoll.inclusion), averaged over the line counts the rarity
+	-- can roll (each equally likely, ItemRoll.rollItem). A variant counts under its marker (S68, STATY 13).
 	local frequency = {}
 	for _, base in ItemData.bases.list do
 		local sample = if base.bonusGroup then sampleOfType(base.type) else nil
 		if sample then
 			local byClass = {}
 			for _, classId in poolClassesOf(base) do
+				local weights = ItemRoll.poolWeights(sample.id, classId)
 				local byRarity = {}
 				for _, r in Rarities.list do
 					if r.bonusMax > 0 then -- S134g: no legendary / mythic lines any more
-						local rng = Rng.new(StubRng.seedOf(`bonus:{base.type}:{classId}:{r.key}`))
-						local counts: { [string]: number } = {}
-						for _ = 1, rolls do
-							local item = ItemRoll.rollItem(sample.id, sample.tier, r.id, rng, "wiki", classId)
-							for _, bonus in item.bonuses do
-								local def = Bonuses.get(bonus.stat)
-								local key = if def and def.param then def.param else bonus.stat
-								counts[key] = (counts[key] or 0) + 1
+						local shares = {}
+						local counts = r.bonusMax - r.bonusMin + 1
+						for n = r.bonusMin, r.bonusMax do
+							local shown = ItemRoll.inclusion(weights, n)
+							for _, stat in Clean.keys(shown) do
+								shares[stat] = (shares[stat] or 0) + shown[stat] / counts
 							end
 						end
-						local shares = {}
-						for _, stat in Clean.keys(counts) do
-							shares[stat] = counts[stat] / rolls
+						for stat, share in shares do
+							shares[stat] = math.round(share * 1e6) / 1e6
 						end
 						byRarity[r.key] = shares
 					end
@@ -852,7 +847,6 @@ function Items.bonuses(ctx: any): any
 		params = params,
 		frequency = frequency,
 		classStats = classStats,
-		rolls = rolls,
 	}
 end
 

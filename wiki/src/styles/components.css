@@ -381,7 +381,9 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
   .sp-code__field input { flex: 1; width: auto; }
   .sp-code > .sp-btn { flex: 1; }
   .sp-code__error { position: static; flex-basis: 100%; margin: 0; }
-  .sp-tabs [role="tab"] { flex: 1 1 auto; justify-content: center; padding: 8px 10px; }
+  .sp-tabs { display: grid; grid-template-columns: repeat(var(--tabs), minmax(0, 1fr)); gap: 6px; border-bottom: 0; }
+  .sp-tabs [role="tab"] { justify-content: center; align-content: center; padding: 8px 6px; border: 1px solid var(--vw-border); text-align: center; font-size: 14px; }
+  .sp-tabs [role="tab"][aria-selected="true"] { border-color: var(--vw-gold); }
   .sp-main { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 12px; }
   .sp-node { width: 76px; }
   .sp-node .vw-node { width: 56px; height: 56px; }

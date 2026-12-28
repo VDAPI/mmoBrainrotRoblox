@@ -1032,12 +1032,24 @@ T.describe("Wiki export: items and monsters (S68)", function()
 								expected += math.min(k, pool)
 							end
 							expected /= r.bonusMax - r.bonusMin + 1
-							T.expect({ baseType, classId, r.key, math.abs(sum - expected) <= 0.15 }).toEqual({
+							T.expect({ baseType, classId, r.key, math.abs(sum - expected) <= 0.0001 }).toEqual({
 								baseType,
 								classId,
 								r.key,
 								true,
 							})
+							-- lines of one weight have one chance
+							local weights = ItemRoll.poolWeights(id, classId)
+							local byWeight: { [number]: number } = {}
+							for line, share in byRarity[r.key] do
+								local w = weights[line] or -1
+								T.expect({ baseType, line, math.abs((byWeight[w] or share) - share) <= 0.00001 }).toEqual({
+									baseType,
+									line,
+									true,
+								})
+								byWeight[w] = share
+							end
 						end
 					end
 				end

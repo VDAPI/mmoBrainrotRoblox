@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Item page, right column (S40): rarity and element switches, stats by upgrade level (+0..+9 radio buttons, table
+  // Item page, right column (S40; the rarity and element switches are ItemSwitch): stats by upgrade level (+0..+9 radio buttons, table
   // with chance, failure result and attempt cost) and the bonus pool of the chosen rarity (ranges and chances from
   // the export) or the fixed bonuses. State shared with ItemTooltipLive (itemState, URL ?r=&up=&el=).
   // S68: the type's trait (line for the chosen rarity and upgrade, PvP and cap), the pool of the chosen class (x3 lines,
@@ -10,7 +10,7 @@
   import { itemState, startItemState, type ItemState } from "../lib/itemState";
 
   type L = Record<
-    | "rarity" | "element" | "stats" | "level" | "chance" | "onFail" | "cost" | "base" | "noRisk" | "dropTo" | "protected"
+    | "gold" | "stats" | "level" | "chance" | "onFail" | "cost" | "base" | "noRisk" | "dropTo" | "protected"
     | "scroll" | "calc" | "pool" | "poolText" | "poolLegendary" | "poolLegendaryText" | "bonus" | "fixed" | "levels"
     | "dmg" | "mdmg" | "caption" | "trait" | "poolMythic" | "poolMythicText" | "poolForClass"
     | "poolBoost" | "variantFamily" | "variantClass",
@@ -66,46 +66,9 @@
     const group = (event.currentTarget as HTMLElement).closest("[role=radiogroup]");
     group?.querySelectorAll<HTMLElement>("[role=radio]")[next]?.focus();
   }
-  const rarityIndex = $derived(detail.rarities.findIndex((r) => r.key === state.rarity));
-  const elementIndex = $derived((detail.elements ?? []).findIndex((e) => e.id === state.element));
 </script>
 
 <div class="view">
-  {#if detail.rarities.length > 1}
-    <div class="switch" role="radiogroup" aria-label={labels.rarity}>
-      <span class="vw-label">{labels.rarity}</span>
-      {#each detail.rarities as r (r.key)}
-        <button
-          type="button"
-          role="radio"
-          class="vw-chip rchip"
-          style={`--rc: var(--vw-r-${r.key}); --rt: var(--vw-r-${r.key}-text)`}
-          aria-checked={r.key === state.rarity}
-          tabindex={r.key === state.rarity ? 0 : -1}
-          onclick={() => set({ rarity: r.key })}
-          onkeydown={(e) => keyNav(e, detail.rarities.length, rarityIndex, (n) => set({ rarity: detail.rarities[n].key }))}
-        >{r.name[lang]}</button>
-      {/each}
-    </div>
-  {/if}
-  {#if detail.elements}
-    <div class="switch" role="radiogroup" aria-label={labels.element}>
-      <span class="vw-label">{labels.element}</span>
-      {#each detail.elements as el, i (el.id)}
-        <button
-          type="button"
-          role="radio"
-          class="vw-chip echip"
-          style={`--rc: var(--vw-el-${el.id}); --rt: var(--vw-el-${el.id})`}
-          aria-checked={el.id === state.element}
-          tabindex={el.id === state.element || (state.element === null && i === 0) ? 0 : -1}
-          onclick={() => set({ element: el.id })}
-          onkeydown={(e) => keyNav(e, detail.elements!.length, Math.max(0, elementIndex), (n) => set({ element: detail.elements![n].id }))}
-        >{el.name[lang]}</button>
-      {/each}
-    </div>
-  {/if}
-
   {#if detail.upgrade && detail.equipment}
     <section>
       <h2 class="vw-section-title vw-h2">{labels.stats}</h2>
@@ -146,7 +109,7 @@
               </td>
               <td class="cost">
                 {#if cost}
-                  <span class="gold">{formatNumber(cost.gold, lang)}</span>
+                  <span class="gold">{formatNumber(cost.gold, lang)} <small>{labels.gold}</small></span>
                   {#each cost.materials as m (m.id)}
                     {@const ref = detail.materials[m.id]}
                     <span class="mat" title={ref?.name[lang]}><ItemIcon glyph={ref?.glyph ?? "◆"} color={ref?.color ?? "#999"} rarity={ref?.rarity} size={22} src={ref?.icon} alt={ref?.name[lang]} />×{m.n}</span>
@@ -264,10 +227,6 @@
   section h2 { margin: 0; }
   .switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .switch .vw-label { margin-right: 6px; }
-  .rchip, .echip { min-height: 44px; color: var(--rt); border-color: color-mix(in srgb, var(--rc) 45%, var(--vw-border)); }
-  .rchip[aria-checked="true"], .echip[aria-checked="true"] { background: color-mix(in srgb, var(--rc) 20%, var(--vw-panel)); border-color: var(--rc); color: var(--rt); font-weight: 800; }
-  /* S44: the tinted chip of a light colour is too pale for coloured text: dark text in the light theme */
-  :global([data-theme="light"]) .rchip[aria-checked="true"] { color: var(--vw-text); }
   .ups { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
   .up { height: 48px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text-soft); font: 800 16px/1 var(--vw-font-ui); cursor: pointer; }
   .up:hover { border-color: var(--vw-gold-dark); color: var(--vw-text); }
@@ -279,6 +238,7 @@
   .muted { color: var(--vw-text-muted); }
   .cost { white-space: nowrap; }
   .gold { color: var(--vw-gold-bright); font-weight: 800; margin-right: 8px; }
+  .gold small { font-weight: 500; color: var(--vw-text-muted); }
   .mat { display: inline-flex; align-items: center; gap: 3px; margin-right: 8px; font-size: 14px; font-weight: 700; }
   .note { margin: 0; font-size: 15px; color: var(--vw-text-muted); }
   .calc { font-weight: 800; }

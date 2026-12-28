@@ -35,6 +35,7 @@ const keys = [
 ] as const;
 const labels: Record<string, string> = Object.fromEntries(keys.map((k) => [k, t(lang, `items.${k}` as Key)]));
 labels.bind = t(lang, "tooltip.bind");
+labels.lv = t(lang, "level");
 const firstRow = initial[0];
 const initialTip = firstRow ? (itemTooltip(firstRow.id, { lang, rarity: listRarity(firstRow.rarities, [], order) }) ?? null) : null;
 const bossesHref = href(lang, "bossItems");

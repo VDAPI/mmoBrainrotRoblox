@@ -655,7 +655,7 @@
     </aside>
   {/if}
 
-  <div class="sp-tabs" role="tablist" aria-label={L.tabs} tabindex="-1" onkeydown={onTabKey}>
+  <div class="sp-tabs" style={`--tabs: ${pools.length + (paths.length > 0 ? 1 : 0) === 4 ? 2 : 3}`} role="tablist" aria-label={L.tabs} tabindex="-1" onkeydown={onTabKey}>
     {#each pools as p (p.id)}
       <button type="button" role="tab" id={`sp-tab-${p.id}`} data-pool={p.id} aria-selected={tab === p.id} aria-controls="sp-panel" tabindex={tab === p.id ? 0 : -1} onclick={() => openTab(p.id)}>
         <span aria-hidden="true">{p.glyph}</span> {p.name} <small>{T("poolFree", { n: freeIn(ctx, build, p.id) })}</small>

@@ -1,9 +1,10 @@
 // How the named items of a boss drop (boss items page, item page): the personal roll of a dungeon boss per kill, the
 // roll of a world boss per rewarded fight. Numbers from bosses.json.
 import type { Lang } from "../i18n/routes";
-import { getBoss, getWorldBoss, load } from "./data";
+import { getBoss, getItem, getWorldBoss, load } from "./data";
 import { formatChance, formatNumber } from "./format";
 import { name, t } from "./i18n";
+import { forgeOnly } from "./items";
 
 const oneDecimal = (v: number, lang: Lang) => formatNumber(Math.round(v * 10) / 10, lang);
 const share = (v: number, lang: Lang) => t(lang, v === 0.5 ? "bossItems.half" : "bossItems.third");
@@ -27,6 +28,13 @@ export function bossRuleText(id: string, lang: Lang, rarity = "mythic"): string 
   if (!world) return "";
   const m = world.reward.named;
   return t(lang, "bossItems.howWorld", { chance: formatChance(m.chance, lang), step: formatChance(m.step, lang), kills: oneDecimal(m.expectedFights, lang), sure: m.pityAt });
+}
+
+/** The classes none of whose items is among the named drops of a dungeon boss: their Mythic is always an ordinary one. */
+export function noNamedClasses(id: string, lang: Lang): string | null {
+  const dropped = (getBoss(id)?.loot.named ?? []).map((x) => getItem(x)).filter((x) => x !== undefined && !forgeOnly(x, "mythic"));
+  const without = load("classes").classes.filter((c) => !dropped.some((x) => !x!.classes || (x!.classes as string[]).includes(c.id)));
+  return getBoss(id) && without.length > 0 ? t(lang, "bossItems.noneFor", { classes: without.map((c) => name(c.name, lang)).join(", ") }) : null;
 }
 
 /** "some Mythic by kill 60": what the guarantee of a boss covers (null for the rarities without one). */

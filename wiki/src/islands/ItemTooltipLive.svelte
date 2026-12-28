@@ -48,7 +48,6 @@
         : null,
   );
   const mythicPic = $derived(data.rarity === "mythic" && pics?.mythic ? pics.mythic : null);
-  const value = $derived(detail.value[data.rarity]?.[data.up]);
 </script>
 
 <div class="live" style={`--c: var(--vw-r-${data.rarity}); --g: var(--vw-glow-${data.rarity});`}>
@@ -67,7 +66,6 @@
     <div class="idrow"><dt>{labels.id}</dt><dd class="mono">{detail.id}</dd></div>
     <div><dt>{labels.binding}</dt><dd>{detail.bind ? labels.bindYes : labels.bindNo}</dd></div>
     {#if bonusCount}<div><dt>{labels.bonuses}</dt><dd>{bonusCount}</dd></div>{/if}
-    {#if value !== undefined && !detail.noSell}<div><dt>{labels.value}</dt><dd>{formatNumber(value, lang)}</dd></div>{/if}
     {#if detail.noSell}<div><dt>{labels.value}</dt><dd>{labels.noSell}</dd></div>{/if}
     {#if shopPrice !== null}<div><dt>{labels.shop}</dt><dd>{formatNumber(shopPrice, lang)}</dd></div>{/if}
     {#if detail.equipment && detail.tier !== undefined}<div><dt>{labels.ilvl}</dt><dd>{detail.tier}</dd></div>{/if}

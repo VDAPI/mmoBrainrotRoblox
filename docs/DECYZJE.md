@@ -9418,3 +9418,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   broń klasowa bossa jest na wiki tylko Legendarna, a strona przedmiotu otwiera się na najwyższej rzadkości, którą da się zdobyć.
 - WIKI (2026-12-28, runda 4, mechaniki i poradniki): tabele szersze niż artykuł (wędki, łowiska, błogosławieństwa, umiejętności gildii)
   są kartami `.vw-dcards`; lista aktualizacji pokazuje 5 najnowszych, reszta jest w „Starsze aktualizacje”; `calendar.json` podaje mikstury i esencje jako `[min, max]`.
+- WIKI (2026-12-28, runda 5, przedmioty i klasy): szansa na linię bonusu jest liczona dokładnie (`ItemRoll.inclusion`), nie z prób;
+  przełącznik rzadkości stoi w telefonie nad kartą przedmiotu (`ItemSwitch`), przepis i rozbicie pod kartą (`ItemCrafting`).
