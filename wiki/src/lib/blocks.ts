@@ -16,5 +16,6 @@ export function statName(id: string, lang: Lang): string {
 export function statValue(id: string, value: number, lang: Lang): string {
   const s = load("stats").stats.find((x) => x.id === id);
   const v = formatNumber(value, lang, s?.decimals && value % 1 !== 0 ? s.decimals : undefined);
-  return `+${v}${s?.format === "pct" ? "%" : ""}`;
+  // a bonus to attack speed is a percentage, although the stat itself is attacks per second (Logic/StatCalc)
+  return `+${v}${s?.format === "pct" || id === "atkSpeed" ? "%" : ""}`;
 }

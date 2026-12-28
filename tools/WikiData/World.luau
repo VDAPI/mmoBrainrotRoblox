@@ -658,6 +658,36 @@ function World.shops(ctx: any): any
 	}
 end
 
+-- The chance that every entry of a pool is among `count` weighted draws without repeats (Logic/WanderingMerchant
+-- `draw`), for a character who may buy the whole pool. Exact: walks every order of draws (pools of a few entries).
+local function drawChances(pool: { any }, count: number): { number }
+	local out = table.create(#pool, 0)
+	local taken: { [number]: boolean } = {}
+	local function step(left: number, p: number)
+		if left == 0 then
+			return
+		end
+		local total = 0
+		for i, e in pool do
+			total += if taken[i] then 0 else e.weight
+		end
+		if total <= 0 then
+			return
+		end
+		for i, e in pool do
+			if not taken[i] then
+				local q = p * e.weight / total
+				out[i] += q
+				taken[i] = true
+				step(left - 1, q)
+				taken[i] = nil :: any
+			end
+		end
+	end
+	step(count, 1)
+	return out
+end
+
 local function clock(seconds: number): string
 	local m = math.floor(seconds / 60 + 0.5) % (24 * 60)
 	return string.format("%02d:%02d", m // 60, m % 60)
@@ -712,12 +742,9 @@ function World.wanderer(ctx: any): any
 		})
 	end
 	local offers = {}
-	local function addPool(pool: { any }, group: string, mapId: string?)
-		local total = 0
-		for _, e in pool do
-			total += e.weight
-		end
-		for _, e in pool do
+	local function addPool(pool: { any }, group: string, count: number, mapId: string?)
+		local chances = drawChances(pool, count)
+		for i, e in pool do
 			local itemId = if e.kind == "item" then e.id else nil
 			if not (itemId and ctx.hidden[itemId]) then
 				local gold = e.currency == "gold" and e.kind ~= "potion" and e.price or nil
@@ -734,19 +761,19 @@ function World.wanderer(ctx: any): any
 					marks = if e.currency == "marks" then e.price else nil,
 					minLevel = e.minLevel,
 					limit = e.limit,
-					chance = e.weight / total,
+					chance = chances[i],
 				})
 			end
 		end
 	end
-	addPool(W.materials, "material")
-	addPool(W.consumables, "consumable")
+	addPool(W.materials, "material", W.materialCount)
+	addPool(W.consumables, "consumable", W.consumableCount)
 	for _, map in maps do
 		if W.localMaterials[map.map] then
-			addPool(W.localMaterials[map.map], "local", map.map)
+			addPool(W.localMaterials[map.map], "local", 1, map.map)
 		end
 	end
-	addPool(W.rare, "rare")
+	addPool(W.rare, "rare", 1)
 	local rareTotal = 0
 	for _, w in W.gear.rareRarity do
 		rareTotal += w

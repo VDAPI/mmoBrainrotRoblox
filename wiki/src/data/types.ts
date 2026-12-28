@@ -139,6 +139,8 @@ export interface ArenaSeasonReward {
   name: Name;
   tier: string;
   title?: Name;
+  tokens?: number;
+  weapon?: Name;
 }
 
 export interface ArenaShopEntry {
@@ -1081,10 +1083,14 @@ export interface GuildProgressInfo {
   goalGoldPerLevel: number;
   goalMembers: number;
   goals: GuildGoalInfo[];
+  graceHours: number;
   greyGap: number;
+  leaderAwayDays: number;
   levels: GuildLevelRow[];
   logMax: number;
   maxLevel: number;
+  patronDays: number;
+  patrons: number;
   points: Record<string, number>;
   rallyExp: number;
   rallyGold: number;

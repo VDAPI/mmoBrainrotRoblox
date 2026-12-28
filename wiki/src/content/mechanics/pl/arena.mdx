@@ -3,7 +3,7 @@ title: Arena
 description: "Arena rankingowa przy Ristalle: przedziały, kolejka, zasady meczu jeden na jeden i trzy na trzy, rating i sezony, Żetony Areny, sklep i nagrody."
 key: arena
 order: 16
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Arena, PvP]
 ---
 
@@ -17,19 +17,24 @@ tags: [Arena, PvP]
 
 <Pic src="/img/city/arena-1000.webp" alt="Budynek Areny w mieście" side />
 
-Arenę prowadzi <Npc id="arenamaster" /> przy Ristalle w mieście. Okno areny otwierasz u niego, z menu na ekranie albo klawiszem <Key action="win_arena" />. Arena rankingowa jest dostępna od <Stat path="arena.minLevel" format="lvl" />. Gracze walczą tylko w swoim przedziale poziomów:
+Arenę prowadzi <Npc id="arenamaster" /> przy Ristalle w mieście. Okno areny otwierasz u niego, z menu na ekranie albo klawiszem <Key action="win_arena" />. Gracze walczą tylko w swoim przedziale poziomów:
 
-<ArenaTable part="rules" />
+<ArenaTable part="brackets" />
 
 ## Kolejka
 
-Zapisujesz się do kolejki jeden na jeden albo trzy na trzy (sam albo z grupą trzech osób, zapisuje lider). Kolejka szuka rywala o podobnym ratingu na wszystkich serwerach i z czasem poszerza zakres. Gdy nikt inny nie czeka, gra proponuje walkę z kimś z twojego serwera. Znaleziony mecz trzeba przyjąć w <Stat path="arena.rules.acceptSec" /> s. Odrzucenie zamyka kolejkę na <Stat path="arena.rules.declinePenaltyMin" /> min.
+Zapisujesz się sam albo z grupą trzech osób (zapisuje lider). Gra szuka rywala o podobnym ratingu na wszystkich serwerach. Znaleziony mecz trzeba przyjąć w <Stat path="arena.rules.acceptSec" /> s; odrzucenie zamyka kolejkę na <Stat path="arena.rules.declinePenaltyMin" /> min.
 
-Mecz z innego serwera odbywa się na osobnym serwerze areny: gra przenosi tam obu graczy, a po walce odsyła ich z powrotem. Na czas kolejki możesz dalej grać, byle nie w lochu.
+Na czas kolejki możesz dalej grać, byle nie w lochu. Na mecz z graczem z innego serwera gra sama was przenosi, a potem odsyła z powrotem.
 
 ## Zasady meczu
 
-Jeden na jeden toczy się do dwóch wygranych rund, trzy na trzy to jedna runda, w której wygrywa drużyna z żywymi zawodnikami. Pokonany zawodnik czeka na ławce do końca rundy. Na start rundy każdy ma pełne życie, manę i gotowe umiejętności. Na cały mecz masz <Stat path="arena.rules.potions" /> mikstury. Gdy czas się skończy, wygrywa strona z większą częścią życia (w drużynie liczy się suma). Zejście z piasku przegrywa rundę, wyjście z gry przegrywa mecz. Od <Stat path="arena.rules.surrenderSec" />. sekundy rundy możesz się poddać: to przegrana bez Żetonów.
+- **Jeden na jeden:** do dwóch wygranych rund.
+- **Trzy na trzy:** jedna runda. Wygrywa drużyna, w której ktoś jeszcze stoi.
+- Każdą rundę zaczynasz z pełnym życiem, maną i gotowymi umiejętnościami. Na cały mecz masz <Stat path="arena.rules.potions" /> mikstury.
+- Gdy czas się skończy, wygrywa strona z większą częścią życia.
+- Zejście z piasku przegrywa rundę, wyjście z gry przegrywa mecz.
+- Od <Stat path="arena.rules.surrenderSec" />. sekundy rundy możesz się poddać: to przegrana bez Żetonów.
 
 Na arenie nie działa Eliksir Pełni ani Płaszcz Przynęty, nie wsiądziesz na wierzchowca, a błogosławieństwa są zawieszone (ich czas płynie dalej).
 
@@ -39,9 +44,13 @@ Rating działa jak w szachach: wygrana z mocniejszym daje więcej, przegrana ze 
 
 <ArenaTable part="tiers" />
 
+<More title="Wszystkie liczby meczu i ratingu">
+<ArenaTable part="rules" />
+</More>
+
 ## Żetony Areny
 
-Za każdy mecz dostajesz Żetony Areny, za pierwsze mecze dnia więcej. Żetony z meczów mają limit tygodniowy, nagrody wydarzeń są poza nim.
+Żetony z meczów mają limit tygodniowy, nagrody wydarzeń są poza nim.
 
 <ArenaTable part="tokens" />
 
@@ -53,7 +62,7 @@ Rzeczy ze sklepu są związane na stałe. Żetonów nie da się kupić.
 
 ## Nagrody sezonu
 
-Nagrodę za najwyższy próg sezonu dostajesz przy pierwszym wejściu do gry w nowym sezonie, o ile masz co najmniej <Stat path="arena.season.minPlayed" /> meczów rankingowych w jednym trybie. Brąz daje Żetony Areny, a tytuł daje próg od Srebra. Rama i aura co miesiąc są z innego zestawu. Najlepsi z każdego przedziału, z co najmniej <Stat path="arena.season.minPlayed" /> meczami w trybie, trafiają do Galerii Sław Areny przy Ristalle.
+Nagrodę za najwyższy próg sezonu dostajesz przy pierwszym wejściu do gry w nowym sezonie. Potrzebujesz co najmniej <Stat path="arena.season.minPlayed" /> meczów rankingowych w jednym trybie. Rama i aura co miesiąc są inne. Najlepsi trafiają do Galerii Sław Areny przy Ristalle.
 
 <ArenaTable part="rewards" />
 

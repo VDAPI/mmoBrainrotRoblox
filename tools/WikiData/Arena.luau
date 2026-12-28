@@ -82,6 +82,8 @@ S.file(
 			["title?"] = "name",
 			["frame?"] = "name",
 			["aura?"] = "name",
+			["weapon?"] = "name", -- the weapon look sold nowhere (Grandmaster)
+			["tokens?"] = "int",
 			currency = "bool",
 		})),
 		bloodMoon = rec("BloodMoonInfo", {
@@ -133,6 +135,8 @@ local function looks(ids: { string }?, out: { [string]: any })
 			out.frame = cosmeticName(id)
 		elseif def and def.kind == "aura" then
 			out.aura = cosmeticName(id)
+		elseif def and def.kind == "weapon" then
+			out.weapon = cosmeticName(id)
 		end
 	end
 end
@@ -183,6 +187,7 @@ function ArenaWiki.build(ctx: any): any
 				name = Names.of(`arena.tier.{t.id}`),
 				-- 2026-12-15 arena_ranking_wdr: no title for Bronze (titles from Silver)
 				title = if r.title then seasonTitle(r.title) else nil,
+				tokens = r.tokens,
 				currency = (r.shards or 0) > 0,
 			}
 			-- 2026-12-15 arena_ranking_wdr: the frame and aura of a season come from the month's set; the wiki names

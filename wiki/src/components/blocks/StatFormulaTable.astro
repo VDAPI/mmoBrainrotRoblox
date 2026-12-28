@@ -20,15 +20,18 @@ args.atkPct = n(f.atkSpeedPerDex * 100);
 args.dexLevel = n(load("mechanics").dexRatingLevel as number);
 const rows = ["maxHp", "maxMana", "maxEnergy", "physAtk", "magAtk", "critChance", "critDmg", "atkSpeed", "armor", "mres", "dodge", "hpRegen", "hpRegenCombat", "manaRegen", "energyRegen", "energyRegenCombat"];
 ---
-<table class="vw-table vw-table--plain">
+<table class="vw-table vw-table--plain vw-table--keep vw-table--tight formulas">
   <caption class="vw-sr">{t(lang, "block.formula.caption")}</caption>
   <thead><tr><th scope="col">{t(lang, "block.formula.stat")}</th><th scope="col">{t(lang, "block.formula.rule")}</th></tr></thead>
   <tbody>
     {rows.map((id) => (
       <tr>
-        <td data-mobile="title" class="strong">{statName(id, lang)}</td>
-        <td data-label="">{t(lang, `block.formula.${id}` as Key, args)}</td>
+        <td class="strong">{statName(id, lang)}</td>
+        <td>{t(lang, `block.formula.${id}` as Key, args)}</td>
       </tr>
     ))}
   </tbody>
 </table>
+<style>
+  @media (max-width: 767px) { .formulas th:first-child, .formulas td:first-child { width: 34%; } }
+</style>

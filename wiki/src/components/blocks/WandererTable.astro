@@ -32,6 +32,8 @@ const offerName = (o: Offer) => {
   return t(lang, `block.wand.offer.${o.key}` as Key);
 };
 const groups = ["material", "consumable"] as const;
+// "Dye: Caravan Saffron" under the heading "Caravan dyes" is just the colour
+const dyeName = (d: { name: Parameters<typeof name>[0] }) => name(d.name, lang).replace(/^[^:]+:\s*/, "").replace(/ z karawany$|^Caravan /, "");
 const L = (key: string) => t(lang, `block.wand.${key}` as Key);
 // what a stop's rarity can be: better gear, an item or a dye
 const rareName = (o: Offer) => (o.kind === "item" ? null : t(lang, `block.wand.rare.${o.kind}` as Key, { pct: formatChance(w?.rareLegendary ?? 0, lang) }));
@@ -112,6 +114,7 @@ const rarePrice = (o: Offer) => {
           </table>
       </>
     ))}
+    <p class="vw-tnote">{t(lang, "block.wand.chanceNote")}</p>
     <h3 class="vw-h3">{t(lang, "block.wand.local")}</h3>
     <table class="vw-table vw-table--plain">
       <caption class="vw-sr">{t(lang, "block.wand.local")}</caption>
@@ -145,7 +148,7 @@ const rarePrice = (o: Offer) => {
     <p class="vw-tnote">{t(lang, "block.wand.dyeNote", { n: n(w.dyeGold) })}</p>
     <ul class="dyes">
       {w.dyes.map((d) => (
-        <li class="vw-chip vw-chip--static"><span class="swatch" style={`background: linear-gradient(135deg, ${d.color} 50%, ${d.color2} 50%)`} aria-hidden="true"></span> {name(d.name, lang)}</li>
+        <li class="vw-chip vw-chip--static"><span class="swatch" style={`background: linear-gradient(135deg, ${d.color} 50%, ${d.color2} 50%)`} aria-hidden="true"></span> {dyeName(d)}</li>
       ))}
     </ul>
   </>

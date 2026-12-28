@@ -1,10 +1,10 @@
 ---
-title: Guilds
+title: How to run a guild
 description: "How to found a guild, set up ranks, grow the guild level with weekly goals and in which order to buy guild skills."
 key: guilds
 order: 7
 levels: [20, 100]
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Guilds]
 ---
 
@@ -12,7 +12,7 @@ tags: [Guilds]
 - You can found a guild from level <Stat path="mechanics.guild.rules.createLevel" /> for <Stat path="mechanics.guild.rules.createCost" format="gold" />.
 - Officers can invite and buy skills, veterans invite and take items from the vault, members deposit and put items in.
 - The guild grows on its own while you play: earn guild EXP and complete the three weekly goals to get the Rally.
-- Wisdom or Expansion first, the rest later.
+- Make Wisdom the first skill you buy.
 </Callout>
 
 ## Founding
@@ -25,7 +25,7 @@ Go to <Npc id="guildmaster" />. Pick a name and a short tag: the tag shows above
 
 Only make people you trust officers: an officer can remove members, withdraw gold and spend the treasury on skills. The veteran rank is a good reward for regulars: they can invite and take a few items a day from the vault. The leader can change all this in the Settings tab.
 
-<GuildRanksTable />
+The <Link to="mechanics" id="guilds">rank table</Link> shows who can do what.
 
 ## Level and weekly goals
 
@@ -41,18 +41,17 @@ Anyone can deposit, and the member list shows who gave how much. Agree on a simp
 
 Further skill levels open with the guild level, so at first you can only buy the first ones anyway.
 
-- **Wisdom** adds <Stat path="mechanics.guild.skills[wisdom].effects.0" format="pct" /> EXP per skill level, and more on the higher levels. It works for everyone at once, so start with it.
-- **Expansion** adds <Stat path="mechanics.guild.skills[expansion].effects.0" /> places per level and has only <Stat path="mechanics.guild.skills[expansion].max" /> levels. Buy it when you run out of places for new players.
-- **Luck** and **Fortune** add item chance and gold. Their first level costs as much as Wisdom or less, but they help most those who hunt a lot.
-- **Healer's Grace** makes potions restore more (mana and energy too). It is the cheapest, good for a start while the treasury is small.
+1. **Wisdom**: <Stat path="mechanics.guild.skills[wisdom].effects.0" format="pct" /> EXP for everyone from the first level. It helps every member, whatever they do.
+2. **Expansion**: <Stat path="mechanics.guild.skills[expansion].effects.0" /> places per level, <Stat path="mechanics.guild.skills[expansion].max" /> levels at most. Buy it when you run out of places.
+3. **Fortune**: more gold from monsters, so bigger deposits too.
+4. **Luck**: a better chance for items. It helps most those who hunt a lot.
+5. **Healer's Grace**: stronger potions. It is the cheapest, but gives the least.
 
-<GuildSkillsTable />
+Costs and bonuses of every level are in the <Link to="mechanics" id="guilds">guild rules</Link>.
 
 ## Feasts
 
 In the "Skills" tab you can also hold a feast paid by the treasury. Every member gets the bonus, so start it when most of you are playing.
-
-<GuildFeasts />
 
 ## PvP protection
 

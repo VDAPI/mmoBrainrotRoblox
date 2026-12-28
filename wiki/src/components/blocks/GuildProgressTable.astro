@@ -12,6 +12,8 @@ interface Props {
 const { part } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const progress = load("mechanics").guild.progress;
+const MAIN_LEVELS = [1, 5, 10, 15, 20]; // shown at once; every level is in the fold
+const levelSets = progress ? [progress.levels.filter((r) => MAIN_LEVELS.includes(r.level)), progress.levels] : [];
 const n = (v: number) => formatNumber(v, lang);
 const POINT_ORDER = ["kill", "elite", "elite2", "boss", "worldBoss", "quest", "contract", "event", "gather", "fish", "craft", "brew", "upgrade"];
 const points = progress
@@ -19,8 +21,8 @@ const points = progress
   : [];
 const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
 ---
-{progress && part === "levels" && (
-  <div class="vw-scroll" tabindex="0">
+{progress && part === "levels" && levelSets.map((rows, i) => {
+  const table = (
     <table class="vw-table vw-table--plain vw-table--keep vw-table--tight">
       <caption class="vw-sr">{t(lang, "block.gprog.levels")}</caption>
       <thead>
@@ -29,25 +31,24 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
           <th scope="col" style="text-align: right">{t(lang, "block.gprog.next")}</th>
           <th scope="col" style="text-align: right">{t(lang, "block.gprog.vault")}</th>
           <th scope="col" style="text-align: right">{t(lang, "block.gprog.skill")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.gprog.banner")}</th>
         </tr>
       </thead>
       <tbody>
-        {progress.levels.map((row) => (
+        {rows.map((row) => (
           <tr>
             <th scope="row">{n(row.level)}</th>
             <td style="text-align: right">{row.exp > 0 ? n(row.exp) : "—"}</td>
             <td style="text-align: right">{n(row.vault)}</td>
             <td style="text-align: right">{n(row.skillLevel)}</td>
-            <td style="text-align: right">{t(lang, "block.gprog.bannerCount", { e: row.emblems, c: row.colours })}</td>
           </tr>
         ))}
       </tbody>
     </table>
-  </div>
-)}
+  );
+  return i === 0 ? table : <details class="vw-fold"><summary>{t(lang, "block.gprog.allLevels", { n: rows.length })}</summary><div class="vw-fold__body">{table}</div></details>;
+})}
 {progress && part === "points" && (
-  <table class="vw-table vw-table--plain">
+  <table class="vw-table vw-table--plain vw-table--keep vw-table--tight points">
     <caption class="vw-sr">{t(lang, "block.gprog.points")}</caption>
     <thead><tr><th scope="col">{t(lang, "block.gprog.activity")}</th><th scope="col" style="text-align: right">{t(lang, "block.gprog.exp")}</th></tr></thead>
     <tbody>
@@ -59,7 +60,7 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
 )}
 {progress && part === "goals" && (
   <>
-    <table class="vw-table vw-table--plain">
+    <table class="vw-table vw-table--plain vw-table--keep vw-table--tight goals">
       <caption class="vw-sr">{t(lang, "block.gprog.goals")}</caption>
       <thead><tr><th scope="col">{t(lang, "block.gprog.group")}</th><th scope="col">{t(lang, "block.gprog.goal")}</th><th scope="col" style="text-align: right">{t(lang, "block.gprog.exp")}</th></tr></thead>
       <tbody>
@@ -92,6 +93,7 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
   </div>
 )}
 <style>
+  @media (max-width: 767px) { .points th:last-child, .points td:last-child { width: 27%; } .goals th:first-child { width: 25%; } .goals th:last-child, .goals td:last-child { width: 17%; } }
   .chips { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .glyph { color: var(--vw-gold); font-size: 18px; }
   .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--vw-border); vertical-align: -2px; }

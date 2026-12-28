@@ -10,7 +10,7 @@ const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const n = (v: number) => formatNumber(v, lang);
 const feasts = [...load("mechanics").guild.feasts].sort((a, b) => a.guildLevel - b.guildLevel);
 ---
-<table class="vw-table vw-table--plain vw-table--stack">
+<table class="vw-table vw-table--plain vw-table--keep vw-table--tight feasts">
   <caption class="vw-sr">{t(lang, "block.feast.caption")}</caption>
   <thead><tr><th scope="col">{t(lang, "block.feast.name")}</th><th scope="col">{t(lang, "block.feast.bonus")}</th><th scope="col">{t(lang, "block.feast.level")}</th><th scope="col">{t(lang, "block.feast.gold")}</th></tr></thead>
   <tbody>
@@ -18,9 +18,12 @@ const feasts = [...load("mechanics").guild.feasts].sort((a, b) => a.guildLevel -
       <tr>
         <th scope="row">{name(f.name, lang)}</th>
         <td>{statName(f.stat, lang)} +{n(f.value)}%, {n(f.hours)} h</td>
-        <td data-label={t(lang, "block.feast.level")}>{n(f.guildLevel)}</td>
-        <td data-label={t(lang, "block.feast.gold")}>{t(lang, "block.feast.goldText", { base: n(f.gold), per: n(f.perMember) })}</td>
+        <td>{n(f.guildLevel)}</td>
+        <td>{t(lang, "block.feast.goldText", { base: n(f.gold), per: n(f.perMember) })}</td>
       </tr>
     ))}
   </tbody>
 </table>
+<style>
+  @media (max-width: 767px) { .feasts th:first-child { width: 23%; } .feasts th:nth-child(3), .feasts td:nth-child(3) { width: 17%; } }
+</style>
