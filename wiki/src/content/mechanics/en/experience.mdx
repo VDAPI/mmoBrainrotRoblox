@@ -10,12 +10,12 @@ tags: [Levels, Monsters]
 <Callout kind="tip" title="In short">
 - A monster up to <Stat path="progression.levelDiffRules.freeDiff" /> levels below you gives full EXP. Every level further down costs <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" />.
 - A stronger one gives <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> more per level, at most <Stat path="progression.levelDiffRules.maxBonus" format="frac" />.
-- In a party everyone gets more than an even split, and different classes add a bonus.
+- In a party of two each gets <Stat path="progression.party.shares.1.pct" format="pct" /> of a monster's EXP, in five <Stat path="progression.party.shares.4.pct" format="pct" />, but you kill much faster.
 </Callout>
 
 ## The level curve
 
-The maximum level is <Stat path="progression.maxLevel" />. Every level needs more experience than the one before. Your first level up needs <Stat path="progression.expToNext.0.exp" /> EXP, the last one <Stat path="progression.expToNext.98.exp" />. At the maximum level you no longer gain EXP.
+The maximum level is <Stat path="progression.maxLevel" />. Your first level up needs <Stat path="progression.expToNext.0.exp" /> EXP, the last one <Stat path="progression.expToNext.98.exp" />. At the maximum level you no longer gain EXP.
 
 <ExpChart />
 
@@ -29,7 +29,11 @@ A monster's EXP depends on its level and rank. Elites give <Stat path="mechanics
 
 ## Level gap
 
-Fight monsters close to your level. When a monster is more than <Stat path="progression.levelDiffRules.freeDiff" /> levels below you, every further level costs <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> of the reward, down to <Stat path="progression.levelDiffRules.minMultiplier" format="frac" />. A stronger monster gives a bonus of <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> per level, at most <Stat path="progression.levelDiffRules.maxBonus" format="frac" />. For a dungeon boss far above your level the bonus is smaller.
+Fight monsters close to your level.
+
+- When a monster is more than <Stat path="progression.levelDiffRules.freeDiff" /> levels below you, every further level costs <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> of the reward, down to <Stat path="progression.levelDiffRules.minMultiplier" format="frac" />.
+- A stronger monster gives a bonus of <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> per level, at most <Stat path="progression.levelDiffRules.maxBonus" format="frac" />.
+- For a dungeon boss far above your level the bonus is smaller.
 
 <ExpDiffChart />
 
@@ -39,7 +43,20 @@ The bars wear the colours the game gives the level above a monster:
 
 ## Party
 
-In a party, a monster's EXP and gold form a pool that grows with every member nearby and is split evenly, so everyone gets more than with a plain split. Each member then applies their own penalty or bonus for the level gap, and different classes in the party add their own bonus. A member who does not fight, or one far weaker than the monster, does not grow the pool and gets a plain share. Someone who fell just before the monster died still gets their share. A party also kills faster and more safely, so it pays off more than playing alone.
+The more people fight, the more EXP and gold one monster gives. You split it evenly:
+
+<PartyShareTable />
+
+A party also kills faster, so everyone gains per hour. Every further class in the party gives everybody <Stat path="progression.party.varietyPerClass" format="pct" /> EXP, at most <Stat path="progression.party.varietyMax" format="pct" />.
+
+<More title="Exceptions">
+
+- Everyone who stands at most <Stat path="progression.party.range" /> studs from the monster counts.
+- Whoever does not fight, or is more than <Stat path="progression.party.carryGap" /> levels below the monster, does not grow the pool and gets a smaller part.
+- Whoever fell at most <Stat path="progression.party.fallenSeconds" format="s" /> before the monster died gets their part of the EXP, but no gold or loot.
+- The penalty or bonus for the level gap counts for each member separately.
+
+</More>
 
 ## Extra sources
 

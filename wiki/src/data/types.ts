@@ -1716,6 +1716,15 @@ export interface NpcsFile {
   services: Record<string, Name>;
 }
 
+export interface PartyExp {
+  carryGap: number;
+  fallenSeconds: number;
+  range: number;
+  shares: PartyShare[];
+  varietyMax: number;
+  varietyPerClass: number;
+}
+
 export interface PartyGround {
   area: string; // id in areas.json
   courtyards: number;
@@ -1745,6 +1754,11 @@ export interface PartyRules {
   respawnMin: number;
   topTierMul: number;
   window: number;
+}
+
+export interface PartyShare {
+  members: number;
+  pct: number;
 }
 
 export interface PassInfo {
@@ -1920,6 +1934,7 @@ export interface ProgressionFile {
   levelDiffRules: LevelDiffRules;
   maxLevel: number;
   monsterExp: MonsterExpRow[];
+  party: PartyExp;
   statPointsPerLevel: number;
   variantExp: Record<string, number>;
 }

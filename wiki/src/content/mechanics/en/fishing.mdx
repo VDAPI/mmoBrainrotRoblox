@@ -8,16 +8,18 @@ tags: [Fishing, Crafting]
 ---
 
 <Callout kind="tip" title="In short">
-- <Npc id="angler_master" /> sells the first rod for <Stat path="fish.rods[fishing_rod].gold" format="gold" />. With it in the backpack walk up to a fishing spot and press <Key action="interact" />.
+- <Npc id="merchant" /> in the city sells the first rod for <Stat path="fish.rods[fishing_rod].gold" format="gold" />. With it in the backpack walk up to a fishing spot and press <Key action="interact" />.
 - Every rod fishes everywhere. Only one that reaches the water of a spot brings up finds and better fish.
-- A rod changes only fishing and costs gold.
+- The first spot is on the Meadows. Better rods come from <Npc id="angler_master" />.
 </Callout>
 
 ## How to fish
 
-Cast at a fishing spot and wait for a bite. It takes from <Stat path="fish.rules.biteMin" format="s" /> to <Stat path="fish.rules.biteMax" format="s" />, less with a better rod. Then a marker runs along a bar. Click, tap or press Space while it is in the green zone.
-
-The fish is yours after <Stat path="fish.rules.hits" /> hits. After each one the zone narrows a little and the marker speeds up. You may miss <Stat path="fish.rules.misses" /> times; the next miss lets the fish go. You have <Stat path="fish.rules.timeLimit" format="s" /> for all of it. Walking away and taking damage interrupt fishing.
+- Cast at a fishing spot and wait for a bite. It takes from <Stat path="fish.rules.biteMin" format="s" /> to <Stat path="fish.rules.biteMax" format="s" />, less with a better rod.
+- Then a marker runs along a bar. Click, tap or press Space while it is in the green zone.
+- The fish is yours after <Stat path="fish.rules.hits" /> hits. After each one the zone narrows a little and the marker speeds up.
+- You may miss <Stat path="fish.rules.misses" /> times; the next miss lets the fish go. You have <Stat path="fish.rules.timeLimit" format="s" /> for all of it.
+- Walking away and taking damage interrupt fishing.
 
 Sometimes a chest comes up with the fish. It holds essences and gold: <Stat path="fish.chest.gold" format="gold" /> for every character level. Any rod can bring it up at any spot.
 

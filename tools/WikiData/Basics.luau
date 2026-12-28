@@ -35,6 +35,7 @@ local Places = require("./Places")
 local Potions = require("../../src/shared/Logic/Potions")
 local Items = require("../../src/shared/Data/Items")
 local Names = require("./Names")
+local PartyLoot = require("../../src/shared/Logic/PartyLoot")
 local Progression = require("../../src/shared/Data/Progression")
 local Rarities = require("../../src/shared/Data/Rarities")
 local Recipes = require("../../src/shared/Data/Recipes")
@@ -182,6 +183,15 @@ S.file(
 			minMultiplier = "number",
 			bonusPerLevel = "number",
 			maxBonus = "number",
+		}),
+		-- a party's share of a monster's EXP (Logic/PartyLoot.expShares), % for each of n fighting members
+		party = rec("PartyExp", {
+			shares = arr(rec("PartyShare", { members = "int", pct = "number" })),
+			carryGap = "int",
+			fallenSeconds = "int",
+			range = "int",
+			varietyPerClass = "number",
+			varietyMax = "number",
 		}),
 	})
 )
@@ -678,7 +688,24 @@ function Basics.progression(_ctx: any): any
 			bonusPerLevel = Progression.bonusPerLevel,
 			maxBonus = Progression.maxBonus,
 		},
+		party = {
+			shares = Basics.partyShares(),
+			carryGap = Progression.partyCarryGap,
+			fallenSeconds = Progression.partyFallenSeconds,
+			range = Progression.partyRange,
+			varietyPerClass = Progression.varietyPerClass,
+			varietyMax = Progression.varietyMax,
+		},
 	}
+end
+
+-- What each of n members of one level who all fight gets of a monster's EXP, before the class bonus.
+function Basics.partyShares(): { any }
+	local out = {}
+	for members = 1, Config.PartyFinder.maxMembers do
+		table.insert(out, { members = members, pct = math.round(PartyLoot.poolMul(members) / members * 100) })
+	end
+	return out
 end
 
 Basics.MONSTER_EXP_VARIANTS = { "normal", "elite", "elite2", "boss" }

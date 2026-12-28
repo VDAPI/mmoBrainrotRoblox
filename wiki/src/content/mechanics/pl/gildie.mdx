@@ -29,7 +29,11 @@ Gildie, które szukają ludzi, są na tablicy gildii. Do jednych dołączasz od 
 
 ## Poziom gildii
 
-Gildia rośnie do poziomu <Stat path="mechanics.guild.progress.maxLevel" /> z EXP, które członkowie zdobywają zwykłą grą. Potwór liczy się, jeśli jest najwyżej <Stat path="mechanics.guild.progress.greyGap" /> poziomów niżej od postaci. Postać może dać gildii najwyżej <Stat path="mechanics.guild.progress.dailyCap" /> EXP na dzień (według UTC); nadwyżka i tak liczy się do celów tygodnia. Miejsce w rankingu zależy od <Link to="mechanics" id="rankings">Punktów Pilności</Link>, nie od poziomu gildii.
+Gildia rośnie do poziomu <Stat path="mechanics.guild.progress.maxLevel" /> z EXP, które członkowie zdobywają zwykłą grą.
+
+- Potwór liczy się, jeśli jest najwyżej <Stat path="mechanics.guild.progress.greyGap" /> poziomów niżej od postaci.
+- Postać może dać gildii najwyżej <Stat path="mechanics.guild.progress.dailyCap" /> EXP na dzień (według UTC); nadwyżka i tak liczy się do celów tygodnia.
+- Miejsce w rankingu zależy od <Link to="mechanics" id="rankings">Punktów Pilności</Link>, nie od poziomu gildii.
 
 <More title="EXP gildii za każdą czynność">
 <GuildProgressTable part="points" />
@@ -41,15 +45,24 @@ Poziom otwiera wyższe umiejętności gildii, miejsca w Schowku oraz godła i ba
 
 ## Cele tygodnia i Zryw
 
-Co tydzień (od poniedziałku o północy czasu UTC) gildia dostaje trzy cele: walki, przygody i rzemiosła. Są takie same na każdym serwerze, a ich wielkość zależy od liczby członków na początku tygodnia. Wykonany cel daje gildii EXP i złoto do Kasy. Każdy członek, który w tym tygodniu zdobył co najmniej <Stat path="mechanics.guild.progress.claimMin" /> EXP gildii, odbiera w oknie gildii Smoczą Walutę za ten cel, raz na konto i tydzień.
+Od każdego poniedziałku (północ czasu UTC) gildia ma trzy cele: walki, przygody i rzemiosła.
+
+- Wielkość celu zależy od liczby członków na początku tygodnia.
+- Wykonany cel daje gildii EXP i złoto do Kasy.
+- Każdy, kto w tym tygodniu zdobył co najmniej <Stat path="mechanics.guild.progress.claimMin" /> EXP gildii, odbiera za cel Smoczą Walutę, raz na konto.
 
 Gdy gildia wykona wszystkie trzy cele, zaczyna się **Zryw**: do końca następnego tygodnia członkowie dostają <Stat path="mechanics.guild.progress.rallyExp" format="pct" /> więcej doświadczenia i <Stat path="mechanics.guild.progress.rallyGold" format="pct" /> więcej złota.
 
+<More title="Wielkość każdego celu i nagrody">
 <GuildProgressTable part="goals" />
+</More>
 
 ## Rangi i uprawnienia
 
-Tabela pokazuje ustawienia domyślne. Przywódca może w Ustawieniach zmienić uprawnienia i dzienne limity niższych rang. Tylko on przekazuje przywództwo i rozwiązuje gildię. Gdy nie gra <Stat path="mechanics.guild.progress.leaderAwayDays" /> dni, jego miejsce może przejąć aktywny członek najwyższej rangi.
+Tabela pokazuje ustawienia domyślne.
+
+- Przywódca może w Ustawieniach zmienić uprawnienia i dzienne limity niższych rang. Tylko on przekazuje przywództwo i rozwiązuje gildię.
+- Gdy nie gra <Stat path="mechanics.guild.progress.leaderAwayDays" /> dni, jego miejsce może przejąć aktywny członek najwyższej rangi.
 
 <GuildRanksTable />
 

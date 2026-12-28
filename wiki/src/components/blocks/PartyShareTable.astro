@@ -1,0 +1,14 @@
+---
+// What each member of a party gets of a monster's EXP (progression.party, Logic/PartyLoot): the members fight and share
+// one level.
+import type { Lang } from "../../i18n/routes";
+import { load } from "../../lib/data";
+import { t } from "../../lib/i18n";
+const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
+const rows = load("progression").party.shares;
+---
+<table class="vw-table vw-table--plain vw-table--keep vw-table--tight">
+  <caption class="vw-sr">{t(lang, "block.party.caption")}</caption>
+  <thead><tr><th scope="col">{t(lang, "block.party.members")}</th><th scope="col" style="text-align: right">{t(lang, "block.party.each")}</th></tr></thead>
+  <tbody>{rows.map((r) => <tr><th scope="row" class="rowhead">{r.members}</th><td class="gold" style="text-align: right">{r.pct}%</td></tr>)}</tbody>
+</table>

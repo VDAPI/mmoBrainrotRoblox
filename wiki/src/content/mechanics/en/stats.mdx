@@ -25,7 +25,8 @@ Every level up gives you <Stat path="progression.statPointsPerLevel" /> attribut
 
 ## Formulas
 
-Attributes turn into stats by the game's formulas. Bonuses from gear, blessings and the guild are added on top. Dexterity gives its full crit chance, attack speed and dodge up to level <Stat path="mechanics.dexRatingLevel" />. After that a point gives less and less.
+- Attributes turn into stats by the game's formulas. Bonuses from gear, blessings and the guild are added on top.
+- Dexterity gives its full crit chance, attack speed and dodge up to level <Stat path="mechanics.dexRatingLevel" />. After that a point gives less and less.
 
 <StatFormulaTable />
 
@@ -39,7 +40,9 @@ After <Stat path="mechanics.config.CombatTimeout" format="s" /> without fighting
 
 ## Legendary and Mythic items
 
-Their stats are only a little better than Heroic. What sets them apart are effects that change the skills of your class: a Legendary has <Stat path="rarities.rarities[legendary].legendaryEffects" />, a Mythic <Stat path="rarities.rarities[mythic].legendaryEffects" /> legendary and <Stat path="rarities.rarities[mythic].mythicEffects" /> mythic. The same effect from two items works once. The page of every <Link to="items">item</Link> lists its possible effects.
+- Their stats are only a little better than Heroic. What sets them apart are effects that change the skills of your class: a Legendary has <Stat path="rarities.rarities[legendary].legendaryEffects" />, a Mythic <Stat path="rarities.rarities[mythic].legendaryEffects" /> legendary and <Stat path="rarities.rarities[mythic].mythicEffects" /> mythic.
+- The same effect from two items works once.
+- The page of every <Link to="items">item</Link> lists its possible effects.
 
 ## Limits
 
@@ -51,7 +54,10 @@ Anything above the limit does nothing, so once you reach it, look for other bonu
 
 You take back spent attribute points with a <Item id="scroll_oblivion" />: <Npc id="oblivion_monk" /> sells it and the price grows with your level. The scroll works on the character's active set.
 
-Changing skills is free below level <Stat path="skills.rules.freeRespecLevel" />, anywhere outside combat. After that, taking back a single rank costs gold and works in the city or at a dungeon entrance, and a full reset needs a <Item id="scroll_skillreset" />. The scroll resets the ranks of every weapon pool and the direction nodes of the active set, while the breakpoints you chose stay. The same monk sells it and so does the premium shop.
+- Changing skills is free below level <Stat path="skills.rules.freeRespecLevel" />, anywhere outside combat.
+- After that, taking back a single rank costs gold and works in the city or at a dungeon entrance, and a full reset needs a <Item id="scroll_skillreset" />.
+- The scroll resets the ranks of every weapon pool and the direction nodes of the active set, while the breakpoints you chose stay.
+- The same monk sells it and so does the premium shop.
 
 ## What next
 

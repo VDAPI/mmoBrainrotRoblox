@@ -250,6 +250,7 @@
     {"exp":{"boss":100260,"elite":2506.5,"elite2":6684,"normal":1671},"level":90},
     {"exp":{"boss":114300,"elite":2857.5,"elite2":7620,"normal":1905},"level":100}
   ],
+  "party": {"carryGap":10,"fallenSeconds":15,"range":80,"shares":[{"members":1,"pct":100},{"members":2,"pct":75},{"members":3,"pct":67},{"members":4,"pct":63},{"members":5,"pct":60}],"varietyMax":15,"varietyPerClass":5},
   "statPointsPerLevel": 5,
   "variantExp": {"boss":60,"elite":1.5,"elite2":4,"normal":1}
 }

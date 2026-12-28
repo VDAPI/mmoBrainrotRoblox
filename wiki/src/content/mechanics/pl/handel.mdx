@@ -17,8 +17,9 @@ tags: [Złoto, Aukcje]
 
 <Pic src="/img/city/targ-1000.webp" alt="Targ w mieście" side />
 
-Kliknij gracza i wybierz wymianę. Musicie stać najwyżej <Stat path="mechanics.config.TradeRange" /> studów od siebie, a zaproszenie czeka <Stat path="mechanics.config.TradeInviteSeconds" format="s" />. Obaj potrzebujecie poziomu <Stat path="mechanics.market.tradeLevel" />, a w walce wymiana nie działa. W ustawieniach wybierasz, kto może cię zapraszać.
-
+- Kliknij gracza i wybierz wymianę. Musicie stać najwyżej <Stat path="mechanics.config.TradeRange" /> studów od siebie, a zaproszenie czeka <Stat path="mechanics.config.TradeInviteSeconds" format="s" />.
+- Obaj potrzebujecie poziomu <Stat path="mechanics.market.tradeLevel" />, a w walce wymiana nie działa.
+- W ustawieniach wybierasz, kto może cię zapraszać.
 - Każdy wkłada przedmioty i złoto na swoją stronę okna. Ze stosu możesz dać tylko część.
 - Obaj klikacie „Akceptuj”. Każda zmiana oferty po którejkolwiek stronie cofa akceptację i wydłuża następne odliczanie.
 - Po akceptacji jest odliczanie <Stat path="mechanics.config.TradeConfirmDelay" format="s" />, potem „Potwierdź”. Wymiana dzieje się w całości albo wcale.
@@ -44,15 +45,23 @@ Pocztę odbierasz w skrzynkach w mieście i w osadach. Wydaje ją też <Npc id="
 - List mieści do <Stat path="mechanics.market.mail.letterItems" /> przedmiotów. Wyślesz do <Stat path="mechanics.market.mail.lettersPerDay" /> listów dziennie.
 - Paczki od gry mieszczą do <Stat path="mechanics.market.mail.maxItemsPerParcel" /> przedmiotów.
 
-Nic nie przepada. List od gracza czeka <Stat path="mechanics.market.mail.lifetimeDays" /> dni, a potem wraca do nadawcy. Złoto z aukcji i nagrody z gry czekają bez terminu. Od graczy konto może mieć naraz najwyżej <Stat path="mechanics.market.mail.maxParcels" /> paczek.
+Nic nie przepada.
+
+- List od gracza czeka <Stat path="mechanics.market.mail.lifetimeDays" /> dni, a potem wraca do nadawcy.
+- Złoto z aukcji i nagrody z gry czekają bez terminu.
+- Od graczy konto może mieć naraz najwyżej <Stat path="mechanics.market.mail.maxParcels" /> paczek.
 
 ## Kupcy w mieście
 
-Każdy kupiec skupuje przedmioty po ich wartości. Wartość i cenę u kupca każdego przedmiotu znajdziesz w <Link to="items">bazie przedmiotów</Link>. Przedmioty bez ceny sprzedaży i zablokowane zostają w plecaku. Sprzedasz też jednym przyciskiem wszystkie śmieci, a pomyłkę odkupisz u tego samego kupca.
+- Każdy kupiec skupuje przedmioty po ich wartości. Wartość i cenę u kupca każdego przedmiotu znajdziesz w <Link to="items">bazie przedmiotów</Link>.
+- Przedmioty bez ceny sprzedaży i zablokowane zostają w plecaku. Sprzedasz też jednym przyciskiem wszystkie śmieci, a pomyłkę odkupisz u tego samego kupca.
 
 ## Łup w grupie
 
-Złoto z potwora pokonanego w grupie tworzy pulę jak EXP (rośnie z każdym walczącym członkiem) i dzieli się po równo. Każdy przedmiot trafia osobno do kogoś z członków, którzy są blisko. Przedmiot dla konkretnej klasy najpierw dostają gracze tej klasy, a gdy nikogo takiego nie ma, wszyscy. Ekwipunek od Heroicznego w górę idzie po kolei, resztę gra losuje. Czat grupy mówi, kto co dostał. Worek z łupem leży na ziemi przez <Stat path="mechanics.config.LootLifetime" format="min" />. Na początku podniesie go tylko właściciel, potem każdy.
+- **Złoto** dzieli się po równo, a każdy walczący powiększa pulę.
+- **Przedmiot dla klasy** trafia do gracza tej klasy. Gdy nikogo takiego nie ma, mogą go dostać wszyscy.
+- **Heroiczny ekwipunek i lepszy** idzie po kolei, resztę gra losuje. Czat grupy mówi, kto co dostał.
+- **Worek z łupem** leży <Stat path="mechanics.config.LootLifetime" format="min" />. Na początku podniesie go tylko właściciel, potem każdy.
 
 ## Co dalej
 

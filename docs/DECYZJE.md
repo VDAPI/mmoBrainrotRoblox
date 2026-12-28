@@ -9452,3 +9452,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## Wiki: mechaniki, poradniki i zadania po krytyku r12 (2026-12-28)
 - „W skrócie” odpowiada na główne pytanie strony liczbami, najwyżej 4 krótkie linie; termin wydarzenia pokazuje `<EventClock only>` (czas czytelnika), a w zdaniu `<When event>`.
 - W polskich mechanikach i poradnikach miejsce polowania to „expowisko”; „łowisko” tylko dla ryb i „łowisko drużynowe”.
+- 2026-12-28 wiki, runda 13 krytyka (mechaniki, poradniki): akapit dłuższy niż 3 zdania to punkty; „W skrócie” musi zgadzać się z treścią i danymi. EXP w grupie to tabela z `progression.party` (`PartyShareTable`, z `PartyLoot.poolMul`), a średnia prób ulepszania „ze zwojem” liczy zwój od +5, tak jak radzi poradnik.
