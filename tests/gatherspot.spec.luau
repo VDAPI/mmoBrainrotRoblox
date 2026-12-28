@@ -43,6 +43,17 @@ describe("GatherSpot (P1)", function()
 	end)
 end)
 
+describe("GatherSpot places (2026-12-28)", function()
+	it("come back from their attribute as they went in, on whole studs", function()
+		local text = GatherSpot.encode({ { map = "meadows", x = -12.4, z = 300 }, { map = "city", x = 5, z = -0.2 } })
+		expect(GatherSpot.decode(text)).toEqual({
+			{ map = "meadows", x = -12, z = 300 },
+			{ map = "city", x = 5, z = 0 },
+		})
+		expect(GatherSpot.decode("")).toEqual({})
+	end)
+end)
+
 describe("GatherPose (P3)", function()
 	local ore = GatherNodes.get("vein_copper") :: GatherNodes.NodeKind
 	local herb = GatherNodes.get("bush_meadowsweet") :: GatherNodes.NodeKind

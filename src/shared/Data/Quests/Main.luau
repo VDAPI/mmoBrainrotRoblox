@@ -509,7 +509,7 @@ q({
 	pages = 2,
 	objectives = {
 		{ type = "reach", n = 1, map = "meadows_cave" },
-		{ type = "kill", n = 3, monster = "goblinScout", variant = "elite" },
+		kill(3, "goblinScout", "meadows_cave", "elite"), -- 2026-12-28: in that cave, as the text says
 	},
 	reward = { exp = exp(16, 1.9), gold = gold(16) * 2, items = { { id = "blessing_warrior_2", n = 1 } } },
 	barks = { accept = 1, half = 1, done = 1 },

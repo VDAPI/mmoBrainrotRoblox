@@ -23,6 +23,7 @@ local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
+local QuestAim = require(script.Parent.QuestAim)
 local QuestGoal = require(ReplicatedStorage.Shared.Logic.QuestGoal)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestPlace = require(ReplicatedStorage.Shared.Logic.QuestPlace)
@@ -264,7 +265,7 @@ local function escortTarget(quest: any, objective: Objective): Target?
 				map = map.id,
 				x = figure.Position.X - map.offset.x,
 				z = figure.Position.Z - map.offset.z,
-				npc = objective.npc,
+				-- (no `npc`: the guide went to the NPC's own place in the world, not to the waiting companion)
 			}
 		end
 		return { map = map.id, x = goalX, z = goalZ, place = objective.place }
@@ -353,9 +354,9 @@ local function areaTarget(areaId: string?): Target?
 		if State.Get({ "character", "location", "map" }) == cave.id then
 			return { map = cave.id }
 		end
-		local mouth = Areas.arrivalOf(cave.id)
-		if mouth then
-			return { map = cave.region, x = mouth.x, z = mouth.z }
+		local door = QuestPlace.door(cave.id)
+		if door then
+			return { map = door.map, x = door.x, z = door.z }
 		end
 	end
 	return nil
@@ -390,7 +391,12 @@ local function objectiveTarget(objective: Objective, used: { string }, turnIn: s
 		local to = Maps.get(map or "")
 		return if entry then { map = entry.map, x = entry.x, z = entry.z, place = to and to.nameKey } else nil
 	elseif (t == "kill" or t == "collect") and objective.area then
+		if Areas.caves.get(objective.area) then
+			return QuestAim.cave(objective.area, objective)
+		end
 		return areaTarget(objective.area)
+	elseif t == "gather" or t == "fish" then
+		return QuestAim.of(objective)
 	elseif t == "track" or t == "mechanic" then
 		-- Q-typy-zadan: the next trace / an object not done yet, then the quarry's lair (Logic/QuestSpawns.point)
 		for _, id in SideQuests.anchorsOpen(objective, used) do
@@ -401,6 +407,10 @@ local function objectiveTarget(objective: Objective, used: { string }, turnIn: s
 		end
 	end
 	if QuestSpawns.isEncounter(objective) and t ~= "mechanic" then
+		local live = QuestAim.of(objective)
+		if live then
+			return live
+		end
 		local point = QuestSpawns.point(objective)
 		if point then
 			return { map = point.map, x = point.x, z = point.z, place = objective.place }
@@ -450,9 +460,9 @@ function QuestText.target(
 				return shared
 			elseif (objective.type == "kill" or objective.type == "collect") and objective.monster then
 				if objective.variant == "elite" or objective.variant == "elite2" then
-					local cave, mouth = AreaAdvice.caveFor(objective.monster)
-					if cave and mouth then
-						return { map = cave.region, x = mouth.x, z = mouth.z }
+					local spot = QuestAim.elite(objective)
+					if spot then
+						return spot
 					end
 				end
 				local area, mapId = AreaAdvice.forKind(objective.monster, level or 1)
@@ -460,12 +470,16 @@ function QuestText.target(
 					local x, z = AreaAdvice.centre(area)
 					return { map = mapId, x = x, z = z }
 				end
-				local cave, mouth = AreaAdvice.caveFor(objective.monster)
-				if cave and mouth then
-					return { map = cave.region, x = mouth.x, z = mouth.z }
+				local cave = AreaAdvice.caveFor(objective.monster)
+				if cave then
+					return QuestAim.cave(cave.id, objective)
 				end
 			elseif objective.type == "boss" and objective.boss then
 				local boss = Bosses.get(objective.boss)
+				local arena = `dungeon_{if boss then boss.region else ""}`
+				if State.Get({ "character", "location", "map" }) == arena then
+					return { map = arena } -- before the boss: no arrow back to the gate
+				end
 				for _, map in Maps.byId do
 					if boss and map.dungeonRegion == boss.region and map.dungeonEntrance then
 						return { map = map.id, x = map.dungeonEntrance.x, z = map.dungeonEntrance.z }

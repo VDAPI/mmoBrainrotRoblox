@@ -1120,6 +1120,7 @@ def generic(name, art, spec):
             vals = [v for v in (sample(x + dx, y + dy) for dx in (-reach, 0, reach) for dy in (-reach, 0, reach))
                     if v is not None]
             v = min(vals) if vals else NONE
+            v = spec.get('groundat', {}).get((x, y), v)  # nodes set by hand
             h.append(min(v, spec['groundtop'](x, y)) if vals and 'groundtop' in spec else v)
     grid = {'x0': gx0, 'y0': gy0, 'step': step, 'nx': nx, 'ny': ny, 'h': h}
 
@@ -1275,6 +1276,8 @@ SPECS = {
     },
     'city_infirmary_01': {
         'label': 'miasto.lecznica v3', 'glb': 'v03.glb', 'hide': ['trawa', 'ziemia'], 'cap': 14,
+        # 2026-12-28: the garden's ground up to the gate's top step (a pit 3 deep held whoever walked out)
+        'groundat': {(10, -10): -2.2, (14, -10): -2.2},
         'ground': (-27, -22, 40, 26),
         'transparent': {'woda': 0.3},
         'lights': [point((-8.0, 2.8, 5.0), 14, 1.8), point((7.8, -4.2, -0.3), 14, 2, FIRE), point((11.8, 9.5, 4.4), 16, 1.8),

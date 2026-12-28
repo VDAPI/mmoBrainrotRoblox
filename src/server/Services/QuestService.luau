@@ -451,6 +451,11 @@ local function catchUp(player: Player)
 	if onBar then
 		handle(player, "learn", { skillId = onBar })
 	end
+	-- 2026-12-28: no point left to spend (they went by themselves at the level-up, StatService.AutoAllocate): "spend a
+	-- stat point" is done, else the story stood still until the next level
+	if char.statPoints <= 0 then
+		handle(player, "stats", {})
+	end
 end
 
 -- Owner 2026-12-09: a talk / deliver objective counts only through the right answer of its talk step

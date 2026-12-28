@@ -5,6 +5,7 @@
 local Areas = require("../src/shared/Data/Areas")
 local Companion = require("../src/shared/Logic/Companion")
 local Npcs = require("../src/shared/Data/Npcs")
+local Portals = require("../src/shared/Data/Portals")
 local QuestPlace = require("../src/shared/Logic/QuestPlace")
 local QuestPlaces = require("../src/shared/Data/QuestPlaces")
 local QuestSpawns = require("../src/shared/Logic/QuestSpawns")
@@ -307,5 +308,15 @@ describe("Quest data on named places", function()
 		local entry = assert(QuestPlace.entry("meadows", "scout_meadows"))
 		expect({ entry.map, entry.x, entry.z }).toEqual({ "meadows", mira.position.x, mira.position.z })
 		expect(QuestPlace.entry(nil, nil)).toBeNil()
+	end)
+
+	it("leads to a cave's portal itself (2026-12-28: the guide ended ~75 studs before it)", function()
+		for _, cave in Areas.caves.list do
+			local door = assert(QuestPlace.door(cave.id), cave.id)
+			local portal = assert(Portals.get(`{cave.region}_{cave.id}`))
+			local arch = portal.hall or portal
+			expect({ door.map, door.x, door.z }).toEqual({ cave.region, arch.x, arch.z })
+		end
+		expect(QuestPlace.door("meadows")).toBeNil()
 	end)
 end)

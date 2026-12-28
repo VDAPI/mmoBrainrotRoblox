@@ -40,6 +40,26 @@ function GatherSpot.key(mapId: string, kind: string, x: number, z: number): stri
 	return `{mapId}:{kind}:{round(x)}:{round(z)}`
 end
 
+export type Place = { map: string, x: number, z: number }
+
+-- The places of a kind's nodes as one string ("map,x,z;…": an attribute of World.GatherNodes, the nodes themselves
+-- stream in only near the player) and back.
+function GatherSpot.encode(places: { Place }): string
+	local out = {}
+	for _, p in places do
+		table.insert(out, `{p.map},{round(p.x)},{round(p.z)}`)
+	end
+	return table.concat(out, ";")
+end
+
+function GatherSpot.decode(text: string): { Place }
+	local out: { Place } = {}
+	for map, x, z in string.gmatch(text, "([%w_]+),(%-?%d+),(%-?%d+)") do
+		table.insert(out, { map = map :: string, x = tonumber(x) :: number, z = tonumber(z) :: number })
+	end
+	return out
+end
+
 -- The role of a node piece by its name (`Rock`, `Ore`, `vein_2`, `petal_1.003`, …), lower case without the number.
 function GatherSpot.role(name: string): string
 	local base = string.gsub(name, "%.%d+$", "")

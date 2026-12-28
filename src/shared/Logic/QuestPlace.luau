@@ -7,6 +7,7 @@
 local Areas = require("../Data/Areas")
 local Maps = require("../Data/Maps")
 local Npcs = require("../Data/Npcs")
+local Portals = require("../Data/Portals")
 local QuestPlaces = require("../Data/QuestPlaces")
 local Town = require("../Data/Town")
 
@@ -135,6 +136,18 @@ function QuestPlace.point(step: { at: string?, map: string?, x: number?, z: numb
 	return step.map, step.x, step.z
 end
 
+-- The way into a cave on its region map: its portal, deep in the passage for a walk-in cave (the landing in front of
+-- the mouth is up to 80 studs before it: the guide ended there with no cave in sight).
+function QuestPlace.door(caveId: string): Point?
+	local cave = Areas.caves.get(caveId)
+	local portal = if cave then Portals.get(`{cave.region}_{caveId}`) else nil
+	if not portal then
+		return nil
+	end
+	local at = portal.hall or portal
+	return { map = portal.map, x = at.x, z = at.z }
+end
+
 -- Where a step "reach <map>" without a point of its own leads (nil: it has no map). Such a step counts on entering the
 -- map, so any point there does; without one no arrow, trail or diamond showed until the player crossed over by
 -- themselves (a tester 2026-12-27, the quest `portal`). The turn-in NPC when they stand on that map, a cave's mouth
@@ -148,10 +161,9 @@ function QuestPlace.entry(mapId: string?, turnIn: string?): Point?
 	if npc and npc.map == map.id then
 		return { map = map.id, x = npc.position.x, z = npc.position.z }
 	end
-	local cave = Areas.caves.get(map.id)
-	local mouth = if cave then Areas.arrivalOf(map.id) else nil
-	if cave and mouth then
-		return { map = cave.region, x = mouth.x, z = mouth.z }
+	local door = QuestPlace.door(map.id)
+	if door then
+		return door
 	end
 	return { map = map.id, x = map.spawn.x, z = map.spawn.z }
 end

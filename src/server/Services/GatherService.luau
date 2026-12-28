@@ -360,6 +360,25 @@ local function fishingBuoys(map: Maps.MapDef, x: number, z: number, at: Vector3,
 	return out
 end
 
+-- 2026-12-28: every kind's places as an attribute of the nodes' folder, so the quest guide knows them past the
+-- streaming range (UI/QuestAim); written once per batch.
+local places: { [string]: { GatherSpot.Place } } = {}
+local unsaid: { [string]: boolean } = {}
+local function tellPlace(folder: Instance, kindId: string, mapId: string, x: number, z: number)
+	local list = places[kindId] or {}
+	places[kindId] = list
+	table.insert(list, { map = mapId, x = x, z = z })
+	if next(unsaid) == nil then
+		task.delay(1, function()
+			for kind in unsaid do
+				folder:SetAttribute(`Places_{kind}`, GatherSpot.encode(places[kind]))
+			end
+			table.clear(unsaid)
+		end)
+	end
+	unsaid[kindId] = true
+end
+
 function GatherService.Spawn(kindId: string, mapId: string, x: number, z: number): Node?
 	local kind = GatherNodes.get(kindId)
 	local map = Maps.get(mapId)
@@ -405,6 +424,7 @@ function GatherService.Spawn(kindId: string, mapId: string, x: number, z: number
 	model:SetAttribute("Spot", spot)
 	CollectionService:AddTag(model, TAG)
 	model.Parent = folder
+	tellPlace(folder, kind.id, mapId, x, z)
 	local node: Node = { uid = uid, kind = kind, position = at, model = model, spot = spot, map = mapId, x = x, z = z }
 	nodes[uid] = node
 	return node

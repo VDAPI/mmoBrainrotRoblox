@@ -18,6 +18,7 @@ local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local QuestBoard = require(script.Parent.Parent.UI.Screens.QuestBoard)
 local QuestJournal = require(script.Parent.Parent.UI.Screens.QuestJournal)
 local QuestRewardBanner = require(script.Parent.Parent.UI.QuestRewardBanner)
+local QuestAim = require(script.Parent.Parent.UI.QuestAim)
 local QuestText = require(script.Parent.Parent.UI.QuestText)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local NetCall = require(script.Parent.Parent.UI.NetCall)
@@ -174,6 +175,7 @@ end
 -- 2026-12-27: the walk / trail "Idź do" started to the led quest's target (the very table given to NavController): while
 -- it is still the one going on, it follows the target when a goal is done.
 local guided: NavTarget.Target? = nil
+local SAME_DIST = 5 -- studs the target moves before the arrow and the maps follow
 local REAIM_DIST = 40 -- studs the target moves before the trail is laid again (an escorted NPC moves all the time)
 -- the led contract that was unfinished at the last look (its finish passes the lead on)
 local openLead: string? = nil
@@ -200,6 +202,22 @@ end
 
 -- Sets where the led quest points and moves a running "Idź do" of it along.
 local function setTarget(target: QuestTrack.Target?)
+	local old = Fusion.peek(QuestTrack.Target)
+	if
+		old
+		and target
+		and old.map == target.map
+		and old.npc == target.npc
+		and old.place == target.place
+		and old.x
+		and old.z
+		and target.x
+		and target.z
+		and math.abs(old.x - target.x) < SAME_DIST
+		and math.abs(old.z - target.z) < SAME_DIST
+	then
+		return -- a pack leader or a companion taking a step: nothing to draw anew
+	end
 	QuestTrack.Target:set(target)
 	local going = guided
 	if not going then
@@ -223,7 +241,11 @@ local function setTarget(target: QuestTrack.Target?)
 	end
 end
 
+-- 2026-12-28: the led quest has a step whose place changes by itself (UI/QuestAim)
+local aimMoves = false
+
 local function refreshTarget()
+	aimMoves = false
 	local quests = State.Get({ "character", "quests" })
 	local level = State.Get({ "character", "level" }) or 1
 	-- S27: a tracked side quest that is no longer active (handed in, abandoned) gives the arrow back to the story.
@@ -255,6 +277,7 @@ local function refreshTarget()
 		local side = Quests.npcQuest(focus.id or "")
 		local entry = SideQuests.activeOf(quests)[focus.id or ""]
 		if side and type(entry) == "table" then
+			aimMoves = QuestAim.moves(side.objectives)
 			setTarget(QuestText.sideTarget(side, entry, level, quests))
 			return
 		end
@@ -262,6 +285,7 @@ local function refreshTarget()
 	end
 	local main = if type(quests) == "table" then quests.main else nil
 	local quest = if type(main) == "table" then Quests.Main.get(main.id) else nil
+	aimMoves = quest ~= nil and QuestAim.moves(quest.objectives)
 	setTarget(if quest and main then QuestText.target(quest, main.progress or {}, level, quests, main.used) else nil)
 end
 
@@ -504,7 +528,7 @@ function QuestController.Start()
 	task.spawn(function()
 		while true do
 			task.wait(1)
-			if State.Get({ "companion" }) ~= nil then
+			if State.Get({ "companion" }) ~= nil or aimMoves then
 				refreshTarget()
 			end
 		end
