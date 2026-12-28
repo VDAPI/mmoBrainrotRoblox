@@ -19,6 +19,7 @@ local ModelFrame = require(ReplicatedStorage.Shared.Logic.ModelFrame)
 local Steps = require(ReplicatedStorage.Shared.Logic.Steps)
 local TownModelLogic = require(ReplicatedStorage.Shared.Logic.TownModels)
 local Town = require(ReplicatedStorage.Shared.Data.Town)
+local WalkRamp = require(ReplicatedStorage.Shared.Logic.WalkRamp)
 local WorldModels = require(ReplicatedStorage.Shared.Logic.WorldModels)
 
 local TownModels = {}
@@ -165,6 +166,22 @@ local function collision(geo: Town.TownModelGeo, frame: CFrame, parent: Instance
 					parent,
 					"WedgePart"
 				)
+				-- 2026-12-28: a wedge other pieces overlap (the low walls beside a stair) drops out of the navmesh, so the
+				-- walks went round or over the wall; a thin slab flush with the slope keeps the stair walkable for them
+				if WalkRamp.needsSlab(x1 - x0, zHigh - zLow, len) then
+					local tilt, along = WalkRamp.slope(zHigh - zLow, len)
+					solid(
+						"Collide",
+						Vector3.new(x1 - x0, WalkRamp.THICK, along),
+						frame
+							* CFrame.new(pos({ midX, midY, (zLow + zHigh) / 2 }))
+							* spin
+							* CFrame.Angles(0, turn, 0)
+							* CFrame.Angles(-tilt, 0, 0)
+							* CFrame.new(0, -WalkRamp.THICK / 2, 0),
+						parent
+					)
+				end
 			end
 			if zLow - c.base > 0.05 then
 				solid(

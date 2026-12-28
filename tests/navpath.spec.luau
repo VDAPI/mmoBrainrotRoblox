@@ -11,6 +11,13 @@ local function p(x: number, z: number, y: number?, jump: boolean?): NavPath.Poin
 end
 
 describe("NavPath", function()
+	it("calls a path a detour only when it is far longer than the straight line", function()
+		local round = { p(0, 0), p(0, 200), p(20, 200), p(20, 0) }
+		expect(NavPath.detour(round, 5, 200)).toBe(true)
+		expect(NavPath.detour({ p(0, 0), p(0, 60), p(20, 60), p(20, 0) }, 5, 200)).toBe(false) -- long, but near
+		expect(NavPath.detour({ p(0, 0), p(300, 300), p(600, 0) }, 5, 200)).toBe(false)
+		expect(NavPath.detour({ p(0, 0) }, 5, 200)).toBe(false)
+	end)
 	it("simplify keeps the ends and drops collinear points", function()
 		local points = { p(0, 0), p(5, 0), p(10, 0.2), p(15, 0), p(20, 0), p(20, 10), p(20, 20) }
 		local simple = NavPath.simplify(points)

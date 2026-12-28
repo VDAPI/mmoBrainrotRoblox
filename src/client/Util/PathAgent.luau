@@ -9,6 +9,7 @@
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -17,6 +18,7 @@ local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
 local PathAgent = {}
 
 local NAV = Config.Nav
+local OWN_JUMP = 0.25 -- seconds after a walk's jump in which a JumpRequest is its own
 -- Folders that never block a walk: other living models (they move away) and the client's own looks.
 local SKIP = {
 	"Monsters",
@@ -27,12 +29,11 @@ local SKIP = {
 	"Vaelthorn_ClientDecor",
 }
 
--- Waypoints (with jumps) from `from` to `to`, or nil when no path was found. Yields.
-function PathAgent.compute(from: Vector3, to: Vector3): { NavPath.Point }?
+local function find(from: Vector3, to: Vector3, radius: number, jumps: boolean): { NavPath.Point }?
 	local path = PathfindingService:CreatePath({
-		AgentRadius = NAV.agentRadius,
+		AgentRadius = radius,
 		AgentHeight = NAV.agentHeight,
-		AgentCanJump = true,
+		AgentCanJump = jumps,
 		AgentCanClimb = false,
 		WaypointSpacing = 4,
 		Costs = { Water = NAV.waterCost },
@@ -53,6 +54,44 @@ function PathAgent.compute(from: Vector3, to: Vector3): { NavPath.Point }?
 		table.insert(out, point)
 	end
 	return if #out >= 2 then out else nil
+end
+
+-- Waypoints (with jumps) from `from` to `to`, or nil when no path was found. Yields. 2026-12-28: a way on foot first
+-- (a path with jumps goes straight over the low walls of the city and the walk hung on them), then one through narrow
+-- doors, and one with jumps only where no other leads there or the way round is far longer (Logic/NavPath.detour).
+function PathAgent.compute(from: Vector3, to: Vector3): { NavPath.Point }?
+	local foot = find(from, to, NAV.agentRadius, false)
+	if foot and not NavPath.detour(foot, NAV.detourRatio, NAV.detourMin) then
+		return foot
+	end
+	if not foot then
+		foot = find(from, to, NAV.doorRadius, false)
+		if foot and not NavPath.detour(foot, NAV.detourRatio, NAV.detourMin) then
+			return foot
+		end
+	end
+	return find(from, to, NAV.agentRadius, true) or foot
+end
+
+local ownJump = -math.huge
+
+-- A jump of an automatic walk. `h.Jump = true` fires UserInputService.JumpRequest like the player's own jump does;
+-- PathAgent.jumpedItself tells them apart.
+function PathAgent.jump(humanoid: Humanoid)
+	ownJump = os.clock()
+	humanoid.Jump = true
+end
+
+-- Whether a JumpRequest now comes from the walk itself: it jumped a moment ago and no jump key is held.
+function PathAgent.jumpedItself(): boolean
+	return os.clock() - ownJump < OWN_JUMP
+		and not UserInputService:IsKeyDown(Enum.KeyCode.Space)
+		and not UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
+end
+
+-- The player's own jump from a button on the screen (Hud/JumpButton).
+function PathAgent.playerJumped()
+	ownJump = -math.huge
 end
 
 local params = RaycastParams.new()

@@ -841,7 +841,7 @@ local function walkStep(r: BasePart, h: Humanoid, goal: Vector3)
 		h:MoveTo(target)
 	end
 	if waypoint.jump and flat(r.Position, target) < 6 then
-		h.Jump = true
+		PathAgent.jump(h)
 	end
 	-- Owner 2026-12-07: a walk pushing into a tree or a fence gets out of it (Logic/WalkStall)
 	local action = WalkStall.step(
@@ -853,7 +853,7 @@ local function walkStep(r: BasePart, h: Humanoid, goal: Vector3)
 		STALL
 	)
 	if action == "jump" then
-		h.Jump = true
+		PathAgent.jump(h)
 	elseif action == "repath" then
 		computing = false
 		compute(r.Position, goal)
@@ -872,7 +872,7 @@ local function walkStep(r: BasePart, h: Humanoid, goal: Vector3)
 				end
 			end)
 		else
-			h.Jump = true
+			PathAgent.jump(h)
 			computing = false
 			compute(r.Position, goal)
 		end
@@ -1349,7 +1349,9 @@ function NavController.Start()
 		end
 	end)
 	UserInputService.JumpRequest:Connect(function()
-		NavController.StopWalk()
+		if not PathAgent.jumpedItself() then
+			NavController.StopWalk()
+		end
 	end)
 	-- Owner 2026-12-07: a click or a tap on the ground (no enemy there) stops the walk
 	TargetController.OnGroundClick(function()

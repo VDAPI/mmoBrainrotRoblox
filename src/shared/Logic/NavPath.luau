@@ -62,6 +62,16 @@ function NavPath.length(points: { Point }): number
 	return total
 end
 
+-- Whether the path goes a long way round: over `ratio` times the straight line between its ends and `least` studs more.
+function NavPath.detour(points: { Point }, ratio: number, least: number): boolean
+	if #points < 2 then
+		return false
+	end
+	local straight = segmentLength(points[1], points[#points])
+	local length = NavPath.length(points)
+	return length > straight * ratio and length > straight + least
+end
+
 -- Where `position` is along the path. Segments before `fromSegment - 1` are skipped, so a path that loops
 -- back never jumps the player to an earlier part.
 function NavPath.progress(points: { Point }, position: Point, fromSegment: number?): Progress

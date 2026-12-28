@@ -19,6 +19,7 @@ local UserInputService = game:GetService("UserInputService")
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Motion = require(script.Parent.Parent.Parent.Motion)
 local Notify = require(script.Parent.Parent.Parent.Notify)
+local PathAgent = require(script.Parent.Parent.Parent.Parent.Util.PathAgent)
 local PhoneControls = require(ReplicatedStorage.Shared.Logic.PhoneControls)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
@@ -172,6 +173,7 @@ local function JumpButton(scope: Scope): Instance
 	local function start(input: InputObject)
 		holding = input
 		held:set(true)
+		PathAgent.playerJumped()
 		local h = humanoid()
 		if h then
 			h.Jump = true
