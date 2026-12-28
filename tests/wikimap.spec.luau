@@ -192,7 +192,8 @@ T.describe("wikimap: regions on the painted map (2026-12-28)", function()
 		for _, id in Places.REGION_MAPS do
 			local text = files[id]
 			local x0, z0, w, h = Places.frame(id)
-			local image = `<image class="m-painted" href="{WikiMap.pictureUrl(id)}" x="{x0}" y="{z0}" width="{w}" height="{h}"`
+			local image =
+				`<image class="m-painted" href="{WikiMap.pictureUrl(id)}" x="{x0}" y="{z0}" width="{w}" height="{h}"`
 			if not string.find(text, image, 1, true) then
 				error(`{id}: no picture over its frame`)
 			end

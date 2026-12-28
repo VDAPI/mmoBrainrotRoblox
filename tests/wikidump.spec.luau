@@ -535,9 +535,15 @@ T.describe("Wiki export: consistency", function()
 				hits[key] = (hits[key] or 0) + 1
 			end
 		end
-		for _, id in { "unique_grimrok_cleaver", "legend_grimrok_warrior", "sword2h_20", "ring_20", "armor_heavy_20", "wand_20" } do
+		for _, id in
+			{ "unique_grimrok_cleaver", "legend_grimrok_warrior", "sword2h_20", "ring_20", "armor_heavy_20", "wand_20" }
+		do
 			for rarity = 2, 5 do
-				near(`{id} {rarity}`, hits[`{id}:{rarity}`] or 0, DropChance.boss(id, "grimrok", "Warrior", rarity) * 100)
+				near(
+					`{id} {rarity}`,
+					hits[`{id}:{rarity}`] or 0,
+					DropChance.boss(id, "grimrok", "Warrior", rarity) * 100
+				)
 			end
 		end
 		-- an Elite II of the export: the armour stops at Heroic, the rest of the Legendary goes to the other slots
@@ -1043,11 +1049,12 @@ T.describe("Wiki export: items and monsters (S68)", function()
 							local byWeight: { [number]: number } = {}
 							for line, share in byRarity[r.key] do
 								local w = weights[line] or -1
-								T.expect({ baseType, line, math.abs((byWeight[w] or share) - share) <= 0.00001 }).toEqual({
-									baseType,
-									line,
-									true,
-								})
+								T.expect({ baseType, line, math.abs((byWeight[w] or share) - share) <= 0.00001 })
+									.toEqual({
+										baseType,
+										line,
+										true,
+									})
 								byWeight[w] = share
 							end
 						end
