@@ -15,7 +15,7 @@ Każda mapa ma kolor strefy. Kolor widzisz na banerze po wejściu na mapę i prz
 
 ## Przełącznik PvP
 
-Na komputerze przełącznikiem jest krążek przy portrecie postaci. Na telefonie to okrągły przycisk w prawym dolnym rogu, widoczny w żółtej i czerwonej strefie. Skrzyżowane miecze oznaczają PvP włączone, a sama tarcza wyłączone. Przełącznik ma znaczenie tylko w żółtej strefie: w zielonej nikt nie walczy, w czerwonej PvP jest zawsze włączone.
+Na komputerze przełącznikiem jest krążek przy portrecie postaci. Na telefonie to okrągły przycisk w prawym dolnym rogu, widoczny w żółtej i czerwonej strefie. Skrzyżowane miecze oznaczają PvP włączone, a sama tarcza wyłączone. Przełącznik ma znaczenie tylko w żółtej strefie: w zielonej nikt nie walczy, w czerwonej PvP jest włączone dla wszystkich poza postaciami pod tarczą nowicjusza.
 
 - Zmiana stanu trwa <Stat path="mechanics.config.PvpToggleDelay" format="s" />. W tym czasie widzisz odliczanie.
 - Przez <Stat path="mechanics.config.PvpCombatLock" format="s" /> po zadaniu albo otrzymaniu obrażeń od gracza nie wyłączysz PvP.
@@ -23,7 +23,7 @@ Na komputerze przełącznikiem jest krążek przy portrecie postaci. Na telefoni
 
 ## Kto może zaatakować kogo
 
-Grupa i gildia chronią zawsze, niezależnie od strefy. Ochronę gildii może wyłączyć jej przywódca.
+Członkowie grupy nie mogą się atakować w żadnej strefie. Członkowie gildii też nie, chyba że przywódca wyłączy tę ochronę.
 
 <PvpMatrix />
 
@@ -34,7 +34,7 @@ Te zasady działają też w czerwonej strefie. Nie dotyczą pojedynków ani aren
 - **Różnica poziomów.** Nie zaatakujesz gracza słabszego o <Stat path="mechanics.pvpProtection.gap" /> poziomów albo więcej, chyba że sam cię uderzył w ciągu ostatnich <Stat path="mechanics.pvpProtection.provokeSeconds" format="s" />. W czerwonej strefie gracze, których dzieli <Stat path="mechanics.pvpProtection.redGap" /> poziomów albo więcej, nie walczą ze sobą wcale.
 - **Tarcza nowicjusza.** Postać poniżej <Stat path="mechanics.pvpProtection.noviceLevel" />. poziomu nie walczy z graczami i nikt jej nie zaatakuje, także w jaskini. Tarczę możesz zdjąć wcześniej, klikając jej ikonę, ale tego nie da się cofnąć.
 - **Zielona strefa.** Stojąc w niej, nikogo nie zaatakujesz, nawet gdy cel stoi poza nią.
-- **Boss świata.** W jego kręgu gracze nie walczą ze sobą.
+- **Boss świata.** W kręgu nikt nie walczy z graczami, dopóki trwa walka z bossem i chwilę po niej. W przedsionku przed kręgiem PvP nie działa nigdy.
 
 ## Walka z graczem
 
@@ -73,4 +73,16 @@ Kliknij gracza prawym przyciskiem i wybierz „Wyzwij na pojedynek”.
 
 Tytuły zdobywasz za poziom, wątek główny, pojedynki i walkę z graczami. Wybrany tytuł widać nad twoją głową.
 
-<TitleTable kinds={["level", "mainDone", "duelsWon", "pvpKills"]} />
+<TitleTable kinds={["duelsWon", "pvpKills"]} />
+
+<More title="Tytuły za poziom i wątek główny">
+
+<TitleTable kinds={["level", "mainDone"]} />
+
+</More>
+
+## Co dalej
+
+- <Link to="guides" id="pvp-zones">Poradnik: strefy PvP</Link>
+- <Link to="mechanics" id="arena">Arena rankingowa</Link>
+- <Link to="mechanics" id="bloodMoon">Krwawy Księżyc</Link>

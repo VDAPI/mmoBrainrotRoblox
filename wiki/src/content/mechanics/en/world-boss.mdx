@@ -31,6 +31,10 @@ The boss stays until slain, at most <Stat path="bosses.world[hrimvald].timeLimit
 
 Hrimvald's health follows the number of fighters: a smaller group has less of it to beat down. He has no level lock: anyone may hit him. He is best fought by <Stat path="bosses.world[hrimvald].players.0" /> to <Stat path="bosses.world[hrimvald].players.1" /> people. He has three phases; from the second his helpers join in, and in the third he strikes faster.
 
+Most of his blows you run from, and three need the whole group to work together.
+
+<More title="His blows and how to dodge them">
+
 Most of his blows are things you run from:
 
 - **Boulder** flies in an arc at one player; its shadow and the circle on the ground show where it lands.
@@ -47,6 +51,8 @@ Three blows need teamwork:
 - **Shattering Stone** has a golden circle. Stand in it together, because everyone inside shares the blow.
 - **Frost Brand** (from the second phase) falls on a chosen player. If it is you, walk away from the others.
 - **Endless Winter** (from the second phase) is a long spell. Only your joint damage breaks it.
+
+</More>
 
 After <Stat path="bosses.world[hrimvald].enrageAfter" format="min" /> of fighting Hrimvald flies into a rage and every blow hits harder. A big group usually beats him well before that.
 
@@ -72,9 +78,11 @@ Below the item's own level you get Hrimvald's Seal in its place. You exchange it
 
 The chance is <Stat path="bosses.world[hrimvald].reward.named.chance" format="frac" /> times the contribution multiplier. Each rewarded fight without one of Hrimvald's items raises it by <Stat path="bosses.world[hrimvald].reward.named.step" format="frac" />, and after <Stat path="bosses.world[hrimvald].reward.named.pityAt" /> such fights the item is certain. With an average contribution it drops about once every <Stat path="bosses.world[hrimvald].reward.named.expectedFights" /> fights.
 
-## When you are gone
+<More title="When you are gone">
 
 If you earned the contribution but left the game or switched characters before the end, the reward comes by mail to that character. The item, materials and gold are in the letter, and the experience and the counter towards the sure item apply when that character first opens the mailbox. One parcel per account and occurrence, across all servers.
+
+</More>
 
 ## What next
 

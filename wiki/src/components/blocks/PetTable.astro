@@ -41,7 +41,7 @@ const what = (id: string, skill: 1 | 2) =>
           <strong class="nm">{name(p.name, lang)}</strong>
           <span class="sub">{category(p.category)}</span>
           {p.bonuses.map((b) => <span class="row">{statName(b.stat)}: <strong>{b.from === b.to ? `${n(b.to)}%` : `${n(b.from)}% → ${n(b.to)}%`}</strong></span>)}
-          {p.free && <span class="free">{t(lang, "block.pet.free")} {quoted(name(p.free.name, lang), lang)}: {name(p.free.desc, lang).split(/ (?:Nagroda|Reward): /)[0]}</span>}
+          {p.free && <span class="free">{`${t(lang, "block.pet.free")} ${quoted(name(p.free.name, lang), lang)}: ${name(p.free.desc, lang).split(/ (?:Nagroda|Reward): /)[0]}`}</span>}
         </div>
       </li>
     ))}

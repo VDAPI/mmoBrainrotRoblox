@@ -4,12 +4,12 @@
 import type { Lang } from "../../i18n/routes";
 import { statName, statValue } from "../../lib/blocks";
 import { load, rarities } from "../../lib/data";
-import { name, t, type Key } from "../../lib/i18n";
+import { name, neuter, t, type Key } from "../../lib/i18n";
 import { sectionHref } from "../../lib/sections";
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const file = load("blessings");
 const order = rarities().map((r) => r.key).filter((k) => file.blessings.some((b) => b.rarity === k));
-const rarityName = (k: string) => name(rarities().find((r) => r.key === k)?.name, lang);
+const rarityName = (k: string) => neuter(name(rarities().find((r) => r.key === k)?.name, lang), lang);
 const of = (line: string, rarity: string) => file.blessings.find((b) => b.line === line && b.rarity === rarity);
 const prevStats = (line: string, i: number) => (i > 0 ? Object.keys(of(line, order[i - 1])?.stats ?? {}) : []);
 ---

@@ -454,7 +454,7 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
 .vw-ref { display: inline; font-weight: 700; }
 .vw-ref--item { color: var(--ref-c, var(--vw-text)); }
 .vw-ref--item > a { color: inherit; }
-.vw-ref .vw-item-icon { display: inline-flex; vertical-align: -5px; margin-right: 6px; }
+.vw-ref .vw-item-icon { display: inline-flex; vertical-align: -7px; margin-right: 6px; background: radial-gradient(#59616f, #2c313c); }
 .vw-ref__meta, .vw-ref__n { font-weight: 400; color: var(--vw-text-muted); }
 .vw-scroll { position: relative; max-width: 100%; overflow-x: auto; } /* S44: relative keeps .vw-sr captions inside */
 /* a table wider than the page fades at its right edge until it is scrolled to the end */

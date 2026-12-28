@@ -15,7 +15,7 @@ Every map has a zone colour. You see it on the banner when you enter a map and n
 
 ## The PvP toggle
 
-On a computer the toggle is the disc by your character's portrait. On a phone it is a round button in the bottom right corner, shown in yellow and red zones. Crossed swords mean PvP is on, a lone shield means it is off. It only matters in yellow zones: nobody fights in green zones, and in red ones PvP is always on.
+On a computer the toggle is the disc by your character's portrait. On a phone it is a round button in the bottom right corner, shown in yellow and red zones. Crossed swords mean PvP is on, a lone shield means it is off. It only matters in yellow zones: nobody fights in green zones, and in red ones PvP is on for everyone except characters under the novice shield.
 
 - Switching takes <Stat path="mechanics.config.PvpToggleDelay" format="s" />. You see a countdown meanwhile.
 - For <Stat path="mechanics.config.PvpCombatLock" format="s" /> after you deal or take damage from a player you cannot turn PvP off.
@@ -23,7 +23,7 @@ On a computer the toggle is the disc by your character's portrait. On a phone it
 
 ## Who can attack whom
 
-Your party and your guild are always protected, whatever the zone. A guild leader can turn the guild protection off.
+Party members cannot attack each other in any zone. Neither can guild members, unless the guild leader turns that protection off.
 
 <PvpMatrix />
 
@@ -34,7 +34,7 @@ These rules hold in red zones too. They do not apply to duels or the arena.
 - **Level gap.** You cannot attack a player <Stat path="mechanics.pvpProtection.gap" /> or more levels below you, unless they hit you within the last <Stat path="mechanics.pvpProtection.provokeSeconds" format="s" />. In a red zone players <Stat path="mechanics.pvpProtection.redGap" /> or more levels apart do not fight each other at all.
 - **Novice shield.** A character below level <Stat path="mechanics.pvpProtection.noviceLevel" /> does not fight players and nobody can attack it, in caves either. You can drop the shield early by clicking its icon, but this cannot be undone.
 - **Green zone.** While you stand in one you cannot attack anyone, even a target outside it.
-- **World boss.** Players do not fight each other inside its circle.
+- **World boss.** Nobody fights players in the circle while the boss fight lasts and for a moment after it. In the vestibule before the circle PvP is always off.
 
 ## Fighting a player
 
@@ -73,4 +73,16 @@ Right-click a player and pick "Challenge to a duel".
 
 Titles come from your level, the main story, duels and fights with players. The title you pick shows above your head.
 
-<TitleTable kinds={["level", "mainDone", "duelsWon", "pvpKills"]} />
+<TitleTable kinds={["duelsWon", "pvpKills"]} />
+
+<More title="Titles for your level and the main story">
+
+<TitleTable kinds={["level", "mainDone"]} />
+
+</More>
+
+## What next
+
+- <Link to="guides" id="pvp-zones">Guide: PvP zones</Link>
+- <Link to="mechanics" id="arena">The ranked arena</Link>
+- <Link to="mechanics" id="bloodMoon">Blood Moon</Link>

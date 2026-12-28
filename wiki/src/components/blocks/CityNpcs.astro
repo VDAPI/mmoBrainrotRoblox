@@ -20,8 +20,8 @@ const groups = CITY_GROUPS.map((id) => ({ id, list: npcs.filter((n) => cityGroup
 ---
 <div class="folk">
   {groups.map((g) => (
-    <section aria-labelledby={`folk-${g.id}`}>
-      <h3 class="vw-h3" id={`folk-${g.id}`}>{t(lang, `city.group.${g.id}` as Key)}</h3>
+    <details class="vw-fold group" open>
+      <summary><h3 id={`folk-${g.id}`}>{t(lang, `city.group.${g.id}` as Key)}</h3><span class="meta">{g.list.length}</span></summary>
       <div class="grid">
         {g.img && (
           <figure class="place">
@@ -36,6 +36,7 @@ const groups = CITY_GROUPS.map((id) => ({ id, list: npcs.filter((n) => cityGroup
           return (
             <article class="vw-npc" id={`npc-${n.id}`}>
               <h4 class="who">{npcLabel(n.id, lang)}</h4>
+              <p class="foot">{where && <span>{where}</span>}<a href={mapHref(lang, mapLinkFor(n.id))} aria-label={`${t(lang, "city.onMap")}: ${npcLabel(n.id, lang)}`}>{t(lang, "city.onMap")} ›</a></p>
               {does.length > 0 && <p class="does">{does.map((s) => <span><ArtIcon kind="service" id={s} size={16} />{(name(services[s], lang) || s).replace(/ ›$/, "")}</span>)}</p>}
               {does.length === 0 && gives.length === 0 && <p class="does">{t(lang, quests.some((q) => q.turnIn === n.id) ? "city.ends" : "city.talk")}</p>}
               {gives.length > 0 && (
@@ -47,17 +48,22 @@ const groups = CITY_GROUPS.map((id) => ({ id, list: npcs.filter((n) => cityGroup
                   })}</ul>
                 </details>
               )}
-              <p class="foot">{where && <span>{where}</span>}<a href={mapHref(lang, mapLinkFor(n.id))} aria-label={`${t(lang, "city.onMap")}: ${npcLabel(n.id, lang)}`}>{t(lang, "city.onMap")} ›</a></p>
             </article>
           );
         })}
       </div>
-    </section>
+    </details>
   ))}
 </div>
+<script is:inline>
+  // a phone starts with the groups folded; it runs while the page is read, so nothing jumps
+  if (matchMedia("(max-width: 767px)").matches) for (const g of document.querySelectorAll(".folk > details")) g.open = false;
+</script>
 <style>
   .folk { margin-bottom: 24px; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+  .group { margin-bottom: 14px; }
+  .group h3 { margin: 0; font: inherit; color: inherit; }
+  .grid { padding: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
   .place { position: relative; margin: 0; min-height: 120px; border: 1px solid var(--vw-border); overflow: hidden; }
   .place img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .place figcaption { position: absolute; inset: auto 0 0; padding: 14px 12px 6px; font-size: 14px; font-weight: 700; color: #f4ead2; background: linear-gradient(transparent, rgba(12,14,18,.9) 60%); }
@@ -66,9 +72,9 @@ const groups = CITY_GROUPS.map((id) => ({ id, list: npcs.filter((n) => cityGroup
   .who { margin: 0; font: 800 17px/1.25 var(--vw-font-ui); color: var(--vw-text); }
   .does { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
   .does span { display: inline-flex; align-items: center; gap: 6px; }
-  summary { min-height: 28px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--vw-gold); }
-  details ul { margin: 0; padding-left: 18px; }
-  .foot { margin: auto 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 14px; color: var(--vw-text-muted); }
+  .vw-npc summary { min-height: 28px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--vw-gold); }
+  .vw-npc ul { margin: 0; padding-left: 18px; }
+  .foot { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 14px; color: var(--vw-text-muted); }
   @media (max-width: 1023px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 767px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; } .place { min-height: 0; aspect-ratio: 21 / 9; } summary, .foot a { min-height: var(--vw-touch); display: inline-flex; align-items: center; } .foot { align-items: center; } }
+  @media (max-width: 767px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; } .place { min-height: 0; aspect-ratio: 21 / 9; } .vw-npc summary, .foot a { min-height: var(--vw-touch); display: inline-flex; align-items: center; } .foot { align-items: center; flex-wrap: nowrap; margin: -8px 0; } .foot a { flex-shrink: 0; } }
 </style>

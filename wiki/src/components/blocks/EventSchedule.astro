@@ -5,7 +5,7 @@
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
-import { name, t, type Key } from "../../lib/i18n";
+import { name, neuter, t, type Key } from "../../lib/i18n";
 interface Props {
   event: "bloodMoon" | "tourney";
 }
@@ -22,7 +22,7 @@ const placeText = (r: Reward) =>
 const parts = (r: Reward): string[] => {
   const out: string[] = [];
   if (r.tokens !== undefined) out.push(t(lang, "sched.reward.tokens", { n: r.tokens }));
-  if (r.blessing) out.push(t(lang, "sched.reward.blessing", { rarity: name(r.blessing, lang) }));
+  if (r.blessing) out.push(t(lang, "sched.reward.blessing", { rarity: neuter(name(r.blessing, lang), lang) }));
   if (r.title) out.push(t(lang, "sched.reward.title", { title: name(r.title, lang), n: r.titleDays ?? 0 }));
   if (r.frame) out.push(name(r.frame, lang));
   if (r.aura) out.push(name(r.aura, lang));

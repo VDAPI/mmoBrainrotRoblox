@@ -17,6 +17,9 @@ export function t(lang: Lang, key: Key, args?: Record<string, string | number>):
 }
 
 /** A game text { pl, en } in a language. */
+/** A rarity as an adjective of a neuter noun ("błogosławieństwo": Zwykłe, Heroiczne); English has one form. */
+export const neuter = (rarity: string, lang: Lang): string => (lang === "pl" ? rarity.replace(/y$/, "e") : rarity);
+
 export function name(value: { pl: string; en: string } | undefined | null, lang: Lang): string {
   return value ? value[lang] : "";
 }

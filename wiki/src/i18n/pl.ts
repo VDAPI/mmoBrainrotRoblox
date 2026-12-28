@@ -1103,6 +1103,8 @@ export const pl = {
   "quests.mainText": "Wątek główny idzie po kolei. Zadanie możesz przyjąć, gdy masz najwyżej {slack} poziomy mniej niż jego poziom.",
   "quests.sideText": "Zadania poboczne dają mieszkańcy miasta i okolic. Naraz możesz mieć najwyżej {max} aktywnych. Ostatnie zadanie wątku pozwala wybrać jeden z {n} przedmiotów dla twojej klasy.",
   "quests.dailyLevel": "Poziom postaci",
+  "quests.levelShared": "Cele dla poziomu",
+  "quests.levelChange": "Zmień poziom",
   "quests.dailyRewards": "Nagrody według poziomu",
   "quests.from": "Od: {from} → Oddaj: {to}",
   "quests.turnInTo": "oddaj: {to}",
@@ -1255,7 +1257,8 @@ export const pl = {
   "block.up.stay": "bez zmian",
   // 2026-12-28: starts of the events, the wagon stops, the Wanderer's Calendar
   "clock.bossWhen": "co {days} dni, o {time}",
-  "clock.zone": "Godziny startów w czasie polskim. Najbliższy start pokazujemy w czasie twojego urządzenia.",
+  "clock.yours": "u ciebie",
+  "clock.polish": "czasu polskiego",
   "travel.caption": "Przystanki wozu i zadania, które je otwierają",
   "travel.stop": "Przystanek",
   "travel.level": "Poziom zadania",

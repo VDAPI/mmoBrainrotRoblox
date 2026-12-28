@@ -9418,3 +9418,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   broń klasowa bossa jest na wiki tylko Legendarna, a strona przedmiotu otwiera się na najwyższej rzadkości, którą da się zdobyć.
 - WIKI (2026-12-28, runda 4, mechaniki i poradniki): tabele szersze niż artykuł (wędki, łowiska, błogosławieństwa, umiejętności gildii)
   są kartami `.vw-dcards`; lista aktualizacji pokazuje 5 najnowszych, reszta jest w „Starsze aktualizacje”; `calendar.json` podaje mikstury i esencje jako `[min, max]`.
+- WIKI (2026-12-28, runda 5, mechaniki i poradniki): rzadkość błogosławieństwa odmienia się przez `neuter` (`lib/i18n.ts`: Zwykłe, Heroiczne);
+  strona zleceń ma jeden wybór poziomu dla obu list; grupy mieszkańców miasta są na telefonie zwinięte, a `#npc-<id>` otwiera swoją.

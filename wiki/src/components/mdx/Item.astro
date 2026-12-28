@@ -1,5 +1,5 @@
 ---
-// <Item id="scroll_protection" n={3} />: icon 20 px + name in the rarity text colour, link to the item page.
+// <Item id="scroll_protection" n={3} />: icon 26 px + name in the rarity text colour, link to the item page.
 import ItemIcon from "../ItemIcon.svelte";
 import type { Lang } from "../../i18n/routes";
 import { getItem } from "../../lib/data";
@@ -19,4 +19,4 @@ const r = rarity ?? ref.rarity;
 const link = sectionHref(lang, "items", id);
 const label = name(ref.name, lang);
 ---
-<span class="vw-ref vw-ref--item" style={`--ref-c: var(--vw-r-${r}-text)`}><ItemIcon glyph={ref.glyph} color={ref.color} rarity={r} size={20} src={ref.icon} alt="" />{link ? <a href={link}>{label}</a> : <span>{label}</span>}{n !== undefined && <span class="vw-ref__n"> ×{n}</span>}</span>
+<span class="vw-ref vw-ref--item" style={`--ref-c: var(--vw-r-${r}-text)`}><ItemIcon glyph={ref.glyph} color={ref.color} rarity={r} size={26} src={ref.icon} alt="" />{link ? <a href={link}>{label}</a> : <span>{label}</span>}{n !== undefined && <span class="vw-ref__n"> ×{n}</span>}</span>
