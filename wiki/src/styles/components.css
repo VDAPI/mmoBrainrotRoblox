@@ -511,9 +511,20 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
 .vw-chart .bar { fill: var(--vw-text-muted); }
 .vw-chart .bar--up { fill: var(--vw-success); }
 .vw-chart .bar--down { fill: var(--vw-danger); }
-@media (max-width: 767px) { .vw-chart { padding: 12px; } .vw-chart svg { min-width: 520px; } .vw-chart .tick, .vw-chart .region, .vw-chart .mark { font-size: 15px; } }
+@media (max-width: 767px) { .vw-chart { padding: 12px; } .vw-chart .tick, .vw-chart .region, .vw-chart .mark { font-size: 15px; } }
 .vw-chart figcaption { margin-top: 10px; }
+.vw-chart .is-tel { display: none; }
+@media (max-width: 767px) { .vw-chart .is-pc { display: none; } .vw-chart .is-tel { display: block; } }
 .vw-chart__data { margin-top: 10px; }
+/* right-aligned numbers on a desktop; on a phone card they follow their label */
+@media (min-width: 768px) { .vw-table .vw-num { text-align: right; } }
+/* a small grid that stays a table on a phone: every column fits 360 px, the words wrap */
+@media (max-width: 767px) {
+  .vw-table--tight { table-layout: fixed; width: 100%; font-size: 14px; }
+  .vw-table--tight.vw-table--keep th, .vw-table--tight.vw-table--keep td, .vw-table--tight.vw-table--dense th, .vw-table--tight.vw-table--dense td { height: auto; padding: 7px 4px; white-space: normal; line-height: 1.25; overflow-wrap: break-word; }
+  .vw-table--tight.vw-table--keep thead th, .vw-table--tight.vw-table--dense thead th { font-size: 11px; letter-spacing: 0; text-transform: none; vertical-align: bottom; }
+  .vw-table--tight.vw-table--keep tbody th { font-size: 14px; }
+}
 .vw-chart__data summary { min-height: var(--vw-touch); display: flex; align-items: center; cursor: pointer; color: var(--vw-gold); font-weight: 800; font-size: 15px; }
 .vw-blocks-zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .vw-zonecard { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; padding: 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); border-top: 3px solid var(--zc); font-size: 16px; }

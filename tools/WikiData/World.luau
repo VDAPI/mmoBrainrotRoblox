@@ -241,7 +241,8 @@ S.file(
 			consumableCount = "int",
 			offers = arr(rec("WandererOffer", {
 				key = "string",
-				group = "string",
+				group = "string", -- material, consumable, local (one a visit at a camp of `map`) or rare (one a visit)
+				["map?"] = "ref:maps",
 				kind = "string",
 				["item?"] = "ref:items",
 				n = "int",
@@ -253,6 +254,7 @@ S.file(
 				limit = "int",
 				chance = "number", -- weight share within its pool
 			})),
+			rareLegendary = "number", -- chance that the rarity's gear is Legendary
 			dyes = arr(rec("WandererDye", { name = "name", color = "color", color2 = "color" })),
 			dyeGold = "int",
 		}),
@@ -710,7 +712,7 @@ function World.wanderer(ctx: any): any
 		})
 	end
 	local offers = {}
-	local function addPool(pool: { any }, group: string)
+	local function addPool(pool: { any }, group: string, mapId: string?)
 		local total = 0
 		for _, e in pool do
 			total += e.weight
@@ -722,6 +724,7 @@ function World.wanderer(ctx: any): any
 				table.insert(offers, {
 					key = e.key,
 					group = group,
+					map = mapId,
 					kind = e.kind,
 					item = itemId,
 					n = e.n,
@@ -738,6 +741,16 @@ function World.wanderer(ctx: any): any
 	end
 	addPool(W.materials, "material")
 	addPool(W.consumables, "consumable")
+	for _, map in maps do
+		if W.localMaterials[map.map] then
+			addPool(W.localMaterials[map.map], "local", map.map)
+		end
+	end
+	addPool(W.rare, "rare")
+	local rareTotal = 0
+	for _, w in W.gear.rareRarity do
+		rareTotal += w
+	end
 	local Cosmetics = (require :: any)("../../src/shared/Data/Cosmetics")
 	local dyes = {}
 	for _, id in W.dyes do
@@ -771,6 +784,7 @@ function World.wanderer(ctx: any): any
 		offers = offers,
 		dyes = dyes,
 		dyeGold = W.dyePrice,
+		rareLegendary = W.gear.rareRarity[4] / rareTotal,
 	}
 end
 

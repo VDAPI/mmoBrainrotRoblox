@@ -13,7 +13,7 @@ const primary = load("stats").primary;
 const start = (c: (typeof classes)[number], p: string): number => (c.startStats as Record<string, number>)[p] ?? 0;
 ---
 <div class="vw-scroll" tabindex="0">
-  <table class="vw-table vw-table--plain vw-table--keep">
+  <table class="vw-table vw-table--plain vw-table--keep vw-table--tight">
     <caption class="vw-sr">{t(lang, "block.start.caption")}</caption>
     <thead><tr><th scope="col">{t(lang, "block.start.class")}</th>{primary.map((p) => <th scope="col" style="text-align: right">{statName(p, lang)}</th>)}</tr></thead>
     <tbody>

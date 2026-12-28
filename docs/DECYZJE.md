@@ -9436,3 +9436,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28), świat i potwory: mapy krain pokazują nazwane przejścia z `Data/WorldWays` (niebieski kwadrat, klasa `m-pass`), a legenda
   mapy krainy stoi pod mapą, żeby nie zasłaniała znaków.
 - WIKI (2026-12-28): strażnicy kryjówek Elity II są z ich prawdziwych spawnerów, a żywioł bossa z jego ataków.
+- **Wiki, mechaniki i zadania na telefonie (2026-12-28).** Tabele mechanik nie przewijają się w bok: karty z `data-label` albo `vw-table--tight`; wykresy EXP mają osobny rysunek na telefon (`is-pc` / `is-tel`). `ui-icons.mjs` ma rodzaje `map` (symbole mapy) i `pass` (przepustki).
+- **Wiki, strona zadania:** mapka pokazuje bramę lochu bossa, potem miejsce celu, potem punkt (eskorta, obrona, ślad); na telefonie „Zleca / Oddajesz” są tuż pod tytułem.

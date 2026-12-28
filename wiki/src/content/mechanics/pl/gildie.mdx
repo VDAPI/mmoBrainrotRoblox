@@ -15,7 +15,9 @@ tags: [Gracze, Skarbiec]
 
 ## Założenie
 
-Gildię zakładasz u <Npc id="guildmaster" />. Potrzebujesz poziomu <Stat path="mechanics.guild.rules.createLevel" /> i <Stat path="mechanics.guild.rules.createCost" format="gold" />.
+<Pic src="/img/city/ratusz-1000.webp" alt="Ratusz w mieście" side />
+
+Gildię zakłada <Npc id="guildmaster" />. Potrzebujesz poziomu <Stat path="mechanics.guild.rules.createLevel" /> i <Stat path="mechanics.guild.rules.createCost" format="gold" />.
 
 - Nazwa: od <Stat path="mechanics.guild.rules.nameMin" /> do <Stat path="mechanics.guild.rules.nameMax" /> znaków, unikalna.
 - Tag: od <Stat path="mechanics.guild.rules.tagMin" /> do <Stat path="mechanics.guild.rules.tagMax" /> wielkich liter albo cyfr. Widać go nad głową każdego członka.
@@ -61,7 +63,7 @@ Skarbiec ma dwie części. Do Kasy gildii złoto wpłaca każdy, a wypłaty maj�
 
 ## Umiejętności
 
-Za złoto ze skarbca kupuje się umiejętności gildii, każdą do poziomu <Stat path="mechanics.guild.maxLevel" />. Kolejne poziomy czekają na poziom gildii. Premie działają na wszystkich członków, także na tych, którzy dołączą później.
+Za złoto ze skarbca kupuje się umiejętności gildii, każdą do poziomu <Stat path="mechanics.guild.maxLevel" />, a Rozbudowę do <Stat path="mechanics.guild.skills[expansion].max" />. Kolejne poziomy czekają na poziom gildii. Premie działają na wszystkich członków, także na tych, którzy dołączą później.
 
 <GuildSkillsTable />
 
@@ -69,7 +71,9 @@ Na start gildia ma <Stat path="mechanics.guild.rules.baseMembers" /> miejsc. Roz
 
 ## Uczty
 
-Z Kasy gildii można też wyprawić ucztę. Daje ona premię każdemu członkowi na każdym serwerze, dopóki trwa: Uczta Łowców więcej doświadczenia, Uczta Kupców więcej złota z potworów, a Uczta Szczęścia większą szansę na przedmiot. Naraz trwa jedna uczta każdego rodzaju, a otwiera je poziom gildii.
+Z Kasy gildii można wyprawić ucztę. Premię dostaje każdy członek, na każdym serwerze. Naraz trwa jedna uczta każdego rodzaju.
+
+<GuildFeasts />
 
 ## Sztandar
 

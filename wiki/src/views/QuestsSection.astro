@@ -15,10 +15,11 @@ import Crumbs from "../components/Crumbs.astro";
 import ItemIcon from "../components/ItemIcon.svelte";
 import ItemTooltip from "../components/ItemTooltip.svelte";
 import MiniMap from "../components/MiniMap.astro";
+import MonsterImage from "../components/MonsterImage.astro";
 import RarityBadge from "../components/RarityBadge.svelte";
 import SectionTitle from "../components/SectionTitle.astro";
 import ZoneBadge from "../components/ZoneBadge.astro";
-import type { MainQuest, QuestReward, SideQuest } from "../data/types";
+import type { MainQuest, QuestObjective, QuestReward, SideQuest } from "../data/types";
 import { href, type Lang } from "../i18n/routes";
 import { artFor } from "../lib/art";
 import { getItem, load, rarityOf } from "../lib/data";
@@ -63,12 +64,31 @@ const q: MainQuest | SideQuest | undefined = found?.q;
 const side = found?.kind === "side" ? (found.q as SideQuest) : undefined;
 const region = q ? questRegion(q) : "city";
 const near = q ? neighboursOf(q.id) : {};
+// The map shows where to go: the gate of the boss's dungeon, else the first placed objective, else a point of the quest
+// (an escort's end, a wave defence, a track of its land).
+const bossGoal = q?.objectives.find((o) => o.boss);
+const gate = bossGoal ? load("portals").portals.find((p) => p.kind === "dungeon" && p.target === bossGoal.where?.map) : undefined;
+const pointOf = (o: QuestObjective): { map: string; x: number; z: number } | undefined => {
+  if (o.map && o.x !== undefined && o.z !== undefined) return { map: o.map, x: o.x, z: o.z };
+  const anchor = o.anchor ?? o.anchors?.[0];
+  if (!anchor) return undefined;
+  for (const [map, m] of Object.entries(load("areas").maps)) {
+    const a = m.questAnchors.find((x) => x.id === anchor);
+    if (a) return { map, x: a.x, z: a.z };
+  }
+  return undefined;
+};
+const spot = q?.objectives.map(pointOf).find((p) => p && ["city", "region"].includes(getMapInfo(p.map)?.kind ?? ""));
 const placed = q?.objectives.find((o) => o.where && (getMapInfo(regionOfMap(o.where.cave ?? o.where.map) ?? "")?.kind === "region" || getMapInfo(o.where.map)?.kind === "city"));
-const mini = placed?.where
+const mini = gate
+  ? { map: regionOfMap(gate.map)!, highlight: { caves: [gate.map] } }
+  : placed?.where
   ? placed.where.cave
     ? { map: regionOfMap(placed.where.cave)!, highlight: { caves: [placed.where.cave] } }
     : { map: placed.where.map, highlight: placed.where.area ? { areas: [placed.where.area] } : placed.where.npc ? { npcs: [placed.where.npc] } : {} }
-  : undefined;
+  : spot
+    ? { map: spot.map, highlight: { point: { x: spot.x, z: spot.z } } }
+    : undefined;
 const miniOk = mini && ["city", "region"].includes(getMapInfo(mini.map)?.kind ?? "");
 const choiceRarity = side?.reward.choice ? file.sideChoice.rarity[side.reward.choice] : undefined;
 const story: { title: string; texts: string[] }[] = q
@@ -94,9 +114,12 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
       <Crumbs items={[...crumbsBase, { label: name(q.title, lang) }]} />
       <div class="layout">
         <aside class="side">
+          {bossGoal?.boss && (
+            <a class="boss desktop" href={sectionHref(lang, "bosses", bossGoal.boss) ?? undefined}><MonsterImage id={bossGoal.boss} kind="boss" stage="portrait" alt={bossName(bossGoal.boss)} eager /></a>
+          )}
           <dl class="facts">
-            <div><dt>{t(lang, "quests.kind")}</dt><dd>{side ? t(lang, "quests.side") : t(lang, "quests.main")}</dd></div>
-            <div><dt>{t(lang, "quests.level")}</dt><dd>{q.level}</dd></div>
+            <div class="dup"><dt>{t(lang, "quests.kind")}</dt><dd>{side ? t(lang, "quests.side") : t(lang, "quests.main")}</dd></div>
+            <div class="dup"><dt>{t(lang, "quests.level")}</dt><dd>{q.level}</dd></div>
             <div><dt>{t(lang, "quests.availableFrom")}</dt><dd>{t(lang, "level", { level: minLevel })}</dd></div>
             <div><dt>{t(lang, "quests.giver")}</dt><dd>{(() => { const n = npcCell(q.giver); return n.href ? <a href={n.href}>{n.label}</a> : n.label; })()}</dd></div>
             <div><dt>{t(lang, "quests.turnIn")}</dt><dd>{(() => { const n = npcCell(q.turnIn); return n.href ? <a href={n.href}>{n.label}</a> : n.label; })()}</dd></div>
@@ -118,6 +141,10 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
             <span class="vw-chip vw-chip--static">{t(lang, "level", { level: q.level })}</span>
             <ZoneBadge zone={zoneOf(region)} lang={lang} />
           </div>
+
+          {bossGoal?.boss && (
+            <a class="boss mobile" href={sectionHref(lang, "bosses", bossGoal.boss) ?? undefined}><MonsterImage id={bossGoal.boss} kind="boss" stage="portrait" alt={bossName(bossGoal.boss)} /></a>
+          )}
 
           <section aria-labelledby="goals">
             <SectionTitle id="goals">{t(lang, "quests.objectives")}</SectionTitle>
@@ -431,6 +458,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   .link strong { font-size: 17px; }
   .next { text-align: right; grid-column: 2; }
   .mobile { display: none; }
+  .boss { width: 100%; max-width: 280px; margin: 0 auto; }
   .qgroup { margin-bottom: 28px; }
   .ghead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .qbody { padding: 14px 16px; }
@@ -465,12 +493,20 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   }
   @media (max-width: 767px) {
     .page { padding-top: 16px; }
-    .layout { display: flex; flex-direction: column-reverse; align-items: stretch; }
+    /* the facts (who gives it, who takes it) stand right under the badges */
+    .layout { display: flex; flex-direction: column; align-items: stretch; gap: 28px; }
+    .side, .main { display: contents; }
+    .kicker, .title, .badges { order: 1; }
+    .facts { order: 2; }
+    .facts .dup { display: none; }
+    .main > .boss { order: 3; max-width: 220px; }
+    .main > section, .main > .mini, .chain { order: 4; }
     .bossq tr { grid-template-columns: 72px minmax(0, 1fr); }
     .bossq th, .bossq td:last-child { grid-column: 1 / -1; }
-    .main { gap: 28px; }
     .kicker { margin-bottom: -20px; }
-    .title { margin-bottom: -8px; }
+    .title { margin-bottom: -12px; }
+    .badges { margin-bottom: -10px; }
+    .desktop { display: none !important; }
     .facts div { grid-template-columns: 120px 1fr; }
     .vw-quest { min-height: 52px; padding: 8px 12px; gap: 10px; }
     .qm { display: none; }

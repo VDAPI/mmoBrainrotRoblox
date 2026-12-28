@@ -1,9 +1,10 @@
 ---
 // The wandering merchant (WIKI-3, S159w): shops.json `wanderer`. `part` = "schedule" (arrival times in UTC and in
 // Polish winter / summer time, the stay, the warnings), "places" (the maps he may visit with their chance,
-// the camps and squares) or "stock" (the gear by rarity, the materials and supplies he may bring, the caravan
-// dyes). Prices in gold or Hunter's Marks only; the game rolls the stock for every visit.
+// the camps and squares) or "stock" (the gear by rarity, the materials and supplies he may bring, the local
+// materials of the lands, the rarity of a stop and the caravan dyes). Prices in gold or Hunter's Marks only; the game rolls the stock for every visit.
 import ItemIcon from "../ItemIcon.svelte";
+import Item from "../mdx/Item.astro";
 import type { Lang } from "../../i18n/routes";
 import { getItem, getMap, load, rarities } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
@@ -31,9 +32,16 @@ const offerName = (o: Offer) => {
   return t(lang, `block.wand.offer.${o.key}` as Key);
 };
 const groups = ["material", "consumable"] as const;
+const L = (key: string) => t(lang, `block.wand.${key}` as Key);
+// what a stop's rarity can be: better gear, an item or a dye
+const rareName = (o: Offer) => (o.kind === "item" ? null : t(lang, `block.wand.rare.${o.kind}` as Key, { pct: formatChance(w?.rareLegendary ?? 0, lang) }));
+const rarePrice = (o: Offer) => {
+  if (o.kind !== "gear") return priceText(o);
+  return (w?.gear.rarities ?? []).map((x) => (x.marks !== undefined ? t(lang, "block.wand.marks", { n: n(x.marks) }) : t(lang, "block.wand.goldPerItemLevel", { n: n(x.goldPerLevel ?? 0) }))).join(" / ");
+};
 ---
 {w && part === "schedule" && (
-  <table class="vw-table vw-table--plain">
+  <table class="vw-table vw-table--plain vw-table--keep vw-table--tight">
     <caption class="vw-sr">{t(lang, "block.wand.schedule")}</caption>
     <thead><tr><th scope="col">{t(lang, "block.wand.utc")}</th><th scope="col">{t(lang, "block.wand.plWinter")}</th><th scope="col">{t(lang, "block.wand.plSummer")}</th></tr></thead>
     <tbody>
@@ -52,8 +60,8 @@ const groups = ["material", "consumable"] as const;
         {w.maps.map((m) => (
           <tr>
             <th scope="row">{name(getMap(m.map)?.name, lang) || m.map}</th>
-            <td style="text-align: right">{formatChance(m.chance, lang)}</td>
-            <td>{w.spots.filter((s) => s.map === m.map).map((s) => name(s.name, lang)).join(", ")}</td>
+            <td class="vw-num" data-label={L("chance")}>{formatChance(m.chance, lang)}</td>
+            <td class="wide">{w.spots.filter((s) => s.map === m.map).map((s) => name(s.name, lang)).join(", ")}</td>
           </tr>
         ))}
       </tbody>
@@ -70,8 +78,8 @@ const groups = ["material", "consumable"] as const;
         {w.gear.rarities.map((r) => (
           <tr>
             <th scope="row"><span style={`color: var(--vw-r-${r.rarity}-text)`}>{rarityName(r.rarity)}</span></th>
-            <td style="text-align: right">{formatChance(r.chance, lang)}</td>
-            <td style="text-align: right">{r.marks !== undefined ? t(lang, "block.wand.marks", { n: n(r.marks) }) : t(lang, "block.wand.goldPerItemLevel", { n: n(r.goldPerLevel ?? 0) })}</td>
+            <td class="vw-num" data-label={L("chance")}>{formatChance(r.chance, lang)}</td>
+            <td class="vw-num" data-label={L("price")}>{r.marks !== undefined ? t(lang, "block.wand.marks", { n: n(r.marks) }) : t(lang, "block.wand.goldPerItemLevel", { n: n(r.goldPerLevel ?? 0) })}</td>
           </tr>
         ))}
       </tbody>
@@ -79,8 +87,7 @@ const groups = ["material", "consumable"] as const;
     {groups.map((g) => (
       <>
         <h3 class="vw-h3">{t(lang, `block.wand.group.${g}` as Key, { n: g === "material" ? w.materialCount : w.consumableCount })}</h3>
-        <div class="vw-scroll" tabindex="0">
-          <table class="vw-table vw-table--plain vw-table--keep">
+          <table class="vw-table vw-table--plain goods">
             <caption class="vw-sr">{t(lang, `block.wand.group.${g}` as Key, { n: g === "material" ? w.materialCount : w.consumableCount })}</caption>
             <thead><tr><th scope="col">{t(lang, "block.wand.offer")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.price")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.from")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.limit")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.chance")}</th></tr></thead>
             <tbody>
@@ -90,23 +97,52 @@ const groups = ["material", "consumable"] as const;
                 const ih = o.item ? itemHref(lang, o.item) : null;
                 return (
                   <tr>
-                    <th scope="row" class="offer">
+                    <th scope="row"><span class="offer">
                       {item && <ItemIcon glyph={item.glyph} color={item.color} rarity={rar} size={24} src={iconFor(item.id)} />}
                       {ih ? <a href={ih}>{offerName(o)}</a> : <span>{offerName(o)}</span>} ×{n(o.n)}
-                    </th>
-                    <td style="text-align: right">{priceText(o)}</td>
-                    <td style="text-align: right">{n(o.minLevel)}</td>
-                    <td style="text-align: right">{n(o.limit)}</td>
-                    <td style="text-align: right">{formatChance(o.chance, lang)}</td>
+                    </span></th>
+                    <td class="vw-num" data-label={L("price")}>{priceText(o)}</td>
+                    <td class="vw-num" data-label={L("from")}>{n(o.minLevel)}</td>
+                    <td class="vw-num" data-label={L("limit")}>{n(o.limit)}</td>
+                    <td class="vw-num" data-label={L("chance")}>{formatChance(o.chance, lang)}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-        </div>
       </>
     ))}
+    <h3 class="vw-h3">{t(lang, "block.wand.local")}</h3>
+    <table class="vw-table vw-table--plain">
+      <caption class="vw-sr">{t(lang, "block.wand.local")}</caption>
+      <thead><tr><th scope="col">{t(lang, "block.wand.offer")}</th><th scope="col">{t(lang, "block.wand.map")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.price")}</th></tr></thead>
+      <tbody>
+        {w.offers.filter((o) => o.group === "local").map((o) => (
+          <tr>
+            <th scope="row"><Item id={o.item!} /> ×{n(o.n)}</th>
+            <td>{name(getMap(o.map ?? "")?.name, lang)}</td>
+            <td class="vw-num">{priceText(o)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h3 class="vw-h3">{t(lang, "block.wand.rare")}</h3>
+    <table class="vw-table vw-table--plain goods">
+      <caption class="vw-sr">{t(lang, "block.wand.rare")}</caption>
+      <thead><tr><th scope="col">{t(lang, "block.wand.offer")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.price")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.from")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.chance")}</th></tr></thead>
+      <tbody>
+        {w.offers.filter((o) => o.group === "rare").map((o) => (
+          <tr>
+            <th scope="row">{o.item ? <Item id={o.item} /> : rareName(o)}</th>
+            <td class="vw-num" data-label={L("price")}>{rarePrice(o)}</td>
+            <td class="vw-num" data-label={L("from")}>{n(o.minLevel)}</td>
+            <td class="vw-num" data-label={L("chance")}>{formatChance(o.chance, lang)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
     <h3 class="vw-h3">{t(lang, "block.wand.dyes")}</h3>
+    <p class="vw-tnote">{t(lang, "block.wand.dyeNote", { n: n(w.dyeGold) })}</p>
     <ul class="dyes">
       {w.dyes.map((d) => (
         <li class="vw-chip vw-chip--static"><span class="swatch" style={`background: linear-gradient(135deg, ${d.color} 50%, ${d.color2} 50%)`} aria-hidden="true"></span> {name(d.name, lang)}</li>
@@ -115,7 +151,10 @@ const groups = ["material", "consumable"] as const;
   </>
 )}
 <style>
-  .offer { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .offer { display: flex; align-items: center; gap: 8px; }
+  .goods td, .goods tbody th { height: auto; padding-top: 10px; padding-bottom: 10px; }
+  .goods thead th { height: auto; padding: 12px 12px; letter-spacing: .06em; line-height: 1.2; white-space: normal; }
+  @media (max-width: 767px) { .goods td, .goods tbody th { padding: 0 !important; } .wide { grid-column: 1 / -1; } }
   .dyes { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--vw-border); vertical-align: -3px; }
 </style>

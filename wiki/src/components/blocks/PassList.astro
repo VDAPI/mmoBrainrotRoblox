@@ -1,12 +1,14 @@
 ---
 // Passes and Dragon Currency services (S43): premium.json (tools/WikiData/Premium.luau: names, descriptions, daily
-// limits — never prices). `shop` = list the services instead of the passes. WIKI-GRAFIKA: the owner's sign of a pass
-// (VIP) drawn in the icon box instead of the glyph. S131: the services grouped by the shop section (`cat`, with the
+// limits — never prices). `shop` = list the services instead of the passes. Pictures: the game's own shop tiles
+// (public/img/ui/pass) and item icons; the lengths of one service (1 hour, 7 days) share a card. S131: the services grouped by the shop section (`cat`, with the
 // weekly limit), `packs` = the starter packs (contents only, the Dragon Shards named without an amount).
-import ArtIcon from "../ArtIcon.astro";
+import ItemIcon from "../ItemIcon.svelte";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
+import { uiIcon } from "../../lib/gamepics";
 import { name, t, type Key } from "../../lib/i18n";
+import { materialRef } from "../../lib/items";
 import { sectionHref } from "../../lib/sections";
 interface Props {
   shop?: boolean;
@@ -19,6 +21,23 @@ const cosmetics = load("cosmetics").cosmetics;
 const passes = premium.passes;
 const cats: string[] = [];
 for (const s of premium.shop) if (!cats.includes(s.cat)) cats.push(s.cat);
+type Service = (typeof premium.shop)[number];
+const PIC: Record<string, string> = { rename: "rename", lure: "lure", autoPotion: "autoPotion", autoGrind: "autoGrind", gold: "gold" };
+const pic = (id: string) => {
+  const src = uiIcon("pass", id);
+  return src ? `${src}-128.webp` : null;
+};
+// "Cloak of Luring: 1 hour" and "...: 7 days" are one service sold in lengths
+const services = (cat: string) => {
+  const out: { s: Service; title: string; lengths: string[] }[] = [];
+  for (const s of premium.shop.filter((x) => x.cat === cat)) {
+    const [title, length] = name(s.name, lang).split(": ");
+    const same = length ? out.find((x) => x.title === title) : undefined;
+    if (same) same.lengths.push(length);
+    else out.push({ s, title: length ? title : name(s.name, lang), lengths: length ? [length] : [] });
+  }
+  return out;
+};
 const cosmeticName = (id: string) => {
   const c = cosmetics.find((x) => x.id === id);
   return c ? name(c.name, lang) : id;
@@ -46,13 +65,17 @@ const passName = (key: string) => {
     <>
       <h3 class="vw-h3">{t(lang, (cat === "gold" ? "block.mount.gold" : `cos.cat.${cat}`) as Key)}</h3>
       <ul class="vw-pass">
-        {premium.shop.filter((s) => s.cat === cat).map((s) => {
+        {services(cat).map(({ s, title, lengths }) => {
           const h = s.item ? sectionHref(lang, "items", s.item) : null;
+          const ref = s.item ? materialRef(s.item) : null;
+          const img = pic(PIC[s.kind] ?? "");
           return (
             <li>
+              {ref ? <ItemIcon glyph={ref.glyph} color={ref.color} rarity={ref.rarity} size={48} src={ref.icon} alt="" /> : img && <img class="pic" src={img} width="48" height="48" alt="" loading="lazy" decoding="async" />}
               <span class="txt">
-                <strong>{h ? <a href={h}>{name(s.name, lang)}</a> : name(s.name, lang)}</strong>
+                <strong>{h ? <a href={h}>{title}</a> : title}</strong>
                 {s.desc && <span>{name(s.desc, lang)}</span>}
+                {lengths.length > 0 && <span class="len">{lengths.join(" · ")}</span>}
                 {s.dailyLimit !== undefined && <span>{t(lang, "cos.dailyLimit", { n: s.dailyLimit })}</span>}
                 {s.weeklyLimit !== undefined && <span>{t(lang, "cos.weeklyLimit", { n: s.weeklyLimit })}</span>}
               </span>
@@ -66,7 +89,7 @@ const passName = (key: string) => {
   <ul class="vw-pass">
     {passes.map((p) => (
       <li>
-        <span class="icon" aria-hidden="true"><ArtIcon kind="pass" id={p.key} size={26}>{p.icon}</ArtIcon></span>
+        {pic(p.key) ? <img class="pic" src={pic(p.key)!} width="48" height="48" alt="" loading="lazy" decoding="async" /> : <span class="icon" aria-hidden="true">{p.icon}</span>}
         <span class="txt"><strong>{name(p.name, lang)}</strong><span>{name(p.desc, lang)}</span></span>
       </li>
     ))}
@@ -76,6 +99,8 @@ const passName = (key: string) => {
   .vw-pass { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
   .vw-pass li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .icon { flex-shrink: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--vw-gold-dark); color: var(--vw-gold-bright); font-size: 20px; }
+  .pic { flex-shrink: 0; width: 48px; height: 48px; object-fit: contain; }
+  .len { font-weight: 700; color: var(--vw-text-soft) !important; }
   .txt { display: flex; flex-direction: column; gap: 2px; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
 </style>

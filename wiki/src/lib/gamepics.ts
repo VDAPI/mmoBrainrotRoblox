@@ -5,7 +5,7 @@ import { join } from "node:path";
 import uiIcons from "../generated/ui-icons.json";
 import { artImg, type ArtImg } from "./art";
 
-export type UiIconKind = "cosmetic" | "look" | "skill" | "node";
+export type UiIconKind = "cosmetic" | "look" | "skill" | "node" | "map" | "pass";
 
 /** Base URL ("/img/ui/node/guardian_threat") of a picture with files -64.webp / -128.webp, or null. */
 export function uiIcon(kind: UiIconKind, id: string | null | undefined): string | null {

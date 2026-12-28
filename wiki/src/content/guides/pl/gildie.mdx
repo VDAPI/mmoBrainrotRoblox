@@ -17,7 +17,9 @@ tags: [Gildie]
 
 ## Założenie
 
-Idź do <Npc id="guildmaster" />. Wybierz nazwę i krótki tag: tag widać nad głową każdego członka, więc niech będzie czytelny. Gildia należy do postaci, która ją założyła.
+<Pic src="/img/city/ratusz-1000.webp" alt="Ratusz w mieście" side />
+
+Gildię zakłada <Npc id="guildmaster" />. Wybierz nazwę i krótki tag: tag widać nad głową każdego członka, więc niech będzie czytelny. Gildia należy do postaci, która ją założyła.
 
 ## Rangi
 
@@ -33,22 +35,24 @@ Na początku tygodnia zajrzyjcie do zakładki Cele. Trzy cele to jeden z walki, 
 
 ## Skarbiec
 
-Wpłacać może każdy, a lista członków pokazuje, kto ile dał. Umówcie się na prostą zasadę, na przykład część złota z każdego dnia polowania. W skarbcu przedmiotów zostawiajcie rzeczy dla młodszych postaci i materiały do rzemiosła; kronika pokazuje, kto co wziął.
+Wpłacać może każdy, a lista członków pokazuje, kto ile dał. Umówcie się na prostą zasadę, na przykład część złota z każdego dnia polowania. W skarbcu przedmiotów zostawiajcie rzeczy dla młodszych postaci i materiały do rzemiosła; księga skarbca pokazuje, kto co wziął.
 
 ## Które umiejętności najpierw
 
 Kolejne poziomy umiejętności otwiera poziom gildii, więc na początku i tak kupicie tylko pierwsze.
 
-- **Mądrość** dodaje <Stat path="mechanics.guild.skills[wisdom].effects.0" format="pct" /> EXP na poziom umiejętności dla każdego. Opłaca się od razu, bo działa na wszystkich.
-- **Rozbudowa** dodaje <Stat path="mechanics.guild.skills[expansion].effects.0" /> miejsc na poziom. Kupuj, gdy brakuje miejsc dla chętnych.
-- **Szczęście** i **Fortuna** dodają szansę na przedmiot i złoto. Są drogie, więc to cel na później.
+- **Mądrość** dodaje <Stat path="mechanics.guild.skills[wisdom].effects.0" format="pct" /> EXP na poziom umiejętności, a na wyższych poziomach więcej. Działa na wszystkich od razu, więc zacznij od niej.
+- **Rozbudowa** dodaje <Stat path="mechanics.guild.skills[expansion].effects.0" /> miejsc na poziom i ma tylko <Stat path="mechanics.guild.skills[expansion].max" /> poziomów. Kupuj, gdy brakuje miejsc dla chętnych.
+- **Szczęście** i **Fortuna** dodają szansę na przedmiot i złoto. Pierwszy poziom kosztuje tyle co Mądrość albo mniej, ale najwięcej dają tym, którzy dużo polują.
 - **Łaska Uzdrowiciela** sprawia, że mikstury leczą mocniej (także manę i energię). Najtańsza, dobra na start, gdy skarbiec jest mały.
 
 <GuildSkillsTable />
 
 ## Uczty
 
-W zakładce „Umiejętności” wyprawicie też ucztę ze skarbca. Przez kilka godzin daje wszystkim członkom, na każdym serwerze, więcej EXP, więcej złota z potworów albo większą szansę na przedmiot. Kolejne uczty otwiera poziom gildii. Koszt rośnie z liczbą aktywnych członków, więc zacznijcie ucztę, gdy gra was najwięcej.
+W zakładce „Umiejętności” wyprawicie też ucztę ze skarbca. Premię dostają wszyscy członkowie, więc zacznijcie ją, gdy gra was najwięcej.
+
+<GuildFeasts />
 
 ## Ochrona PvP
 

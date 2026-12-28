@@ -24,6 +24,7 @@ import FishingTable from "./FishingTable.astro";
 import GroundsTable from "./GroundsTable.astro";
 import GuildProgressTable from "./GuildProgressTable.astro";
 import GuildRanksTable from "./GuildRanksTable.astro";
+import GuildFeasts from "./GuildFeasts.astro";
 import GuildSkillsTable from "./GuildSkillsTable.astro";
 import KeybindTable from "./KeybindTable.astro";
 import LevelBandStrip from "./LevelBandStrip.astro";
@@ -31,6 +32,7 @@ import LevelPath from "./LevelPath.astro";
 import MapLegend from "./MapLegend.astro";
 import MonsterExpTable from "./MonsterExpTable.astro";
 import MountTable from "./MountTable.astro";
+import OilTable from "./OilTable.astro";
 import PassList from "./PassList.astro";
 import PetTable from "./PetTable.astro";
 import PotionTable from "./PotionTable.astro";
@@ -73,7 +75,9 @@ export const BLOCKS = {
   GroundsTable,
   GuildProgressTable,
   GuildRanksTable,
+  GuildFeasts,
   GuildSkillsTable,
+  OilTable,
   KeybindTable,
   LevelBandStrip,
   LevelPath,

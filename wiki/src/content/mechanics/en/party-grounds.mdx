@@ -21,6 +21,8 @@ Anyone may enter, alone too. But monsters here have <Stat path="grounds.party.hp
 
 ## How to fight
 
+<Pic src="/img/mobs/ashOrc.webp" alt="Ash Orc" side />
+
 The groups stand in courtyards and count from <Stat path="grounds.party.groupMin" /> to <Stat path="grounds.party.groupMax" /> monsters: guards, shooters and one healer. They are far enough apart that a fight with one does not pull the next.
 
 The healer heals one wounded ally at a time, once it is below <Stat path="grounds.party.healBelow" format="frac" /> health, and gives back <Stat path="grounds.party.healPct" format="frac" />. It never heals itself. The cast takes <Stat path="grounds.party.healCast" format="s" />, so a stun or an interrupt can stop it. Then it has to wait <Stat path="grounds.party.healCooldown" format="s" />.
@@ -37,7 +39,7 @@ Compared with an ordinary hunting ground, monsters here give:
 - gold <Stat path="grounds.party.goldMul" format="x" />,
 - an item chance of <Stat path="grounds.party.itemChanceMul" format="x" />, but the top rarity has a weight of <Stat path="grounds.party.topTierMul" format="x" /> in the roll.
 
-Experience and gold are split in the party as usual. There is no fighting over items: everyone who helped in the fight rolls their own loot.
+Experience and gold are split in the party as usual. The loot is rolled once and shared by the party: equipment first to a fitting class, by turns from Heroic up, the rest at random.
 
 ## Wild herds
 

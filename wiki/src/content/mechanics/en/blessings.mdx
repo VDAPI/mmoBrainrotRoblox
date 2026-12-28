@@ -15,6 +15,8 @@ tags: [Buffs, Potions]
 
 ## How they work
 
+<Pic src="/img/city/katedra-1000.webp" alt="The cathedral in the city" side />
+
 A blessing is an item that gives a stat bonus for <Stat path="blessings.duration" format="min" /> once used. Only one works at a time: a new one replaces the old one. The time runs even while you are offline, and death does not stop it. Blessings are suspended in the arena.
 
 There are five lines, each in five rarities. A higher rarity gives more and adds new stats (highlighted in gold). The rarest blessing of every line also adds an EXP and loot bonus.
@@ -35,7 +37,9 @@ An elixir raises one elemental resistance. It works on its own, next to a blessi
 
 ## Weapon oils
 
-An oil raises your damage against one monster family. It works next to a blessing, but only one at a time: a new one replaces the old one. The time runs even while you are offline. The alchemist brews oils and they are bound to the character: <Item id="oil_animal" />, <Item id="oil_beast" />, <Item id="oil_humanoid" />, <Item id="oil_undead" />, <Item id="oil_elemental" /> and <Item id="oil_dragon" />.
+An oil gives <Stat path="blessings.oilValue" format="pct" /> more damage against one monster family for <Stat path="blessings.oilDuration" format="min" />. One works at a time, and its time runs even while you are offline. The alchemist brews oils and they are bound to the character.
+
+<OilTable />
 
 ## Potions
 

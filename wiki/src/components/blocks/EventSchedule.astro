@@ -18,7 +18,7 @@ type Slot = { weekday: number; hour: number; minute: number };
 const slotText = (s: Slot) => `${t(lang, `sched.day.${s.weekday}` as Key)} ${two(s.hour)}:${two(s.minute)}`;
 type Reward = (typeof arena.bloodMoon.rewards)[number];
 const placeText = (r: Reward) =>
-  r.place === "top" ? t(lang, "sched.place.top", { n: r.top ?? 0 }) : t(lang, `sched.place.${r.place}` as Key);
+  r.place === "top" && r.top === 1 ? t(lang, "sched.place.first") : r.place === "top" ? t(lang, "sched.place.top", { n: r.top ?? 0 }) : t(lang, `sched.place.${r.place}` as Key);
 const parts = (r: Reward): string[] => {
   const out: string[] = [];
   if (r.tokens !== undefined) out.push(t(lang, "sched.reward.tokens", { n: r.tokens }));
@@ -31,16 +31,19 @@ const parts = (r: Reward): string[] => {
 };
 const moon = arena.bloodMoon;
 const cup = arena.tourney;
+// the slots are UTC: the hour in Poland an hour later in winter, two in summer
+const poland = (s: Slot, add: number) => `${two((s.hour + add) % 24)}:${two(s.minute)}`;
+const moonText = (s: Slot) => t(lang, "sched.moonSlot", { day: t(lang, `sched.day.${s.weekday}` as Key), winter: poland(s, 1), summer: poland(s, 2) });
 const zone =
   event === "bloodMoon"
-    ? { when: t(lang, "sched.when"), note: t(lang, "sched.utc") }
+    ? { when: t(lang, "sched.when"), note: t(lang, "sched.utc", { t: moon.slots.map((s) => `${two(s.hour)}:${two(s.minute)}`).filter((x, i, all) => all.indexOf(x) === i).join(", ") }) }
     : lang === "en"
       ? { when: "When (Polish time)", note: "Times in Polish time, summer and winter." }
       : { when: "Kiedy (czas polski)", note: "Godziny w czasie polskim, latem i zimą." };
 const rows: [string, string][] =
   event === "bloodMoon"
     ? [
-        [zone.when, moon.slots.map(slotText).join(", ")],
+        [zone.when, moon.slots.map(moonText).join("; ")],
         [t(lang, "sched.length"), `${n(moon.durationMin)} min`],
         [t(lang, "sched.warn"), moon.warnMin.map((m) => `${n(m)} min`).join(", ")],
         [t(lang, "sched.regions"), moon.regions.map((x) => name(x, lang)).join(", ")],

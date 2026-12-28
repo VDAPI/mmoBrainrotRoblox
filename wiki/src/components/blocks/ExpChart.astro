@@ -8,33 +8,37 @@ import { name, t } from "../../lib/i18n";
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const rows = load("progression").expToNext;
 const regions = load("maps").maps.filter((m) => m.kind === "region").sort((a, b) => a.minLevel - b.minLevel);
-const W = 720;
-const H = 320;
-const pad = { l: 64, r: 16, t: 20, b: 36 };
 const maxLevel = rows[rows.length - 1].level;
 const maxExp = Math.max(...rows.map((r) => r.exp));
 const top = Math.pow(10, Math.floor(Math.log10(maxExp))) * Math.ceil(maxExp / Math.pow(10, Math.floor(Math.log10(maxExp))));
-const x = (level: number) => pad.l + ((level - 1) / (maxLevel - 1)) * (W - pad.l - pad.r);
-const y = (exp: number) => H - pad.b - (exp / top) * (H - pad.t - pad.b);
-const line = rows.map((r, i) => `${i === 0 ? "M" : "L"}${x(r.level).toFixed(1)},${y(r.exp).toFixed(1)}`).join(" ");
-const area = `${line} L${x(maxLevel).toFixed(1)},${y(0)} L${x(1)},${y(0)} Z`;
+// two drawings: a wide one, and one drawn at the width of a phone, so its letters keep their size
+const VIEWS = [
+  { cls: "is-pc", W: 720, H: 320, pad: { l: 64, r: 16, t: 20, b: 36 }, levels: [1, 25, 50, 75, maxLevel] },
+  { cls: "is-tel", W: 340, H: 300, pad: { l: 78, r: 12, t: 14, b: 28 }, levels: [1, 50, maxLevel] },
+];
+const plot = ({ W, H, pad }: (typeof VIEWS)[number]) => {
+  const x = (level: number) => pad.l + ((level - 1) / (maxLevel - 1)) * (W - pad.l - pad.r);
+  const y = (exp: number) => H - pad.b - (exp / top) * (H - pad.t - pad.b);
+  const line = rows.map((r, i) => `${i === 0 ? "M" : "L"}${x(r.level).toFixed(1)},${y(r.exp).toFixed(1)}`).join(" ");
+  return { x, y, line, area: `${line} L${x(maxLevel).toFixed(1)},${y(0)} L${x(1)},${y(0)} Z` };
+};
 const marks = [10, 50, maxLevel].map((l) => rows.find((r) => r.level === l)!).filter(Boolean);
 const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * top);
 const total = rows[rows.length - 1].total;
 const label = t(lang, "block.exp.aria", { from: formatNumber(rows[0].exp, lang), to: formatNumber(rows[rows.length - 1].exp, lang), max: maxLevel + 1 });
 ---
 <figure class="vw-chart">
-  <div class="vw-scroll" tabindex="0"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
-    {ticks.map((v) => (
+  {VIEWS.map((v) => { const { W, H, pad } = v; const { x, y, line, area } = plot(v); return <svg class={v.cls} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    {ticks.map((q) => (
       <g>
-        <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} class="grid" />
-        <text x={pad.l - 8} y={y(v) + 4} text-anchor="end" class="tick">{formatNumber(v, lang)}</text>
+        <line x1={pad.l} x2={W - pad.r} y1={y(q)} y2={y(q)} class="grid" />
+        <text x={pad.l - 8} y={y(q) + 4} text-anchor="end" class="tick">{formatNumber(q, lang)}</text>
       </g>
     ))}
     {regions.filter((m) => m.minLevel > 1).map((m, i) => (
       <g>
         <line x1={x(m.minLevel)} x2={x(m.minLevel)} y1={pad.t} y2={H - pad.b} class="border" />
-        <text x={x(m.minLevel) + 4} y={pad.t + 12 + (i % 3) * 18} class="region">{name(m.name, lang)}</text>
+        <text x={x(m.minLevel) + (v.cls === "is-tel" && x(m.minLevel) > W * 0.65 ? -4 : 4)} y={pad.t + 12 + (v.cls === "is-tel" ? i : i % 3) * 18} text-anchor={v.cls === "is-tel" && x(m.minLevel) > W * 0.65 ? "end" : "start"} class="region">{name(m.name, lang)}</text>
       </g>
     ))}
     <path d={area} class="fill" />
@@ -42,16 +46,16 @@ const label = t(lang, "block.exp.aria", { from: formatNumber(rows[0].exp, lang),
     {marks.map((r) => (
       <g>
         <circle cx={x(r.level)} cy={y(r.exp)} r="4" class="dot" />
-        <text x={x(r.level) + (r.level >= 50 ? -6 : 0)} y={y(r.exp) - 12} text-anchor={r.level >= 50 ? "end" : "start"} class="mark">{t(lang, "block.exp.point", { level: r.level, exp: formatNumber(r.exp, lang) })}</text>
+        <text x={x(r.level) + (r.level >= 50 ? -6 : 0)} y={y(r.exp) - (r.level < 50 ? 26 : 12)} text-anchor={r.level >= 50 ? "end" : "start"} class="mark">{t(lang, "block.exp.point", { level: r.level, exp: formatNumber(r.exp, lang) })}</text>
       </g>
     ))}
-    {[1, 25, 50, 75, maxLevel].map((l) => <text x={x(l)} y={H - pad.b + 20} text-anchor="middle" class="tick">{l}</text>)}
-  </svg></div>
+    {v.levels.map((l) => <text x={x(l)} y={H - pad.b + 20} text-anchor="middle" class="tick">{l}</text>)}
+  </svg>; })}
   <figcaption class="vw-tnote">{t(lang, "block.exp.caption", { total: formatNumber(total, lang), max: maxLevel + 1 })}</figcaption>
   <details class="vw-chart__data">
     <summary>{t(lang, "block.chart.data")}</summary>
     <div class="vw-scroll" tabindex="0">
-      <table class="vw-table vw-table--plain vw-table--dense">
+      <table class="vw-table vw-table--plain vw-table--dense vw-table--tight">
         <caption class="vw-sr">{t(lang, "block.exp.table")}</caption>
         <thead><tr><th scope="col">{t(lang, "block.col.level")}</th><th scope="col">{t(lang, "block.exp.next")}</th><th scope="col">{t(lang, "block.exp.total")}</th></tr></thead>
         <tbody>{rows.map((r) => <tr><td>{r.level}</td><td>{formatNumber(r.exp, lang)}</td><td>{formatNumber(r.total, lang)}</td></tr>)}</tbody>
