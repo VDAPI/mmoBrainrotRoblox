@@ -1051,7 +1051,11 @@ local function followPlan(mapId: string, r: BasePart, h: Humanoid, target: NavTa
 		-- far off the leg walked now (pushed away, or the player walks on their own)
 		local ends = { toPoint(worldOf(list[1])), toPoint(worldOf(list[2])) }
 		local off = NavPath.progress(ends, toPoint(position)).distance
-		stale = off > PLAN_OFF
+		-- 2026-12-29: not while on the path itself (a way round a terrace leaves the leg and led back and forth)
+		local onPath = #points >= 2
+			and not straight
+			and NavPath.progress(points, toPoint(position), segment).distance <= NAV.deviate
+		stale = off > PLAN_OFF and not onPath
 	end
 	if stale and not planning then
 		makePlan(
