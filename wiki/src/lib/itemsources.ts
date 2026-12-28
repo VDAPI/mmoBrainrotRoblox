@@ -4,7 +4,7 @@
 import type { Item } from "../data/types";
 import type { Lang } from "../i18n/routes";
 import { bossHref, finalLevels, monsterHref, placesOf } from "./bestiary";
-import { getBoss, getWorldBoss, getItem, getMonster, load } from "./data";
+import { getBoss, getWorldBoss, getItem, getMonster, load, rarities } from "./data";
 import { formatChance, formatNumber } from "./format";
 import { name, t, type Key } from "./i18n";
 import { mechanicsHref } from "./links";
@@ -19,8 +19,15 @@ export interface SourceCard {
   chance?: string;
   sort: number; // higher first
   monster?: { id: string; variant: "normal" | "elite" | "elite2" | "boss" };
-  item?: string; // icon of a related item (alchemy result, gathered node loot)
+  item?: string; // the item whose icon stands for the source (first ingredient, gathered loot, a fish)
 }
+
+/** Line icons (32 px grid) of the sources that have neither a monster nor an item to show. */
+export const SOURCE_ICONS: Partial<Record<SourceCard["kind"], string>> = {
+  shop: "M6 12h20v14H6z M11 12V9a5 5 0 0 1 10 0v3",
+  quest: "M9 5h14v22H9z M16 11v7 M16 22v1",
+  page: "M6 7c4-1 7 0 10 2 3-2 6-3 10-2v17c-4-1-7 0-10 2-3-2-6-3-10-2z M16 9v17",
+};
 
 export function itemSources(item: Item, lang: Lang): SourceCard[] {
   const out: SourceCard[] = [];
@@ -48,13 +55,15 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
     // WIKI-3: a world boss's own items (bosses.json `world`)
     const b = getBoss(src.boss) ?? getWorldBoss(src.boss);
     if (!b) continue;
+    // a boss's own item: the chance of the roll and the kill (fight) that makes it certain
+    const roll = !src.personal ? null : "map" in b ? { chance: b.reward.named.chance, sure: b.reward.named.pityAt, key: "item.src.sureFight" as const } : { chance: b.personal.mythic.chance, sure: b.personal.mythic.sureAt, key: "item.src.sureKill" as const };
     const rankLabel = "map" in b ? t(lang, "worldboss.rank") : t(lang, "rank.boss");
     out.push({
       kind: "boss",
       title: name(b.name, lang),
       href: bossHref(lang, b.id),
-      line: `${rankLabel} · ${t(lang, "level", { level: b.level })}${src.personal ? ` · ${t(lang, "item.src.personal")}` : ""}`,
-      chance: src.personal ? undefined : formatChance(src.chance, lang),
+      line: `${rankLabel} · ${t(lang, "level", { level: b.level })}${roll ? ` · ${t(lang, roll.key, { n: roll.sure })}` : ""}`,
+      chance: formatChance(roll ? roll.chance : src.chance, lang),
       sort: src.personal ? 2 : src.chance + 1,
       monster: { id: b.id, variant: "boss" },
     });
@@ -68,7 +77,7 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
       kind: "shop",
       title: npc ? name(npc.name, lang) : src.shop,
       href: npc ? mapHref(lang, mapLinkFor(npc.id)) : null,
-      line: `${t(lang, "item.src.shop")} · ${formatNumber(src.gold, lang)} ${t(lang, "item.gold")}${shop?.weekly ? ` · ${t(lang, "item.src.weekly")}` : ""}`,
+      line: `${t(lang, "item.src.shop")}${item.category === "equipment" && item.rarities.length > 1 ? ` (${name(rarities()[0].name, lang)})` : ""} · ${formatNumber(src.gold, lang)} ${t(lang, "item.gold")}${shop?.weekly ? ` · ${t(lang, "item.src.weekly")}` : ""}`,
       sort: 3,
     });
   }
@@ -82,6 +91,7 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
       href: sectionHref(lang, "crafting") ? `${sectionHref(lang, "crafting")}#alchemy` : null,
       line: r.ingredients.map((i) => `${name(getItem(i.id)?.name, lang)} ×${i.n}`).join(", "),
       sort: 2.5,
+      item: r.ingredients[0]?.id,
     });
   }
   const quests = load("quests");
@@ -105,6 +115,7 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
       line: `${t(lang, "item.src.gathering")} · ${g.min === g.max ? g.min : `${g.min}–${g.max}`}`,
       chance: formatChance(g.chance, lang),
       sort: 1 + g.chance,
+      item: item.id,
     });
   }
   for (const f of s.fishing) {
@@ -116,10 +127,11 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
       line: t(lang, "item.src.fishing"),
       chance: formatChance(f.chance, lang),
       sort: 1 + f.chance,
+      item: "fish_carp",
     });
   }
   if (s.fishingChest) {
-    out.push({ kind: "chest", title: t(lang, "item.src.chest"), href: sectionHref(lang, "crafting") ? `${sectionHref(lang, "crafting")}#fishing` : null, line: t(lang, "item.src.fishing"), sort: 0.5 });
+    out.push({ kind: "chest", title: t(lang, "item.src.chest"), href: sectionHref(lang, "crafting") ? `${sectionHref(lang, "crafting")}#fishing` : null, line: t(lang, "item.src.fishing"), sort: 0.5, item: "fishing_rod" });
   }
   // an activity with its own page: how to get the item is told there
   if (s.page === "fishing" || s.page === "pets" || s.page === "cauldron") {

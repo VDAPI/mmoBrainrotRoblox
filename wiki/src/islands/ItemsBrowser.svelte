@@ -81,6 +81,9 @@
     if (url !== location.pathname + location.search) history.replaceState(null, "", url);
   });
 
+  // rows that share a name (blessings of one line) show their rarity to tell them apart
+  const twins = $derived(new Set(rows.filter((r) => r.category !== "equipment").map((r) => r.name).filter((n, i, all) => all.indexOf(n) !== i)));
+  const rarityName = (key: string) => rarities.find((r) => r.key === key)?.name ?? "";
   const shownRarity = (row: Row) => listRarity(row.rarities, f.rarities, order);
   const matched = $derived(rows.filter((r) => itemMatches(r, f)));
   const groups = $derived(f.all ? matched.map((r) => ({ base: `item:${r.id}`, tiers: [r], shown: r })) : groupTiers(matched, f.lv, f.sort === "-level" || f.sort === "stat"));
@@ -236,9 +239,9 @@
                 <td class="icon"><ItemIcon glyph={e.row.glyph} color={e.row.color} rarity={r} size={38} src={e.row.icon} /></td>
                 <td class="name">
                   <a href={withR(e.row, r)} style={`color: var(--vw-r-${r}-text)`} onfocus={() => { if (!inline) select(e.row, r); }} onclick={(ev) => { if (!inline && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); select(e.row, r); } }}>{e.row.name}</a>
-                  {#if e.row.category === "equipment"}<span class="cls">{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}</span>{/if}
+                  {#if e.row.category === "equipment"}<span class="cls">{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}</span>{:else if twins.has(e.row.name)}<span class="cls twin">{rarityName(r)}</span>{/if}
                 </td>
-                <td class="type">{e.row.type}{#if e.row.trait}<span class="trait"> · {e.row.trait}</span>{/if}</td>
+                <td class="type">{e.row.type}{#if e.row.trait}&nbsp;<span class="trait">· {e.row.trait}</span>{/if}</td>
                 <td class="lvcell">
                   {#if e.group.tiers.length > 1}
                     <span class="stepper">
@@ -248,7 +251,7 @@
                     </span>
                   {:else}{e.row.level}{/if}
                 </td>
-                <td class="r stat">{e.row.stats[r] ?? "—"}</td>
+                <td class="r stat">{#if e.row.stats[r]}<small>{e.row.statLabel}</small>{e.row.stats[r]}{:else}—{/if}</td>
               </tr>
               {#if inline && open === e.row.id && tip}
                 <tr class="tiprow"><td colspan="5"><ItemTooltip data={tip} href={withR(e.row, r)} labels={{ bind: labels.bind }} /><a class="openlink" href={withR(e.row, r)}>{labels.open}</a></td></tr>
@@ -318,7 +321,7 @@
   .name a { display: block; font-weight: 800; font-size: 17px; }
   .cls { display: block; font-size: 13px; color: var(--vw-text-muted); }
   .type { color: var(--vw-text-soft); }
-  .type .trait { color: var(--vw-text-muted); }
+  .type .trait { white-space: pre-wrap; color: var(--vw-text-muted); }
   .lvcell { font-weight: 800; white-space: nowrap; }
   .stepper { display: inline-flex; align-items: center; gap: 4px; }
   .stepper button { width: 30px; height: 30px; background: var(--vw-panel-raised); border: 1px solid var(--vw-border); color: var(--vw-gold-bright); font: 800 16px/1 var(--vw-font-ui); cursor: pointer; }
@@ -326,6 +329,7 @@
   .stepper span { min-width: 30px; text-align: center; }
   .r { text-align: right; }
   .stat { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; color: var(--vw-text-muted); }
   .vw-pager { margin-top: 20px; justify-content: flex-end; }
   .preview { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 12px; }
   .preview h2 { margin: 0; }
@@ -361,7 +365,7 @@
     .items td.type { grid-column: 2; grid-row: 2; font-size: 13px; color: var(--vw-text-muted); }
     .items td.lvcell { display: none; }
     .items td.stat { grid-column: 3; grid-row: 1 / 3; }
-    .items td.name .cls { display: none; }
+    .items td.name .cls:not(.twin) { display: none; }
     .items tr.tiprow { display: block; padding: 0; background: none; border: 0; }
     .items tr.tiprow td { display: block; }
   }

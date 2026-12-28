@@ -676,16 +676,19 @@
           <p>{pool.identity}</p>
           <p class="sp-detail__note">{T("weapons", { w: [pool.weapons.join(", "), pool.element].filter(Boolean).join(" · ") })}</p>
         </header>
-        <div class="sp-tree" role="group" aria-label={pool.name}>
+        {@const bands = treeBands(tree.rows)}
+        {@const columns = COLUMNS.filter((c) => bands.some((b) => b.cells[c]))}
+        <p class="sp-detail__note sp-legend">{L.bpLegend}</p>
+        <div class="sp-tree" role="group" aria-label={pool.name} style={`--cols: 56px repeat(${columns.length - 1}, minmax(0, 1fr)) minmax(0, 2fr)`}>
           <div class="sp-tree__head" aria-hidden="true">
             <span></span>
-            {#each COLUMNS as c (c)}<span>{L[`col.${c}`]}</span>{/each}
+            {#each columns as c (c)}<span class:is-common={c === "C"}>{L[`col.${c}`]}</span>{/each}
           </div>
-          {#each treeBands(tree.rows) as row (row.from)}
+          {#each bands as row (row.from)}
             <div class="sp-tree__row" class:is-future={row.from > build.level}>
               <span class="sp-tree__level">{T("level", { n: row.from === row.to ? row.from : `${row.from}–${row.to}` })}</span>
-              {#each COLUMNS as c (c)}
-                <div class="sp-tree__cell">{#each row.cells[c] ?? [] as id (id)}{@render tile(id)}{/each}</div>
+              {#each columns as c (c)}
+                <div class="sp-tree__cell" class:is-common={c === "C"}>{#each row.cells[c] ?? [] as id (id)}{@render tile(id)}{/each}</div>
               {/each}
             </div>
           {/each}

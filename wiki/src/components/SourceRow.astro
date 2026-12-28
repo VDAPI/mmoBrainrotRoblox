@@ -1,0 +1,40 @@
+---
+// One source of an item (item page): the monster's picture, the icon of a related item or a line icon of the kind,
+// the name, a line and the chance. Links when the source has a page.
+import ItemIcon from "./ItemIcon.svelte";
+import MonsterImage from "./MonsterImage.astro";
+import { materialRef } from "../lib/items";
+import { SOURCE_ICONS, type SourceCard } from "../lib/itemsources";
+
+interface Props {
+  source: SourceCard;
+}
+const { source: s } = Astro.props;
+const Tag = s.href ? "a" : "div";
+const boss = s.monster?.variant === "boss";
+const item = s.item ? materialRef(s.item) : null;
+---
+<Tag class="src" href={s.href ?? undefined}>
+  <span class="thumb">
+    {s.monster ? (
+      <MonsterImage id={s.monster.id} kind={boss ? "boss" : "monster"} variant={s.monster.variant === "boss" ? "normal" : s.monster.variant} size="thumb" stage="card" alt="" />
+    ) : item ? (
+      <ItemIcon glyph={item.glyph} color={item.color} rarity={item.rarity} size={44} src={item.icon} />
+    ) : SOURCE_ICONS[s.kind] ? (
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d={SOURCE_ICONS[s.kind]} fill="none" stroke="currentColor" stroke-width="1.8"></path></svg>
+    ) : <span class="dia" aria-hidden="true"></span>}
+  </span>
+  <span class="txt"><strong>{s.title}</strong><span>{s.line}</span></span>
+  {s.chance && <span class="ch">{s.chance}</span>}
+</Tag>
+
+<style>
+  .src { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
+  a.src:hover { text-decoration: none; border-color: var(--vw-gold-dark); }
+  .thumb { width: 44px; height: 44px; border: 1px solid var(--vw-border); overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #14161B; color: #E8C25A; }
+  .dia { width: 12px; height: 12px; transform: rotate(45deg); background: var(--vw-gold-dark); }
+  .txt { display: flex; flex-direction: column; min-width: 0; }
+  .txt strong { font-weight: 800; }
+  .txt span { font-size: 13px; color: var(--vw-text-muted); }
+  .ch { color: var(--vw-r-legendary-text); font-weight: 800; white-space: nowrap; }
+</style>

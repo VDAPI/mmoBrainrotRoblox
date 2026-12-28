@@ -6,8 +6,8 @@
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import ItemIcon from "../components/ItemIcon.svelte";
-import MonsterImage from "../components/MonsterImage.astro";
 import SectionTitle from "../components/SectionTitle.astro";
+import SourceRow from "../components/SourceRow.astro";
 import ItemTooltipLive from "../islands/ItemTooltipLive.svelte";
 import ItemUpgradeView from "../islands/ItemUpgradeView.svelte";
 import { href, type Lang } from "../i18n/routes";
@@ -19,6 +19,7 @@ import { defaultRarityOf } from "../lib/item-model";
 import type { ItemState } from "../lib/itemState";
 import { craftRecipe, itemDetail, itemTooltip, materialRef, tooltipLabels } from "../lib/items";
 import { itemSources, usedInAlchemy } from "../lib/itemsources";
+import { bossRuleText } from "../lib/bossitems";
 import { sectionHref } from "../lib/sections";
 
 interface Props {
@@ -52,6 +53,7 @@ const classText = d.allClasses ? t(lang, "item.allClasses") : d.classes.map((c) 
 const topMonsters = sources.filter((s) => s.kind === "monster").slice(0, 3).map((s) => s.title);
 // "only from its personal roll" holds for a boss's own item, not for a material a boss also drops
 const bossSource = item.sources.bosses.some((b) => b.personal) ? sources.find((s) => s.kind === "boss") : undefined;
+const bossRule = item.sources.bosses.filter((b) => b.personal).map((b) => bossRuleText(b.boss, lang)).join(" ");
 const sameWord = name(d.typeName, lang) === name(d.categoryName, lang);
 const sentences = [
   d.equipment
@@ -111,6 +113,12 @@ const liveLabels = {
   modelMythic: t(lang, "item.model.mythic"),
 };
 const rarityText = (key: string) => name(rarities().find((r) => r.key === key)?.name, lang);
+// results of one name (blessings of one line) share a row: a link per rarity
+const alchemyResults = [...Map.groupBy(alchemy, (a) => name(getItem(a.result)?.name, lang))].map(([title, list]) => ({
+  title,
+  icon: materialRef(list[0].result),
+  links: list.map((a) => ({ text: list.length > 1 ? rarityText(materialRef(a.result).rarity ?? "common") : title, href: sectionHref(lang, "items", a.result) })),
+}));
 const ref = (rid: string) => materialRef(rid);
 const searchLine = [rarityText(rarity), name(d.typeName, lang), t(lang, "level", { level: d.level })].join(" · ");
 const searchTip = JSON.stringify(itemTooltip(id, { lang, rarity }));
@@ -142,7 +150,7 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
           {d.stackable && d.maxStack > 1 && <span class="vw-rank">{t(lang, "tooltip.stack", { n: d.maxStack })}</span>}
         </div>
         <p class="lead">{sentences.join(" ")}</p>
-        {d.desc && <p class="flavor">„{name(d.desc, lang)}”</p>}
+        {d.desc && d.equipment && <p class="flavor">„{name(d.desc, lang)}”</p>}
 
         <ItemUpgradeView client:load detail={d} lang={lang} initial={initial} labels={upgradeLabels} calcHref={sectionHref(lang, "upgrading")} scrollHref={sectionHref(lang, "items", load("upgrade").protection)} />
 
@@ -150,42 +158,16 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
           <section data-pagefind-ignore>
             <SectionTitle>{t(lang, "item.sources")}</SectionTitle>
             {sources.length === 0 && <p class="muted">{t(lang, "item.noSources")}</p>}
-            <ul class="cards">
-              {firstSources.map((s) => (
-                <li>
-                    {s.href ? (
-                      <a class="src" href={s.href}>
-                        <span class="thumb">{s.monster ? <MonsterImage id={s.monster.id} kind={s.monster.variant === "boss" ? "boss" : "monster"} variant={s.monster.variant === "boss" ? "normal" : s.monster.variant} size="thumb" stage="card" alt="" /> : <span class="dia" aria-hidden="true"></span>}</span>
-                        <span class="txt"><strong>{s.title}</strong><span>{s.line}</span></span>
-                        {s.chance && <span class="ch">{s.chance}</span>}
-                      </a>
-                    ) : (
-                      <div class="src">
-                        <span class="thumb"><span class="dia" aria-hidden="true"></span></span>
-                        <span class="txt"><strong>{s.title}</strong><span>{s.line}</span></span>
-                        {s.chance && <span class="ch">{s.chance}</span>}
-                      </div>
-                    )}
-                </li>
-              ))}
-            </ul>
+            {d.equipment && d.rarities.length > 1 && sources.some((s) => s.kind === "monster") && <p class="note chancenote">{t(lang, "item.anyRarity")}</p>}
+            <ul class="cards">{firstSources.map((s) => <li><SourceRow source={s} /></li>)}</ul>
             {moreSources.length > 0 && (
               <details class="more">
                 <summary>{t(lang, "item.moreSources", { n: moreSources.length })}</summary>
-                <ul class="cards">
-                  {moreSources.map((s) => (
-                    <li>
-                      <a class="src" href={s.href ?? undefined}>
-                        <span class="thumb">{s.monster ? <MonsterImage id={s.monster.id} kind={s.monster.variant === "boss" ? "boss" : "monster"} variant={s.monster.variant === "boss" ? "normal" : s.monster.variant} size="thumb" stage="card" alt="" /> : <span class="dia" aria-hidden="true"></span>}</span>
-                        <span class="txt"><strong>{s.title}</strong><span>{s.line}</span></span>
-                        {s.chance && <span class="ch">{s.chance}</span>}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <ul class="cards">{moreSources.map((s) => <li><SourceRow source={s} /></li>)}</ul>
               </details>
             )}
-            {sources.some((s) => s.kind === "monster") && <p class="note">{t(lang, "item.monsterNote")}</p>}
+            {d.equipment && sources.some((s) => s.kind === "monster") && <p class="note">{t(lang, "item.monsterNote")}</p>}
+            {bossRule && <p class="note">{bossRule}</p>}
           </section>
 
           <section>
@@ -230,11 +212,16 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
               <div class="box">
                 <h3 class="vw-label">{t(lang, "item.usedFor")}</h3>
                 <ul class="used">
-                  {alchemy.map((a) => {
-                    const r = ref(a.result);
-                    const h = sectionHref(lang, "items", a.result);
-                    return <li><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} /><span>{h ? <a href={h}>{name(r.name, lang)}</a> : name(r.name, lang)} <span class="muted">({t(lang, "item.src.alchemy")})</span></span></li>;
-                  })}
+                  {alchemyResults.map((a) => (
+                    <li>
+                      <ItemIcon glyph={a.icon.glyph} color={a.icon.color} rarity={a.icon.rarity} size={28} src={a.icon.icon} />
+                      <span>
+                        {a.links.length > 1 && `${a.title}: `}
+                        {a.links.map((l, i) => <>{i > 0 && ", "}{l.href ? <a href={l.href}>{l.text}</a> : l.text}</>)}
+                        {" "}<span class="muted">({t(lang, "item.src.alchemy")})</span>
+                      </span>
+                    </li>
+                  ))}
                   {usedUpgrade.length > 0 && <li>{t(lang, "item.usedUpgrade", { levels: usedUpgrade.map((u) => `+${u}`).join(", ") })}</li>}
                   {usedCrafting > 0 && <li>{t(lang, "item.usedCrafting", { n: usedCrafting })}</li>}
                 </ul>
@@ -272,15 +259,8 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
   .flavor { margin: -8px 0 0; font-style: italic; color: var(--vw-parchment); }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 12px; }
   .cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .src { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
-  a.src:hover { text-decoration: none; border-color: var(--vw-gold-dark); }
-  .thumb { width: 44px; height: 44px; border: 1px solid var(--vw-border); overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #14161B; }
-  .dia { width: 12px; height: 12px; transform: rotate(45deg); background: var(--vw-gold-dark); }
-  .txt { display: flex; flex-direction: column; min-width: 0; }
-  .txt strong { font-weight: 800; }
-  .txt span { font-size: 13px; color: var(--vw-text-muted); }
-  .ch { color: var(--vw-r-legendary-text); font-weight: 800; white-space: nowrap; }
   .more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--vw-gold); font-weight: 800; }
+  .chancenote { margin: 0 0 12px; }
   .note { margin: 8px 0 0; font-size: 14px; color: var(--vw-text-muted); }
   .box { padding: 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); margin-bottom: 12px; }
   .box h3 { margin: 0 0 10px; }

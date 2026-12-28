@@ -327,15 +327,17 @@ main { flex: 1; }
 /* S148: planner v3 (pool tree by the ladder, tiles, the pool's bar, directions switcher) */
 .sp-leading { display: flex; flex-direction: column; gap: 2px; max-width: 260px; }
 .sp-leading b { font-size: 16px; font-weight: 800; }
+.sp-legend { margin: 0 0 14px; }
 .sp-tree { display: flex; flex-direction: column; gap: 6px; }
-.sp-tree__head, .sp-tree__row { display: grid; grid-template-columns: 56px repeat(7, minmax(0, 1fr)); gap: 6px; align-items: start; }
+.sp-tree__head, .sp-tree__row { display: grid; grid-template-columns: var(--cols); gap: 6px; align-items: start; }
 .sp-tree__head span { min-width: 0; font: 800 10px/1.2 var(--vw-font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--vw-text-muted); text-align: center; overflow-wrap: anywhere; hyphens: auto; }
-.sp-tree__head span:nth-child(8) { color: var(--vw-gold-dark); }
+.sp-tree__head .is-common { color: var(--vw-gold-dark); }
 .sp-tree__row { padding: 6px 0; border-top: 1px solid var(--vw-border-subtle); }
 .sp-tree__row.is-future { opacity: .78; }
 .sp-tree__level { padding-top: 18px; font: 800 13px/1 var(--vw-font-ui); color: var(--vw-text-muted); font-variant-numeric: tabular-nums; }
 .sp-tree__cell { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
-.sp-tree__cell:nth-child(8) { background: color-mix(in srgb, var(--vw-gold) 5%, transparent); }
+.sp-tree__cell.is-common { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-items: center; align-items: start; background: color-mix(in srgb, var(--vw-gold) 5%, transparent); }
+.sp-tree__cell.is-common .sp-tile:only-child { grid-column: 1 / -1; }
 .sp-tree__extra { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--vw-border); }
 .sp-tree__list { display: flex; flex-wrap: wrap; gap: 12px 18px; }
 .sp-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; max-width: 104px; }
@@ -392,7 +394,7 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
   .sp-tree__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .sp-tree__level { grid-column: 1 / -1; padding: 0; }
   .sp-tree__cell:empty { display: none; }
-  .sp-tree__cell, .sp-tree__cell:nth-child(8) { display: contents; }
+  .sp-tree__cell, .sp-tree__cell.is-common { display: contents; }
   .sp-tile { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "icon name" "icon lv" "icon bps"; column-gap: 10px; row-gap: 2px; align-items: start; max-width: none; }
   .sp-tile > .vw-node { grid-area: icon; }
   .sp-tile__name { grid-area: name; text-align: left; font-size: 15px; font-weight: 700; color: var(--vw-text); }

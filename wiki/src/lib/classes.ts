@@ -162,7 +162,7 @@ const PLANNER_KEYS = [
   "leadingNone", "code", "copy", "copied", "reset", "warn", "old", "poolOver", "ranksOver", "nodesOver", "unreached",
   "tabs", "directions", "poolFree", "weapons", "col.S", "col.A", "col.K", "col.O", "col.P", "col.U", "col.C", "level",
   "fromDirections", "others", "bar", "barEmpty", "barRemove", "barHint", "rank", "rankLimit", "nextAt", "rankMax",
-  "current", "next", "notLearned", "maxed", "whatItDoes", "atRanks", "rankN", "bp", "bpFrom", "bpHint", "bpLocked",
+  "current", "next", "notLearned", "maxed", "whatItDoes", "atRanks", "rankN", "bp", "bpFrom", "bpHint", "bpLegend", "bpLocked",
   "bpNone", "modifiedBy", "modifiedNote", "drawback", "variantWeapon", "nodeCost", "bridgeFor", "nodeWeapon", "add", "remove", "toBar", "fromBar",
   "barFull", "active", "passive", "cost.mana", "cost.energy", "cooldown", "range", "aria", "state.available",
   "state.locked", "state.max", "state.partial", "kind.skill", "kind.passive", "kind.modify", "kind.aura", "kind.luck",
@@ -379,7 +379,8 @@ export function skillGroups(c: ClassInfo, lang: Lang): SkillGroup[] {
   });
   const seen = new Set<string>();
   const take = (ids: string[], keep: (s: Skill) => boolean): SkillRow[] =>
-    ids
+    // a common or direction skill stands in every pool's list: once here
+    [...new Set(ids)]
       .map((id) => byId.get(id))
       .filter((s): s is Skill => !!s && keep(s) && !seen.has(s.id))
       .map((s) => {

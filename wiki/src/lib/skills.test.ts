@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { SkillPath, SkillTreeRules } from "../data/types";
-import { classes as classList, planCtxOf, ruleSkill } from "./classes";
+import { classes as classList, planCtxOf, ruleSkill, skillGroups, skillsOf } from "./classes";
 import { load } from "./data";
 import {
   BUY_ERRORS,
@@ -391,6 +391,16 @@ describe("planner v3 on the game data", () => {
       // S156 (owner 2026-10-20): 10 skill slots again (keys 1-9 and 0)
       expect(ctx.rules.barSlots).toBe(10);
       expect(pathView(ctx, ctx.paths[0], emptyBuild(rules.maxLevel)).rows.length).toBe(ctx.paths[0].rows.length);
+    }
+  });
+});
+
+describe("skill groups of the class page", () => {
+  it("list every skill of the class exactly once", () => {
+    for (const c of classList()) {
+      const ids = skillGroups(c, "pl").flatMap((g) => g.rows.map((r) => r.skill.id));
+      expect(ids.length, c.id).toBe(new Set(ids).size);
+      expect([...ids].sort(), c.id).toEqual(skillsOf(c.id).map((x) => x.id).sort());
     }
   });
 });

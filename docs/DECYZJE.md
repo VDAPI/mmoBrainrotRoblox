@@ -9407,3 +9407,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28): mapy krain na wiki to wycinki malowanej mapy świata (rzeźba terenu `-relief` usunięta), obrazki potworów są
   kadrowane do figury (`frame.py`), jasna scena i cienkie światło brzegu są w CSS, kolory modeli zostają z gry. Miasto, podróż,
   wydarzenia i boss świata są w menu pod „Świat”.
+- WIKI (2026-12-28, runda 3, przedmioty i klasy): szansa przy potworze jest podpisana „w dowolnej rzadkości”, cena sklepu „(Zwykły)”;
+  przedmiot bossa pokazuje szansę i pewne zabicie; `classlooks.json` podaje bossa stroju (`boss`); na telefonie ulepszanie pokazuje koszt.
