@@ -11,7 +11,7 @@
 
   type L = Record<
     | "gold" | "stats" | "level" | "chance" | "onFail" | "cost" | "base" | "noRisk" | "dropTo" | "protected"
-    | "scroll" | "calc" | "traitGrows" | "pool" | "poolText" | "poolLegendary" | "poolLegendaryText" | "bonus" | "fixed" | "levels"
+    | "scroll" | "calc" | "traitGrows" | "pool" | "poolText" | "poolAll" | "poolLegendary" | "poolLegendaryText" | "bonus" | "fixed" | "levels"
     | "dmg" | "mdmg" | "caption" | "trait" | "poolMythic" | "poolMythicText" | "poolForClass"
     | "poolBoost" | "variantFamily" | "variantClass",
     string
@@ -47,6 +47,7 @@
   // S68: pool of the chosen class (local state, not in the URL).
   let cls = $state<string>(detail.poolClasses[0]?.id ?? "");
   const pool = $derived(detail.pool?.[cls] ?? []);
+  const shown = $derived(pool.filter((b) => range(b) && ((rarity?.bonusMax ?? 0) === 0 || b.chance[state.rarity] > 0)));
   // S134g: the skill effects the class can roll (Legendary 1, Mythic 1 + 1) instead of the legendary / mythic lines
   const legendaryPool = $derived(detail.effectPool?.[cls]?.legendary ?? []);
   const mythicPool = $derived(detail.effectPool?.[cls]?.mythic ?? []);
@@ -132,7 +133,7 @@
       <h2 class="vw-section-title vw-h2">{labels.trait}: {detail.trait.name[lang]}</h2>
       <p class="lead">{detail.trait.info[state.rarity]?.[state.up]?.[lang]}</p>
       <div class="trait__meta">
-        <p>{detail.trait.pvp[lang]}</p>
+        <p>{detail.trait.pvp[lang].replace(/ \([^)]*×[^)]*\)/, "")}</p>
         {#if detail.trait.cap}<p>{detail.trait.cap[lang]}</p>{/if}
       </div>
     </section>
@@ -170,27 +171,30 @@
       {:else}
         <p class="lead muted">{fill(labels.poolText, { n: 0 })}</p>
       {/if}
-      <table class="vw-table pool">
-        <caption class="vw-sr">{labels.pool}</caption>
-        <thead><tr><th scope="col">{labels.bonus}</th><th scope="col" class="r">{labels.chance}</th></tr></thead>
-        <tbody>
-          {#each pool.filter((b) => range(b) && (rarity.bonusMax === 0 || b.chance[state.rarity] > 0)) as b (b.id)}
-            <tr>
-              <td class="bonus">
-                {bonusText(b.name[lang], range(b), lang, b.decimals)}
-                {#if b.boost}<span class="boost">{labels.poolBoost}</span>{/if}
-                {#if b.variants}
-                  <details class="variants">
-                    <summary>{b.over === "family" ? labels.variantFamily : labels.variantClass}</summary>
-                    <ul>{#each b.variants as v, i (i)}<li>{v[lang]}</li>{/each}</ul>
-                  </details>
-                {/if}
-              </td>
-              <td class="r">{b.chance[state.rarity] ? formatChance(b.chance[state.rarity], lang) : "—"}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      <details class="legpool">
+        <summary><span class="legname">{labels.poolAll}</span> <small>{shown.length}</small></summary>
+        <table class="vw-table pool">
+          <caption class="vw-sr">{labels.pool}</caption>
+          <thead><tr><th scope="col">{labels.bonus}</th><th scope="col" class="r">{labels.chance}</th></tr></thead>
+          <tbody>
+            {#each shown as b (b.id)}
+              <tr>
+                <td class="bonus">
+                  {bonusText(b.name[lang], range(b), lang, b.decimals)}
+                  {#if b.boost}<span class="boost">{labels.poolBoost}</span>{/if}
+                  {#if b.variants}
+                    <details class="variants">
+                      <summary>{b.over === "family" ? labels.variantFamily : labels.variantClass}</summary>
+                      <ul>{#each b.variants as v, i (i)}<li>{v[lang]}</li>{/each}</ul>
+                    </details>
+                  {/if}
+                </td>
+                <td class="r">{b.chance[state.rarity] ? formatChance(b.chance[state.rarity], lang) : "—"}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </details>
       {#if legendaryPool.length > 0 && rarity.legendaryEffects > 0}
         <details class="legpool">
           <summary><span class="legname leg">{labels.poolLegendary}</span> <small>{legendaryPool.length}</small></summary>

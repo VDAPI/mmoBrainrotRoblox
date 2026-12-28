@@ -714,6 +714,8 @@ export function poolTree(ctx: PlanCtx, poolId: string): { rows: TreeRow[]; direc
     row.cells[column] = id;
     rows.set(skill.unlock, row);
   }
+  const unlock = (id: string) => skillOf(ctx, id)?.unlock ?? 0;
+  directions.sort((a, b) => unlock(a) - unlock(b));
   return { rows: [...rows.values()].sort((a, b) => a.level - b.level), directions, others };
 }
 
