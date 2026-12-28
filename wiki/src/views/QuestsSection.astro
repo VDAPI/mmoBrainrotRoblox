@@ -41,8 +41,9 @@ const sectionTitle = t(lang, "quests.title");
 const crumbsBase = [{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: sectionTitle, href: href(lang, "quests") }];
 const regionName = (mapId: string) => name(getMapInfo(mapId)?.name, lang) || mapId;
 const zoneOf = (mapId: string) => getMapInfo(mapId)?.zone ?? "yellow";
+const itemText = (it: { id: string; n: number }) => `${name(getItem(it.id)?.name, lang)}${it.n > 1 ? ` ×${it.n}` : ""}`;
 const rewardLine = (r: QuestReward) =>
-  [r.exp ? t(lang, "quests.exp", { n: formatNumber(r.exp, lang) }) : "", r.gold ? t(lang, "quests.gold", { n: formatNumber(r.gold, lang) }) : "", r.items.length ? t(lang, "quests.items", { n: r.items.length }) : "", r.choice ? t(lang, "quests.choiceShort") : ""]
+  [r.exp ? t(lang, "quests.exp", { n: formatNumber(r.exp, lang) }) : "", r.gold ? t(lang, "quests.gold", { n: formatNumber(r.gold, lang) }) : "", r.items.length === 1 ? itemText(r.items[0]) : r.items.length ? t(lang, "quests.items", { n: r.items.length }) : "", r.choice ? t(lang, "quests.choiceShort") : ""]
     .filter(Boolean)
     .join(" · ");
 const main = mainQuests();
@@ -345,7 +346,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
                     <th scope="row" class="rowhead">{sectionHref(lang, "bosses", b.boss) ? <a href={sectionHref(lang, "bosses", b.boss)!}>{bossName(b.boss)}</a> : bossName(b.boss)}<span class="sub">{name(b.title, lang)}</span></th>
                     <td data-label={t(lang, "quests.level")}>{b.level}</td>
                     <td data-label={t(lang, "quests.giver")}>{(() => { const n = npcCell(b.giver); return n.href ? <a href={n.href}>{n.label}</a> : n.label; })()}</td>
-                    <td data-label={t(lang, "quests.rewards")}>{rewardLine(b.reward)}</td>
+                    <td data-label={t(lang, "quests.rewards")}>{rewardLine({ ...b.reward, items: [] })}{b.reward.items.map((it) => { const h = sectionHref(lang, "items", it.id); return <Fragment>{" · "}{h ? <a href={h}>{itemText(it)}</a> : itemText(it)}</Fragment>; })}</td>
                   </tr>
                 ))}
               </tbody>
@@ -464,7 +465,9 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   }
   @media (max-width: 767px) {
     .page { padding-top: 16px; }
-    .layout { display: flex; flex-direction: column-reverse; }
+    .layout { display: flex; flex-direction: column-reverse; align-items: stretch; }
+    .bossq tr { grid-template-columns: 72px minmax(0, 1fr); }
+    .bossq th, .bossq td:last-child { grid-column: 1 / -1; }
     .main { gap: 28px; }
     .kicker { margin-bottom: -20px; }
     .title { margin-bottom: -8px; }

@@ -9422,3 +9422,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   biorą wpisy ze znaków narysowanych w SVG, nazwy obszarów omijają znaki (`wiki/src/scripts/maplabels.ts`); na telefonie podgląd łupu otwiera się pod klikniętym wierszem.
 - WIKI (2026-12-28, runda 5, przedmioty i klasy): szansa na linię bonusu jest liczona dokładnie (`ItemRoll.inclusion`), nie z prób;
   przełącznik rzadkości stoi w telefonie nad kartą przedmiotu (`ItemSwitch`), przepis i rozbicie pod kartą (`ItemCrafting`).
+- WIKI (2026-12-28, runda 5, mechaniki i poradniki): rzadkość błogosławieństwa odmienia się przez `neuter` (`lib/i18n.ts`: Zwykłe, Heroiczne);
+  strona zleceń ma jeden wybór poziomu dla obu list; grupy mieszkańców miasta są na telefonie zwinięte, a `#npc-<id>` otwiera swoją.

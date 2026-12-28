@@ -32,12 +32,11 @@ const rows = [
   {rows.map((r) => (
     <div class="ev" data-ev={r.id}>
       <a class="nm" href={r.href ?? undefined}>{r.name}</a>
-      <span class="next" hidden><span class="at"></span><strong class="in"></strong></span>
-      <span class="when">{r.when}</span>
+      <span class="next" hidden><span><span class="at"></span>{" "}<small>{t(lang, "clock.yours")}</small></span><strong class="in"></strong></span>
+      <span class="when">{r.when} <small>{t(lang, "clock.polish")}</small></span>
     </div>
   ))}
 </div>
-<p class="zone">{t(lang, "clock.zone")}</p>
 <script>
   import { nextBoss, nextEvent } from "../../lib/clock";
   import type { ClockFile } from "../../data/types";
@@ -63,7 +62,7 @@ const rows = [
   }
 </script>
 <style>
-  .clock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .clock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
   .one { grid-template-columns: minmax(0, 420px); }
   .ev { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .nm { font: 800 18px/1.2 var(--vw-font-ui); }
@@ -71,6 +70,6 @@ const rows = [
   .next[hidden] { display: none; }
   .in { color: var(--vw-gold-bright); }
   .when { font-size: 15px; line-height: 1.4; color: var(--vw-text-muted); }
-  .zone { margin: 0 0 24px; font-size: 14px; color: var(--vw-text-muted); }
+  small { font-size: 14px; color: var(--vw-text-muted); }
   @media (max-width: 767px) { .clock { grid-template-columns: minmax(0, 1fr); } }
 </style>

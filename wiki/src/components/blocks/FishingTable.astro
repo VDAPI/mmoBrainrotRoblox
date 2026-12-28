@@ -33,7 +33,7 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
     <ul class="vw-dcards" aria-label={t(lang, "block.fish.rods", { n: file.rules.maxPlus })}>
       {file.rods.map((r) => (
         <li>
-          <div class="head"><ItemIcon glyph={materialRef(r.id).glyph} color={materialRef(r.id).color} rarity="common" size={44} src={materialRef(r.id).icon} alt="" /><a href={sectionHref(lang, "items", r.id) ?? undefined}>{name(materialRef(r.id).name, lang)}</a><span class="aside">{t(lang, "block.fish.levelN", { n: r.level })}</span></div>
+          <div class="head"><ItemIcon glyph={materialRef(r.id).glyph} color={materialRef(r.id).color} rarity="common" size={64} src={materialRef(r.id).icon} alt="" /><a href={sectionHref(lang, "items", r.id) ?? undefined}>{name(materialRef(r.id).name, lang)}</a><span class="aside">{t(lang, "block.fish.levelN", { n: r.level })}</span></div>
           <dl>
             <div><dt>{t(lang, "block.fish.gold")}</dt><dd class="gold">{n(r.gold)}</dd></div>
             <div><dt>{t(lang, "block.fish.waters")}</dt><dd>{waters(r.waters)}</dd></div>
@@ -68,6 +68,7 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
   </>
 )}
 <style>
+  .head :global(.vw-item-icon) { background: radial-gradient(#59616f, #2c313c); }
   .row { display: block; }
   .pct { margin-left: 6px; color: var(--vw-text-muted); }
   .gold { color: var(--vw-gold-bright); font-weight: 800; }

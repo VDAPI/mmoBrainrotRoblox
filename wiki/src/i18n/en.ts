@@ -1111,6 +1111,8 @@ export const en: Record<Key, string> = {
   "quests.mainText": "The main story goes in order. You can take a quest when you are at most {slack} levels below its level.",
   "quests.sideText": "Side quests come from the people of the city and its surroundings. You can have at most {max} active at once. The last quest of an arc lets you pick one of {n} items for your class.",
   "quests.dailyLevel": "Character level",
+  "quests.levelShared": "Goals for level",
+  "quests.levelChange": "Change the level",
   "quests.dailyRewards": "Rewards by level",
   "quests.from": "From: {from} → Turn in: {to}",
   "quests.turnInTo": "turn in: {to}",
@@ -1263,7 +1265,8 @@ export const en: Record<Key, string> = {
   "block.up.stay": "no change",
   // 2026-12-28: starts of the events, the wagon stops, the Wanderer's Calendar
   "clock.bossWhen": "every {days} days, at {time}",
-  "clock.zone": "Start hours are in Polish time. The next start is shown in your device's time.",
+  "clock.yours": "your time",
+  "clock.polish": "Polish time",
   "travel.caption": "Wagon stops and the quests that open them",
   "travel.stop": "Stop",
   "travel.level": "Quest level",

@@ -5,7 +5,7 @@
 import type { Lang } from "../../i18n/routes";
 import { load, rarityOf } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
-import { name, t, type Key } from "../../lib/i18n";
+import { name, neuter, t, type Key } from "../../lib/i18n";
 import { sectionHref } from "../../lib/sections";
 interface Props {
   part: "tiers" | "rules" | "tokens" | "shop" | "rewards";
@@ -85,7 +85,7 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
             <>
             {e.group !== arena.shop[i - 1]?.group && <tr class="group"><td colspan="2">{t(lang, `arena.shop.group.${e.group}` as Key)}</td></tr>}
             <tr>
-              <td style="white-space: normal">{h ? <a href={h}>{label}</a> : label}{e.group === "blessing" && rarity && <span style={`color: var(--vw-r-${rarity}-text)`}> · {name(rarityOf(rarity)?.name, lang)}</span>}</td>
+              <td style="white-space: normal">{h ? <a href={h}>{label}</a> : label}{e.group === "blessing" && rarity && <span style={`color: var(--vw-r-${rarity}-text)`}> · {neuter(name(rarityOf(rarity)?.name, lang), lang)}</span>}</td>
               <td style="text-align: right" class="gold">{n(e.tokens)}</td>
             </tr>
             </>

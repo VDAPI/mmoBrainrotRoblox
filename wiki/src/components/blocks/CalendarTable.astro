@@ -5,7 +5,7 @@ import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
 import { uiIcon } from "../../lib/gamepics";
-import { name, t, type Key } from "../../lib/i18n";
+import { name, neuter, t, type Key } from "../../lib/i18n";
 interface Props {
   part: "days" | "milestones";
 }
@@ -26,7 +26,7 @@ const parts = (d: Day): string[] => [
   ...(d.potions ? [t(lang, "calendar.potions", { n: range(d.potions) })] : []),
   ...(d.essence ? [t(lang, "calendar.essence", { n: range(d.essence) })] : []),
   ...(d.stones ? [t(lang, "calendar.stones", { n: d.stones })] : []),
-  ...(d.blessing ? [t(lang, "calendar.blessing", { rarity: name(d.blessing, lang) })] : []),
+  ...(d.blessing ? [t(lang, "calendar.blessing", { rarity: neuter(name(d.blessing, lang), lang) })] : []),
 ];
 ---
 {part === "days" ? (
@@ -36,7 +36,7 @@ const parts = (d: Day): string[] => [
         <span class="no">{t(lang, "calendar.day", { n: d.day })}</span>
         {d.chest && <strong>{t(lang, "calendar.chest", { rarity: name(d.chest, lang) })}</strong>}
         {parts(d).map((x) => <span>{x}</span>)}
-        <span class="pics">{icons(d).map((src) => <img src={src} alt="" width="40" height="40" loading="lazy" decoding="async" />)}</span>
+        <span class="pics">{d.chest && <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M6 18v-3a8 8 0 0 1 8-8h12a8 8 0 0 1 8 8v3z" fill="#8a5a2b" /><path d="M6 20h28v13H6z" fill="#6f4520" /><path d="M6 17.5h28v3H6zM11 7.5h3V33h-3zM26 7.5h3V33h-3zM6 31h28v2H6z" fill="#d9a93c" /><path d="M17 16h6v8h-6z" fill="#f2cf6b" /><path d="M19.200 19h1.600v3h-1.600z" fill="#3a2410" /></svg>}{icons(d).map((src) => <img src={src} alt="" width="40" height="40" loading="lazy" decoding="async" />)}</span>
       </li>
     ))}
   </ol>
@@ -59,9 +59,10 @@ const parts = (d: Day): string[] => [
   .days { margin: 0 0 24px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: none; }
   .days li { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); font-size: 15px; line-height: 1.35; }
   .days li::before { content: none; }
-  .days .chest { border-color: var(--vw-gold-dark); }
+  .days .chest { grid-column: span 2; border-color: var(--vw-gold-dark); }
   .no { font: 700 20px/1.2 var(--vw-font-display); color: var(--vw-gold-bright); }
   .pics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+  .pics svg { background: #2a2f3a; border: 1px solid var(--vw-gold-dark); }
   .pics img { width: 40px; height: 40px; object-fit: contain; background: #14161b; border: 1px solid var(--vw-gold-dark); }
   .marks { grid-template-columns: 1fr 1fr 2fr; }
   .days .looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }

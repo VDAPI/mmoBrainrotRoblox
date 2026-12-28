@@ -1,6 +1,7 @@
 ---
 // Daily or weekly contracts by level: the goals at the picked level and the pay of every tenth level (quests.json).
-// A level chip shows the goals of that level and marks its reward row (the build shows level 1).
+// A level chip shows the goals of that level and marks its reward row (the build shows level 1). The page has one row of
+// chips, at the daily list; it drives both lists.
 import ItemIcon from "../ItemIcon.svelte";
 import type { Lang } from "../../i18n/routes";
 import { formatNumber } from "../../lib/format";
@@ -20,10 +21,14 @@ const START = LEVELS[0];
 const rows = LEVELS.map((level) => ({ level, reward: templates.flatMap((d) => d.byLevel).find((b) => b.level === level)?.reward })).filter((r) => r.reward);
 ---
 <div class="contracts" data-contracts>
-  <div class="chips" role="group" aria-label={t(lang, "quests.dailyLevel")}>
-    <span class="vw-label">{t(lang, "quests.level")}</span>
-    {LEVELS.map((c) => <button type="button" class="vw-chip" data-lv={c} aria-pressed={c === START ? "true" : "false"}>{c}</button>)}
-  </div>
+  {kind === "daily" ? (
+    <div class="chips" id="contract-level" role="group" aria-label={t(lang, "quests.dailyLevel")}>
+      <span class="vw-label">{t(lang, "quests.dailyLevel")}</span>
+      {LEVELS.map((c) => <button type="button" class="vw-chip" data-lv={c} aria-pressed={c === START ? "true" : "false"}>{c}</button>)}
+    </div>
+  ) : (
+    <p class="shared">{t(lang, "quests.levelShared")} <strong data-level>{START}</strong> · <a href="#contract-level">{t(lang, "quests.levelChange")}</a></p>
+  )}
   <ul class="goals">
     {templates.flatMap((d) => d.byLevel.filter((b) => LEVELS.includes(b.level)).map((b) => {
       const goal = goalText(name(b.objective.label, lang), b.objective.n, lang);
@@ -59,20 +64,25 @@ const rows = LEVELS.map((level) => ({ level, reward: templates.flatMap((d) => d.
   </details>
 </div>
 <script>
-  document.querySelectorAll<HTMLElement>("[data-contracts]").forEach((box) => {
-    const chips = [...box.querySelectorAll<HTMLButtonElement>("button[data-lv]")];
-    const pick = (lv: string) => {
-      for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.lv === lv));
-      box.querySelectorAll<HTMLElement>("[data-chip]").forEach((li) => (li.hidden = li.dataset.chip !== lv));
-      box.querySelectorAll<HTMLElement>("[data-mark]").forEach((tr) => (tr.dataset.mark === lv ? tr.setAttribute("aria-current", "true") : tr.removeAttribute("aria-current")));
-    };
-    chips.forEach((c) => c.addEventListener("click", () => pick(c.dataset.lv ?? "1")));
-  });
+  const all = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(`[data-contracts] ${selector}`)];
+  const chips = all<HTMLButtonElement>("button[data-lv]");
+  const pick = (lv: string) => {
+    for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.lv === lv));
+    for (const li of all("[data-chip]")) li.hidden = li.dataset.chip !== lv;
+    for (const tr of all("[data-mark]")) {
+      if (tr.dataset.mark === lv) tr.setAttribute("aria-current", "true");
+      else tr.removeAttribute("aria-current");
+    }
+    for (const cur of all("[data-level]")) cur.textContent = lv;
+  };
+  for (const c of chips) c.addEventListener("click", () => pick(c.dataset.lv ?? "1"));
 </script>
 <style>
   .contracts { margin: 0 0 28px; }
   .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+  .chips { scroll-margin-top: 96px; }
   .chips .vw-label { margin-right: 6px; }
+  .shared { margin: 0 0 14px; }
   .goals { margin: 0 0 14px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-width: none; }
   .goals li { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 10px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border-subtle); }
   .goals li[hidden] { display: none; }

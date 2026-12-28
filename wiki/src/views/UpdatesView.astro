@@ -43,9 +43,10 @@ const parts = [rendered.slice(0, FRESH), rendered.slice(FRESH)];
           <div class="body">
             <h2 class="title">{u.data.title}</h2>
             <p class="sum">{u.data.summary}</p>
+            {u.data.pics?.length === 1 && <img class="solo" src={picOf(u.data.pics[0])} alt="" width="160" height="160" loading="lazy" decoding="async" />}
             <div class="vw-prose text"><Content components={mdxComponents} /></div>
             {u.data.image && <img class="wide" src={u.data.image} alt="" width="800" height="450" loading="lazy" decoding="async" />}
-            {u.data.pics && <div class="pics">{u.data.pics.map((id) => <img src={picOf(id)} alt="" width="160" height="160" loading="lazy" decoding="async" />)}</div>}
+            {u.data.pics && u.data.pics.length > 1 && <div class="pics">{u.data.pics.map((id) => <img src={picOf(id)} alt="" width="160" height="160" loading="lazy" decoding="async" />)}</div>}
           </div>
         </li>
       ))}
@@ -70,10 +71,12 @@ const parts = [rendered.slice(0, FRESH), rendered.slice(FRESH)];
   .date { font: 800 13px/1.6 var(--vw-font-ui); letter-spacing: .1em; color: var(--vw-gold); }
   .title { margin: 0; font: 800 22px/1.2 var(--vw-font-ui); color: var(--vw-text); }
   .sum { margin: 6px 0 0; font-size: 15px; color: var(--vw-text-muted); }
+  .solo { float: right; width: 160px; height: auto; margin: 12px 0 8px 20px; background: #14161b; border: 1px solid var(--vw-border); }
+  .body { display: flow-root; }
   .text { margin-top: 12px; font-size: 17px; }
   .wide { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; max-width: 670px; height: auto; border: 1px solid var(--vw-border); }
   .pics { display: grid; grid-template-columns: repeat(4, minmax(0, 160px)); gap: 10px; }
   .pics img { width: 100%; height: auto; background: #14161b; border: 1px solid var(--vw-border); }
   .text :global(p) { margin: 0 0 10px; }
-  @media (max-width: 767px) { .note { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; } .title { font-size: 19px; } }
+  @media (max-width: 767px) { .note { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; } .title { font-size: 19px; } .solo { width: 110px; margin-left: 14px; } }
 </style>
