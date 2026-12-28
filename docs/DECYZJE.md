@@ -9464,3 +9464,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   karta potwora pokazuje żywioł tylko wtedy, gdy nie jest to zwykły cios fizyczny.
 - 2026-12-28 (wiki, runda 16, mechaniki): wiki po angielsku pisze „armour”, „colour”, „defence”, jak większość tekstów gry. Obrazek kotła (`wiki/public/img/city/cauldron.webp`) to render modelu z gry `art/zespol/miasto/gospodarstwo/v3_kociol.glb` (`tools/wiki-renders/models.py`).
 - 2026-12-28 (wiki, runda 16 krytyka): `LevelPath` pokazuje miniatury potworów z każdego etapu; nagroda z wydarzeń świata jest opisana słowami, bo S101 trzyma jej wzory i wagi skrzyni poza wiki.
+- **Wiki, runda 17 mechanik (2026-12-28):** tabela rang na stronie walki liczy mnożniki względem zwykłego potwora
+  (w danych gry baza to nie on: życie ×0,7, złoto ×0,3), a nagrody sezonu Areny podają „Ramka / Aura sezonu” zamiast
+  nazw z jednego miesiąca (`seasonLooks`; `aura` to tylko własna aura progu).

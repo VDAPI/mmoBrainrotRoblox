@@ -6,6 +6,7 @@ import Item from "./Item.astro";
 import Kbd from "./Kbd.astro";
 import Key from "./Key.astro";
 import Link from "./Link.astro";
+import MapSign from "./MapSign.astro";
 import Monster from "./Monster.astro";
 import Note from "./Note.astro";
 import More from "./More.astro";
@@ -25,6 +26,7 @@ export const mdxComponents = {
   kbd: Kbd,
   Stat,
   Item,
+  MapSign,
   Monster,
   Quest,
   Npc,

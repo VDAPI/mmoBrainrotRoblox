@@ -135,8 +135,8 @@ export interface ArenaSeason {
 export interface ArenaSeasonReward {
   aura?: Name;
   currency: boolean;
-  frame?: Name;
   name: Name;
+  seasonLooks: string[];
   tier: string;
   title?: Name;
   tokens?: number;

@@ -12,6 +12,8 @@ const order = rarities().map((r) => r.key).filter((k) => file.blessings.some((b)
 const rarityName = (k: string) => neuter(name(rarities().find((r) => r.key === k)?.name, lang), lang);
 const of = (line: string, rarity: string) => file.blessings.find((b) => b.line === line && b.rarity === rarity);
 const prevStats = (line: string, i: number) => (i > 0 ? Object.keys(of(line, order[i - 1])?.stats ?? {}) : []);
+// one order of stats for every rarity of a line: the first rarity's stats, then each new one below
+const statOrder = (line: string) => [...new Set(order.flatMap((k) => Object.keys(of(line, k)?.stats ?? {})))];
 ---
 <ul class="vw-dcards" aria-label={t(lang, "block.bless.caption")}>
   {file.lines.map((line) => (
@@ -26,7 +28,7 @@ const prevStats = (line: string, i: number) => (i > 0 ? Object.keys(of(line, ord
           return (
             <div>
               <dt style={`color: var(--vw-r-${k}-text)`}>{h ? <a href={h} style="color: inherit">{rarityName(k)}</a> : rarityName(k)}</dt>
-              <dd>{Object.entries(b.stats).map(([s, v]) => <span class={i > 0 && !before.includes(s) ? "stat new" : "stat"}>{statValue(s, v, lang)} {statName(s, lang)}</span>)}</dd>
+              <dd>{statOrder(line).filter((s) => s in b.stats).map((s) => [s, b.stats[s]] as const).map(([s, v]) => <span class={i > 0 && !before.includes(s) ? "stat new" : "stat"}>{statValue(s, v, lang)} {statName(s, lang)}</span>)}</dd>
             </div>
           );
         })}

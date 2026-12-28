@@ -10,7 +10,7 @@ import { sectionHref } from "../../lib/sections";
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const file = load("blessings");
 ---
-<table class="vw-table vw-table--plain">
+<table class="vw-table vw-table--plain elixirs">
   <caption class="vw-sr">{t(lang, "block.elixir.caption")}</caption>
   <thead><tr><th scope="col">{t(lang, "block.elixir.item")}</th><th scope="col">{t(lang, "block.elixir.effect")}</th></tr></thead>
   <tbody>
@@ -28,3 +28,8 @@ const file = load("blessings");
     })}
   </tbody>
 </table>
+<style>
+  @media (max-width: 767px) {
+    .elixirs td { grid-column: 1 / -1; }
+  }
+</style>
