@@ -1,0 +1,23 @@
+---
+// <Pic src="/img/mobs/hrimvald-1024.webp" alt="…" />: one picture of the game in an article; `side` = a portrait beside
+// the text on a desktop. The build knows its size, so the page does not jump.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import sharp from "sharp";
+interface Props {
+  src: string;
+  alt: string;
+  side?: boolean;
+}
+const { src, alt, side = false } = Astro.props;
+const file = join(process.cwd(), "public", src);
+if (!existsSync(file)) throw new Error(`<Pic src="${src}">: no such file`);
+const { width, height } = await sharp(file).metadata();
+---
+<figure class:list={["vw-pic", { side }]}><img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" /></figure>
+<style>
+  .vw-pic { margin: 0 0 24px; }
+  .vw-pic img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; background: #14161b; border: 1px solid var(--vw-border); }
+  .side { float: right; width: 300px; margin: 0 0 16px 28px !important; }
+  @media (max-width: 1023px) { .side { float: none; width: auto; margin: 0 0 20px !important; } .side img { max-height: 300px; } }
+</style>

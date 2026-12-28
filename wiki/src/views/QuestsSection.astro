@@ -3,9 +3,10 @@
 // /pl/zadania/<id>/ (facts, mini map, objectives with links, rewards with tooltips, the story behind spoilers,
 // previous / next). Story texts never reach the index page nor the search index.
 // S109: the index in the order story by chapter (#chapter-<n>), hunting contracts by land, side quests by land and NPC,
-// boss quests with the weekly boss contract, weekly and daily contracts (level chips); a section without data is not
+// boss quests with the weekly boss contract; a section without data is not
 // S134k: the hunting contracts show their Hunter's Marks and the Huntmaster's shop for them follows the lands;
-// rendered. A main quest's page names its chapter.
+// rendered. The daily and weekly contracts live on their mechanics page (blocks/ContractTable). Chapters, lands and
+// tables are folds (only chapter I is open); an anchor opens its fold (Article.astro). A main quest's page names its chapter.
 import Base from "../layouts/Base.astro";
 import Article from "../components/Article.astro";
 import ArtIcon from "../components/ArtIcon.astro";
@@ -24,8 +25,8 @@ import { getItem, load, rarityOf } from "../lib/data";
 import { formatNumber } from "../lib/format";
 import { name, t } from "../lib/i18n";
 import { materialRef } from "../lib/items";
-import { chapterHref, npcHref, questHref } from "../lib/links";
-import { bossQuests, chapterOf, contractsByMap, dailyTemplates, mainChapters, mainQuests, neighboursOf, npcLabel, objectiveHref, questById, questRegion, regionOfMap, sideByLand, weeklyTemplates } from "../lib/quests";
+import { chapterHref, mechanicsHref, npcHref, questHref } from "../lib/links";
+import { bossQuests, chapterOf, contractsByMap, mainChapters, mainQuests, neighboursOf, npcLabel, objectiveHref, questById, questRegion, regionOfMap, sideByLand } from "../lib/quests";
 import { sectionHref } from "../lib/sections";
 import { tooltipData } from "../lib/tooltip";
 import { areaOf, getMapInfo, placeHref } from "../lib/world";
@@ -47,22 +48,12 @@ const rewardLine = (r: QuestReward) =>
 const main = mainQuests();
 const chaptersG = mainChapters();
 const lands = sideByLand();
-const daily = dailyTemplates();
-const weekly = weeklyTemplates();
 const contractG = contractsByMap();
 const bosses = bossQuests();
 const bossContract = file.weekly.bossContract;
-const DAILY_CHIPS = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-const DAILY_DEFAULT = DAILY_CHIPS[0];
-const rewardRows = DAILY_CHIPS.map((level) => ({ level, reward: daily.flatMap((d) => d.byLevel).find((b) => b.level === level)?.reward })).filter((r) => r.reward);
-const weeklyRows = DAILY_CHIPS.map((level) => ({ level, reward: weekly.flatMap((d) => d.byLevel).find((b) => b.level === level)?.reward })).filter((r) => r.reward);
+const contractsPage = mechanicsHref(lang, "dailies");
 const bossName = (bossId: string) => name(load("bosses").bosses.find((b) => b.id === bossId)?.name, lang) || bossId;
 const areaName = (areaId: string) => name(areaOf(areaId)?.name, lang) || areaId;
-// "Poziomy 1–20 · {region}": the text around the land's link
-const levelsLine = (from: number, to: number, mapId: string): [string, string, string] => {
-  const [before, after = ""] = t(lang, "quests.chapterLevels", { from, to }).split("{region}");
-  return [before, after, regionName(mapId)];
-};
 
 // Quest page ---------------------------------------------------------------------------------------------------
 const found = page === "quest" && id ? questById(id) : undefined;
@@ -199,8 +190,6 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
         ...(contractG.length ? [{ id: "contracts", label: t(lang, "quests.contracts") }] : []),
         ...(lands.length ? [{ id: "side", label: t(lang, "quests.side") }, ...lands.map((l) => ({ id: `side-${l.land}`, label: regionName(l.land), sub: true }))] : []),
         ...(bosses.length ? [{ id: "boss", label: t(lang, "quests.boss") }] : []),
-        ...(weekly.length ? [{ id: "weekly", label: t(lang, "quests.weekly") }] : []),
-        { id: "daily", label: t(lang, "quests.daily") },
       ]}
     >
       <Fragment slot="badges">
@@ -208,16 +197,16 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
         {contractG.length > 0 && <a class="vw-chip" href="#contracts">{t(lang, "quests.contracts")} <span class="count">{file.contracts.list.length}</span></a>}
         {lands.length > 0 && <a class="vw-chip" href="#side">{t(lang, "quests.side")} <span class="count">{file.side.length}</span></a>}
         {bosses.length > 0 && <a class="vw-chip" href="#boss">{t(lang, "quests.boss")} <span class="count">{bosses.length}</span></a>}
-        {weekly.length > 0 && <a class="vw-chip" href="#weekly">{t(lang, "quests.weekly")} <span class="count">{weekly.length}</span></a>}
-        <a class="vw-chip" href="#daily">{t(lang, "quests.daily")} <span class="count">{daily.length}</span></a>
+        {contractsPage && <a class="vw-chip" href={contractsPage}>{t(lang, "quests.toContracts")} ›</a>}
       </Fragment>
 
       <h2 class="vw-section-title vw-h2" id="main">{t(lang, "quests.storyChapters")}</h2>
       <p>{t(lang, "quests.mainText", { slack: file.levelSlack })}</p>
       {chaptersG.map((g) => (
-        <section class="qgroup">
-          <h3 class="vw-h3 ghead" id={`chapter-${g.chapter.n}`}>{name(g.chapter.title, lang)} <ZoneBadge zone={zoneOf(g.chapter.map)} lang={lang} /></h3>
-          <p class="chap">{(() => { const [before, after, land] = levelsLine(g.chapter.from, g.chapter.to, g.chapter.map); const h = placeHref(lang, g.chapter.map); return <Fragment>{before}{h ? <a href={h}>{land}</a> : land}{after}</Fragment>; })()}</p>
+        <details class="vw-fold" open={g === chaptersG[0]}>
+          <summary id={`chapter-${g.chapter.n}`}>{name(g.chapter.title, lang)} <span class="meta">{t(lang, "levelRange", { min: g.chapter.from, max: g.chapter.to })} · {t(lang, "quests.count", { n: g.quests.length })}</span></summary>
+          <div class="qbody">
+          {placeHref(lang, g.chapter.map) && <p class="chap"><a href={placeHref(lang, g.chapter.map)!}>{regionName(g.chapter.map)}</a></p>}
           <ul class="vw-quests">
             {g.quests.map((x) => (
               <li>
@@ -234,7 +223,8 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
               </li>
             ))}
           </ul>
-        </section>
+          </div>
+        </details>
       ))}
 
       {contractG.length > 0 && (
@@ -242,8 +232,9 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
           <h2 class="vw-section-title vw-h2" id="contracts">{t(lang, "quests.contracts")}</h2>
           <p>{t(lang, "quests.contractsText", { max: file.contracts.max, every: file.contracts.milestoneEvery })}</p>
           {contractG.map((g) => (
-            <section class="qgroup">
-              <h3 class="vw-h3 ghead" id={`contracts-${g.map}`}>{placeHref(lang, g.map) ? <a href={placeHref(lang, g.map)!}>{regionName(g.map)}</a> : regionName(g.map)} <ZoneBadge zone={zoneOf(g.map)} lang={lang} /></h3>
+            <details class="vw-fold">
+              <summary id={`contracts-${g.map}`}>{regionName(g.map)} <span class="meta">{t(lang, "levelRange", { min: g.contracts[0].level, max: g.contracts[g.contracts.length - 1].level })}</span></summary>
+              <div class="qbody">
               <div class="vw-scroll" tabindex="0">
                 <table class="vw-table vw-table--plain vw-table--keep">
                   <caption class="vw-sr">{t(lang, "quests.contracts")}: {regionName(g.map)}</caption>
@@ -271,11 +262,13 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
                   </tbody>
                 </table>
               </div>
-            </section>
+              </div>
+            </details>
           ))}
           {file.contracts.shop.length > 0 && (
-            <section class="qgroup">
-              <h3 class="vw-h3 ghead" id="contracts-shop">{t(lang, "quests.huntShop")}</h3>
+            <details class="vw-fold">
+              <summary id="contracts-shop">{t(lang, "quests.huntShop")}</summary>
+              <div class="qbody">
               <p>{t(lang, "quests.huntShopText", { total: file.contracts.marksTotal })}</p>
               <div class="vw-scroll" tabindex="0">
                 <table class="vw-table vw-table--plain vw-table--keep">
@@ -293,7 +286,8 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
                   </tbody>
                 </table>
               </div>
-            </section>
+              </div>
+            </details>
           )}
         </Fragment>
       )}
@@ -303,8 +297,9 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
           <h2 class="vw-section-title vw-h2" id="side">{t(lang, "quests.side")}</h2>
           <p>{t(lang, "quests.sideText", { max: file.sideMaxActive, n: file.sideChoice.count })}</p>
           {lands.map((l) => (
-          <Fragment>
-          <h3 class="vw-h3 ghead" id={`side-${l.land}`}>{regionName(l.land)} <ZoneBadge zone={zoneOf(l.land)} lang={lang} /> <span class="where">{t(lang, "quests.landCount", { arcs: l.arcs, n: l.count })}</span></h3>
+          <details class="vw-fold">
+          <summary id={`side-${l.land}`}>{regionName(l.land)} <span class="meta">{t(lang, "quests.landCount", { arcs: l.arcs, n: l.count })}</span></summary>
+          <div class="qbody">
           {l.groups.map((g) => {
             const h = npcHref(lang, g.giver);
             return (
@@ -329,7 +324,8 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
               </section>
             );
           })}
-          </Fragment>
+          </div>
+          </details>
           ))}
         </Fragment>
       )}
@@ -355,8 +351,9 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
             </table>
           </div>
           {bossContract.byLevel.length > 0 && (
-            <Fragment>
-              <h3 class="vw-h3">{t(lang, "quests.bossContract")}</h3>
+            <details class="vw-fold boss-fold">
+              <summary id="boss-contract">{t(lang, "quests.bossContract")}</summary>
+              <div class="qbody">
               <div class="vw-scroll" tabindex="0">
                 <table class="vw-table vw-table--plain vw-table--keep">
                   <caption class="vw-sr">{t(lang, "quests.bossContract")}</caption>
@@ -382,127 +379,16 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
                   </tbody>
                 </table>
               </div>
-            </Fragment>
+              </div>
+            </details>
           )}
         </Fragment>
       )}
 
-      {weekly.length > 0 && (
-        <Fragment>
-          <h2 class="vw-section-title vw-h2" id="weekly">{t(lang, "quests.weekly")}</h2>
-          <p>{t(lang, "quests.weeklyText", { n: file.weekly.perWeek })}</p>
-          <div class="vw-daily" data-daily>
-            <div class="chips" role="group" aria-label={t(lang, "quests.dailyLevel")}>
-              {DAILY_CHIPS.map((c) => <button type="button" class="vw-chip" data-lv={c} aria-pressed={c === DAILY_DEFAULT ? "true" : "false"}>{c}</button>)}
-            </div>
-            <h3 class="vw-h3">{t(lang, "quests.dailyTemplates")}</h3>
-            <div class="vw-scroll" tabindex="0">
-              <table class="vw-table vw-table--plain vw-table--keep">
-                <caption class="vw-sr">{t(lang, "quests.weekly")}: {t(lang, "quests.dailyTemplates")}</caption>
-                <thead><tr><th scope="col">{t(lang, "quests.dailyName")}</th><th scope="col">{t(lang, "quests.dailyFrom")}</th><th scope="col">{t(lang, "quests.dailyGoal")}</th></tr></thead>
-                <tbody>
-                  {weekly.flatMap((d) => d.byLevel.filter((b) => DAILY_CHIPS.includes(b.level)).map((b) => (
-                    <tr data-chip={b.level} hidden={b.level !== DAILY_DEFAULT}>
-                      <th scope="row" class="rowhead">{name(d.title, lang)}</th>
-                      <td>{t(lang, "level", { level: d.minLevel })}</td>
-                      <td><span class="lvtag">{t(lang, "level", { level: b.level })}</span> {name(b.objective.label, lang)}</td>
-                    </tr>
-                  )))}
-                </tbody>
-              </table>
-            </div>
-            <h3 class="vw-h3">{t(lang, "quests.dailyRewards")}</h3>
-            <div class="vw-scroll" tabindex="0">
-              <table class="vw-table vw-table--plain vw-table--keep">
-                <caption class="vw-sr">{t(lang, "quests.weekly")}: {t(lang, "quests.dailyRewards")}</caption>
-                <thead><tr><th scope="col">{t(lang, "quests.level")}</th><th scope="col" style="text-align: right">{t(lang, "quests.expLabel")}</th><th scope="col" style="text-align: right">{t(lang, "quests.goldLabel")}</th><th scope="col">{t(lang, "quests.itemsLabel")}</th></tr></thead>
-                <tbody>
-                  {weeklyRows.map((r) => (
-                    <tr data-mark={r.level} aria-current={r.level === DAILY_DEFAULT ? "true" : undefined}>
-                      <th scope="row" class="rowhead">{r.level}</th>
-                      <td style="text-align: right">{formatNumber(r.reward!.exp, lang)}</td>
-                      <td style="text-align: right">{formatNumber(r.reward!.gold, lang)}</td>
-                      <td>
-                        <span class="mats">
-                          {r.reward!.items.map((it) => {
-                            const ref = materialRef(it.id);
-                            const h = sectionHref(lang, "items", it.id);
-                            return <span class="mat"><ItemIcon glyph={ref.glyph} color={ref.color} rarity={ref.rarity} size={28} src={ref.icon} alt={name(ref.name, lang)} />{h ? <a href={h}>×{it.n}</a> : `×${it.n}`}</span>;
-                          })}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </Fragment>
-      )}
-
-      <h2 class="vw-section-title vw-h2" id="daily">{t(lang, "quests.daily")}</h2>
-      <p>{t(lang, "quests.dailyText", { n: file.daily.perDay })}</p>
-      <div class="vw-daily" data-daily>
-        <div class="chips" role="group" aria-label={t(lang, "quests.dailyLevel")}>
-          {DAILY_CHIPS.map((c) => <button type="button" class="vw-chip" data-lv={c} aria-pressed={c === DAILY_DEFAULT ? "true" : "false"}>{c}</button>)}
-        </div>
-        <h3 class="vw-h3">{t(lang, "quests.dailyTemplates")}</h3>
-        <div class="vw-scroll" tabindex="0">
-          <table class="vw-table vw-table--plain vw-table--keep">
-            <caption class="vw-sr">{t(lang, "quests.dailyTemplates")}</caption>
-            <thead><tr><th scope="col">{t(lang, "quests.dailyName")}</th><th scope="col">{t(lang, "quests.dailyFrom")}</th><th scope="col">{t(lang, "quests.dailyGoal")}</th></tr></thead>
-            <tbody>
-              {daily.flatMap((d) => d.byLevel.filter((b) => DAILY_CHIPS.includes(b.level)).map((b) => (
-                <tr data-chip={b.level} hidden={b.level !== DAILY_DEFAULT}>
-                  <th scope="row" class="rowhead">{name(d.title, lang)}</th>
-                  <td>{t(lang, "level", { level: d.minLevel })}</td>
-                  <td><span class="lvtag">{t(lang, "level", { level: b.level })}</span> {name(b.objective.label, lang)}</td>
-                </tr>
-              )))}
-            </tbody>
-          </table>
-        </div>
-        <h3 class="vw-h3">{t(lang, "quests.dailyRewards")}</h3>
-        <div class="vw-scroll" tabindex="0">
-          <table class="vw-table vw-table--plain vw-table--keep">
-            <caption class="vw-sr">{t(lang, "quests.dailyRewards")}</caption>
-            <thead><tr><th scope="col">{t(lang, "quests.level")}</th><th scope="col" style="text-align: right">{t(lang, "quests.expLabel")}</th><th scope="col" style="text-align: right">{t(lang, "quests.goldLabel")}</th><th scope="col">{t(lang, "quests.itemsLabel")}</th></tr></thead>
-            <tbody>
-              {rewardRows.map((r) => (
-                <tr data-mark={r.level} aria-current={r.level === DAILY_DEFAULT ? "true" : undefined}>
-                  <th scope="row" class="rowhead">{r.level}</th>
-                  <td style="text-align: right">{formatNumber(r.reward!.exp, lang)}</td>
-                  <td style="text-align: right">{formatNumber(r.reward!.gold, lang)}</td>
-                  <td>
-                    <span class="mats">
-                      {r.reward!.items.map((it) => {
-                        const ref = materialRef(it.id);
-                        const h = sectionHref(lang, "items", it.id);
-                        return <span class="mat"><ItemIcon glyph={ref.glyph} color={ref.color} rarity={ref.rarity} size={28} src={ref.icon} alt={name(ref.name, lang)} />{h ? <a href={h}>×{it.n}</a> : `×${it.n}`}</span>;
-                      })}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {contractsPage && <p class="more-contracts"><a class="vw-chip" href={contractsPage}>{t(lang, "quests.toContracts")} ›</a></p>}
     </Article>
   </Base>
 )}
-<script>
-  // Daily contracts: a level chip shows the goals of that level and marks its reward row (the build shows level 1).
-  document.querySelectorAll<HTMLElement>("[data-daily]").forEach((box) => {
-    const chips = [...box.querySelectorAll<HTMLButtonElement>("button[data-lv]")];
-    const pick = (lv: string) => {
-      for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.lv === lv));
-      box.querySelectorAll<HTMLElement>("tr[data-chip]").forEach((tr) => (tr.hidden = tr.dataset.chip !== lv));
-      box.querySelectorAll<HTMLElement>("tr[data-mark]").forEach((tr) => (tr.dataset.mark === lv ? tr.setAttribute("aria-current", "true") : tr.removeAttribute("aria-current")));
-    };
-    chips.forEach((c) => c.addEventListener("click", () => pick(c.dataset.lv ?? "1")));
-  });
-</script>
 <style>
   .page { padding-top: 32px; padding-bottom: 72px; }
   .layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 48px; margin-top: 20px; align-items: start; }
@@ -543,13 +429,18 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   .mobile { display: none; }
   .qgroup { margin-bottom: 28px; }
   .ghead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .where { font: 400 15px/1 var(--vw-font-ui); color: var(--vw-text-muted); }
-  .chap { margin: -6px 0 12px; color: var(--vw-text-muted); }
+  .qbody { padding: 14px 16px; }
+  .qbody > .qgroup:last-child { margin-bottom: 0; }
+  .boss-fold { margin-top: 20px; }
+  .more-contracts { margin-top: 28px; }
+  .chap { margin: 0 0 12px; color: var(--vw-text-muted); }
   .npc { margin: 12px 0 8px; font: 800 17px/1.3 var(--vw-font-ui); }
   .sub { display: block; font-weight: 400; font-size: 14px; color: var(--vw-text-muted); }
   .vw-quests { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .vw-quest { display: grid; grid-template-columns: 40px minmax(0, 1fr) 90px 220px 20px; gap: 14px; align-items: center; min-height: 60px; padding: 8px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border-subtle); color: var(--vw-text); font-size: 15px; }
+  li > .vw-quest.vw-quest { text-decoration: none; }
   .vw-quest:hover { border-color: var(--vw-gold-dark); text-decoration: none; }
+  .vw-quest:hover .qt { text-decoration: underline; }
   .no { font: 500 15px/1 var(--vw-font-mono); color: var(--vw-gold); }
   .no.arc { color: var(--vw-gold-dark); }
   .body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -558,10 +449,6 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   .lv { font-weight: 700; color: var(--vw-text-soft); }
   .arrow { color: var(--vw-gold); font-size: 22px; }
   .count { font-weight: 800; color: var(--vw-gold-bright); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  tr[aria-current="true"] { background: color-mix(in srgb, var(--vw-gold) 12%, transparent); }
-  tr[aria-current="true"] .rowhead { color: var(--vw-gold-bright); }
-  .lvtag { font: 500 12px/1 var(--vw-font-mono); color: var(--vw-text-muted); margin-right: 6px; }
   .mats { display: inline-flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
   .mat { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
   @media (max-width: 1023px) {

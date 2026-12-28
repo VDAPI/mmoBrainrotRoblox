@@ -2,7 +2,6 @@
 // The Cauldron of Experiments (2026-12-27): cauldron.json, the Strange Potions that help outside combat. The hidden
 // recipes are never exported: finding them is the game.
 import Item from "../mdx/Item.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -23,4 +22,3 @@ const file = load("cauldron");
     ))}
   </tbody>
 </table></div>
-<Source from="Data/Experiments" />

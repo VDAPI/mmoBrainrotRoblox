@@ -2,9 +2,10 @@ import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
 // Update notes for players (S36): src/content/updates/{pl,en}/*.md, newest first on the home page.
+// `pics`: ids of monster, boss or pet pictures (public/img/mobs) shown under the note.
 const updates = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/updates" }),
-  schema: z.object({ date: z.coerce.date(), title: z.string(), summary: z.string(), links: z.array(z.string()).optional() }),
+  schema: z.object({ date: z.coerce.date(), title: z.string(), summary: z.string(), links: z.array(z.string()).optional(), pics: z.array(z.string()).optional() }),
 });
 
 // Written articles (S42): src/content/{mechanics,guides}/{pl,en}/<slug>.mdx. The file name is the address in its

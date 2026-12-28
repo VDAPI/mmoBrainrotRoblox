@@ -1,13 +1,15 @@
 ---
 // Rankings (S125, /pl/rankingi/): the leaderboards of the game from rankings.json. The commit holds the exporter's
 // placeholder (available = false): the page then says where the ranking is (the game window), never empty tables.
-// With data (tools/rankings_fetch.luau in the workflows): level (all and per class), the weekly ranking (levels gained), guilds and
-// the Hall of Fame. Static tables (data-label rows on phones like the other tables), anchors, no client script. The
-// article about the mechanics comes with S131.
+// With data (tools/rankings_fetch.luau in the workflows): level (all and per class), the weekly ranking (Diligence Points), guilds and
+// the Hall of Fame. Static tables (data-label rows on phones like the other tables), anchors, no client script. Below the
+// notice comes the mechanics article.
+import { getCollection, render } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Callout from "../components/Callout.astro";
 import Crumbs from "../components/Crumbs.astro";
 import SectionTitle from "../components/SectionTitle.astro";
+import { mdxComponents } from "../components/mdx";
 import type { RankingBoard, RankingRow } from "../data/types";
 import { href, type Lang } from "../i18n/routes";
 import { load } from "../lib/data";
@@ -19,6 +21,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 const data = load("rankings");
+// without boards the page still answers "how do the rankings work": the mechanics article
+const article = (await getCollection("mechanics")).find((e) => e.id.startsWith(`${lang}/`) && e.data.key === "rankings");
+const Rules = article && (await render(article)).Content;
 const classNames = new Map<string, string>(load("classes").classes.map((c) => [c.id, name(c.name, lang)]));
 const className = (id?: string) => (id ? classNames.get(id) ?? id : "");
 const isoDay = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 10);
@@ -40,7 +45,6 @@ const columns: Record<string, Column[]> = {
     { key: "rankings.col.class", value: (r) => className(r.class) },
     { key: "rankings.col.level", value: (r) => (r.level !== undefined ? String(r.level) : "") },
     // powroty/rankingi 2026-12-15: Diligence Points x 10 (Data/Leaderboards.WEEK_SCALE), shown as whole points
-    // (TODO merge: the column label and the week's note still say "levels gained")
     { key: "rankings.col.levels", value: (r) => formatNumber(Math.floor(r.value / 10), lang) },
   ],
   guild: [
@@ -71,7 +75,8 @@ const updated = data.updatedAt > 0 ? formatDate(isoDay(data.updatedAt), lang) : 
     <p class="vw-label vw-article__kicker">{t(lang, "rankings.kicker")}</p>
     <h1 class="vw-article__title">{t(lang, "rankings.title")}</h1>
     <p class="vw-article__lead">{t(lang, "rankings.intro")}</p>
-    {!data.available && <Callout kind="info" lang={lang}>{t(lang, "rankings.inGame")}</Callout>}
+    {!data.available && <div class="notice"><Callout kind="info" lang={lang}>{t(lang, "rankings.inGame")}</Callout></div>}
+    {!data.available && Rules && <div class="vw-prose rules"><Rules components={mdxComponents} /></div>}
     {data.available && (
       <>
         <p class="updated">{t(lang, "rankings.updated", { date: updated })}</p>
@@ -120,6 +125,9 @@ const updated = data.updatedAt > 0 ? formatDate(isoDay(data.updatedAt), lang) : 
 </Base>
 
 <style>
+  .vw-article__kicker { margin-top: 24px; }
+  .notice { max-width: 920px; margin-top: 24px; }
+  .rules { max-width: 920px; margin-top: 16px; }
   .updated { margin: 0 0 16px; color: var(--vw-text-muted); }
   .jump { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 32px; }
   .jump a { min-height: var(--vw-touch); display: inline-flex; align-items: center; color: var(--vw-gold); }

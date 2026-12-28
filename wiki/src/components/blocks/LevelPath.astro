@@ -2,7 +2,6 @@
 // Where to level (S43, guides): progression.bestArea from..to (AreaAdvice.best on the region maps), consecutive levels
 // with the same area in one row, with the area's hunting profile and the main quests of that level range.
 import ArtIcon from "../ArtIcon.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { name, t } from "../../lib/i18n";
@@ -52,7 +51,6 @@ const range = (a: number, b: number) => (a === b ? t(lang, "level", { level: a }
     );
   })}
 </ol>
-<Source from="Logic/AreaAdvice.best, Data/Quests" />
 <style>
   .vw-path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .vw-path li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border-subtle); font-size: 16px; }

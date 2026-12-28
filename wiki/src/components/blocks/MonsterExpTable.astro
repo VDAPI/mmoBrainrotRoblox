@@ -1,6 +1,5 @@
 ---
 // EXP of one monster by level and rank (S42): progression.monsterExp (Exp.monsterExp, before the level-gap multiplier).
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -22,4 +21,3 @@ const label = (v: string) => (v === "boss" ? t(lang, "rank.boss") : name(variant
     </tbody>
   </table>
 </div>
-<Source from="Logic/Exp.monsterExp" />

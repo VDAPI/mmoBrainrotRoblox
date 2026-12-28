@@ -1,0 +1,21 @@
+{
+  "ride": {"goldMax":60,"goldMin":10,"seconds":3},
+  "stones": [
+    {"everlasting":"stone_return_perm","gold":100,"id":"stone_return","restMin":30},
+    {"everlasting":"stone_map_perm","gold":800,"id":"stone_map","restMin":30}
+  ],
+  "stops": [
+    {"id":"city_stable","map":"city","name":{"en":"City Stable","pl":"Stajnia miejska"},"npc":"stablemaster"},
+    {"id":"meadows_post","map":"meadows","name":{"en":"Merchant Post","pl":"Posterunek Kupiecki"},"npc":"wagoner_jarek","quest":{"area":"meadows_rabbitfields","from":{"en":"City Stable","pl":"Stajnia miejska"},"level":3,"n":8,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"fisher_haven","map":"meadows","name":{"en":"Fisher's Haven","pl":"Przystań Rybaka"},"npc":"wagoner_radko","quest":{"area":"meadows_toadmire","from":{"en":"Merchant Post","pl":"Posterunek Kupiecki"},"level":6,"n":10,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"mill_village","map":"meadows","name":{"en":"Millbrook","pl":"Wieś Młyńska"},"npc":"wagoner_lubawa","quest":{"area":"meadows_wolfhills","from":{"en":"City Stable","pl":"Stajnia miejska"},"level":4,"n":10,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"canyon_hamlet","map":"meadows","name":{"en":"Canyon Hamlet","pl":"Osada nad Kanionem"},"npc":"wagoner_czcibor","quest":{"area":"meadows_banditroad","from":{"en":"Merchant Post","pl":"Posterunek Kupiecki"},"level":11,"n":10,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"duskwood_settlement","map":"duskwood","name":{"en":"Forest Settlement","pl":"Osada Leśna"},"npc":"wagoner_mirko","quest":{"area":"duskwood_werethicket","from":{"en":"City Stable","pl":"Stajnia miejska"},"level":21,"n":12,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"lumber_hamlet","map":"duskwood","name":{"en":"Woodcutters' Hamlet","pl":"Osada Drwali"},"npc":"wagoner_przemko","quest":{"area":"duskwood_bearhollow","from":{"en":"Forest Settlement","pl":"Osada Leśna"},"level":24,"n":12,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"ashen_oasis","map":"ashen","name":{"en":"Caravan Oasis","pl":"Oaza Karawan"},"npc":"wagoner_tamir","quest":{"area":"ashen_flats","from":{"en":"Forest Settlement","pl":"Osada Leśna"},"level":46,"n":12,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"ember_caravanserai","map":"ashen","name":{"en":"Ember Caravanserai","pl":"Żarowy Karawanseraj"},"npc":"wagoner_nasim","quest":{"area":"ashen_ashroad","from":{"en":"Caravan Oasis","pl":"Oaza Karawan"},"level":62,"n":12,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"frostpeak_camp","map":"frostpeak","name":{"en":"Trappers' Camp","pl":"Obóz Traperów"},"npc":"wagoner_ulfa","quest":{"area":"frostpeak_valley","from":{"en":"Caravan Oasis","pl":"Oaza Karawan"},"level":71,"n":12,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"hunters_camp","map":"frostpeak","name":{"en":"Hunters' Camp","pl":"Obóz Łowców"},"npc":"wagoner_thora","quest":{"area":"frostpeak_slopes","from":{"en":"Trappers' Camp","pl":"Obóz Traperów"},"level":72,"n":12,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}},
+    {"id":"coast_port","map":"coast","name":{"en":"Port of Mists","pl":"Port Mgieł"},"npc":"wagoner_morwen","quest":{"area":"meadows_crowfield","from":{"en":"City Stable","pl":"Stajnia miejska"},"level":8,"n":10,"name":{"en":"Clear the Wagon Road","pl":"Oczyść szlak wozu"}}}
+  ]
+}

@@ -2,6 +2,7 @@
 date: 2026-12-15
 title: "Calendar, pets and the Cauldron of Experiments"
 summary: "The Daily Calendar, pets with levels, three alchemists, secret recipes and a new way to fish"
+pics: [pet_fox, pet_owl, pet_dragon, pet_cat]
 ---
 Logging in now earns rewards from the Daily Calendar. Pets gain experience at your side, grow and help in a fight. You fish with a rod you can upgrade, and the Fish Atlas records every kind you catch.
 

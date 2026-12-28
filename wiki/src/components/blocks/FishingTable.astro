@@ -3,7 +3,6 @@
 // chance of a find at +0 and at the top upgrade, the cost of the upgrades) or "spots" (every fishing spot: map, water,
 // the fish of any rod, the deep fish, finds and the shoal's legendary fish of a rod that reaches the water).
 import Item from "../mdx/Item.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { getMap, load } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
@@ -90,7 +89,6 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
     <p class="vw-label note">{t(lang, "block.fish.spotsNote")}</p>
   </div>
 )}
-<Source from="Data/Fish, Data/Rods" />
 <style>
   .nowrap, .row { white-space: nowrap; }
   .row { display: block; }

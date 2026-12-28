@@ -1,0 +1,23 @@
+{
+  "days": [
+    {"day":1,"gold":[20,210,410,610,810],"stones":2},
+    {"day":2,"gold":[],"potions":true},
+    {"day":3,"essence":true,"gold":[20,210,410,610,810]},
+    {"blessing":{"en":"Common","pl":"Zwykły"},"day":4,"gold":[],"stones":1},
+    {"day":5,"gold":[25,315,615,915,1215],"potions":true},
+    {"day":6,"essence":true,"gold":[20,210,410,610,810]},
+    {"blessing":{"en":"Unique","pl":"Unikatowy"},"chest":{"en":"Heroic","pl":"Heroiczny"},"day":7,"gold":[25,315,615,915,1215]}
+  ],
+  "fields": 28,
+  "flame": [
+    {"days":3,"pct":10},
+    {"days":7,"pct":20}
+  ],
+  "levels": [1,25,50,75,100],
+  "milestones": [
+    {"cosmetics":[{"en":"Title: Faithful Wanderer","pl":"Tytuł: Wierny Wędrowiec"}],"day":14,"tag":"title"},
+    {"cosmetics":[{"en":"Spark Trail","pl":"Iskrzący Ślad"},{"en":"Mist Trail","pl":"Mglisty Ślad"}],"day":21,"tag":"trail"},
+    {"cosmetics":[{"en":"Shade","pl":"Cień"},{"en":"Runic Frame","pl":"Runiczna ramka"},{"en":"Dusk Wanderer","pl":"Wędrowiec Zmierzchu"},{"en":"Runes","pl":"Runy"},{"en":"Frost Aura","pl":"Mroźna Aura"},{"en":"Thorned Frame","pl":"Cierniowa ramka"}],"day":28,"tag":"cosmetic"}
+  ],
+  "weeks": 4
+}

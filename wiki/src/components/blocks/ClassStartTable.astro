@@ -2,7 +2,6 @@
 // Starting attributes of the classes (S42): classes.json startStats, main attributes highlighted; class emblem from the
 // owner's pictures (WIKI-GRAFIKA), else the glyph.
 import ArtIcon from "../ArtIcon.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { statName } from "../../lib/blocks";
 import { load } from "../../lib/data";
@@ -30,4 +29,3 @@ const start = (c: (typeof classes)[number], p: string): number => (c.startStats 
     </tbody>
   </table>
 </div>
-<Source from="Data/Classes" />

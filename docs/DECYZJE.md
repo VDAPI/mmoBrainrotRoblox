@@ -9403,3 +9403,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28), przedmioty, rzemiosło, klasy, kosmetyki: długie listy są za zakładkami (`PageTabs`) albo złożone; Kuźnia
   pokazuje jeden poziom i jedną rzadkość. Strona przedmiotu pokazuje model broni, a przepis, rozbijanie i opis cechy idą za
   wybraną rzadkością. Lista przedmiotów zaczyna od ekwipunku z najniższego progu.
+- WIKI (2026-12-28): długie listy i liczby na wiki są zwinięte (`vw-fold`, `<More>`), na wierzchu zostaje skrót. Godziny wydarzeń liczy `EventClock` z danych gry; receptury kociołka i ukryta szansa na Legendę z wydarzeń nadal nie trafiają na wiki.

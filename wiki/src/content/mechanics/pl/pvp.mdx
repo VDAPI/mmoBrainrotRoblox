@@ -15,11 +15,11 @@ Każda mapa ma kolor strefy. Kolor widzisz na banerze po wejściu na mapę i prz
 
 ## Przełącznik PvP
 
-Na komputerze przełącznikiem jest kropka przy portrecie postaci. Na telefonie to okrągły przycisk w prawym dolnym rogu, widoczny w żółtej i czerwonej strefie. Przełącznik ma znaczenie tylko w żółtej strefie: w zielonej nikt nie walczy, w czerwonej PvP jest zawsze włączone.
+Na komputerze przełącznikiem jest krążek przy portrecie postaci. Na telefonie to okrągły przycisk w prawym dolnym rogu, widoczny w żółtej i czerwonej strefie. Skrzyżowane miecze oznaczają PvP włączone, a sama tarcza wyłączone. Przełącznik ma znaczenie tylko w żółtej strefie: w zielonej nikt nie walczy, w czerwonej PvP jest zawsze włączone.
 
 - Zmiana stanu trwa <Stat path="mechanics.config.PvpToggleDelay" format="s" />. W tym czasie widzisz odliczanie.
 - Przez <Stat path="mechanics.config.PvpCombatLock" format="s" /> po zadaniu albo otrzymaniu obrażeń od gracza nie wyłączysz PvP.
-- Kropka przy nicku mówi, co się dzieje: zielona to PvP wyłączone, czerwona to włączone albo wymuszone przez strefę, pulsująca to przełączanie, szara z kłódką to blokada.
+- Czerwony nick nad graczem oznacza, że ma włączone PvP albo stoi w czerwonej strefie.
 
 ## Kto może zaatakować kogo
 
@@ -48,6 +48,16 @@ Te zasady działają też w czerwonej strefie. Nie dotyczą pojedynków ani aren
 <Callout kind="tip" title="Gdy ktoś cię atakuje">
 W żółtej strefie wyłącz PvP i odejdź: po zakończeniu blokady przełącznik zadziała. W czerwonej strefie uciekaj do wyjścia z jaskini albo walcz razem z grupą.
 </Callout>
+
+## List gończy
+
+Kto zabija graczy, którzy się nie bronią, sam staje się celem.
+
+- **Piętno.** Zabicie gracza, który nie uderzył cię przez ostatnie <Stat path="bounty.fightSeconds" format="s" />, daje ci piętno na <Stat path="bounty.brandSeconds" format="min" />. Widać je jako czerwoną czaszkę przy nicku.
+- **List gończy.** Gdy zabijesz tak <Stat path="bounty.victims" /> różnych graczy, zanim piętno zgaśnie, jesteś ścigany przez <Stat path="bounty.wantedSeconds" format="min" /> albo do śmierci. Każdy na mapie dostaje ogłoszenie i widzi cię na minimapie.
+- **Nagroda.** Kto pokona ściganego, dostaje od gry <Stat path="bounty.goldPerLevel" /> złota za każdy jego poziom, a za dłuższą serię najwyżej <Stat path="bounty.goldMaxMul" /> razy tyle. Ścigany niczego nie traci. Jego grupa i gildia nagrody nie dostaną, a za tego samego gracza gra płaci najwyżej raz na <Stat path="bounty.payEverySeconds" format="min" />.
+
+Pojedynki, arena, turniej i Krwawy Księżyc się nie liczą. Na ekranie śmierci możesz też wybrać „Zapamiętaj”: przez <Stat path="bounty.rememberSeconds" format="min" /> widzisz na minimapie gracza, który cię pokonał.
 
 ## Pojedynki
 

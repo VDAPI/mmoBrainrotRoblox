@@ -8,7 +8,6 @@ import Crumbs from "../components/Crumbs.astro";
 import SectionTitle from "../components/SectionTitle.astro";
 import { mdxComponents } from "../components/mdx";
 import { href, type Lang } from "../i18n/routes";
-import { formatDate } from "../lib/format";
 import { t, type Key } from "../lib/i18n";
 import { mechanicsHref } from "../lib/links";
 import { GROUPS, TOPICS } from "../lib/mechanics";
@@ -37,7 +36,6 @@ const Content = rendered?.Content;
     >
       <Fragment slot="badges">
         {(entry.data.tags ?? []).map((tag) => <span class="vw-chip vw-chip--static">{tag}</span>)}
-        <span class="vw-chip vw-chip--static">{t(lang, "article.updated", { date: formatDate(entry.data.updated.toISOString(), lang) })}</span>
       </Fragment>
       <Content components={mdxComponents} />
     </Article>

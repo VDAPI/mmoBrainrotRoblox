@@ -8,7 +8,9 @@ import Key from "./Key.astro";
 import Link from "./Link.astro";
 import Monster from "./Monster.astro";
 import Note from "./Note.astro";
+import More from "./More.astro";
 import Npc from "./Npc.astro";
+import Pic from "./Pic.astro";
 import Quest from "./Quest.astro";
 import Rarity from "./Rarity.astro";
 import Region from "./Region.astro";
@@ -30,6 +32,8 @@ export const mdxComponents = {
   Rarity,
   Key,
   Link,
+  More,
+  Pic,
   Spoiler,
   Callout: Note,
   ...BLOCKS,

@@ -10,9 +10,9 @@ import { formatNumber } from "./format";
 export type StatFormat = "num" | "pct" | "frac" | "x" | "s" | "min" | "h" | "gold" | "lvl";
 
 const FILES = new Set<string>([
-  "arena", "areas", "blessings", "bonuses", "bosses", "cauldron", "caves", "classes", "classlooks", "cosmetics", "crafting", "elements", "fish", "gather", "grounds",
+  "arena", "areas", "blessings", "bonuses", "bosses", "bounty", "calendar", "cauldron", "caves", "classes", "classlooks", "cosmetics", "crafting", "elements", "fish", "gather", "grounds",
   "icons", "items", "maps", "mechanics", "meta", "monsters", "mounts", "npcs", "pets", "portals", "premium", "progression", "quests",
-  "rarities", "recipes", "shops", "skills", "stats", "titles", "upgrade",
+  "rarities", "recipes", "shops", "skills", "stats", "titles", "travel", "upgrade",
 ]);
 
 type Getter = (file: string) => unknown;

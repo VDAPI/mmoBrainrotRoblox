@@ -4,7 +4,6 @@
 // the daily limits and where they come from). Never a price of a pet.
 import Item from "../mdx/Item.astro";
 import Npc from "../mdx/Npc.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
@@ -31,57 +30,66 @@ const what = (id: string, skill: 1 | 2) =>
     wardS: n(file.rules.wardSeconds),
   });
 ---
+{part === "pets" && <p class="cap">{t(lang, "block.pet.bonuses", { n: file.rules.maxLevel })}</p>}
 {part === "pets" && (
-  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--keep">
-    <caption class="vw-sr">{t(lang, "block.pet.pets")}</caption>
-    <thead><tr><th scope="col">{t(lang, "block.pet.pet")}</th><th scope="col">{t(lang, "block.pet.category")}</th><th scope="col">{t(lang, "block.pet.bonuses", { n: file.rules.maxLevel })}</th><th scope="col">{t(lang, "block.pet.free")}</th></tr></thead>
-    <tbody>
-      {pets.map((p) => (
-        <tr>
-          <th scope="row">{name(p.name, lang)}</th>
-          <td>{category(p.category)}</td>
-          <td>{p.bonuses.map((b) => <span class="row">{statName(b.stat)}: {b.from === b.to ? `${n(b.to)}%` : `${n(b.from)}% → ${n(b.to)}%`}</span>)}</td>
-          <td>{p.free ? <><strong>{name(p.free.name, lang)}</strong><span class="sub">{name(p.free.desc, lang)}</span></> : "—"}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table></div>
+  <ul class="pets">
+    {pets.map((p) => (
+      <li>
+        <img src={`/img/mobs/${p.id}-128.webp`} srcset={`/img/mobs/${p.id}-128.webp 1x, /img/mobs/${p.id}.webp 2x`} alt="" width="104" height="104" loading="lazy" decoding="async" />
+        <div class="txt">
+          <strong class="nm">{name(p.name, lang)}</strong>
+          <span class="sub">{category(p.category)}</span>
+          {p.bonuses.map((b) => <span class="row">{statName(b.stat)}: <strong>{b.from === b.to ? `${n(b.to)}%` : `${n(b.from)}% → ${n(b.to)}%`}</strong></span>)}
+          {p.free && <span class="free">{t(lang, "block.pet.free")} „{name(p.free.name, lang)}”: {name(p.free.desc, lang).split(/ (?:Nagroda|Reward): /)[0]}</span>}
+        </div>
+      </li>
+    ))}
+  </ul>
 )}
 {part === "skills" && (
-  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--keep">
+  <table class="vw-table vw-table--plain vw-table--stack pt">
     <caption class="vw-sr">{t(lang, "block.pet.skills")}</caption>
     <thead><tr><th scope="col">{t(lang, "block.pet.category")}</th><th scope="col">{t(lang, "block.pet.skillAt", { n: file.rules.skill1Level })}</th><th scope="col">{t(lang, "block.pet.skillAt", { n: file.rules.skill2Level })}</th></tr></thead>
     <tbody>
       {file.categories.map((c) => (
         <tr>
           <th scope="row">{name(c.name, lang)}</th>
-          <td><strong>{name(c.skill1, lang)}</strong><span class="sub">{what(c.id, 1)}</span></td>
-          <td><strong>{name(c.skill2, lang)}</strong><span class="sub">{what(c.id, 2)}</span></td>
+          <td data-label={t(lang, "block.pet.skillAt", { n: file.rules.skill1Level })}><strong>{name(c.skill1, lang)}</strong><span class="sub">{what(c.id, 1)}</span></td>
+          <td data-label={t(lang, "block.pet.skillAt", { n: file.rules.skill2Level })}><strong>{name(c.skill2, lang)}</strong><span class="sub">{what(c.id, 2)}</span></td>
         </tr>
       ))}
     </tbody>
-  </table></div>
+  </table>
 )}
 {part === "treats" && (
-  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--keep">
+  <table class="vw-table vw-table--plain vw-table--stack pt">
     <caption class="vw-sr">{t(lang, "block.pet.treats")}</caption>
-    <thead><tr><th scope="col">{t(lang, "block.pet.treat")}</th><th scope="col" style="text-align: right">{t(lang, "block.pet.exp")}</th><th scope="col">{t(lang, "block.pet.from")}</th></tr></thead>
+    <thead><tr><th scope="col">{t(lang, "block.pet.treat")}</th><th scope="col">{t(lang, "block.pet.exp")}</th><th scope="col">{t(lang, "block.pet.from")}</th></tr></thead>
     <tbody>
       {file.treats.map((x) => (
         <tr>
           <th scope="row"><Item id={x.id} />{x.feedPerDay !== undefined && <span class="sub">{t(lang, "block.pet.feedPerDay", { n: x.feedPerDay })}</span>}</th>
-          <td style="text-align: right">{n(x.exp)}</td>
-          <td>
+          <td data-label={t(lang, "block.pet.exp")}>{n(x.exp)}</td>
+          <td data-label={t(lang, "block.pet.from")}>
             {x.shop && <span class="row"><Npc id={x.shop.npc} />: {t(lang, "block.pet.shop", { gold: n(x.shop.goldPerLevel), n: x.shop.perDay })}</span>}
             {x.drops.map((d) => <span class="row">{t(lang, `block.pet.drop.${d.source}` as Key)}: {formatChance(d.chance, lang)}</span>)}
           </td>
         </tr>
       ))}
     </tbody>
-  </table></div>
+  </table>
 )}
-<Source from={part === "treats" ? "Data/PetTreats" : part === "skills" ? "Data/PetCombat" : "Data/PetBonuses"} />
 <style>
+  .pets { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pets li { display: flex; gap: 14px; padding: 12px; background: var(--vw-panel); border: 1px solid var(--vw-border); font-size: 16px; }
+  .pets img { flex-shrink: 0; width: 104px; height: 104px; object-fit: contain; background: #14161b; border: 1px solid var(--vw-border-subtle); }
+  .txt { min-width: 0; line-height: 1.45; }
+  .nm { display: block; font-size: 18px; }
+  .free { display: block; margin-top: 6px; font-size: 14px; color: var(--vw-gold-bright); }
+  .cap { margin: 0 0 8px; font-size: 15px; color: var(--vw-text-muted); }
+  @media (max-width: 767px) { .pets { grid-template-columns: minmax(0, 1fr); } .pt th, .pt td { padding: 0; } }
+  .pt th, .pt td { height: auto; padding: 10px 14px; vertical-align: top; }
+  .pt tbody th { font: 800 16px/1.4 var(--vw-font-ui); letter-spacing: 0; text-transform: none; color: var(--vw-text); white-space: normal; }
   .row, .sub { display: block; }
   .sub { font-weight: 400; font-size: 14px; color: var(--vw-text-muted); }
 </style>

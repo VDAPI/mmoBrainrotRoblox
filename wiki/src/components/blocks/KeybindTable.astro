@@ -3,7 +3,6 @@
 // texts (movement, jump, camera, chat). `groups` limits the groups. WIKI-GRAFIKA: the owner's HUD button sign of a
 // window or action after the key.
 import ArtIcon from "../ArtIcon.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { artMask } from "../../lib/art";
 import { load } from "../../lib/data";
@@ -14,7 +13,13 @@ interface Props {
 }
 const { groups, fixed = true } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
-const binds = load("mechanics").keybinds;
+// the ten skill slots are one row ("1–0")
+const SKILL = /^skill_\d+$/;
+const all = load("mechanics").keybinds;
+const slots = all.filter((b) => SKILL.test(b.id));
+const binds = all.filter((b) => !SKILL.test(b.id) || b === slots[0]);
+const keyOf = (b: (typeof all)[number]) => (b === slots[0] ? `${b.key}–${slots[slots.length - 1].key}` : b.key);
+const labelOf = (b: (typeof all)[number]) => (b === slots[0] ? t(lang, "block.keys.skills") : name(b.name, lang));
 const order = [...new Set(binds.map((b) => b.group))].filter((g) => !groups || groups.includes(g));
 const FIXED = ["move", "jump", "camera", "chat"];
 const withPics = new Set(binds.filter((b) => artMask("keybind", b.id)).map((b) => b.group));
@@ -23,7 +28,7 @@ const withPics = new Set(binds.filter((b) => artMask("keybind", b.id)).map((b) =
   {order.map((g) => (
     <section>
       <h4 class="vw-label">{t(lang, `block.keys.${g}` as Key)}</h4>
-      <ul>{binds.filter((b) => b.group === g).map((b) => <li><kbd class="vw-kbd">{b.key}</kbd>{withPics.has(g) && <ArtIcon kind="keybind" id={b.id} size={18} class="kb-pic"><span class="kb-gap" aria-hidden="true"></span></ArtIcon>}{name(b.name, lang)}</li>)}</ul>
+      <ul>{binds.filter((b) => b.group === g).map((b) => <li><kbd class="vw-kbd">{keyOf(b)}</kbd>{withPics.has(g) && <ArtIcon kind="keybind" id={b.id} size={18} class="kb-pic"><span class="kb-gap" aria-hidden="true"></span></ArtIcon>}{labelOf(b)}</li>)}</ul>
     </section>
   ))}
   {fixed && (
@@ -33,7 +38,6 @@ const withPics = new Set(binds.filter((b) => artMask("keybind", b.id)).map((b) =
     </section>
   )}
 </div>
-<Source from="Data/Keybinds" />
 <style>
   .vw-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
   .vw-keys section { padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); }

@@ -3,7 +3,6 @@
 // bonus on the daily levels: EXP at a streak of one day and at the streak cap, the blessings) or "weekly" (the weekly
 // set bonus). Dragon Shards only as a mark, never an amount (S131).
 import ItemIcon from "../ItemIcon.svelte";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { getItem, load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -27,6 +26,8 @@ const itemCell = (items: { id: string; n: number }[]) =>
   });
 ---
 {part === "daily" && set && (
+  <details class="vw-fold">
+  <summary>{t(lang, "block.dset.daily")}</summary>
   <div class="vw-scroll" tabindex="0">
     <table class="vw-table vw-table--plain vw-table--keep">
       <caption class="vw-sr">{t(lang, "block.dset.daily")}</caption>
@@ -56,8 +57,12 @@ const itemCell = (items: { id: string; n: number }[]) =>
       </tbody>
     </table>
   </div>
+  <p class="note">{t(lang, "block.dset.note")}</p>
+  </details>
 )}
 {part === "weekly" && weekly.length > 0 && (
+  <details class="vw-fold">
+  <summary>{t(lang, "block.dset.weekly")}</summary>
   <div class="vw-scroll" tabindex="0">
     <table class="vw-table vw-table--plain vw-table--keep">
       <caption class="vw-sr">{t(lang, "block.dset.weekly")}</caption>
@@ -85,10 +90,10 @@ const itemCell = (items: { id: string; n: number }[]) =>
       </tbody>
     </table>
   </div>
+  <p class="note">{t(lang, "block.dset.note")}</p>
+  </details>
 )}
-<p class="vw-label note">{t(lang, "block.dset.note")}</p>
-<Source from={part === "daily" ? "Data/Quests/Daily, Logic/Dailies" : "Data/Quests/Weekly"} />
 <style>
   .it { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; }
-  .note { margin: 6px 0 14px; color: var(--vw-text-muted); }
+  .note { margin: 0; padding: 10px 16px; font-size: 15px; color: var(--vw-text-muted); }
 </style>

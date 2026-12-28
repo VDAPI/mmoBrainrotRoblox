@@ -1,14 +1,12 @@
 ---
-// Townsfolk of the city (S43): one card per NPC (decorations left out) with the anchor #npc-<id> (target of npcHref),
-// role and name, greeting, services (with the owner's service signs, WIKI-GRAFIKA), building with its preview (or the
-// mini map), quests they give and a map link.
+// Townsfolk of the city (S43, 2026-12-28: compact, in groups by what a player needs): a small card per NPC (decorations
+// left out) with the anchor #npc-<id> (target of npcHref): name, place, services, the quests they give behind a fold and
+// a map link. A group starts with one picture of its place.
 import ArtIcon from "../ArtIcon.astro";
-import MiniMap from "../MiniMap.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
-import { buildingImage, cityNpcs } from "../../lib/city";
+import { CITY_GROUPS, cityGroupOf, cityImage, cityNpcs, GROUP_IMAGE } from "../../lib/city";
 import { load } from "../../lib/data";
-import { name, t } from "../../lib/i18n";
+import { name, t, type Key } from "../../lib/i18n";
 import { questHref } from "../../lib/links";
 import { npcLabel } from "../../lib/quests";
 import { mapHref, mapLinkFor } from "../../lib/world";
@@ -16,52 +14,59 @@ const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const services = load("npcs").services;
 const quests = [...load("quests").main, ...load("quests").side];
 const npcs = cityNpcs();
+const groups = CITY_GROUPS.map((id) => ({ id, list: npcs.filter((n) => cityGroupOf(n) === id), img: GROUP_IMAGE[id] ? cityImage(GROUP_IMAGE[id]!) : null })).filter((g) => g.list.length > 0);
 ---
-<div class="vw-npcs">
-  {npcs.map((n) => {
-    const img = buildingImage(n.building);
-    const where = n.buildingName ? name(n.buildingName, lang) : n.building?.startsWith("stall_") ? t(lang, "city.stall") : t(lang, "city.square");
-    const gives = quests.filter((q) => q.giver === n.id);
-    return (
-      <article class="vw-npc" id={`npc-${n.id}`}>
-        <div class="media">
-          {img ? (
-            <img src={img.src} srcset={img.srcset} sizes="(max-width: 767px) 100vw, 320px" width={img.width} height={img.height} loading="lazy" decoding="async" alt={t(lang, "city.imgAlt", { place: where })} />
-          ) : (
-            <MiniMap map="city" lang={lang} size="sm" highlight={{ npcs: [n.id] }} href={null} label={npcLabel(n.id, lang)} />
-          )}
-        </div>
-        <div class="body">
-          <p class="vw-label where">{where}</p>
-          <h3 class="vw-h3 who"><span class="icon" aria-hidden="true">{n.icon}</span> {npcLabel(n.id, lang)}</h3>
-          {n.greeting && <p class="greet">„{name(n.greeting, lang)}”</p>}
-          <div class="chips">{n.services.map((s) => <span class="vw-chip vw-chip--static"><ArtIcon kind="service" id={s} size={16} />{name(services[s], lang) || s}</span>)}</div>
-          {gives.length > 0 && (
-            <p class="quests"><span class="vw-label">{t(lang, "city.quests")}</span> {gives.map((q, i) => {
-              const h = questHref(lang, q.id);
-              return <Fragment>{i > 0 && ", "}{h ? <a href={h}>{name(q.title, lang)}</a> : name(q.title, lang)}</Fragment>;
-            })}</p>
-          )}
-          <a class="map" href={mapHref(lang, mapLinkFor(n.id))}>{t(lang, "city.onMap")} ›</a>
-        </div>
-      </article>
-    );
-  })}
+<div class="folk">
+  {groups.map((g) => (
+    <section aria-labelledby={`folk-${g.id}`}>
+      <h3 class="vw-h3" id={`folk-${g.id}`}>{t(lang, `city.group.${g.id}` as Key)}</h3>
+      <div class="grid">
+        {g.img && (
+          <figure class="place">
+            <img src={g.img.src} srcset={g.img.srcset} sizes="(max-width: 767px) 100vw, 300px" width={g.img.width} height={g.img.height} loading="lazy" decoding="async" alt={t(lang, `city.img.${g.img.name}` as Key)} />
+            <figcaption>{t(lang, `city.img.${g.img.name}` as Key)}</figcaption>
+          </figure>
+        )}
+        {g.list.map((n) => {
+          const where = n.buildingName ? name(n.buildingName, lang) : n.building?.startsWith("stall_") ? t(lang, "city.stall") : "";
+          const gives = quests.filter((q) => q.giver === n.id);
+          const does = n.services.filter((s) => s !== "talk" && s !== "story");
+          return (
+            <article class="vw-npc" id={`npc-${n.id}`}>
+              <h4 class="who"><span class="icon" aria-hidden="true">{n.icon}</span> {npcLabel(n.id, lang)}</h4>
+              {does.length > 0 && <p class="does">{does.map((s) => <span><ArtIcon kind="service" id={s} size={16} />{(name(services[s], lang) || s).replace(/ ›$/, "")}</span>)}</p>}
+              {gives.length > 0 && (
+                <details>
+                  <summary>{t(lang, "city.quests")} {gives.length}</summary>
+                  <ul>{gives.map((q) => {
+                    const h = questHref(lang, q.id);
+                    return <li>{h ? <a href={h}>{name(q.title, lang)}</a> : name(q.title, lang)}</li>;
+                  })}</ul>
+                </details>
+              )}
+              <p class="foot">{where && <span>{where}</span>}<a href={mapHref(lang, mapLinkFor(n.id))} aria-label={`${t(lang, "city.onMap")}: ${npcLabel(n.id, lang)}`}>{t(lang, "city.onMap")} ›</a></p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  ))}
 </div>
-<Source from="Data/Npcs, Data/Town" />
 <style>
-  .vw-npcs { display: flex; flex-direction: column; gap: 14px; }
-  .vw-npc { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; padding: 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); scroll-margin-top: 96px; }
+  .folk { margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+  .place { position: relative; margin: 0; min-height: 120px; border: 1px solid var(--vw-border); overflow: hidden; }
+  .place img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .place figcaption { position: absolute; inset: auto 0 0; padding: 14px 12px 6px; font-size: 14px; font-weight: 700; color: var(--vw-text); background: linear-gradient(transparent, rgba(12,14,18,.85)); }
+  .vw-npc { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); font-size: 15px; line-height: 1.4; scroll-margin-top: 96px; min-width: 0; }
   .vw-npc:target { border-color: var(--vw-gold); box-shadow: 0 0 0 1px var(--vw-gold); }
-  .media img { display: block; width: 100%; height: auto; aspect-ratio: 25 / 17; object-fit: cover; border: 1px solid var(--vw-border-subtle); }
-  .media :global(.vw-minimap) { width: 100%; }
-  .body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .where { margin: 0; color: var(--vw-gold); }
-  .who { margin: 0; }
+  .who { margin: 0; font: 800 17px/1.25 var(--vw-font-ui); color: var(--vw-text); }
   .icon { color: var(--vw-gold); }
-  .greet { margin: 0; font-style: italic; color: var(--vw-text-soft); font-size: 17px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .quests { margin: 0; font-size: 15px; }
-  .map { margin-top: auto; font-weight: 800; font-size: 15px; }
-  @media (max-width: 767px) { .vw-npc { grid-template-columns: 1fr; gap: 12px; } }
+  .does { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .does span { display: inline-flex; align-items: center; gap: 6px; }
+  summary { min-height: 28px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--vw-gold); }
+  details ul { margin: 0; padding-left: 18px; }
+  .foot { margin: auto 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 14px; color: var(--vw-text-muted); }
+  @media (max-width: 1023px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 767px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; } .place { min-height: 0; aspect-ratio: 21 / 9; } summary, .foot a { min-height: var(--vw-touch); display: inline-flex; align-items: center; } .foot { align-items: center; } }
 </style>

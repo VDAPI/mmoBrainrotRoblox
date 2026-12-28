@@ -2,7 +2,6 @@
 // The two explicit exceptions of the premium shop (S131, DESIGN-17 §3): premium.json `items` (Config.FullElixir,
 // Config.Lure and the texts of their blocks from Logic/UseBlocks). Rules and limits only, never a price.
 // S134d: Auto Potions (Config.AutoPotion) and Auto Hunt (Config.AutoGrind, Data/Progression), the same way.
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -61,7 +60,6 @@ const grind = items.autoGrind;
     <ul class="blocked">{grind.blocked.map((b) => <li>{name(b, lang)}</li>)}</ul>
   </section>
 </div>
-<Source from="Config.FullElixir, Config.Lure, Config.AutoPotion, Config.AutoGrind, Data/Progression (Premium.luau)" />
 <style>
   .vw-pitems { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
   .vw-pitems section { padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); }

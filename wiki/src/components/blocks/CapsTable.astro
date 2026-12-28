@@ -1,6 +1,5 @@
 ---
 // Stat limits (S42): every stat of stats.json with a `cap`.
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -20,4 +19,3 @@ const stats = load("stats").stats.filter((s) => s.cap !== undefined).sort((a, b)
     ))}
   </tbody>
 </table>
-<Source from="Data/Stats" />

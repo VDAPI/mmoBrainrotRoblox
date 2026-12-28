@@ -1,7 +1,6 @@
 ---
 // Elixirs (S42): blessings.json elixirs (+elixirValue to a resistance for elixirDuration), items elixir_<stat>.
 import ItemIcon from "../ItemIcon.svelte";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { getItem, load } from "../../lib/data";
 import { formatDuration, formatNumber } from "../../lib/format";
@@ -29,4 +28,3 @@ const file = load("blessings");
     })}
   </tbody>
 </table>
-<Source from="Data/Blessings" />

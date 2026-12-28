@@ -2,7 +2,6 @@
 // Guild skills (S43): effect and treasury cost of every level (mechanics.guild.skills; Guild.skillEffect); the owner's
 // picture of the skill (WIKI-GRAFIKA), else its glyph. WIKI-3 (S159g): the guild level that opens each skill level.
 import ArtIcon from "../ArtIcon.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -31,7 +30,6 @@ const opensAt = (n: number) => guild.progress?.levels.find((row) => row.skillLev
     </tbody>
   </table>
 </div>
-<Source from="Data/GuildSkills, Logic/Guild" />
 <style>
   .vw-gskills td { height: auto; padding: 10px 12px; vertical-align: top; }
   .vw-gskills strong { display: block; color: var(--vw-text); }

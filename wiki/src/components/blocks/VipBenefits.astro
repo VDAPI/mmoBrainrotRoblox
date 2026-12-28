@@ -1,7 +1,6 @@
 ---
 // VIP benefits (S131): premium.json `vip` (tools/WikiData/Premium.luau from Config.Vip, Data/Recipes, Data/Market and
 // the cosmetics of the month). Comfort and looks only; the daily Dragon Shards are named without an amount.
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -35,7 +34,6 @@ const month = (m: string) => {
     ))}
   </tbody>
 </table>
-<Source from="Config.Vip (Premium.luau)" />
 <style>
   .vw-vip { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; }
   caption { text-align: left; padding: 6px 0; color: var(--vw-text-muted); }

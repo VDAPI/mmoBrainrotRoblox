@@ -1,10 +1,9 @@
 ---
-// Mounts (S97; 2026-12-15 tiers): the levels 1…5 of every tier (speed, mounting time, Condition, the character level,
+// Mounts (S97; 2026-12-15 tiers): the levels 1…5 of every tier, a fold each (speed, mounting time, Condition, the character level,
 // gold and parts of the shoeing at the stablemaster), the mounts (picture of the model, name, tier and speed range, where they
 // come from: the stablemaster's quest or a boss with the kills on average and the sure kill) and the mount skins (shop, boss, quest). `part` = "levels" | "mounts" | "skins" shows one
 // table only. No prices of skins and never the premium mount (mounts.json leaves it out).
 import Item from "../mdx/Item.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { getBoss, load } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
@@ -19,42 +18,52 @@ const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const file = load("mounts");
 const show = (p: string) => part === undefined || part === p;
 const mul = (v: number) => `×${formatNumber(Math.round(v * 100) / 100, lang)}`;
+const tiers = [...new Set(file.levels.map((l) => l.tier))].map((tier) => file.levels.filter((l) => l.tier === tier));
 const bossName = (id: string) => {
   const boss = getBoss(id);
   return boss ? name(boss.name, lang) : id;
 };
 ---
 {show("levels") && (
-  <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
-      <caption class="vw-sr">{t(lang, "block.mount.caption")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t(lang, "block.mount.tierCol")}</th>
-          <th scope="col">{t(lang, "block.mount.level")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.mount.speed")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.mount.time")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.mount.cond")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.mount.charLevel")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.mount.gold")}</th>
-          <th scope="col">{t(lang, "block.mount.materials")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {file.levels.map((l) => (
-          <tr>
-            <td>{l.level === 1 ? l.tier : ""}</td>
-            <th scope="row" class="rowhead">{l.level}</th>
-            <td style="text-align: right" class="gold">{mul(l.speedMul)}</td>
-            <td style="text-align: right">{formatNumber(l.mountTime, lang)} s</td>
-            <td style="text-align: right">{l.cond !== undefined ? formatNumber(l.cond, lang) : "—"}</td>
-            <td style="text-align: right">{l.charLevel ?? "—"}</td>
-            <td style="text-align: right">{l.gold !== undefined ? formatNumber(l.gold, lang) : "—"}</td>
-            <td>{l.materials?.length ? l.materials.map((m) => <span class="mat"><Item id={m.id} n={m.n} /></span>) : "—"}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+  <div class="tiers">
+    {tiers.map((rows, i) => (
+      <details class="vw-fold" open={i === 0}>
+        <summary>{t(lang, "block.mount.tier", { n: rows[0].tier, min: mul(rows[0].speedMul), max: mul(rows[rows.length - 1].speedMul) })} <span class="meta">{t(lang, "block.mount.tierFrom", { level: rows.find((l) => l.charLevel !== undefined)?.charLevel ?? 1 })}</span></summary>
+        <table class="vw-table vw-table--plain vw-table--stack levels">
+          <caption class="vw-sr">{t(lang, "block.mount.caption")}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t(lang, "block.mount.level")}</th>
+              <th scope="col">{t(lang, "block.mount.speed")}</th>
+              <th scope="col">{t(lang, "block.mount.time")}</th>
+              <th scope="col">{t(lang, "block.mount.charLevel")}</th>
+              <th scope="col">{t(lang, "block.mount.cond")}</th>
+              <th scope="col">{t(lang, "block.mount.gold")}</th>
+              <th scope="col">{t(lang, "block.mount.materials")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((l) => (
+              <tr>
+                <th scope="row"><span class="phone">{t(lang, "block.mount.level")}{" "}</span>{l.level}</th>
+                <td data-label={t(lang, "block.mount.speed")} class="gold">{mul(l.speedMul)}</td>
+                <td data-label={t(lang, "block.mount.time")}>{formatNumber(l.mountTime, lang)} s</td>
+                {l.gold === undefined ? (
+                  <td colspan="4" class="start">{t(lang, "block.mount.start")}</td>
+                ) : (
+                  <Fragment>
+                    <td data-label={t(lang, "block.mount.charLevel")}>{l.charLevel ?? "—"}</td>
+                    <td data-label={t(lang, "block.mount.cond")}>{l.cond !== undefined ? formatNumber(l.cond, lang) : "—"}</td>
+                    <td data-label={t(lang, "block.mount.gold")}>{formatNumber(l.gold, lang)}</td>
+                    <td data-label={t(lang, "block.mount.materials")} class="mats">{(l.materials ?? []).map((m) => <span class="mat"><strong>{m.n}×</strong>{" "}<Item id={m.id} /></span>)}</td>
+                  </Fragment>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    ))}
   </div>
 )}
 {show("mounts") && (
@@ -74,7 +83,7 @@ const bossName = (id: string) => {
             <span>
               {m.source === "boss" && m.boss ? (
                 <>
-                  {t(lang, "block.mount.fromBoss")} {bossLink ? <a href={bossLink}>{bossName(m.boss)}</a> : bossName(m.boss)}
+                  {t(lang, "block.mount.fromBoss")}{" "}{bossLink ? <a href={bossLink}>{bossName(m.boss)}</a> : bossName(m.boss)}
                   {m.chance !== undefined && ` · ${formatChance(m.chance, lang)}`}
                   {m.kills !== undefined && ` · ${t(lang, "block.mount.kills", { n: m.kills })}`}
                   {m.pity !== undefined && ` · ${t(lang, "block.mount.pity", { n: m.pity })}`}
@@ -108,7 +117,6 @@ const bossName = (id: string) => {
     ))}
   </ul>
 )}
-<Source from="Data/Mounts" />
 <style>
   .vw-mounts { margin: 0 0 8px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
   .vw-mounts li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
@@ -117,5 +125,18 @@ const bossName = (id: string) => {
   .pic--big { width: 140px; height: 140px; }
   .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
-  .mat { display: inline-block; margin-right: 10px; white-space: nowrap; }
+  .tiers { display: flex; flex-direction: column; gap: 8px; }
+  .tiers .vw-fold { margin: 0; }
+  .levels { border: 0; font-size: 16px; }
+  .levels th, .levels td { padding: 6px 12px; }
+  .levels tbody th { color: var(--vw-text); font-size: 16px; }
+  .levels .start { color: var(--vw-text-muted); }
+  .mat { display: block; line-height: 1.5; }
+  .phone { display: none; }
+  @media (max-width: 767px) {
+    .phone { display: inline; }
+    .levels tr { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-width: 0 0 1px; }
+    .levels tbody th, .levels .mats, .levels .start { grid-column: 1 / -1; }
+    .levels th, .levels td { padding: 0; }
+  }
 </style>

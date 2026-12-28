@@ -1,0 +1,10 @@
+{
+  "brandSeconds": 600,
+  "fightSeconds": 30,
+  "goldMaxMul": 2,
+  "goldPerLevel": 20,
+  "payEverySeconds": 3600,
+  "rememberSeconds": 300,
+  "victims": 3,
+  "wantedSeconds": 1800
+}

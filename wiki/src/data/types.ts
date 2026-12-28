@@ -519,6 +519,47 @@ export interface BossesFile {
   world: WorldBoss[];
 }
 
+export interface BountyFile {
+  brandSeconds: number;
+  fightSeconds: number;
+  goldMaxMul: number;
+  goldPerLevel: number;
+  payEverySeconds: number;
+  rememberSeconds: number;
+  victims: number;
+  wantedSeconds: number;
+}
+
+export interface CalendarDay {
+  blessing?: Name;
+  chest?: Name;
+  day: number;
+  essence?: boolean;
+  gold: number[];
+  potions?: boolean;
+  stones?: number;
+}
+
+export interface CalendarFile {
+  days: CalendarDay[];
+  fields: number;
+  flame: CalendarFlame[];
+  levels: number[];
+  milestones: CalendarMilestone[];
+  weeks: number;
+}
+
+export interface CalendarFlame {
+  days: number;
+  pct: number;
+}
+
+export interface CalendarMilestone {
+  cosmetics: Name[];
+  day: number;
+  tag: string;
+}
+
 export interface CategoryInfo {
   name: Name;
 }
@@ -618,6 +659,37 @@ export interface ClassOutfit {
 
 export interface ClassesFile {
   classes: ClassInfo[];
+}
+
+export interface ClockBoss {
+  everyDays: number;
+  fromDay: number;
+  hour: number;
+  minute: number;
+}
+
+export interface ClockEvent {
+  hours: number[];
+  id: string;
+  name: Name;
+}
+
+export interface ClockFile {
+  boss: ClockBoss;
+  events: ClockEvent[];
+  minute: number;
+  skips: ClockSkip[];
+  tz: ClockZone;
+}
+
+export interface ClockSkip {
+  hourUtc: number;
+  weekday: number;
+}
+
+export interface ClockZone {
+  summer: number;
+  winter: number;
 }
 
 export interface Contract {
@@ -2378,6 +2450,19 @@ export interface TraitInfo {
   pvp: Name;
 }
 
+export interface TravelFile {
+  ride: WagonRide;
+  stones: TravelStone[];
+  stops: WagonStop[];
+}
+
+export interface TravelStone {
+  everlasting: string; // id in items.json
+  gold: number;
+  id: string; // id in items.json
+  restMin: number;
+}
+
 export interface UpgradeCost {
   gold: number;
   materials: UpgradeMaterial[];
@@ -2450,6 +2535,28 @@ export interface VipMonthCosmetic {
   id: string;
   month: string;
   name: Name;
+}
+
+export interface WagonQuest {
+  area: string; // id in areas.json
+  from?: Name;
+  level: number;
+  n: number;
+  name: Name;
+}
+
+export interface WagonRide {
+  goldMax: number;
+  goldMin: number;
+  seconds: number;
+}
+
+export interface WagonStop {
+  id: string;
+  map: string; // id in maps.json
+  name: Name;
+  npc: string; // id in npcs.json
+  quest?: WagonQuest;
 }
 
 export interface Wanderer {
@@ -2678,10 +2785,13 @@ export interface Files {
   blessings: BlessingsFile;
   bonuses: BonusesFile;
   bosses: BossesFile;
+  bounty: BountyFile;
+  calendar: CalendarFile;
   cauldron: CauldronFile;
   caves: CavesFile;
   classes: ClassesFile;
   classlooks: ClassLooksFile;
+  clock: ClockFile;
   cosmetics: CosmeticsFile;
   crafting: CraftingFile;
   elements: ElementsFile;
@@ -2710,5 +2820,6 @@ export interface Files {
   skills: SkillsFile;
   stats: StatsFile;
   titles: TitlesFile;
+  travel: TravelFile;
   upgrade: UpgradeFile;
 }

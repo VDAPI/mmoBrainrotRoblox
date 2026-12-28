@@ -1,7 +1,6 @@
 ---
 // EXP multiplier by level gap (S42): progression.levelDiff (Exp.levelDiffMultiplier; `diff` = monster level minus
 // player level, -10 to +20) as SVG bars; the data table sits in <details>.
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber, formatPercent } from "../../lib/format";
@@ -49,4 +48,3 @@ const label = t(lang, "block.diff.aria", {
     </div>
   </details>
 </figure>
-<Source from="Logic/Exp.levelDiffMultiplier" />

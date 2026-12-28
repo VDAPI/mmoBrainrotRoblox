@@ -1,7 +1,6 @@
 ---
 // EXP to the next level (S42): pure SVG line chart of progression.expToNext with the region borders (maps.json) and
 // four labelled points; the data table sits in <details> under it.
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -60,4 +59,3 @@ const label = t(lang, "block.exp.aria", { from: formatNumber(rows[0].exp, lang),
     </div>
   </details>
 </figure>
-<Source from="Logic/Exp.expToNext" />

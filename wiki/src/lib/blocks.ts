@@ -18,9 +18,3 @@ export function statValue(id: string, value: number, lang: Lang): string {
   const v = formatNumber(value, lang, s?.decimals && value % 1 !== 0 ? s.decimals : undefined);
   return `+${v}${s?.format === "pct" ? "%" : ""}`;
 }
-
-/** "Dane: Data/Combat · <commit> · <date>" line under a block. */
-export function sourceParts(): { commit: string; date: string } {
-  const meta = load("meta");
-  return { commit: meta.dataCommit.slice(0, 7), date: meta.dataDate };
-}

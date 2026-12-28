@@ -2,7 +2,6 @@
 // Guild progress (WIKI-3, S159g): mechanics.guild.progress. `part` = "levels" (guild EXP of every level, vault slots,
 // the highest guild skill level open, banner emblems and colours), "points" (guild EXP per activity), "goals" (the
 // weekly goals for a guild of `goalMembers` members) or "banner" (emblems and colours with the guild level they need).
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -94,7 +93,6 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
     </ul>
   </div>
 )}
-<Source from={part === "banner" ? "Data/GuildBanners" : "Data/GuildProgress, Logic/Guild"} />
 <style>
   .note { margin: 6px 0 14px; color: var(--vw-text-muted); }
   .chips { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }

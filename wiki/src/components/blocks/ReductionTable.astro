@@ -1,6 +1,5 @@
 ---
 // Damage removed by defence (S42): mechanics.reduction (Damage.reduction for defence x attacker level).
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber, formatPercent } from "../../lib/format";
@@ -9,19 +8,25 @@ const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const table = load("mechanics").reduction;
 ---
 <div class="vw-scroll" tabindex="0">
-  <table class="vw-table vw-table--plain vw-table--keep">
+  <table class="vw-table vw-table--plain vw-table--keep red">
     <caption class="vw-sr">{t(lang, "block.red.caption")}</caption>
     <thead>
       <tr>
-        <th scope="col">{t(lang, "block.red.defense")}</th>
-        {table.levels.map((l) => <th scope="col" style="text-align: right">{t(lang, "block.red.attacker", { level: l })}</th>)}
+        <th scope="col" rowspan="2">{t(lang, "block.red.defense")}</th>
+        <th scope="colgroup" colspan={table.levels.length} class="grp">{t(lang, "block.red.attackerLevel")}</th>
       </tr>
+      <tr>{table.levels.map((l) => <th scope="col">{l}</th>)}</tr>
     </thead>
     <tbody>
       {table.rows.map((r) => (
-        <tr><th scope="row" class="rowhead">{formatNumber(r.defense, lang)}</th>{r.values.map((v) => <td style="text-align: right">{formatPercent(v, lang)}</td>)}</tr>
+        <tr><th scope="row" class="rowhead">{formatNumber(r.defense, lang)}</th>{r.values.map((v) => <td>{formatPercent(v, lang)}</td>)}</tr>
       ))}
     </tbody>
   </table>
 </div>
-<Source from="Logic/Damage.reduction" />
+<style>
+  .red thead th { height: 34px; }
+  .red th:not(:first-child), .red td, .red thead tr:nth-child(2) th { text-align: center; padding: 6px 8px; }
+  .red td { height: 40px; }
+  @media (max-width: 767px) { .red { font-size: 14px; } .red th, .red td { padding: 6px 4px !important; } .red .rowhead { font-size: 14px; } .red thead th { letter-spacing: 0; font-size: 12px; white-space: normal; } }
+</style>
