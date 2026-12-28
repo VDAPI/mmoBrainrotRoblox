@@ -95,7 +95,7 @@ export function placesOf(m: Monster, variant: MonsterRank, lang: Lang): Place[] 
       out.push({ id, map: s.cave, region: s.map, zone: getMap(s.cave)?.zone ?? "red", name: name(cave?.name, lang) || id });
     } else if (s.lair) {
       // S134i: an Elite II lair of the region map (its own name, the zone of the map)
-      const lair = lairs.find((l) => l.id === s.lair);
+      const lair = lairs.find((l) => l.id === s.lair) ?? areas.find((a) => a.id === s.lair);
       out.push({ id, map: s.map, region: s.map, zone: getMap(s.map)?.zone ?? "yellow", name: name(lair?.name, lang) || id });
     } else {
       const area = areas.find((a) => a.id === s.area);

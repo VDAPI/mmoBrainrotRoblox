@@ -1,0 +1,22 @@
+---
+// Tabs of a long static page: links to the sections marked data-page-panel={group}; <PageTabsInit group> after the
+// last section shows one of them at a time. Without JS every section stays visible and the links jump to them. An
+// address with #id (also of something inside a section) opens the section that holds it.
+interface Props {
+  group: string;
+  label: string;
+  items: { id: string; label: string; count?: number }[];
+}
+const { group, label, items } = Astro.props;
+---
+<nav class="ptabs" aria-label={label} data-page-tabs={group}>
+  {items.map((i) => <a href={`#${i.id}`}>{i.label}{i.count !== undefined && <small> {i.count}</small>}</a>)}
+</nav>
+<style>
+  .ptabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; padding-bottom: 12px; border-bottom: 1px solid var(--vw-border); }
+  .ptabs a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--vw-touch); padding: 0 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text-soft); font: 800 15px/1 var(--vw-font-ui); }
+  .ptabs a:hover { text-decoration: none; border-color: var(--vw-gold-dark); color: var(--vw-text); }
+  .ptabs a[aria-current="true"] { background: linear-gradient(180deg, var(--vw-gold-bright), var(--vw-gold)); border-color: var(--vw-gold-bright); color: var(--vw-text-on-gold); }
+  .ptabs small { font-weight: 500; opacity: .85; }
+  @media (max-width: 767px) { .ptabs a { padding: 0 12px; font-size: 14px; } }
+</style>

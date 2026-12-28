@@ -3,12 +3,27 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import uiIcons from "../generated/ui-icons.json";
+import { artImg, type ArtImg } from "./art";
 
-export type UiIconKind = "cosmetic" | "skill" | "node";
+export type UiIconKind = "cosmetic" | "look" | "skill" | "node";
 
 /** Base URL ("/img/ui/node/guardian_threat") of a picture with files -64.webp / -128.webp, or null. */
 export function uiIcon(kind: UiIconKind, id: string | null | undefined): string | null {
   return id && `${kind}/${id}` in uiIcons ? `/img/ui/${kind}/${id}` : null;
+}
+
+/** Painted portrait of a class: the owner's large picture, else the one the game shows (art/ui/single). */
+export function classPortrait(id: string, size: number, mobile?: number): ArtImg | null {
+  const own = artImg("portrait", id, size, mobile);
+  if (own || !(`portrait/${id}` in uiIcons)) return own;
+  const base = `/img/ui/portrait/${id}`;
+  return {
+    src: `${base}-320.webp`,
+    srcset: `${base}-320.webp 320w, ${base}-512.webp 512w`,
+    sizes: mobile !== undefined ? `(max-width: 767px) ${mobile}px, ${size}px` : `${size}px`,
+    width: size,
+    height: size,
+  };
 }
 
 /** Render of a mount's model (public/img/mounts, tools/wiki-renders/models.py), or null. */

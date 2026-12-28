@@ -3,11 +3,12 @@
 // (S30 personal roll: base chance, step, guarantee, expected kills; numbers from bosses.json).
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
+import ItemIcon from "../components/ItemIcon.svelte";
 import ItemTooltip from "../components/ItemTooltip.svelte";
 import RarityBadge from "../components/RarityBadge.svelte";
 import { href, type Lang } from "../i18n/routes";
 import { bossHref } from "../lib/bestiary";
-import { bosses, getItem, getMap, rarities } from "../lib/data";
+import { bosses, worldBosses, getItem, getMap, rarities } from "../lib/data";
 import { formatChance, formatNumber } from "../lib/format";
 import { name, t } from "../lib/i18n";
 import { itemTooltip } from "../lib/items";
@@ -16,7 +17,24 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const list = [...bosses()].sort((a, b) => a.level - b.level);
+const oneDecimal = (v: number) => formatNumber(Math.round(v * 10) / 10, lang);
+// dungeon bosses (personal roll per kill) and world bosses (their own rule per fight), by level
+const list = [
+  ...bosses().map((b) => {
+    const m = b.personal.mythic;
+    return {
+      id: b.id, title: b.name, level: b.level, map: b.region, items: b.loot.named,
+      how: t(lang, "bossItems.how", { chance: formatChance(m.chance, lang), step: formatChance(m.step, lang), hard: m.hard, kills: oneDecimal(m.expectedKills), sure: m.sureAt }),
+    };
+  }),
+  ...worldBosses().map((b) => {
+    const m = b.reward.named;
+    return {
+      id: b.id, title: b.name, level: b.level, map: b.map, items: m.items.map((i) => i.id),
+      how: t(lang, "bossItems.howWorld", { chance: formatChance(m.chance, lang), step: formatChance(m.step, lang), kills: oneDecimal(m.expectedFights), sure: m.pityAt }),
+    };
+  }),
+].sort((a, b) => a.level - b.level);
 const bind = t(lang, "tooltip.bind");
 const title = t(lang, "bossItems.title");
 const rarityOf = (id: string) => {
@@ -31,21 +49,28 @@ const rarityOf = (id: string) => {
     <h1 class="h1">{title}</h1>
     <p class="lead">{t(lang, "bossItems.lead")}</p>
     {list.map((b) => {
-      const m = b.personal.mythic;
-      const region = getMap(b.region);
+      const region = getMap(b.map);
       return (
         <section class="boss">
           <header class="bhead">
-            <h2><a href={bossHref(lang, b.id)}>{name(b.name, lang)}</a></h2>
+            <h2><a href={bossHref(lang, b.id)}>{name(b.title, lang)}</a></h2>
             <span class="vw-rank">{t(lang, "level", { level: b.level })}</span>
             <span class="muted">{name(region?.name, lang)}</span>
-            {b.loot.named[0] && <RarityBadge rarity={rarityOf(b.loot.named[0]).key} label={rarityOf(b.loot.named[0]).name} />}
+            {b.items[0] && <RarityBadge rarity={rarityOf(b.items[0]).key} label={rarityOf(b.items[0]).name} />}
           </header>
-          <p class="how">{t(lang, "bossItems.how", { chance: formatChance(m.chance, lang), step: formatChance(m.step, lang), hard: m.hard, kills: formatNumber(Math.round(m.expectedKills * 10) / 10, lang), sure: m.sureAt })}</p>
+          <p class="how">{b.how}</p>
           <div class="tips">
-            {b.loot.named.map((id) => {
+            {b.items.map((id) => {
               const data = itemTooltip(id, { lang });
-              return data && <ItemTooltip data={data} href={href(lang, "items", id)} labels={{ bind }} />;
+              return data && (
+                <details class="itm">
+                  <summary>
+                    <ItemIcon glyph={data.glyph} color={data.color} rarity={data.rarity} size={56} src={data.icon ?? null} />
+                    <span class="itm__text"><strong style={`color: var(--vw-r-${data.rarity}-text)`}>{data.name}</strong><small>{data.type.split(" · ").pop()} · {data.meta[0]?.value}</small></span>
+                  </summary>
+                  <ItemTooltip data={data} href={href(lang, "items", id)} labels={{ bind }} />
+                </details>
+              );
             })}
           </div>
         </section>
@@ -64,7 +89,16 @@ const rarityOf = (id: string) => {
   .bhead h2 a { color: var(--vw-text); }
   .muted { color: var(--vw-text-muted); }
   .how { margin: 10px 0 16px; color: var(--vw-text-soft); max-width: 900px; }
-  .tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .itm > summary { display: flex; align-items: center; gap: 14px; min-height: 80px; padding: 11px 14px; cursor: pointer; list-style: none; background: var(--vw-panel); border: 1px solid var(--vw-border); }
+  .itm > summary::-webkit-details-marker { display: none; }
+  .itm > summary::after { content: "▸"; margin-left: auto; color: var(--vw-gold); }
+  .itm[open] > summary::after { content: "▾"; }
+  .itm > summary:hover { border-color: var(--vw-gold); }
+  .itm__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .itm__text strong { font-size: 18px; line-height: 1.2; }
+  .itm__text small { font-size: 14px; color: var(--vw-text-muted); }
+  .itm :global(.vw-tooltip) { max-width: none; }
   @media (max-width: 1023px) { .tips { grid-template-columns: 1fr; } }
   @media (max-width: 767px) { .page { padding: 16px 16px 48px; } .h1 { font-size: 40px; } .bhead h2 { font-size: 26px; } }
 </style>

@@ -1,5 +1,5 @@
 ---
-// Item page (S40, /pl/przedmioty/<id>/, mock-up Przedmiot-*): left column the beam with the icon, the live tooltip
+// Item page (S40, /pl/przedmioty/<id>/, mock-up Przedmiot-*): left column the model or the icon, the live tooltip
 // and the technical frame (island ItemTooltipLive); right column the name, chips, a description built from data, the
 // rarity / element switch, stats by upgrade level and the bonus pool (island ItemUpgradeView), then sources,
 // crafting and dismantling, other tiers. Without JS the page is complete for the default rarity and +0.
@@ -11,8 +11,8 @@ import SectionTitle from "../components/SectionTitle.astro";
 import ItemTooltipLive from "../islands/ItemTooltipLive.svelte";
 import ItemUpgradeView from "../islands/ItemUpgradeView.svelte";
 import { href, type Lang } from "../i18n/routes";
-import { getItem, items, load, meta, rarities } from "../lib/data";
-import { formatDate, formatNumber } from "../lib/format";
+import { getItem, items, load, rarities } from "../lib/data";
+import { formatNumber } from "../lib/format";
 import { weaponPics } from "../lib/gamepics";
 import { name, t } from "../lib/i18n";
 import { defaultRarityOf } from "../lib/item-model";
@@ -37,11 +37,12 @@ const groupName = name(d.slotName ?? d.categoryName, lang);
 const sources = itemSources(item, lang);
 const firstSources = sources.slice(0, 8);
 const moreSources = sources.slice(8);
-const m = meta();
-const dataLine = `${m.dataCommit} · ${formatDate(m.dataDate, lang)}`;
 const shopPrice = item.sources.shops.length > 0 ? Math.min(...item.sources.shops.map((s) => s.gold)) : null;
-const recipe = item.sources.crafting[0] ? craftRecipe(item.sources.crafting[0].recipe) : undefined;
-const dismantle = d.equipment ? load("crafting").dismantle[rarity] : undefined;
+// the recipe and the dismantling of every rarity; ItemTooltipLive shows the blocks of the chosen one
+const recipeOf = new Map(item.sources.crafting.map((c) => craftRecipe(c.recipe)).filter((r) => r !== undefined).map((r) => [r.rarity, r]));
+const dismantleOf = d.equipment ? load("crafting").dismantle : {};
+const recipe = recipeOf.size > 0;
+const dismantle = d.rarities.some((r) => dismantleOf[r.key]);
 const alchemy = usedInAlchemy(item);
 const usedUpgrade = item.usedFor?.upgrade ?? [];
 const usedCrafting = item.usedFor?.crafting ?? 0;
@@ -49,11 +50,15 @@ const tiers = d.generated ? items().filter((x) => x.type === item.type && x.id =
 const rarityNames = d.rarities.map((r) => name(r.name, lang));
 const classText = d.allClasses ? t(lang, "item.allClasses") : d.classes.map((c) => name(c.name, lang)).join(", ");
 const topMonsters = sources.filter((s) => s.kind === "monster").slice(0, 3).map((s) => s.title);
-const bossSource = sources.find((s) => s.kind === "boss");
+// "only from its personal roll" holds for a boss's own item, not for a material a boss also drops
+const bossSource = item.sources.bosses.some((b) => b.personal) ? sources.find((s) => s.kind === "boss") : undefined;
+const sameWord = name(d.typeName, lang) === name(d.categoryName, lang);
 const sentences = [
   d.equipment
     ? t(lang, d.allClasses ? "item.desc.equipAll" : "item.desc.equip", { type: name(d.typeName, lang), classes: classText, level: d.level })
-    : t(lang, "item.desc.other", { type: name(d.typeName, lang), category: name(d.categoryName, lang) }),
+    : sameWord
+      ? `${name(d.typeName, lang)}.`
+      : t(lang, "item.desc.other", { type: name(d.typeName, lang), category: name(d.categoryName, lang) }),
   d.equipment && d.rarities.length > 1 ? t(lang, "item.desc.rarities", { list: rarityNames.join(", ") }) : "",
   bossSource ? t(lang, "item.desc.boss", { boss: bossSource.title }) : topMonsters.length > 0 ? t(lang, "item.desc.from", { list: topMonsters.join(", ") }) : "",
 ].filter(Boolean);
@@ -82,8 +87,6 @@ const upgradeLabels = {
   mdmg: t(lang, "tooltip.mdmg"),
   caption: t(lang, "item.statsByUp"),
   trait: t(lang, "item.trait"),
-  traitPvp: t(lang, "item.trait.pvp"),
-  traitCap: t(lang, "item.trait.cap"),
   poolMythic: t(lang, "item.pool.mythic"),
   poolMythicText: t(lang, "item.pool.mythicText"),
   poolForClass: t(lang, "item.pool.forClass"),
@@ -101,10 +104,11 @@ const liveLabels = {
   bonusesFixed: t(lang, "item.tech.fixed"),
   random: t(lang, "item.tech.random"),
   value: t(lang, "tooltip.value"),
-  shop: t(lang, "item.tech.shop"),
+  shop: d.equipment ? t(lang, "item.tech.shopRarity", { rarity: name(rarities()[0].name, lang) }) : t(lang, "item.tech.shop"),
   ilvl: t(lang, "item.tech.ilvl"),
-  data: t(lang, "item.tech.data"),
   noSell: t(lang, "item.tech.noSell"),
+  modelCommon: t(lang, "item.model.common"),
+  modelMythic: t(lang, "item.model.mythic"),
 };
 const rarityText = (key: string) => name(rarities().find((r) => r.key === key)?.name, lang);
 const ref = (rid: string) => materialRef(rid);
@@ -126,12 +130,12 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
     <Crumbs items={[{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: t(lang, "nav.items"), href: listHref }, { label: groupName, href: groupHref }, { label: title }]} />
     <div class="grid">
       <aside class="left">
-        <ItemTooltipLive client:load detail={d} lang={lang} initial={initial} tooltip={tooltipLabels(lang)} labels={liveLabels} shopPrice={shopPrice} dataLine={dataLine} />
+        <ItemTooltipLive client:load detail={d} lang={lang} initial={initial} tooltip={tooltipLabels(lang)} labels={liveLabels} shopPrice={shopPrice} pics={pics} />
       </aside>
       <div class="right">
         <h1 class="h1">{title}</h1>
         <div class="chips">
-          <span class="vw-rank">{rarityText(rarity)}</span>
+          {d.rarities.map((r) => <span class="vw-rank rar" data-for-rarity={r.key} hidden={r.key !== rarity}>{name(r.name, lang)}</span>)}
           <span class="vw-rank">{name(d.typeName, lang)}</span>
           {(d.equipment || d.level > 1) && <span class="vw-rank">{t(lang, "level", { level: d.level })}</span>}
           {d.equipment && <span class="vw-rank">{classText}</span>}
@@ -139,20 +143,6 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
         </div>
         <p class="lead">{sentences.join(" ")}</p>
         {d.desc && <p class="flavor">„{name(d.desc, lang)}”</p>}
-
-        {pics && (
-          <section>
-            <SectionTitle>{t(lang, "item.model")}</SectionTitle>
-            <div class="models">
-              {([["common", pics.common], ["mythic", pics.mythic]] as const).map(([key, src]) => src && (
-                <figure class={`model model--${key}`}>
-                  <img src={src} alt={`${title}: ${t(lang, `item.model.${key}`)}`} width="320" height="320" loading="lazy" decoding="async" />
-                  <figcaption>{t(lang, `item.model.${key}`)}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
 
         <ItemUpgradeView client:load detail={d} lang={lang} initial={initial} labels={upgradeLabels} calcHref={sectionHref(lang, "upgrading")} scrollHref={sectionHref(lang, "items", load("upgrade").protection)} />
 
@@ -200,32 +190,42 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
 
           <section>
             <SectionTitle>{t(lang, "item.craft")}</SectionTitle>
-            {recipe && (
-              <div class="box">
-                <h3 class="vw-label">{t(lang, "item.craft.recipe")}</h3>
-                <p class="mats">
-                  <span class="gold">{formatNumber(recipe.gold, lang)} {t(lang, "item.gold")}</span>
-                  {recipe.materials.map((mm) => {
-                    const r = ref(mm.id);
-                    const h = sectionHref(lang, "items", mm.id);
-                    return <span class="mat"><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{h ? <a href={h}>{name(r.name, lang)}</a> : name(r.name, lang)} ×{mm.n}</span>;
-                  })}
-                </p>
-                {d.elements && <p class="note">{t(lang, "item.craft.elements")}</p>}
-              </div>
-            )}
-            {dismantle && (
-              <div class="box">
-                <h3 class="vw-label">{t(lang, "item.craft.dismantle", { rarity: rarityText(rarity) })}</h3>
-                <p class="mats">
-                  {dismantle.map((x) => {
-                    const r = ref(x.id);
-                    return <span class="mat"><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{name(r.name, lang)} {x.min === x.max ? x.min : `${x.min}–${x.max}`}</span>;
-                  })}
-                </p>
-                <p class="note">{t(lang, "item.craft.refund")}</p>
-              </div>
-            )}
+            {(recipe || dismantle) && d.rarities.map(({ key, name: rarityName }) => {
+              const own = recipeOf.get(key);
+              const parts = dismantleOf[key];
+              return (
+                <div data-for-rarity={key} hidden={key !== rarity}>
+                  {recipe && (
+                    <div class="box">
+                      <h3 class="vw-label">{t(lang, "item.craft.recipe")} ({name(rarityName, lang)})</h3>
+                      {own ? (
+                        <p class="mats">
+                          <span class="gold">{formatNumber(own.gold, lang)} {t(lang, "item.gold")}</span>
+                          {own.materials.map((mm) => {
+                            const r = ref(mm.id);
+                            const h = sectionHref(lang, "items", mm.id);
+                            return <span class="mat"><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{h ? <a href={h}>{name(r.name, lang)}</a> : name(r.name, lang)} ×{mm.n}</span>;
+                          })}
+                        </p>
+                      ) : <p class="muted none">{t(lang, "item.craft.none")}</p>}
+                      {own && d.elements && <p class="note">{t(lang, "item.craft.elements")}</p>}
+                    </div>
+                  )}
+                  {parts && (
+                    <div class="box">
+                      <h3 class="vw-label">{t(lang, "item.craft.dismantle", { rarity: name(rarityName, lang) })}</h3>
+                      <p class="mats">
+                        {parts.map((x) => {
+                          const r = ref(x.id);
+                          return <span class="mat"><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{name(r.name, lang)} {x.min === x.max ? x.min : `${x.min}–${x.max}`}</span>;
+                        })}
+                      </p>
+                      <p class="note">{t(lang, "item.craft.refund")}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
             {(alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
               <div class="box">
                 <h3 class="vw-label">{t(lang, "item.usedFor")}</h3>
@@ -233,7 +233,7 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
                   {alchemy.map((a) => {
                     const r = ref(a.result);
                     const h = sectionHref(lang, "items", a.result);
-                    return <li><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{h ? <a href={h}>{name(r.name, lang)}</a> : name(r.name, lang)} <span class="muted">· {t(lang, "item.src.alchemy")}</span></li>;
+                    return <li><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} /><span>{h ? <a href={h}>{name(r.name, lang)}</a> : name(r.name, lang)} <span class="muted">({t(lang, "item.src.alchemy")})</span></span></li>;
                   })}
                   {usedUpgrade.length > 0 && <li>{t(lang, "item.usedUpgrade", { levels: usedUpgrade.map((u) => `+${u}`).join(", ") })}</li>}
                   {usedCrafting > 0 && <li>{t(lang, "item.usedCrafting", { n: usedCrafting })}</li>}
@@ -262,15 +262,13 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
   .grid { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 56px; margin-top: 28px; align-items: start; }
   .left { position: sticky; top: 90px; }
   .right { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-  .h1 { margin: 0; font: 800 54px/1.05 var(--vw-font-ui); color: var(--ct); text-shadow: 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); }
-  .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 320px)); gap: 16px; }
-  .model { margin: 0; background: #14161b radial-gradient(ellipse 60% 45% at 50% 60%, color-mix(in srgb, var(--mc) 26%, transparent), transparent); border: 2px solid var(--mc); }
-  .model--common { --mc: var(--vw-r-common); }
-  .model--mythic { --mc: var(--vw-r-mythic); }
-  .model img { display: block; width: 100%; height: auto; aspect-ratio: 1; padding: 10px; box-sizing: border-box; }
-  .model figcaption { padding: 6px 12px; text-align: center; font: 700 14px/1.4 var(--vw-font-ui); color: #f3efe4; background: #0d0f13; }
+  .h1 { margin: 0; font: 800 54px/1.05 var(--vw-font-ui); color: var(--ct); }
+  :global([data-theme="dark"]) .h1 { text-shadow: 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .lead { margin: 0; max-width: 760px; font-size: 19px; line-height: 1.6; color: var(--vw-text-soft); }
+  .none { margin: 0; }
+  .rar[hidden] { display: none; }
+  .rar { background: var(--vw-panel); border: 1px solid var(--c); color: var(--ct); }
   .flavor { margin: -8px 0 0; font-style: italic; color: var(--vw-parchment); }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 12px; }
   .cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -301,7 +299,8 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
     .grid { display: flex; flex-direction: column; gap: 22px; margin-top: 12px; }
     .right { display: contents; }
     .h1, .chips { order: -2; }
-    .left { order: -1; position: static; }
+    .left { order: -1; position: static; width: 100%; }
+    .right > * { width: 100%; }
     .h1 { font-size: 34px; margin-bottom: -10px; }
     .lead { font-size: 17px; }
   }

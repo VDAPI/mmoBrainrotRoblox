@@ -462,6 +462,15 @@ function Skills.pathEntry(
 	skillDesc: (skillId: string) -> any
 ): any
 	assert(path.tree, `Skills.pathEntry: {path.id} is not a tree direction`)
+	-- node arguments come as numbers already written with a dot; Polish texts use the decimal comma
+	local rawText = text
+	text = function(key: string, args: { [string]: any }?): any
+		local out = rawText(key, args)
+		if type(out) == "table" and args and type(out.pl) == "string" then
+			return { pl = (string.gsub(out.pl, "(%d)%.(%d)", "%1,%2")), en = out.en }
+		end
+		return out
+	end
 	local info = api.rowsFor(path.class, path.id)
 	local rows = {}
 	for i, row in path.rows do

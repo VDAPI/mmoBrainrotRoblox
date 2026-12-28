@@ -12,7 +12,7 @@
   type L = Record<
     | "rarity" | "element" | "stats" | "level" | "chance" | "onFail" | "cost" | "base" | "noRisk" | "dropTo" | "protected"
     | "scroll" | "calc" | "pool" | "poolText" | "poolLegendary" | "poolLegendaryText" | "bonus" | "fixed" | "levels"
-    | "dmg" | "mdmg" | "caption" | "trait" | "traitPvp" | "traitCap" | "poolMythic" | "poolMythicText" | "poolForClass"
+    | "dmg" | "mdmg" | "caption" | "trait" | "poolMythic" | "poolMythicText" | "poolForClass"
     | "poolBoost" | "variantFamily" | "variantClass",
     string
   >;
@@ -163,12 +163,11 @@
   {#if detail.trait && traitLine}
     <section class="trait">
       <h2 class="vw-section-title vw-h2">{labels.trait}: {detail.trait.name[lang]}</h2>
-      <p class="trait__line">◆ {traitLine[lang]}</p>
-      <p class="lead">{detail.trait.info[lang]}</p>
-      <dl class="trait__meta">
-        <div><dt>{labels.traitPvp}</dt><dd>{detail.trait.pvp[lang]}</dd></div>
-        {#if detail.trait.cap}<div><dt>{labels.traitCap}</dt><dd>{detail.trait.cap[lang]}</dd></div>{/if}
-      </dl>
+      <p class="lead">{detail.trait.info[state.rarity]?.[state.up]?.[lang]}</p>
+      <div class="trait__meta">
+        <p>{detail.trait.pvp[lang]}</p>
+        {#if detail.trait.cap}<p>{detail.trait.cap[lang]}</p>{/if}
+      </div>
     </section>
   {/if}
 
@@ -226,7 +225,7 @@
       </table>
       {#if legendaryPool.length > 0 && rarity.legendaryEffects > 0}
         <details class="legpool">
-          <summary class="vw-label">{labels.poolLegendary}</summary>
+          <summary><span class="legname leg">{labels.poolLegendary}</span> <small>{legendaryPool.length}</small></summary>
           <table class="vw-table pool">
             <caption class="vw-sr">{labels.poolLegendary}</caption>
             <tbody>
@@ -239,7 +238,7 @@
       {/if}
       {#if mythicPool.length > 0 && rarity.mythicEffects > 0}
         <details class="legpool">
-          <summary class="vw-label">{labels.poolMythic}</summary>
+          <summary><span class="legname myth">{labels.poolMythic}</span> <small>{mythicPool.length}</small></summary>
           <table class="vw-table pool">
             <caption class="vw-sr">{labels.poolMythic}</caption>
             <tbody>
@@ -288,18 +287,24 @@
   .variants ul { margin: 4px 0 0; padding-left: 18px; }
   .cchip { min-height: 44px; }
   .cchip[aria-checked="true"] { background: color-mix(in srgb, var(--vw-gold) 20%, var(--vw-panel)); border-color: var(--vw-gold); font-weight: 800; }
-  .trait__line { margin: 0; color: var(--vw-gold-bright); font-weight: 800; font-size: 17px; }
   .trait__meta { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--vw-text-muted); }
-  .trait__meta > div { display: flex; gap: 8px; }
-  .trait__meta dt { font-weight: 800; }
-  .trait__meta dd { margin: 0; }
+  .trait__meta p { margin: 0; }
   .r { text-align: right; font-weight: 800; }
-  .legpool summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .legpool { border: 1px solid var(--vw-border); background: var(--vw-panel); }
+  .legpool summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-weight: 800; }
+  .legpool summary::before { content: "▸"; color: var(--vw-gold); }
+  .legpool[open] summary::before { content: "▾"; }
+  .legpool summary small { color: var(--vw-text-muted); font-weight: 500; }
+  .legname.leg { color: var(--vw-r-legendary-text); }
+  .legname.myth { color: var(--vw-r-mythic-text); }
   .fixed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; color: var(--vw-info); font-weight: 700; font-size: 17px; }
   .fixed li::before { content: "◆ "; }
   .fixed li.legendary { color: var(--vw-r-legendary-text); }
   .fixed li.mythic { color: var(--vw-r-mythic-text); }
+  .pool td { padding-top: 8px; padding-bottom: 8px; height: auto; }
   @media (max-width: 767px) {
+    .pool td { padding: 0; }
+    .pool tr { grid-template-columns: minmax(0, 1fr) auto; }
     .ups { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .uptable { display: table; width: 100%; }
     .uptable thead { display: table-header-group; }

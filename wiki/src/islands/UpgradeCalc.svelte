@@ -354,9 +354,12 @@
   .cmp dt { color: var(--vw-text-muted); }
   .cmp dd { margin: 0; }
   .cmp strong { color: var(--vw-success); }
-  @media (max-width: 1279px) { .calc { grid-template-columns: 300px minmax(0, 1fr); } .right { grid-column: 1 / -1; position: static; } }
+  @media (max-width: 1439px) { .calc { grid-template-columns: 300px minmax(0, 1fr); } .left { grid-row: 1 / span 2; } .calc { grid-template-rows: auto 1fr; } .right { grid-column: 2; position: static; } }
   @media (max-width: 1023px) {
     .calc { grid-template-columns: minmax(0, 1fr); }
+    .left { grid-row: auto; }
+    .calc { grid-template-rows: none; }
+    .right { grid-column: 1; }
     .levels { display: none; }
     .stepper { display: flex; }
     .pct { font-size: 56px; }

@@ -1,0 +1,37 @@
+---
+// Runs while the page is parsed, right after the sections of PageTabs, so nothing jumps.
+interface Props {
+  group: string;
+}
+const { group } = Astro.props;
+---
+<script is:inline define:vars={{ group }}>
+  (() => {
+    const links = [...document.querySelectorAll(`[data-page-tabs="${group}"] a`)];
+    const panels = [...document.querySelectorAll(`[data-page-panel="${group}"]`)];
+    if (panels.length === 0) return;
+    const show = (id) => {
+      for (const p of panels) p.hidden = p.id !== id;
+      for (const a of links) {
+        if (a.hash === `#${id}`) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      }
+    };
+    const open = () => {
+      const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      const panel = target?.closest(`[data-page-panel="${group}"]`);
+      if (panel) show(panel.id);
+      return panel ? target : null;
+    };
+    show(panels[0].id);
+    open();
+    addEventListener("hashchange", () => open()?.scrollIntoView());
+    for (const a of links) {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        show(a.hash.slice(1));
+        history.replaceState(null, "", a.hash);
+      });
+    }
+  })();
+</script>

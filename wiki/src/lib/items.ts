@@ -236,6 +236,7 @@ export function tooltipLabels(lang: Lang): TooltipLabels {
     randomBonus: t(lang, "tooltip.randomBonus"),
     legendaryBonus: t(lang, "tooltip.legendaryBonus"),
     mythicBonus: t(lang, "tooltip.mythicBonus"),
+    classEffects: t(lang, "tooltip.classEffects"),
     stack: t(lang, "tooltip.stack"),
   };
 }
@@ -247,9 +248,9 @@ export function itemTooltip(id: string, options: TooltipOptions): TooltipData | 
 }
 
 /** Blacksmith recipe of an item from crafting.json (rows are grouped by level, gold and materials). */
-export function craftRecipe(recipe: string): { gold: number; level: number; materials: { id: string; n: number }[] } | undefined {
+export function craftRecipe(recipe: string): { rarity: string; gold: number; level: number; materials: { id: string; n: number }[] } | undefined {
   for (const row of load("crafting").rows) {
-    if (row.items.some((i) => i.recipe === recipe || i.item === recipe)) return { gold: row.gold, level: row.level, materials: row.materials };
+    if (row.items.some((i) => i.recipe === recipe || i.item === recipe)) return { rarity: row.rarity, gold: row.gold, level: row.level, materials: row.materials };
   }
   return undefined;
 }

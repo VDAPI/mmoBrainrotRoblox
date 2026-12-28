@@ -44,7 +44,7 @@ export type BonusTier = "regular" | "legendary" | "mythic";
 export interface TraitDetail {
   id: string;
   name: Name;
-  info: Name;
+  info: Record<string, Name[]>; // what it does, rarity -> +0..+9
   pvp: Name;
   cap?: Name;
   line: Record<string, Name[]>; // rarity -> +0..+9
@@ -128,6 +128,7 @@ export interface TooltipLabels {
   randomBonus: string;
   legendaryBonus: string;
   mythicBonus: string;
+  classEffects: string; // "Efekt zależny od klasy ({n})"
   stack: string; // "Stos do {n}"
 }
 
@@ -147,7 +148,8 @@ export interface TooltipData {
   pips: boolean;
   rows: TooltipRow[]; // weapon / base stats
   trait?: { name: string; line: string }; // S68: the trait section, after the stats
-  bonuses: { text: string; tier: BonusTier; random?: boolean }[];
+  bonuses: { text: string; tier: BonusTier; random?: boolean; ofClass?: string }[]; // ofClass: works only for that class
+  classEffects?: string; // the heading of the folded lines, when each class has its own effect
   meta: TooltipRow[]; // S68: requirement, value and stack, after the lines (STATY 11 order, as in the game)
   flavor?: string;
   bind: boolean;
@@ -206,7 +208,7 @@ export function buildTooltip(detail: ItemDetail, options: TooltipOptions, L: Too
   const up = detail.equipment ? Math.max(0, Math.min(9, Math.floor(options.upgrade ?? 0))) : 0;
   const rows: TooltipRow[] = [];
   for (const row of detail.stats[rarityKey] ?? []) {
-    if (row.key === "mdmg" && row.values.every((v) => v === 0)) continue;
+    if ((row.key === "dmg" || row.key === "mdmg") && row.values.every((v) => v === 0)) continue;
     rows.push({ label: statLabel(row, lang, L), value: statValue(row, up, lang) });
   }
   const meta: TooltipRow[] = [];
@@ -226,8 +228,8 @@ export function buildTooltip(detail: ItemDetail, options: TooltipOptions, L: Too
     // S134g: a named item's fixed skill effects (with the class when it fits several)
     const classes = new Set((detail.fixedEffects ?? []).map((e) => e.className[lang]));
     for (const e of detail.fixedEffects ?? []) {
-      const who = classes.size > 1 ? `${e.className[lang]}: ` : "";
-      bonuses.push({ text: `${who}${e.name[lang]}: ${e.line[lang]}`, tier: e.tier });
+      const ofClass = classes.size > 1 ? e.className[lang] : undefined;
+      bonuses.push({ text: `${ofClass ? `${ofClass}: ` : ""}${e.name[lang]}: ${e.line[lang]}`, tier: e.tier, ofClass });
     }
   } else if (detail.equipment && rarity) {
     for (let i = 0; i < rarity.bonusMax; i++) bonuses.push({ text: L.randomBonus, tier: "regular", random: true });
@@ -251,6 +253,7 @@ export function buildTooltip(detail: ItemDetail, options: TooltipOptions, L: Too
     rows,
     trait,
     bonuses,
+    classEffects: bonuses.some((b) => b.ofClass) ? L.classEffects : undefined,
     meta,
     flavor: detail.desc?.[lang],
     bind: detail.bind,

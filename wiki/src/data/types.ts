@@ -2359,7 +2359,7 @@ export interface TourneyInfo {
 
 export interface TraitInfo {
   cap?: Name;
-  info: Name;
+  info: Record<string, Name[]>;
   line: Record<string, Name[]>;
   name: Name;
   pvp: Name;

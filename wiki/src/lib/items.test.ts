@@ -21,7 +21,8 @@ describe("item browser", () => {
     const groups = groupTiers(rows, null);
     const sword = groups.find((g) => g.base === "base:sword2h")!;
     expect(sword.tiers.length).toBe(items().filter((i) => i.type === "sword2h" && i.id === `sword2h_${i.tier}`).length);
-    expect(sword.shown.level).toBe(Math.max(...sword.tiers.map((t) => t.level).filter((l) => l <= 100)));
+    expect(sword.shown.level).toBe(Math.min(...sword.tiers.map((t) => t.level)));
+    expect(groupTiers(rows, null, true).find((g) => g.base === "base:sword2h")!.shown.level).toBe(Math.max(...sword.tiers.map((t) => t.level).filter((l) => l <= 100)));
     const ranged = groupTiers(rows.filter((r) => itemMatches(r, f({ lv: [30, 44] }))), [30, 44]).find((g) => g.base === "base:sword2h")!;
     expect(ranged.shown.level).toBeLessThanOrEqual(44);
     expect(ranged.shown.level).toBeGreaterThanOrEqual(30);
