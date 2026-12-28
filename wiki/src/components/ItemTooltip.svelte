@@ -53,12 +53,19 @@
       <span class="trait__line">{data.trait.line}</span>
     </div>
   {/if}
-  {#if data.bonuses.length > 0}
+  {#snippet lines(list: TooltipData["bonuses"])}
     <ul class="vw-tooltip__bonus">
-      {#each data.bonuses as bonus, i (i)}
+      {#each list as bonus, i (i)}
         <li class:legendary={bonus.tier === "legendary"} class:mythic={bonus.tier === "mythic"} class:random={bonus.random}>{bonus.text}</li>
       {/each}
     </ul>
+  {/snippet}
+  {#if data.bonuses.some((b) => !b.ofClass)}{@render lines(data.bonuses.filter((b) => !b.ofClass))}{/if}
+  {#if data.classEffects}
+    <details class="byclass">
+      <summary>{data.classEffects}</summary>
+      {@render lines(data.bonuses.filter((b) => b.ofClass))}
+    </details>
   {/if}
   {#if data.flavor}<p class="vw-tooltip__flavor">„{data.flavor}”</p>{/if}
   {#if data.meta.length > 0}
@@ -79,6 +86,9 @@
   .vw-tooltip__bonus .random { opacity: .8; font-style: italic; }
   .vw-tooltip__bonus .legendary { color: var(--vw-r-legendary-text); }
   .vw-tooltip__bonus .mythic { color: var(--vw-r-mythic-text); }
+  .byclass summary { min-height: 32px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--vw-r-legendary-text); font-weight: 700; }
+  .byclass summary::before { content: "▸"; }
+  .byclass[open] summary::before { content: "▾"; }
   .trait { display: flex; flex-direction: column; gap: 2px; color: var(--vw-gold-bright); }
   .trait__name { font-weight: 800; }
   .vw-tooltip__flavor, .vw-tooltip__bind { margin: 0; }

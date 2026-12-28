@@ -1002,11 +1002,12 @@ T.describe("Wiki export: items and monsters (S68)", function()
 				local info = d.items.traits[def.id]
 				T.expect({ def.id, info ~= nil }).toEqual({ def.id, true })
 				checkName(info.name, def.id)
-				checkName(info.info, `{def.id}.info`)
 				checkName(info.pvp, `{def.id}.pvp`)
 				for _, r in d.rarities.rarities do
 					local lines = info.line[r.key]
 					T.expect({ def.id, r.key, #lines }).toEqual({ def.id, r.key, 10 })
+					T.expect({ def.id, r.key, #info.info[r.key] }).toEqual({ def.id, r.key, 10 })
+					checkName(info.info[r.key][1], `{def.id}.info`)
 					for _, line in lines do
 						T.expect(string.find(line.pl .. line.en, "{", 1, true)).toBeNil()
 					end

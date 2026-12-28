@@ -48,6 +48,8 @@
   let loaded = $state(false);
   let f = $state<ItemFilters>({ ...DEFAULT_ITEM_FILTERS, rarities: [] });
   let mobile = $state(false);
+  // the preview column needs 1440 px; below it a row opens its tooltip under itself
+  let inline = $state(false);
   let moreOpen = $state(false);
   let tierPick = $state<Record<string, number>>({});
   let open = $state<string>("");
@@ -60,6 +62,9 @@
     const mq = matchMedia("(max-width: 1023px)");
     mobile = mq.matches;
     mq.addEventListener("change", () => (mobile = mq.matches));
+    const narrow = matchMedia("(max-width: 1439px)");
+    inline = narrow.matches;
+    narrow.addEventListener("change", () => (inline = narrow.matches));
     f = parseItemFilters(location.search, { rarities: order, slots: slots.map((s) => s.id), classes: classes.map((c) => c.id) });
     fetch(indexUrl)
       .then((r) => r.json())
@@ -78,14 +83,14 @@
 
   const shownRarity = (row: Row) => listRarity(row.rarities, f.rarities, order);
   const matched = $derived(rows.filter((r) => itemMatches(r, f)));
-  const groups = $derived(f.all ? matched.map((r) => ({ base: `item:${r.id}`, tiers: [r], shown: r })) : groupTiers(matched, f.lv));
+  const groups = $derived(f.all ? matched.map((r) => ({ base: `item:${r.id}`, tiers: [r], shown: r })) : groupTiers(matched, f.lv, f.sort === "-level" || f.sort === "stat"));
   const entries = $derived(
     sortRows(
       groups.map((g) => {
         const pick = tierPick[g.base];
         const row = (pick !== undefined ? g.tiers[pick] : undefined) ?? g.shown;
         const rarity = shownRarity(row);
-        return { group: g, row, name: row.name, type: row.type, level: row.level, statNum: row.statNum[rarity], rarity };
+        return { group: g, row, name: row.name, type: row.type, level: row.level, category: row.category, statNum: row.statNum[rarity], rarity };
       }),
       f.sort,
       lang,
@@ -104,7 +109,7 @@
 
   async function select(row: Row, rarity: string) {
     f = { ...f, sel: row.id };
-    open = mobile && open === row.id ? "" : row.id;
+    open = inline && open === row.id ? "" : row.id;
     let d = details.get(row.id);
     if (!d) {
       try {
@@ -124,9 +129,9 @@
   }
 
   const toggleRarity = (key: string) => set({ rarities: f.rarities.includes(key) ? f.rarities.filter((r) => r !== key) : [...f.rarities, key].sort((a, b) => order.indexOf(a) - order.indexOf(b)) });
-  const sortBy = (key: ItemSort) => set({ sort: key === "level" ? (f.sort === "-level" ? "level" : "-level") : key }, true);
+  const sortBy = (key: ItemSort) => set({ sort: key === "level" ? (f.sort === "level" ? "-level" : "level") : key }, true);
   const ariaSort = (key: string) => (key === "level" ? (f.sort === "-level" ? "descending" : f.sort === "level" ? "ascending" : "none") : f.sort === key ? "descending" : "none");
-  const nextSort = () => set({ sort: ({ "-level": "level", level: "name", name: "type", type: "stat", stat: "-level" } as const)[f.sort] }, true);
+  const nextSort = () => set({ sort: ({ level: "-level", "-level": "name", name: "type", type: "stat", stat: "level" } as const)[f.sort] }, true);
   const clear = () => (f = { ...DEFAULT_ITEM_FILTERS, rarities: [], sort: f.sort });
   const withR = (row: Row, rarity: string) => (row.rarities.length > 1 ? `${row.href}?r=${rarity}` : row.href);
   const lvFrom = (e: Event) => {
@@ -230,8 +235,8 @@
               <tr aria-selected={f.sel === e.row.id} onclick={() => select(e.row, r)}>
                 <td class="icon"><ItemIcon glyph={e.row.glyph} color={e.row.color} rarity={r} size={38} src={e.row.icon} /></td>
                 <td class="name">
-                  <a href={withR(e.row, r)} style={`color: var(--vw-r-${r}-text)`} onfocus={() => { if (!mobile) select(e.row, r); }} onclick={(ev) => { if (!mobile && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); select(e.row, r); } }}>{e.row.name}</a>
-                  <span class="cls">{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}</span>
+                  <a href={withR(e.row, r)} style={`color: var(--vw-r-${r}-text)`} onfocus={() => { if (!inline) select(e.row, r); }} onclick={(ev) => { if (!inline && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); select(e.row, r); } }}>{e.row.name}</a>
+                  {#if e.row.category === "equipment"}<span class="cls">{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}</span>{/if}
                 </td>
                 <td class="type">{e.row.type}{#if e.row.trait}<span class="trait"> · {e.row.trait}</span>{/if}</td>
                 <td class="lvcell">
@@ -245,7 +250,7 @@
                 </td>
                 <td class="r stat">{e.row.stats[r] ?? "—"}</td>
               </tr>
-              {#if mobile && open === e.row.id && tip}
+              {#if inline && open === e.row.id && tip}
                 <tr class="tiprow"><td colspan="5"><ItemTooltip data={tip} href={withR(e.row, r)} labels={{ bind: labels.bind }} /><a class="openlink" href={withR(e.row, r)}>{labels.open}</a></td></tr>
               {/if}
             {/each}
@@ -328,7 +333,8 @@
   .etitle { margin: 0; font: 400 var(--vw-fs-h2)/var(--vw-lh-h2) var(--vw-font-display); color: var(--vw-gold-bright); }
   .tiprow td { padding: 12px 0; }
   .morebtn { width: 100%; min-height: 48px; margin-top: 12px; }
-  @media (max-width: 1279px) { .layout { grid-template-columns: 230px minmax(0, 1fr); } .preview { display: none; } }
+  .tiprow :global(.vw-tooltip) { max-width: 460px; }
+  @media (max-width: 1439px) { .layout { grid-template-columns: 230px minmax(0, 1fr); } .preview { display: none; } }
   @media (max-width: 1023px) {
     .head { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 14px; }
     .titles { justify-content: space-between; }

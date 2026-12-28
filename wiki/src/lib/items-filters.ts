@@ -34,7 +34,7 @@ export interface ItemFilters {
   page: number;
 }
 
-export const DEFAULT_ITEM_FILTERS: ItemFilters = { q: "", rarities: [], slot: "", cls: "", lv: null, sort: "-level", sel: "", all: false, page: 1 };
+export const DEFAULT_ITEM_FILTERS: ItemFilters = { q: "", rarities: [], slot: "", cls: "", lv: null, sort: "level", sel: "", all: false, page: 1 };
 
 const ID = /^[A-Za-z0-9_:]+$/;
 
@@ -69,7 +69,7 @@ export function serializeItemFilters(f: ItemFilters): string {
   if (f.slot) p.set("slot", f.slot);
   if (f.cls) p.set("cls", f.cls);
   if (f.lv) p.set("lv", `${f.lv[0]}-${f.lv[1]}`);
-  if (f.sort !== "-level") p.set("sort", f.sort);
+  if (f.sort !== DEFAULT_ITEM_FILTERS.sort) p.set("sort", f.sort);
   if (f.sel) p.set("sel", f.sel);
   if (f.all) p.set("all", "1");
   if (f.page > 1) p.set("page", String(f.page));
@@ -95,9 +95,9 @@ export interface ItemGroup<T extends IndexRowLite> {
 
 /**
  * Groups generated equipment by base (one row with a tier stepper); the shown tier is the highest one in the level
- * range (without a range the highest <= 100). Non-generated items stay single rows. Input rows must already match.
+ * range (without a range the lowest, as the list starts at level 1; the highest when sorted from the top). Non-generated items stay single rows. Input rows must already match.
  */
-export function groupTiers<T extends IndexRowLite>(rows: T[], lv: [number, number] | null): ItemGroup<T>[] {
+export function groupTiers<T extends IndexRowLite>(rows: T[], lv: [number, number] | null, top = false): ItemGroup<T>[] {
   const groups = new Map<string, T[]>();
   const order: string[] = [];
   for (const row of rows) {
@@ -108,22 +108,24 @@ export function groupTiers<T extends IndexRowLite>(rows: T[], lv: [number, numbe
     }
     groups.get(key)!.push(row);
   }
-  const max = lv ? lv[1] : 100;
   return order.map((key) => {
     const tiers = groups.get(key)!.sort((a, b) => (a.tier ?? a.level) - (b.tier ?? b.level));
-    const fit = tiers.filter((r) => r.level <= max);
-    return { base: key, tiers, shown: fit[fit.length - 1] ?? tiers[0] };
+    const fit = lv ? tiers.filter((r) => r.level <= lv[1]) : tiers;
+    return { base: key, tiers, shown: (lv || top ? fit[fit.length - 1] : fit[0]) ?? tiers[0] };
   });
 }
 
-export function sortRows<T extends { name: string; type: string; level: number; statNum?: number }>(rows: T[], sort: ItemSort, lang: string): T[] {
+export function sortRows<T extends { name: string; type: string; level: number; category?: string; statNum?: number }>(rows: T[], sort: ItemSort, lang: string): T[] {
   const collator = new Intl.Collator(lang === "en" ? "en" : "pl");
+  // equal levels: equipment first, so the list opens with weapons and armour instead of scrolls
+  const gear = (r: T) => (r.category === "equipment" ? 0 : 1);
   return [...rows].sort((a, b) => {
     let d = 0;
     if (sort === "level") d = a.level - b.level;
     else if (sort === "-level") d = b.level - a.level;
     else if (sort === "type") d = collator.compare(a.type, b.type);
     else if (sort === "stat") d = (b.statNum ?? -1) - (a.statNum ?? -1);
+    if (!d && (sort === "level" || sort === "-level")) d = gear(a) - gear(b);
     return d || collator.compare(a.name, b.name);
   });
 }

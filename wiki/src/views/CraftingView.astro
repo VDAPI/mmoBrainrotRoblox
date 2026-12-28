@@ -1,13 +1,15 @@
 ---
 // Crafting (S40, /pl/rzemioslo/, no mock-up: design-system components): blacksmith recipes by level, upgrading in
 // numbers (link to the calculator), dismantling and the refund of upgrades, alchemy by group, gathering nodes with
-// the ores of caves, fishing spots with their fish and the chest. Every number from the export.
+// the ores of caves, fishing spots with their fish and the chest. Every number from the export. One section at a time
+// (PageTabs); the forge shows the recipes of one level and rarity, slots with the same cost share a row.
 import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
+import PageTabs from "../components/PageTabs.astro";
+import PageTabsInit from "../components/PageTabsInit.astro";
 import ItemIcon from "../components/ItemIcon.svelte";
 import RarityBadge from "../components/RarityBadge.svelte";
 import SectionTitle from "../components/SectionTitle.astro";
-import Toc from "../components/Toc.astro";
 import { href, type Lang } from "../i18n/routes";
 import { getItem, getMap, load, rarities } from "../lib/data";
 import { formatChance, formatDuration, formatNumber, pluralForm } from "../lib/format";
@@ -34,17 +36,32 @@ const slots = load("items").slots;
 const ref = (id: string) => materialRef(id);
 const itemLink = (id: string) => sectionHref(lang, "items", id);
 const range = (a: number, b: number) => (a === b ? formatNumber(a, lang) : `${formatNumber(a, lang)}–${formatNumber(b, lang)}`);
-const rows = [...crafting.rows].sort((a, b) => a.level - b.level || (a.rarity === b.rarity ? 0 : a.rarity === "unique" ? -1 : 1) || (a.slot < b.slot ? -1 : 1));
+const rarityOrder: string[] = rarities().map((r) => r.key);
+const rarityName = (key: string) => name(rarities().find((r) => r.key === key)?.name, lang);
+type Row = (typeof crafting.rows)[number];
+// one block per level and rarity; slots with the same gold and materials are one row
+const forge: { level: number; rarity: string; rows: { slots: string[]; row: Row; items: Row["items"] }[] }[] = [];
+for (const row of [...crafting.rows].sort((x, y) => x.level - y.level || rarityOrder.indexOf(x.rarity) - rarityOrder.indexOf(y.rarity) || (x.slot < y.slot ? -1 : 1))) {
+  let block = forge.find((f) => f.level === row.level && f.rarity === row.rarity);
+  if (!block) forge.push((block = { level: row.level, rarity: row.rarity, rows: [] }));
+  const cost = JSON.stringify([row.gold, row.materials]);
+  const same = block.rows.find((r) => JSON.stringify([r.row.gold, r.row.materials]) === cost);
+  if (same) {
+    same.slots.push(row.slot);
+    same.items.push(...row.items);
+  } else block.rows.push({ slots: [row.slot], row, items: [...row.items] });
+}
+const forgeLevels = [...new Set(forge.map((f) => f.level))];
+const forgeRarities = rarityOrder.filter((k) => forge.some((f) => f.rarity === k));
 const steps = upgrade.steps;
 const firstCost = upgrade.costs[String(upgrade.tiers[0])].common;
 const essenceIds = [...new Set(Object.values(upgrade.costs).flatMap((r) => Object.values(r).flatMap((list) => list.flatMap((c) => c.materials.map((m) => m.id)))))];
 const essenceSteps = essenceIds.map((id) => ({ id, from: firstCost.findIndex((c) => c.materials.some((m) => m.id === id)) + 1 })).filter((e) => e.from > 0);
 const rarityKeys = rarities().map((r) => r.key);
 const caves = load("caves").caves.filter((c) => c.ores.length > 0);
-const toc = [
+const tabs = [
   { id: "blacksmith", label: t(lang, "craft.blacksmith") },
-  { id: "upgrading", label: t(lang, "craft.upgrading") },
-  { id: "dismantle", label: t(lang, "craft.dismantle") },
+  { id: "upgrading", label: t(lang, "craft.tab.upgrade") },
   { id: "alchemy", label: t(lang, "craft.alchemy") },
   { id: "gathering", label: t(lang, "craft.gathering") },
   { id: "fishing", label: t(lang, "craft.fishing") },
@@ -56,56 +73,68 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
     <Crumbs items={[{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: t(lang, "craft.title") }]} />
     <h1 class="h1">{t(lang, "craft.title")}</h1>
     <p class="lead">{t(lang, "craft.lead")}</p>
+    <PageTabs group="craft" label={t(lang, "craft.tabs")} items={tabs} />
     <div class="layout">
-      <aside class="side"><Toc items={toc} lang={lang} /></aside>
       <div class="main">
-        <section id="blacksmith">
+        <section id="blacksmith" data-page-panel="craft">
           <SectionTitle>{t(lang, "craft.blacksmith")}</SectionTitle>
           <p>{t(lang, "craft.blacksmith.text", { npc: crafters.map((c) => name(c.name, lang)).join(", ") })} {smith && <a href={npcLink(smith.id)!}>{t(lang, "craft.onMap")}</a>}</p>
-          <table class="vw-table">
-            <caption class="vw-sr">{t(lang, "craft.blacksmith")}</caption>
-            <thead><tr><th scope="col">{t(lang, "craft.col.level")}</th><th scope="col">{t(lang, "craft.col.slot")}</th><th scope="col">{t(lang, "craft.col.gold")}</th><th scope="col">{t(lang, "craft.col.materials")}</th><th scope="col">{t(lang, "craft.col.items")}</th></tr></thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr>
-                  <td class="strong">{r.level} <RarityBadge rarity={r.rarity} label={name(rarities().find((x) => x.key === r.rarity)?.name, lang)} /></td>
-                  <td>{name(slots[r.slot]?.name, lang) || r.slot}</td>
-                  <td class="gold">{formatNumber(r.gold, lang)}</td>
-                  <td>
-                    <span class="mats">{r.materials.map((m) => {
-                      const x = ref(m.id);
-                      const h = itemLink(m.id);
-                      return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} alt={name(x.name, lang)} />{h ? <a href={h}>×{m.n}</a> : `×${m.n}`}</span>;
-                    })}</span>
-                  </td>
-                  <td>
-                    <details class="itemsd">
-                      <summary>{t(lang, `craft.items.${pluralForm(r.items.length, lang)}`, { n: r.items.length })}</summary>
-                      <ul>
-                        {r.items.map((i) => {
-                          const it = getItem(i.item);
-                          const h = itemLink(i.item);
-                          return <li>{h ? <a href={h}>{name(it?.name, lang)}</a> : name(it?.name, lang)}</li>;
-                        })}
-                      </ul>
-                    </details>
-                  </td>
-                </tr>
+          <div class="pick" data-forge-pick>
+            <label>{t(lang, "craft.pick.level")}
+              <select data-forge-level>{forgeLevels.map((l) => <option value={l}>{l}</option>)}</select>
+            </label>
+            <div class="pick__r" role="group" aria-label={t(lang, "craft.col.rarity")}>
+              {forgeRarities.map((k, i) => (
+                <button type="button" class="vw-chip" data-forge-rarity={k} aria-pressed={i === 0 ? "true" : "false"} style={`--rc: var(--vw-r-${k}); --rt: var(--vw-r-${k}-text)`}>{rarityName(k)}</button>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
+          {forge.map((f, i) => (
+            <div class="forge" data-forge={`${f.level}:${f.rarity}`} hidden={i > 0}>
+              <table class="vw-table">
+                <caption class="vw-sr">{t(lang, "level", { level: f.level })} · {rarityName(f.rarity)}</caption>
+                <thead><tr><th scope="col">{t(lang, "craft.col.slot")}</th><th scope="col">{t(lang, "craft.col.gold")}</th><th scope="col">{t(lang, "craft.col.materials")}</th><th scope="col">{t(lang, "craft.col.items")}</th></tr></thead>
+                <tbody>
+                  {f.rows.map((r) => (
+                    <tr>
+                      <td class="strong slot">{r.slots.map((x) => name(slots[x]?.name, lang) || x).join(", ")}</td>
+                      <td class="gold" data-label={t(lang, "craft.col.gold")}>{formatNumber(r.row.gold, lang)}</td>
+                      <td class="wide">
+                        <span class="mats">{r.row.materials.map((m) => {
+                          const x = ref(m.id);
+                          const h = itemLink(m.id);
+                          return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} />{h ? <a href={h}>{name(x.name, lang)}</a> : name(x.name, lang)} ×{m.n}{m.alt && <small class="muted">({t(lang, "craft.alt", { n: m.altMax ?? 1, name: name(ref(m.alt).name, lang) })})</small>}</span>;
+                        })}</span>
+                      </td>
+                      <td class="wide">
+                        <details class="itemsd">
+                          <summary>▸ {t(lang, `craft.items.${pluralForm(r.items.length, lang)}`, { n: r.items.length })}</summary>
+                          <ul>
+                            {r.items.map((it) => {
+                              const h = itemLink(it.item);
+                              const label = name(getItem(it.item)?.name, lang);
+                              return <li>{h ? <a href={h}>{label}</a> : label}</li>;
+                            })}
+                          </ul>
+                        </details>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+          <p class="forge-none" data-forge-none hidden>{t(lang, "craft.pick.none")}</p>
           <p class="note">{t(lang, "craft.blacksmith.elements")}</p>
         </section>
 
-        <section id="upgrading">
+        <section id="upgrading" data-page-panel="craft">
           <SectionTitle>{t(lang, "craft.upgrading")}</SectionTitle>
           <p>{t(lang, "craft.upgrading.chances", { first: formatChance(steps[0].chance, lang), last: formatChance(steps[steps.length - 1].chance, lang), max: upgrade.max })}</p>
           <p>{t(lang, "craft.upgrading.essences", { list: essenceSteps.map((e) => `${name(getItem(e.id)?.name, lang)} (+${e.from})`).join(", ") })}</p>
           <p>{t(lang, "craft.upgrading.scroll", { scroll: name(getItem(upgrade.protection)?.name, lang) })}</p>
           {sectionHref(lang, "upgrading") && <p><a class="vw-btn vw-btn--primary" href={sectionHref(lang, "upgrading")!}>{t(lang, "craft.toCalc")}</a></p>}
-        </section>
-
-        <section id="dismantle">
+          <div id="dismantle" class="part">
           <SectionTitle>{t(lang, "craft.dismantle")}</SectionTitle>
           <p>{t(lang, "craft.dismantle.text")}</p>
           <table class="vw-table">
@@ -136,14 +165,15 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
               ))}
             </tbody>
           </table>
+          </div>
         </section>
 
-        <section id="alchemy">
+        <section id="alchemy" data-page-panel="craft">
           <SectionTitle>{t(lang, "craft.alchemy")}</SectionTitle>
           <p>{t(lang, "craft.alchemy.text", { npc: alchemist ? name(alchemist.name, lang) : "", n: recipes.queueSlots })} {alchemist && <a href={npcLink(alchemist.id)!}>{t(lang, "craft.onMap")}</a>}</p>
-          {recipes.groups.map((g) => (
-            <>
-              <h3 class="vw-label sub">{name(g.name, lang) || g.id}</h3>
+          {recipes.groups.filter((g) => recipes.recipes.some((r) => r.group === g.id)).map((g, gi) => (
+            <details class="agroup" open={gi === 0}>
+              <summary>{name(g.name, lang) || g.id} <small>{recipes.recipes.filter((r) => r.group === g.id).length}</small></summary>
               <table class="vw-table">
                 <caption class="vw-sr">{name(g.name, lang)}</caption>
                 <thead><tr><th scope="col">{t(lang, "craft.col.result")}</th><th scope="col">{t(lang, "craft.col.ingredients")}</th><th scope="col">{t(lang, "craft.col.gold")}</th><th scope="col">{t(lang, "craft.col.time")}</th><th scope="col">{t(lang, "craft.col.level")}</th></tr></thead>
@@ -154,23 +184,23 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
                     return (
                       <tr>
                         <td><span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} />{h ? <a href={h} style={`color: var(--vw-r-${x.rarity}-text)`}>{name(x.name, lang)}</a> : name(x.name, lang)}{r.result.n > 1 && ` ×${r.result.n}`}</span></td>
-                        <td><span class="mats">{r.ingredients.map((m) => {
+                        <td class="wide"><span class="mats">{r.ingredients.map((m) => {
                           const y = ref(m.id);
-                          return <span class="mat"><ItemIcon glyph={y.glyph} color={y.color} rarity={y.rarity} size={24} src={y.icon} alt={name(y.name, lang)} />×{m.n}</span>;
+                          return <span class="mat"><ItemIcon glyph={y.glyph} color={y.color} rarity={y.rarity} size={24} src={y.icon} />{name(y.name, lang)} ×{m.n}</span>;
                         })}</span></td>
-                        <td class="gold">{formatNumber(r.gold, lang)}</td>
-                        <td>{formatDuration(r.time, lang)}</td>
-                        <td>{r.level}</td>
+                        <td class="gold" data-label={t(lang, "craft.col.gold")}>{formatNumber(r.gold, lang)}</td>
+                        <td data-label={t(lang, "craft.col.time")}>{formatDuration(r.time, lang)}</td>
+                        <td data-label={t(lang, "craft.col.level")}>{r.level}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-            </>
+            </details>
           ))}
         </section>
 
-        <section id="gathering">
+        <section id="gathering" data-page-panel="craft">
           <SectionTitle>{t(lang, "craft.gathering")}</SectionTitle>
           <p>{t(lang, "craft.gathering.text")} {sectionHref(lang, "map") && <a href={`${sectionHref(lang, "map")}`}>{t(lang, "craft.onMap")}</a>}</p>
           <table class="vw-table">
@@ -180,11 +210,11 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
               {gather.nodes.filter((n) => n.category !== "fishing" && !n.spot).sort((a, b) => a.category.localeCompare(b.category) || a.level - b.level).map((n) => (
                 <tr>
                   <td class="strong">{name(n.name, lang)}</td>
-                  <td>{n.level}</td>
-                  <td>{n.tool ? (itemLink(n.tool) ? <a href={itemLink(n.tool)!}>{name(getItem(n.tool)?.name, lang)}</a> : name(getItem(n.tool)?.name, lang)) : "—"}</td>
-                  <td>{formatNumber(n.time, lang)} s</td>
-                  <td>{formatDuration(n.respawn, lang)}</td>
-                  <td><span class="mats">{n.loot.map((l) => {
+                  <td data-label={t(lang, "craft.col.level")}>{n.level}</td>
+                  <td data-label={t(lang, "craft.col.tool")}>{n.tool ? (itemLink(n.tool) ? <a href={itemLink(n.tool)!}>{name(getItem(n.tool)?.name, lang)}</a> : name(getItem(n.tool)?.name, lang)) : "—"}</td>
+                  <td data-label={t(lang, "craft.col.time")}>{formatNumber(n.time, lang)} s</td>
+                  <td data-label={t(lang, "craft.col.respawn")}>{formatDuration(n.respawn, lang)}</td>
+                  <td class="wide"><span class="mats">{n.loot.map((l) => {
                     const x = ref(l.id);
                     return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={24} src={x.icon} />{name(x.name, lang)} {range(l.min, l.max)}{l.chance !== undefined && l.chance < 1 && <span class="muted"> · {formatChance(l.chance, lang)}</span>}</span>;
                   })}</span></td>
@@ -208,7 +238,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
           )}
         </section>
 
-        <section id="fishing">
+        <section id="fishing" data-page-panel="craft">
           <SectionTitle>{t(lang, "craft.fishing")}</SectionTitle>
           <p>{t(lang, "craft.fishing.text")}</p>
           <div class="spots">
@@ -224,9 +254,9 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
                       return (
                         <tr>
                           <td><span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={f.rarity} size={28} src={x.icon} /><span style={`color: var(--vw-r-${f.rarity}-text)`}>{name(x.name, lang)}</span></span></td>
-                          <td class="strong">{formatChance(f.chance, lang)}</td>
-                          <td>{formatChance(f.zone, lang)}</td>
-                          <td>{formatNumber(f.speed, lang)}/s</td>
+                          <td class="strong" data-label={t(lang, "craft.col.chance")}>{formatChance(f.chance, lang)}</td>
+                          <td data-label={t(lang, "craft.col.zone")}>{formatChance(f.zone, lang)}</td>
+                          <td data-label={t(lang, "craft.col.speed")}>{formatNumber(f.speed, lang)}/s</td>
                         </tr>
                       );
                     })}
@@ -245,17 +275,36 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
             })}</span>
           </div>
         </section>
+        <PageTabsInit group="craft" />
       </div>
     </div>
   </div>
 </Base>
 
+<script>
+  // The forge: one table per level and rarity, the chosen one is shown.
+  const level = document.querySelector<HTMLSelectElement>("[data-forge-level]");
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-forge-rarity]")];
+  const blocks = [...document.querySelectorAll<HTMLElement>("[data-forge]")];
+  const none = document.querySelector<HTMLElement>("[data-forge-none]");
+  const show = () => {
+    const key = `${level?.value}:${buttons.find((b) => b.getAttribute("aria-pressed") === "true")?.dataset.forgeRarity}`;
+    for (const b of blocks) b.hidden = b.dataset.forge !== key;
+    if (none) none.hidden = blocks.some((b) => b.dataset.forge === key);
+  };
+  level?.addEventListener("change", show);
+  for (const b of buttons)
+    b.addEventListener("click", () => {
+      for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+      show();
+    });
+  show();
+</script>
+
 <style>
   .page { max-width: 1440px; margin: 0 auto; padding: 40px 48px 72px; }
   .h1 { margin: 12px 0 8px; font: 700 64px/1 var(--vw-font-display); color: var(--vw-gold-bright); }
-  .lead { margin: 0 0 32px; max-width: 820px; font-size: 19px; color: var(--vw-text-soft); }
-  .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; align-items: start; }
-  .side { position: sticky; top: 90px; }
+  .lead { margin: 0 0 24px; max-width: 820px; font-size: 19px; color: var(--vw-text-soft); }
   .main { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
   section p { color: var(--vw-text-soft); max-width: 900px; }
   .sub { margin: 24px 0 10px; }
@@ -265,9 +314,28 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
   .mats { display: inline-flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
   .mat { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
   .mat a { display: inline-flex; align-items: center; min-height: 24px; min-width: 24px; }
+  .mat small { font-weight: 500; }
+  .part { margin-top: 40px; }
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 18px 0; }
+  .pick label { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .pick select { min-width: 84px; height: var(--vw-touch); padding: 0 10px; background: var(--vw-panel); color: var(--vw-text); border: 1px solid var(--vw-gold-dark); font: 800 17px/1 var(--vw-font-ui); }
+  .pick__r { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pick__r button { min-height: var(--vw-touch); color: var(--rt); border-color: color-mix(in srgb, var(--rc) 45%, var(--vw-border)); font-weight: 800; }
+  .pick__r button[aria-pressed="true"] { background: color-mix(in srgb, var(--rc) 20%, var(--vw-panel)); border-color: var(--rc); box-shadow: inset 0 -3px 0 var(--rc); }
+  :global([data-theme="light"]) .pick__r button[aria-pressed="true"] { color: var(--vw-text); }
+  .forge .vw-table td { padding-top: 12px; padding-bottom: 12px; }
+  .forge .slot { width: 24%; }
+  .forge-none { padding: 24px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
+  .agroup { margin-top: 10px; border: 1px solid var(--vw-border); background: var(--vw-panel); }
+  .agroup summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; cursor: pointer; font: 800 17px/1 var(--vw-font-ui); color: var(--vw-gold); }
+  .agroup summary::before { content: "▸"; }
+  .agroup[open] summary::before { content: "▾"; }
+  .agroup summary small { font-weight: 500; color: var(--vw-text-muted); }
+  .agroup .vw-table { border-width: 1px 0 0; }
   .note { font-size: 14px; color: var(--vw-text-muted) !important; }
   .itemsd summary { cursor: pointer; color: var(--vw-gold); font-weight: 800; min-height: 32px; display: flex; align-items: center; }
   @media (max-width: 767px) { .itemsd summary { min-height: var(--vw-touch); } }
+  @media (max-width: 767px) { .forge .slot { grid-column: 1 / -1; width: auto; } .vw-table td { height: auto; padding: 0; } }
   .itemsd ul { margin: 6px 0 8px; padding-left: 18px; }
   .ores { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
   .spots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -275,6 +343,10 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
   .box { margin-top: 24px; padding: 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .box .sub { margin-top: 0; }
   @media (max-width: 1100px) { .spots { grid-template-columns: 1fr; } }
-  @media (max-width: 1023px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; } .side { position: static; } }
-  @media (max-width: 767px) { .page { padding: 16px 16px 48px; } .h1 { font-size: 40px; } }
+  @media (max-width: 767px) {
+    .page { padding: 16px 16px 48px; }
+    .h1 { font-size: 40px; }
+    .vw-table .wide { grid-column: 1 / -1; }
+    .vw-table tr { grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 18px; }
+  }
 </style>

@@ -34,6 +34,7 @@
     pathView,
     planCtx,
     poolTree,
+    treeBands,
     rankAt,
     rankOf,
     reasonCode,
@@ -131,27 +132,24 @@
   }
 
   function openTab(id: string): void {
+    sheet = false;
     tab = id;
     if (id !== DIR) lastPool = id;
     touch();
   }
 
+  /** Phone: the sheet with the details is open (a wider screen always shows them beside the tree). */
+  let sheet = $state(false);
+
   function select(id: string): void {
     selected = id;
+    sheet = true;
     const hit = nodeById.get(id);
     if (hit) {
       tab = DIR;
       pathTab = hit.path.id;
     }
     touch();
-  }
-
-  /** A tile tapped: select it; on a phone the details sit below the tree, so they scroll into view. */
-  async function reveal(id: string): Promise<void> {
-    select(id);
-    if (!matchMedia("(max-width: 767px)").matches) return;
-    await tick();
-    document.querySelector(".sp-detail")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
   function addSkill(id: string): void {
@@ -377,6 +375,7 @@
       e.preventDefault();
       tab = lastPool = poolFor(skillById.get(id)!);
       selected = id;
+      sheet = true;
       touch();
       document.getElementById("planner")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     };
@@ -414,11 +413,11 @@
         label={T("aria", { name: s.name, rank: v.rank, max: v.max, state: stateWord(v.state) })}
         lockText={v.lockLevel !== null ? T("lockedAt", { n: v.lockLevel }) : null}
         title={`${s.name}: ${s.short}`}
-        onclick={() => reveal(s.id)}
+        onclick={() => select(s.id)}
         onkeydown={(e: KeyboardEvent) => onTileKey(e, s.id)}
       />
       <span class="sp-tile__name">{s.name}</span>
-      <span class="sp-tile__short">{s.short}</span>
+      <span class="sp-tile__lv">{T("level", { n: s.unlock })}</span>
       {#if v.bp.length > 0}
         <span class="sp-tile__bps" aria-hidden="true">
           {#each v.bp as bp (bp.rank)}<span class="sp-bpmark" class:is-open={bp.reached}>{bp.rank}{bp.choice.toUpperCase()}</span>{/each}
@@ -581,6 +580,8 @@
   <p class="sp-detail__hint">{T("refundHint", { n: rules.freeRespecLevel })} {#if scroll.href}<a href={scroll.href}>{scroll.name}</a>{:else}{scroll.name}{/if}.</p>
 {/snippet}
 
+<svelte:window onkeydown={(e) => { if (e.key === "Escape") sheet = false; }} />
+
 <div class="sp" style={`--sp-class: ${classColor}`}>
   <div class="sp-bar">
     <div class="sp-level">
@@ -680,11 +681,11 @@
             <span></span>
             {#each COLUMNS as c (c)}<span>{L[`col.${c}`]}</span>{/each}
           </div>
-          {#each tree.rows as row (row.level)}
-            <div class="sp-tree__row" class:is-future={row.level > build.level}>
-              <span class="sp-tree__level">{T("level", { n: row.level })}</span>
+          {#each treeBands(tree.rows) as row (row.from)}
+            <div class="sp-tree__row" class:is-future={row.from > build.level}>
+              <span class="sp-tree__level">{T("level", { n: row.from === row.to ? row.from : `${row.from}–${row.to}` })}</span>
               {#each COLUMNS as c (c)}
-                <div class="sp-tree__cell">{#if row.cells[c]}{@render tile(row.cells[c]!)}{/if}</div>
+                <div class="sp-tree__cell">{#each row.cells[c] ?? [] as id (id)}{@render tile(id)}{/each}</div>
               {/each}
             </div>
           {/each}
@@ -793,7 +794,8 @@
       {/if}
     </div>
 
-    <section class="sp-detail" aria-labelledby="sp-detail-name" style={`--sp-accent: ${selSkill?.color ?? classColor}`}>
+    <section class="sp-detail" class:is-open={sheet} aria-labelledby="sp-detail-name" style={`--sp-accent: ${selSkill?.color ?? classColor}`}>
+      <button type="button" class="sp-close" aria-label={L.close} onclick={() => (sheet = false)}>✕</button>
       {#if selNode && tab === DIR}
         {@render nodeDetail(selNode)}
       {:else if selSkill}

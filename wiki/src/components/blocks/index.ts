@@ -9,7 +9,6 @@ import CapsTable from "./CapsTable.astro";
 import CauldronTable from "./CauldronTable.astro";
 import CityGallery from "./CityGallery.astro";
 import CityNpcs from "./CityNpcs.astro";
-import ClassOutfits from "./ClassOutfits.astro";
 import ClassStartTable from "./ClassStartTable.astro";
 import CosmeticsGrid from "./CosmeticsGrid.astro";
 import DailySetTable from "./DailySetTable.astro";
@@ -52,7 +51,6 @@ export const BLOCKS = {
   CauldronTable,
   CityGallery,
   CityNpcs,
-  ClassOutfits,
   ClassStartTable,
   CosmeticsGrid,
   DailySetTable,

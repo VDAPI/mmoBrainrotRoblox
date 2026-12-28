@@ -666,6 +666,31 @@ export interface TreeRow {
   cells: Partial<Record<Column, string>>;
 }
 
+/** Bands of ladder levels: the planner shows a band per row, so a column may hold several skills there. */
+export const BANDS = [
+  [1, 5],
+  [6, 15],
+  [16, 30],
+  [31, 45],
+  [46, 100],
+] as const;
+
+export interface TreeBand {
+  from: number;
+  to: number;
+  cells: Partial<Record<Column, string[]>>;
+}
+
+/** Tree rows folded into BANDS (first to last level really used), skills of a column by level. */
+export function treeBands(rows: TreeRow[]): TreeBand[] {
+  return BANDS.map(([lo, hi]) => {
+    const own = rows.filter((r) => r.level >= lo && r.level <= hi);
+    const cells: TreeBand["cells"] = {};
+    for (const r of own) for (const c of COLUMNS) if (r.cells[c]) (cells[c] ??= []).push(r.cells[c]);
+    return { from: own[0]?.level ?? lo, to: own[own.length - 1]?.level ?? hi, cells };
+  }).filter((b) => Object.keys(b.cells).length > 0);
+}
+
 /** The pool tree (PathView.layout): one row per ladder level (school and common rungs), the skill of each role in its
  * column; `directions` = the direction skills of the pool, `others` = base skills without a ladder role. */
 export function poolTree(ctx: PlanCtx, poolId: string): { rows: TreeRow[]; directions: string[]; others: string[] } {

@@ -157,6 +157,7 @@ export function startingGear(c: ClassInfo, lang: Lang): GearRef[] {
 // Planner v3 (S148) ----------------------------------------------------------------------------------------------------
 
 const PLANNER_KEYS = [
+  "close",
   "lvl", "lvlDec", "lvlInc", "slider", "skillPoints", "skillPointsLive", "talentPoints", "talentPointsLive", "leading",
   "leadingNone", "code", "copy", "copied", "reset", "warn", "old", "poolOver", "ranksOver", "nodesOver", "unreached",
   "tabs", "directions", "poolFree", "weapons", "col.S", "col.A", "col.K", "col.O", "col.P", "col.U", "col.C", "level",

@@ -9400,3 +9400,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   pod stałą nazwą przeglądarka gracza trzymała dobę stare modele po każdej podmianie. `/img/og` zostaje pod stałym adresem.
 - WIKI (2026-12-28, krytyk, dział świat i potwory): życie bossa na wiki = życie z prawdziwej walki (solo i 2–5 graczy), atak bossa
   najpierw mówi, co robić, liczby są pod „Więcej”. Potwory ponad poziom krainy stoją osobno, źródła łupu nie wchodzą do wyszukiwarki.
+- WIKI (2026-12-28), przedmioty, rzemiosło, klasy, kosmetyki: długie listy są za zakładkami (`PageTabs`) albo złożone; Kuźnia
+  pokazuje jeden poziom i jedną rzadkość. Strona przedmiotu pokazuje model broni, a przepis, rozbijanie i opis cechy idą za
+  wybraną rzadkością. Lista przedmiotów zaczyna od ekwipunku z najniższego progu.

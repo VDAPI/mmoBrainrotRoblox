@@ -125,10 +125,11 @@ S.file(
 			["affinity?"] = map(map("number")),
 			poolClasses = arr(enum("ClassId")), -- S68: classes with a line frequency (bonuses.json frequency[type])
 		})),
-		-- S68: live traits (STATY 3): line for every rarity key and upgrade +0..+9, tooltip detail texts of Common +0.
+		-- S68: live traits (STATY 3): line for every rarity key and upgrade +0..+9, tooltip detail texts (what it does
+		-- also for every rarity and upgrade, as its numbers grow with them; PvP and cap at Common +0).
 		traits = map(rec("TraitInfo", {
 			name = "name",
-			info = "name",
+			info = map(arr("name")),
 			pvp = "name",
 			["cap?"] = "name",
 			line = map(arr("name")),
@@ -424,7 +425,7 @@ local function affinityOf(base: any): { [string]: { [string]: number } }?
 	return if any then out else nil
 end
 
--- S68: a live trait with its line for every rarity and upgrade and the tooltip detail texts at Common +0.
+-- S68: a live trait with its line for every rarity and upgrade and the tooltip detail texts (PvP and cap at Common +0).
 -- S134g: the published skill effects (Data/ItemEffects, wiki = true, not retired, skill not hidden), in data order.
 local function effectList(hidden: { [string]: boolean }): { any }
 	local out = {}
@@ -482,9 +483,23 @@ end
 
 local function traitInfo(traitId: string, baseType: string): any
 	local def = ItemTraits.get(traitId) :: ItemTraits.TraitDef
+	local sample = sampleOfType(baseType)
+	local function does(rarity: number, up: number): any
+		local item = instance(sample, rarity, up)
+		return Names.combine(function(lang: string): string
+			for _, r in TooltipModel.details(item, { kind = "trait", id = traitId }, { lang = lang }).rows do
+				if r.role == "does" then
+					return TooltipModel.plain(r.text)
+				end
+			end
+			return ""
+		end)
+	end
 	local lines = {}
+	local infos = {}
 	for _, r in Rarities.list do
 		local ups = {}
+		local texts = {}
 		for up = 0, Items.UPS - 1 do
 			table.insert(
 				ups,
@@ -492,10 +507,11 @@ local function traitInfo(traitId: string, baseType: string): any
 					return TooltipModel.traitLine(traitId, ItemRoll.traitPower(r.id, up), lang)
 				end)
 			)
+			table.insert(texts, does(r.id, up))
 		end
 		lines[r.key] = ups
+		infos[r.key] = texts
 	end
-	local sample = sampleOfType(baseType)
 	local item = instance(sample, Rarities.COMMON, 0)
 	local function row(role: string): any
 		local found = false
@@ -510,7 +526,7 @@ local function traitInfo(traitId: string, baseType: string): any
 		end)
 		return if found then name else nil
 	end
-	return { name = Names.of(def.nameKey), info = row("does"), pvp = row("pvp"), cap = row("cap"), line = lines }
+	return { name = Names.of(def.nameKey), info = infos, pvp = row("pvp"), cap = row("cap"), line = lines }
 end
 
 -- WIKI-GRAFIKA: the wiki composes icons from the atlas files in the repository (npm run icons), so every sheet counts

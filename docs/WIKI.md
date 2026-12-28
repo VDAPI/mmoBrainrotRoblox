@@ -469,7 +469,7 @@ trafia do commita. Bez klucza oba workflowy przechodzą na zielono z komunikatem
   uruchomienie nic nie przebudowuje). `/pl/przedmioty/` (150 wierszy: bazy z krokomierzem progów + reszta; filtry
   rzadkości, slotu/kategorii, klasy, poziomu, nazwy; podgląd tooltipa), 930 stron przedmiotów (rzadkość i żywioł,
   +0…+9 z szansą, skutkiem porażki i kosztem próby, pula bonusów z zakresami i szansami albo stałe bonusy, źródła,
-  przepis kowala, rozbijanie, „używany do”, inne progi), `/pl/przedmioty/bossy/` (12 przedmiotów 4 bossów),
+  przepis kowala, rozbijanie, „używany do”, inne progi), `/pl/przedmioty/bossy/` (przedmioty bossów i bossa świata),
   `/pl/ulepszanie/` (kalkulator z łańcuchem Markowa, zgodny z symulacją gry ≤ 2%), `/pl/rzemioslo/` (kowal, ulepszanie,
   rozbijanie, alchemia, zbieractwo, ryby). Sekcje `items`, `upgrading`, `crafting` gotowe; build 2110 stron ok. 20 s.
   JS stron z wyspami ok. 31 KB gzip (budżet 50). Vitest 76 testów.
