@@ -21,7 +21,7 @@ const groups = progress ? [...new Set(progress.goals.map((g) => g.group))] : [];
 ---
 {progress && part === "levels" && (
   <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
+    <table class="vw-table vw-table--plain vw-table--keep vw-table--tight">
       <caption class="vw-sr">{t(lang, "block.gprog.levels")}</caption>
       <thead>
         <tr>

@@ -38,8 +38,7 @@ const shows = (tier: number) => at(tier).map(([, text]) => text).join(", ");
 const label = (tier: number) => [ROMAN[tier - 1], ...at(tier).map(([title]) => title)].join(" · ");
 ---
 {part === "tiers" && (
-  <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
+    <table class="vw-table vw-table--plain vw-table--wrap best">
       <caption class="vw-sr">{t(lang, "block.best.tiers")}</caption>
       <thead>
         <tr>
@@ -53,17 +52,16 @@ const label = (tier: number) => [ROMAN[tier - 1], ...at(tier).map(([title]) => t
         {b.monsterTiers.map((kills, i) => (
           <tr>
             <th scope="row">{label(i + 1)}</th>
-            <td style="text-align: right">{n(kills)}</td>
-            <td style="text-align: right">{n(b.bossTiers[i])}</td>
-            <td>{shows(i + 1)}{i === b.monsterTiers.length - 1 && <> · {t(lang, "block.best.bonus", { pct: n(b.familyPct), cap: n(b.familyCap) })}</>}</td>
+            <td class="vw-num" data-label={t(lang, "block.best.monsterKills")}>{n(kills)}</td>
+            <td class="vw-num" data-label={t(lang, "block.best.bossKills")}>{n(b.bossTiers[i])}</td>
+            <td class="wide">{shows(i + 1)}{i === b.monsterTiers.length - 1 && <> · {t(lang, "block.best.bonus", { pct: n(b.familyPct), cap: n(b.familyCap) })}</>}</td>
           </tr>
         ))}
       </tbody>
     </table>
-  </div>
 )}
 {part === "regions" && (
-  <table class="vw-table vw-table--plain">
+  <table class="vw-table vw-table--plain best">
     <caption class="vw-sr">{t(lang, "block.best.regions")}</caption>
     <thead>
       <tr>
@@ -79,20 +77,23 @@ const label = (tier: number) => [ROMAN[tier - 1], ...at(tier).map(([title]) => t
         return (
           <tr>
             <th scope="row">{name(getMap(r.map)?.name, lang) || r.id}</th>
-            <td style="text-align: right">{n(r.monsters)}</td>
-            <td style="text-align: right">{n(r.bosses)}</td>
-            <td>{title ? <strong class="vw-title-name" style={`color: ${title.color}`}>{name(title.name, lang)}</strong> : "—"}</td>
+            <td class="vw-num" data-label={t(lang, "block.best.monsters")}>{n(r.monsters)}</td>
+            <td class="vw-num" data-label={t(lang, "block.best.bosses")}>{n(r.bosses)}</td>
+            <td class="wide">{title ? <strong class="vw-title-name" style={`color: ${title.color}`}>{name(title.name, lang)}</strong> : "—"}</td>
           </tr>
         );
       })}
       {all && (
         <tr>
           <th scope="row">{lang === "en" ? "Every land" : "Wszystkie krainy"}</th>
-          <td style="text-align: right">{n(b.regions.reduce((sum, r) => sum + r.monsters, 0))}</td>
-          <td style="text-align: right">{n(b.regions.reduce((sum, r) => sum + r.bosses, 0))}</td>
-          <td><strong class="vw-title-name" style={`color: ${all.color}`}>{name(all.name, lang)}</strong></td>
+          <td class="vw-num" data-label={t(lang, "block.best.monsters")}>{n(b.regions.reduce((sum, r) => sum + r.monsters, 0))}</td>
+          <td class="vw-num" data-label={t(lang, "block.best.bosses")}>{n(b.regions.reduce((sum, r) => sum + r.bosses, 0))}</td>
+          <td class="wide"><strong class="vw-title-name" style={`color: ${all.color}`}>{name(all.name, lang)}</strong></td>
         </tr>
       )}
     </tbody>
   </table>
 )}
+<style>
+  @media (max-width: 767px) { .best tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } .best .wide { grid-column: 1 / -1; } }
+</style>

@@ -9433,3 +9433,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28), lista przedmiotów: materiał, mikstura i błogosławieństwo mają pod nazwą jedno zdanie, co robią (`itemNote`, z danych gry).
 - WIKI (2026-12-28), mechaniki, runda 7: każdy temat zaczyna się ramką „W skrócie” (3 punkty), a reset o północy UTC ma obok
   godzinę czytelnika (`<Reset />`). Wkład przy bossie świata jest tabelą, pierwsza godzina listą kroków.
+- **Wiki, mechaniki i zadania na telefonie (2026-12-28).** Tabele mechanik nie przewijają się w bok: karty z `data-label` albo `vw-table--tight`; wykresy EXP mają osobny rysunek na telefon (`is-pc` / `is-tel`). `ui-icons.mjs` ma rodzaje `map` (symbole mapy) i `pass` (przepustki).
+- **Wiki, strona zadania:** mapka pokazuje bramę lochu bossa, potem miejsce celu, potem punkt (eskorta, obrona, ślad); na telefonie „Zleca / Oddajesz” są tuż pod tytułem.

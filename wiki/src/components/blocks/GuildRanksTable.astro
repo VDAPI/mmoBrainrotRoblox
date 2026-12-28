@@ -10,7 +10,7 @@ const guild = load("mechanics").guild;
 const limit = (v: number | undefined) => (v === undefined ? "—" : v < 0 ? t(lang, "block.guild.noLimit") : formatNumber(v, lang));
 ---
 <div class="vw-scroll" tabindex="0">
-  <table class="vw-table vw-table--plain vw-table--keep vw-perm">
+  <table class="vw-table vw-table--plain vw-table--keep vw-table--tight vw-perm">
     <caption class="vw-sr">{t(lang, "block.guild.ranks")}</caption>
     <thead><tr><th scope="col">{t(lang, "block.guild.action")}</th>{guild.ranks.map((r) => <th scope="col" style="text-align: center">{name(r.name, lang)}</th>)}</tr></thead>
     <tbody>
@@ -41,5 +41,6 @@ const limit = (v: number | undefined) => (v === undefined ? "—" : v < 0 ? t(la
 </div>
 <style>
   .yes { color: var(--vw-success); font-weight: 800; }
+  @media (max-width: 767px) { .vw-perm th:first-child { width: 31%; } }
   .no { color: var(--vw-text-muted); }
 </style>

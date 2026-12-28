@@ -28,8 +28,7 @@ const itemCell = (items: { id: string; n: number }[]) =>
 {part === "daily" && set && (
   <details class="vw-fold">
   <summary>{t(lang, "block.dset.daily")}</summary>
-  <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
+    <table class="vw-table vw-table--plain sets">
       <caption class="vw-sr">{t(lang, "block.dset.daily")}</caption>
       <thead>
         <tr>
@@ -43,28 +42,26 @@ const itemCell = (items: { id: string; n: number }[]) =>
       <tbody>
         {set.bonus.map((row) => (
           <tr>
-            <th scope="row">{n(row.level)}</th>
-            <td style="text-align: right">{n(row.expFirst)}</td>
-            <td style="text-align: right">{n(row.expCap)}</td>
-            <td>
+            <th scope="row"><span class="tel">{t(lang, "block.dset.level")} </span>{n(row.level)}</th>
+            <td class="vw-num" data-label={t(lang, "block.dset.expFirst")}>{n(row.expFirst)}</td>
+            <td class="vw-num" data-label={t(lang, "block.dset.expCap", { n: set.streakCap })}>{n(row.expCap)}</td>
+            <td class="wide">
               {itemCell(row.items).map((x) => (
                 <span class="it"><ItemIcon glyph={x.item?.glyph ?? "◆"} color={x.item?.color ?? "#9DA3AB"} rarity={x.rar} size={24} src={iconFor(x.id)} /> {x.href ? <a href={x.href}>{name(x.item?.name, lang)}</a> : name(x.item?.name, lang)} ×{n(x.n)}</span>
               ))}
             </td>
-            <td style="text-align: center">{row.currency ? "✓" : "—"}<span class="vw-sr">{t(lang, row.currency ? "block.yes" : "block.no")}</span></td>
+            <td class="mid" data-label={t(lang, "block.dset.currency")}>{row.currency ? "✓" : "—"}<span class="vw-sr">{t(lang, row.currency ? "block.yes" : "block.no")}</span></td>
           </tr>
         ))}
       </tbody>
     </table>
-  </div>
   <p class="note">{t(lang, "block.dset.note")}</p>
   </details>
 )}
 {part === "weekly" && weekly.length > 0 && (
   <details class="vw-fold">
   <summary>{t(lang, "block.dset.weekly")}</summary>
-  <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
+    <table class="vw-table vw-table--plain sets">
       <caption class="vw-sr">{t(lang, "block.dset.weekly")}</caption>
       <thead>
         <tr>
@@ -77,23 +74,25 @@ const itemCell = (items: { id: string; n: number }[]) =>
       <tbody>
         {weekly.map((row) => (
           <tr>
-            <th scope="row">{n(row.level)}</th>
-            <td style="text-align: right">{n(row.exp)}</td>
-            <td>
+            <th scope="row"><span class="tel">{t(lang, "block.dset.level")} </span>{n(row.level)}</th>
+            <td class="vw-num" data-label={t(lang, "block.dset.exp")}>{n(row.exp)}</td>
+            <td class="wide">
               {itemCell(row.items).map((x) => (
                 <span class="it"><ItemIcon glyph={x.item?.glyph ?? "◆"} color={x.item?.color ?? "#9DA3AB"} rarity={x.rar} size={24} src={iconFor(x.id)} /> {x.href ? <a href={x.href}>{name(x.item?.name, lang)}</a> : name(x.item?.name, lang)} ×{n(x.n)}</span>
               ))}
             </td>
-            <td style="text-align: center">{row.currency ? "✓" : "—"}<span class="vw-sr">{t(lang, row.currency ? "block.yes" : "block.no")}</span></td>
+            <td class="mid" data-label={t(lang, "block.dset.currency")}>{row.currency ? "✓" : "—"}<span class="vw-sr">{t(lang, row.currency ? "block.yes" : "block.no")}</span></td>
           </tr>
         ))}
       </tbody>
     </table>
-  </div>
   <p class="note">{t(lang, "block.dset.note")}</p>
   </details>
 )}
 <style>
+  .tel { display: none; }
+  .mid { text-align: center; }
+  @media (max-width: 767px) { .tel { display: inline; } .mid { text-align: left; } .sets tr { grid-template-columns: minmax(0, 1fr); } .sets .wide { display: flex; flex-wrap: wrap; gap: 6px 0; } }
   .it { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; }
   .note { margin: 0; padding: 10px 16px; font-size: 15px; color: var(--vw-text-muted); }
 </style>

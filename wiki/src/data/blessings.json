@@ -37,5 +37,13 @@
   ],
   "lines": ["warrior","hunter","sage","guardian","fortune"],
   "oilDuration": 1800,
-  "oilValue": 6
+  "oilValue": 6,
+  "oils": [
+    {"family":{"en":"Animals","pl":"Zwierzęta"},"item":"oil_animal","level":15},
+    {"family":{"en":"Beasts","pl":"Bestie"},"item":"oil_beast","level":25},
+    {"family":{"en":"Humanoids","pl":"Ludzie i plemiona"},"item":"oil_humanoid","level":30},
+    {"family":{"en":"Undead","pl":"Nieumarli"},"item":"oil_undead","level":35},
+    {"family":{"en":"Elementals and demons","pl":"Żywiołaki i demony"},"item":"oil_elemental","level":50},
+    {"family":{"en":"Dragons","pl":"Smoki"},"item":"oil_dragon","level":70}
+  ]
 }

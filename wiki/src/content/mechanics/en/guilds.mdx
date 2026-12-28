@@ -15,6 +15,8 @@ tags: [Players, Treasury]
 
 ## Founding
 
+<Pic src="/img/city/ratusz-1000.webp" alt="The town hall in the city" side />
+
 You found a guild with <Npc id="guildmaster" />. You need level <Stat path="mechanics.guild.rules.createLevel" /> and <Stat path="mechanics.guild.rules.createCost" format="gold" />.
 
 - Name: <Stat path="mechanics.guild.rules.nameMin" /> to <Stat path="mechanics.guild.rules.nameMax" /> characters, unique.
@@ -61,7 +63,7 @@ The vault has two parts. Everyone deposits into the gold treasury, and withdrawa
 
 ## Skills
 
-Treasury gold buys guild skills, each up to level <Stat path="mechanics.guild.maxLevel" />. Further levels wait for the guild level. The bonuses work for every member, including those who join later.
+Treasury gold buys guild skills, each up to level <Stat path="mechanics.guild.maxLevel" />, Expansion up to <Stat path="mechanics.guild.skills[expansion].max" />. Further levels wait for the guild level. The bonuses work for every member, including those who join later.
 
 <GuildSkillsTable />
 
@@ -69,7 +71,9 @@ A new guild has <Stat path="mechanics.guild.rules.baseMembers" /> places. Expans
 
 ## Feasts
 
-The treasury can also pay for a feast. It gives every member a bonus on every server while it lasts: the Hunters' Feast more experience, the Merchants' Feast more gold from monsters, and the Feast of Fortune a better item chance. One feast of each kind runs at a time, and the guild level opens them.
+The treasury can pay for a feast. Every member gets the bonus, on every server. One feast of each kind runs at a time.
+
+<GuildFeasts />
 
 ## Banner
 

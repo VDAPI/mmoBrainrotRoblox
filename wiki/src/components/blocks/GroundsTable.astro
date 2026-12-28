@@ -30,7 +30,7 @@ const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
             <td data-label={t(lang, "block.ground.guard")}><Monster id={g.guard} /></td>
             <td data-label={t(lang, "block.ground.shooter")}><Monster id={g.shooter} /></td>
             <td data-label={t(lang, "block.ground.healer")}><Monster id={g.healer} /></td>
-            <td data-label={t(lang, "block.ground.elite")}><Monster id={g.elite} variant="elite" /></td>
+            <td class="elite" data-label={t(lang, "block.ground.elite")}><Monster id={g.elite} variant="elite" /></td>
           </tr>
         ))}
       </tbody>
@@ -55,6 +55,7 @@ const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
 )}
 <style>
   .sub { display: block; font-weight: 400; font-size: 14px; color: var(--vw-text-muted); }
+  .elite :global(.vw-ref > :not(a)) { display: none; } /* the column already says Elite */
   @media (max-width: 767px) {
     td { text-align: left !important; }
     td:not([style]), .full { grid-column: 1 / -1; }

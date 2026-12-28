@@ -123,6 +123,7 @@ export interface ArenaRules {
   roundsToWin: number;
   sameOpponentDaily: number;
   start: number;
+  surrenderSec: number;
   teamTime: number;
 }
 
@@ -146,6 +147,8 @@ export interface ArenaShopEntry {
   id: string;
   item?: string; // id in items.json
   kind: string;
+  maxLevel?: number;
+  minLevel?: number;
   n?: number;
   name: Name;
   tokens: number;
@@ -266,6 +269,7 @@ export interface BlessingsFile {
   lines: string[];
   oilDuration: number;
   oilValue: number;
+  oils: WeaponOil[];
 }
 
 export interface BloodMoonInfo {
@@ -1028,6 +1032,17 @@ export interface GuildEmblemInfo {
   level: number;
 }
 
+export interface GuildFeastInfo {
+  gold: number;
+  guildLevel: number;
+  hours: number;
+  id: string;
+  name: Name;
+  perMember: number;
+  stat: string;
+  value: number;
+}
+
 export interface GuildGoalInfo {
   desc: Name;
   exp: number;
@@ -1038,6 +1053,7 @@ export interface GuildGoalInfo {
 
 export interface GuildInfo {
   actions: string[];
+  feasts: GuildFeastInfo[];
   maxLevel: number;
   memberLimits: number[];
   progress?: GuildProgressInfo;
@@ -1088,6 +1104,7 @@ export interface GuildSkillInfo {
   effects: number[];
   icon: string;
   id: string;
+  max: number;
   name: Name;
   stat: string;
 }
@@ -1304,9 +1321,13 @@ export interface LureInfo {
 }
 
 export interface MailRules {
+  letterItems: number;
+  lettersPerDay: number;
   lifetimeDays: number;
   maxItemsPerParcel: number;
   maxParcels: number;
+  minLevel: number;
+  strangerLevel: number;
 }
 
 export interface MainQuest {
@@ -1324,6 +1345,7 @@ export interface MainQuest {
 }
 
 export interface MapCategory {
+  art?: string;
   color: string;
   glyph: string;
   id: string;
@@ -1400,6 +1422,7 @@ export interface MarketInfo {
   categories: AuctionCategory[];
   examples: AuctionExample[];
   mail: MailRules;
+  tradeLevel: number;
 }
 
 export interface MaterialChance {
@@ -1421,6 +1444,7 @@ export interface MechanicsFile {
   guild: GuildInfo;
   keybinds: KeybindInfo[];
   levelBands: LevelBandInfo[];
+  levelLockElite2: number;
   levelLockGap: number;
   mapCategories: MapCategory[];
   market: MarketInfo;
@@ -2616,6 +2640,7 @@ export interface Wanderer {
   offers: WandererOffer[];
   plSummer: string[];
   plWinter: string[];
+  rareLegendary: number;
   spots: WandererSpot[];
   stayMin: number;
   utc: string[];
@@ -2658,6 +2683,7 @@ export interface WandererOffer {
   key: string;
   kind: string;
   limit: number;
+  map?: string; // id in maps.json
   marks?: number;
   minLevel: number;
   n: number;
@@ -2669,6 +2695,12 @@ export interface WandererSpot {
   name: Name;
   x: number;
   z: number;
+}
+
+export interface WeaponOil {
+  family: Name;
+  item: string; // id in items.json
+  level: number;
 }
 
 export interface WeekGoal {

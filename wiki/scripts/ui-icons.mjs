@@ -1,7 +1,7 @@
 // The game's interface pictures on the wiki (2026-12-27): crops the published cells of the interface atlases
 // (art/ui/ui_<atlas>_<n>.png, places in art/ui/ui_art.json) into public/img/ui/<kind>/<id>-128.webp and -64.webp and
 // writes src/generated/ui-icons.json ({ "<kind>/<id>": hash }). Kinds: cosmetic (outfits, mount armours, auras, pets,
-// frames...: pictures of the models), look (a class's own clothes), skill, node (skill trees). portrait: the painted class
+// frames...: pictures of the models), map (symbols of the world map), pass (premium passes and services), look (a class's own clothes), skill, node (skill trees). portrait: the painted class
 // portraits of art/ui/single for a class without the owner's larger one (squares, 320 and 512 px). Only ids found in src/data, so nothing hidden leaks.
 // A remade look has a cell `<id>_b`: it wins, like in the game (Logic/UiArt.remade). Runs at the end of `npm run data`.
 import { createHash } from "node:crypto";
@@ -18,7 +18,8 @@ const OUT = join(WIKI, "public", "img", "ui");
 const MANIFEST = join(WIKI, "src", "generated", "ui-icons.json");
 
 const read = (name) => JSON.parse(readFileSync(join(WIKI, "src", "data", `${name}.json`), "utf8"));
-const { cells, singles } = JSON.parse(readFileSync(join(ART, "ui_art.json"), "utf8"));
+const { cells: gameCells, hud, singles } = JSON.parse(readFileSync(join(ART, "ui_art.json"), "utf8"));
+const cells = { ...gameCells, ...hud.cells };
 const skills = read("skills");
 const nodes = skills.paths.flatMap((p) => p.rows.flatMap((r) => r.nodes)).filter((n) => !n.skill);
 const wanted = [
@@ -26,6 +27,9 @@ const wanted = [
   ...read("classes").classes.map((c) => ["look", c.id, [`kosmetyki/outfit_class_${c.id.toLowerCase()}`]]),
   ...skills.skills.map((s) => ["skill", s.id, [`umiejetnosci/skill_${s.id}`]]),
   ...nodes.map((n) => ["node", n.id, [`drzewka/node_${n.id}`]]),
+  ...read("mechanics").mapCategories.filter((c) => c.art).map((c) => ["map", c.id, [`mapa/${c.art}`, `hudicons/${c.art}`]]),
+  ...read("premium").passes.map((p) => ["pass", p.key, [`sklep/pass_${p.key}`]]),
+  ...[["rename", "sklep/rename"], ["lure", "sklep/lure"], ["autoPotion", "sklep/autoPotion"], ["autoGrind", "sklep/autoGrind"], ["gold", "hudicons/coins"]].map(([id, key]) => ["pass", id, [key]]),
 ];
 
 // The free starting outfits have no cell: whole figures on their own sheets (Data/StarterOutfits: two classes a sheet, a

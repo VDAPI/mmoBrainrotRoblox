@@ -25,6 +25,7 @@ const rules: [string, string][] = [
   [t(lang, "arena.rules.potions"), n(r.potions)],
   [t(lang, "arena.rules.accept"), `${n(r.acceptSec)} s`],
   [t(lang, "arena.rules.penalty"), `${n(r.declinePenaltyMin)} min`],
+  [t(lang, "arena.rules.surrender"), `${n(r.surrenderSec)} s`],
   [t(lang, "arena.rules.sameOpponent"), n(r.sameOpponentDaily)],
   [t(lang, "arena.rules.start"), n(r.start)],
   [t(lang, "arena.rules.k"), n(r.k)],
@@ -40,6 +41,9 @@ const tokens: [string, string][] = [
   [t(lang, "arena.tokens.first", { n: tok.firstDaily }), `×${n(tok.firstMul)}`],
   [t(lang, "arena.tokens.weekCap"), n(tok.weekCap)],
 ];
+// essence is sold for a band of levels
+const band = (e: (typeof arena.shop)[number]) =>
+  e.minLevel === undefined ? "" : e.maxLevel === undefined ? t(lang, "arena.shop.from", { n: e.minLevel }) : t(lang, "levelRange", { min: e.minLevel, max: e.maxLevel });
 const nextMin = (i: number) => arena.tiers[i + 1]?.min;
 ---
 {part === "tiers" && (
@@ -85,7 +89,7 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
             <>
             {e.group !== arena.shop[i - 1]?.group && <tr class="group"><td colspan="2">{t(lang, `arena.shop.group.${e.group}` as Key)}</td></tr>}
             <tr>
-              <td style="white-space: normal">{h ? <a href={h}>{label}</a> : label}{e.group === "blessing" && rarity && <span style={`color: var(--vw-r-${rarity}-text)`}> · {neuter(name(rarityOf(rarity)?.name, lang), lang)}</span>}</td>
+              <td style="white-space: normal">{h ? <a href={h}>{label}</a> : label}{e.group === "blessing" && rarity && <span style={`color: var(--vw-r-${rarity}-text)`}> · {neuter(name(rarityOf(rarity)?.name, lang), lang)}</span>}{band(e) && <span class="band"> · {band(e)}</span>}</td>
               <td style="text-align: right" class="gold">{n(e.tokens)}</td>
             </tr>
             </>
@@ -96,8 +100,7 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
   </div>
 )}
 {part === "rewards" && (
-  <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
+    <table class="vw-table vw-table--plain vw-table--stack">
       <caption class="vw-sr">{t(lang, "arena.rewards.caption")}</caption>
       <thead>
         <tr>
@@ -111,19 +114,20 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
         {arena.seasonRewards.map((s) => (
           <tr>
             <th scope="row">{name(s.name, lang)}</th>
-            <td>{s.title ? name(s.title, lang) : "—"}</td>
-            <td>{[s.frame, s.aura].filter((x) => x !== undefined).map((x) => name(x, lang)).join(", ") || "—"}</td>
-            <td>{s.currency ? t(lang, "arena.rewards.yes") : "—"}</td>
+            <td data-label={t(lang, "arena.rewards.title")} class:list={[{ none: !s.title }]}>{s.title ? name(s.title, lang) : "—"}</td>
+            <td data-label={t(lang, "arena.rewards.looks")} class:list={[{ none: !s.frame && !s.aura }]}>{[s.frame, s.aura].filter((x) => x !== undefined).map((x) => name(x, lang)).join(", ") || "—"}</td>
+            <td data-label={t(lang, "arena.rewards.currency")} class:list={[{ none: !s.currency }]}>{s.currency ? t(lang, "arena.rewards.yes") : "—"}</td>
           </tr>
         ))}
       </tbody>
     </table>
-  </div>
 )}
 <style>
   .group td { height: auto; padding-top: 12px; padding-bottom: 6px; font: 800 13px/1.2 var(--vw-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--vw-gold); }
+  .band { color: var(--vw-text-muted); }
   .gold { color: var(--vw-gold-bright); }
   /* label/value tables stay two columns on phones; long Polish labels wrap instead of widening the page */
   .vw-table.arena-kv { width: 100%; }
   .vw-table.arena-kv th[scope="row"] { white-space: normal; height: auto; padding-top: 8px; padding-bottom: 8px; line-height: 1.3; }
+  @media (max-width: 767px) { .vw-table td.none { display: none; } }
 </style>

@@ -15,25 +15,27 @@ tags: [Arena, PvP]
 
 ## The Arena Master
 
+<Pic src="/img/city/arena-1000.webp" alt="The Arena in the city" side />
+
 The arena is run by <Npc id="arenamaster" /> at the Ristalle in the city. You open the arena window with him, from the on-screen menu or with <Key action="win_arena" />. The ranked arena opens at <Stat path="arena.minLevel" format="lvl" />. Players fight only within their level range:
 
 <ArenaTable part="rules" />
 
 ## The queue
 
-You join the one on one or the three on three queue (alone or with a party of three, the leader signs up). The queue looks for an opponent of a similar rating on every server and widens the range over time. When nobody else is waiting, the game offers a fight with someone from your server. A found match must be accepted quickly, and declining closes the queue for a few minutes.
+You join the one on one or the three on three queue (alone or with a party of three, the leader signs up). The queue looks for an opponent of a similar rating on every server and widens the range over time. When nobody else is waiting, the game offers a fight with someone from your server. A found match must be accepted within <Stat path="arena.rules.acceptSec" /> s. Declining closes the queue for <Stat path="arena.rules.declinePenaltyMin" /> min.
 
 A match against another server is played on a separate arena server: the game moves both players there and sends them back after the fight. While you wait in the queue you can keep playing, just not in a dungeon.
 
 ## Match rules
 
-One on one is played to two won rounds; three on three is one round won by the team with fighters left standing. A defeated fighter waits on the bench until the round ends. Every round starts with full health, mana and ready skills. You have a few potions for the whole match. When time runs out, the side with the larger share of health wins (a team adds up its members). Leaving the sand loses the round, leaving the game loses the match. You can also surrender some time into a round: that is a loss without tokens.
+One on one is played to two won rounds; three on three is one round won by the team with fighters left standing. A defeated fighter waits on the bench until the round ends. Every round starts with full health, mana and ready skills. You have <Stat path="arena.rules.potions" /> potions for the whole match. When time runs out, the side with the larger share of health wins (a team adds up its members). Leaving the sand loses the round, leaving the game loses the match. After <Stat path="arena.rules.surrenderSec" /> seconds of a round you can surrender: that is a loss without tokens.
 
 The Elixir of Wholeness and the Cloak of Luring do not work in the arena, mounts are not allowed, and blessings are suspended (their time keeps running).
 
 ## Rating and seasons
 
-The rating works like in chess: beating a stronger player gives more, losing to a weaker one takes more. A few matches a day against the same opponent count for the rating, the rest do not. A season lasts a calendar month. At the start of a new season the rating partly returns towards the starting value.
+The rating works like in chess: beating a stronger player gives more, losing to a weaker one takes more. <Stat path="arena.rules.sameOpponentDaily" /> matches a day against the same opponent count for the rating. A season lasts a calendar month. At the start of a new season the rating partly returns towards the starting value.
 
 <ArenaTable part="tiers" />
 
@@ -45,7 +47,7 @@ Every match pays Arena Tokens, the first matches of a day more. Tokens from matc
 
 ## The arena shop
 
-The Arena Master sells arena cosmetics, blessings up to Heroic rarity, Stones of Return, and upgrade stones and essences for tokens, the last two in small weekly amounts. Things from this shop are bound to the character. Tokens cannot be bought.
+Things from this shop are bound for good. Tokens cannot be bought.
 
 <ArenaTable part="shop" />
 

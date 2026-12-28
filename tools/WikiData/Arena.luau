@@ -50,6 +50,7 @@ S.file(
 			teamTime = "int",
 			acceptSec = "int",
 			declinePenaltyMin = "int",
+			surrenderSec = "int", -- from this second of a round one may surrender
 		}),
 		tiers = arr(rec("ArenaTier", { id = "string", name = "name", min = "int" })),
 		season = rec("ArenaSeason", { softReset = "number", minPlayed = "int" }),
@@ -71,6 +72,8 @@ S.file(
 			["cosmetic?"] = "string",
 			name = "name",
 			tokens = "int",
+			["minLevel?"] = "int",
+			["maxLevel?"] = "int",
 			["weekly?"] = "int", -- 2026-12-09: purchases a week (Data/Arena weeklyLimit)
 		})),
 		seasonRewards = arr(rec("ArenaSeasonReward", {
@@ -165,6 +168,8 @@ function ArenaWiki.build(ctx: any): any
 				cosmetic = if e.kind == "cosmetic" then e.id else nil,
 				name = if e.kind == "item" then Names.item(e.id) else cosmeticName(e.id),
 				tokens = e.price,
+				minLevel = e.level,
+				maxLevel = e.maxLevel,
 				weekly = e.weeklyLimit,
 			})
 		end
@@ -258,6 +263,7 @@ function ArenaWiki.build(ctx: any): any
 			teamTime = three.roundTime,
 			acceptSec = Arena.QUEUE.acceptSeconds,
 			declinePenaltyMin = minutes(Arena.QUEUE.declinePenalty),
+			surrenderSec = Arena.SURRENDER.after,
 		},
 		tiers = tiers,
 		season = { softReset = Arena.SEASON.keep, minPlayed = Arena.seasonMinPlayed },

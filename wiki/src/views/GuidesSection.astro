@@ -57,7 +57,6 @@ const list = contentEntries("guides").filter((e) => e.lang === lang);
   <Base lang={lang} title={sectionTitle} description={t(lang, "guides.lead")} section="guides">
     <div class="vw-article">
       <Crumbs items={[{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: sectionTitle }]} />
-      <p class="vw-label vw-article__kicker kicker">{t(lang, "guides.kicker")}</p>
       <h1 class="vw-article__title">{sectionTitle}</h1>
       <p class="vw-article__lead">{t(lang, "guides.lead")}</p>
       <ol class="cards">
@@ -78,7 +77,7 @@ const list = contentEntries("guides").filter((e) => e.lang === lang);
   </Base>
 )}
 <style>
-  .kicker { margin-top: 24px; }
+  .vw-article > .vw-article__title { margin-top: 24px; }
   .cards { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .card { display: flex; align-items: center; gap: 18px; min-height: 110px; height: 100%; padding: 18px; background: var(--vw-metal-gradient); border: 1px solid var(--vw-border); box-shadow: var(--vw-elev-1); color: var(--vw-text); }
   .card:hover { border-color: var(--vw-gold-dark); text-decoration: none; }

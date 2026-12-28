@@ -1,6 +1,6 @@
 ---
-// Potions (S42): consumables with use.kind = "potion" from items.json (share of the pool restored, walka-E; level),
-// grouped by resource.
+// Potions (S42): consumables with use.kind = "potion" from items.json, one row per quality (a potion or an alchemist's
+// brew from a level): what it restores of the health, mana or energy (share of the pool, walka-E), linked to the item.
 import ItemIcon from "../ItemIcon.svelte";
 import type { Lang } from "../../i18n/routes";
 import { items } from "../../lib/data";
@@ -10,27 +10,40 @@ import { materialRef } from "../../lib/items";
 import { sectionHref } from "../../lib/sections";
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 type Use = { kind?: string; resource?: string; amount?: number; pct?: number };
-const potions = items()
-  .filter((i) => (i.use as Use | undefined)?.kind === "potion")
-  .sort((a, b) => ((a.use as Use).resource ?? "").localeCompare((b.use as Use).resource ?? "") || a.requiredLevel - b.requiredLevel);
+const RESOURCES = ["hp", "mana", "energy"];
+const potions = items().filter((i) => (i.use as Use | undefined)?.kind === "potion");
+const kindOf = (id: string) => (id.startsWith("herbal") ? "brew" : "potion");
+const rows = [...new Set(potions.map((p) => `${p.requiredLevel}:${kindOf(p.id)}`))]
+  .map((key) => {
+    const [level, kind] = key.split(":");
+    const of = potions.filter((p) => p.requiredLevel === Number(level) && kindOf(p.id) === kind);
+    return { level: Number(level), kind, cells: RESOURCES.map((r) => of.find((p) => (p.use as Use).resource === r)) };
+  })
+  .sort((a, b) => a.level - b.level || (a.kind === "potion" ? -1 : 1));
+const amount = (use: Use) => (use.pct != null ? `${formatNumber(use.pct, lang)}%` : formatNumber(use.amount ?? 0, lang));
 ---
-<div class="vw-scroll" tabindex="0">
-  <table class="vw-table vw-table--plain vw-table--keep">
-    <caption class="vw-sr">{t(lang, "block.potion.caption")}</caption>
-    <thead><tr><th scope="col">{t(lang, "block.elixir.item")}</th><th scope="col" style="text-align: right">{t(lang, "block.col.level")}</th><th scope="col" style="text-align: right">{t(lang, "block.potion.amount")}</th></tr></thead>
-    <tbody>
-      {potions.map((p) => {
-        const ref = materialRef(p.id);
-        const use = p.use as Use;
-        const h = sectionHref(lang, "items", p.id);
-        return (
-          <tr>
-            <td><span class="vw-ref"><ItemIcon glyph={ref.glyph} color={ref.color} rarity={ref.rarity} size={28} src={ref.icon} alt="" />{h ? <a href={h}>{name(p.name, lang)}</a> : name(p.name, lang)}</span></td>
-            <td style="text-align: right">{p.requiredLevel}</td>
-            <td style="text-align: right">{t(lang, `block.potion.${use.resource}` as Key, { n: use.pct != null ? `${formatNumber(use.pct, lang)}%` : formatNumber(use.amount ?? 0, lang) })}</td>
-          </tr>
-        );
-      })}
-    </tbody>
-  </table>
-</div>
+<table class="vw-table vw-table--plain vw-table--keep vw-table--tight potions">
+  <caption class="vw-sr">{t(lang, "block.potion.caption")}</caption>
+  <thead><tr><th scope="col">{t(lang, "block.potion.quality")}</th>{RESOURCES.map((r) => <th scope="col">{t(lang, `block.potion.col.${r}` as Key)}</th>)}</tr></thead>
+  <tbody>
+    {rows.map((row) => (
+      <tr>
+        <th scope="row">{t(lang, `block.potion.kind.${row.kind}` as Key)}<span class="from">{t(lang, "block.potion.from", { n: row.level })}</span></th>
+        {row.cells.map((p) => {
+          if (!p) return <td>—</td>;
+          const ref = materialRef(p.id);
+          const h = sectionHref(lang, "items", p.id);
+          const label = `${name(p.name, lang)}: ${amount(p.use as Use)}`;
+          return (
+            <td><a class="cell" href={h ?? undefined} aria-label={label} title={name(p.name, lang)}><ItemIcon glyph={ref.glyph} color={ref.color} rarity={ref.rarity} size={28} src={ref.icon} alt="" /> {amount(p.use as Use)}</a></td>
+          );
+        })}
+      </tr>
+    ))}
+  </tbody>
+</table>
+<style>
+  .from { display: block; font-weight: 500; font-size: 14px; color: var(--vw-text-muted); }
+  .cell { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; }
+  @media (max-width: 767px) { .potions th:first-child { width: 31%; } .cell { gap: 4px; } }
+</style>

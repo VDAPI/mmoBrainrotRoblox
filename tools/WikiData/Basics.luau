@@ -194,6 +194,7 @@ S.file(
 		config = map("number"),
 		-- owner 2026-10-20 / S157: the level lock on Elites, Elites II and dungeon bosses (Config.LevelLock.gap)
 		levelLockGap = "int",
+		levelLockElite2 = "int", -- the same for an Elite II (byVariant)
 		-- Config.PvpProtection: who is protected from other players outside duels and the arena
 		pvpProtection = rec("PvpProtection", { gap = "int", provokeSeconds = "int", noviceLevel = "int", redGap = "int" }),
 		-- the weekly ranking (Data/Leaderboards WEEK_*): no amounts of Dragon Shards
@@ -262,6 +263,18 @@ S.file(
 				costs = arr("int"),
 				effects = arr("number"),
 				desc = arr("name"),
+				max = "int", -- the skill's own top level (Expansion stops earlier)
+			})),
+			-- the feasts: % for `hours`, treasury gold = `gold` + `perMember` x active members, from the guild level
+			feasts = arr(rec("GuildFeastInfo", {
+				id = "string",
+				name = "name",
+				stat = "string",
+				value = "number",
+				hours = "number",
+				gold = "int",
+				perMember = "int",
+				guildLevel = "int",
 			})),
 			maxLevel = "int",
 			rules = map("number"),
@@ -315,7 +328,17 @@ S.file(
 				durations = arr("int"),
 				maxListings = "int",
 			}),
-			mail = rec("MailRules", { lifetimeDays = "int", maxParcels = "int", maxItemsPerParcel = "int" }),
+			mail = rec("MailRules", {
+				lifetimeDays = "int",
+				maxParcels = "int",
+				maxItemsPerParcel = "int",
+				-- a player's own letters (Config.PlayerMail)
+				letterItems = "int",
+				lettersPerDay = "int",
+				minLevel = "int",
+				strangerLevel = "int",
+			}),
+			tradeLevel = "int", -- Config.Trade.minLevel
 			categories = arr(rec("AuctionCategory", { id = "string", name = "name" })),
 			examples = arr(rec("AuctionExample", { gold = "int", deposit = "int", fee = "int", payout = "int" })),
 		}),
@@ -368,6 +391,7 @@ S.file(
 			color = "color",
 			name = "name",
 			live = "bool", -- a moving marker (party, own marks, quest target, world event)
+			["art?"] = "string", -- its picture in the interface atlases
 		})),
 	})
 )
@@ -413,6 +437,7 @@ S.file(
 		elixirValue = "number",
 		oilDuration = "int", -- weapon oils (items oil_<family>): seconds and % damage against the family
 		oilValue = "number",
+		oils = arr(rec("WeaponOil", { item = "ref:items", family = "name", level = "int" })),
 	})
 )
 
@@ -815,6 +840,7 @@ function Basics.mechanics(ctx: any): any
 		formula = Clean.clean(Stats.Formula),
 		config = config,
 		levelLockGap = Config.LevelLock.gap,
+		levelLockElite2 = Config.LevelLock.byVariant.elite2,
 		pvpProtection = {
 			gap = Config.PvpProtection.gap,
 			provokeSeconds = Config.PvpProtection.provokeSeconds,
@@ -890,6 +916,7 @@ function Basics.mapCategories(): any
 			color = (UiPalette.map :: any)[c.color], -- hex text
 			name = Names.of(`worldmap.cat.{c.id}`),
 			live = c.overlay == true,
+			art = if c.art then (string.gsub(c.art, "^hudicons/", "")) else nil,
 		})
 	end
 	return out
@@ -958,7 +985,8 @@ function Basics.guild(): any
 	local skills = {}
 	for _, def in GuildSkills.list do
 		local effects, desc = {}, {}
-		for n = 1, GuildSkills.MAX_LEVEL do
+		local max = Guild.skillMax(def.id)
+		for n = 1, max do
 			local value = Guild.skillEffect(def.id, n)
 			table.insert(effects, value)
 			table.insert(desc, Names.of(def.descKey, { value = value }))
@@ -968,7 +996,8 @@ function Basics.guild(): any
 			icon = def.icon,
 			stat = def.stat,
 			name = Names.of(def.nameKey),
-			costs = table.clone(def.costs),
+			costs = table.move(def.costs, 1, max, 1, {}),
+			max = max,
 			effects = effects,
 			desc = desc,
 		})
@@ -980,7 +1009,7 @@ function Basics.guild(): any
 		end
 	end
 	local limits = {}
-	for n = 0, GuildSkills.MAX_LEVEL do
+	for n = 0, Guild.skillMax("expansion") do
 		table.insert(limits, Guild.memberLimit({ expansion = n }))
 	end
 	local ranks = {}
@@ -998,8 +1027,22 @@ function Basics.guild(): any
 			items = if rank == "leader" then -1 elseif defaults then defaults.items else nil,
 		})
 	end
+	local feasts = {}
+	for _, f in GuildSkills.feasts do
+		table.insert(feasts, {
+			id = f.id,
+			name = Names.of(f.nameKey),
+			stat = f.stat,
+			value = f.value,
+			hours = f.hours,
+			gold = f.cost,
+			perMember = f.perMember,
+			guildLevel = f.guildLevel,
+		})
+	end
 	return {
 		skills = skills,
+		feasts = feasts,
 		maxLevel = GuildSkills.MAX_LEVEL,
 		rules = rules,
 		memberLimits = limits,
@@ -1117,7 +1160,12 @@ function Basics.market(): any
 			lifetimeDays = Market.Mail.lifetimeDays,
 			maxParcels = Market.Mail.maxParcels,
 			maxItemsPerParcel = Market.Mail.maxItemsPerParcel,
+			letterItems = Config.PlayerMail.maxItems,
+			lettersPerDay = Config.PlayerMail.perDay,
+			minLevel = Config.PlayerMail.minLevel,
+			strangerLevel = Config.PlayerMail.strangerLevel,
 		},
+		tradeLevel = Config.Trade.minLevel,
 		categories = categories,
 		examples = examples,
 	}
@@ -1292,6 +1340,10 @@ function Basics.blessings(ctx: any): any
 	for _, stat in Blessings.ELIXIRS do
 		table.insert(elixirs, { stat = stat, name = Names.of(`stat.{stat}`) })
 	end
+	local oils = {}
+	for _, o in Blessings.OILS do
+		table.insert(oils, { item = `oil_{o.family}`, family = Names.of(`family.{o.family}`), level = o.level })
+	end
 	return {
 		blessings = list,
 		lines = Clean.clean(Blessings.lines),
@@ -1301,6 +1353,7 @@ function Basics.blessings(ctx: any): any
 		elixirValue = Blessings.ELIXIR_VALUE,
 		oilDuration = Blessings.OIL_DURATION,
 		oilValue = Blessings.OIL_VALUE,
+		oils = oils,
 	}
 end
 

@@ -10,17 +10,20 @@ tags: [Gold, Auctions]
 <Callout kind="tip" title="In short">
 - A trade with a player happens completely or not at all. A countdown comes before you confirm.
 - In the Auction House you sell to players from every server. The fee is <Stat path="mechanics.market.auction.feePct" format="pct" />.
-- Bound items cannot be traded or listed until you unbind them.
+- Bound items cannot be traded or listed. Some of them can be unbound.
 </Callout>
 
 ## Trading with a player
 
-Click a player and choose trade. You must stand at most <Stat path="mechanics.config.TradeRange" /> studs apart, and the invitation waits <Stat path="mechanics.config.TradeInviteSeconds" format="s" />. Trading opens after a character's first levels and does not work in combat. In the settings you choose who may invite you.
+<Pic src="/img/city/targ-1000.webp" alt="The market stalls in the city" side />
+
+Click a player and choose trade. You must stand at most <Stat path="mechanics.config.TradeRange" /> studs apart, and the invitation waits <Stat path="mechanics.config.TradeInviteSeconds" format="s" />. You both need level <Stat path="mechanics.market.tradeLevel" />, and trading does not work in combat. In the settings you choose who may invite you.
 
 - Each of you puts items and gold on your side of the window. You can give just a part of a stack.
 - You both click “Accept”. Any change of the offer on either side cancels the acceptance and makes the next countdown longer.
 - After accepting there is a <Stat path="mechanics.config.TradeConfirmDelay" format="s" /> countdown, then “Confirm”. The trade happens completely or not at all.
-- Only unbound items can be traded. A <Item id="scroll_unbind" /> unbinds an item. Gold bought in the premium shop cannot be traded.
+- Only unbound items can be traded. A <Item id="scroll_unbind" /> unbinds an item, but not one that is bound for good: bought for Arena Tokens, for Hunting Badges or in the premium shop.
+- On some accounts (Roblox rules in a country) gold bought in the premium shop cannot go to other players.
 
 ## Auction house
 
@@ -35,7 +38,11 @@ The auction house in the Cloth Hall works across servers: you list an item for g
 
 ## Mail
 
-You collect mail at the mailboxes in the city and the settlements and from <Npc id="auctioneer" />, also after you come back to the game. From a certain level you can also send a letter with gold and items yourself, for a fee. A parcel holds up to <Stat path="mechanics.market.mail.maxItemsPerParcel" /> items.
+You collect mail at the mailboxes in the city and the settlements and from <Npc id="auctioneer" />.
+
+- You can send a letter with gold and items for a fee from level <Stat path="mechanics.market.mail.minLevel" />, to strangers from <Stat path="mechanics.market.mail.strangerLevel" />.
+- A letter holds up to <Stat path="mechanics.market.mail.letterItems" /> items. You can send <Stat path="mechanics.market.mail.lettersPerDay" /> a day.
+- Parcels from the game hold up to <Stat path="mechanics.market.mail.maxItemsPerParcel" /> items.
 
 Nothing is lost. A player's letter waits <Stat path="mechanics.market.mail.lifetimeDays" /> days and then goes back to its sender. Auction gold and rewards from the game wait with no time limit. An account can have at most <Stat path="mechanics.market.mail.maxParcels" /> parcels from players at once.
 
