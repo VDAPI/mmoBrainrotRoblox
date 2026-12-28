@@ -516,6 +516,8 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
 .vw-chart__data { margin-top: 10px; }
 /* right-aligned numbers on a desktop; on a phone card they follow their label */
 @media (min-width: 768px) { .vw-table .vw-num { text-align: right; } }
+/* a small laptop or a tablet: long headings take two lines, so a table stays inside the article */
+@media (min-width: 768px) and (max-width: 1279px) { .vw-article__main .vw-table thead th { padding: 6px 10px; line-height: 1.2; letter-spacing: .06em; white-space: normal; } }
 /* a small grid that stays a table on a phone: every column fits 360 px, the words wrap */
 @media (max-width: 767px) {
   .vw-table--tight { table-layout: fixed; width: 100%; font-size: 14px; }

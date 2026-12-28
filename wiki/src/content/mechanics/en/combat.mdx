@@ -1,6 +1,6 @@
 ---
 title: Combat
-description: "How the game counts damage step by step, how much armor stops, how elements, crits and dodges work and how monster ranks differ."
+description: "How the game counts damage step by step, how much armour stops, how elements, crits and dodges work and how monster ranks differ."
 key: combat
 order: 1
 updated: 2026-12-28
@@ -9,7 +9,7 @@ tags: [Damage, Monsters]
 
 <Callout kind="tip" title="In short">
 - Fight monsters close to your level. From a gap of <Stat path="mechanics.combat.levelGapFrom" /> levels the stronger side hits harder, by <Stat path="mechanics.combat.levelGapDmg" format="frac" /> a level.
-- Replace your armor as you level: the same armor protects less and less.
+- Replace your armour as you level: the same armour protects less and less.
 - Step out of red zones. Only moving saves you from the patterns of bosses.
 </Callout>
 
@@ -19,7 +19,7 @@ The server counts everything, in this order:
 
 1. **Hit.** The target's dodge chance minus your accuracy, at most <Stat path="mechanics.combat.dodgeCap" format="pct" />. A dodge means no damage. So does a block: a separate chance, at most <Stat path="mechanics.combat.blockCap" format="pct" />, that stops the whole blow.
 2. **Strength of the blow.** Your attack (physical or magic) times the skill multiplier.
-3. **Armor.** The target's armor (after your armor penetration) stops part of the damage, a smaller part the higher your level. Magic uses magic resistance the same way.
+3. **Armour.** The target's armour (after your armour penetration) stops part of the damage, a smaller part the higher your level. Magic uses magic resistance the same way.
 4. **Randomness.** The result is multiplied by a value from <Stat path="mechanics.combat.randomMin" format="frac" /> to <Stat path="mechanics.combat.randomMax" format="frac" />.
 5. **Level advantage.** When you and a monster are <Stat path="mechanics.combat.levelGapFrom" /> levels apart, the higher one deals <Stat path="mechanics.combat.levelGapDmg" format="frac" /> more damage and has <Stat path="mechanics.combat.levelGapCrit" format="pct" /> more crit chance. Every further level of the gap adds as much again, and the bonus grows at most <Stat path="mechanics.combat.levelGapMaxSteps" /> times. This rule does not work between players.
 6. **Critical hit.** The base chance is <Stat path="mechanics.formula.critBase" format="pct" />, at most <Stat path="stats.stats[critChance].cap" format="pct" />. A crit deals <Stat path="mechanics.formula.critDmgBase" format="pct" /> damage.
@@ -28,17 +28,17 @@ The server counts everything, in this order:
 
 Every hit deals at least <Stat path="mechanics.combat.minDamage" /> point of damage. A basic melee attack reaches <Stat path="mechanics.combat.meleeRange" /> studs, a ranged one <Stat path="mechanics.combat.rangedRange" /> studs.
 
-## Armor
+## Armour
 
-- The table shows the share of damage armor stops against an attacker of a given level.
-- The same armor protects less and less against stronger enemies, so replace your armor as you level.
-- Against monsters your defence counts <Stat path="mechanics.combat.playerArmorMul" format="x" />, so look up that higher value in the table. Against players the defence from the character window counts.
+- The table shows the share of damage armour stops against an attacker of a given level.
+- The same armour protects less and less against stronger enemies, so replace your armour as you level.
+- Against monsters your armour counts <Stat path="mechanics.combat.playerArmorMul" format="x" />. Find the armour of your character window in the "Monsters" column, or in "Players" for a fight with a player.
 
 <ReductionTable />
 
 ## Elements
 
-Mage weapons and some skills deal elemental damage. An attack without an element is physical. Each element is blocked by its own resistance.
+Mage weapons and some skills deal elemental damage. Each element is blocked by its own resistance. An attack without an element is reduced only by armour or magic resistance.
 
 <ElementList />
 

@@ -14,7 +14,7 @@ const stats = load("stats").stats.filter((s) => s.cap !== undefined).sort((a, b)
     {stats.map((s) => (
       <tr>
         <td>{name(s.name, lang)}</td>
-        <td style="text-align: right" class="gold">{formatNumber(s.cap!, lang)}{s.format === "pct" ? "%" : ""}</td>
+        <td style="text-align: right" class="gold">{formatNumber(s.cap!, lang)}{s.format === "pct" ? "%" : s.id === "atkSpeed" ? ` ${t(lang, "block.caps.perSec")}` : ""}</td>
       </tr>
     ))}
   </tbody>

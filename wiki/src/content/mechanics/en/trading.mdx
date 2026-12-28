@@ -17,22 +17,28 @@ tags: [Gold, Auctions]
 
 <Pic src="/img/city/targ-1000.webp" alt="The market stalls in the city" side />
 
-- Click a player and choose trade. You must stand at most <Stat path="mechanics.config.TradeRange" /> studs apart, and the invitation waits <Stat path="mechanics.config.TradeInviteSeconds" format="s" />.
-- You both need level <Stat path="mechanics.market.tradeLevel" />, and trading does not work in combat.
-- In the settings you choose who may invite you.
-- Each of you puts items and gold on your side of the window. You can give just a part of a stack.
-- You both click “Accept”. Any change of the offer on either side cancels the acceptance and makes the next countdown longer.
-- After accepting there is a <Stat path="mechanics.config.TradeConfirmDelay" format="s" /> countdown, then “Confirm”. The trade happens completely or not at all.
+1. **Invite.** Click a player and choose trade. You both need level <Stat path="mechanics.market.tradeLevel" />, stand at most <Stat path="mechanics.config.TradeRange" /> studs apart and are not in combat.
+2. **Put in.** Each of you puts items and gold on your side. You can give just a part of a stack.
+3. **Accept.** A change of the offer on either side cancels the acceptance.
+4. **Confirm** after a <Stat path="mechanics.config.TradeConfirmDelay" format="s" /> countdown. The trade happens completely or not at all.
+
+<More title="Limits">
+
+- The invitation waits <Stat path="mechanics.config.TradeInviteSeconds" format="s" />. In the settings you choose who may invite you.
+- After a change of the offer the next countdown is longer.
 - Only unbound items can be traded. A <Item id="scroll_unbind" /> unbinds an item, but not one that is bound for good: bought for Arena Tokens, for Hunting Badges or in the premium shop.
 - On some accounts (Roblox rules in a country) gold bought in the premium shop cannot go to other players.
+
+</More>
 
 ## Auction house
 
 The auction house in the Cloth Hall works across servers: you list an item for gold and someone buys it at once, with no bidding. Materials and consumables can also be bought as a part of a stack.
 
-- Listing costs a deposit of <Stat path="mechanics.market.auction.depositPct" format="pct" /> of the price. It comes back with the payment; if you cancel the listing, you lose it.
+- Listing costs a deposit of <Stat path="mechanics.market.auction.depositPct" format="pct" /> of the price. It comes back with the payment.
 - The house takes a <Stat path="mechanics.market.auction.feePct" format="pct" /> fee from the sale.
 - A listing lasts <Stat path="mechanics.market.auction.durations.0" /> or <Stat path="mechanics.market.auction.durations.1" /> hours. You can have <Stat path="mechanics.market.auction.maxListings" /> listings per character at once.
+- When you cancel a listing or its time runs out, the item returns by mail and the deposit is lost.
 - Gold from sales and items you bought arrive by mail.
 
 <AuctionTable />

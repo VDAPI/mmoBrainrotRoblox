@@ -106,6 +106,7 @@ S.file(
 			slot = SLOT,
 			signupFromMin = "int",
 			signupToMin = "int",
+			signupEndMin = "int",
 			cap = "int",
 			minPlayers = "int",
 			inviteSec = "int",
@@ -303,6 +304,7 @@ function ArenaWiki.build(ctx: any): any
 			slot = slotOf(cupDef.slots[1]),
 			signupFromMin = minutes(-cup.window.open),
 			signupToMin = minutes(-cup.window.close),
+			signupEndMin = minutes(-cup.window.organize), -- a late signup, during the confirmation
 			cap = cup.cap,
 			minPlayers = cup.minPlayers,
 			inviteSec = cup.window.invite,

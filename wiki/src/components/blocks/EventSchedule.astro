@@ -53,7 +53,8 @@ const rows: [string, string][] =
       ]
     : [
         [zone.when, slotText(cup.slot)],
-        [t(lang, "sched.signup"), t(lang, "sched.signupRange", { from: cup.signupFromMin, to: cup.signupToMin })],
+        [t(lang, "sched.signup"), t(lang, "sched.signupRange", { to: cup.signupEndMin })],
+        [t(lang, "sched.confirm"), t(lang, "sched.confirmRange", { from: cup.signupToMin, to: cup.signupEndMin })],
         [t(lang, "sched.cap"), n(cup.cap)],
         [t(lang, "sched.minPlayers"), n(cup.minPlayers)],
         [t(lang, "sched.invite"), `${n(cup.inviteSec / 60)} min`],

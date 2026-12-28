@@ -17,7 +17,7 @@ const feasts = [...load("mechanics").guild.feasts].sort((a, b) => a.guildLevel -
     {feasts.map((f) => (
       <tr>
         <th scope="row">{name(f.name, lang)}</th>
-        <td>{statName(f.stat, lang)} +{n(f.value)}%, {n(f.hours)} h</td>
+        <td>{statName(f.stat, lang)} +{n(f.value)}%, {n(f.hours)}&nbsp;h</td>
         <td>{n(f.guildLevel)}</td>
         <td>{t(lang, "block.feast.goldText", { base: n(f.gold), per: n(f.perMember) })}</td>
       </tr>

@@ -17,6 +17,8 @@ tags: [Monsters, Achievements, Titles]
 
 The bestiary is one of the tabs on the left of the Achievements window. You open it with <Key action="win_achievements" /> or from the on-screen menu.
 
+<BestiaryBook part="entry" />
+
 The tab shows the four lands with progress bars, and in each its monsters and bosses.
 
 - Until you defeat one, its entry reads "???" with a silhouette and levels.
@@ -29,18 +31,16 @@ Every monster kill and every rewarded boss victory brings the entry closer to th
 
 <BestiaryBook part="tiers" />
 
+Bonuses of several entries of one family (undead, for example) add up, to that limit.
+
 The entry also tells the monster's weaknesses:
 
-- **Lots of armor:** use magic.
+- **Lots of armour:** use magic.
 - **High magic resistance:** use physical attacks.
 - **Dodges a lot:** use skills.
 - **Strikes with an element:** wear resistance to it.
 
 Some monsters are tough against both.
-
-## Bonus against a family
-
-An entry at the top tier gives <Stat path="mechanics.bestiary.familyPct" format="pct" /> more damage against the monster's whole family (all undead, for example). Bonuses of several entries of one family add up, but to at most <Stat path="mechanics.bestiary.familyCap" format="pct" />. That is less than the weakest regular family bonus on an item.
 
 ## Lands and titles
 

@@ -47,7 +47,7 @@ const label = t(lang, "block.exp.aria", { from: formatNumber(rows[0].exp, lang),
     {marks.map((r) => (
       <g>
         <circle cx={x(r.level)} cy={y(r.exp)} r="4" class="dot" />
-        <text x={x(r.level) + (r.level >= 50 ? -6 : 0)} y={y(r.exp) - (r.level < 50 ? 26 : 12)} text-anchor={r.level >= 50 ? "end" : "start"} class="mark">{t(lang, "block.exp.point", { level: r.level, exp: formatNumber(r.exp, lang) })}</text>
+        <text x={x(r.level) + (r.level >= 50 ? -6 : 0)} y={y(r.exp) - (r.level < 50 ? (v.cls === "is-tel" ? 44 : 26) : v.cls === "is-tel" && r.level < maxLevel ? 32 : 12)} text-anchor={r.level >= 50 ? "end" : "start"} class="mark">{t(lang, "block.exp.point", { level: r.level, exp: formatNumber(r.exp, lang) })}</text>
       </g>
     ))}
     {v.levels.map((l) => <text x={x(l)} y={H - pad.b + 20} text-anchor="middle" class="tick">{l}</text>)}

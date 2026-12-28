@@ -39,8 +39,8 @@ const L = (key: string) => t(lang, `block.wand.${key}` as Key);
 // what a stop's rarity can be: better gear, an item or a dye
 const rareName = (o: Offer) => (o.kind === "item" ? null : t(lang, `block.wand.rare.${o.kind}` as Key, { pct: formatChance(w?.rareLegendary ?? 0, lang) }));
 const rarePrice = (o: Offer) => {
-  if (o.kind !== "gear") return priceText(o);
-  return (w?.gear.rarities ?? []).map((x) => (x.marks !== undefined ? t(lang, "block.wand.marks", { n: n(x.marks) }) : t(lang, "block.wand.goldPerItemLevel", { n: n(x.goldPerLevel ?? 0) }))).join(" / ");
+  if (o.kind !== "gear") return [priceText(o)];
+  return (w?.gear.rarities ?? []).map((x) => (x.marks !== undefined ? t(lang, "block.wand.marks", { n: n(x.marks) }) : t(lang, "block.wand.goldPerItemLevel", { n: n(x.goldPerLevel ?? 0) })));
 };
 ---
 {w && part === "schedule" && (
@@ -139,7 +139,7 @@ const rarePrice = (o: Offer) => {
         {w.offers.filter((o) => o.group === "rare").map((o) => (
           <tr>
             <th scope="row">{o.item ? <Item id={o.item} /> : rareName(o)}</th>
-            <td class="vw-num" data-label={L("price")}>{rarePrice(o)}</td>
+            <td class="vw-num price" data-label={L("price")}><span>{rarePrice(o).map((x) => <span class="one">{x}</span>)}</span></td>
             <td class="vw-num" data-label={L("from")}>{n(o.minLevel)}</td>
             <td class="vw-num" data-label={L("chance")}>{formatChance(o.chance, lang)}</td>
           </tr>
@@ -159,8 +159,11 @@ const rarePrice = (o: Offer) => {
   .offer { display: flex; align-items: center; gap: 8px; }
   .goods td, .goods tbody th { height: auto; padding-top: 10px; padding-bottom: 10px; }
   .goods td.vw-num { white-space: nowrap; }
+  .goods tbody th { white-space: normal; }
+  @media (min-width: 768px) and (max-width: 1279px) { .goods { font-size: 15px; } .goods td, .goods tbody th, .goods thead th { padding-left: 7px !important; padding-right: 7px !important; } }
+  .one { display: block; }
   .goods thead th { height: auto; padding: 12px 12px; letter-spacing: .06em; line-height: 1.2; white-space: normal; }
-  @media (max-width: 767px) { .goods td, .goods tbody th { padding: 0 !important; } .wide { grid-column: 1 / -1; } }
+  @media (max-width: 767px) { .goods td, .goods tbody th { padding: 0 !important; } .wide, .goods .price { grid-column: 1 / -1; } .goods td.price { white-space: normal; } }
   .dyes { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--vw-border); vertical-align: -3px; }
 </style>
