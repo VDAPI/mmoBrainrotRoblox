@@ -41,3 +41,14 @@ export function nextBoss(clock: ClockFile, now: number): number {
     if (t > now) return t;
   }
 }
+
+/** "(u ciebie o 01:00)": the reader's hour of the next midnight UTC; `weekly`: of the next Monday's, with its weekday. */
+export function resetLabel(now: Date, weekly: boolean, pl: boolean, timeZone?: string): string {
+  const days = weekly ? (8 - now.getUTCDay()) % 7 || 7 : 1;
+  const at = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days));
+  const locale = pl ? "pl-PL" : "en-GB";
+  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone }).format(at);
+  const day = weekly ? new Intl.DateTimeFormat(locale, { weekday: "long", timeZone }).format(at) : "";
+  if (pl) return `(u ciebie: ${day ? `${day}, ` : ""}${time})`;
+  return `(for you: ${day ? `${day}, ` : ""}${time})`;
+}

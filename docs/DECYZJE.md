@@ -9428,3 +9428,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   nowa pula albo gałąź = nowy znak, pilnuje test), a liczba z jednostką nie łamie się między wiersze (`t` i `name` w `lib/i18n.ts`).
 - WIKI (2026-12-28, runda 6, mechaniki i poradniki): `npcLabel` pomija rolę, gdy imię już ma jej słowo; karty w artykule kończą się na
   tej samej krawędzi co tabele; wędki i łowiska są na telefonie zwinięte poza pierwszą kartą.
+- WIKI (2026-12-28), mechaniki, runda 7: każdy temat zaczyna się ramką „W skrócie” (3 punkty), a reset o północy UTC ma obok
+  godzinę czytelnika (`<Reset />`). Wkład przy bossie świata jest tabelą, pierwsza godzina listą kroków.

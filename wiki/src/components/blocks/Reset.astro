@@ -1,0 +1,16 @@
+---
+// The reader's own hour of the daily reset (midnight UTC), after a text that names it: "(u ciebie: 01:00)". `weekly`
+// adds the weekday of Monday's reset. Nothing without a script: the text before it already gives the UTC time.
+interface Props {
+  weekly?: boolean;
+}
+const { weekly = false } = Astro.props;
+const lang = Astro.url.pathname.startsWith("/en/") ? "en" : "pl";
+---
+<span data-reset={weekly ? "week" : "day"} data-lang={lang} hidden></span><script>
+  import { resetLabel } from "../../lib/clock";
+  for (const el of document.querySelectorAll<HTMLElement>("[data-reset]")) {
+    el.textContent = resetLabel(new Date(), el.dataset.reset === "week", el.dataset.lang !== "en");
+    el.hidden = false;
+  }
+</script>

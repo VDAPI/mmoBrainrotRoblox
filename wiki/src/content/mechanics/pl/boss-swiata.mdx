@@ -58,15 +58,30 @@ Po <Stat path="bosses.world[hrimvald].enrageAfter" format="min" /> walki Hrimval
 
 ## Wkład
 
-Do wkładu liczą się obrażenia zadane bossowi i jego pomocnikom, leczenie i tarcze rzucone na walczących oraz obrażenia przejęte za sojusznika. Liczy się też część ciosów, które przyjmuje na siebie ten, kogo boss akurat bije. Uzdrowiciel i obrońca dostają więc nagrodę tak samo jak ci, którzy zadają obrażenia.
+Do wkładu liczą się:
 
-Nagrodę dostaje postać od <Stat path="bosses.world[hrimvald].minLevel" format="lvl" />, która zebrała co najmniej <Stat path="bosses.world[hrimvald].sharePct" format="pct" /> całego wkładu (EXP i złoto rosną z wkładem: od połowy do pełnej nagrody). Niższa postać może pomagać, ale nagrody nie dostaje. Jedna nagroda na konto i termin.
+- obrażenia zadane bossowi i jego pomocnikom,
+- leczenie i tarcze rzucone na walczących,
+- obrażenia przejęte za sojusznika i część ciosów, które zbiera ten, kogo boss akurat bije.
 
-Wkład mnoży szansę na lepszy przedmiot. Gra porównuje twój wkład ze średnią wszystkich walczących: przy symbolicznym udziale szansa na Legendę i Mityka spada do <Stat path="bosses.world[hrimvald].reward.factorLo" format="x" />, przy średnim jest zwykła, a najlepsi mają ją aż <Stat path="bosses.world[hrimvald].reward.factorHi" format="x" />. Swój udział w procentach i ten mnożnik widzisz na karcie nagrody po walce.
+Uzdrowiciel i obrońca dostają więc nagrodę tak samo jak ci, którzy zadają obrażenia. Nagroda jest od <Stat path="bosses.world[hrimvald].minLevel" format="lvl" />, jedna na konto i termin. Niższa postać może pomagać, ale nic nie dostaje.
+
+| Twój udział | EXP i złoto | Lepszy łup |
+| --- | --- | --- |
+| poniżej <Stat path="bosses.world[hrimvald].sharePct" format="pct" /> | nic | nic |
+| od <Stat path="bosses.world[hrimvald].sharePct" format="pct" /> | połowa | <Stat path="bosses.world[hrimvald].reward.factorLo" format="x" /> |
+| średni | pełne | zwykły |
+| najwyższy | pełne | do <Stat path="bosses.world[hrimvald].reward.factorHi" format="x" /> |
+
+Lepszy łup to szansa na Legendę i Mityka. Między tymi progami nagroda rośnie płynnie. Swój udział i mnożnik widzisz na karcie nagrody po walce.
 
 ## Nagroda
 
-Doświadczenie to <Stat path="bosses.world[hrimvald].reward.expKills" format="x" />, a złoto <Stat path="bosses.world[hrimvald].reward.goldKills" format="x" /> nagrody za zwykłego potwora twojego poziomu. Do tego materiały i jeden przedmiot Heroiczny, Legendarny albo Mityczny. Pełne tabele są na stronie bossa.
+Za pokonanie Hrimvalda dostajesz:
+
+- **Doświadczenie:** <Stat path="bosses.world[hrimvald].reward.expKills" format="x" /> tyle co za zwykłego potwora twojego poziomu.
+- **Złoto:** <Stat path="bosses.world[hrimvald].reward.goldKills" format="x" /> tyle co za zwykłego potwora twojego poziomu.
+- **Jeden przedmiot** Heroiczny, Legendarny albo Mityczny i materiały. Pełne tabele są na <Link to="bosses" id="hrimvald">stronie bossa</Link>.
 
 Jeśli Hrimvald odejdzie niepokonany, ale doszliście co najmniej do drugiej fazy, dostajesz część doświadczenia i złota, bez przedmiotu. Im dalsza faza, tym większa część.
 

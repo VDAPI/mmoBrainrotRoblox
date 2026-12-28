@@ -37,6 +37,7 @@ import PotionTable from "./PotionTable.astro";
 import PremiumItems from "./PremiumItems.astro";
 import PvpMatrix from "./PvpMatrix.astro";
 import ReductionTable from "./ReductionTable.astro";
+import Reset from "./Reset.astro";
 import StatFormulaTable from "./StatFormulaTable.astro";
 import TitleTable from "./TitleTable.astro";
 import TravelStops from "./TravelStops.astro";
@@ -85,6 +86,7 @@ export const BLOCKS = {
   PremiumItems,
   PvpMatrix,
   ReductionTable,
+  Reset,
   StatFormulaTable,
   TitleTable,
   TravelStops,
