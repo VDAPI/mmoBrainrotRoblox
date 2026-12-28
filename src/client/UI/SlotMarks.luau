@@ -124,8 +124,9 @@ function SlotMarks.isUpgrade(use: Fusion.Use, item: ItemInstance?): boolean
 	if hit and hit.key == key then
 		return hit.upgrade
 	end
-	local current = ItemScore.replaced(def, if type(worn) == "table" then worn else {}, ctx)
-	local upgrade = ItemScore.isUpgrade(item, current, ctx, ctx.level or 1)
+	local wearing = if type(worn) == "table" then worn else {}
+	local current = ItemScore.replaced(def, wearing, ctx)
+	local upgrade = not ItemScore.blocked(def, wearing) and ItemScore.isUpgrade(item, current, ctx, ctx.level or 1)
 	cache[item] = { key = key, upgrade = upgrade }
 	return upgrade
 end

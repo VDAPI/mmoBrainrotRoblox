@@ -4,6 +4,7 @@
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -157,6 +158,8 @@ function UIController.SetHudHidden(hidden: boolean)
 			root.Visible = not hidden
 		end
 	end
+	-- 2026-12-28: no "Talk [E]" over a scene
+	ProximityPromptService.Enabled = not hidden
 end
 
 function UIController.Init()

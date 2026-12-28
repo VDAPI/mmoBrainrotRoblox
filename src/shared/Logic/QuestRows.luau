@@ -133,7 +133,8 @@ function QuestRows.compact(list: List): string
 			done += 1
 		end
 	end
-	return `{done}/{#list.rows}`
+	-- the finished steps, marked as such (2026-12-28: a bare "0/2" beside the step's own "0/3" read as one count)
+	return `{QuestRows.DONE_MARK} {done}/{#list.rows}`
 end
 
 -- An objective label without its "have/need" count (the tracker shows the count in its own column):

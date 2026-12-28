@@ -15,7 +15,7 @@ local describe, it, expect = T.describe, T.it, T.expect
 describe("Unlocks: the full list", function()
 	it("holds every system the audit names, at the system's own level", function()
 		local want: { [string]: number } = {
-			paths = Progression.pathPointsEvery,
+			paths = 10, -- 2026-12-28: the trees' chooseLevel, not the first point of level 2
 			mail = Config.PlayerMail.minLevel,
 			guild = Config.Onboarding.hud.guild,
 			guildFound = 20,
@@ -61,7 +61,7 @@ describe("Unlocks: the full list", function()
 
 	it("crossed() returns the entries between two levels, never fishing", function()
 		local ids: { string } = {}
-		for _, e in Unlocks.crossed(1, 5) do
+		for _, e in Unlocks.crossed(1, 10) do
 			table.insert(ids, e.id)
 		end
 		expect(table.find(ids, "paths") ~= nil).toBe(true)
@@ -71,10 +71,13 @@ describe("Unlocks: the full list", function()
 	end)
 
 	it("the next reward is the nearest level with an unlock or a gift, warnings left out", function()
-		local n = assert(Unlocks.nextReward(1, { 4 }))
-		expect(n.level).toBe(2)
+		local n = assert(Unlocks.nextReward(1, { 50 }))
+		expect(n.level).toBe(assert(Unlocks.nextReward(1, {})).level)
 		expect(n.gift).toBe(false)
-		local g = assert(Unlocks.nextReward(2, { 4 }))
+		local g = assert(Unlocks.nextReward(1, { 2, 4 }))
+		expect(g.level).toBe(2)
+		expect(g.gift).toBe(true)
+		g = assert(Unlocks.nextReward(2, { 4 }))
 		expect(g.level).toBe(4)
 		expect(g.gift).toBe(true)
 		local w = assert(Unlocks.nextReward(18, {}))

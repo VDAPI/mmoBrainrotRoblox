@@ -465,7 +465,10 @@ function QuestText.target(
 						return spot
 					end
 				end
-				local area, mapId = AreaAdvice.forKind(objective.monster, level or 1)
+				-- 2026-12-28: by the quest's own level at most: at level 5 Mira's wolves led across the city, past the
+				-- ones beside her
+				local at = math.min(level or 1, (quest :: any).level or math.huge)
+				local area, mapId = AreaAdvice.forKind(objective.monster, at)
 				if area and mapId then
 					local x, z = AreaAdvice.centre(area)
 					return { map = mapId, x = x, z = z }

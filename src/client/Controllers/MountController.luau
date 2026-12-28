@@ -23,6 +23,7 @@ local NpcWindow = require(script.Parent.Parent.UI.NpcWindow)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
+local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local Toast = require(script.Parent.Parent.UI.Components.Toast)
 local WardrobeStart = require(script.Parent.Parent.UI.WardrobeStart)
 
@@ -109,6 +110,11 @@ end
 -- Mounts when on foot, dismounts when riding (key and buttons).
 function MountController.Toggle()
 	local riding = State.Get({ "character", "mounts", "riding" }) == true
+	-- 2026-12-28: mounting needs a standing character: on a guided walk the key did nothing one could see
+	if not riding and Fusion.peek(NavTarget.Walking) then
+		Toast.push(Text.now("mount.error.walking"), "warning")
+		return
+	end
 	request(not riding)
 end
 

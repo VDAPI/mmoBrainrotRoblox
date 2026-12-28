@@ -33,6 +33,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 
 local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
+local ClassItems = require(Shared.Logic.ClassItems)
 local Contracts = require(Shared.Logic.Contracts)
 local Cutscenes = require(Shared.Logic.Cutscenes)
 local DayStreak = require(Shared.Logic.DayStreak)
@@ -548,12 +549,13 @@ local function turnIn(player: Player, npcId: string, choiceIndex: number?): (boo
 			chosen = options[choiceIndex]
 		end
 	end
-	if not canFit(player, quest.reward.items) then
+	local reward = ClassItems.reward(quest.reward, char.class)
+	if not canFit(player, reward.items) then
 		return false, "inventory.full"
 	end
 	if chosen then
 		local fit: { any } = { chosen }
-		for _, item in (quest.reward.items or {}) :: { { id: string, n: number } } do
+		for _, item in (reward.items or {}) :: { { id: string, n: number } } do
 			table.insert(fit, ItemRoll.makeStack(item.id, item.n, "check"))
 		end
 		if not InventoryService.CanFit(player, fit) then
@@ -575,7 +577,7 @@ local function turnIn(player: Player, npcId: string, choiceIndex: number?): (boo
 	if funnelStep then
 		Analytics.onboarding(player, funnelStep, quest.id)
 	end
-	give(player, quest.reward)
+	give(player, reward)
 	if chosen then
 		-- owner 2026-10-31: the chosen reward binds on equip (Data/Binding "quest"), Mythic on pickup
 		InventoryService.AddItem(player, Binding.apply(chosen, "quest"))
@@ -589,11 +591,11 @@ local function turnIn(player: Player, npcId: string, choiceIndex: number?): (boo
 		"QuestCompleted",
 		`quest.{quest.id}.title`,
 		nil,
-		StoryRewards.summary(quest.reward, levelBefore, chosen, true)
+		StoryRewards.summary(reward, levelBefore, chosen, true)
 	)
 	-- Q-nagrody (owner 2026-12-16): the chapter card after the hand-in that ends a chapter (the client shows it once the
 	-- scenes of this hand-in have played)
-	local card = StoryRewards.card(quest.id, quest.reward, levelBefore, chosen)
+	local card = StoryRewards.card(quest.id, reward, levelBefore, chosen)
 	if card then
 		Net.Fire(player, "ChapterDone", card)
 	end
@@ -638,12 +640,13 @@ local function say(player: Player, questId: string, choiceId: string): (boolean,
 	end
 	local effect: any = option.effect
 	if effect and effect.kind == "item" then
-		local items = { { id = effect.id :: string, n = effect.n :: number } }
+		local id = ClassItems.idFor(effect.id, char.class)
+		local items = { { id = id, n = effect.n :: number } }
 		if not canFit(player, items) then
 			return false, "inventory.full"
 		end
-		InventoryService.GiveNew(player, effect.id, effect.n)
-		Net.Fire(player, "Toast", "quest.say.gift", { item = `#item:{effect.id}:0`, n = effect.n }, "success")
+		InventoryService.GiveNew(player, id, effect.n)
+		Net.Fire(player, "Toast", "quest.say.gift", { item = `#item:{id}:0`, n = effect.n }, "success")
 	end
 	-- Q-dialogi: the first answer under the quest, later ones under "<questId>/<choiceId>" (Dialogue.saidSlot)
 	PlayerStateService.Set(

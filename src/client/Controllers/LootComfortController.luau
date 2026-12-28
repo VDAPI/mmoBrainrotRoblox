@@ -359,7 +359,8 @@ local function onPicked(items: { Types.ItemInstance }, carded: Types.ItemInstanc
 		local def = if type(item) == "table" and item ~= carded then Items.get(item.id) else nil
 		if def and def.slot then
 			local current = replaced(def, ctx)
-			if ItemScore.isUpgrade(item, current, ctx, level) then
+			local blocked = ItemScore.blocked(def, State.Get({ "character", "equipment" }) or {})
+			if not blocked and ItemScore.isUpgrade(item, current, ctx, level) then
 				local gain = ItemScore.score(item, ctx) - (if current then ItemScore.score(current, ctx) else 0)
 				if gain > bestGain then
 					best, bestCurrent, bestGain = item, current, gain

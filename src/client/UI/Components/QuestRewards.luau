@@ -9,6 +9,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ClassItems = require(ReplicatedStorage.Shared.Logic.ClassItems)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Cosmetics = require(ReplicatedStorage.Shared.Data.Cosmetics)
 local CurrencyIcon = require(script.Parent.CurrencyIcon)
@@ -20,6 +21,7 @@ local ItemSlot = require(script.Parent.ItemSlot)
 local Items = require(ReplicatedStorage.Shared.Data.Items)
 local Mounts = require(ReplicatedStorage.Shared.Data.Mounts)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
+local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -113,7 +115,7 @@ end
 
 local function QuestRewards(scope: Scope, props: Props): Instance
 	local size = props.SlotSize or 40
-	local reward = props.Reward
+	local reward = ClassItems.reward(props.Reward, State.Get({ "character", "class" })) -- what this class really gets
 	local surface = props.Surface
 	local roles = Theme.surface(surface)
 	local children: { Instance } = {}

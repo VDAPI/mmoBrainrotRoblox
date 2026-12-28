@@ -97,6 +97,9 @@ Tutorial.POTION_HP = 0.6
 
 -- start-R02 (P7): degrees the camera has to turn (by the player, summed yaw) for the "move" step besides walking.
 Tutorial.LOOK_DEGREES = 60
+-- 2026-12-28: studs walked that stand in for it (who steers without turning the camera, or goes by "Go to", stayed on
+-- step 1 at level 3).
+Tutorial.LOOK_STUDS = 120
 
 -- start-R02 (scene package): seconds the first step waits for the arrival scene (player attribute VaelIntroDone)
 -- before it shows anyway.

@@ -303,6 +303,14 @@ function ItemScore.replaced(def: Items.ItemDef, equipment: { [string]: any }, co
 	return equipment[def.slot]
 end
 
+-- Whether a two-handed weapon in hand keeps an off-hand item from being worn (Logic/EquipFit "twoHanded"): no upgrade
+-- while it is held.
+function ItemScore.blocked(def: Items.ItemDef, equipment: { [string]: any }): boolean
+	local held = equipment.weapon
+	local weapon = if def.slot == "offhand" and type(held) == "table" then Items.get(held.id) else nil
+	return weapon ~= nil and weapon.weapon ~= nil and weapon.weapon.twoHanded == true
+end
+
 -- Whether a stat / hook key (after resolving line ids) has any weight: common, some class, hooks or a prefix.
 local function knownKey(key: string): boolean
 	if ItemWeights.common[key] or ItemWeights.hooks[key] or prefixWeight(key) then

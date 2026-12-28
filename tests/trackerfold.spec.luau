@@ -94,7 +94,7 @@ T.describe("QuestRows.compact", function()
 			{ type = "talk", npc = "healer", n = 1 },
 			{ type = "kill", monster = "wolf", n = 8 },
 		}
-		T.expect(QuestRows.compact(QuestRows.build(objectives, { 1, 0, 4 }, nil, label))).toBe("1/3")
+		T.expect(QuestRows.compact(QuestRows.build(objectives, { 1, 0, 4 }, nil, label))).toBe("✓ 1/3")
 	end)
 
 	T.it("complete: the done mark", function()

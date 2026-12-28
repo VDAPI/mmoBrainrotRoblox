@@ -271,7 +271,14 @@ local function DungeonWindow(scope: Scope, props: Props): Window.Parts
 			if use(queueing) then
 				return false
 			end
-			return not data or (data.busy and data.queuePlace ~= 0) or not data.isLeader or not data.built
+			-- 2026-12-28: grey after the day's last attempt (the row above says when the next one comes)
+			local region = use(props.Region)
+			local boss = if region then Bosses.forRegion(region) else nil
+			local runs = use(bossRuns)
+			local spent = boss ~= nil
+				and BossScaling.runsToday(if type(runs) == "table" then runs else nil, boss.id, use(now))
+					>= Config.Boss.dailyRuns
+			return not data or (data.busy and data.queuePlace ~= 0) or not data.isLeader or not data.built or spent
 		end),
 		OnClick = function()
 			local region = Fusion.peek(props.Region)

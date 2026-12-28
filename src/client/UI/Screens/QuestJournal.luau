@@ -23,6 +23,7 @@
 -- Earlier history kept: S27 side quests, S98 categories, S99 / S134k hunting contracts, S102 chapters and replays,
 -- S159 sets, rerolls and streaks, owner 2026-12-07 one QuestCard for every kind, review 2026-11-11 touch buttons.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -69,6 +70,7 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 -- Owner 2026-10-22 (Studio: the 36 px "▶" did not hold its glyph): the replay button, wide enough for its glyph
+local NEAR_OFFERS = 700 -- studs
 local REPLAY_WIDTH = 44
 -- the details panel's buttons: "◎ Prowadź", a second one ("Ukryj z Celów", "◎ Mapa") and the square "⋯"
 local LEAD_WIDTH = 150
@@ -572,6 +574,17 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 		local sideActive: { Item } = {}
 		local sideOffers: { Item } = {}
 		local nearby: { Item } = {}
+		-- 2026-12-28: near = within NEAR_OFFERS studs of the character as the list is built (the whole map counted: an
+		-- offer in the next land stood under "nearby")
+		local character = Players.LocalPlayer.Character
+		local here = Maps.get(if type(map) == "string" then map else "")
+		local function closeTo(at: { x: number, z: number }): boolean
+			if not character or not here then
+				return true
+			end
+			local pos = character:GetPivot().Position
+			return (here.offset.x + at.x - pos.X) ^ 2 + (here.offset.z + at.z - pos.Z) ^ 2 <= NEAR_OFFERS ^ 2
+		end
 		for _, arc in Quests.Side.ARCS do
 			local caption = Text.get(use, `quest.arc.{arc}`)
 			local arcList: { Quests.SideQuest } = Quests.Side.byArc[arc] or {}
@@ -583,7 +596,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 					local offer = offerNpcItem(quest, caption, true)
 					table.insert(sideOffers, offer)
 					local giver = Npcs.get(quest.giver)
-					if giver and giver.map == map then
+					if giver and giver.map == map and closeTo(giver.position) then
 						table.insert(nearby, offer)
 					end
 				end
@@ -605,7 +618,7 @@ local function QuestJournal(scope: Scope, props: Props): Fusion.Child
 				local offer = offerNpcItem(quest, bossCaption, true)
 				table.insert(bossItems, offer)
 				local giver = Npcs.get(quest.giver)
-				if giver and giver.map == map then
+				if giver and giver.map == map and closeTo(giver.position) then
 					table.insert(nearby, offer)
 				end
 			end

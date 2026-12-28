@@ -122,6 +122,11 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 		return not use(folded)
 	end)
 	local header = PanelHeader.Height(scope)
+	local party = State.Value({ "party" })
+	local findShown = scope:Computed(function(use): boolean
+		local e = use(current)
+		return type(e) == "table" and e.kind == "invasion" and type(use(party)) ~= "table"
+	end)
 	-- The panel's height open, or `folded` to the header line. Package A review (owner 2026-11-10): the column hears
 	-- the player's own fold only (`open`; it folds a box to its line itself, and a box built from its fold fed the
 	-- column back: a Fusion loop that kept the panel out of the column or over the tracker); what is drawn folds with
@@ -135,13 +140,11 @@ local function WorldEventPanel(scope: Scope, props: Props): Instance
 		if use(active) then
 			h += BAR + LINE + MINE + GAP * 3
 		end
+		if use(findShown) then
+			h += button + GAP -- 2026-12-28: "Find a party" hung out of the panel, over the quest tracker
+		end
 		return h
 	end
-	local party = State.Value({ "party" })
-	local findShown = scope:Computed(function(use): boolean
-		local e = use(current)
-		return type(e) == "table" and e.kind == "invasion" and type(use(party)) ~= "table"
-	end)
 	local height = scope:Computed(function(use): number
 		return heightOf(use, use(folded))
 	end)

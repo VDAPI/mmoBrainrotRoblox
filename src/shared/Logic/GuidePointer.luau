@@ -50,8 +50,17 @@ export type Edge = { onScreen: boolean, x: number, y: number, rotation: number }
 -- Where the screen arrow stands for a target projected at (sx, sy) with `depth` (Camera:WorldToViewportPoint: depth
 -- below 0 = behind the camera, where the projection is mirrored) on a w × h viewport. On screen (inside `margin`):
 -- the point itself. Off screen: on the margin rectangle along the line from the centre, rotated towards the target
--- (behind the camera it points to the bottom half, the way to turn).
-function GuidePointer.edge(sx: number, sy: number, depth: number, w: number, h: number, margin: number): Edge
+-- (behind the camera it points to the bottom half, the way to turn). `right`: a wider margin on the right (the HUD's
+-- column: the arrow stood on the minimap and on the tracker's buttons).
+function GuidePointer.edge(
+	sx: number,
+	sy: number,
+	depth: number,
+	w: number,
+	h: number,
+	margin: number,
+	right: number?
+): Edge
 	if depth > 0 and sx >= margin and sx <= w - margin and sy >= margin and sy <= h - margin then
 		return { onScreen = true, x = sx, y = sy, rotation = 0 }
 	end
@@ -69,7 +78,8 @@ function GuidePointer.edge(sx: number, sy: number, depth: number, w: number, h: 
 	local hw, hh = math.max(cx - margin, 1), math.max(cy - margin, 1)
 	local scale = math.huge
 	if math.abs(dx) > 1e-6 then
-		scale = math.min(scale, hw / math.abs(dx))
+		local side = if dx > 0 then math.max(cx - math.max(margin, right or 0), 1) else hw
+		scale = math.min(scale, side / math.abs(dx))
 	end
 	if math.abs(dy) > 1e-6 then
 		scale = math.min(scale, hh / math.abs(dy))

@@ -45,6 +45,7 @@ export type Props = {
 local WIDTH = 264
 local ICON = 20 -- R02 ikony: the signpost / footprints before the text
 local LINE = 32 -- UI-ZASADY §2: a HUD line (the guide)
+local CHAR = 7.4 -- px of an average letter of the bar's text: what really fits (2026-12-28: the distance was cut off)
 local WAGON_W = 64 -- the "Wagon" button
 
 -- "84 m" under a kilometre, else "1,2 km" (the decimal mark is the language's: nav.km).
@@ -57,9 +58,9 @@ local function distanceText(use: Fusion.Use, studs: number): string
 	return Text.get(use, "nav.km", { a = tenths // 10, b = tenths % 10 })
 end
 
--- `name` cut (with "…") so that the line built around it keeps LINE characters.
-local function fit(name: string, rest: number): string
-	local room = LINE - rest
+-- `name` cut (with "…") so that the line built around it keeps `limit` characters.
+local function fit(name: string, rest: number, limit: number): string
+	local room = limit - rest
 	local length = utf8.len(name) or #name
 	if length <= room or room < 4 then
 		return name
@@ -112,17 +113,22 @@ local function NavBar(scope: Scope, props: Props): Instance
 		local distance = math.floor(use(NavTarget.Distance) or 0)
 		local name = targetName(use, t)
 		local eta = use(NavRoute.Eta)
+		local wagon = use(NavRoute.Wagon) ~= nil
+		local px = use(barWidth) - Theme.Size.MinTouch - 4 - (if wagon then WAGON_W + 2 else 0) - ICON - 16
+		local limit = math.min(LINE, math.floor(px / CHAR))
 		local line
 		if eta then
 			-- S3: the whole walk, its length and time
 			local d = distanceText(use, distance)
-			local tail = if eta < 60
+			-- (beside the "Wagon" button the length only: its tooltip has the times)
+			local tail = if eta < 60 or wagon
 				then Text.get(use, "nav.barTailNear", { d = d })
 				else Text.get(use, "nav.barTail", { d = d, minutes = math.ceil(eta / 60) })
 			local rest = (utf8.len(tail) or #tail) + 3
-			line = `{fit(name, rest)} · {tail}`
+			line = `{fit(name, rest, limit)} · {tail}`
 		else
-			line = Text.get(use, "nav.bar", { name = name, n = distance })
+			local rest = #tostring(distance) + 5
+			line = Text.get(use, "nav.bar", { name = fit(name, rest, limit), n = distance })
 		end
 		if use(pictured) or UiArtState.waiting(use, use(iconKey)) then
 			return line

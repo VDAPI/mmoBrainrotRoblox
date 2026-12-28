@@ -4,9 +4,10 @@
 --   pushSold(list, e, size)  the buyback list after a sale (newest first): junk never pushes out a valuable item
 --   live(list, now, ttl)     entries younger than `ttl` seconds (the buyback lasts 24 h, a refund 5 min)
 --   junk(inventory)          the "Sell junk" preview: Common / Unique gear and sell-only monster parts, with the
---                            ones ticked by default (not bound, not upgraded)
+--                            ones ticked by default (not bound, not upgraded, not for a later level)
 --   refundable(entry, inv)   whether a purchase can still be returned (the item unused, never worn)
 
+local ItemRoll = require("./ItemRoll")
 local Items = require("../Data/Items")
 local Rarities = require("../Data/Rarities")
 local TooltipModel = require("./TooltipModel")
@@ -76,8 +77,9 @@ function ShopSell.sellOnly(itemId: string): boolean
 end
 
 -- The "Sell junk" preview, by slot: Common and Unique gear (the `quickSell` rarities; not locked or named) and
--- sell-only materials. Bound (once worn) and upgraded gear is listed unticked.
-function ShopSell.junk(inventory: { [string]: ItemInstance }): { Junk }
+-- sell-only materials. Bound (once worn) and upgraded gear is listed unticked, and so is gear the character of `level`
+-- cannot wear yet (2026-12-28: one click sold the ring for three levels later).
+function ShopSell.junk(inventory: { [string]: ItemInstance }, level: number?): { Junk }
 	local out: { Junk } = {}
 	for key, item in inventory do
 		local def = Items.get(item.id)
@@ -90,7 +92,11 @@ function ShopSell.junk(inventory: { [string]: ItemInstance }): { Junk }
 			and def.fixedBonuses == nil
 			and not def.noSell
 		then
-			table.insert(out, { key = key, item = item, on = not item.bound and not ShopSell.valuable(item) })
+			local later = level ~= nil and ItemRoll.requiredLevel(item) > level
+			table.insert(
+				out,
+				{ key = key, item = item, on = not item.bound and not later and not ShopSell.valuable(item) }
+			)
 		elseif ShopSell.sellOnly(item.id) then
 			table.insert(out, { key = key, item = item, on = true })
 		end

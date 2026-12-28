@@ -1,7 +1,7 @@
 --!strict
 -- S155b: what a level up unlocks (pure). The levels come from the systems themselves, so the list never disagrees
 -- with the game.
--- start-R02 (audit "start_systemy" P1/P4/P6, owner 2026-12-15): the full list, from the path points of level 2 to the
+-- start-R02 (audit "start_systemy" P1/P4/P6, owner 2026-12-15): the full list, from the directions of level 10 to the
 -- world boss's reward at 70, plus the warning one level before the free rank refunds end. A level up that crosses an
 -- entry's level puts its "Nowe!" card in the queue (UnlockController: an icon, one line, "Pokaż" that opens its window
 -- or the world map on its place) and its chip on the level-up card (UI/LevelUpCard); an entry with a `mark` lights
@@ -13,6 +13,7 @@ local Arena = require("../Data/Arena")
 local Bosses = require("../Data/Bosses")
 local Config = require("../Config")
 local GuildSkills = require("../Data/GuildSkills")
+local Paths = require("../Data/Paths")
 local Progression = require("../Data/Progression")
 local TutorialData = require("../Data/Tutorial")
 local WorldBoss = require("./WorldBoss")
@@ -103,6 +104,16 @@ local function firstBlessing(): number
 	return if lowest == math.huge then 0 else lowest
 end
 
+-- The level the directions open at (the trees' `layout.chooseLevel`; 2026-12-28: the card came at level 2, with the
+-- first point, and its window said "from level 10").
+local function pathsLevel(): number
+	local lowest = math.huge
+	for _, tree in Paths.trees do
+		lowest = math.min(lowest, tree.layout.chooseLevel)
+	end
+	return if lowest == math.huge then Progression.pathPointsEvery else lowest
+end
+
 local function sorted(list: { Entry }): { Entry }
 	-- start-R02 merge: the level gifts hold no blessing any more (3 milestones), so the blessing card only comes back
 	-- with a gift that holds one
@@ -120,7 +131,7 @@ local function sorted(list: { Entry }): { Entry }
 end
 
 Unlocks.LIST = table.freeze(sorted({
-	entry("paths", Progression.pathPointsEvery, { icon = "★", art = "star", window = "skills" }),
+	entry("paths", pathsLevel(), { icon = "★", art = "star", window = "skills" }),
 	entry("mail", Config.PlayerMail.minLevel, { icon = "≡", art = "mail", window = "mail", mark = "mail" }),
 	entry("dungeon", dungeonLevel, { icon = "▼", art = "md_boss", show = "dungeon" }),
 	entry("guild", Config.Onboarding.hud.guild, { icon = "▲", art = "guild", window = "guild", mark = "guild" }),

@@ -85,6 +85,20 @@ local function show(
 	onTouch:set(touch)
 end
 
+-- Whether the element is really on the screen (it and every parent visible).
+function Tooltip.onScreen(object: Instance): boolean
+	local at: Instance? = object
+	while at do
+		if at:IsA("GuiObject") and not at.Visible then
+			return false
+		elseif at:IsA("LayerCollector") then
+			return at.Enabled
+		end
+		at = at.Parent
+	end
+	return false
+end
+
 local function cursor(x: number, y: number): Popover.Rect
 	local at = Scale.toVirtual(Vector2.new(x, y))
 	return Popover.cursor(at.X, at.Y, Popover.TOOLTIP.drop)
@@ -127,6 +141,15 @@ function Tooltip.attach(
 		guiObject.MouseEnter:Connect(function(x, y)
 			if not UserInputService.TouchEnabled or UserInputService.MouseEnabled then
 				show(guiObject, resolve(), resolveDetails(), cursor(x, y), false, resolveRarity())
+				-- 2026-12-28: an element that goes under a still mouse sends no MouseLeave: its tooltip stayed for good
+				task.spawn(function()
+					while owner == guiObject do
+						task.wait(0.3)
+						if owner == guiObject and not Tooltip.onScreen(guiObject) then
+							hide(guiObject)
+						end
+					end
+				end)
 			end
 		end)
 	)

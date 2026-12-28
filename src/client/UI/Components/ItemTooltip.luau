@@ -864,6 +864,24 @@ function ItemTooltip.attach(
 				if item or text then
 					show(object, item, text, cursor(x, y), if getCtx then getCtx() else nil)
 					overOwner = true
+					-- 2026-12-28: a double click wears the item under a still mouse: the slot's new item shows, not the old one
+					task.spawn(function()
+						while owner == object and not Fusion.peek(pinned) and Fusion.peek(shown) == item do
+							task.wait(0.2)
+							if owner == object and not Fusion.peek(pinned) and Fusion.peek(shown) == item then
+								local fresh = getItem()
+								if not Tooltip.onScreen(object) then
+									hide(object)
+								elseif fresh ~= item then
+									hide(object)
+									if fresh then
+										show(object, fresh, nil, cursor(x, y), if getCtx then getCtx() else nil)
+										overOwner = true
+									end
+								end
+							end
+						end
+					end)
 				end
 			end
 		end)

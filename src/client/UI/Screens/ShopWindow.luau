@@ -760,7 +760,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 			return
 		end
 		local copy = table.clone(Fusion.peek(selected))
-		for _, junk in ShopSell.junk(Fusion.peek(inventory) or {}) do
+		for _, junk in ShopSell.junk(Fusion.peek(inventory) or {}, State.Get({ "character", "level" })) do
 			if junk.on then
 				copy[`inv:{junk.key}`] = junk.item.uid
 			end
@@ -1004,7 +1004,7 @@ local function ShopWindow(scope: Scope, props: Props): Fusion.Child
 				if not use2(junkOpen) then
 					return {}
 				end
-				return ShopSell.junk(use2(inventory) or {})
+				return ShopSell.junk(use2(inventory) or {}, State.Get({ "character", "level" }))
 			end)
 			local tiles = s:Computed(function(use2): { number }
 				local out, seen = {}, {}

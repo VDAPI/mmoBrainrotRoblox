@@ -91,7 +91,8 @@ local function chipsOf(info: Info): ({ Chip }, { string })
 		table.insert(chips, { big = `+{info.stat}`, caption = Text.now("levelup.stat"), accent = false })
 		table.insert(details, Text.now("levelup.d.stat", { n = info.stat }))
 	end
-	if info.path > 0 then
+	-- (2026-12-28: no chip before the directions open: the window has nothing to spend it on yet)
+	if info.path > 0 and info.level >= Unlocks.levelOf("paths") then
 		local class = State.Get({ "character", "class" })
 		local soon = type(class) == "string" and not Paths.classHasPaths(class)
 		table.insert(chips, {

@@ -1589,6 +1589,7 @@ local function Minimap(scope: Scope, props: Props): Instance
 			local labels = if open
 				then MinimapWorld.labels(currentMap, root.Position.X, root.Position.Z, INNER / currentScale)
 				else {}
+			local placed: { Vector2 } = {}
 			for i, label in neighbourLabels do
 				local entry = labels[i]
 				local neighbour = if entry then Maps.get(entry.id) else nil
@@ -1601,6 +1602,14 @@ local function Minimap(scope: Scope, props: Props): Instance
 					end
 					local name = Text.now(neighbour.nameKey)
 					local at_ = Vector2.new(SIZE / 2, SIZE / 2) + unit * (INNER - LABEL_INSET)
+					for _, other in placed do
+						if math.abs(other.Y - at_.Y) < Theme.TextSize.Tiny + 6 then
+							label.Visible = false -- 2026-12-28: two names on one line covered each other; the nearer land stays
+						end
+					end
+					if label.Visible then
+						table.insert(placed, at_)
+					end
 					label.Position = UDim2.fromOffset(at_.X, at_.Y)
 					if unit.X > 0.4 then
 						label.AnchorPoint = Vector2.new(1, 0.5)

@@ -188,7 +188,9 @@ function EffectsController.Start()
 				end
 				-- audyt postac-okno P4: the server spent the points by the direction's plan (StatService.AutoAllocate);
 				-- the card then shows no stat chip and one short toast says where they went
-				local auto = CharacterPower.autoStats(State.Get({ "character", "autoStats" }), level)
+				local choice = State.Get({ "character", "autoStats" })
+				local before = if type(fromLevel) == "number" then fromLevel else level - 1
+				local auto = CharacterPower.autoStats(choice, level)
 				LevelUpCard.show({
 					level = level,
 					from = if type(fromLevel) == "number" then fromLevel else level - 1,
@@ -198,6 +200,9 @@ function EffectsController.Start()
 				})
 				if auto then
 					Toast.push(Text.now("toast.levelUpAuto", { level = level, stat = statPoints }), "success", 5)
+				elseif CharacterPower.autoStats(choice, before) then
+					-- 2026-12-28: the first level without the plan says so (the points just piled up)
+					Toast.push(Text.now("toast.levelUpManual", { level = level, stat = statPoints }), "info", 8)
 				end
 			end
 		end

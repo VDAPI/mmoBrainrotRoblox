@@ -210,6 +210,8 @@ T.describe("Tutorial: skip and the client", function()
 		local look = TutorialData.LOOK_DEGREES
 		T.expect(Tutorial.looked(look - 0.01)).toBe(false)
 		T.expect(Tutorial.looked(look)).toBe(true)
+		T.expect(Tutorial.looked(0, TutorialData.LOOK_STUDS - 0.01)).toBe(false)
+		T.expect(Tutorial.looked(0, TutorialData.LOOK_STUDS)).toBe(true)
 		local turned = Tutorial.turn(0, 20)
 		turned = Tutorial.turn(turned, -20) -- back again: still turning
 		T.expect(turned).toBe(40)

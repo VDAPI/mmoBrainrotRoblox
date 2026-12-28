@@ -26,9 +26,11 @@ local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local PhoneLayout = require(script.Parent.Parent.UI.PhoneLayout)
 local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
 local QuestZone = require(ReplicatedStorage.Shared.Logic.QuestZone)
 local QuestZoneState = require(script.Parent.Parent.UI.QuestZoneState)
+local Scale = require(script.Parent.Parent.UI.Scale)
 local State = require(script.Parent.Parent.UI.State)
 local Text = require(script.Parent.Parent.UI.Text)
 local Theme = require(script.Parent.Parent.UI.Theme)
@@ -219,6 +221,12 @@ local function rootPart(): BasePart?
 end
 
 -- The arrow at the screen's edge for a world point (hidden while the point is on screen).
+-- The HUD's right column (minimap, guide bar, tracker) on PC and a tablet: the arrow stays left of it.
+local COLUMN = 300 -- virtual px
+local function rightMargin(): number
+	return if Fusion.peek(PhoneLayout.Compact) then EDGE_MARGIN else COLUMN * Fusion.peek(Scale.Value) + EDGE / 2
+end
+
 local function edgeArrow(camera: Camera, at: Vector3, color: Color3?)
 	local edge = ensureScreen()
 	if not edge then
@@ -230,7 +238,7 @@ local function edgeArrow(camera: Camera, at: Vector3, color: Color3?)
 	end
 	local view = camera.ViewportSize
 	local projected = camera:WorldToViewportPoint(at)
-	local spot = GuidePointer.edge(projected.X, projected.Y, projected.Z, view.X, view.Y, EDGE_MARGIN)
+	local spot = GuidePointer.edge(projected.X, projected.Y, projected.Z, view.X, view.Y, EDGE_MARGIN, rightMargin())
 	edge.Visible = not spot.onScreen
 	if not spot.onScreen then
 		edge.Position = UDim2.fromOffset(spot.x, spot.y)

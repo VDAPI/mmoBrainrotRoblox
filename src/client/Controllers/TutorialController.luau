@@ -228,7 +228,7 @@ local function watchClientSteps(state: Tutorial.State)
 			end
 			lastYaw = yaw
 		end
-		if Tutorial.moved(walked) and Tutorial.looked(turned) then
+		if Tutorial.moved(walked) and Tutorial.looked(turned, walked) then
 			report("move")
 		end
 	end

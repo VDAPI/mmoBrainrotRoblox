@@ -510,9 +510,9 @@ function Tutorial.turn(turned: number, delta: number): number
 	return turned + d
 end
 
--- Whether the camera turned far enough (Tutorial.turn) for the "move" step.
-function Tutorial.looked(turned: number): boolean
-	return turned >= TutorialData.LOOK_DEGREES
+-- Whether the camera turned far enough (Tutorial.turn) for the "move" step, or the character `walked` long without it.
+function Tutorial.looked(turned: number, walked: number?): boolean
+	return turned >= TutorialData.LOOK_DEGREES or (walked or 0) >= TutorialData.LOOK_STUDS
 end
 
 return Tutorial
