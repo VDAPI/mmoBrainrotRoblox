@@ -5,7 +5,8 @@
   import { onMount } from "svelte";
   import ItemIcon from "../components/ItemIcon.svelte";
   import ItemTooltip from "../components/ItemTooltip.svelte";
-  import { highlight } from "../lib/search";
+  import { highlight, titleMatches } from "../lib/search";
+  import type { PaletteEntry } from "../lib/palette";
   import type { TooltipData } from "../lib/item-model";
 
   interface Labels {
@@ -56,7 +57,13 @@
     color?: string;
     rarity?: string;
     tooltip?: TooltipData;
+    pic?: string;
   }
+
+  // the search tab a palette entry belongs to
+  const TAB: Record<string, string> = { item: "item", monster: "monster", boss: "monster", map: "region", area: "region", cave: "region", quest: "quest", skill: "skill", class: "skill", guide: "guide", mechanic: "guide" };
+  const SYMBOL: Record<string, string> = { item: "◆", monster: "☠", region: "⌂", quest: "!", skill: "✦", guide: "§" };
+  let names: PaletteEntry[] = [];
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let pagefind: any = null;
@@ -93,6 +100,8 @@
       total = 0;
       return;
     }
+    const path = (url: string) => new URL(url, location.origin).pathname + (url.includes("?") ? new URL(url, location.origin).search : "");
+    const byHref = new Map(names.filter((e) => e.h).map((e) => [path(e.h!), e]));
     const all = await pagefind.search(query);
     // totalFilters: counts of every type for the phrase (filters is empty without an active filter).
     const typeCounts: Record<string, number> = all?.totalFilters?.type ?? all?.filters?.type ?? {};
@@ -101,7 +110,7 @@
     const search = tab ? await pagefind.search(query, { filters: { type: tab } }) : all;
     const data = await Promise.all((search?.results ?? []).slice(0, 30).map((r: { data: () => Promise<unknown> }) => r.data()));
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    rows = data.map((d: any): Row => {
+    const found = data.map((d: any): Row => {
       const meta = d.meta ?? {};
       let tooltip: TooltipData | undefined;
       if (meta.tooltip) {
@@ -122,8 +131,15 @@
         color: meta.color,
         rarity: meta.rarity,
         tooltip,
+        pic: byHref.get(path(d.url))?.i,
       };
     });
+    // the names first (a whole word before a part of one), then the pages that only mention the words
+    const byName = titleMatches(names.filter((e) => e.h && (!tab || TAB[e.t] === tab)), query).slice(0, 30);
+    const have = new Map(found.map((r) => [path(r.url), r]));
+    const top = byName.map((e): Row => have.get(path(e.h!)) ?? { url: e.h!, title: e.n, type: TAB[e.t] ?? "guide", meta: e.m, excerpt: "", pending: false, rarity: e.r, pic: e.i });
+    const shown = new Set(top.map((r) => path(r.url)));
+    rows = [...top, ...found.filter((r) => !shown.has(path(r.url)))].slice(0, 40);
   }
 
   function schedule() {
@@ -142,6 +158,11 @@
     tab = params.get("t");
     status = "loading";
     try {
+      names = (await (await fetch(`/${lang}/palette.json`)).json()) as PaletteEntry[];
+    } catch {
+      names = [];
+    }
+    try {
       const path = "/pagefind/pagefind.js";
       pagefind = await import(/* @vite-ignore */ path);
       await pagefind.options?.({ excerptLength: 18 });
@@ -154,7 +175,7 @@
     run();
   });
 
-  const best = $derived(rows.find((r) => r.tooltip));
+  const best = $derived(rows[0]?.tooltip ? rows[0] : undefined);
   const visibleTabs = $derived(TYPES.filter((type) => (counts[type] ?? 0) > 0));
 </script>
 
@@ -188,7 +209,7 @@
   </div>
 {/if}
 
-<div class="layout">
+<div class="layout" class:wide={!best}>
   <div class="results">
     {#if query.trim() === ""}
       <div class="vw-empty">
@@ -217,9 +238,11 @@
         {#each rows as row (row.url)}
           <li class="row">
             {#if row.glyph}
-              <ItemIcon glyph={row.glyph} color={row.color ?? "#C9CED6"} rarity={row.rarity ?? null} size={48} src={row.tooltip?.icon ?? null} />
+              <ItemIcon glyph={row.glyph} color={row.color ?? "#C9CED6"} rarity={row.rarity ?? null} size={64} src={row.tooltip?.icon ?? null} />
+            {:else if row.pic}
+              <img class="pic" class:thing={row.type === "item"} src={row.pic} alt="" width="64" height="64" loading="lazy" decoding="async" />
             {:else}
-              <span class="mark vw-ph" style={`--c: ${COLORS[row.type] ?? "var(--vw-border)"}`} aria-hidden="true"></span>
+              <span class="mark" style={`--c: ${COLORS[row.type] ?? "var(--vw-border)"}`} aria-hidden="true">{SYMBOL[row.type] ?? "§"}</span>
             {/if}
             <div class="body">
               <div class="top">
@@ -238,7 +261,7 @@
               {/if}
               <!-- Pagefind excerpts are escaped text with <mark> tags. -->
               <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-              <p class="excerpt">{@html row.excerpt}</p>
+              {#if row.type === "guide"}<p class="excerpt">{@html row.excerpt}</p>{/if}
             </div>
           </li>
         {/each}
@@ -266,10 +289,13 @@
   .tabs button[aria-selected="true"] .count { background: var(--vw-gold-bright); color: var(--vw-text-on-gold); }
   /* S44: results load after the page; the reserved height keeps the footer from jumping (CLS) */
   .layout { display: grid; grid-template-columns: 1fr 380px; gap: 48px; margin-top: 24px; min-height: 100vh; }
+  .layout.wide { grid-template-columns: minmax(0, 1fr); }
   .summary { margin: 0 0 8px; font-size: 15px; color: var(--vw-text-muted); }
   .list { list-style: none; margin: 0; padding: 0; }
-  .row { display: flex; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--vw-border-subtle); }
-  .mark { width: 48px; height: 48px; flex-shrink: 0; border: 1px solid var(--c); }
+  .row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--vw-border-subtle); }
+  .mark { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; flex-shrink: 0; border: 1px solid var(--c); color: var(--c); background: #14161B; font-size: 24px; }
+  .pic { width: 64px; height: 64px; flex-shrink: 0; object-fit: cover; border: 1px solid var(--vw-border); background: #14161B; }
+  .pic.thing { object-fit: contain; }
   .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .top { display: flex; align-items: center; gap: 10px; }
   .badge { padding: 2px 6px; border: 1px solid var(--c); color: var(--c); font: 800 12px/1.2 var(--vw-font-ui); letter-spacing: .14em; text-transform: uppercase; }
@@ -295,7 +321,7 @@
     .tabs button { min-height: 40px; border: 1px solid var(--vw-border); background: var(--vw-panel); font-size: 15px; }
     .tabs button[aria-selected="true"] { background: var(--vw-gold-bright); color: var(--vw-text-on-gold); border-color: var(--vw-gold-bright); }
     .row { padding: 14px 0; gap: 12px; }
-    .row :global(.vw-item-icon), .mark { width: 40px !important; height: 40px !important; }
+    .row :global(.vw-item-icon), .mark, .pic { width: 48px !important; height: 48px !important; }
     .top { gap: 0; }
     .badge { border: 0; padding: 0; font-size: 11px; }
     .top .meta { display: none; }

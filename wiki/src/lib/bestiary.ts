@@ -205,6 +205,7 @@ export function regionTree(lang: Lang): { id: string; name: string; zone: string
   const caves = load("caves").caves;
   const regions: string[] = [];
   for (const c of caves) if (!regions.includes(c.region)) regions.push(c.region);
+  for (const m of load("maps").maps) if (m.kind === "region" && !regions.includes(m.id)) regions.push(m.id); // a region without caves
   for (const r of regions) {
     const map = getMap(r);
     if (!map) continue;

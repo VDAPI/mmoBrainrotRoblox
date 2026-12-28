@@ -1,14 +1,13 @@
 ---
-// Boss header (.vw-boss): picture, badges, name, HP bar with phase thresholds (S134: one HP for every party, the player
-// chips 1–5 of S39 are gone), phase tabs "Phase 1 · 100–70%" with the phase
-// shout (and the -p2 / -p3 render when it exists) and the mechanics of each phase: attacks with their telegraph,
+// Boss header (.vw-boss): picture, badges, name, the HP alone with phase thresholds, phase tabs "Phase 1 · 100–70%" with the phase
+// shout (and the -p2 / -p3 render when it exists) and the mechanics of each phase: attacks (what to do, the numbers behind "More") with their telegraph,
 // summons, shield, haste, enrage and `notes` (script mechanics from src/content/bosses). Without JS every phase panel
 // is shown one under another. Behaviour: src/scripts/boss.ts. WIKI-3: also a world boss (bosses.json `world`).
 import type { Boss, WorldBoss } from "../data/types";
-import { getMap, getMonster } from "../lib/data";
+import { getMap, getMonster, load } from "../lib/data";
 import { formatDuration, formatNumber } from "../lib/format";
 import { name, t } from "../lib/i18n";
-import { attackText, shapeText } from "../lib/monster";
+import { attackAdvice, attackText, shapeText } from "../lib/monster";
 import { monsterHref } from "../lib/bestiary";
 import { renderFiles } from "../lib/renders";
 import type { Lang } from "../i18n/routes";
@@ -26,7 +25,22 @@ interface Props {
 }
 const { boss, lang, notes = [], heading = "h2" } = Astro.props;
 const Heading = heading;
-const scale = boss.stats;
+// the HP the fight really has: a dungeon boss by the party (alone in the bar, the rest in the facts), a world boss full
+const party = "party" in boss ? boss.party : null;
+const hp = party ? party[0].hp : boss.stats.hp;
+const facts: [string, string][] = "party" in boss
+  ? [
+      [t(lang, "boss.required"), t(lang, "level", { level: boss.requiredLevel })],
+      [t(lang, "boss.fact.party"), `${formatNumber(Math.min(...boss.party.slice(1).map((p) => p.hp)), lang)}–${formatNumber(Math.max(...boss.party.slice(1).map((p) => p.hp)), lang)}`],
+      [t(lang, "boss.fact.enrage"), formatDuration(boss.enrageAfter, lang)],
+      [t(lang, "boss.fact.runs"), t(lang, "boss.fact.runsText", { n: load("bosses").dailyRuns })],
+    ]
+  : [
+      [t(lang, "worldboss.minLevel"), t(lang, "level", { level: boss.minLevel })],
+      [t(lang, "worldboss.times"), boss.schedule.times.join(", ")],
+      [t(lang, "boss.fact.enrage"), formatDuration(boss.enrageAfter, lang)],
+      [t(lang, "worldboss.players"), `${boss.players[0]}–${boss.players[boss.players.length - 1]}`],
+    ];
 const world = "map" in boss;
 const dungeon = getMap("map" in boss ? boss.map : boss.dungeon);
 const bounds = [1, ...boss.phases, 0];
@@ -39,7 +53,7 @@ const phases = boss.phases.map((_, i) => i).concat(boss.phases.length).map((i) =
 }));
 const base = renderFiles().has(`${boss.id}.webp`) ? `/img/mobs/${boss.id}.webp` : null;
 
-type Mech = { type: "area" | "leap" | "summon" | "zone" | "buff" | "kill"; title: string; text: string; shape?: Record<string, unknown>; href?: string };
+type Mech = { type: "area" | "leap" | "summon" | "zone" | "buff" | "kill"; title: string; text: string; more?: string; shape?: Record<string, unknown>; href?: string };
 function mechanics(phase: number): Mech[] {
   const out: Mech[] = [];
   for (const a of boss.attacks.filter((x) => x.phases.includes(phase))) {
@@ -47,19 +61,20 @@ function mechanics(phase: number): Mech[] {
     out.push({
       type: a.leap ? "leap" : "area",
       title: name(a.name, lang) || a.id,
-      // S134: a big blow to dodge and the party mechanics carry their rule from the game's texts
-      text: a.mechanicText ? `${attackText(a, lang, boss.damageKind)} ${name(a.mechanicText, lang)}` : attackText(a, lang, boss.damageKind),
+      // what to do first, the numbers behind "More"
+      text: attackAdvice(a, lang),
+      more: attackText(a, lang, boss.damageKind),
       // S134: a channel has no area (it hits everyone unless broken)
       shape: a.mechanic === "channel" ? undefined : { shape: a.shape, radius: a.radius, inner: a.inner, angle: a.angle, length: a.length, width: a.width, origin, label: t(lang, "telegraph.label", { shape: shapeText(a, origin, lang) }) },
     });
   }
   for (const s of boss.summons.filter((x) => x.phase === phase)) {
     const m = getMonster(s.monster);
-    const mName = name(m?.variants.normal?.name ?? m?.name, lang) || s.monster;
+    const mName = (s.name && name(s.name, lang)) || name(m?.variants.normal?.name ?? m?.name, lang) || s.monster;
     out.push({
       type: "summon",
       title: mName,
-      text: t(lang, "boss.summonText", { count: s.count, name: mName, level: s.level, every: s.every ? t(lang, "boss.summonEvery", { every: formatNumber(s.every, lang) }) : "" }),
+      text: t(lang, "boss.summonText", { count: s.byParty?.[0] && s.byParty[0] !== s.count ? t(lang, "boss.summonSolo", { count: s.count, solo: s.byParty[0] }) : `${s.count}×`, name: mName, level: s.level, every: s.every ? t(lang, "boss.summonEvery", { every: formatNumber(s.every, lang) }) : "" }),
       href: monsterHref(lang, s.monster),
     });
     if (s.shield) out.push({ type: "zone", title: t(lang, "boss.type.zone"), text: t(lang, "boss.shieldText") });
@@ -83,10 +98,11 @@ function mechanics(phase: number): Mech[] {
     </div>
     <Heading class="name">{name(boss.name, lang)}</Heading>
     <div class="hp">
-      <div>
-        <Bar value={scale.hp} max={scale.hp} lang={lang} />
+      <p class="hplabel">{t(lang, party ? "boss.hpSolo" : "boss.hpFull")}</p>
+      <div class="hpbar">
+        <Bar value={hp} max={hp} lang={lang} label={formatNumber(hp, lang)} />
+        {boss.phases.map((p) => <span class="mark" style={`left: ${p * 100}%`} aria-hidden="true"></span>)}
       </div>
-      {boss.phases.map((p) => <span class="mark" style={`left: ${p * 100}%`} aria-hidden="true"></span>)}
     </div>
     <div class="vw-boss__phases tabs" role="tablist" aria-label={t(lang, "boss.mechanics", { n: "" }).trim()}>
       {phases.map((p, i) => (
@@ -96,6 +112,9 @@ function mechanics(phase: number): Mech[] {
         </button>
       ))}
     </div>
+    <dl class="facts">
+      {facts.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
   </div>
   <div class="panels">
     {phases.map((p, i) => (
@@ -109,16 +128,7 @@ function mechanics(phase: number): Mech[] {
                 <span class="type">{t(lang, `boss.type.${m.type}`)}</span>
                 {m.href ? <a class="mname" href={m.href}>{m.title}</a> : <span class="mname">{m.title}</span>}
                 <p class="mtext">{m.text}</p>
-              </div>
-            </li>
-          ))}
-          {notes.filter((note) => note.phase === p.n).map((note) => (
-            <li class="mech type-zone note">
-              <span class="mark-icon" aria-hidden="true">!</span>
-              <div>
-                <span class="type">{t(lang, "boss.note")}</span>
-                <span class="mname">{note.title}</span>
-                <div class="mtext" set:html={note.html} />
+                {m.more && <details class="more"><summary>{t(lang, "boss.more")}</summary><p>{m.more}</p></details>}
               </div>
             </li>
           ))}
@@ -130,6 +140,16 @@ function mechanics(phase: number): Mech[] {
               <p class="mtext">{t(lang, "boss.enrageText", { time: formatDuration(boss.enrageAfter, lang), mul: formatNumber(boss.enrageDamage, lang) })}</p>
             </div>
           </li>
+          {notes.filter((note) => note.phase === p.n).map((note) => (
+            <li class="mech type-zone note">
+              <span class="mark-icon" aria-hidden="true">!</span>
+              <div>
+                <span class="type">{t(lang, "boss.note")}</span>
+                <span class="mname">{note.title}</span>
+                <div class="mtext" set:html={note.html} />
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
     ))}
@@ -141,7 +161,17 @@ function mechanics(phase: number): Mech[] {
   .body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; }
   .name { margin: 0; font: 700 72px/1 var(--vw-font-display); color: var(--vw-text); }
-  .hp { position: relative; max-width: 760px; }
+  .hp { max-width: 760px; }
+  .hplabel { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--vw-text-muted); }
+  .hpbar { position: relative; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: auto 0 0; border-top: 1px solid var(--vw-border); }
+  .facts > div { padding: 14px 14px 0 0; }
+  .facts dt { font-size: 13px; color: var(--vw-text-muted); }
+  .facts dd { margin: 4px 0 0; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  @media (min-width: 1024px) { .note { grid-column: span 2; } }
+  .more { margin-top: 6px; font-size: 14px; color: var(--vw-text-muted); }
+  .more summary { cursor: pointer; min-height: 24px; font-weight: 800; color: var(--vw-gold); }
+  .more p { margin: 4px 0 0; line-height: 1.45; }
   .hp :global(.vw-bar) { height: 28px; }
   .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--vw-gold-bright); box-shadow: 0 0 6px var(--vw-gold-bright); }
   .tabs { margin-top: 4px; }
@@ -172,5 +202,6 @@ function mechanics(phase: number): Mech[] {
     .tabs { grid-auto-flow: row; }
     .vw-phase { flex-direction: row; justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
     .mechs { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

@@ -1,10 +1,11 @@
 ---
-// Home page (S36, Glowna-desktop / Glowna-mobile): hero with the search field and a beam of light over a real item,
+// Home page (S36, Glowna-desktop / Glowna-mobile): hero with the search field, the boss and one of its items,
 // wiki sections, monster and legendary item of the week, latest changes, the three world zones.
 import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Bar from "../../components/Bar.astro";
+import ItemIcon from "../../components/ItemIcon.svelte";
 import ItemTooltip from "../../components/ItemTooltip.svelte";
 import Label from "../../components/Label.astro";
 import MonsterImage from "../../components/MonsterImage.astro";
@@ -13,8 +14,10 @@ import ZoneBadge from "../../components/ZoneBadge.astro";
 import { href, LANGS, type Lang, type RouteKey } from "../../i18n/routes";
 import { getMap, items, load, meta, monsters, rarities, rarityOf } from "../../lib/data";
 import { isoWeek, pickFeaturedItem, pickHeroBoss, pickMonsterOfWeek, pickWeeklyLegendary } from "../../lib/featured";
-import { formatDate, formatDuration, formatNumber } from "../../lib/format";
+import { formatDate, formatNumber } from "../../lib/format";
+import { iconFor } from "../../lib/icons";
 import { name, t } from "../../lib/i18n";
+import { durationRange } from "../../lib/monster";
 import { renderSrc } from "../../lib/renders";
 import { searchHref, sectionHref } from "../../lib/sections";
 import { tooltipData } from "../../lib/tooltip";
@@ -26,7 +29,7 @@ const week = isoWeek(new Date()).key;
 const allItems = items();
 const hero = pickFeaturedItem(allItems, rarities());
 const heroRarity = hero ? rarityOf(hero.rarities[0]) : undefined;
-// S38: the boss that drops the hero item (else the highest level) stands behind the beam, facing the title.
+// S38: the boss that drops the hero item (else the highest level) stands on the right, facing the title.
 const heroBoss = pickHeroBoss(load("bosses").bosses, hero);
 const heroBossSrc = heroBoss ? renderSrc(heroBoss.id, "boss", "hero") : null;
 const heroHref = hero ? (sectionHref(lang, "items", hero.id) ?? searchHref(lang, name(hero.name, lang))) : null;
@@ -98,15 +101,15 @@ const dataDate = formatDate(meta().dataDate, lang);
         {highestRegion && <a class="vw-chip" href={sectionHref(lang, "regions", highestRegion.id) ?? searchHref(lang, name(highestRegion.name, lang))}>{name(highestRegion.name, lang)}</a>}
       </div>
     </div>
-    {hero && heroRarity && (
-      <div class="beam-wrap" aria-hidden="false">
-        <div class="vw-beam beam" aria-hidden="true"><span class="core"></span><span class="glow"></span></div>
-        <div class="pool" aria-hidden="true"></div>
-        <div class="beam-label">
+    {hero && heroRarity && heroHref && (
+      <a class="hero-drop" href={heroHref}>
+        <ItemIcon glyph={hero.glyph} color={hero.color} rarity={heroRarity.key} size={52} src={iconFor(hero.id)} />
+        <span>
           <span class="vw-label" style={`color: var(--vw-r-${heroRarity.key}-text)`}>{name(heroRarity.name, lang)}</span>
-          {heroHref && <a href={heroHref}>{name(hero.name, lang)}</a>}
-        </div>
-      </div>
+          <strong>{name(hero.name, lang)}</strong>
+          {heroBoss && <span class="from">{t(lang, "home.dropsFrom", { boss: name(heroBoss.name, lang) })}</span>}
+        </span>
+      </a>
     )}
   </section>
 
@@ -150,7 +153,7 @@ const dataDate = formatDate(meta().dataDate, lang);
             <dl class="vw-only-desktop mw-grid">
               <div><dt>{t(lang, "home.damage")}</dt><dd>{formatNumber(eliteLevel.dmgMin, lang)}–{formatNumber(eliteLevel.dmgMax, lang)}</dd></div>
               {eliteSpawn ? (
-                <div><dt>{t(lang, "home.respawn")}</dt><dd>{formatDuration(eliteSpawn.respawnMin, lang)}–{formatDuration(eliteSpawn.respawnMax, lang)}</dd></div>
+                <div><dt>{t(lang, "home.respawn")}</dt><dd>{durationRange(eliteSpawn.respawnMin, eliteSpawn.respawnMax, lang)}</dd></div>
               ) : (
                 <div><dt>{t(lang, "home.exp")}</dt><dd>{formatNumber(eliteLevel.exp, lang)}</dd></div>
               )}
@@ -198,9 +201,9 @@ const dataDate = formatDate(meta().dataDate, lang);
 
 <style>
   .hero { --c: var(--vw-gold-bright); position: relative; min-height: 600px; display: flex; align-items: center; overflow: hidden; border-bottom: 1px solid var(--vw-border); background: repeating-linear-gradient(135deg, var(--vw-panel) 0 14px, var(--vw-bg) 14px 28px); }
-  .hero__shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--vw-bg) 0%, color-mix(in srgb, var(--vw-bg) 70%, transparent) 55%, transparent 100%); pointer-events: none; }
-  .hero-boss { position: absolute; z-index: 0; bottom: 0; right: -20px; width: 540px; height: 540px; pointer-events: none; }
-  .hero-boss img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform: scaleX(-1); filter: brightness(.7) saturate(.9); -webkit-mask-image: linear-gradient(to top, transparent, #000 30%); mask-image: linear-gradient(to top, transparent, #000 30%); }
+  .hero__shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--vw-bg) 0%, color-mix(in srgb, var(--vw-bg) 70%, transparent) 45%, transparent 75%); pointer-events: none; }
+  .hero-boss { position: absolute; z-index: 0; bottom: 0; right: 40px; width: 600px; height: 600px; pointer-events: none; }
+  .hero-boss img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform: scaleX(-1); filter: brightness(.92); -webkit-mask-image: linear-gradient(to top, transparent, #000 30%); mask-image: linear-gradient(to top, transparent, #000 30%); }
   .hero-boss__glow { position: absolute; left: 10%; right: 10%; top: 25%; bottom: 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--aura, #D64A3E) 40%, transparent), transparent); filter: blur(30px); }
   .hero__text { position: relative; z-index: 3; max-width: 760px; padding: 96px 72px; }
   .kicker { font-size: 15px; margin: 0 0 18px; }
@@ -212,14 +215,11 @@ const dataDate = formatDate(meta().dataDate, lang);
   .search .vw-btn { height: 100%; min-width: 120px; letter-spacing: .14em; }
   .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
   .chips .vw-chip:hover { text-decoration: none; }
-  .beam-wrap { position: absolute; z-index: 2; top: 0; bottom: 0; right: 400px; width: 0; }
-  .beam { position: absolute; left: -60px; width: 120px; top: 40px; bottom: 90px; }
-  .beam .glow { position: absolute; inset: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--c) 70%, transparent) 70%, var(--c)); filter: blur(22px); opacity: .85; }
-  .beam .core { position: absolute; left: 50%; top: 10%; bottom: 0; width: 8px; transform: translateX(-50%); background: linear-gradient(transparent, #fff 50%, #fff); filter: blur(2px); z-index: 1; }
-  .pool { position: absolute; left: -130px; width: 260px; bottom: 60px; height: 60px; border-radius: 50%; background: radial-gradient(color-mix(in srgb, var(--c) 70%, transparent), transparent 70%); filter: blur(8px); }
-  .beam-label { position: absolute; bottom: 150px; left: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; white-space: nowrap; z-index: 3; }
-  .beam-label .vw-label { margin: 0; }
-  .beam-label a { font: 800 19px/1.2 var(--vw-font-ui); color: var(--vw-text); text-shadow: 0 2px 8px #000; }
+  .hero-drop { position: absolute; z-index: 3; right: 72px; bottom: 40px; display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; background: color-mix(in srgb, var(--vw-bg) 88%, transparent); border: 1px solid var(--vw-border); border-left: 3px solid var(--c); color: var(--vw-text); }
+  .hero-drop:hover { border-color: var(--c); text-decoration: none; }
+  .hero-drop > span { display: flex; flex-direction: column; gap: 3px; }
+  .hero-drop strong { font-size: 18px; }
+  .hero-drop .from { font-size: 14px; color: var(--vw-text-muted); }
   .page { padding-top: 72px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 72px; background: radial-gradient(ellipse at 50% 100%, rgba(214, 120, 46, .08), transparent 60%); }
   .sections { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .section-card { display: flex; align-items: center; gap: 18px; min-height: 96px; padding: 16px; background: var(--vw-metal-gradient); border: 1px solid var(--vw-border); box-shadow: var(--vw-elev-1); color: var(--vw-text); }
@@ -260,13 +260,12 @@ const dataDate = formatDate(meta().dataDate, lang);
   @media (max-width: 1279px) {
     .row3 { grid-template-columns: 1fr 400px; }
     .changes { grid-column: 1 / -1; }
-    .beam-wrap { right: 200px; }
-    .hero-boss { right: -200px; }
+    .hero-boss { right: -160px; }
   }
   @media (max-width: 1023px) {
     .hero { min-height: 440px; align-items: flex-end; }
-    .hero__shade { background: linear-gradient(transparent 30%, var(--vw-bg) 95%); }
-    .hero-boss { right: auto; left: 50%; bottom: auto; top: 8px; width: 280px; height: 280px; transform: translateX(-50%); opacity: .55; }
+    .hero__shade { background: linear-gradient(transparent 45%, var(--vw-bg) 80%); }
+    .hero-boss { right: auto; left: 50%; bottom: auto; top: 8px; width: 290px; height: 290px; transform: translateX(-50%); }
     .hero-boss__glow { filter: blur(18px); }
     .hero__text { padding: 0 16px 24px; width: 100%; }
     .kicker { font-size: 12px; margin-bottom: 10px; }
@@ -274,10 +273,7 @@ const dataDate = formatDate(meta().dataDate, lang);
     .title { margin-bottom: 18px; }
     .search { height: 52px; }
     .search .vw-btn { min-width: 88px; }
-    .beam-wrap { right: auto; left: 50%; }
-    .beam { top: 0; bottom: auto; height: 260px; }
-    .pool { bottom: auto; top: 220px; }
-    .beam-label { display: none; }
+    .hero-drop { display: none; }
     .page { padding: 24px 16px 32px; gap: 32px; }
     .sections { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .section-card { min-height: 60px; padding: 10px; gap: 14px; }
@@ -287,8 +283,9 @@ const dataDate = formatDate(meta().dataDate, lang);
     .section-desc { display: none; }
     .section-title .vw-soon__tag { display: none; }
     .section-title { min-width: 0; overflow-wrap: anywhere; }
-    .row3 { display: flex; flex-direction: column; gap: 32px; }
+    .row3 { display: flex; flex-direction: column; align-items: stretch; gap: 32px; }
     .item-week { order: 1; }
+    .item-week :global(.vw-tooltip) { width: 100%; max-width: none; }
     .monster-week { order: 2; }
     .changes { order: 3; }
     .mw-card { padding: 12px; }

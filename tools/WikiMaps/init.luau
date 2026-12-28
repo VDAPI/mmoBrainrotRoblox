@@ -1,11 +1,11 @@
 --!strict
 -- Wiki map SVGs (S37, docs/WIKI.md): build(opts) -> { files = { [name]: svg }, stats } for the city, the four
 -- regions, the twelve caves and the world overview, drawn from the same shared data as the game's map (Data/Areas,
--- Data/Maps, Data/Portals, Data/Npcs, Data/Spawns, Logic/TownSketch, Logic/CavePlan, Logic/AreaSpawns). Pure: the CLI
+-- Data/Maps, Data/Portals, Data/Npcs, Data/Spawns, Logic/CavePlan, Logic/AreaSpawns). Pure: the CLI
 -- tools/wikimap.luau writes the files, tests/wikimap.spec.luau checks them.
 --
 -- Every file: viewBox in map studs (x right, z down = north up like the game), layers <g id="layer-…"> in a fixed
--- order, interactive elements with id + data-id (area-, cave-, portal-, npc-, group-, boss-, node-, link-), label
+-- order, interactive elements with id + data-id (area-, cave-, portal-, npc-, group-, boss-, node-), label
 -- pairs <text lang="pl|en"> with level-of-detail classes lod-1..3, markers in screen pixels scaled by --k.
 
 local Areas = require("../src/shared/Data/Areas")
@@ -18,6 +18,8 @@ local MapRelief = require("../src/shared/Logic/MapRelief")
 local MapRim = require("../src/shared/Logic/MapRim")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
 local WorldGen = require("../src/shared/Logic/WorldGen")
+local WorldLayout = require("../src/shared/Data/WorldLayout")
+local WorldPicture = require("../src/shared/Data/WorldPicture")
 local Monsters = require("../src/shared/Data/Monsters")
 local Names = require("./WikiData/Names")
 local Npcs = require("../src/shared/Data/Npcs")
@@ -25,14 +27,13 @@ local Places = require("./WikiData/Places")
 local Portals = require("../src/shared/Data/Portals")
 local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Svg = require("@self/Svg")
-local TownSketch = require("../src/shared/Logic/TownSketch")
 local Visibility = require("./WikiData/Visibility")
 local World = require("./WikiData/World")
 
 local WikiMap = {}
 
 WikiMap.OUT_DIR = "wiki/public/img/maps"
-WikiMap.WORLD = { w = 1600, h = 950, margin = 0.08 }
+WikiMap.WORLD = { w = 2048, h = 2560 } -- the painted picture: 4 studs a unit (Data/WorldPicture.FRAME)
 -- Size budgets in bytes (docs/WIKI.md, S37).
 WikiMap.BUDGET = { region = 120000, city = 150000, cave = 60000, world = 60000 }
 -- Default on-screen width the --k fallback assumes (a file opened on its own).
@@ -584,9 +585,21 @@ local function city(ctx: Ctx): string
 	local map = ctx.maps.city
 	local sx, sz = map.size.x, map.size.z
 	local out = header(sx, sz, -sx / 2, -sz / 2, "city", sx / WikiMap.VIEW_PX, map.name)
-	table.insert(out, background(ctx, map))
-	table.insert(out, layer("sketch", sketchShapes(ctx, TownSketch.shapes())))
-	table.insert(out, shade(map))
+	-- 2026-12-28: the city as the game's painted map shows it (public/img/maps/city-painted.webp, docs/WIKI.md) instead
+	-- of the flat town sketch
+	table.insert(
+		out,
+		background(ctx, map, {
+			Svg.el("image", {
+				{ "class", "m-painted" },
+				{ "href", `{WikiMap.RELIEF.dir}/city-painted.webp` },
+				{ "x", Svg.n(-sx / 2) },
+				{ "y", Svg.n(-sz / 2) },
+				{ "width", Svg.n(sx) },
+				{ "height", Svg.n(sz) },
+			}),
+		})
+	)
 	table.insert(out, layer("areas", {}))
 	table.insert(out, layer("portals", portalMarkers(ctx, "city")))
 	table.insert(out, layer("npcs", npcMarkers("city")))
@@ -754,35 +767,42 @@ end
 
 -- World -----------------------------------------------------------------------------------------------------------
 
--- Bounds of the world map positions (Maps.worldMap, 0..1); the overview stretches them to the whole canvas
--- (docs/WIKI.md "Decyzje", S37: the game's positions only use the middle of the square).
-local bounds: { x1: number, y1: number, x2: number, y2: number }? = nil
-
-function WikiMap.setBounds(maps: { [string]: any })
-	local b = { x1 = math.huge, y1 = math.huge, x2 = -math.huge, y2 = -math.huge }
-	for _, m in maps do
-		local p = m.worldMap
-		if p.x ~= 0 or p.y ~= 0 then
-			b.x1, b.y1 = math.min(b.x1, p.x), math.min(b.y1, p.y)
-			b.x2, b.y2 = math.max(b.x2, p.x), math.max(b.y2, p.y)
-		end
-	end
-	bounds = b
+-- 2026-12-28: the overview lies on the game's painted map of the one world (tools/worldmap, the picture of the map
+-- window; wiki/public/img/maps/world-painted.webp): every marker stands where the place is in the world.
+function WikiMap.worldPos(mapId: string, x: number, z: number): (number, number)
+	local W, frame = WikiMap.WORLD, WorldPicture.FRAME
+	local offset = WorldLayout.offset(mapId) or { x = 0, z = 0 }
+	return (offset.x + x - frame.x) / frame.w * W.w, (offset.z + z - frame.z) / frame.h * W.h
 end
 
-function WikiMap.worldPos(pos: { x: number, y: number }): (number, number)
-	local W = WikiMap.WORLD
-	local b = bounds or { x1 = 0, y1 = 0, x2 = 1, y2 = 1 }
-	local u = (pos.x - b.x1) / math.max(1e-6, b.x2 - b.x1)
-	local v = (pos.y - b.y1) / math.max(1e-6, b.y2 - b.y1)
-	return W.w * W.margin + u * W.w * (1 - 2 * W.margin), W.h * W.margin + v * W.h * (1 - 2 * W.margin)
+-- The names of the lands stand clear of each other and of the cave mouths (studs from the map's middle).
+local NAME_SHIFT: { [string]: { x: number, z: number } } = {
+	city = { x = 0, z = -100 },
+	meadows = { x = -250, z = 1000 },
+	duskwood = { x = -900, z = 300 },
+	ashen = { x = 600, z = 750 },
+	frostpeak = { x = -800, z = 150 },
+}
+
+-- Where a map of the overview stands: the middle of a region or the city, a cave at its entrance on the region's land.
+local function worldPlace(m: any): (number, number)
+	if m.kind == "cave" then
+		for region, data in Areas.byMap do
+			for _, e in data.caves do
+				if e.cave == m.id then
+					return WikiMap.worldPos(region, e.x, e.z)
+				end
+			end
+		end
+	end
+	local shift = NAME_SHIFT[m.id] or { x = 0, z = 0 }
+	return WikiMap.worldPos(m.id, shift.x, shift.z)
 end
 
 local ZONE_GLOW = { green = "#5FCF6B", yellow = "#E8C25A", red = "#E0503F" }
 
 local function world(ctx: Ctx): string
 	local W = WikiMap.WORLD
-	WikiMap.setBounds(ctx.maps)
 	local out = header(W.w, W.h, 0, 0, "world", 1, { pl = "Mapa świata", en = "World map" })
 	local defs = {}
 	for _, zone in { "green", "yellow", "red" } do
@@ -802,6 +822,14 @@ local function world(ctx: Ctx): string
 				"rect",
 				{ { "class", "m-wbg" }, { "x", "0" }, { "y", "0" }, { "width", Svg.n(W.w) }, { "height", Svg.n(W.h) } }
 			),
+			Svg.el("image", {
+				{ "class", "m-painted" },
+				{ "href", "/img/maps/world-painted.webp" },
+				{ "x", "0" },
+				{ "y", "0" },
+				{ "width", Svg.n(W.w) },
+				{ "height", Svg.n(W.h) },
+			}),
 		})
 	)
 	local ids = {}
@@ -811,11 +839,14 @@ local function world(ctx: Ctx): string
 			table.insert(ids, id)
 		end
 	end
-	-- zone glows
+	-- zone glows of the city and the caves (the regions are all yellow: a glow over the whole picture says nothing)
 	local glows = {}
 	for _, id in ids do
 		local m = ctx.maps[id]
-		local x, y = WikiMap.worldPos(m.worldMap)
+		if m.kind == "region" then
+			continue
+		end
+		local x, y = worldPlace(m)
 		local r = if m.kind == "cave" then 60 else 170
 		table.insert(
 			glows,
@@ -830,30 +861,6 @@ local function world(ctx: Ctx): string
 		)
 	end
 	table.insert(out, layer("zones", glows))
-	-- links (each pair once)
-	local links, seen = {}, {}
-	for _, id in ids do
-		for _, other in ctx.maps[id].links do
-			local a, b = if id < other then id else other, if id < other then other else id
-			local key = `{a}--{b}`
-			local ma, mb = ctx.maps[a], ctx.maps[b]
-			if not seen[key] and ma and mb and table.find(ids, a) and table.find(ids, b) then
-				seen[key] = true
-				local ax, ay = WikiMap.worldPos(ma.worldMap)
-				local bx, by = WikiMap.worldPos(mb.worldMap)
-				table.insert(
-					links,
-					Svg.el("path", {
-						{ "id", `link-{key}` },
-						{ "data-id", key },
-						{ "class", "m-link" },
-						{ "d", `M{Svg.n(ax)} {Svg.n(ay)}L{Svg.n(bx)} {Svg.n(by)}` },
-					})
-				)
-			end
-		end
-	end
-	table.insert(out, layer("links", links))
 	-- nodes: regions and the city as plates, caves as diamonds on top of them; bosses next to the cave with the gate
 	local nodes, bosses = {}, {}
 	local ordered = table.clone(ids)
@@ -866,7 +873,7 @@ local function world(ctx: Ctx): string
 	end)
 	for _, id in ordered do
 		local m = ctx.maps[id]
-		local x, y = WikiMap.worldPos(m.worldMap)
+		local x, y = worldPlace(m)
 		local lv = levels(m.minLevel, m.maxLevel)
 		if m.kind == "cave" then
 			table.insert(
@@ -894,7 +901,7 @@ local function world(ctx: Ctx): string
 							id = `boss-{boss.id}`,
 							dataId = boss.id,
 							x = x,
-							z = y + 34,
+							z = y + 70,
 							cls = "m-boss",
 							shape = "diamond",
 							r = 9,
@@ -928,7 +935,7 @@ local function world(ctx: Ctx): string
 							{ "height", "46" },
 						}),
 						Svg.label(name, "m-node-name", 0, 2),
-						Svg.label({ pl = `◆ Poz. {lv}`, en = `◆ Lv. {lv}` }, "m-node-lv", 0, 17),
+						Svg.label({ pl = `Poz. {lv}`, en = `Lv. {lv}` }, "m-node-lv", 0, 17),
 					}),
 				})
 			)

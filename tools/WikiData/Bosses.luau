@@ -1,7 +1,6 @@
 --!strict
 -- bosses.json (S34): Data/Bosses with HP and attack (MonsterStats.compute on the kind the server's Entities/Boss
--- builds: hpMul = BossScaling.hpMultiplier() x def.hpMul; S134: one HP for every party, `stats` instead of the list for
--- 1-5 players), attacks with damage min-max like an
+-- builds: hpMul = BossScaling.hpMultiplier() x def.hpMul; `stats` = the base, `party` = the HP against 1-5 players), attacks with damage min-max like an
 -- Elite II ability, summons, phases, enrage, the loot (FIX 2026-10-09: one item per winner, Monte Carlo of
 -- Loot.rollBossItem; Legendary / Mythic chances by kills that day, Loot.bossChances) and the dungeon. Fills ctx.bossDrops for items.json.
 -- WIKI-3 (2026-10-21): `world` = the world bosses (Data/Bosses.world, Data/WorldBoss, Logic/WorldBoss): the same fight
@@ -90,7 +89,7 @@ local BossSummon = rec("BossSummon", {
 	-- lochy-R01: helpers by the party ([1] solo, [2] a pair), a bigger named helper and where it rises
 	["byParty?"] = arr("int"),
 	["variant?"] = "string",
-	["nameKey?"] = "string",
+	["name?"] = "name", -- its own name (the Locale text of nameKey)
 	["anchors?"] = arr(arr("number")),
 	["drums?"] = "bool", -- bossy.pomysly B4: called by war drums until a player silences them
 })
@@ -127,6 +126,9 @@ S.file(
 				dmgMin = "int",
 				dmgMax = "int",
 			}),
+			-- 2026-12-28: the HP the boss really has against a party of 1-5 (Data/Bosses.FEW x partyHp) and the damage
+			-- multiplier of a small party (stats.hp is the base neither fight shows)
+			party = arr(rec("BossParty", { players = "int", hp = "int", damage = "number" })),
 			attacks = arr(BossAttack),
 			summons = arr(BossSummon),
 			["haste?"] = map("number"),
@@ -212,6 +214,8 @@ S.file(
 		entryRange = "number",
 		-- owner 2026-12-09 (Data/Bosses FEW / FURY / STILL): a party of 1 / 2, the fury after the enrage, standing still
 		small = arr(rec("BossSmallParty", { players = "int", hp = "number", damage = "number" })),
+		-- the golden circle (Data/Bosses.SPLIT): the share of its own max HP a fighter inside loses; an empty circle
+		split = rec("BossSplitRule", { inside = "number", empty = "number" }),
 		fury = rec("BossFury", { after = "number", every = "number", pct = "number", grow = "number" }),
 		still = rec("BossStill", { seconds = "number", radius = "number", damage = "number" }),
 		countdown = "number",
@@ -294,6 +298,31 @@ local function attacksOf(def: BossData.BossDef, stats: any): { any }
 		table.insert(attacks, entry)
 	end
 	return attacks
+end
+
+-- What the boss has against each party size (Entities/Boss: the kind's HP multiplier x BossScaling.fewMul).
+local function partyOf(def: BossData.BossDef): { any }
+	local out = {}
+	for players = 1, #BossData.FEW do
+		local hp, damage = BossScaling.fewMul(def, players)
+		local kind = kindFor(def)
+		kind.hpMul *= hp
+		table.insert(
+			out,
+			{ players = players, hp = MonsterStats.compute(kind, def.level, "boss").maxHp, damage = damage }
+		)
+	end
+	return out
+end
+
+local function summonsOf(def: BossData.BossDef): { any }
+	local out = Clean.clean(def.summons) :: { any }
+	for i, s in out do
+		local key = (def.summons[i] :: any).nameKey
+		s.nameKey = nil
+		s.name = if key then Names.opt(key) else nil
+	end
+	return out
 end
 
 local function phaseTextsOf(def: BossData.BossDef): { any }
@@ -393,7 +422,7 @@ function Bosses.worldBoss(def: BossData.BossDef, ctx: any): any
 		enrageText = Names.opt(`boss.{def.id}.enrage`),
 		stats = { hp = stats.maxHp, armor = stats.armor, mres = stats.mres, dmgMin = low, dmgMax = high },
 		attacks = attacksOf(def, stats),
-		summons = Clean.clean(def.summons),
+		summons = summonsOf(def),
 		haste = if def.haste then Clean.clean(def.haste) else nil,
 		enrageAfter = def.enrageAfter,
 		enrageDamage = def.enrageDamage,
@@ -516,8 +545,9 @@ function Bosses.build(ctx: any): any
 					dmgMin = low,
 					dmgMax = high,
 				},
+				party = partyOf(def),
 				attacks = attacks,
-				summons = Clean.clean(def.summons),
+				summons = summonsOf(def),
 				haste = if def.haste then Clean.clean(def.haste) else nil,
 				enrageAfter = def.enrageAfter,
 				enrageDamage = def.enrageDamage,
@@ -566,6 +596,7 @@ function Bosses.build(ctx: any): any
 			end
 			return out
 		end)(),
+		split = { inside = BossData.SPLIT.inside, empty = BossData.SPLIT.empty },
 		fury = {
 			after = BossData.FURY.after,
 			every = BossData.FURY.every,

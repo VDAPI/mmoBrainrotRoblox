@@ -31,12 +31,12 @@ const shown = quests.slice(0, limit);
   </div>
 )}
 <style>
-  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
   .quest { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
   .quest:hover { text-decoration: none; border-color: var(--vw-gold-dark); }
   .quest:global(.is-sel) { background: color-mix(in srgb, var(--vw-gold) 10%, var(--vw-panel)); }
   .title { font: 800 17px/1.2 var(--vw-font-ui); }
   .line { font-size: 14px; color: var(--vw-text-muted); }
   .none { margin: 0; color: var(--vw-text-muted); }
-  .more { font-weight: 800; }
+  .more { align-self: center; font-weight: 800; }
 </style>

@@ -98,6 +98,32 @@ export function search<T extends Searchable>(index: Prepared<T>[], query: string
   return scored.slice(0, limit).map((s) => s.item.entry);
 }
 
+/** How well a name answers a query: 5 the whole name, 4 every word whole, 3 every word a start, 1 inside a word, 0 no. */
+export function titleRank(title: string, query: string): number {
+  const q = normalize(query);
+  const label = normalize(title);
+  if (q === "" || label === "") return 0;
+  if (label === q) return 5;
+  const words = label.split(" ");
+  const tokens = q.split(" ");
+  if (tokens.every((x) => words.includes(x))) return 4;
+  if (tokens.every((x) => words.some((w) => w.startsWith(x)))) return 3;
+  return tokens.every((x) => label.includes(x)) ? 1 : 0;
+}
+
+/** The order of kinds at the same match (search page): what a player looks for by name first. */
+const KIND_ORDER = ["monster", "boss", "map", "area", "cave", "class", "guide", "mechanic", "quest", "npc", "skill", "item"];
+
+/** Entries whose NAME matches, the best first: a whole word before a part of one, then the kind, then the shorter. */
+export function titleMatches<T extends { n: string; t: string; id: string }>(entries: T[], query: string): T[] {
+  const kind = (e: T) => (KIND_ORDER.indexOf(e.t) + KIND_ORDER.length) % KIND_ORDER.length;
+  return entries
+    .map((e) => ({ e, rank: titleRank(e.n, query) }))
+    .filter((x) => x.rank > 0)
+    .sort((a, b) => b.rank - a.rank || kind(a.e) - kind(b.e) || a.e.n.length - b.e.n.length || (a.e.id < b.e.id ? -1 : 1))
+    .map((x) => x.e);
+}
+
 /**
  * Splits `text` into parts with the matches of `query` marked, comparing folded text so "popiel" marks "Popiel" and
  * "laki" marks "Łąki". Works per character (folding keeps one character per character).

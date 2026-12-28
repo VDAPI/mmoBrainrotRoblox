@@ -104,6 +104,9 @@ export interface MapMonster {
   areas: string[];
 }
 
+/** Levels a rank stands above its spawn (an elite of a level 3 pack is level 5), as the bestiary shows them. */
+export const levelAdd = (rank: Rank): number => load("mechanics").variants[rank]?.levelAdd ?? 0;
+
 const RANKS: Rank[] = ["elite2", "elite", "normal"];
 
 /** Monsters living on a map (or only in one area / cave of it) with their rank and levels there. */
@@ -115,11 +118,12 @@ export function monstersOn(mapId: string, only?: { area?: string }): MapMonster[
       if (!variant) continue;
       const spawns = variant.spawns.filter((s) => (s.cave ?? s.map) === mapId && (!only?.area || s.area === only.area));
       if (spawns.length === 0) continue;
+      const add = levelAdd(rank);
       out.push({
         monster: m,
         rank,
-        levelMin: Math.min(...spawns.map((s) => s.levelMin)),
-        levelMax: Math.max(...spawns.map((s) => s.levelMax)),
+        levelMin: Math.min(...spawns.map((s) => s.levelMin)) + add,
+        levelMax: Math.max(...spawns.map((s) => s.levelMax)) + add,
         groups: spawns.reduce((n, s) => n + s.groups, 0),
         count: spawns.reduce((n, s) => n + s.count, 0),
         respawnMin: Math.min(...spawns.map((s) => s.respawnMin)),
@@ -129,6 +133,13 @@ export function monstersOn(mapId: string, only?: { area?: string }): MapMonster[
     }
   }
   return out.sort((a, b) => RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank) || b.levelMax - a.levelMax || a.levelMin - b.levelMin || (a.monster.id < b.monster.id ? -1 : 1));
+}
+
+/** The monsters from the weakest up; `strong` = above the land's own levels (they stand by the ways to harder lands). */
+export function monstersByLevel(map: MapInfo): { own: MapMonster[]; strong: MapMonster[] } {
+  const all = monstersOn(map.id).sort((a, b) => a.levelMin - b.levelMin || a.levelMax - b.levelMax || (a.monster.id < b.monster.id ? -1 : 1));
+  const strong = all.filter((m) => m.levelMin - levelAdd(m.rank) > map.maxLevel);
+  return { own: all.filter((m) => !strong.includes(m)), strong };
 }
 
 export type AnyQuest = (MainQuest | SideQuest) & { side: boolean };

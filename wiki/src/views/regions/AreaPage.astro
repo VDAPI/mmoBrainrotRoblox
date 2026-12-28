@@ -1,20 +1,19 @@
 ---
 // Monster area page (/pl/krainy/<region>/<areaId>/, S37): levels, zone and hunting ground profile, mini map with the
-// area highlighted, facts (groups, monsters, respawn, arrival point), monsters with their levels here, quests with a
+// area highlighted, facts (groups, monsters, respawn), monsters with their levels here, quests with a
 // goal here and other hunting grounds for overlapping levels (areas and caves).
 import Base from "../../layouts/Base.astro";
 import ArtIcon from "../../components/ArtIcon.astro";
 import Crumbs from "../../components/Crumbs.astro";
 import MiniMap from "../../components/MiniMap.astro";
-import RankBadge from "../../components/RankBadge.astro";
 import SectionTitle from "../../components/SectionTitle.astro";
 import ZoneBadge from "../../components/ZoneBadge.astro";
 import QuestCards from "./QuestCards.astro";
+import MonsterGrid from "./MonsterGrid.astro";
 import Route from "./Route.astro";
 import { href, type Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { name, t } from "../../lib/i18n";
-import { searchHref, sectionHref } from "../../lib/sections";
 import { areaOf, areas, caves, getMapInfo, levels, monstersOn, placeHref, questsAt, respawn } from "../../lib/world";
 
 interface Props {
@@ -36,7 +35,6 @@ const others = [
 const title = name(area.name, lang);
 const mapName = name(map.name, lang);
 const fmt = (v: number) => (Math.round(v * 100) / 100).toLocaleString(lang === "pl" ? "pl-PL" : "en-GB");
-const monsterHref = (mid: string, label: string) => sectionHref(lang, "bestiary", mid) ?? searchHref(lang, label);
 const route = [...(map.route ?? [])];
 ---
 <Base lang={lang} title={`${title} · ${mapName}`} description={`${title}: ${levels(lang, area.levelMin, area.levelMax)}, ${mapName}.`} section="map" search={{ type: "region", meta: { title, line: `${levels(lang, area.levelMin, area.levelMax)} · ${mapName}`, type: "area" } }}>
@@ -59,26 +57,13 @@ const route = [...(map.route ?? [])];
         <div><dt>{t(lang, "area.groups")}</dt><dd>{area.groups}</dd></div>
         <div><dt>{t(lang, "area.count")}</dt><dd>{area.monsters}</dd></div>
         <div><dt>{t(lang, "area.respawn")}</dt><dd>{respawn(area.respawnMin, area.respawnMax)}</dd></div>
-        {area.arrive && <div><dt>{t(lang, "area.arrive")}</dt><dd>{t(lang, "area.arriveText", { x: Math.round(area.arrive.x), z: Math.round(area.arrive.z) })}</dd></div>}
         <div><dt>{name(zones[map.zone]?.name, lang)}</dt><dd>{name(zones[map.zone]?.rule, lang)}</dd></div>
       </dl>
     </div>
 
     <section>
       <SectionTitle id="monsters">{t(lang, "region.monsters")}</SectionTitle>
-      <ul class="mlist">
-        {monsterList.map((m) => {
-          const label = name(m.monster.variants[m.rank]?.name ?? m.monster.name, lang);
-          return (
-            <li>
-              <span class="dia" aria-hidden="true"></span>
-              <a class="strong" href={monsterHref(m.monster.id, label)}>{label}</a>
-              <span class="muted nowrap">{levels(lang, m.levelMin, m.levelMax)}</span>
-              <RankBadge rank={m.rank} lang={lang} />
-            </li>
-          );
-        })}
-      </ul>
+      <MonsterGrid lang={lang} monsters={monsterList} />
     </section>
 
     <div class="two">
@@ -122,7 +107,6 @@ const route = [...(map.route ?? [])];
   .soft { margin: 0; color: var(--vw-text-soft); font-size: 18px; }
   .muted { color: var(--vw-text-muted); }
   .small { font-size: 14px; }
-  .nowrap { white-space: nowrap; }
   .strong { font-weight: 800; color: var(--vw-text); }
   .grid { display: grid; grid-template-columns: 420px 1fr; gap: 32px; align-items: start; }
   .facts { margin: 0; display: grid; gap: 0; background: var(--vw-panel); border: 1px solid var(--vw-border); }
@@ -130,9 +114,6 @@ const route = [...(map.route ?? [])];
   .facts div:last-child { border-bottom: 0; }
   .facts dt { font: 800 13px/1.4 var(--vw-font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--vw-gold); }
   .facts dd { margin: 0; color: var(--vw-text); }
-  .mlist { list-style: none; margin: 0; padding: 0; background: var(--vw-panel); border: 1px solid var(--vw-border); }
-  .mlist li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 90px; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; border-bottom: 1px solid var(--vw-border-subtle); }
-  .mlist li:last-child { border-bottom: 0; }
   .dia { width: 11px; height: 11px; transform: rotate(45deg); background: var(--vw-text-soft); justify-self: center; }
   .dia.red { background: var(--vw-zone-red); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -146,6 +127,5 @@ const route = [...(map.route ?? [])];
     .grid, .two { grid-template-columns: 1fr; }
     .h1 { font-size: 46px; }
     .facts div { grid-template-columns: 1fr; gap: 2px; }
-    .mlist li { min-height: 52px; }
-  }
+    }
 </style>

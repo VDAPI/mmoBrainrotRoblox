@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { highlight, normalize, prepare, search } from "./search";
+import { highlight, normalize, prepare, search, titleMatches } from "./search";
 
 describe("search", () => {
   it("normalizes like Logic/MapSearch", () => {
@@ -22,6 +22,18 @@ describe("search", () => {
     expect(search(index, "laki").map((e) => e.id)).toEqual(["c", "b", "a"]);
     expect(search(index, "")).toEqual([]);
     expect(search(index, "laki xyz")).toEqual([]);
+  });
+
+  it("puts a whole word in a name before the start of another word (2026-12-28)", () => {
+    const entries = [
+      { t: "item", id: "claw", n: "Pazur Wilkołaka" },
+      { t: "item", id: "pelt", n: "Skóra wilka" },
+      { t: "monster", id: "iceWolf", n: "Lodowy Wilk" },
+      { t: "monster", id: "wolf", n: "Szary Wilk" },
+      { t: "item", id: "x", n: "Miecz" },
+    ];
+    expect(titleMatches(entries, "wilk").map((e) => e.id)).toEqual(["wolf", "iceWolf", "pelt", "claw"]);
+    expect(titleMatches(entries, "")).toEqual([]);
   });
 
   it("highlights matches in text with Polish letters", () => {

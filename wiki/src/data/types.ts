@@ -337,6 +337,7 @@ export interface Boss {
   maxLevel: number;
   moveSpeed: number;
   name: Name;
+  party: BossParty[];
   personal: BossPersonal;
   phaseTexts: Name[];
   phases: number[];
@@ -441,6 +442,12 @@ export interface BossMaterial {
   min: number;
 }
 
+export interface BossParty {
+  damage: number;
+  hp: number;
+  players: number;
+}
+
 export interface BossPersonal {
   legendary: PityLine;
   mythic: PityLine;
@@ -466,6 +473,11 @@ export interface BossSplit {
   missAll: number;
 }
 
+export interface BossSplitRule {
+  empty: number;
+  inside: number;
+}
+
 export interface BossStats {
   armor: number;
   dmgMax: number;
@@ -488,7 +500,7 @@ export interface BossSummon {
   every?: number;
   level: number;
   monster: string; // id in monsters.json
-  nameKey?: string;
+  name?: Name;
   phase: number;
   shield?: boolean;
   variant?: string;
@@ -502,6 +514,7 @@ export interface BossesFile {
   fury: BossFury;
   releaseAfter: number;
   small: BossSmallParty[];
+  split: BossSplitRule;
   still: BossStill;
   world: WorldBoss[];
 }

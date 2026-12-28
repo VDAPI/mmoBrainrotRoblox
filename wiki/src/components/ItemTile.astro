@@ -1,0 +1,32 @@
+---
+// A short item row (2026-12-28): icon, name in its rarity colour, kind and level. Boss pages list their items with it
+// instead of the full item cards; the card is one click away on the item's page.
+import type { Lang } from "../i18n/routes";
+import { getItem, rarities } from "../lib/data";
+import { iconFor } from "../lib/icons";
+import { name, t } from "../lib/i18n";
+import { itemHref } from "../lib/monster";
+import ItemIcon from "./ItemIcon.svelte";
+interface Props {
+  id: string;
+  lang: Lang;
+}
+const { id, lang } = Astro.props;
+const item = getItem(id);
+const rar = item?.rarities[item.rarities.length - 1] ?? "common";
+const link = itemHref(lang, id);
+const Tag = link ? "a" : "span";
+const line = item ? [name(rarities().find((r) => r.key === rar)?.name, lang), item.requiredLevel ? t(lang, "level", { level: item.requiredLevel }) : ""].filter(Boolean).join(" · ") : "";
+---
+{item && (
+  <Tag class="tile" href={link ?? undefined} style={`--c: var(--vw-r-${rar}); --ct: var(--vw-r-${rar}-text)`}>
+    <ItemIcon glyph={item.glyph} color={item.color} rarity={rar} size={48} src={iconFor(id)} />
+    <span class="text"><strong>{name(item.name, lang)}</strong><span>{line}</span></span>
+  </Tag>
+)}
+<style>
+  .tile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 8px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
+  a.tile:hover { border-color: var(--c); text-decoration: none; }
+  .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; color: var(--vw-text-muted); }
+  strong { font-size: 16px; line-height: 1.2; color: var(--ct); }
+</style>

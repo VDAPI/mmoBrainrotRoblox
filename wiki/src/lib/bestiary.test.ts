@@ -32,6 +32,7 @@ describe("bestiary", () => {
     expect(inCave.every((e) => inMeadows.includes(e))).toBe(true);
     expect(inMeadows.length).toBeGreaterThan(inCave.length);
     expect(inMeadows.some((e) => e.id === "grimrok")).toBe(true);
+    expect(regionTree("pl").some((r) => r.id === "coast")).toBe(true); // no caves, still a region to filter by
     expect(regionTree("pl").filter((r) => r.cave).some((r) => r.id === "meadows_cave")).toBe(true);
   });
 

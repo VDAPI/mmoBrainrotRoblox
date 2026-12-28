@@ -1,0 +1,51 @@
+---
+// Monsters of a place as picture rows (region, cave and area pages): thumbnail, the variant's name, its levels there
+// and the rank (elites only). Rows light up their areas on the map through data-el (MapFrame).
+import RankBadge from "../../components/RankBadge.astro";
+import MonsterImage from "../../components/MonsterImage.astro";
+import type { Lang } from "../../i18n/routes";
+import { monsterHref } from "../../lib/bestiary";
+import { name } from "../../lib/i18n";
+import { levels, type MapMonster } from "../../lib/world";
+interface Props {
+  lang: Lang;
+  monsters: MapMonster[];
+  /** A line under a monster (the loot of an Elite II), by monster id. */
+  notes?: Record<string, string>;
+}
+const { lang, monsters, notes = {} } = Astro.props;
+---
+<ul class="grid">
+  {monsters.map((m) => {
+    const label = name(m.monster.variants[m.rank]?.name ?? m.monster.name, lang);
+    const note = m.rank === "elite2" ? notes[m.monster.id] : undefined;
+    return (
+      <li data-el={m.areas.map((a) => `area-${a}`).join(" ") || undefined}>
+        <a class={`row rank-${m.rank}`} href={monsterHref(lang, m.monster.id, m.rank)}>
+          <span class="pic"><MonsterImage id={m.monster.id} variant={m.rank} size="thumb" alt="" element={m.monster.element} /></span>
+          <span class="txt">
+            <span class="nm">{label}</span>
+            <span class="lv">{levels(lang, m.levelMin, m.levelMax)}</span>
+            {note && <span class="note">{note}</span>}
+          </span>
+          {m.rank !== "normal" && <RankBadge rank={m.rank} lang={lang} />}
+        </a>
+      </li>
+    );
+  })}
+</ul>
+<style>
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  .grid li { min-width: 0; }
+  .row { display: flex; align-items: center; gap: 14px; height: 100%; padding: 8px 14px 8px 8px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
+  .row:hover { text-decoration: none; border-color: var(--vw-gold); }
+  li:global(.is-sel) .row { border-color: var(--vw-gold); background: color-mix(in srgb, var(--vw-gold) 10%, var(--vw-panel)); }
+  .rank-elite { border-left: 3px solid var(--vw-gold-bright); }
+  .rank-elite2 { border-left: 3px solid var(--vw-r-legendary); }
+  .pic { flex: 0 0 64px; height: 64px; border: 1px solid var(--vw-border); }
+  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .nm { font: 800 17px/1.2 var(--vw-font-ui); overflow-wrap: anywhere; }
+  .lv { font-size: 14px; color: var(--vw-text-muted); }
+  .note { font-size: 13px; line-height: 1.3; color: var(--vw-text-soft); }
+  @media (max-width: 767px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+</style>

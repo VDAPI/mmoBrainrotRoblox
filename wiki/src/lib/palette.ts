@@ -7,7 +7,9 @@ import { name, t } from "./i18n";
 import { isReady } from "./sections";
 import { href } from "../i18n/routes";
 import { contentEntries } from "./content";
+import { iconFor } from "./icons";
 import { npcHref } from "./links";
+import { renderFiles } from "./renders";
 
 export interface PaletteEntry {
   t: string; // type: item, monster, boss, map, area, cave, npc, quest, skill, class, guide, mechanic (S43)
@@ -16,6 +18,7 @@ export interface PaletteEntry {
   h: string | null; // link or null (section not ready)
   m: string; // meta line
   r?: string; // rarity key (items)
+  i?: string; // picture (item icon, monster portrait, the land of a place)
 }
 
 export function entityHref(lang: Lang, type: string, id: string, map?: string, cls?: string): string | null {
@@ -44,6 +47,19 @@ export function entityHref(lang: Lang, type: string, id: string, map?: string, c
   }
 }
 
+const LANDS = new Set(["city", "meadows", "duskwood", "ashen", "frostpeak", "coast"]);
+
+/** The small picture of an entry: search results show what they found, not a blank square. */
+function pictureOf(e: { type: string; id: string; map?: string }): string | undefined {
+  if (e.type === "item") {
+    const icon = iconFor(e.id);
+    return icon ? `${icon}-64.webp` : undefined;
+  }
+  if (e.type === "monster" || e.type === "boss") return renderFiles().has(`${e.id}-128.webp`) ? `/img/mobs/${e.id}-128.webp` : undefined;
+  const land = LANDS.has(e.id) ? e.id : e.map;
+  return ["map", "area", "cave"].includes(e.type) && land && LANDS.has(land) ? `/img/maps/${land}-land.webp` : undefined;
+}
+
 /** S43: written articles (guides and mechanics topics of the language) for the palette. */
 function articleEntries(lang: Lang): PaletteEntry[] {
   const out: PaletteEntry[] = [];
@@ -62,7 +78,9 @@ export function paletteEntries(lang: Lang): PaletteEntry[] {
 }
 
 function paletteData(lang: Lang, raritiesByKey: Map<string, Rarity>): PaletteEntry[] {
-  return load("search").entries.map((e) => {
+  // the game's own map search has no world bosses: added here
+  const worldBosses = load("bosses").world.map((b) => ({ type: "boss" as const, id: b.id, name: b.name, level: b.level, rarity: undefined, map: undefined, class: undefined }));
+  return [...load("search").entries, ...worldBosses].map((e) => {
     const parts: string[] = [];
     if (e.rarity && raritiesByKey.has(e.rarity)) parts.push(name(raritiesByKey.get(e.rarity)!.name, lang));
     if (e.level !== undefined) parts.push(t(lang, "level", { level: e.level }));
@@ -73,6 +91,7 @@ function paletteData(lang: Lang, raritiesByKey: Map<string, Rarity>): PaletteEnt
       h: entityHref(lang, e.type, e.id, e.map, e.class),
       m: parts.join(" · "),
       r: e.type === "item" ? e.rarity : undefined,
+      i: pictureOf(e),
     };
   });
 }

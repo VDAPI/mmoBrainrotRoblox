@@ -1,61 +1,73 @@
 ---
-// Regions index (/pl/krainy/, S37): every map in the game's order (city, then each region and its caves) with the
-// zone diamond, levels and counts; links to region and cave pages and to the world map.
+// Regions index (/pl/krainy/, S37): a card with the land's picture for the city and each region: levels, zone, number of
+// hunting grounds, the boss and its caves in a list that opens. Links to region and cave pages and to the world map.
 import Base from "../../layouts/Base.astro";
 import Crumbs from "../../components/Crumbs.astro";
 import { href, type Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { name, t } from "../../lib/i18n";
-import { areasOf, cavesOf, levels, mapHref, mapList, placeHref } from "../../lib/world";
+import { bossHref } from "../../lib/bestiary";
+import { areasOf, bosses, cavesOf, levels, mapHref, mapList, placeHref } from "../../lib/world";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const zones = load("mechanics").zones;
-const list = mapList();
+const list = mapList().filter((m) => m.kind !== "cave");
+// a cut of the game's painted world map (docs/WIKI.md, tools/worldmap)
+const picture = (id: string) => `/img/maps/${id}-land.webp`;
 ---
 <Base lang={lang} title={t(lang, "region.title")} description={t(lang, "region.lead")} section="map">
   <div class="page">
     <Crumbs items={[{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: t(lang, "region.title") }]} />
     <h1 class="h1">{t(lang, "region.title")}</h1>
     <p class="lead">{t(lang, "region.lead")} <a href={mapHref(lang)}>{t(lang, "map.title")} ›</a></p>
-    <ul class="list">
-      {list.map((m) => (
-        <li class={m.kind === "cave" ? "cave" : "map"}>
-          <a href={placeHref(lang, m.id) ?? "#"}>
-            <span class={`dia z-${m.zone}`} aria-hidden="true"></span>
-            <span class="name">{name(m.name, lang)}</span>
-            <span class="lv">{levels(lang, m.minLevel, m.maxLevel)}</span>
-            <span class="meta">
-              {m.kind === "region" ? t(lang, "region.counts", { areas: areasOf(m.id).length, caves: cavesOf(m.id).length }) : name(zones[m.zone]?.name, lang)}
-            </span>
-          </a>
-        </li>
-      ))}
+    <ul class="cards">
+      {list.map((m) => {
+        const boss = bosses().find((b) => cavesOf(m.id).some((c) => c.id === b.gateCave));
+        return (
+          <li class="card">
+            <a class="pic" href={placeHref(lang, m.id) ?? "#"} tabindex="-1" aria-hidden="true"><img src={picture(m.id)} alt="" width="640" height="360" loading="lazy" decoding="async" /></a>
+            <div class="body">
+              <a class="name" href={placeHref(lang, m.id) ?? "#"}>{name(m.name, lang)}</a>
+              <p class="line"><span class={`dia z-${m.zone}`} aria-hidden="true"></span><strong>{levels(lang, m.minLevel, m.maxLevel)}</strong> · {name(zones[m.zone]?.name, lang)}</p>
+              {m.kind === "region" && <p class="line soft">{cavesOf(m.id).length > 0 ? t(lang, "region.counts", { areas: areasOf(m.id).length, caves: cavesOf(m.id).length }) : `${t(lang, "region.areas")}: ${areasOf(m.id).length}`}</p>}
+              {boss && <p class="line soft">{t(lang, "rank.boss")}: <a href={bossHref(lang, boss.id)}>{name(boss.name, lang)}</a></p>}
+              {cavesOf(m.id).length > 0 && (
+                <details class="caves">
+                  <summary>{t(lang, "region.caves")} ({cavesOf(m.id).length})</summary>
+                  <ul>
+                    {cavesOf(m.id).map((c) => <li><a href={placeHref(lang, c.id) ?? "#"}>{name(c.name, lang)}</a> <span class="lv">{levels(lang, c.levelMin, c.levelMax)}</span></li>)}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   </div>
 </Base>
 <style>
-  .page { max-width: 980px; margin: 0 auto; padding: 36px 48px 72px; display: flex; flex-direction: column; gap: 20px; }
+  .page { max-width: 1280px; margin: 0 auto; padding: 36px 48px 72px; display: flex; flex-direction: column; gap: 20px; }
   .h1 { margin: 0; font: 700 var(--vw-fs-display-l)/1 var(--vw-font-display); }
   .lead { margin: 0; font-size: 19px; color: var(--vw-text-soft); }
-  .list { list-style: none; margin: 0; padding: 0; background: var(--vw-panel); border: 1px solid var(--vw-border); }
-  .list a { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto minmax(0, 220px); gap: 14px; align-items: center; min-height: 52px; padding: 0 18px; color: var(--vw-text); border-bottom: 1px solid var(--vw-border-subtle); }
-  .list li:last-child a { border-bottom: 0; }
-  .list a:hover { text-decoration: none; background: var(--vw-panel-raised); }
-  .map .name { font: 700 22px/1.1 var(--vw-font-display); }
-  .cave a { padding-left: 46px; }
-  .cave .name { font-weight: 800; }
-  .lv { color: var(--vw-text-muted); white-space: nowrap; }
-  .meta { color: var(--vw-text-soft); font-size: 14px; text-align: right; }
-  .dia { width: 11px; height: 11px; transform: rotate(45deg); justify-self: center; }
+  .cards { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .card { background: var(--vw-panel); border: 1px solid var(--vw-border); border-top: 2px solid var(--vw-gold-dark); }
+  .card:hover { border-color: var(--vw-gold); }
+  .pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #22393f; border-bottom: 1px solid var(--vw-border); }
+  .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .name { font: 700 30px/1.1 var(--vw-font-display); color: var(--vw-text); }
+  .line { margin: 0; }
+  .soft { color: var(--vw-text-soft); }
+  .dia { display: inline-block; width: 10px; height: 10px; margin-right: 8px; transform: rotate(45deg); }
   .z-green { background: var(--vw-zone-green); } .z-yellow { background: var(--vw-zone-yellow); } .z-red { background: var(--vw-zone-red); }
-  @media (max-width: 767px) {
-    .page { padding: 16px 16px 32px; }
-    .h1 { font-size: 46px; }
-    .list a { grid-template-columns: 20px minmax(0, 1fr) auto; }
-    .meta { display: none; }
-    .cave a { padding-left: 30px; }
-  }
+  .caves summary { cursor: pointer; min-height: 32px; font-weight: 800; color: var(--vw-gold); }
+  .caves ul { list-style: none; margin: 4px 0 0; padding: 0; }
+  .caves li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--vw-border-subtle); }
+  .lv { color: var(--vw-text-muted); white-space: nowrap; }
+  @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 767px) { .page { padding: 16px 16px 32px; } .cards { grid-template-columns: minmax(0, 1fr); } .h1 { font-size: 46px; } .caves summary { min-height: 44px; display: flex; align-items: center; } }
 </style>

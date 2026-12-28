@@ -215,7 +215,7 @@ const ICON_AUTHORS =
         <p>{t(lang, "site.tagline")}</p>
         {PLAY_URL && <a class="vw-btn vw-btn--play" href={PLAY_URL} rel="noopener">{t(lang, "play")}</a>}
       </div>
-      <div>
+      <div class="wikilinks" data-wide={DISCORD_URL ? undefined : ""}>
         <p class="vw-label">{t(lang, "footer.wiki")}</p>
         <ul>
           <li><a href={href(lang, "home")}>{t(lang, "nav.home")}</a></li>
@@ -225,12 +225,14 @@ const ICON_AUTHORS =
           ))}
         </ul>
       </div>
-      <div>
-        <p class="vw-label">{t(lang, "footer.community")}</p>
-        <ul>
-          {DISCORD_URL ? <li><a href={DISCORD_URL} rel="noopener">{t(lang, "footer.discord")}</a></li> : <li class="muted">—</li>}
-        </ul>
-      </div>
+      {DISCORD_URL && (
+        <div>
+          <p class="vw-label">{t(lang, "footer.community")}</p>
+          <ul>
+            <li><a href={DISCORD_URL} rel="noopener">{t(lang, "footer.discord")}</a></li>
+          </ul>
+        </div>
+      )}
       <div>
         <p class="vw-label">{t(lang, "footer.data")}</p>
         <ul>
@@ -389,6 +391,9 @@ const ICON_AUTHORS =
     .tools { gap: 8px; }
   }
   .vw-footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .vw-footer .wikilinks ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px 16px; }
+  @media (min-width: 768px) { .vw-footer .wikilinks[data-wide] { grid-column: span 2; } }
+  @media (max-width: 767px) { .vw-footer .brand, .vw-footer .wikilinks { grid-column: 1 / -1; } }
   .vw-footer .brand p { max-width: 320px; }
   .vw-footer a { color: var(--vw-text-soft); }
   .vw-footer .brand .vw-topbar__logo { color: var(--vw-gold-bright); }

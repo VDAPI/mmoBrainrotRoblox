@@ -1,6 +1,6 @@
 --!strict
 -- Wiki map SVGs (S37, tools/WikiMaps): valid XML, the ids the wiki links to (areas, portals, cave mouths, NPCs,
--- world nodes and links), unique ids, coordinates inside the viewBox, label pairs, determinism, size budgets and
+-- world nodes), unique ids, coordinates inside the viewBox, label pairs, determinism, size budgets and
 -- no remote references. Also the S37 exporter additions (tools/WikiData/Places): objective places, routes,
 -- map search vectors, gathering placements.
 
@@ -257,20 +257,11 @@ T.describe("wikimap: ids the wiki links to", function()
 		end
 	end)
 
-	T.it("every placed map is a world node and every link a line", function()
+	T.it("every placed map is a node on the painted world map", function()
 		local set = idsOf("world")
 		for id, m in Maps.byId do
 			if m.worldMap.x ~= 0 or m.worldMap.y ~= 0 then
 				T.expect(set[`node-{id}`]).toBe(true)
-				for _, other in m.links do
-					local o = Maps.byId[other]
-					if o and (o.worldMap.x ~= 0 or o.worldMap.y ~= 0) then
-						local a, b = if id < other then id else other, if id < other then other else id
-						if not set[`link-{a}--{b}`] then
-							error(`world: no link-{a}--{b}`)
-						end
-					end
-				end
 			end
 		end
 	end)

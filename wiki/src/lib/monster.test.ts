@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { occurringVariants, signatureDrop } from "./bestiary";
-import { getBoss, getItem, getMonster, monsters } from "./data";
+import { getBoss, load, getItem, getMonster, monsters } from "./data";
 import { formatNumber } from "./format";
-import { attackText, levelCells, lootRarities, lootRows, pageVariants, SPLIT_SHOWN } from "./monster";
+import { attackAdvice, attackText, levelCells, lootRarities, lootRows, pageVariants } from "./monster";
 
 describe("monster page", () => {
   it("shows the variants that have spawns", () => {
@@ -29,7 +29,7 @@ describe("monster page", () => {
     expect(boss.stats.dmgMax).toBeGreaterThanOrEqual(boss.stats.dmgMin);
   });
 
-  it("describes the S134 boss mechanics with their own numbers (mark seconds, split share, channel without area)", () => {
+  it("describes the S134 boss mechanics with their own numbers (mark seconds, split rule, channel without area)", () => {
     const morvane = getBoss("morvane")!;
     const mark = morvane.attacks.find((a) => a.mechanic === "mark")!;
     const markText = attackText(mark, "pl", morvane.damageKind);
@@ -39,7 +39,16 @@ describe("monster page", () => {
     expect(attackText(channel, "en", morvane.damageKind)).toContain(`${formatNumber(channel.channel!.seconds, "en")} s`);
     const grimrok = getBoss("grimrok")!;
     const split = grimrok.attacks.find((a) => a.mechanic === "split")!;
-    expect(attackText(split, "pl", grimrok.damageKind)).toContain(formatNumber(Math.round(split.dmgMax / SPLIT_SHOWN), "pl"));
+    expect(attackText(split, "pl", grimrok.damageKind)).toContain(`${Math.round(load("bosses").split.inside * 100)}%`);
+    for (const b of [...load("bosses").bosses, ...load("bosses").world]) for (const a of b.attacks) expect(attackAdvice(a, "pl")).toMatch(/\.$/);
+  });
+
+  it("gives a boss the HP of the fight, not its base (2026-12-28)", () => {
+    for (const b of load("bosses").bosses) {
+      expect(b.party.map((p) => p.players)).toEqual([1, 2, 3, 4, 5]);
+      expect(b.party[0].hp).toBeGreaterThan(b.stats.hp);
+      expect(b.party[4].hp).toBeGreaterThan(b.party[1].hp);
+    }
   });
 
   it("sorts loot rows rarest first with the material chances of the tables", () => {

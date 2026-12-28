@@ -1,26 +1,26 @@
 ---
-// Region / city page (/pl/krainy/<mapId>/, S37, Kraina-* mock-up): the map with a legend on the left; title, level
-// and zone badges, description and PvP rule, areas, monsters (row <-> map highlight), caves, quests, neighbouring
-// regions and the way from the city on the right. The city lists its characters and gates instead of monsters.
+// Region / city page (/pl/krainy/<mapId>/, S37): title, level and zone badges, description, PvP rule, neighbouring
+// regions and the way from the city beside the map; below, over the whole width: areas, monsters (row <-> map
+// highlight), caves, lairs and quests. The city lists its characters instead of monsters.
 // S109: over the quests, a line per story chapter of the land with a link to the chapter on the quests page.
 // S134i: the Elite II lairs of the region (name, levels, the Elite II with its level and loot, guards, nodes).
 import Base from "../../layouts/Base.astro";
 import ArtIcon from "../../components/ArtIcon.astro";
 import Crumbs from "../../components/Crumbs.astro";
 import MapFrame from "../../components/MapFrame.astro";
-import RankBadge from "../../components/RankBadge.astro";
 import SectionTitle from "../../components/SectionTitle.astro";
 import ZoneBadge from "../../components/ZoneBadge.astro";
 import Route from "./Route.astro";
 import QuestCards from "./QuestCards.astro";
+import MonsterGrid from "./MonsterGrid.astro";
 import { href, type Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { name, t } from "../../lib/i18n";
 import { cardsFor, legendFor } from "../../lib/mapcards";
 import { chapterHref } from "../../lib/links";
-import { searchHref, sectionHref } from "../../lib/sections";
+import { sectionHref } from "../../lib/sections";
 import { monsterHref as bestiaryHref } from "../../lib/bestiary";
-import { areasOf, bossOfCave, cavesOf, lairsOf, getMapInfo, levels, mapDescription, mapHref, monstersOn, neighbours, npcs, placeHref, questsAt, waysOf } from "../../lib/world";
+import { areasOf, bossOfCave, cavesOf, lairsOf, getMapInfo, levels, mapDescription, levelAdd, mapHref, monstersByLevel, neighbours, npcs, placeHref, questsAt, waysOf } from "../../lib/world";
 
 interface Props {
   lang: Lang;
@@ -33,7 +33,7 @@ const zone = zones[map.zone];
 const profiles = load("mechanics").areaProfiles ?? {};
 const isCity = map.kind === "city";
 const areaList = areasOf(id);
-const monsterList = monstersOn(id);
+const { own, strong } = monstersByLevel(map);
 const caveList = cavesOf(id);
 const lairList = lairsOf(id);
 const quests = questsAt({ map: id });
@@ -44,23 +44,47 @@ const near = neighbours(id)
 const passes = (to: string) => waysOf(id).filter((w) => w.name && (w.from === to || w.to === to));
 const services = load("npcs").services;
 const people = npcs().filter((n) => n.map === id && !n.decoration);
-const monsterHref = (mid: string, label: string) => sectionHref(lang, "bestiary", mid) ?? searchHref(lang, label);
 const title = name(map.name, lang);
 ---
 <Base lang={lang} title={title} description={mapDescription(lang, map)} section="map" search={{ type: "region", meta: { title, line: `${levels(lang, map.minLevel, map.maxLevel)} · ${name(zone?.name, lang)}`, type: "map" } }}>
   <div class="page">
-    <div class="side">
-      <MapFrame map={id} lang={lang} zone={map.zone} label={t(lang, "region.mapOf", { name: title })} cards={cardsFor(lang, id)} legend={legendFor(lang, map.kind)} openHref={mapHref(lang, { m: id })} />
-    </div>
-    <div class="main">
-      <Crumbs items={[{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: t(lang, "region.title"), href: href(lang, "regions") }, { label: title }]} />
-      <h1 class="h1">{title}</h1>
-      <div class="badges">
-        <span class="vw-rank">{levels(lang, map.minLevel, map.maxLevel)}</span>
-        <ZoneBadge zone={map.zone} lang={lang} />
+    <Crumbs items={[{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: t(lang, "region.title"), href: href(lang, "regions") }, { label: title }]} />
+    <header class="head">
+      <div class="intro">
+        <h1 class="h1">{title}</h1>
+        <div class="badges">
+          <span class="vw-rank">{levels(lang, map.minLevel, map.maxLevel)}</span>
+          <ZoneBadge zone={map.zone} lang={lang} />
+        </div>
+        <p class="lead">{mapDescription(lang, map)}</p>
+        <p class="rule">{name(zone?.rule, lang)}</p>
+        {!isCity && (
+          <div class="way">
+            <h2 class="vw-label">{t(lang, "region.route")}</h2>
+            <Route lang={lang} route={map.route ?? []} />
+          </div>
+        )}
+        <div class="way">
+          <h2 class="vw-label">{t(lang, "region.neighbours")}</h2>
+          <div class="near">
+            {near.map((m) => (
+              <a class="card row" href={placeHref(lang, m.id)}>
+                <span class={`dia z-${m.zone}`} aria-hidden="true"></span>
+                <span class="strong">{name(m.name, lang)}</span>
+                <span class="muted small">{levels(lang, m.minLevel, m.maxLevel)}</span>
+                {passes(m.id).map((w) => (
+                  <span class="muted small">{t(lang, w.shortcut ? "region.shortcut" : "region.pass", { name: name(w.name, lang), n: w.minLevel })}</span>
+                ))}
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
-      <p class="lead">{mapDescription(lang, map)} <strong>{name(zone?.rule, lang)}</strong></p>
-
+      <div class="side">
+        <MapFrame map={id} lang={lang} zone={map.zone} label={t(lang, "region.mapOf", { name: title })} cards={cardsFor(lang, id)} legend={legendFor(lang, map.kind)} openHref={mapHref(lang, { m: id })} />
+      </div>
+    </header>
+    <div class="main">
       {!isCity && (
         <section>
           <SectionTitle id="areas">{t(lang, "region.areas")}</SectionTitle>
@@ -86,39 +110,36 @@ const title = name(map.name, lang);
         </section>
       )}
 
-      {!isCity && monsterList.length > 0 && (
+      {!isCity && own.length + strong.length > 0 && (
         <section>
           <SectionTitle id="monsters">{t(lang, "region.monsters")}</SectionTitle>
         {sectionHref(lang, "bestiary") && <p class="bestiary-link"><a href={`${sectionHref(lang, "bestiary")}?region=${id}`}>{t(lang, "map.bestiary")} →</a></p>}
-          <ul class="mlist">
-            {monsterList.map((m) => {
-              const label = name(m.monster.variants[m.rank]?.name ?? m.monster.name, lang);
-              return (
-                <li data-el={m.areas.map((a) => `area-${a}`).join(" ")} class={`rank-${m.rank}`}>
-                  <span class="dia" aria-hidden="true"></span>
-                  <a class="strong" href={monsterHref(m.monster.id, label)}>{label}</a>
-                  <span class="muted nowrap">{levels(lang, m.levelMin, m.levelMax)}</span>
-                  <RankBadge rank={m.rank} lang={lang} />
-                  <span class="chev" aria-hidden="true">›</span>
-                </li>
-              );
-            })}
-          </ul>
+          <MonsterGrid lang={lang} monsters={own} />
+          {strong.length > 0 && (
+            <>
+              <h3 class="vw-h3 sub">{t(lang, "region.strong")}</h3>
+              <p class="soft small">{t(lang, "region.strongText", { max: map.maxLevel })}</p>
+              <MonsterGrid lang={lang} monsters={strong} />
+            </>
+          )}
         </section>
       )}
 
       {isCity && (
         <section>
           <SectionTitle id="npcs">{t(lang, "region.npcs")}</SectionTitle>
-          <ul class="mlist">
-            {people.map((n) => (
-              <li data-el={`npc-${n.id}`} class="rank-npc">
-                <span class="glyph" aria-hidden="true">{n.icon}</span>
-                <span class="strong">{name(n.name, lang)}</span>
-                <span class="muted">{n.role ? name(n.role, lang) : ""}</span>
-                <span class="soft small">{n.services.filter((s) => s !== "talk" && s !== "story").map((s) => name(services[s], lang)).join(", ")}</span>
-              </li>
-            ))}
+          <ul class="people">
+            {people.map((n) => {
+              const does = n.services.filter((x) => x !== "talk" && x !== "story").map((x) => name(services[x], lang)).join(", ");
+              return (
+                <li data-el={`npc-${n.id}`}>
+                  <span class="glyph" aria-hidden="true">{n.icon}</span>
+                  <span class="strong">{name(n.name, lang)}</span>
+                  {n.role && <span class="muted small">{name(n.role, lang)}</span>}
+                  {does && <span class="soft small">{does}</span>}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
@@ -158,7 +179,7 @@ const title = name(map.name, lang);
                 <a class="card" href={bestiaryHref(lang, l.elite2, "elite2")} data-el={`group-${l.id}_elite2`}>
                   <span class="dia lair" aria-hidden="true"></span>
                   <span class="strong">☠ {name(l.name, lang)}</span>
-                  <span class="muted">{levels(lang, l.levelMin, l.levelMax)} · {t(lang, "region.lairBoss", { name: bossName, level: l.elite2Level })}</span>
+                  <span class="muted">{levels(lang, l.levelMin, l.levelMax)} · {t(lang, "region.lairBoss", { name: bossName, level: l.elite2Level + levelAdd("elite2") })}</span>
                   <span class="soft small">{t(lang, "cave.elite2Loot", { slots: l.slots.map((s) => name(s, lang)).join(", ") })}</span>
                   <span class="soft small">{t(lang, "region.lairGuards", { names: guards.join(", "), n: l.guardGroups })}</span>
                   <span class="soft small">{t(lang, "region.lairNodes", { names: nodes.join(", ") })}</span>
@@ -169,52 +190,37 @@ const title = name(map.name, lang);
         </section>
       )}
 
-      <div class="two">
-        <section>
-          <SectionTitle as="h2" id="quests">{t(lang, "region.quests")}</SectionTitle>
-          {storyChapters.map((c) => {
-            const text = t(lang, "quests.storyInRegion", { title: name(c.title, lang), from: c.from, to: c.to });
-            const h = chapterHref(lang, c.n);
-            return <p class="story">{h ? <a href={h}>{text}</a> : text}</p>;
-          })}
-          <QuestCards lang={lang} quests={quests} place={{ map: id }} />
-        </section>
-        <section>
-          <SectionTitle as="h2" id="near">{t(lang, "region.neighbours")}</SectionTitle>
-          <div class="stack">
-            {near.map((m) => (
-              <a class="card row" href={placeHref(lang, m.id)}>
-                <span class={`dia z-${m.zone}`} aria-hidden="true"></span>
-                <span class="strong">{name(m.name, lang)}</span>
-                <span class="muted small">{levels(lang, m.minLevel, m.maxLevel)} · {name(zones[m.zone]?.name, lang)}</span>
-                {passes(m.id).map((w) => (
-                  <span class="muted small">{t(lang, w.shortcut ? "region.shortcut" : "region.pass", { name: name(w.name, lang), n: w.minLevel })}</span>
-                ))}
-              </a>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      {!isCity && (
-        <section>
-          <SectionTitle id="route">{t(lang, "region.route")}</SectionTitle>
-          <Route lang={lang} route={map.route ?? []} />
-        </section>
-      )}
+      <section>
+        <SectionTitle as="h2" id="quests">{t(lang, "region.quests")}</SectionTitle>
+        {storyChapters.map((c) => {
+          const text = t(lang, "quests.storyInRegion", { title: name(c.title, lang), from: c.from, to: c.to });
+          const h = chapterHref(lang, c.n);
+          return <p class="story">{h ? <a href={h}>{text}</a> : text}</p>;
+        })}
+        <QuestCards lang={lang} quests={quests} place={{ map: id }} />
+      </section>
     </div>
   </div>
 </Base>
 
 <style>
-  .page { display: grid; grid-template-columns: minmax(0, 860px) minmax(0, 1fr); gap: 40px; padding: 36px 48px 72px; max-width: 1680px; margin: 0 auto; }
-  .side { position: sticky; top: 96px; align-self: start; }
-  .main { min-width: 0; display: flex; flex-direction: column; gap: 36px; }
-  .main > :global(nav) { margin-bottom: -24px; }
+  .page { max-width: 1440px; margin: 0 auto; padding: 28px 48px 72px; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 600px); gap: 48px; margin-top: 20px; align-items: start; }
+  .intro { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .main { display: flex; flex-direction: column; gap: 48px; margin-top: 48px; min-width: 0; }
   .h1 { margin: 0; font: 700 var(--vw-fs-display-l)/1 var(--vw-font-display); color: var(--vw-text); }
-  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: -20px; }
-  .lead { margin: -12px 0 0; font-size: 19px; line-height: 1.55; color: var(--vw-text-soft); }
-  .lead strong { color: var(--vw-text); }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lead { margin: 0; font-size: 19px; line-height: 1.5; color: var(--vw-text); }
+  .rule { margin: 0; color: var(--vw-text-soft); }
+  .way { display: flex; flex-direction: column; gap: 10px; }
+  .way h2 { margin: 6px 0 0; }
+  .near { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .sub { margin: 24px 0 4px; }
+  .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .people li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; align-content: start; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); cursor: pointer; }
+  .people li:hover, .people li:global(.is-sel) { border-color: var(--vw-gold); }
+  .people li > :not(.glyph) { grid-column: 2; }
+  .people .glyph { grid-row: 1; color: var(--vw-gold); font-size: 20px; line-height: 1; }
   section { min-width: 0; }
   .strong { font-weight: 800; color: var(--vw-text); }
   .muted { color: var(--vw-text-muted); }
@@ -223,49 +229,31 @@ const title = name(map.name, lang);
   .story { margin: 0 0 12px; font-weight: 700; }
   .nowrap { white-space: nowrap; }
   .list tr { cursor: pointer; }
-  .list tr:global(.is-sel) td, .mlist li:global(.is-sel), .card:global(.is-sel) { background: color-mix(in srgb, var(--vw-gold) 10%, var(--vw-panel)); }
+  .list tr:global(.is-sel) td, .card:global(.is-sel) { background: color-mix(in srgb, var(--vw-gold) 10%, var(--vw-panel)); }
   .list tr:hover td { background: var(--vw-panel-raised); }
   .profile { color: var(--c); font-weight: 800; white-space: nowrap; }
   /* S44: data colours are tuned for the dark UI; in the light theme the text is dark and the colour stays on the frame */
   :global([data-theme="light"]) .profile { color: var(--vw-text); text-decoration: underline 2px var(--c); text-underline-offset: 4px; }
-  .mlist { list-style: none; margin: 0; padding: 0; background: var(--vw-panel); border: 1px solid var(--vw-border); }
-  .mlist li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 90px 16px; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; border-bottom: 1px solid var(--vw-border-subtle); cursor: pointer; }
-  .mlist li:last-child { border-bottom: 0; }
-  .mlist li:hover { background: var(--vw-panel-raised); }
-  .mlist li.rank-npc { grid-template-columns: 20px minmax(0, 1fr) auto; grid-template-areas: "g n r" "g s s"; padding: 8px 16px; }
-  .rank-npc .glyph { grid-area: g; color: var(--vw-gold); }
-  .rank-npc .soft { grid-area: s; }
   .dia { width: 11px; height: 11px; transform: rotate(45deg); background: var(--vw-text-soft); justify-self: center; }
-  .rank-elite .dia, .rank-elite2 .dia { background: var(--vw-gold-bright); }
-  .rank-elite2 .dia { background: #ff9f1c; }
   .dia.red, .dia.z-red { background: var(--vw-zone-red); } .dia.z-yellow { background: var(--vw-zone-yellow); } .dia.z-green { background: var(--vw-zone-green); }
-  .chev { color: var(--vw-gold); }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
   .card { display: grid; grid-template-columns: 16px 1fr; gap: 4px 10px; align-items: center; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
   .card > :not(.dia) { grid-column: 2; }
   .card:hover { text-decoration: none; border-color: var(--vw-gold-dark); }
   .card .boss { color: var(--vw-zone-red-text); font-weight: 700; }
   .dia.lair { background: #e0823c; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .stack { display: flex; flex-direction: column; gap: 10px; }
   .card.row .dia { grid-row: 1 / span 2; }
-  @media (max-width: 1279px) { .page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 24px; } }
-  @media (max-width: 1023px) {
-    .page { display: flex; flex-direction: column-reverse; padding: 16px 16px 32px; gap: 24px; }
-    .side { position: static; align-self: stretch; }
-    .two { grid-template-columns: 1fr; }
-    .hide-m { display: none; }
-    .h1 { font-size: 46px; }
-  }
+  @media (max-width: 1279px) { .page { padding: 24px 32px 64px; } .head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; } }
+  @media (max-width: 1023px) { .head { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
   @media (max-width: 767px) {
-    .page { flex-direction: column; }
-    .main { display: contents; }
-    .main > :global(nav), .h1, .badges, .lead { order: -2; }
-    .side { order: -1; }
-    .badges, .lead { margin-top: -12px; }
-    .mlist li { grid-template-columns: 20px minmax(0, 1fr) auto; min-height: 52px; }
-    .mlist li :global(.vw-rank), .mlist li .chev { display: none; }
-    .list :global(td), .list :global(th) { padding: 0 10px; }
+    .page { padding: 16px 16px 32px; }
+    .h1 { font-size: 46px; }
+    .main { gap: 36px; margin-top: 32px; }
+    .near, .people { grid-template-columns: minmax(0, 1fr); }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .list :global(tr) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .list :global(td:last-child) { grid-column: 1 / -1; font-size: 14px; }
+    .list :global(.hide-m) { display: none; }
   }
   .bestiary-link { margin: -12px 0 12px; font-weight: 800; }
 </style>

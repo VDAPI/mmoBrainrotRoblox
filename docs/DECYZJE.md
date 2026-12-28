@@ -9398,3 +9398,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - Po kontroli w Studio: podróż przerwana śmiercią odpada (`TravelService`, `WorldController`), więc ekran wczytywania nie wchodzi na ekran śmierci. Mapa do 320 studów (komnata bossa) wypełnia tarczę minimapy przy każdym przybliżeniu.
 - WIKI (2026-12-28): obrazki wiki są serwowane z folderu `/img-<skrót zawartości>/` (`wiki/scripts/lib/image-folder.mjs`), bo
   pod stałą nazwą przeglądarka gracza trzymała dobę stare modele po każdej podmianie. `/img/og` zostaje pod stałym adresem.
+- WIKI (2026-12-28, krytyk, dział świat i potwory): życie bossa na wiki = życie z prawdziwej walki (solo i 2–5 graczy), atak bossa
+  najpierw mówi, co robić, liczby są pod „Więcej”. Potwory ponad poziom krainy stoją osobno, źródła łupu nie wchodzą do wyszukiwarki.

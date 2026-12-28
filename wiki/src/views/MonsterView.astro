@@ -190,7 +190,7 @@ const statCols = [
                         {r.top ? (
                           <details class="grp">
                             <summary><span class="nm" style={r.rarity ? `color: var(--vw-r-${r.rarity}-text)` : undefined}>{r.name}</span> <span class="sub">· {r.sub}</span></summary>
-                            <ul class="top">
+                            <ul class="topdrops">
                               <li class="vw-label">{t(lang, "loot.top")}</li>
                               {r.top.map((x) => (
                                 <li>{x.href ? <a href={x.href}>{x.name}</a> : <span>{x.name}</span>}<span class="tc">{x.chanceText}</span></li>
@@ -235,15 +235,7 @@ const statCols = [
               })}
             </aside>
 
-            <details class="alllv" open>
-              <summary><span class="vw-label">{t(lang, "monster.allLevels")}</span></summary>
-              <DataTable
-                caption={t(lang, "monster.allLevels")}
-                columns={statCols}
-                rows={view.cells.map((c) => ({ level: c.level, hp: c.hpText, dmg: c.dmg, armor: c.armor, mres: c.mres, exp: c.exp, gold: c.gold }))}
-              />
-            </details>
-
+            <div class="stack">
             <section class="skills" aria-labelledby={`skills-${view.v}`}>
               <SectionTitle id={`skills-${view.v}`}>{t(lang, "monster.skills")}</SectionTitle>
               <ul class="skill-list">
@@ -295,6 +287,16 @@ const statCols = [
                 </li>
               </ul>
             </section>
+
+            <details class="alllv" open>
+              <summary><span class="vw-label">{t(lang, "monster.allLevels")}</span></summary>
+              <DataTable
+                caption={t(lang, "monster.allLevels")}
+                columns={statCols}
+                rows={view.cells.map((c) => ({ level: c.level, hp: c.hpText, dmg: c.dmg, armor: c.armor, mres: c.mres, exp: c.exp, gold: c.gold }))}
+              />
+            </details>
+            </div>
 
             <section class="where" aria-labelledby={`where-${view.v}`}>
               <h3 class="vw-label" id={`where-${view.v}`}>{t(lang, "monster.where")}</h3>
@@ -368,7 +370,7 @@ const statCols = [
   .tab.rank-elite[aria-selected="true"] { color: var(--vw-gold-bright); }
   .tab.rank-elite2[aria-selected="true"] { color: var(--vw-r-legendary-text); border-bottom-color: var(--vw-r-legendary); }
   .tab:focus-visible { box-shadow: var(--vw-focus); outline: none; }
-  .top { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 48px; margin-top: 36px; }
+  .top { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 48px; margin-top: 28px; }
   .info { display: flex; flex-direction: column; gap: 18px; min-width: 0; max-width: 820px; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; }
   .h1 { margin: 0; font: 700 84px/1 var(--vw-font-display); color: var(--vw-text); }
@@ -392,11 +394,13 @@ const statCols = [
   .combat li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--vw-border-subtle); color: var(--vw-text-soft); }
   .combat li.full { grid-column: 1 / -1; color: var(--vw-gold-bright); }
 
-  .lower { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-areas: "loot preview" "levels where" "skills where"; gap: 32px 48px; margin-top: 56px; align-items: start; }
+  .lower { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-areas: "loot preview" "stack where"; gap: 32px 48px; margin-top: 56px; align-items: start; }
   .loot { grid-area: loot; min-width: 0; }
   .preview { grid-area: preview; display: flex; flex-direction: column; gap: 10px; }
-  .alllv { grid-area: levels; min-width: 0; }
-  .skills { grid-area: skills; min-width: 0; }
+  .stack { grid-area: stack; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+  .alllv { min-width: 0; overflow-x: auto; }
+  .alllv :global(td), .alllv :global(th) { white-space: nowrap; padding: 0 10px; }
+  .skills { min-width: 0; }
   .where { grid-area: where; display: flex; flex-direction: column; gap: 12px; }
   .lhead { display: flex; align-items: baseline; gap: 16px; }
   .lhead :global(.vw-section-title) { flex: 1; }
@@ -411,16 +415,16 @@ const statCols = [
   .grp summary::before { content: "▸ "; color: var(--vw-gold); }
   .grp[open] summary::before { content: "▾ "; }
   .grp summary .sub { display: inline; }
-  .top { list-style: none; margin: 6px 0 8px; padding: 0 0 0 14px; font-weight: 500; font-size: 15px; }
-  .top li { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; }
-  .top .vw-label { padding-bottom: 4px; }
+  .topdrops { list-style: none; margin: 6px 0 8px; padding: 0 0 0 14px; font-weight: 500; font-size: 15px; }
+  .topdrops li { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; }
+  .topdrops .vw-label { padding-bottom: 4px; }
   .tc { color: var(--vw-text-muted); font-variant-numeric: tabular-nums; }
   .chance { text-align: right; font-weight: 800; white-space: nowrap; }
   .tip[hidden] { display: none; }
   .open { display: inline-block; margin-top: 10px; font-weight: 800; }
   .plain { display: flex; flex-direction: column; gap: 6px; padding: 18px; background: #1C1F26; border: 1px solid var(--vw-border); }
   .alllv summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
-  .skill-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .skill-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .skill { display: flex; gap: 14px; align-items: flex-start; padding: 18px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .skill h4 { margin: 0; font-size: 19px; font-weight: 800; }
   .skill p { margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: var(--vw-text-soft); }
@@ -445,7 +449,7 @@ const statCols = [
   }
   @media (max-width: 1023px) {
     .top { grid-template-columns: 1fr; gap: 20px; }
-    .lower { grid-template-columns: minmax(0, 1fr); grid-template-areas: "loot" "preview" "skills" "where" "levels"; }
+    .lower { grid-template-columns: minmax(0, 1fr); grid-template-areas: "loot" "preview" "stack" "where"; }
   }
   @media (max-width: 767px) {
     .page { padding: 0 0 48px; }

@@ -1,11 +1,11 @@
 <script lang="ts">
   // Ctrl+K palette (.vw-palette): Ctrl/Cmd+K or a click on the topbar search field opens it (S44: Base loads and
   // mounts this component on the first use, with startOpen; it is not an island any more); the entries come from
-  // /<lang>/palette.json on first open; matching = src/lib/search.ts (MapSearch rules). Keyboard: ↑↓ select,
+  // /<lang>/palette.json on first open; matching = titleMatches in src/lib/search.ts. Keyboard: ↑↓ select,
   // Enter open (no selection: search page), Tab cycles the type filter, Esc closes. Focus stays inside.
   import { onMount, tick } from "svelte";
   import type { PaletteEntry } from "../lib/palette";
-  import { highlight, prepare, search } from "../lib/search";
+  import { highlight, titleMatches } from "../lib/search";
 
   interface Props {
     lang: "pl" | "en";
@@ -34,11 +34,11 @@
   let dialog: HTMLDivElement | undefined = $state();
   let lastFocus: Element | null = null;
 
-  type Item = PaletteEntry & { texts: string[]; rank?: number };
-  const index = $derived(entries ? prepare(entries.map((e): Item => ({ ...e, texts: [e.n] }))) : []);
+  type Item = PaletteEntry;
+  const list = $derived(entries ?? []);
   const types = $derived(entries ? [...new Set(entries.map((e) => e.t))] : []);
   const results = $derived(
-    search(typeFilter ? index.filter((i) => i.entry.t === typeFilter) : index, query, 10) as Item[],
+    titleMatches(typeFilter ? list.filter((e) => e.t === typeFilter) : list, query).slice(0, 10),
   );
 
   const COLORS: Record<string, string> = {
@@ -102,9 +102,9 @@
     } else if (event.key === "Tab") {
       // Tab cycles the type filter; the focus never leaves the dialog.
       event.preventDefault();
-      const list: (string | null)[] = [null, ...types];
-      const i = list.indexOf(typeFilter);
-      typeFilter = list[(i + (event.shiftKey ? list.length - 1 : 1)) % list.length];
+      const order: (string | null)[] = [null, ...types];
+      const i = order.indexOf(typeFilter);
+      typeFilter = order[(i + (event.shiftKey ? order.length - 1 : 1)) % order.length];
       selected = -1;
     }
   }
@@ -168,6 +168,7 @@
           onmouseenter={() => (selected = i)}
         >
           <span class="type" style={`color: ${COLORS[entry.t] ?? "var(--vw-text-muted)"}`}>{labels.types[entry.t] ?? entry.t}</span>
+          {#if entry.i}<img class="pic" src={entry.i} alt="" width="32" height="32" loading="lazy" />{:else}<span class="pic" aria-hidden="true"></span>{/if}
           <span class="name" style={entry.r ? `color: var(--vw-r-${entry.r}-text)` : undefined}>
             {#each highlight(entry.n, query) as part, p (p)}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}
           </span>
@@ -190,6 +191,7 @@
   ul { list-style: none; margin: 0; padding: 4px 0; max-height: 60vh; overflow: auto; }
   .vw-palette__item { cursor: pointer; }
   .type { width: 92px; flex-shrink: 0; font: 800 11px/1 var(--vw-font-ui); letter-spacing: .12em; text-transform: uppercase; }
+  .pic { width: 32px; height: 32px; flex-shrink: 0; object-fit: cover; }
   .name { font-weight: 800; color: var(--vw-text); }
   .meta { margin-left: auto; font-size: 14px; color: var(--vw-text-muted); }
   .enter { color: var(--vw-gold-bright); }

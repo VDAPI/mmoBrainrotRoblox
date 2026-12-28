@@ -102,7 +102,7 @@
       // markers and labels a bit smaller on phones (the mock-up shows short labels there)
       const shrink = mobile ? (world ? 0.6 : 0.85) : 1;
       stage.style.setProperty("--k", String(shrink / (c.f * scale)));
-      stage.dataset.lod = world ? (scale < 1.4 && mobile ? "1" : "2") : scale < 1.8 ? "1" : scale < 3.5 ? "2" : "3";
+      stage.dataset.lod = world ? (scale < 1.6 ? "1" : "2") : scale < 1.8 ? "1" : scale < 3.5 ? "2" : "3";
     });
   }
 
@@ -152,8 +152,9 @@
       return;
     }
     const c = content();
-    const s = Math.min(1, (c.W - PANEL - 24) / (c.vb.w * c.f), c.H / (c.vb.h * c.f));
-    centerOn(c.vb.x + c.vb.w / 2, c.vb.y + c.vb.h / 2, s, animate, PANEL / 2 - 12);
+    const right = 300; // search and layers on the right
+    const s = Math.min(1, (c.W - PANEL - right) / (c.vb.w * c.f), c.H / (c.vb.h * c.f));
+    centerOn(c.vb.x + c.vb.w / 2, c.vb.y + c.vb.h / 2, s, animate, (PANEL - right) / 2);
   }
 
   function elementCentre(id: string): { x: number; z: number } | null {
@@ -579,7 +580,7 @@
         {#each LAYERS as l (l)}
           <button type="button" class="layer" aria-pressed={layersOn.has(l)} onclick={() => toggleLayer(l)}>
             <span class="box" aria-hidden="true"></span><span class="dia" style={`--c:${LAYER_COLOR[l]}`} aria-hidden="true"></span>
-            <span class="lname">{L(`map.layer.${l}`)}</span><span class="count">{counts[l] ?? ""}</span>
+            <span class="lname">{L(`map.layer.${l}`)}</span><span class="count">{counts[l] || ""}</span>
           </button>
         {/each}
       </fieldset>

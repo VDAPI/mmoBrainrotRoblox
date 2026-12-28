@@ -769,6 +769,13 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
   Pod obrazem góry za brzegiem jako ścieżka `m-rim` (kwadrat mapy bez lądu, even-odd): tak wygląda plik bez obrazu
   (miniatura karty mapy to `<img>`, które obrazów nie ładuje; karta krainy bierze więc sam WebP, `MDMap.relief`).
   ViewBox zostaje kwadratem mapy (ląd sięga do ±1006 studów: kaniony do portali). Testy biorą wymiary z danych mapy.
+- **2026-12-28** Mapa świata, miasto i karty krain pokazują malowaną mapę gry: `public/img/maps/world-painted.webp`
+  (kadr `Data/WorldPicture.FRAME`, 2048×2560, 4 study na piksel), `city-painted.webp` (1200×1200, kwadrat mapy miasta)
+  i wycinki `<mapa>-land.webp` (640×360). Po zmianie mapy: `bash tools/worldmap/build.sh <dir> 4`, potem
+  `python tools/worldmap/paint.py <dir> <dir>/world.png --style hybrid --scale 4`; miasto `--scale 1 --part -600 -600 1200 1200`.
+  To krok ręczny (nie `npm run data`). Znaczniki świata stawia `WikiMap.worldPos` (`Logic/WorldLayout`).
+- **2026-12-28** Boss lochu: `party` w `bosses.json` = życie i siła przeciw 1–5 graczom (`BossScaling.fewMul`); `stats.hp`
+  to baza, której walka nigdy nie pokazuje. Wspólny cios liczy się z `split` (`Data/Bosses.SPLIT`), nie z obrażeń ataku.
 - **S37** Znaczniki i etykiety mają stały rozmiar na ekranie: wewnętrzna grupa `.k` skalowana `var(--k)` (studów na
   piksel); wyspa liczy `--k` raz na klatkę przy zmianie skali, strony statyczne biorą `--kd` = szerokość mapy / 700 px
   (na telefonie × 1,9). Poziomy szczegółów: `lod-1` nazwy obszarów i krain, `lod-2` jaskinie i portale, `lod-3` NPC i

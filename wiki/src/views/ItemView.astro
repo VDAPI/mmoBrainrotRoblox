@@ -157,7 +157,7 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
         <ItemUpgradeView client:load detail={d} lang={lang} initial={initial} labels={upgradeLabels} calcHref={sectionHref(lang, "upgrading")} scrollHref={sectionHref(lang, "items", load("upgrade").protection)} />
 
         <div class="two">
-          <section>
+          <section data-pagefind-ignore>
             <SectionTitle>{t(lang, "item.sources")}</SectionTitle>
             {sources.length === 0 && <p class="muted">{t(lang, "item.noSources")}</p>}
             <ul class="cards">

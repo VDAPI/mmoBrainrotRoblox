@@ -1,6 +1,6 @@
 ---
-// Monster card (.vw-monster, VwMonsterCard): picture 4:3, rank top left, element top right, variant name, level range
-// and family, the first place with a diamond in its zone colour (+N more), the signature drop at the bottom (S39: the
+// Monster card (.vw-monster, VwMonsterCard): picture 4:3, rank bottom left, variant name, level range and
+// family, element (under the name: it covered the heads), the first place with a diamond in its zone colour (+N more), the signature drop at the bottom (S39: the
 // rarest monster part of the variant, a boss's first named item) or "No unique loot". Top border: normal dark gold,
 // elite gold, Elite II orange, boss red. `boss` renders a boss card instead of a monster.
 import type { Boss, Monster, WorldBoss } from "../data/types";
@@ -18,16 +18,19 @@ interface Props {
   boss?: Boss | WorldBoss; // WIKI-3: a world boss card shows its map and first named item
   variant?: "normal" | "elite" | "elite2";
   level?: number;
+  levels?: [number, number]; // a range instead of `level` (a boss calls the same helpers at two levels)
   lang: Lang;
   href?: string | null;
   eager?: boolean;
 }
-const { monster, boss, variant = "normal", level, lang, href, eager = false } = Astro.props;
+const { monster, boss, variant = "normal", level, levels, lang, href, eager = false } = Astro.props;
 const rank = boss ? "boss" : variant;
 const info = monster ? (monster.variants[variant] ?? monster.variants.normal ?? Object.values(monster.variants)[0]) : undefined;
 const title = boss ? name(boss.name, lang) : name(info?.name ?? monster?.name, lang);
 let levelText = "";
 if (boss) levelText = t(lang, "level", { level: boss.level });
+else if (levels && levels[0] !== levels[1]) levelText = t(lang, "levelRangeCap", { min: levels[0], max: levels[1] });
+else if (levels) levelText = t(lang, "level", { level: levels[0] });
 else if (level !== undefined) levelText = t(lang, "level", { level });
 else if (info) {
   const [min, max] = finalLevels(info);
@@ -48,10 +51,10 @@ const Tag = href ? "a" : "article";
   <div class="vw-monster__render render">
     <MonsterImage id={boss?.id ?? monster?.id ?? ""} kind={boss ? "boss" : "monster"} variant={variant} alt={title} element={monster?.element} eager={eager} />
     <span class="rank"><RankBadge rank={rank} lang={lang} /></span>
-    <span class="element"><ElementBadge element={monster?.element} damageKind={monster?.damageKind ?? boss?.damageKind} lang={lang} /></span>
   </div>
   <div class="vw-monster__name name">{title}</div>
   <div class="meta"><span class="lv">{levelText}</span>{family && <> · {family}</>}</div>
+  <div class="element"><ElementBadge element={monster?.element} damageKind={monster?.damageKind ?? boss?.damageKind} lang={lang} /></div>
   {place && (
     <div class="place">
       <span class="dot" style={`--c: var(--vw-zone-${place.zone})`}></span>
@@ -77,9 +80,8 @@ const Tag = href ? "a" : "article";
   .card { color: var(--vw-text); padding: 0; gap: 0; height: 100%; }
   a.card:hover { text-decoration: none; }
   .render { position: relative; overflow: hidden; border: 0; border-bottom: 1px solid var(--vw-border); }
-  .rank { position: absolute; left: 10px; top: 10px; }
-  .element { position: absolute; right: 10px; top: 10px; }
-  .element :global(.vw-rank) { background: var(--vw-bg); }
+  .rank { position: absolute; left: 8px; bottom: 8px; }
+  .element { padding: 8px 16px 0; }
   .rank :global(.vw-rank:not(.vw-rank--elite, .vw-rank--elite2, .vw-rank--boss)) { background: var(--vw-bg); }
   .name { font-size: 26px; color: var(--vw-text); padding: 16px 16px 0; }
   .meta { color: var(--vw-text-muted); font-size: 15px; font-weight: 700; padding: 6px 16px 0; }
@@ -96,6 +98,6 @@ const Tag = href ? "a" : "article";
     .name { font-size: 22px; padding: 12px 12px 0; line-height: 1.05; }
     .meta, .place { padding-left: 12px; padding-right: 12px; font-size: 14px; }
     .vw-monster__drop { padding: 8px 12px; }
-    .rank { left: 6px; top: 6px; } .element { right: 6px; top: 6px; }
+    .rank { left: 6px; bottom: 6px; } .element { padding: 6px 12px 0; }
   }
 </style>

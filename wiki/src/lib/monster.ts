@@ -264,15 +264,27 @@ export function kitText(a: Ability, lang: Lang, kind: string): string {
   });
 }
 
-/** Players a boss's shared blow (split) is shown for on the wiki: each of them takes the total / this. */
-export const SPLIT_SHOWN = 3;
+
+/** What a player does about a boss attack, in one or two short sentences (the numbers are in attackText). */
+export function attackAdvice(a: BossAttack, lang: Lang): string {
+  if (a.mechanic === "split" || a.mechanic === "mark" || a.mechanic === "channel") return t(lang, `boss.do.${a.mechanic}`);
+  const key: Key =
+    a.shape === "cone" && a.target === "threat" ? "boss.do.tank"
+    : a.shape === "cone" ? "boss.do.cone"
+    : a.shape === "line" ? "boss.do.line"
+    : a.shape === "ring" ? "boss.do.ring"
+    : a.target === "self" ? "boss.do.around"
+    : a.target === "all" ? "boss.do.all"
+    : "boss.do.circle";
+  return `${a.avoid ? `${t(lang, "boss.do.big")} ` : ""}${t(lang, key)}`;
+}
 
 /** Boss attack: shape, target and count, warning, damage, cooldown and element. S134: a mark blasts after its
- *  `mark.seconds` (the marked one takes `self` of it), a split's range is the total shared by those inside, a channel
+ *  `mark.seconds` (the marked one takes `self` of it), a split takes shares of max HP, a channel
  *  has no area (it hits everyone unless broken). */
 export function attackText(a: BossAttack, lang: Lang, kind: string): string {
   const origin = a.target === "self" ? "self" : a.target === "all" ? "under" : "target";
-  const target = t(lang, `target.${a.target}` as Key, { count: a.count ?? 1 });
+  const target = a.target === "random" && (a.count ?? 1) === 1 ? t(lang, "target.randomOne") : t(lang, `target.${a.target}` as Key, { count: a.count ?? 1 });
   const dmgKind = elementText(a.element, a.damageKind ?? kind, lang);
   if (a.mechanic === "channel" && a.channel) {
     return t(lang, "attack.descChannel", {
@@ -285,14 +297,13 @@ export function attackText(a: BossAttack, lang: Lang, kind: string): string {
     });
   }
   if (a.mechanic === "split") {
+    const rule = load("bosses").split; // one rule for every boss: shares of each fighter's own max HP
     return t(lang, "attack.descSplit", {
       shape: shapeText(a, origin, lang),
       target,
       windup: n(a.windup, lang),
-      dmg: range(lang, a.dmgMin, a.dmgMax),
-      players: SPLIT_SHOWN,
-      share: range(lang, Math.round(a.dmgMin / SPLIT_SHOWN), Math.round(a.dmgMax / SPLIT_SHOWN)),
-      kind: dmgKind,
+      inside: Math.round(rule.inside * 100),
+      empty: Math.round(rule.empty * 100),
       cd: n(a.cooldown, lang),
     });
   }
