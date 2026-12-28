@@ -22,7 +22,7 @@ The screen also shows who defeated you, with which blow, the last hits and a sho
 You choose the place while the timer is still running. When it ends, you stand up there at once:
 
 - **City**: back to the city square, free and with full health.
-- **Here**: right where you died. It costs a little gold (more at a higher level) and you stand up with a single point of health.
+- **Here**: right where you died. It costs <Stat path="mechanics.config.RespawnHereGoldPerLevel" format="gold" /> for each of your levels, so <Stat path="mechanics.config.RespawnHereGoldPerLevel" mul={100} format="gold" /> at the top level, and you stand up with a single point of health.
 
 Without a choice you go to the city. The game waits longer, at most <Stat path="mechanics.config.DeathChoiceTimeout" format="s" />, when a party Cleric with Resurrection is nearby or when you can return to a boss fight.
 

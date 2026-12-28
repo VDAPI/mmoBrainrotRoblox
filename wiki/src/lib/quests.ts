@@ -176,12 +176,12 @@ export function npcName(id: string, lang: Lang): string {
   return name(load("npcs").npcs.find((n) => n.id === id)?.name, lang) || id;
 }
 
-/** "Rola · Imię" when the name does not already start with the role's first word ("Kowal Dorgan", "Zarządca Ignacy"). */
+/** "Rola · Imię" unless the name already holds a word of the role ("Kowal Dorgan", "Fabian Destylator", "Ulfa the Wagoner"). */
 export function npcLabel(id: string, lang: Lang): string {
   const npc = load("npcs").npcs.find((n) => n.id === id);
   if (!npc) return id;
   const own = name(npc.name, lang);
   const role = npc.role ? name(npc.role, lang) : "";
-  const first = role.split(" ")[0].toLowerCase();
-  return role && !own.toLowerCase().startsWith(first) ? `${role} · ${own}` : own;
+  const words = (text: string) => text.toLowerCase().split(/[\s,]+/).filter((w) => w.length > 3);
+  return role && !words(role).some((w) => words(own).includes(w)) ? `${role} · ${own}` : own;
 }

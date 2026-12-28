@@ -9426,3 +9426,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   strona zleceń ma jeden wybór poziomu dla obu list; grupy mieszkańców miasta są na telefonie zwinięte, a `#npc-<id>` otwiera swoją.
 - WIKI (2026-12-28, krytyk, runda 6, klasy i przedmioty): pule i gałęzie mają jeden zestaw znaków SVG (`wiki/src/lib/signs.ts`,
   nowa pula albo gałąź = nowy znak, pilnuje test), a liczba z jednostką nie łamie się między wiersze (`t` i `name` w `lib/i18n.ts`).
+- WIKI (2026-12-28, runda 6, mechaniki i poradniki): `npcLabel` pomija rolę, gdy imię już ma jej słowo; karty w artykule kończą się na
+  tej samej krawędzi co tabele; wędki i łowiska są na telefonie zwinięte poza pierwszą kartą.

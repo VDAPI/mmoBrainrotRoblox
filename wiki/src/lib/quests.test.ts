@@ -64,7 +64,9 @@ describe("quests", () => {
     }
   });
 
-  it("drops the role when the name already starts with it", () => {
+  it("drops the role when the name already holds it", () => {
+    const fabian = load("npcs").npcs.find((n) => n.name.pl === "Fabian Destylator");
+    if (fabian) expect(npcLabel(fabian.id, "pl")).toBe("Fabian Destylator");
     const npc = load("npcs").npcs.find((n) => n.role && n.name.pl.toLowerCase().startsWith(n.role.pl.split(" ")[0].toLowerCase()));
     if (npc) expect(npcLabel(npc.id, "pl")).toBe(npc.name.pl);
   });
