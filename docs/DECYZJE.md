@@ -9433,3 +9433,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28), lista przedmiotów: materiał, mikstura i błogosławieństwo mają pod nazwą jedno zdanie, co robią (`itemNote`, z danych gry).
 - WIKI (2026-12-28), mechaniki, runda 7: każdy temat zaczyna się ramką „W skrócie” (3 punkty), a reset o północy UTC ma obok
   godzinę czytelnika (`<Reset />`). Wkład przy bossie świata jest tabelą, pierwsza godzina listą kroków.
+- WIKI (2026-12-28), świat i potwory: mapy krain pokazują nazwane przejścia z `Data/WorldWays` (niebieski kwadrat, klasa `m-pass`), a legenda
+  mapy krainy stoi pod mapą, żeby nie zasłaniała znaków.
+- WIKI (2026-12-28): strażnicy kryjówek Elity II są z ich prawdziwych spawnerów, a żywioł bossa z jego ataków.

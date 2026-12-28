@@ -62,6 +62,7 @@ const views = variants.map((v) => {
   const places = placesOf(m, v, lang);
   const [min, max] = finalLevels(info);
   const zone = places[0]?.zone ?? "yellow";
+  const oneZone = places.every((p) => p.zone === zone); // else the zone stands beside each place only
   const rows = lootRows(m, v, lang);
   // Default preview: the rarest equipment group (like the mock-up's top row), else the rarest item.
   const preview = rows.find((r) => r.kind === "group" && r.item) ?? rows.find((r) => r.item) ?? rows[0];
@@ -81,7 +82,8 @@ const views = variants.map((v) => {
   const mini = at
     ? { map: at, highlight: { caves: here.flatMap((s) => (s.cave ? [s.cave] : [])), areas: here.flatMap((s) => (s.area && !s.cave ? [s.area] : [])), point: lair ? { x: lair.x, z: lair.z, label: name(lair.name, lang) } : undefined } }
     : undefined;
-  return { mini, spawns, v, info, cells, places, min, max, zone, rows, preview, desc, levelAdd };
+  const skills = (m.ability && variants.includes("elite2")) || (info.kit ?? []).length > 0;
+  return { mini, spawns, skills, v, info, cells, places, min, max, zone, oneZone, rows, preview, desc, levelAdd };
 });
 const abilityCells = m.variants.elite2?.levels[0] ? levelCells(m.variants.elite2.levels[0], lang) : undefined;
 const description = t(lang, "og.monster", { name: title, min: fMin, max: fMax, place: crumbPlace?.name ?? "" });
@@ -137,7 +139,7 @@ const statCols = [
                 <span class="vw-rank">{view.min === view.max ? t(lang, "level", { level: view.min }) : t(lang, "levelRangeCap", { min: view.min, max: view.max })}</span>
                 {m.family && <span class="vw-rank">{familyName(m.family, lang)}</span>}
                 <ElementBadge element={m.element} damageKind={m.damageKind} lang={lang} />
-                <ZoneBadge zone={view.zone} lang={lang} />
+                {view.oneZone && <ZoneBadge zone={view.zone} lang={lang} />}
               </div>
               <H class="h1">{name(view.info.name, lang)}</H>
               <p class="desc">{view.desc}</p>
@@ -161,9 +163,10 @@ const statCols = [
                   <li><span>{t(lang, "monster.stat.gold")}</span><strong data-cell="gold">{cell.gold}</strong></li>
                   <li><span>{t(lang, "monster.stat.mres")}</span><strong data-cell="mres">{cell.mres}</strong></li>
                   <li><span>{t(lang, "monster.stat.attackEvery")}</span><strong><span data-cell="interval">{cell.interval}</span> s</strong></li>
-                  <li><span>{t(lang, "monster.stat.range")}</span><strong>{cell.range} st.</strong></li>
+                  <li><span>{t(lang, "monster.stat.range")}</span><strong>{t(lang, "monster.studs", { n: cell.range })}</strong></li>
                   <li><span>{t(lang, "monster.stat.kind")}</span><strong>{kindText(m.element)}</strong></li>
-                  <li><span>{t(lang, "monster.stat.aggro")}</span><strong>{cell.aggro} st.</strong></li>
+                  <li><span>{t(lang, "monster.stat.aggro")}</span><strong>{t(lang, "monster.studs", { n: cell.aggro })}</strong></li>
+                  <li><span>{t(lang, "monster.stat.speed")}</span><strong>{formatNumber(m.moveSpeed, lang)}</strong></li>
                   {(m.dodge ?? 0) > 0 && <li><span>{t(lang, "monster.stat.dodge")}</span><strong>{formatNumber(m.dodge!, lang)}%</strong></li>}
                   <li class="full"><strong>{m.passive ? t(lang, "monster.passive") : t(lang, "monster.gap", { n: gap })}</strong></li>
                 </ul>
@@ -242,16 +245,9 @@ const statCols = [
             </aside>
 
             <div class="stack">
-            <section class="skills" aria-labelledby={`skills-${view.v}`}>
+            {view.skills && <section class="skills" aria-labelledby={`skills-${view.v}`}>
               <SectionTitle id={`skills-${view.v}`}>{t(lang, "monster.skills")}</SectionTitle>
               <ul class="skill-list">
-                <li class="skill">
-                  <span class="sicon" aria-hidden="true">{m.attack === "ranged" ? "➶" : "⚔"}</span>
-                  <div>
-                    <h4>{t(lang, "monster.basic")}</h4>
-                    <p>{t(lang, "monster.basic.desc", { attack: t(lang, m.attack === "ranged" ? "monster.attack.ranged" : "monster.attack.melee"), range: cell.range, every: cell.interval, kind: kindText(m.element) })}</p>
-                  </div>
-                </li>
                 {m.ability && variants.includes("elite2") && (
                   <li class="skill">
                     <Telegraph shape={m.ability.shape} radius={m.ability.radius} inner={m.ability.inner} angle={m.ability.angle} length={m.ability.length} width={m.ability.width} origin={m.ability.origin} size={44} label={t(lang, "telegraph.label", { shape: shapeText(m.ability, m.ability.origin, lang) })} />
@@ -259,7 +255,6 @@ const statCols = [
                       <h4>{name(m.ability.name, lang) || m.ability.id}</h4>
                       <p class="kicker">{t(lang, "monster.ability")}</p>
                       <p>{abilityText(m.ability, view.v === "elite2" ? cell : abilityCells, lang, m.damageKind)}</p>
-                      {view.v !== "elite2" && <p class="muted">{t(lang, "monster.abilityOnly")}</p>}
                     </div>
                   </li>
                 )}
@@ -284,15 +279,8 @@ const statCols = [
                     </div>
                   </li>
                 )}
-                <li class="skill">
-                  <span class="sicon" aria-hidden="true">◉</span>
-                  <div>
-                    <h4>{t(lang, "monster.behaviour")}</h4>
-                    <p>{m.passive ? t(lang, "monster.behaviour.passive", { speed: formatNumber(m.moveSpeed, lang) }) : t(lang, "monster.behaviour.aggro", { aggro: cell.aggro, gap, speed: formatNumber(m.moveSpeed, lang) })}</p>
-                  </div>
-                </li>
               </ul>
-            </section>
+            </section>}
 
             <details class="alllv" open>
               <summary><span class="vw-label">{t(lang, "monster.allLevels")}</span></summary>
@@ -432,7 +420,7 @@ const statCols = [
   .alllv summary::-webkit-details-marker { display: none; }
   .alllv summary::before { content: "▸"; color: var(--vw-gold); }
   .alllv[open] summary::before { content: "▾"; }
-  .skill-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .skill-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
   .skill { display: flex; gap: 14px; align-items: flex-start; padding: 18px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .skill h4 { margin: 0; font-size: 19px; font-weight: 800; }
   .skill p { margin: 6px 0 0; font-size: 16px; line-height: 1.45; color: var(--vw-text-soft); }
@@ -457,7 +445,7 @@ const statCols = [
   }
   @media (max-width: 1023px) {
     .top { grid-template-columns: 1fr; gap: 20px; }
-    .lower { grid-template-columns: minmax(0, 1fr); grid-template-areas: "loot" "preview" "stack" "where"; }
+    .lower { grid-template-columns: minmax(0, 1fr); grid-template-areas: "where" "loot" "preview" "stack"; }
   }
   @media (max-width: 767px) {
     .page { padding: 0 0 48px; }
@@ -473,7 +461,7 @@ const statCols = [
     .combat ul { grid-template-columns: 1fr; }
     .hide-m, .loottable thead { display: none; }
     .hint { display: none; }
-    .lower { margin-top: 36px; gap: 28px; grid-template-areas: "loot" "stack" "where"; }
+    .lower { margin-top: 36px; gap: 28px; grid-template-areas: "where" "loot" "stack"; }
     .preview { display: none; } /* the preview opens under the tapped row (scripts/monster.ts) */
     .loottable :global(tr.inline-tip) { display: block; padding: 0; margin: -6px 0 10px; border: 0; background: none; cursor: default; }
     .loottable tbody tr[aria-selected="true"]:not([data-open]) { background: var(--vw-panel); }

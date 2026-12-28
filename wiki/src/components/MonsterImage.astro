@@ -62,6 +62,8 @@ const mark = element ? `var(--vw-el-${element})` : kind === "boss" ? "var(--vw-z
       radial-gradient(ellipse 62% 60% at 50% 46%, #7d8899 0, #474f5e 45%, transparent 100%),
       #171A20;
   }
+  /* on the big picture the light of the rank lies under the feet of a low figure and lifts it: a faint one there */
+  .mob.stage-page { background: radial-gradient(ellipse 60% 14% at 50% 99%, color-mix(in srgb, var(--glow) 18%, transparent), transparent 72%), radial-gradient(ellipse 62% 60% at 50% 46%, #7d8899 0, #474f5e 45%, transparent 100%), #171A20; }
   .mob.is-flat:not(.stage-none) { background: radial-gradient(ellipse 75% 70% at 50% 46%, #b9c0ca 0, #7e8794 48%, transparent 100%), #2a2f38; }
   .mob:not(.stage-none) img { filter: drop-shadow(0 0 1px rgba(255, 240, 214, .6)); }
   .stage-page img, .stage-portrait img { filter: brightness(1.07) drop-shadow(0 -1px 1px rgba(255, 240, 214, .6)) drop-shadow(0 0 7px rgba(206, 220, 240, .22)); }

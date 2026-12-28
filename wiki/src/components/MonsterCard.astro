@@ -4,7 +4,7 @@
 // rarest monster part of the variant, a boss's first named item) or "No unique loot". Top border: normal dark gold,
 // elite gold, Elite II orange, boss red. `boss` renders a boss card instead of a monster.
 import type { Boss, Monster, WorldBoss } from "../data/types";
-import { familyName, finalLevels, placesOf, signatureDrop } from "../lib/bestiary";
+import { bossElement, familyName, finalLevels, placesOf, signatureDrop } from "../lib/bestiary";
 import { getItem, getMap, load } from "../lib/data";
 import { iconFor } from "../lib/icons";
 import { name, t } from "../lib/i18n";
@@ -20,14 +20,16 @@ interface Props {
   variant?: "normal" | "elite" | "elite2";
   level?: number;
   levels?: [number, number]; // a range instead of `level` (a boss calls the same helpers at two levels)
+  title?: string; // the name a boss gives its helper
+  count?: number; // how many of them come
   lang: Lang;
   href?: string | null;
   eager?: boolean;
 }
-const { monster, boss, variant = "normal", level, levels, lang, href, eager = false } = Astro.props;
+const { monster, boss, variant = "normal", level, levels, title: own, count, lang, href, eager = false } = Astro.props;
 const rank = boss ? "boss" : variant;
 const info = monster ? (monster.variants[variant] ?? monster.variants.normal ?? Object.values(monster.variants)[0]) : undefined;
-const title = boss ? name(boss.name, lang) : name(info?.name ?? monster?.name, lang);
+const title = own ? own : boss ? name(boss.name, lang) : name(info?.name ?? monster?.name, lang);
 let levelText = "";
 if (boss) levelText = t(lang, "level", { level: boss.level });
 else if (levels && levels[0] !== levels[1]) levelText = t(lang, "levelRangeCap", { min: levels[0], max: levels[1] });
@@ -37,7 +39,7 @@ else if (info) {
   const [min, max] = finalLevels(info);
   levelText = min === max ? t(lang, "level", { level: min }) : t(lang, "levelRangeCap", { min, max });
 }
-const family = monster?.family ? familyName(monster.family, lang) : boss ? t(lang, "map" in boss ? "worldboss.rank" : "rank.boss") : "";
+const family = monster?.family ? familyName(monster.family, lang) : boss ? "map" in boss ? t(lang, "worldboss.rank") : "" : "";
 const places = monster ? placesOf(monster, variant, lang) : [];
 const dungeon = boss ? getMap("map" in boss ? boss.map : boss.dungeon) : undefined;
 const place = boss ? { name: name(dungeon?.name, lang), zone: dungeon?.zone ?? "red" } : places[0] ?? (monster ? { name: name(getMap(monster.regionMap)?.name, lang), zone: getMap(monster.regionMap)?.zone ?? "yellow" } : undefined);
@@ -53,9 +55,9 @@ const Tag = href ? "a" : "article";
     <MonsterImage id={boss?.id ?? monster?.id ?? ""} kind={boss ? "boss" : "monster"} variant={variant} alt={title} element={monster?.element} eager={eager} />
     <span class="rank"><RankBadge rank={rank} lang={lang} /></span>
   </div>
-  <div class="vw-monster__name name">{title}</div>
+  <div class="vw-monster__name name">{count ? `${count}× ` : ""}{title}</div>
   <div class="meta"><span class="lv">{levelText}</span>{family && <> · {family}</>}</div>
-  <div class="element"><ElementBadge element={monster?.element} damageKind={monster?.damageKind ?? boss?.damageKind} lang={lang} /></div>
+  <div class="element"><ElementBadge element={monster?.element ?? (boss ? bossElement(boss) : undefined)} damageKind={monster?.damageKind ?? boss?.damageKind} lang={lang} /></div>
   {place && (
     <div class="place">
       <span class="dot" style={`--c: var(--vw-zone-${place.zone})`}></span>

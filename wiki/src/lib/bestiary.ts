@@ -74,13 +74,14 @@ export function materialKinds(): Map<string, number> {
   return kindsByMaterial;
 }
 
-/** The variant's material dropped by the fewest kinds (usually the monster part), if that is rare enough. */
+/** The variant's material dropped by the fewest kinds (usually the monster part); when even that one is common, the likeliest. */
 export function signatureDrop(m: Monster, variant: MonsterRank): string | undefined {
   const kinds = materialKinds();
-  const best = [...(m.variants[variant]?.loot.materials ?? [])]
+  const all = [...(m.variants[variant]?.loot.materials ?? [])]
     .map((mat) => ({ id: mat.id, kinds: kinds.get(mat.id) ?? 99, chance: mat.chance }))
-    .sort((a, b) => a.kinds - b.kinds || a.chance - b.chance || (a.id < b.id ? -1 : 1))[0];
-  return best && best.kinds <= SIGNATURE_MAX_KINDS ? best.id : undefined;
+    .sort((a, b) => a.kinds - b.kinds || a.chance - b.chance || (a.id < b.id ? -1 : 1));
+  if (all[0] && all[0].kinds <= SIGNATURE_MAX_KINDS) return all[0].id;
+  return all.sort((a, b) => b.chance - a.chance)[0]?.id;
 }
 
 type Spawn = MonsterVariant["spawns"][number];
@@ -116,6 +117,14 @@ export function placesOf(m: Monster, variant: MonsterRank, lang: Lang): Place[] 
   return out;
 }
 
+/** The element of most of a boss's attacks (the badge by its plain hit would send the player for the wrong resistance). */
+export function bossElement(b: Pick<Boss | WorldBoss, "attacks">): string | undefined {
+  const count = new Map<string, number>();
+  for (const a of b.attacks) if (a.element) count.set(a.element, (count.get(a.element) ?? 0) + 1);
+  const top = [...count].sort((x, y) => y[1] - x[1])[0];
+  return top && top[1] * 2 > b.attacks.length ? top[0] : undefined;
+}
+
 export function monsterHref(lang: Lang, id: string, variant: Rank = "normal"): string {
   const base = sectionHref(lang, "bestiary", id) ?? searchHref(lang, id);
   return variant === "normal" || variant === "boss" ? base : `${base}?v=${variant}`;
@@ -137,6 +146,7 @@ function bossEntry(b: Boss, lang: Lang, order: number): BestiaryEntry {
     name: label,
     levelMin: b.level,
     levelMax: b.level,
+    element: bossElement(b),
     damageKind: b.damageKind,
     placeList: places,
     places: [b.dungeon, ...(cave ? [cave.id] : [])],
@@ -159,6 +169,7 @@ function worldBossEntry(b: WorldBoss, lang: Lang, order: number): BestiaryEntry 
     name: label,
     levelMin: b.level,
     levelMax: b.level,
+    element: bossElement(b),
     damageKind: b.damageKind,
     placeList: [{ id: b.map, map: b.map, region: b.map, zone: map?.zone ?? "red", name: name(map?.name, lang) || b.map }],
     places: [b.map],

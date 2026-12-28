@@ -7,8 +7,8 @@ import type { Boss, WorldBoss } from "../data/types";
 import { getMap, getMonster, load } from "../lib/data";
 import { formatDuration, formatNumber } from "../lib/format";
 import { name, t } from "../lib/i18n";
-import { attackAdvice, attackText, shapeText } from "../lib/monster";
-import { monsterHref } from "../lib/bestiary";
+import { summonLevel, attackAdvice, attackText, shapeText } from "../lib/monster";
+import { bossElement, monsterHref, type MonsterRank } from "../lib/bestiary";
 import { renderFiles } from "../lib/renders";
 import type { Lang } from "../i18n/routes";
 import Bar from "./Bar.astro";
@@ -31,14 +31,12 @@ const hp = party ? party[0].hp : boss.stats.hp;
 const facts: [string, string][] = "party" in boss
   ? [
       [t(lang, "boss.required"), t(lang, "level", { level: boss.requiredLevel })],
-      [t(lang, "boss.fact.party"), `${formatNumber(Math.min(...boss.party.slice(1).map((p) => p.hp)), lang)}–${formatNumber(Math.max(...boss.party.slice(1).map((p) => p.hp)), lang)}`],
-      [t(lang, "boss.fact.enrage"), formatDuration(boss.enrageAfter, lang)],
+      [t(lang, "monster.stat.time"), formatDuration(boss.timeLimit, lang)],
       [t(lang, "boss.fact.runs"), t(lang, "boss.fact.runsText", { n: load("bosses").dailyRuns })],
     ]
   : [
       [t(lang, "worldboss.minLevel"), t(lang, "level", { level: boss.minLevel })],
-      [t(lang, "worldboss.times"), boss.schedule.times.join(", ")],
-      [t(lang, "boss.fact.enrage"), formatDuration(boss.enrageAfter, lang)],
+      [t(lang, "worldboss.times"), t(lang, "worldboss.timesAt", { times: boss.schedule.times.join(", ") })],
       [t(lang, "worldboss.players"), `${boss.players[0]}–${boss.players[boss.players.length - 1]}`],
     ];
 const world = "map" in boss;
@@ -74,8 +72,8 @@ function mechanics(phase: number): Mech[] {
     out.push({
       type: "summon",
       title: mName,
-      text: t(lang, "boss.summonText", { count: s.byParty?.[0] && s.byParty[0] !== s.count ? t(lang, "boss.summonSolo", { count: s.count, solo: s.byParty[0] }) : `${s.count}×`, name: mName, level: s.level, every: s.every ? t(lang, "boss.summonEvery", { every: formatNumber(s.every, lang) }) : "" }),
-      href: monsterHref(lang, s.monster),
+      text: t(lang, "boss.summonText", { count: s.byParty?.[0] && s.byParty[0] !== s.count ? t(lang, "boss.summonSolo", { count: s.count, solo: s.byParty[0] }) : `${s.count}×`, name: mName, level: summonLevel(s), every: s.every ? t(lang, "boss.summonEvery", { every: formatNumber(s.every, lang) }) : "" }),
+      href: monsterHref(lang, s.monster, s.variant as MonsterRank | undefined),
     });
     if (s.shield) out.push({ type: "zone", title: t(lang, "boss.type.zone"), text: t(lang, "boss.shieldText") });
   }
@@ -92,7 +90,7 @@ function mechanics(phase: number): Mech[] {
     <div class="badges">
       {world ? <span class="vw-rank vw-rank--boss">{t(lang, "worldboss.rank")}</span> : <RankBadge rank="boss" lang={lang} />}
       <span class="vw-rank">{t(lang, "level", { level: boss.level })}</span>
-      <ElementBadge element={null} damageKind={boss.damageKind} lang={lang} />
+      <ElementBadge element={bossElement(boss)} damageKind={boss.damageKind} lang={lang} />
       <ZoneBadge zone={dungeon?.zone ?? "red"} lang={lang} />
     </div>
     <Heading class="name">{name(boss.name, lang)}</Heading>
@@ -163,7 +161,7 @@ function mechanics(phase: number): Mech[] {
   .hp { max-width: 760px; }
   .hplabel { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--vw-text-muted); }
   .hpbar { position: relative; }
-  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 0; border-top: 1px solid var(--vw-border); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 4px 0 0; border-top: 1px solid var(--vw-border); }
   .facts > div { padding: 14px 14px 0 0; }
   .facts dt { font-size: 13px; color: var(--vw-text-muted); }
   .facts dd { margin: 4px 0 0; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }

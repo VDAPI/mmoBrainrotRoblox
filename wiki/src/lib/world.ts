@@ -136,6 +136,15 @@ export function monstersOn(mapId: string, only?: { area?: string }): MapMonster[
   return out.sort((a, b) => RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank) || b.levelMax - a.levelMax || a.levelMin - b.levelMin || (a.monster.id < b.monster.id ? -1 : 1));
 }
 
+/** Normal monsters that live only in the caves of a region, not on its surface. */
+export function caveOnly(region: string): Monster[] {
+  const below = new Set(cavesOf(region).map((c) => c.id));
+  return load("monsters").monsters.filter((m) => {
+    const spawns = m.variants.normal?.spawns ?? [];
+    return spawns.some((s) => s.cave && below.has(s.cave)) && !spawns.some((s) => !s.cave && s.map === region);
+  });
+}
+
 /** The monsters from the weakest up; `strong` = above the land's own levels (they stand by the ways to harder lands). */
 export function monstersByLevel(map: MapInfo): { own: MapMonster[]; strong: MapMonster[] } {
   const all = monstersOn(map.id).sort((a, b) => a.levelMin - b.levelMin || a.levelMax - b.levelMax || (a.monster.id < b.monster.id ? -1 : 1));

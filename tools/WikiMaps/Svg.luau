@@ -201,7 +201,7 @@ function Svg.style(k: number): string
 		".m-label,.m-alabel,.m-node-name,.m-node-lv{text-anchor:middle;paint-order:stroke;stroke:#101216;stroke-width:3.5px;stroke-linejoin:round;fill:#F0ECE2}",
 		".m-label{font-size:12px;font-weight:800}",
 		".m-alabel{font-size:14px;font-weight:800}.m-alv{font-size:12px;font-weight:700;fill:#E8C25A}",
-		".m-portal .m-shape{fill:#4A8BE8}.m-gate .m-shape{fill:#4A8BE8}.m-exit .m-shape{fill:#9AA4B4}",
+		".m-portal .m-shape{fill:#4A8BE8}.m-gate .m-shape,.m-pass .m-shape{fill:#4A8BE8}.m-exit .m-shape{fill:#9AA4B4}",
 		".m-cave .m-shape{fill:#E0503F}.m-dungeon .m-shape{fill:#E0503F}",
 		".m-npc .m-shape{fill:#E8C25A}.m-boss .m-shape{fill:#E0503F}",
 		".m-group .m-shape{fill:#F0ECE2}.m-elite .m-shape{fill:#E8C25A}.m-elite2 .m-shape{fill:#FF9F1C}",

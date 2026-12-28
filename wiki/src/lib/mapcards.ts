@@ -3,7 +3,7 @@ import type { Lang } from "../i18n/routes";
 import { load } from "./data";
 import { name, t } from "./i18n";
 import { loadMapSvg } from "./mapsvg";
-import { areaRespawn, areasOf, cavesOf, getMapInfo, levels, npcs, placeHref, respawn } from "./world";
+import { areaRespawn, areasOf, cavesOf, getMapInfo, levels, npcs, placeHref, respawn, waysOf } from "./world";
 
 export interface Card {
   title: string;
@@ -32,6 +32,11 @@ export function cardsFor(lang: Lang, mapId: string): Record<string, Card> {
       href: placeHref(lang, p.target),
     };
   }
+  for (const w of waysOf(mapId)) {
+    const target = getMapInfo(w.from === mapId ? w.to : w.from);
+    if (!w.name || !target) continue;
+    out[`portal-${w.id}_${mapId}`] = { title: name(w.name, lang), line: `${name(target.name, lang)} · ${t(lang, "map.passFrom", { n: w.minLevel })}`, href: placeHref(lang, target.id) };
+  }
   for (const b of load("bosses").bosses.filter((x) => x.gateCave === mapId)) {
     out[`boss-${b.id}`] = { title: name(b.name, lang), line: `${t(lang, "rank.boss")} · ${t(lang, "level", { level: b.level })}`, href: placeHref(lang, b.dungeon) };
   }
@@ -56,8 +61,8 @@ export function cardsFor(lang: Lang, mapId: string): Record<string, Card> {
 /** The signs drawn on a map, in the order of the legend: only what is drawn there. */
 export function legendFor(lang: Lang, kind: string, mapId: string): { cls: string; label: string }[] {
   const svg = loadMapSvg(mapId);
-  const passages = /class="mk m-(portal|gate)"/.test(svg)
-    ? [{ cls: "portal", label: t(lang, "map.legend.portal") }]
+  const passages = /class="mk m-(portal|gate|pass)"/.test(svg)
+    ? [{ cls: "portal", label: t(lang, /m-pass/.test(svg) ? "map.kind.pass" : "map.legend.portal") }]
     : /class="mk m-exit"/.test(svg)
       ? [{ cls: "exit", label: t(lang, "map.legend.exit") }]
       : [];

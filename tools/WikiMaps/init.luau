@@ -16,6 +16,7 @@ local CaveTerrain = require("../src/shared/Logic/CaveTerrain")
 local Clean = require("./WikiData/Clean")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
 local WorldPicture = require("../src/shared/Data/WorldPicture")
+local WorldWays = require("../src/shared/Data/WorldWays")
 local Monsters = require("../src/shared/Data/Monsters")
 local Names = require("./WikiData/Names")
 local Npcs = require("../src/shared/Data/Npcs")
@@ -141,6 +142,52 @@ local function portalMarkers(ctx: Ctx, mapId: string): { string }
 					name = ctx.maps[p.target].name,
 					labelCls = "lod-2",
 					extra = { { "data-kind", p.kind }, { "data-target", p.target } },
+				})
+			)
+		end
+	end
+	return out
+end
+
+-- 2026-12-28: the named passes to the other lands (Data/WorldWays), each where its road leaves the picture.
+local PASS_INSET = 16 -- screen pixels between a pass's sign and the picture's edge
+
+local function passMarkers(ctx: Ctx, mapId: string, x0: number, z0: number, w: number, h: number): { string }
+	local out = {}
+	local offset = WorldLayout.offset(mapId) or { x = 0, z = 0 }
+	local inset = PASS_INSET * w / WikiMap.VIEW_PX
+	for _, way in WorldWays do
+		local key = `worldmap.pass.{way.id}`
+		local other = if way.from == mapId then way.to elseif way.to == mapId then way.from else nil
+		if other and ctx.maps[other] and Names.has(key) then
+			local pts = table.clone(way.pts)
+			if way.to == mapId then
+				local n = #pts
+				for i = 1, n do
+					pts[i] = way.pts[n + 1 - i]
+				end
+			end
+			local x, z = pts[1][1] - offset.x, pts[1][2] - offset.z
+			for _, p in pts do
+				local px, pz = p[1] - offset.x, p[2] - offset.z
+				x, z = px, pz
+				if px < x0 or px > x0 + w or pz < z0 or pz > z0 + h then
+					break
+				end
+			end
+			table.insert(
+				out,
+				Svg.marker({
+					id = `portal-{way.id}_{mapId}`,
+					dataId = `{way.id}_{mapId}`,
+					x = math.clamp(x, x0 + inset, x0 + w - inset),
+					z = math.clamp(z, z0 + inset, z0 + h - inset),
+					cls = "m-pass",
+					shape = "square",
+					r = 6,
+					name = Names.of(key),
+					labelCls = "lod-2",
+					extra = { { "data-kind", "pass" }, { "data-target", other } },
 				})
 			)
 		end
@@ -310,7 +357,9 @@ local function region(ctx: Ctx, mapId: string): string
 	table.insert(out, layer("areas", areas))
 	table.insert(out, layer("groups", groupMarkers(ctx, mapId)))
 	table.insert(out, layer("gather", gatherLayer(ctx, mapId)))
-	table.insert(out, layer("portals", portalMarkers(ctx, mapId)))
+	local ways = portalMarkers(ctx, mapId)
+	table.move(passMarkers(ctx, mapId, x0, z0, w0, h0), 1, 99, #ways + 1, ways)
+	table.insert(out, layer("portals", ways))
 	local caves = {}
 	for _, e in data.caves do
 		local cave = Areas.caves.get(e.cave)

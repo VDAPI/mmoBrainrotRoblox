@@ -18,6 +18,7 @@
     results: string; // "{count} dla „{q}”"
     noneTitle: string;
     noneText: string;
+    noneTry: string;
     emptyTitle: string;
     emptyText: string;
     pending: string;
@@ -29,6 +30,7 @@
     badges: Record<string, string>;
     plural: { one: string; few: string; many: string };
     examples: string[];
+    links: { label: string; href: string }[]; // where to go when nothing was found
   }
 
   interface Props {
@@ -224,6 +226,14 @@
   </li>
 {/snippet}
 
+{#snippet tryThese()}
+  <div class="examples">
+    {#each labels.examples as example (example)}
+      <button type="button" class="vw-chip" onclick={() => { query = example; run(); }}>{example}</button>
+    {/each}
+  </div>
+{/snippet}
+
 <form class="field" role="search" onsubmit={(e) => { e.preventDefault(); run(); }}>
   <input
     type="search"
@@ -241,7 +251,7 @@
   <p class="note">{labels.devOnly}</p>
 {/if}
 
-{#if query.trim() !== "" && status === "ready"}
+{#if query.trim() !== "" && status === "ready" && total > 0}
   <div class="tabs" role="tablist">
     <button role="tab" type="button" aria-selected={tab === null} onclick={() => pick(null)}>
       {labels.all} <span class="count">{total}</span>
@@ -261,17 +271,18 @@
         <span class="vw-empty__mark" aria-hidden="true"></span>
         <p class="title">{labels.emptyTitle}</p>
         <p>{labels.emptyText}</p>
-        <div class="examples">
-          {#each labels.examples as example (example)}
-            <button type="button" class="vw-chip" onclick={() => { query = example; run(); }}>{example}</button>
-          {/each}
-        </div>
+        {@render tryThese()}
       </div>
     {:else if status === "ready" && rows.length === 0}
       <div class="vw-empty">
         <span class="vw-empty__mark" aria-hidden="true"></span>
         <p class="title">{labels.noneTitle.replace("{q}", query)}</p>
         <p>{labels.noneText}</p>
+        <div class="examples">
+          {#each labels.links as link (link.href)}<a class="vw-btn vw-btn--ghost" href={link.href}>{link.label}</a>{/each}
+        </div>
+        <p>{labels.noneTry}</p>
+        {@render tryThese()}
       </div>
     {:else if status === "loading"}
       <p class="summary">{labels.loading}</p>
@@ -305,7 +316,7 @@
 </div>
 
 <style>
-  .field { display: flex; max-width: 860px; height: 66px; border: 1px solid var(--vw-gold-dark); background: var(--vw-bg); box-shadow: var(--vw-well); }
+  .field { display: flex; height: 66px; border: 1px solid var(--vw-gold-dark); background: var(--vw-bg); box-shadow: var(--vw-well); }
   .field input { flex: 1; min-width: 0; padding: 0 22px; background: none; border: 0; outline: none; color: var(--vw-text); font: 500 22px/1 var(--vw-font-ui); }
   .field:focus-within { box-shadow: var(--vw-well), var(--vw-focus); }
   .go { height: 100%; min-width: 120px; font-size: 16px; letter-spacing: .14em; }

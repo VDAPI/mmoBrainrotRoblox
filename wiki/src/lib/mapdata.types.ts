@@ -85,7 +85,7 @@ export interface MapData {
   /** monster id -> [normal name, elite name?, elite II name?] */
   monsters: Record<string, string[]>;
   bosses: Record<string, { name: string; level: number; cave: string; href: string }>;
-  portals: Record<string, { map: string; target: string; kind: string }>;
+  portals: Record<string, { map: string; target: string; kind: string; name?: string; min?: number }>;
   npcs: Record<string, MDNpc>;
   quests: MDQuest[];
   zones: Record<string, { name: string; rule: string }>;

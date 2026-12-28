@@ -6,6 +6,7 @@
 //   size       "sm" 280 x 180, "md" 420 x 260 (100 % wide on mobile)
 //   href       link target (default: the world map with ?m=&a=); null = no link
 import "../styles/map.css";
+import { placeNames, type Box } from "../scripts/maplabels";
 import { href as routeHref, type Lang } from "../i18n/routes";
 import { t } from "../lib/i18n";
 import { cropViewBox, inlineMap, loadMapSvg, parseViewBox, type Bounds } from "../lib/mapsvg";
@@ -53,17 +54,47 @@ const bounds: Bounds = pts.length
   : { x1: full.x, z1: full.y, x2: full.x + full.w, z2: full.y + full.h };
 // a single place on a big land needs its neighbourhood (and the painted ground its sharpness)
 const view = cropViewBox(full, bounds, dims.w / dims.h, 0.25, info?.kind === "region" ? 900 : 320);
-// the names of the highlighted areas stay inside the frame, also for an area at the edge of the map
+// the names of the highlighted places stand inside the frame and clear of each other and of the signs (placeNames works
+// on boxes in screen pixels; the widths are estimated: this runs at build time)
 const scale = view.w / dims.w;
-let ground = svg;
+const px = (x: number, z: number) => ({ x: (x - view.x) / scale, y: (z - view.y) / scale });
+interface Mark { box: Box; home: Box | null; move: (svg: string, dx: number, dy: number) => string }
+const marks: Mark[] = [];
+const signs: Box[] = [];
 for (const id of highlight.areas ?? []) {
-  const half = ((areaData.areas.find((x) => x.id === id)?.name[lang].length ?? 0) * 4.3 + 8) * scale;
-  ground = ground.replace(new RegExp(`(data-for="area-${id}" transform="translate\\()(-?[\\d.]+) (-?[\\d.]+)`), (_, head: string, x: string, z: string) => {
-    const cx = Math.min(Math.max(Number(x), view.x + half), view.x + view.w - half);
-    const cz = Math.min(Math.max(Number(z), view.y + 22 * scale), view.y + view.h - 22 * scale);
-    return `${head}${Math.round(cx)} ${Math.round(cz)}`;
+  const a = areaData.areas.find((x) => x.id === id);
+  if (!a) continue;
+  const [c1, c2] = [px(Math.min(a.rect[0], a.rect[2]), Math.min(a.rect[1], a.rect[3])), px(Math.max(a.rect[0], a.rect[2]), Math.max(a.rect[1], a.rect[3]))];
+  const [x, y, half] = [(c1.x + c2.x) / 2, (c1.y + c2.y) / 2, a.name[lang].length * 3.7 + 6];
+  marks.push({
+    box: { l: x - half, r: x + half, t: y - 16, b: y + 18 },
+    home: { l: c1.x, r: c2.x, t: c1.y, b: c2.y },
+    move: (out, dx, dy) => out.replace(new RegExp(`(data-for="area-${id}" transform="translate\\()(-?[\\d.]+) (-?[\\d.]+)`), (_, head: string, ax: string, az: string) => `${head}${Math.round(Number(ax) + dx * scale)} ${Math.round(Number(az) + dy * scale)}`),
   });
 }
+for (const id of highlight.caves ?? []) {
+  const e = areaData.maps[map]?.caves.find((c) => c.cave === id);
+  if (!e) continue;
+  const { x, y } = px(e.x, e.z);
+  const half = (load("caves").caves.find((c) => c.id === id)?.name[lang].length ?? 0) * 3.3 + 6;
+  signs.push({ l: x - 9, r: x + 9, t: y - 9, b: y + 9 });
+  marks.push({
+    box: { l: x - half, r: x + half, t: y + 10, b: y + 26 },
+    home: null,
+    move: (out, dx, dy) => {
+      const from = out.indexOf(`id="cave-${id}"`);
+      const to = out.indexOf("</g></g>", from);
+      return from < 0 ? out : out.slice(0, from) + out.slice(from, to).replace(/x="0" y="21"/g, `x="${Math.round(dx)}" y="${Math.round(21 + dy)}"`) + out.slice(to);
+    },
+  });
+}
+if (highlight.point) {
+  const p = px(highlight.point.x, highlight.point.z);
+  signs.push({ l: p.x - 8, r: p.x + 20, t: p.y - 26, b: p.y + 4 });
+}
+signs.push({ l: dims.w - 140, r: dims.w, t: dims.h - 44, b: dims.h }); // the link to the big map
+const moves = placeNames(marks.map((m) => m.box), signs, { l: 0, r: dims.w, t: 0, b: dims.h }, marks.map((m) => m.home));
+const ground = marks.reduce((out, m, i) => m.move(out, moves[i].dx, moves[i].dy), svg);
 const ids = [
   ...(highlight.areas ?? []).map((id) => `area-${id}`),
   ...(highlight.caves ?? []).map((id) => `cave-${id}`),
@@ -84,7 +115,7 @@ const pin = highlight.point ? { x: ((highlight.point.x - view.x) / view.w) * 100
   <div class={`vw-mapframe vw-mapframe--${info?.zone ?? "yellow"}`} data-lod="2" style={`aspect-ratio:${dims.w} / ${dims.h}`}>
     <Fragment set:html={html} />
     {pin && <span class="pin" style={`left:${pin.x}%;top:${pin.y}%`} aria-hidden="true">⚑</span>}
-    {pin && highlight.point?.label && <span class={`pinlabel${pin.x > 60 ? " left" : ""}`} style={`left:${pin.x}%;top:${pin.y}%`}>{highlight.point.label}</span>}
+    {pin && highlight.point?.label && marks.length === 0 && <span class={`pinlabel${pin.x > 60 ? " left" : ""}`} style={`left:${pin.x}%;top:${pin.y}%`}>{highlight.point.label}</span>}
     {link && <a class="open" href={link}>{t(lang, "minimap.open")} ›</a>}
   </div>
 </figure>

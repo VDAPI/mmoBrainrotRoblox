@@ -22,7 +22,7 @@ import { cardsFor, legendFor } from "../../lib/mapcards";
 import { chapterHref } from "../../lib/links";
 import { sectionHref } from "../../lib/sections";
 import { monsterHref as bestiaryHref } from "../../lib/bestiary";
-import { areasOf, bossOfCave, cavesOf, lairsOf, getMapInfo, levels, mapDescription, levelAdd, mapHref, monstersByLevel, npcs, placeHref, questsAt } from "../../lib/world";
+import { areasOf, bossOfCave, caveOnly, cavesOf, lairsOf, getMapInfo, levels, mapDescription, levelAdd, mapHref, monstersByLevel, npcs, placeHref, questsAt } from "../../lib/world";
 
 interface Props {
   lang: Lang;
@@ -37,6 +37,7 @@ const isCity = map.kind === "city";
 const areaList = areasOf(id);
 const { own, strong } = monstersByLevel(map);
 const caveList = cavesOf(id);
+const below = caveOnly(id);
 const lairList = lairsOf(id);
 const quests = questsAt({ map: id });
 const storyChapters = load("quests").chapters.filter((c) => c.map === id);
@@ -80,7 +81,7 @@ const title = name(map.name, lang);
           <SectionTitle id="areas">{t(lang, "region.areas")}</SectionTitle>
           <table class="vw-table list">
             <caption class="vw-sr">{t(lang, "region.areas")}</caption>
-            <thead><tr><th scope="col">{t(lang, "col.name")}</th><th scope="col">{t(lang, "col.levels")}</th><th scope="col" class="hide-m">{t(lang, "col.monsters")}</th><th scope="col" class="hide-m">{t(lang, "col.groups")}</th><th scope="col">{t(lang, "col.profile")}</th></tr></thead>
+            <thead><tr><th scope="col">{t(lang, "col.name")}</th><th scope="col">{t(lang, "col.levels")}</th><th scope="col">{t(lang, "col.monsters")}</th><th scope="col" class="hide-m">{t(lang, "col.groups")}</th><th scope="col">{t(lang, "col.profile")}</th></tr></thead>
             <tbody>
               {areaList.map((a) => {
                 const p = a.profile ? profiles[a.profile] : undefined;
@@ -89,7 +90,7 @@ const title = name(map.name, lang);
                   <tr data-el={`area-${a.id}`}>
                     <td><a class="strong" href={placeHref(lang, a.id)}>{name(a.name, lang)}</a></td>
                     <td class="muted nowrap">{levels(lang, a.levelMin, a.levelMax)}</td>
-                    <td class="hide-m soft">{kinds.join(", ")}</td>
+                    <td class="kinds soft">{kinds.join(", ")}</td>
                     <td class="hide-m muted">{a.groups}</td>
                     <td class:list={[{ none: !p }]}>{p ? <span class="profile" style={`--c:${p.color}`} title={name(p.desc, lang)}><ArtIcon kind="profile" id={a.profile} size={16}>{p.icon}</ArtIcon> {name(p.name, lang)}</span> : "—"}</td>
                   </tr>
@@ -105,6 +106,7 @@ const title = name(map.name, lang);
           <SectionTitle id="monsters">{t(lang, "region.monsters")}</SectionTitle>
         {sectionHref(lang, "bestiary") && <p class="bestiary-link"><a href={`${sectionHref(lang, "bestiary")}?region=${id}`}>{t(lang, "map.bestiary")} →</a></p>}
           <MonsterGrid lang={lang} monsters={own} outside />
+          {below.length > 0 && <p class="below">{t(lang, "region.below")} {below.map((m, i) => <>{i > 0 && ", "}<a href={bestiaryHref(lang, m.id)}>{name(m.variants.normal?.name ?? m.name, lang)}</a></>)}</p>}
           {strong.length > 0 && (
             <details class="strong-fold">
               <summary>{t(lang, "region.strong")} <span class="muted">{strong.length}</span></summary>
@@ -195,8 +197,10 @@ const title = name(map.name, lang);
 
 <style>
   .page { max-width: 1440px; margin: 0 auto; padding: 28px 48px 72px; }
-  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 800px); grid-template-rows: auto 1fr; gap: 24px 40px; margin-top: 20px; align-items: start; }
-  .side { grid-column: 2; grid-row: 1 / span 2; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 800px); grid-template-rows: auto auto; gap: 24px 40px; margin-top: 20px; align-items: start; }
+  .side { grid-column: 2; }
+  .near { grid-column: 1 / -1; min-width: 0; }
+  .below { margin: 14px 0 0; }
   .intro { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
   .main { display: flex; flex-direction: column; gap: 48px; margin-top: 48px; min-width: 0; }
   .h1 { margin: 0; font: 700 var(--vw-fs-display-l)/1 var(--vw-font-display); color: var(--vw-text); }
@@ -239,7 +243,7 @@ const title = name(map.name, lang);
   .card .boss { color: var(--vw-zone-red-text); font-weight: 700; }
   .dia.lair { background: #ff9f1c; }
   @media (max-width: 1279px) { .page { padding: 24px 32px 64px; } .head { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 32px; } }
-  @media (max-width: 1023px) { .head { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 24px; } .side { grid-column: auto; grid-row: auto; } }
+  @media (max-width: 1023px) { .head { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 24px; } .side { grid-column: auto; } }
   @media (max-width: 767px) {
     .page { padding: 16px 16px 32px; }
     .h1 { font-size: 46px; }
@@ -249,6 +253,7 @@ const title = name(map.name, lang);
     .people .does { display: none; } /* the map's card names the services */
     .cards { grid-template-columns: minmax(0, 1fr); }
     .list :global(tr) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .list .kinds { grid-column: 1 / -1; font-size: 14px; }
     .list :global(td:last-child) { grid-column: 1 / -1; font-size: 14px; }
     .list :global(.hide-m), .list .none { display: none; }
   }

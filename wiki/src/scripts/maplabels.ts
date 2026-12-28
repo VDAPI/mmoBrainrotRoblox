@@ -97,7 +97,15 @@ export function arrangeNames(root: Element, k: number, vb: { x: number; y: numbe
   const lines = [...root.querySelectorAll<SVGGraphicsElement>(".mk .m-label")];
   const all = [...groups, ...lines].map((e) => ({ e, box: boxOf(e, 3), group: groups.includes(e) }));
   const shown = all.filter((n): n is { e: SVGGraphicsElement; box: Box; group: boolean } => n.box !== null);
-  const signs = [...root.querySelectorAll<SVGGraphicsElement>(".mk:not(.m-group) .m-shape, .m-cave .m-arrow")].map((e) => boxOf(e)).filter((b): b is Box => b !== null);
+  // a cave without its name shown keeps the names of areas at a distance: they would read as the cave's
+  const CLEAR = 16;
+  const roomy = (e: SVGGraphicsElement): Box | null => {
+    const b = boxOf(e);
+    const cave = e.closest(".m-cave");
+    if (!b || !cave || [...cave.querySelectorAll<SVGGraphicsElement>(".m-label")].some((x) => x.getBBox().width > 0)) return b;
+    return { l: b.l - CLEAR, r: b.r + CLEAR, t: b.t - CLEAR, b: b.b + CLEAR };
+  };
+  const signs = [...root.querySelectorAll<SVGGraphicsElement>(".mk:not(.m-group) .m-shape, .m-cave .m-arrow")].map(roomy).filter((b): b is Box => b !== null);
   const frame = { l: vb.x / k, r: (vb.x + vb.w) / k, t: vb.y / k, b: (vb.y + vb.h) / k };
   signs.push(...covers.map((c) => moved(c, frame.l, frame.t)));
   const moves = placeNames(shown.map((n) => n.box), signs, frame, shown.map((n) => homeOf(n.e)));

@@ -119,6 +119,9 @@ export function itemHref(lang: Lang, id: string): string | null {
   return sectionHref(lang, "items", id);
 }
 
+/** The level a boss's helper stands at: an elite one is above the level it is called at (Logic/MonsterStats). */
+export const summonLevel = (s: { level: number; variant?: string }): number => s.level + (load("mechanics").variants[s.variant ?? "normal"]?.levelAdd ?? 0);
+
 /** Loot rows of a variant, rarest first. Materials listed twice (base + variant extra) are merged. */
 export function lootRows(m: Monster, variant: MonsterRank, lang: Lang): LootRow[] {
   const info = m.variants[variant];
@@ -207,7 +210,7 @@ export function lootRows(m: Monster, variant: MonsterRank, lang: Lang): LootRow[
     kind: "gold",
     key: "gold",
     name: t(lang, "loot.gold"),
-    sub: t(lang, "loot.goldRange", { range: range(lang, goldMin, goldMax) }),
+    sub: t(lang, info.levels.length > 1 ? "loot.goldByLevel" : "loot.goldRange", { range: range(lang, goldMin, goldMax) }),
     rarity: null,
     rarityText: "—",
     type: t(lang, "loot.currency"),

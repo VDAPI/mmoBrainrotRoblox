@@ -233,7 +233,7 @@
     if (!svg) return;
     const n = (sel: string) => svg.querySelectorAll(sel).length;
     drawn = Object.fromEntries(["dungeon", "group", "elite", "elite2"].map((k) => [k, n(`.m-${k}`) > 0]));
-    passages = n(".m-portal, .m-gate") > 0 ? "portal" : n(".m-exit") > 0 ? "exit" : null;
+    passages = n(".m-portal, .m-gate, .m-pass") > 0 ? "portal" : n(".m-exit") > 0 ? "exit" : null;
     counts = {
       zones: n(".m-glow-red"),
       bosses: n(".m-boss, .m-elite, .m-elite2"),
@@ -723,7 +723,7 @@
       {:else if card?.kind === "portal"}
         {@const p = card.portal}
         {@const target = data?.maps[p.target]}
-        <p class="vw-label">{L(`map.kind.${p.kind}`)}</p>
+        <p class="vw-label">{L(`map.kind.${p.kind}`)}{#if p.name}: {p.name} · {L("map.passFrom", { n: p.min ?? 1 })}{/if}</p>
         <h2 class="title">{target?.name}</h2>
         {#if target}<div class="badges"><span class="vw-rank">{levels(target.min, target.max)}</span><span class={`vw-zone vw-zone--${target.zone}`}>{data?.zones[target.zone]?.name}</span></div>
           <p class="desc">{target.desc}</p>{/if}

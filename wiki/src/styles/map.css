@@ -35,8 +35,8 @@ html[lang="en"] .vw-mapsvg text[lang="en"] { display: inline; }
 html[lang="en"] .vw-mapsvg text[lang="pl"] { display: none; }
 
 /* level of detail (set by the map island or the page) */
-[data-lod="1"] .vw-mapsvg .lod-2:not([data-caves] .m-cave .lod-2), [data-lod="1"] .vw-mapsvg .lod-3, [data-lod="2"] .vw-mapsvg .lod-3 { display: none; }
-[data-lod="1"] .vw-mapsvg .m-label.lod-2:not([data-caves] .m-cave .lod-2), [data-lod="1"] .vw-mapsvg .m-label.lod-3, html [data-lod="2"] .vw-mapsvg .m-label.lod-3 { display: none; }
+[data-lod="1"] .vw-mapsvg .lod-2:not([data-caves] .m-cave .lod-2, [data-caves] .m-pass .lod-2), [data-lod="1"] .vw-mapsvg .lod-3, [data-lod="2"] .vw-mapsvg .lod-3 { display: none; }
+[data-lod="1"] .vw-mapsvg .m-label.lod-2:not([data-caves] .m-cave .lod-2, [data-caves] .m-pass .lod-2), [data-lod="1"] .vw-mapsvg .m-label.lod-3, html [data-lod="2"] .vw-mapsvg .m-label.lod-3 { display: none; }
 [data-short] .vw-mapsvg .m-alv { display: none; }
 
 /* interactive elements */
@@ -58,6 +58,7 @@ html[lang="pl"] .vw-mapsvg .mk.is-hl .m-label[lang="en"], html[lang="en"] .vw-ma
 
 /* a highlighted mini map dims the rest */
 .vw-mapsvg[data-hl] .m-area:not(.is-hl), .vw-mapsvg[data-hl] .mk:not(.is-hl) { opacity: .45; }
+.vw-mapsvg[data-hl] .mk:not(.is-hl) .m-label { display: none !important; }
 .vw-mapsvg[data-hl] .m-al:not(.is-hl) { display: none; }
 
 /* quest goals (layer "quests") */

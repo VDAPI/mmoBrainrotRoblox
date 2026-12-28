@@ -443,6 +443,17 @@ function World.areasData(): any
 					spawner = s
 				end
 			end
+			-- the guards that really stand there: the fixed groups of the hideout, not the pool they were drawn from
+			local guards: { string } = {}
+			for _, s in spawners do
+				if s.lair == lair.id and s.variant == "normal" then
+					for _, kind in s.members or { s.monster } do
+						if not table.find(guards, kind) then
+							table.insert(guards, kind)
+						end
+					end
+				end
+			end
 			local slots = {}
 			for _, group in LootTables.elite2Groups(lair.elite2) do
 				table.insert(slots, Names.of(LootTables.slotKey(group)))
@@ -462,7 +473,7 @@ function World.areasData(): any
 				slots = slots,
 				respawnMin = if spawner then spawner.respawn.min else 0,
 				respawnMax = if spawner then spawner.respawn.max else 0,
-				guards = Clean.clean(lair.guards),
+				guards = guards,
 				guardGroups = lair.guardGroups,
 				nodes = Clean.clean(lair.nodes),
 			})

@@ -89,6 +89,10 @@ export function mapData(lang: Lang): MapData {
     out.bosses[b.id] = { name: label, level: b.level, cave: b.gateCave ?? "", href: sectionHref(lang, "bosses", b.id) ?? searchHref(lang, label) };
   }
   for (const p of load("portals").portals) out.portals[p.id] = { map: p.map, target: p.target, kind: p.kind };
+  for (const w of load("maps").ways) {
+    if (!w.name) continue;
+    for (const [map, target] of [[w.from, w.to], [w.to, w.from]]) out.portals[`${w.id}_${map}`] = { map, target, kind: "pass", name: name(w.name, lang), min: w.minLevel };
+  }
   const services = load("npcs").services;
   const quests = allQuests();
   for (const n of npcs()) {
