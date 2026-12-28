@@ -12,8 +12,9 @@ interface Props {
   origin?: string;
   size?: number;
   label?: string;
+  gold?: boolean; // a circle to stand in (a split blow), drawn gold as in the game
 }
-const { shape, radius = 6, inner = 0, angle = 90, length = 10, width = 4, origin = "self", size = 56, label } = Astro.props;
+const { shape, radius = 6, inner = 0, angle = 90, length = 10, width = 4, origin = "self", size = 56, label, gold = false } = Astro.props;
 const R = 40; // drawing radius in the 100 x 100 box
 const atSelf = origin === "self" || shape === "cone" || shape === "line";
 let area: string;
@@ -43,7 +44,7 @@ if (shape === "cone") {
   }
 }
 ---
-<svg class="telegraph" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label ?? shape}>
+<svg class:list={["telegraph", { gold }]} width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label ?? shape}>
   <rect x="1" y="1" width="98" height="98" class="bg"></rect>
   <path d={`${area} ${hole}`} fill-rule="evenodd" class="area"></path>
   {hole && <path d={hole} class="safe"></path>}
@@ -53,6 +54,7 @@ if (shape === "cone") {
   .telegraph { flex-shrink: 0; display: block; }
   .bg { fill: #14161B; stroke: var(--vw-border); stroke-width: 2; }
   .area { fill: rgba(214, 74, 62, .38); stroke: #E8665A; stroke-width: 2.5; }
+  .gold .area { fill: rgba(232, 184, 74, .34); stroke: #F2C95C; }
   .safe { fill: none; stroke: var(--vw-gold-dark); stroke-width: 2; stroke-dasharray: 4 3; }
   .caster { fill: var(--vw-gold-bright); }
 </style>

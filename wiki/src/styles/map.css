@@ -35,8 +35,8 @@ html[lang="en"] .vw-mapsvg text[lang="en"] { display: inline; }
 html[lang="en"] .vw-mapsvg text[lang="pl"] { display: none; }
 
 /* level of detail (set by the map island or the page) */
-[data-lod="1"] .vw-mapsvg .lod-2, [data-lod="1"] .vw-mapsvg .lod-3, [data-lod="2"] .vw-mapsvg .lod-3 { display: none; }
-[data-lod="1"] .vw-mapsvg .m-label.lod-2, [data-lod="1"] .vw-mapsvg .m-label.lod-3 { display: none; }
+[data-lod="1"] .vw-mapsvg .lod-2:not([data-caves] .m-cave .lod-2), [data-lod="1"] .vw-mapsvg .lod-3, [data-lod="2"] .vw-mapsvg .lod-3 { display: none; }
+[data-lod="1"] .vw-mapsvg .m-label.lod-2:not([data-caves] .m-cave .lod-2), [data-lod="1"] .vw-mapsvg .m-label.lod-3 { display: none; }
 
 /* interactive elements */
 .vw-mapsvg .mk, .vw-mapsvg .m-area { cursor: pointer; }

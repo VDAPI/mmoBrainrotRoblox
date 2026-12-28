@@ -65,7 +65,7 @@ function mechanics(phase: number): Mech[] {
       text: attackAdvice(a, lang),
       more: attackText(a, lang, boss.damageKind),
       // S134: a channel has no area (it hits everyone unless broken)
-      shape: a.mechanic === "channel" ? undefined : { shape: a.shape, radius: a.radius, inner: a.inner, angle: a.angle, length: a.length, width: a.width, origin, label: t(lang, "telegraph.label", { shape: shapeText(a, origin, lang) }) },
+      shape: a.mechanic === "channel" ? undefined : { shape: a.shape, radius: a.radius, inner: a.inner, angle: a.angle, length: a.length, width: a.width, origin, gold: a.mechanic === "split", label: t(lang, "telegraph.label", { shape: shapeText(a, origin, lang) }) },
     });
   }
   for (const s of boss.summons.filter((x) => x.phase === phase)) {

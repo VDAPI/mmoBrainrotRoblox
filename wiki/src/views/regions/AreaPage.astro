@@ -62,7 +62,7 @@ const route = [...(map.route ?? [])];
         <div><dt>{t(lang, "area.respawn")}</dt><dd>{respawn(...areaRespawn(area))}</dd></div>
         {party && <div><dt>{t(lang, "area.party")}</dt><dd>{t(lang, "area.partySize", { min: party.playersMin, max: party.playersMax })}</dd></div>}
         {party && <div><dt>{name(load("mechanics").variants.elite?.name, lang)}</dt><dd>{t(lang, "area.partyElite", { time: respawn(party.window, party.window) })}</dd></div>}
-        <div><dt>{name(zones[map.zone]?.name, lang)}</dt><dd>{name(zones[map.zone]?.rule, lang)}</dd></div>
+        <div><dt>PvP</dt><dd>{name(zones[map.zone]?.rule, lang)}</dd></div>
       </dl>
     </div>
 

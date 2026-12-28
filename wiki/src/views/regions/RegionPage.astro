@@ -68,12 +68,11 @@ const title = name(map.name, lang);
             <Route lang={lang} route={map.route ?? []} />
           </div>
         )}
-        {isCity && <Neighbours lang={lang} id={id} />}
       </div>
       <div class="side">
         <MapFrame map={id} lang={lang} zone={map.zone} label={t(lang, "region.mapOf", { name: title })} cards={cardsFor(lang, id)} legend={legendFor(lang, map.kind, id)} openHref={mapHref(lang, { m: id })} />
-        {!isCity && <Neighbours lang={lang} id={id} />}
       </div>
+      <div class="near"><Neighbours lang={lang} id={id} /></div>
     </header>
     <div class="main">
       {!isCity && (
@@ -92,7 +91,7 @@ const title = name(map.name, lang);
                     <td class="muted nowrap">{levels(lang, a.levelMin, a.levelMax)}</td>
                     <td class="hide-m soft">{kinds.join(", ")}</td>
                     <td class="hide-m muted">{a.groups}</td>
-                    <td>{p ? <span class="profile" style={`--c:${p.color}`} title={name(p.desc, lang)}><ArtIcon kind="profile" id={a.profile} size={16}>{p.icon}</ArtIcon> {name(p.name, lang)}</span> : "—"}</td>
+                    <td class:list={[{ none: !p }]}>{p ? <span class="profile" style={`--c:${p.color}`} title={name(p.desc, lang)}><ArtIcon kind="profile" id={a.profile} size={16}>{p.icon}</ArtIcon> {name(p.name, lang)}</span> : "—"}</td>
                   </tr>
                 );
               })}
@@ -196,7 +195,8 @@ const title = name(map.name, lang);
 
 <style>
   .page { max-width: 1440px; margin: 0 auto; padding: 28px 48px 72px; }
-  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 800px); gap: 40px; margin-top: 20px; align-items: start; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 800px); grid-template-rows: auto 1fr; gap: 24px 40px; margin-top: 20px; align-items: start; }
+  .side { grid-column: 2; grid-row: 1 / span 2; }
   .intro { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
   .main { display: flex; flex-direction: column; gap: 48px; margin-top: 48px; min-width: 0; }
   .h1 { margin: 0; font: 700 var(--vw-fs-display-l)/1 var(--vw-font-display); color: var(--vw-text); }
@@ -238,8 +238,8 @@ const title = name(map.name, lang);
   .card:hover { text-decoration: none; border-color: var(--vw-gold-dark); }
   .card .boss { color: var(--vw-zone-red-text); font-weight: 700; }
   .dia.lair { background: #ff9f1c; }
-  @media (max-width: 1279px) { .page { padding: 24px 32px 64px; } .head { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; } }
-  @media (max-width: 1023px) { .head { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+  @media (max-width: 1279px) { .page { padding: 24px 32px 64px; } .head { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 32px; } }
+  @media (max-width: 1023px) { .head { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 24px; } .side { grid-column: auto; grid-row: auto; } }
   @media (max-width: 767px) {
     .page { padding: 16px 16px 32px; }
     .h1 { font-size: 46px; }
@@ -250,7 +250,7 @@ const title = name(map.name, lang);
     .cards { grid-template-columns: minmax(0, 1fr); }
     .list :global(tr) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
     .list :global(td:last-child) { grid-column: 1 / -1; font-size: 14px; }
-    .list :global(.hide-m) { display: none; }
+    .list :global(.hide-m), .list .none { display: none; }
   }
   .bestiary-link { margin: -12px 0 12px; font-weight: 800; }
 </style>

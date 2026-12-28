@@ -258,7 +258,8 @@ const placeText = (e: (typeof entries)[number]) => e.placeList[0]?.name ?? "";
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
   .grid > li[hidden], .grid[hidden] { display: none; }
   .table[hidden], .empty[hidden], .more[hidden] { display: none; }
-  .table td { height: 56px; }
+  .table td { height: 56px; vertical-align: middle; }
+  .table td > :global(*) { vertical-align: middle; }
   .thumb { width: 52px; padding-right: 0; }
   .mini { display: block; width: 40px; height: 40px; border: 1px solid var(--vw-gold-dark); overflow: hidden; }
   .mini.rank-elite { border-color: var(--vw-gold-bright); } .mini.rank-elite2 { border-color: var(--vw-r-legendary); } .mini.rank-boss { border-color: var(--vw-zone-red); }

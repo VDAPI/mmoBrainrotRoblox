@@ -106,6 +106,7 @@
       const world = mapId === null;
       // markers and labels a bit smaller on phones (the mock-up shows short labels there)
       const shrink = mobile ? (world ? 0.6 : 0.85) : 1;
+      stage.toggleAttribute("data-caves", !world && !mobile); // the caves' names from the first level of detail
       stage.style.setProperty("--k", String(shrink / (c.f * scale)));
       keepNames(shrink / (c.f * scale), scale);
       stage.dataset.lod = world ? (scale < 1.6 ? "1" : "2") : scale < 1.8 ? "1" : scale < 3.5 ? "2" : "3";
@@ -135,7 +136,7 @@
     }
     const names = [...pan.querySelectorAll<SVGGElement>(".m-al .k")];
     const boxes = names.map(boxOf);
-    const signs = [...pan.querySelectorAll<SVGGraphicsElement>(".m-cave .m-shape, .m-gate .m-shape, .m-portal .m-shape, .m-elite .m-shape, .m-elite2 .m-shape, .m-npc .m-shape")].map(boxOf).filter((b) => b !== null);
+    const signs = [...pan.querySelectorAll<SVGGraphicsElement>(`${mobile ? ".m-cave .m-shape" : ".m-cave .k"}, .m-gate .m-shape, .m-portal .m-shape, .m-elite .m-shape, .m-elite2 .m-shape, .m-npc .m-shape`)].map(boxOf).filter((b) => b !== null);
     const shown = names.filter((_, i) => boxes[i]);
     const moves = placeNames(boxes.filter((b) => b !== null), signs, frame);
     shown.forEach((label, i) => {
@@ -265,7 +266,7 @@
     drawn = Object.fromEntries(["dungeon", "group", "elite", "elite2"].map((k) => [k, n(`.m-${k}`) > 0]));
     passages = n(".m-portal, .m-gate") > 0 ? "portal" : n(".m-exit") > 0 ? "exit" : null;
     counts = {
-      zones: mapId === null ? n(".m-glow") : 1,
+      zones: n(".m-glow-red"),
       bosses: n(".m-boss, .m-elite, .m-elite2"),
       portals: n("#layer-portals .mk, #layer-caves .mk"),
       quests: questTargets().length,
@@ -622,8 +623,8 @@
     {#if !(mobile && searchOpen)}
       <fieldset class="layers">
         <legend class="vw-label">{L("map.layers")}</legend>
-        <!-- the world shows only the layers that have signs on it -->
-        {#each LAYERS.filter((l) => mapId || counts[l]) as l (l)}
+        <!-- the world shows only the layers that have signs on it; the PvP zones are marked on the world alone -->
+        {#each LAYERS.filter((l) => (mapId && l !== "zones") || counts[l]) as l (l)}
           <button type="button" class="layer" aria-pressed={layersOn.has(l)} onclick={() => toggleLayer(l)}>
             <span class="box" aria-hidden="true"></span><span class={l === "portals" && mapId && !passages ? "dia" : LAYER_SIGN[l]} style={`--c:${l === "portals" && mapId && !passages ? "#e0503f" : LAYER_COLOR[l]}`} aria-hidden="true"></span>
             <span class="lname">{L(`map.layer.${l}`)}</span><span class="count">{counts[l] || ""}</span>

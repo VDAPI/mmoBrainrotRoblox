@@ -37,3 +37,6 @@ export function renderSrc(id: string, variant: RenderVariant = "normal", size: R
   }
   return null;
 }
+
+/** Kinds the game paints one flat colour: a lighter stage behind the picture, never the monster of the week. */
+export const FLAT = new Set(["blackBear"]);

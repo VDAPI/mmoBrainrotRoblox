@@ -337,7 +337,7 @@ const statCols = [
           <ul class="rel">
             {quests.map((q) => {
               const qh = sectionHref(lang, "quests", q.id);
-              return <li><span class="muted">{t(lang, q.type === "collect" ? "monster.quest.collect" : "monster.quest.kill")}</span> {qh ? <a href={qh}>{name(q.title, lang)}</a> : <strong>{name(q.title, lang)}</strong>} <span class="muted">· {t(lang, "level", { level: q.level })}</span></li>;
+              return <li>{qh ? <a href={qh}>{name(q.title, lang)}</a> : <strong>{name(q.title, lang)}</strong>} <span class="muted">· {t(lang, q.type === "collect" ? "monster.quest.collect" : "monster.quest.kill")} · {t(lang, "level", { level: q.level })}</span></li>;
             })}
           </ul>
         </section>
@@ -390,7 +390,7 @@ const statCols = [
   .cells dt { font-size: 13px; color: var(--vw-text-muted); }
   .cells dd { margin: 6px 0 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .mobile-only { display: none; }
-  sup { color: var(--vw-gold); }
+  sup { color: var(--vw-gold); line-height: 0; }
   .note { margin: -8px 0 0; font-size: 13px; color: var(--vw-text-muted); }
   .loot .note { margin-top: 10px; }
   .combat { max-width: 760px; }

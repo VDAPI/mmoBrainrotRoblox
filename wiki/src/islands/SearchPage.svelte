@@ -323,6 +323,7 @@
   .row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--vw-border-subtle); }
   .mark { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; flex-shrink: 0; border: 1px solid var(--c); color: var(--c); background: #14161B; font-size: 24px; }
   .pic { width: 64px; height: 64px; flex-shrink: 0; object-fit: cover; border: 1px solid var(--vw-border); background: #14161B; }
+  .pic:not(.thing) { background: radial-gradient(circle at 50% 45%, #8a95a6 0, #4b5463 55%, #20242c 100%); }
   .pic.thing { object-fit: contain; }
   .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .top { display: flex; align-items: center; gap: 10px; }

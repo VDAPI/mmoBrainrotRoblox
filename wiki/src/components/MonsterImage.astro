@@ -9,7 +9,7 @@
 // The stage is lighter behind the figure and a thin light runs along its edge, so dark kinds (wolf, raven, bosses) stand
 // out in the colours the game gives them (2026-12-28). An elite drawn with the normal picture gets an aura of its rank.
 // `size="thumb"` (pictures up to 64 CSS px) takes the 128 px file; bosses on `page` get srcset 512 1x / 1024 2x.
-import { renderFiles, renderSrc, type RenderVariant } from "../lib/renders";
+import { FLAT, renderFiles, renderSrc, type RenderVariant } from "../lib/renders";
 interface Props {
   id: string;
   variant?: "normal" | "elite" | "elite2";
@@ -38,7 +38,7 @@ const RANK: Record<string, string> = {
 const glow = RANK[v] ?? RANK.normal;
 const mark = element ? `var(--vw-el-${element})` : kind === "boss" ? "var(--vw-zone-red)" : "var(--vw-gold-dark)";
 ---
-<div class={`mob stage-${stage} ${src ? "" : "is-empty"} ${borrowed ? "is-borrowed" : ""} ${extra}`} style={`--glow: ${glow}; --c: ${mark}`} data-variant={v}>
+<div class={`mob stage-${stage} ${src ? "" : "is-empty"} ${borrowed ? "is-borrowed" : ""} ${FLAT.has(id) ? "is-flat" : ""} ${extra}`} style={`--glow: ${glow}; --c: ${mark}`} data-variant={v}>
   {src ? (
     <img
       src={src}
@@ -62,6 +62,7 @@ const mark = element ? `var(--vw-el-${element})` : kind === "boss" ? "var(--vw-z
       radial-gradient(ellipse 62% 60% at 50% 46%, #7d8899 0, #474f5e 45%, transparent 100%),
       #171A20;
   }
+  .mob.is-flat:not(.stage-none) { background: radial-gradient(ellipse 75% 70% at 50% 46%, #b9c0ca 0, #7e8794 48%, transparent 100%), #2a2f38; }
   .mob:not(.stage-none) img { filter: drop-shadow(0 0 1px rgba(255, 240, 214, .6)); }
   .stage-page img, .stage-portrait img { filter: brightness(1.07) drop-shadow(0 -1px 1px rgba(255, 240, 214, .6)) drop-shadow(0 0 7px rgba(206, 220, 240, .22)); }
   .mob.is-borrowed:not(.stage-none) img { filter: drop-shadow(0 0 1px color-mix(in srgb, var(--glow) 80%, #fff)) drop-shadow(0 0 9px color-mix(in srgb, var(--glow) 65%, transparent)); }

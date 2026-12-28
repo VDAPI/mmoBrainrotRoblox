@@ -1,6 +1,7 @@
 // What the home page features (S36): the hero item, the legendary item and the monster of the week. Pure functions
 // over the exported data; the week is taken at build time (the site is static: weekly rebuild in S44).
 import type { Boss, Item, Monster, Rarity, WorldBoss } from "../data/types";
+import { FLAT } from "./renders";
 
 export interface IsoWeek {
   year: number;
@@ -51,7 +52,6 @@ export function pickWeeklyLegendary(items: Item[], week: string): { item: Item; 
 }
 
 /** Kinds the game paints in one flat colour: their picture says little at portrait size. */
-const FLAT = new Set(["blackBear"]);
 
 /** Monster of the week: kinds whose Elite variant really spawns; level = the top of that variant's range. */
 export function pickMonsterOfWeek(monsters: Monster[], week: string): { monster: Monster; level: number } | undefined {
