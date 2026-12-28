@@ -2,7 +2,6 @@
 // Class looks (S132, DESIGN-17 §9a): per class the default outfit (colour swatches, name, its garments) and the class
 // outfits of the wardrobe (swatch, name, where it comes from: the shop, a story quest or a boss). One class with
 // `cls`, every class without it. No prices and no catalog ids: classlooks.json and cosmetics.json have none.
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { uiIcon } from "../../lib/gamepics";
@@ -43,7 +42,6 @@ const classes = new Map(load("classes").classes.map((c) => [c.id, c]));
     </section>
   );
 })}
-<Source from="Data/ClassLooks" />
 <style>
   .vw-look { margin: 0 0 12px; }
   .default { display: flex; align-items: center; gap: 14px; padding: 10px 12px; margin: 0 0 10px; background: var(--vw-panel); border: 1px solid var(--vw-gold-dark); }

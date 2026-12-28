@@ -1,0 +1,47 @@
+---
+title: Podróż
+description: "Jak szybko dotrzeć na miejsce: drogi i skróty między krainami, przystanki wozu, kamienie podróży i wierzchowce."
+key: travel
+order: 27
+updated: 2026-12-28
+tags: [Świat, Podróż]
+---
+
+<Callout kind="tip" title="W skrócie">
+- Miasto i krainy to jeden świat. Idziesz drogą albo jedziesz konno, bez portali i wczytywania.
+- Wóz wozi między przystankami za <Stat path="travel.ride.goldMin" /> do <Stat path="travel.ride.goldMax" /> złota. Każdy przystanek otwiera krótkie zadanie woźnicy.
+- Kamień Powrotu przenosi do miasta, a Kamień Podróży w wybrane miejsce na mapie.
+</Callout>
+
+## Wóz
+
+Woźnica stoi przy każdym przystanku. Porozmawiaj z nim i pokonaj potwory przy drodze, a przystanek zostanie otwarty na zawsze dla tej postaci. Samo dojście na miejsce nie wystarczy. Potem wybierasz cel z listy: im dalej, tym drożej. Odjazd trwa <Stat path="travel.ride.seconds" format="s" />, a ruch albo cios go przerywa. Wozem nie odjedziesz w walce ani zaraz po walce z graczem.
+
+<TravelStops />
+
+## Kamienie
+
+Kamienie sprzedaje <Npc id="portalmaster" /> przy wschodniej bramie miasta.
+
+- <Item id="stone_return" /> kosztuje <Stat path="travel.stones[stone_return].gold" /> złota i przenosi do miasta. Sprzedaje go też <Npc id="merchant" />.
+- <Item id="stone_map" /> kosztuje <Stat path="travel.stones[stone_map].gold" /> złota. Przenosi w miejsce, które wybierzesz na odwiedzonej mapie, także przed loch bossa.
+
+Oba zużywają się po użyciu. <Item id="stone_return_perm" /> i <Item id="stone_map_perm" /> nie zużywają się nigdy, tylko po każdym użyciu odpoczywają <Stat path="travel.stones[stone_return].restMin" /> min. Wieczny Kamień Podróży ustawiasz raz na jedno miejsce i to już na stałe. Wieczne kamienie zrobisz też u alchemika.
+
+## Główne drogi
+
+Przy każdej przełęczy mapa pokazuje, od którego poziomu warto nią iść.
+
+<WayTable />
+
+## Skróty
+
+Skróty są krótsze, ale trudniejsze. „Idź do” prowadzi zwykle głównymi drogami, więc na skrót skręcasz sam.
+
+<WayTable shortcut />
+
+## Co dalej
+
+- <Link to="map">Mapa świata</Link>
+- <Link to="mechanics" id="mounts">Wierzchowce</Link>
+- <Link to="mechanics" id="city">Miasto i jego mieszkańcy</Link>

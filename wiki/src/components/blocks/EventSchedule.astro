@@ -2,7 +2,6 @@
 // PvP events on the clock (S131): arena.json (Data/ScheduledEvents, Data/Arena.TOURNEY). `event` = "bloodMoon" (slots,
 // length, warnings, regions, points, rewards) or "tourney" (slot, signups, places, rewards). The Blood Moon's slots are
 // UTC, the tournament's slot is Polish time (Data/ScheduledEvents `tz`); no conversion, the labels name the zone. Dragon Shards only as "yes", never an amount.
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -82,7 +81,6 @@ const rewards = event === "bloodMoon" ? moon.rewards : cup.rewards;
     ))}
   </tbody>
 </table>
-<Source from={event === "bloodMoon" ? "Data/ScheduledEvents" : "Data/ScheduledEvents, Data/Arena"} />
 <style>
   .utc { margin: 6px 0 14px; color: var(--vw-text-muted); }
 </style>

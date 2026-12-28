@@ -1,0 +1,13 @@
+{
+  "boss": {"everyDays":2,"fromDay":20814,"hour":19,"minute":0},
+  "events": [
+    {"hours":[0,4,8,12,16,20],"id":"invasion","name":{"en":"Invasion","pl":"Inwazja"}},
+    {"hours":[1,5,9,13,17,21],"id":"champion","name":{"en":"Wandering Champion","pl":"Wędrowny czempion"}}
+  ],
+  "minute": 40,
+  "skips": [
+    {"hourUtc":18,"weekday":2},
+    {"hourUtc":18,"weekday":4}
+  ],
+  "tz": {"summer":2,"winter":1}
+}

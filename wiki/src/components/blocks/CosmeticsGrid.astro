@@ -3,7 +3,6 @@
 // and flying. No prices, no buy buttons: the game sells them, the wiki only shows them. S132: a class outfit says which
 // class wears it.
 import MonsterImage from "../MonsterImage.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { uiIcon } from "../../lib/gamepics";
@@ -43,7 +42,6 @@ const describe = (c: (typeof file.cosmetics)[number]) => {
     </section>
   );
 })}
-<Source from="Data/Cosmetics" />
 <style>
   .vw-cos ul { margin: 0 0 8px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
   .vw-cos li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: var(--vw-panel); border: 1px solid var(--vw-border); }

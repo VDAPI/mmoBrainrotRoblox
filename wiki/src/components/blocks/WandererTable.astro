@@ -4,7 +4,6 @@
 // the camps and squares) or "stock" (the gear by rarity, the materials and supplies he may bring, the caravan
 // dyes). Prices in gold or Hunter's Marks only; the game rolls the stock for every visit.
 import ItemIcon from "../ItemIcon.svelte";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { getItem, getMap, load, rarities } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
@@ -115,7 +114,6 @@ const groups = ["material", "consumable"] as const;
     </ul>
   </>
 )}
-<Source from="Data/WanderingMerchant" />
 <style>
   .offer { display: flex; align-items: center; gap: 8px; font-weight: 700; }
   .dyes { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }

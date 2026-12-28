@@ -7,40 +7,64 @@ updated: 2026-12-27
 tags: [Wydarzenia, Potwory, Nagrody]
 ---
 
+<EventClock />
+
+<Callout kind="tip" title="W skrócie">
+- Inwazja to obóz potworów, które pojawiają się falami, z dowódcą na końcu. Czempion to jedna potężna Elita II w drodze przez krainę.
+- Nagrodę dostaje każdy, kto naprawdę pomógł, także uzdrowiciel i obrońca.
+- Zwycięstwo daje skrzynię z przedmiotem na twój poziom. Wydarzenie dobiera łowisko do poziomu graczy.
+</Callout>
+
 ## Kiedy i gdzie
 
-Inwazja zaczyna się co <Stat path="mechanics.worldEvents.intervalMin" mul={60} format="h" />, a pierwsza w dobie rusza <Stat path="mechanics.worldEvents.minute" /> min po północy czasu polskiego. Wędrowny czempion rusza godzinę po każdej inwazji. Na każdym serwerze pory są te same. Termin, w którym wypada boss świata albo Krwawy Księżyc, przepada. Najbliższe terminy pokazuje grupa „Wydarzenia” w panelu Minutniki. Wydarzenie wybiera otwarty region, w którym akurat są gracze: im więcej osób w regionie, tym większa szansa, że wydarzenie trafi właśnie tam. Jaskinie, lochy i miasto nie biorą udziału w losowaniu. Gdy w żadnym regionie nikogo nie ma, termin przepada.
+Pory są te same na każdym serwerze. Najbliższe terminy pokazuje też panel „Odliczanie” w grze. Termin, w którym wypada boss świata albo Krwawy Księżyc, przepada.
 
-Łowisko wybierane jest pod poziom graczy w tym regionie, więc potwory wydarzenia mają poziom zbliżony do twojego. To samo łowisko nie powtarza się dwa razy z rzędu, jeśli w pobliżu poziomu jest inne.
-
-Na <Stat path="mechanics.worldEvents.warnMin" /> minut przed startem baner z nazwą łowiska i regionu widzą postacie, którym wydarzenie da nagrodę (do <Stat path="mechanics.worldEvents.maxLevelAbove" /> poziomów nad nim). Drugi baner pada na starcie. Fazy, Elita II i koniec trafiają tylko do graczy w strefie wydarzenia. Panel wydarzenia widać na każdej mapie jako jedną linię z przyciskiem „Idź do”.
+Wydarzenie wybiera otwartą krainę, w której są gracze: im jest ich tam więcej, tym większa szansa. Jaskinie, lochy i miasto nie biorą udziału. <Stat path="mechanics.worldEvents.warnMin" /> minut przed startem widzisz baner z nazwą łowiska, a przycisk „Idź do” prowadzi na miejsce.
 
 ## Inwazja
 
-Na środku łowiska otwiera się wyrwa i wokół niej powstaje obóz najeźdźców: paleniska z fioletowym ogniem, połamane sztandary, dym i świecący krąg na ziemi. Krąg strefy widać też na mapie i na minimapie. Potwory łowiska pojawiają się w całym kręgu, rozrzucone po nim, i w nim zostają: atakują dopiero, gdy podejdziesz blisko, i nie gonią daleko poza krąg. Gdy któryś padnie, po chwili w strefie pojawia się następny, więc to gorące łowisko: im więcej graczy w strefie, tym więcej potworów naraz. Potwory inwazji są nieco silniejsze od zwykłych, ale dają więcej doświadczenia za pokonanie.
+Na środku łowiska otwiera się wyrwa, a wokół niej staje obóz najeźdźców w świecącym kręgu. Inwazja ma <Stat path="mechanics.worldEvents.kinds[invasion].waves" /> faz i trwa do <Stat path="mechanics.worldEvents.kinds[invasion].durationMin" /> minut.
 
-Inwazja ma <Stat path="mechanics.worldEvents.kinds[invasion].waves" /> faz. Każda kończy się po upływie czasu albo wcześniej, gdy pokonacie dość potworów, a każda następna jest groźniejsza: wśród potworów jest coraz więcej Elit, w przedostatniej fazie wkracza Elita II.
+- Potwory są trochę silniejsze od zwykłych, ale dają więcej doświadczenia. Im więcej graczy w kręgu, tym więcej potworów.
+- Faza kończy się po czasie albo gdy pokonacie dość potworów. Każda następna ma więcej Elit, a w przedostatniej wchodzi Elita II.
+- W ostatniej fazie walczy dowódca. Pokonajcie go przed końcem czasu, a wygracie.
 
-W ostatniej fazie do walki wkracza dowódca inwazji: Elita II jednego z rodzajów łowiska, ze swoją specjalną umiejętnością. Dowódca nie słabnie dla jednego gracza i nie rośnie z grupą, więc większa grupa ma po prostu łatwiej. Ma dwa wielkie ciosy, których trzeba uniknąć, i „Rozkaz Wodza”: złoty krąg pod jednym z graczy, w którym trzeba stanąć razem, bo cios dzieli się między wszystkich w środku, a pusty krąg rani każdego w pobliżu. W grupie trzech do pięciu graczy inwazja jest wygodna; w pojedynkę to walka na krawędzi czasu. Inwazja trwa do <Stat path="mechanics.worldEvents.kinds[invasion].durationMin" /> minut; pokonanie dowódcy przed czasem to zwycięstwo.
+<More title="Jak walczyć z dowódcą">
+
+Dowódca to Elita II ze specjalną umiejętnością i dwoma wielkimi ciosami, których trzeba uniknąć.
+
+„Rozkaz Wodza” to złoty krąg pod jednym z graczy. Stańcie w nim razem, bo cios dzieli się między wszystkich w środku. Pusty krąg rani każdego w pobliżu.
+
+Dowódca nie słabnie dla jednego gracza i nie rośnie z grupą. We trzech do pięciu jest wygodnie, a w pojedynkę walczysz na krawędzi czasu.
+
+</More>
+
+<More title="Jak zachowują się potwory inwazji">
+
+Pojawiają się w całym kręgu i w nim zostają. Atakują dopiero, gdy podejdziesz blisko, i nie gonią daleko poza krąg. Gdy któryś padnie, po chwili pojawia się następny.
+
+</More>
 
 ## Wędrowny czempion
 
-Potężna Elita II wyrusza w drogę przez region i odwiedza po kolei kilka łowisk pasujących poziomem. W każdym punkcie trasy odpoczywa chwilę, po walce idzie dalej. Im więcej graczy jest przy nim, gdy się pojawia, tym jest silniejszy. Czempion zostaje w regionie przez <Stat path="mechanics.worldEvents.kinds[champion].durationMin" /> minut; jeśli nikt go nie zatrzyma, odchodzi.
+Potężna Elita II odwiedza po kolei kilka łowisk krainy. W każdym chwilę odpoczywa, a po walce idzie dalej. Zostaje <Stat path="mechanics.worldEvents.kinds[champion].durationMin" /> minut, a jeśli nikt jej nie zatrzyma, odchodzi. Im więcej graczy jest przy niej na początku, tym jest silniejsza.
 
 ## Udział i nagroda
 
-Do udziału liczą się zadane potworom wydarzenia obrażenia, leczenie i tarcze rzucone na graczy w pobliżu oraz obrażenia przejęte za sojusznika. Każdy z tych sposobów liczy się tak samo, więc uzdrowiciel i obrońca dostają nagrodę na równi z tymi, którzy zadają obrażenia. Wystarczy <Stat path="mechanics.worldEvents.minSharePct" format="pct" /> całego wkładu wszystkich uczestników albo równowartość kilku pokonanych potworów, zależnie od tego, co jest mniejsze.
+Do udziału liczą się obrażenia, leczenie i tarcze dla graczy w pobliżu oraz ciosy przyjęte za sojusznika. Wystarczy <Stat path="mechanics.worldEvents.minSharePct" format="pct" /> wkładu wszystkich albo równowartość kilku pokonanych potworów.
 
-Na koniec każdy uczestnik z wystarczającym udziałem dostaje doświadczenie, złoto, a przy zwycięstwie także skrzynię z jednym przedmiotem Unikatowym, Heroicznym albo, z niewielką szansą, Legendarnym (nigdy Mitycznym), dopasowanym do poziomu i zwykle do klasy postaci. Przedmiot ze skrzyni jest związany z postacią. Gdy plecak jest pełny, skrzynia przychodzi pocztą.
+- **Zwycięstwo:** doświadczenie, złoto i skrzynia z jednym przedmiotem na twój poziom, Unikatowym, Heroicznym albo rzadko Legendarnym.
+- **Koniec czasu:** <Stat path="mechanics.worldEvents.failPct" format="pct" /> doświadczenia i złota, bez skrzyni.
+- **Zawsze:** zwykłe nagrody i łup z potworów, a ich zabicia liczą się do zadań na tym łowisku.
 
-Jeśli czas minie bez zwycięstwa, uczestnicy dostają <Stat path="mechanics.worldEvents.failPct" format="pct" /> doświadczenia i złota, ale bez skrzyni. Postać o więcej niż <Stat path="mechanics.worldEvents.maxLevelAbove" /> poziomów wyższa od wydarzenia może pomagać, ale nagrody nie dostaje. Nagrodę dostaje tylko postać, która walczyła, i tylko gdy w chwili końca wydarzenia jest na serwerze.
+<More title="Kto nie dostanie nagrody">
 
-Potwory wydarzenia dają przy tym zwykłe nagrody za pokonanie: doświadczenie, złoto i łup, a ich zabicia liczą się do zadań na tym łowisku.
+Nagrody nie dostaje postać o więcej niż <Stat path="mechanics.worldEvents.maxLevelAbove" /> poziomów wyższa od wydarzenia, ale może pomagać. Musisz też być na serwerze, gdy wydarzenie się kończy.
 
-## Na mapie i na ekranie
+Przedmiot ze skrzyni jest związany z postacią i zwykle pasuje do jej klasy. Przy pełnym plecaku skrzynia przychodzi pocztą.
 
-Znak wydarzenia widać na mapie świata (z czasem do startu albo do końca), na liście map i na minimapie. Gracze na mapie wydarzenia mają na ekranie panel z licznikiem, fazą, liczbą potworów w strefie i pokonanych albo życiem dowódcy lub czempiona, informacją, czy ich udział już wystarcza, oraz przyciskiem „Idź do”, który wyznacza drogę na miejsce.
+</More>
 
-## Tygodniowe zlecenie
+## Zlecenie tygodniowe
 
-Wśród zleceń tygodniowych może wypaść „Wydarzenia świata”: każde wydarzenie, za które dostajesz nagrodę (także zakończone porażką), przybliża je o krok.
+Wśród <Link to="mechanics" id="dailies">zleceń tygodniowych</Link> może wypaść „Wydarzenia świata”. Liczy się każde wydarzenie, za które dostajesz nagrodę, także przegrane.

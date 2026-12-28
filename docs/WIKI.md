@@ -640,8 +640,8 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
   `Data/Products` moduł miał jedyny plik wyjścia. Przykład wypłaty aukcji ma cenę pod kluczem `gold` (skaner odrzuca
   `price`, także w złocie).
 - **S43** Obrazy miasta: `scripts/city-images.mjs` (sharp, 1000 i 500 px, pomija aktualne) + `src/generated/city-images.json`
-  (rozmiary); `plan.png` pominięty (angielskie id NPC, nakładające się etykiety). Budynek → obraz w `src/lib/city.ts`
-  (stragany → rynek, apteka i zbrojownia → kuźnia); bez obrazu karta pokazuje `MiniMap` z NPC.
+  (rozmiary); od 2026-12-28 źródłem są kadry obecnego miasta
+  `docs/miasto/img/wiki/*.jpg`, a `src/lib/city.ts` dzieli mieszkańców na grupy usług (jedno zdjęcie na grupę).
 - **S43** Opis kosmetyku składany z rodzaju, części i `flies` (gra nie ma opisów); pety z renderem S38. Żadnych cen ani
   przycisków zakupu; tekst „ceny sprawdzaj w grze”.
 - **S43** Aktualizacje: wpis = plik `src/content/updates/<lang>/<data>-<slug>.md`, kotwica = nazwa pliku bez języka.
@@ -853,10 +853,11 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
 - **WIKI-3** Tytuły za osiągnięcia (`ach_*`, w tym znawcy krain) są na wiki (właściciel chce pełnej informacji); `wiki = false` zdjęte w `Data/Titles`.
 - **WIKI-3** Artykuły `worldBoss`, `dailies`, `bestiaryBook`, `wanderer` (mechaniki) i `map-and-phone` (poradnik), bloki `GuildProgressTable`, `DailySetTable`, `BestiaryBook`, `MapLegend`, `WandererTable`; wzory do unikania jako notatki faz w `content/bosses` (bez cyfr).
 
+- **2026-12-28** Krytyk wiki, obszar zadań i mechanik: `WikiData/Travel.luau` (`travel`, `calendar`, `clock`, `bounty`), tematy `travel` i `calendar`, bloki `EventClock` (odliczanie z `lib/clock.ts`), `TravelStops`, `WayTable`, `CalendarTable`, `ContractTable`; w MDX `<More title>` (zwijany szczegół, bez nagłówków w środku) i `<Pic>`. Wspólna klasa zwijania `vw-fold`; kotwica otwiera swoją sekcję (`Article.astro`). Zlecenia dzienne i tygodniowe są w temacie `dailies`, nie na stronie zadań. Wpis aktualizacji może mieć `pics` (id potworów, bossów, zwierzaków). Podpis źródła danych pod blokami usunięty.
+
 ## Niedokończone
 
-- **2026-12-27** Podglądy miasta (`public/img/city/*`) pokazują miasto sprzed przebudowy: potrzebne nowe zdjęcia ze Studio.
-  Folder obrazków przedmiotów ma 8,8 MB przy progu ostrzeżenia 8 MB. Bez źródła na stronie zostają: plecaki, pieczęć
+- **2026-12-27** Folder obrazków przedmiotów ma 8,8 MB przy progu ostrzeżenia 8 MB. Bez źródła na stronie zostają: plecaki, pieczęć
   Hrimvalda, kamień efektu, mikstura pełna i zwój przemiany (sklep, start albo boss świata).
 
 - **S148** Obrazki umiejętności nowych pul i kierunków (`npm run art` z folderu Graphics właściciela) i ikony

@@ -1,15 +1,15 @@
-// npm run images:city (S43): the city previews of docs/miasto/img (renders of the town plan tool) as WebP for the
-// city topic: public/img/city/<name>-1000.webp and -500.webp. Skips outputs newer than their source; plan.png is left
-// out (English NPC ids and overlapping labels). The output is committed, so builds and CI need no source images.
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+// npm run images:city (S43): the city pictures of docs/miasto/img/wiki (2026-12-28: previews of the rebuilt city, cut
+// above the stand-in figure; before: renders of the town plan tool) as WebP for the city topic:
+// public/img/city/<name>-1000.webp and -500.webp. Skips outputs newer than their source. The output is committed, so
+// builds and CI need no source images.
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SRC = join(ROOT, "..", "docs", "miasto", "img");
+const SRC = join(ROOT, "..", "docs", "miasto", "img", "wiki");
 const OUT = join(ROOT, "public", "img", "city");
-export const CITY_IMAGES = ["rynek", "ratusz", "swiatynia", "zamek", "kuznia", "mlyn", "okolica", "farma", "aerial"];
 const WIDTHS = [1000, 500];
 
 if (!existsSync(SRC)) {
@@ -17,14 +17,11 @@ if (!existsSync(SRC)) {
   process.exit(0);
 }
 mkdirSync(OUT, { recursive: true });
+const names = readdirSync(SRC).filter((f) => f.endsWith(".jpg")).map((f) => f.slice(0, -4)).sort();
 const sizes = {};
 let built = 0;
-for (const name of CITY_IMAGES) {
-  const src = join(SRC, `${name}.png`);
-  if (!existsSync(src)) {
-    console.warn(`images:city: missing ${name}.png`);
-    continue;
-  }
+for (const name of names) {
+  const src = join(SRC, `${name}.jpg`);
   const meta = await sharp(src).metadata();
   for (const w of WIDTHS) {
     const out = join(OUT, `${name}-${w}.webp`);
@@ -36,4 +33,4 @@ for (const name of CITY_IMAGES) {
   }
 }
 writeFileSync(join(ROOT, "src", "generated", "city-images.json"), `${JSON.stringify(sizes, null, 2)}\n`);
-console.log(`images:city: ${built} built, ${CITY_IMAGES.length * WIDTHS.length - built} up to date`);
+console.log(`images:city: ${built} built, ${names.length * WIDTHS.length - built} up to date`);

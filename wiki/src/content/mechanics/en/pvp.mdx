@@ -15,11 +15,11 @@ Every map has a zone colour. You see it on the banner when you enter a map and n
 
 ## The PvP toggle
 
-On a computer the toggle is the dot by your character's portrait. On a phone it is a round button in the bottom right corner, shown in yellow and red zones. It only matters in yellow zones: nobody fights in green zones, and in red ones PvP is always on.
+On a computer the toggle is the disc by your character's portrait. On a phone it is a round button in the bottom right corner, shown in yellow and red zones. Crossed swords mean PvP is on, a lone shield means it is off. It only matters in yellow zones: nobody fights in green zones, and in red ones PvP is always on.
 
 - Switching takes <Stat path="mechanics.config.PvpToggleDelay" format="s" />. You see a countdown meanwhile.
 - For <Stat path="mechanics.config.PvpCombatLock" format="s" /> after you deal or take damage from a player you cannot turn PvP off.
-- The dot next to a name tells you the state: green is off, red is on or forced by the zone, pulsing is switching, grey with a padlock is locked.
+- A red name above a player means they have PvP on or stand in a red zone.
 
 ## Who can attack whom
 
@@ -48,6 +48,16 @@ These rules hold in red zones too. They do not apply to duels or the arena.
 <Callout kind="tip" title="When someone attacks you">
 In a yellow zone, turn PvP off and walk away: the toggle works once the lock ends. In a red zone, run for the cave exit or fight back with your party.
 </Callout>
+
+## Wanted
+
+Whoever kills players who do not fight back becomes a target.
+
+- **The brand.** Killing a player who has not hit you in the last <Stat path="bounty.fightSeconds" format="s" /> brands you for <Stat path="bounty.brandSeconds" format="min" />. It shows as a red skull by your name.
+- **The wanted poster.** Kill <Stat path="bounty.victims" /> different players like that before the brand fades and you are wanted for <Stat path="bounty.wantedSeconds" format="min" /> or until you die. Everyone on the map gets an announcement and sees you on the minimap.
+- **The reward.** Whoever beats a wanted player gets <Stat path="bounty.goldPerLevel" /> gold from the game for each of that player's levels, and at most <Stat path="bounty.goldMaxMul" /> times that for a longer rampage. The wanted player loses nothing. Their party and guild get no reward, and the same player pays out at most once every <Stat path="bounty.payEverySeconds" format="min" />.
+
+Duels, the arena, the tournament and the Blood Moon do not count. On the death screen you can also pick "Remember": for <Stat path="bounty.rememberSeconds" format="min" /> you see the player who beat you on the minimap.
 
 ## Duels
 

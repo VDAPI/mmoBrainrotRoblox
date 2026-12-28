@@ -33,6 +33,7 @@ local Schema = require("@self/Schema")
 local Search = require("@self/Search")
 local Skills = require("@self/Skills")
 local TokensCss = require("@self/TokensCss")
+local Travel = require("@self/Travel")
 local TypesTs = require("@self/TypesTs")
 local Upgrade = require("@self/Upgrade")
 local Visibility = require("@self/Visibility")
@@ -105,6 +106,10 @@ local ORDER: { { name: string, fn: (ctx: any) -> any } } = {
 	{ name = "pets", fn = Activities.pets }, -- 2026-12-27: levels, bonuses, treats
 	{ name = "cauldron", fn = Activities.cauldron }, -- 2026-12-27: the Cauldron of Experiments, no recipe
 	{ name = "grounds", fn = Activities.grounds }, -- 2026-12-27: party grounds and wild herds
+	{ name = "travel", fn = Travel.travel }, -- 2026-12-28: wagon stops and teleport stones
+	{ name = "calendar", fn = Travel.calendar }, -- 2026-12-28: the Wanderer's Calendar
+	{ name = "clock", fn = Travel.clock }, -- 2026-12-28: starts of the world events and the world boss
+	{ name = "bounty", fn = Travel.bounty }, -- 2026-12-28: the killer's brand and the wanted poster
 	{ name = "skills", fn = Skills.build },
 	{ name = "upgrade", fn = Upgrade.build },
 	{ name = "crafting", fn = Crafting.build },

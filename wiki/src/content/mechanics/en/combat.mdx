@@ -42,21 +42,47 @@ A basic melee attack reaches <Stat path="mechanics.combat.meleeRange" /> studs, 
 
 ## Monster ranks
 
-Elites are bigger, stronger and higher level than normal monsters of their kind. You meet them in caves, and on the hunting grounds one of the groups is led by an Elite. Elite II fight like a small boss and need a party.
-
-**Level lock.** Elites, dungeon bosses and their helpers cannot be hurt by a character <Stat path="mechanics.levelLockGap" /> or more levels above them. Elite IIs lock only at a much larger gap. Such a character sees such a target greyed out with a lock and "Too high a level (max N)": it deals no damage (areas, burning and poison included), gets no loot or experience from it and cannot enter that boss's dungeon. Nor can it heal, shield or buff an ally fighting such a monster (no "support from above"); outside such a fight it supports as usual. This keeps the Elites for the players of their band. Normal monsters, the world boss and world events have no lock.
-
-An Elite II announces a **Crushing Blow**: a dark crimson circle under its target that you must leave before it lands. At its own level it takes a big part of your health, and the higher it is above you, the more dangerous it gets: a few levels above you it kills in one hit. Running away does not save you: the Elite II throws at a target that keeps it at a distance (the harder, the lower the target is below it), pounces on it, and announces the Crushing Blow from afar too. An ordinary Elite has a **Heavy Blow**, a cone in front of it to dodge, and a weaker version of its kind's ability. Normal monsters have one light, announced ability too. Elite abilities can poison, burn or slow you, but they never stun. Your stun interrupts a monster's ability, except a boss's.
-
-Every Elite II has its own two or three kinds of items (for example only a helmet, gloves and an off-hand): its bestiary card and the cave page say what it drops. In every level band the Elite IIs together drop the whole equipment, weapons and jewellery too. Every cave has two of them, in distant rooms, each with its own respawn and different loot.
-
-The region maps also have **lairs**: a small corner with an Elite II in the middle, its guards around it and gathering nodes at the edge. A lair's Elite II has its own loot like the cave ones, but it comes back less often and quietly: the map only shows the place, never whether the Elite II is alive. Lairs keep the zone of their map, and Auto Hunt, the Cloak of Luring and world events leave them alone. Every region page lists its lairs.
+- **An Elite** is bigger, stronger and of a higher level. It stands in caves and leads one of the groups on a hunting ground.
+- **An Elite II** fights like a small boss. Take a party and leave the dark red circle before the blow lands.
+- **Level too high?** You cannot hurt Elites and dungeon bosses when you are <Stat path="mechanics.levelLockGap" /> levels above them.
 
 <VariantTable />
 
-Boss health is set separately and grows with the number of players in the fight. Two Elites fighting as a pair are weaker one by one.
+Boss health is set separately and grows with the number of players in the fight.
 
-Monsters in a group hit weaker one by one but attack together. Monsters far below your level (<Stat path="mechanics.combat.passiveLevelGap" /> levels or more) do not attack first, and neither do animals of the lowest levels. Humanoids at low health may run away once and call a nearby group. Undead and elementals never run.
+<More title="The level lock: what exactly it blocks">
+
+It covers Elites, dungeon bosses and their helpers. Elite IIs lock only at a much bigger lead. Such a target is grey, with a padlock and "Level too high (max N)".
+
+You deal it no damage, not even with areas, fire or poison, you get no loot or experience, and you cannot enter that boss's dungeon. You cannot heal, shield or strengthen an ally who fights it either.
+
+Ordinary monsters, the world boss and world events have no lock.
+
+</More>
+
+<More title="Blows of Elites and Elite IIs">
+
+The Elite II's **Crushing Blow** is a dark circle under its target. At its own level it takes a big part of your health, and when it is a few levels above you, it kills in one hit. Running does not save you: an Elite II throws things at a target that keeps its distance and leaps to it.
+
+The **Heavy Blow** of an Elite is a cone in front of it. It also has a weaker version of its kind's ability. Ordinary monsters have one light ability that warns first.
+
+Elite abilities can poison, burn or slow, but never stun. Your stun interrupts a monster's ability, only not a boss's. Two Elites fighting as a pair are weaker one by one.
+
+</More>
+
+<More title="Elite II loot and lairs">
+
+Every Elite II drops two or three kinds of items, for example only a helmet, gloves and an off-hand. Its bestiary card says which. In every level band the Elite IIs together drop the whole equipment. Every cave has two of them, in distant rooms.
+
+The region maps also have **lairs**: a small corner with an Elite II, guards and gathering spots. That Elite II comes back less often and quietly, and the map never says whether it is alive. Auto Hunt, the Cloak of Luring and world events leave lairs alone. Every region page lists its lairs.
+
+</More>
+
+<More title="How monsters behave">
+
+Monsters in a group hit weaker one by one but attack together. Those far below your level (<Stat path="mechanics.combat.passiveLevelGap" /> levels or more) do not attack first, and neither do animals of the lowest levels. Humanoids at low health may run away once and call a nearby group. Undead and elementals never run.
+
+</More>
 
 ## Attacks to dodge
 

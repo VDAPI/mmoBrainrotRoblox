@@ -7,40 +7,64 @@ updated: 2026-12-27
 tags: [Events, Monsters, Rewards]
 ---
 
+<EventClock />
+
+<Callout kind="tip" title="In short">
+- The Invasion is a camp of monsters that keep coming, with a commander at the end. The Champion is one mighty Elite II on its way across a region.
+- Everyone who really helped gets the reward, healers and protectors too.
+- A victory gives a chest with an item for your level. The event picks a ground that fits the players' level.
+</Callout>
+
 ## When and where
 
-The Invasion starts every <Stat path="mechanics.worldEvents.intervalMin" mul={60} format="h" />, the first one of the day <Stat path="mechanics.worldEvents.minute" /> min past midnight Polish time. The Wandering Champion sets out an hour after each Invasion. The times are the same on every server. A start that meets the world boss or the Blood Moon is skipped. The next ones are in the "Events" group of the Timers panel. An event picks an open region where players are: the more people in a region, the more likely the event lands there. Caves, dungeons and the city never take part. While no region has anyone in it, that start is skipped.
+The times are the same on every server. The "Countdown" panel in the game shows the next ones too. A start that meets the world boss or the Blood Moon is skipped.
 
-The hunting ground is chosen for the level of the players in that region, so the event's monsters are close to your level. The same ground does not come twice in a row while another one fits.
-
-<Stat path="mechanics.worldEvents.warnMin" /> minutes before the start the characters it rewards (up to <Stat path="mechanics.worldEvents.maxLevelAbove" /> levels above it) see a banner naming the ground and the region. A second one comes at the start. The phases, the Elite II and the end go only to the players in the event's zone. The event panel shows on every map as one line with "Go to".
+An event picks an open region where players are: the more of them, the better the chance. Caves, dungeons and the city never take part. <Stat path="mechanics.worldEvents.warnMin" /> minutes before the start you see a banner naming the ground, and "Go to" leads you there.
 
 ## Invasion
 
-A rift tears open in the middle of the ground and an invaders' camp rises around it: braziers with violet fire, broken banners, smoke and a glowing circle on the ground. The zone's circle also shows on the map and the minimap. The ground's monsters appear all over the circle, spread out, and stay in it: they attack only when you come close and do not chase far outside the circle. When one falls, another appears in the zone soon after, so it is a hot hunting ground: the more players in the zone, the more monsters at once. The invasion's monsters are a little stronger than ordinary ones but give more experience per kill.
+A rift opens in the middle of the ground and an invaders' camp rises around it inside a glowing circle. The Invasion has <Stat path="mechanics.worldEvents.kinds[invasion].waves" /> phases and lasts up to <Stat path="mechanics.worldEvents.kinds[invasion].durationMin" /> minutes.
 
-The Invasion has <Stat path="mechanics.worldEvents.kinds[invasion].waves" /> phases. Each ends after a while, or earlier once you defeat enough monsters, and each is more dangerous than the last: more and more of the monsters are Elites, and an Elite II joins in the second to last phase.
+- The monsters are a little stronger than ordinary ones but give more experience. The more players in the circle, the more monsters.
+- A phase ends with its time or once you defeat enough monsters. Each next one has more Elites, and an Elite II joins in the second to last.
+- In the last phase the commander fights. Defeat it before time runs out and you win.
 
-In the last phase the invasion's commander enters the fight: an Elite II of one of the ground's kinds, with its special ability. The commander is no weaker for a lone player and no stronger for a group, so a bigger group simply has it easier. It has two big blows you must dodge and "Warlord's Command": a golden circle under one of the players where you must stand together, because the blow is shared by everyone inside, while an empty circle hurts everyone nearby. For a group of three to five players the Invasion is comfortable; alone it is a fight on the edge of the time limit. An Invasion lasts up to <Stat path="mechanics.worldEvents.kinds[invasion].durationMin" /> minutes; defeating the commander in time is a victory.
+<More title="How to fight the commander">
+
+The commander is an Elite II with a special ability and two big blows you must dodge.
+
+"Warlord's Command" is a golden circle under one of the players. Stand in it together, because the blow is shared by everyone inside. An empty circle hurts everyone nearby.
+
+The commander is no weaker for a lone player and no stronger for a group. Three to five players have it comfortable; alone you fight on the edge of the time limit.
+
+</More>
+
+<More title="How the invasion's monsters behave">
+
+They appear all over the circle and stay in it. They attack only when you come close and do not chase far outside. When one falls, another appears soon after.
+
+</More>
 
 ## Wandering Champion
 
-A mighty Elite II sets out across the region and visits several hunting grounds of a fitting level in turn. It rests a moment at each stop of its route and walks on after a fight. The more players are near it when it appears, the stronger it is. The champion stays in the region for <Stat path="mechanics.worldEvents.kinds[champion].durationMin" /> minutes; if nobody stops it, it leaves.
+A mighty Elite II visits several hunting grounds of a region in turn. It rests a moment at each one and walks on after a fight. It stays for <Stat path="mechanics.worldEvents.kinds[champion].durationMin" /> minutes and leaves if nobody stops it. The more players are near it at the start, the stronger it is.
 
 ## Your part and the reward
 
-Your part is the damage you deal to the event's monsters, the healing and shields you cast on players nearby, and the damage you take for an ally. Each of these counts the same, so healers and protectors earn the reward just like those who deal the damage. You need <Stat path="mechanics.worldEvents.minSharePct" format="pct" /> of everyone's total, or the worth of a few defeated monsters, whichever is lower.
+Damage, healing and shields for players nearby and the blows you take for an ally all count. You need <Stat path="mechanics.worldEvents.minSharePct" format="pct" /> of everyone's total, or the worth of a few defeated monsters.
 
-At the end every participant with enough of a part gets experience, gold and, on a victory, a chest with one Unique or Heroic item, or with a small chance a Legendary one (never Mythic), fitted to the character's level and usually to its class. The chest's item is bound to the character. With a full backpack the chest comes by mail.
+- **Victory:** experience, gold and a chest with one item for your level, Unique, Heroic or rarely Legendary.
+- **Time runs out:** <Stat path="mechanics.worldEvents.failPct" format="pct" /> of the experience and gold, no chest.
+- **Always:** the usual rewards and loot of the monsters, and their kills count for quests on that ground.
 
-If time runs out without a victory, participants get <Stat path="mechanics.worldEvents.failPct" format="pct" /> of the experience and gold and no chest. A character more than <Stat path="mechanics.worldEvents.maxLevelAbove" /> levels above the event can help but gets no reward. Only the character that fought gets the reward, and only while it is on the server when the event ends.
+<More title="Who gets no reward">
 
-The event's monsters also pay their usual rewards when defeated: experience, gold and loot, and their kills count for quests on that ground.
+A character more than <Stat path="mechanics.worldEvents.maxLevelAbove" /> levels above the event gets no reward but can help. You must also be on the server when the event ends.
 
-## On the map and on screen
+The chest's item is bound to the character and usually fits its class. With a full backpack the chest comes by mail.
 
-The event's mark shows on the world map (with the time to its start or end), in the map list and on the minimap. Players on the event's map get a panel with the timer, the phase, the monsters in the zone and the ones defeated, or the commander's or the champion's health, whether their part already counts, and a "Go to" button that shows the way there.
+</More>
 
 ## Weekly contract
 
-"World Events" can come up among the weekly contracts: every event that rewards you (a defeat included) moves it one step on.
+"World Events" can come up among the <Link to="mechanics" id="dailies">weekly contracts</Link>. Every event that rewards you counts, a lost one too.

@@ -1,0 +1,36 @@
+---
+title: Kalendarz Wędrowca
+description: "Codzienna nagroda za wejście do gry: co daje każdy dzień, skrzynia co tydzień, wyglądy i seria dni."
+key: calendar
+order: 28
+updated: 2026-12-28
+tags: [Nagrody, Codziennie]
+---
+
+<Callout kind="tip" title="W skrócie">
+- Raz dziennie odbierasz nagrodę. Kalendarz ma <Stat path="calendar.fields" /> dni i zaczyna się od nowa, gdy go skończysz.
+- Przerwa niczego nie zabiera: kalendarz czeka na tym samym dniu.
+- Co siódmy dzień dostajesz skrzynię z przedmiotem dla swojej klasy.
+</Callout>
+
+## Jak to działa
+
+Kalendarz jest wspólny dla całego konta. Nagrodę odbiera postać, którą grasz, i od jej poziomu zależy, ile dostaniesz. Najlepiej odbierać najwyższą. Nowy dzień zaczyna się o północy czasu UTC. Nowa postać zobaczy kalendarz dopiero po samouczku. Gdy plecak jest pełny, nagroda przychodzi pocztą.
+
+## Nagrody tygodnia
+
+Ten układ powtarza się w każdym z <Stat path="calendar.weeks" /> tygodni. Złoto podajemy dla najniższego i najwyższego poziomu.
+
+<CalendarTable part="days" />
+
+## Wyglądy
+
+Te trzy dni dodają coś do garderoby, bez żadnej przewagi w walce.
+
+<CalendarTable part="milestones" />
+
+Jeśli masz już dany wygląd, dostajesz następny z tej samej puli.
+
+## Seria dni
+
+Seria rośnie z każdym dniem gry pod rząd. Od <Stat path="calendar.flame.0.days" /> dni złoto z kalendarza jest większe o <Stat path="calendar.flame.0.pct" />%, a od <Stat path="calendar.flame.1.days" /> dni o <Stat path="calendar.flame.1.pct" />%. Jeden opuszczony dzień w tygodniu gra wybacza. Dłuższa przerwa osłabia tylko serię, a kalendarz dalej czeka. Ta sama seria poprawia też <Link to="mechanics" id="dailies">Skrzynię dnia</Link>.

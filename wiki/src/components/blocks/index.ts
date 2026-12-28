@@ -5,16 +5,19 @@ import ArenaTable from "./ArenaTable.astro";
 import AuctionTable from "./AuctionTable.astro";
 import BestiaryBook from "./BestiaryBook.astro";
 import BlessingTable from "./BlessingTable.astro";
+import CalendarTable from "./CalendarTable.astro";
 import CapsTable from "./CapsTable.astro";
 import CauldronTable from "./CauldronTable.astro";
 import CityGallery from "./CityGallery.astro";
 import CityNpcs from "./CityNpcs.astro";
 import ClassOutfits from "./ClassOutfits.astro";
 import ClassStartTable from "./ClassStartTable.astro";
+import ContractTable from "./ContractTable.astro";
 import CosmeticsGrid from "./CosmeticsGrid.astro";
 import DailySetTable from "./DailySetTable.astro";
 import ElementList from "./ElementList.astro";
 import ElixirTable from "./ElixirTable.astro";
+import EventClock from "./EventClock.astro";
 import EventSchedule from "./EventSchedule.astro";
 import ExpChart from "./ExpChart.astro";
 import ExpDiffChart from "./ExpDiffChart.astro";
@@ -37,10 +40,12 @@ import PvpMatrix from "./PvpMatrix.astro";
 import ReductionTable from "./ReductionTable.astro";
 import StatFormulaTable from "./StatFormulaTable.astro";
 import TitleTable from "./TitleTable.astro";
+import TravelStops from "./TravelStops.astro";
 import UpgradeChances from "./UpgradeChances.astro";
 import VariantTable from "./VariantTable.astro";
 import VipBenefits from "./VipBenefits.astro";
 import WandererTable from "./WandererTable.astro";
+import WayTable from "./WayTable.astro";
 import ZoneCards from "./ZoneCards.astro";
 
 export const BLOCKS = {
@@ -48,16 +53,19 @@ export const BLOCKS = {
   AuctionTable,
   BestiaryBook,
   BlessingTable,
+  CalendarTable,
   CapsTable,
   CauldronTable,
   CityGallery,
   CityNpcs,
   ClassOutfits,
   ClassStartTable,
+  ContractTable,
   CosmeticsGrid,
   DailySetTable,
   ElementList,
   ElixirTable,
+  EventClock,
   EventSchedule,
   ExpChart,
   ExpDiffChart,
@@ -80,9 +88,11 @@ export const BLOCKS = {
   ReductionTable,
   StatFormulaTable,
   TitleTable,
+  TravelStops,
   UpgradeChances,
   VariantTable,
   VipBenefits,
   WandererTable,
+  WayTable,
   ZoneCards,
 };

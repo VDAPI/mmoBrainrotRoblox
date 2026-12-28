@@ -3,7 +3,6 @@
 // `mul` scales the value (e.g. 100 for a share shown as points), `decimals` fixes the decimals. A missing path fails
 // the build, so texts never keep a number the game dropped.
 import type { Lang } from "../../i18n/routes";
-import { t } from "../../lib/i18n";
 import { formatStat, resolveStat, type StatFormat } from "../../lib/stat";
 interface Props {
   path: string;
@@ -15,4 +14,4 @@ const { path, format = "num", decimals, mul = 1 } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const value = resolveStat(path) * mul;
 ---
-<span class="vw-stat" data-src={path} title={t(lang, "stat.source", { path })}>{formatStat(value, format, lang, decimals)}</span>
+<span class="vw-stat" data-src={path}>{formatStat(value, format, lang, decimals)}</span>

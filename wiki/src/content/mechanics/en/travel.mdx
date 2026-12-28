@@ -1,0 +1,47 @@
+---
+title: Travel
+description: "How to get there fast: roads and shortcuts between the lands, wagon stops, travel stones and mounts."
+key: travel
+order: 27
+updated: 2026-12-28
+tags: [World, Travel]
+---
+
+<Callout kind="tip" title="In short">
+- The city and the regions are one world. You walk or ride along the roads, with no portals and no loading.
+- The wagon takes you between stops for <Stat path="travel.ride.goldMin" /> to <Stat path="travel.ride.goldMax" /> gold. A short quest from the wagoner opens each stop.
+- The Stone of Return takes you to the city, the Stone of Travel to a place you pick on the map.
+</Callout>
+
+## The wagon
+
+A wagoner stands at every stop. Talk to them and defeat the monsters by the road, and the stop opens for good for this character. Just reaching it is not enough. Then you pick a destination from the list: the farther, the dearer. Leaving takes <Stat path="travel.ride.seconds" format="s" />, and moving or taking a hit cancels it. You cannot take the wagon in combat or right after fighting a player.
+
+<TravelStops />
+
+## Stones
+
+<Npc id="portalmaster" /> sells the stones by the city's east gate.
+
+- <Item id="stone_return" /> costs <Stat path="travel.stones[stone_return].gold" /> gold and takes you to the city. <Npc id="merchant" /> sells it too.
+- <Item id="stone_map" /> costs <Stat path="travel.stones[stone_map].gold" /> gold. It takes you to a place you pick on a map you have visited, also before a boss dungeon.
+
+Both are used up. <Item id="stone_return_perm" /> and <Item id="stone_map_perm" /> are never used up, they only rest <Stat path="travel.stones[stone_return].restMin" /> min after each use. You set the Everlasting Stone of Travel to one place, once and for good. An alchemist can make the everlasting stones as well.
+
+## Main roads
+
+At every pass the map shows the level from which it is worth taking.
+
+<WayTable />
+
+## Shortcuts
+
+Shortcuts are shorter but harder. "Go to" usually keeps to the main roads, so you turn onto a shortcut yourself.
+
+<WayTable shortcut />
+
+## What next
+
+- <Link to="map">World map</Link>
+- <Link to="mechanics" id="mounts">Mounts</Link>
+- <Link to="mechanics" id="city">The city and its people</Link>

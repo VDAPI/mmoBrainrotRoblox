@@ -1,7 +1,6 @@
 ---
 // Guild rank permissions (S43): mechanics.guild.ranks (Guild.can for every rank x action). WIKI-3 (S159g): the
 // default daily bank limits of every rank (gold and items out of the vault; the leader has none).
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -40,7 +39,6 @@ const limit = (v: number | undefined) => (v === undefined ? "—" : v < 0 ? t(la
     </tbody>
   </table>
 </div>
-<Source from="Logic/Guild" />
 <style>
   .yes { color: var(--vw-success); font-weight: 800; }
   .no { color: var(--vw-text-muted); }

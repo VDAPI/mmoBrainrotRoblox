@@ -1,7 +1,6 @@
 ---
 // Level colour bands (S42): mechanics.levelBands (LevelBand.of, monster level minus player level) as a strip of
 // five colours with their ranges; the open ends of the scan read "≤" / "≥".
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { t, type Key } from "../../lib/i18n";
@@ -24,7 +23,6 @@ const range = (i: number) => {
     </li>
   ))}
 </ol>
-<Source from="Logic/LevelBand" />
 <style>
   .vw-bands { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
   .vw-bands li { display: flex; flex-direction: column; gap: 4px; padding: 0 0 10px; background: var(--vw-panel); border: 1px solid var(--vw-border-subtle); }

@@ -3,7 +3,6 @@
 // groups, who guards, shoots and heals, the Elite) or "wilds" (where the loose herds walk: map, land, levels, kinds).
 import Monster from "../mdx/Monster.astro";
 import Region from "../mdx/Region.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -54,7 +53,6 @@ const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
     </tbody>
   </table></div>
 )}
-<Source from={part === "party" ? "Data/PartyGrounds" : "Data/Wilds"} />
 <style>
   .sub { display: block; font-weight: 400; font-size: 14px; color: var(--vw-text-muted); }
 </style>

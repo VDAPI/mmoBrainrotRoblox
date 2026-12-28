@@ -1,7 +1,7 @@
 ---
 // Article layout shared by mechanics and guides (S42): crumbs, table of contents on the left (desktop, sticky) or a
-// collapsed "On this page" under the lead (mobile), kicker, H1, badges (slot "badges"), lead, "Game data: <commit> ·
-// <date>" and the prose (.vw-prose). The page itself (Base) is the caller's.
+// collapsed "On this page" under the lead (mobile), kicker, H1, badges (slot "badges"), lead, the day of the
+// game data and the prose (.vw-prose). The page itself (Base) is the caller's.
 import Crumbs from "./Crumbs.astro";
 import Toc from "./Toc.astro";
 import type { Lang } from "../i18n/routes";
@@ -27,9 +27,27 @@ const data = meta();
       <h1 class="vw-article__title">{title}</h1>
       {Astro.slots.has("badges") && <div class="vw-article__badges"><slot name="badges" /></div>}
       {lead && <p class="vw-article__lead">{lead}</p>}
-      <p class="vw-label vw-article__data">{t(lang, "article.data", { commit: data.dataCommit.slice(0, 7), date: formatDate(data.dataDate, lang) })}</p>
+      <p class="vw-label vw-article__data">{t(lang, "article.data", { date: formatDate(data.dataDate, lang) })}</p>
     </header>
     <aside class="vw-article__side">{toc.length > 0 && <Toc items={toc} lang={lang} />}</aside>
     <div class="vw-article__main vw-prose"><slot /></div>
   </div>
 </div>
+
+<script>
+  // A link to a folded place (#chapter-3, #side-meadows) opens the folds around it.
+  const reveal = () => {
+    const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (!target) return;
+    let fold: HTMLDetailsElement | null = target.closest("details") ?? target.querySelector<HTMLDetailsElement>(":scope > details");
+    let opened = false;
+    while (fold) {
+      opened ||= !fold.open;
+      fold.open = true;
+      fold = fold.parentElement?.closest("details") ?? null;
+    }
+    if (opened) target.scrollIntoView();
+  };
+  addEventListener("hashchange", reveal);
+  reveal();
+</script>

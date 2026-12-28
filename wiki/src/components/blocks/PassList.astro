@@ -4,7 +4,6 @@
 // (VIP) drawn in the icon box instead of the glyph. S131: the services grouped by the shop section (`cat`, with the
 // weekly limit), `packs` = the starter packs (contents only, the Dragon Shards named without an amount).
 import ArtIcon from "../ArtIcon.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { name, t, type Key } from "../../lib/i18n";
@@ -73,7 +72,6 @@ const passName = (key: string) => {
     ))}
   </ul>
 )}
-<Source from="Data/Products (Premium.luau)" />
 <style>
   .vw-pass { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
   .vw-pass li { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); }

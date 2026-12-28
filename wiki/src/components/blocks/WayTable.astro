@@ -1,0 +1,32 @@
+---
+// Roads between the lands (2026-12-28, maps.json ways): `shortcut` = the harder side roads and tunnels, else the main
+// passes. Ways without a name (the city's own gates) stay in the text of the article.
+import type { Lang } from "../../i18n/routes";
+import { load } from "../../lib/data";
+import { name, t } from "../../lib/i18n";
+import { getMapInfo, placeHref } from "../../lib/world";
+interface Props {
+  shortcut?: boolean;
+}
+const { shortcut = false } = Astro.props;
+const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
+const ways = load("maps").ways.filter((w) => w.name && w.shortcut === shortcut).sort((a, b) => a.minLevel - b.minLevel);
+const ends = (w: (typeof ways)[number]) => [w.from, w.to].map((id) => ({ label: name(getMapInfo(id)?.name, lang), link: placeHref(lang, id) }));
+---
+<ul class="ways">
+  {ways.map((w) => (
+    <li>
+      <strong>{name(w.name, lang)}</strong>
+      <span class="lv">{t(lang, "travel.from.level", { level: w.minLevel })}</span>
+      <span class="ends">{ends(w).map((e, i) => <Fragment>{i > 0 && " → "}{e.link ? <a href={e.link}>{e.label}</a> : e.label}</Fragment>)}</span>
+    </li>
+  ))}
+</ul>
+<style>
+  .ways { max-width: none !important; margin: 0 0 24px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ways li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; margin: 0; padding: 10px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); font-size: 16px; }
+  .ways li::before { content: none; }
+  .lv { font-size: 14px; color: var(--vw-gold-bright); font-weight: 700; }
+  .ends { grid-column: 1 / -1; font-size: 15px; }
+  @media (max-width: 767px) { .ways { grid-template-columns: minmax(0, 1fr); } }
+</style>

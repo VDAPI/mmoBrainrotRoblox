@@ -1,0 +1,52 @@
+---
+// The Wanderer's Calendar (2026-12-28, calendar.json): `part` = "days" (the seven days every week repeats) or
+// "milestones" (the looks of days 14, 21 and 28). Gold as a range from the first to the last level shown.
+import type { Lang } from "../../i18n/routes";
+import { load } from "../../lib/data";
+import { formatNumber } from "../../lib/format";
+import { name, t, type Key } from "../../lib/i18n";
+interface Props {
+  part: "days" | "milestones";
+}
+const { part } = Astro.props;
+const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
+const file = load("calendar");
+type Day = (typeof file.days)[number];
+const parts = (d: Day): string[] => [
+  ...(d.gold.length ? [t(lang, "calendar.gold", { from: formatNumber(d.gold[0], lang), to: formatNumber(d.gold[d.gold.length - 1], lang) })] : []),
+  ...(d.potions ? [t(lang, "calendar.potions")] : []),
+  ...(d.essence ? [t(lang, "calendar.essence")] : []),
+  ...(d.stones ? [t(lang, "calendar.stones", { n: d.stones })] : []),
+  ...(d.blessing ? [t(lang, "calendar.blessing", { rarity: name(d.blessing, lang) })] : []),
+];
+---
+{part === "days" ? (
+  <ol class="days">
+    {file.days.map((d) => (
+      <li class:list={[{ chest: d.chest }]}>
+        <span class="no">{t(lang, "calendar.day", { n: d.day })}</span>
+        {d.chest && <strong>{t(lang, "calendar.chest", { rarity: name(d.chest, lang) })}</strong>}
+        {parts(d).map((x) => <span>{x}</span>)}
+      </li>
+    ))}
+  </ol>
+) : (
+  <ul class="days marks">
+    {file.milestones.map((m) => (
+      <li>
+        <span class="no">{t(lang, "calendar.day", { n: m.day })}</span>
+        <strong>{t(lang, `calendar.tag.${m.tag}` as Key)}</strong>
+        <span>{m.cosmetics.map((c) => name(c, lang).replace(/^(Tytuł|Title): /, "")).join(", ")}</span>
+      </li>
+    ))}
+  </ul>
+)}
+<style>
+  .days { margin: 0 0 24px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: none; }
+  .days li { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); font-size: 15px; line-height: 1.35; }
+  .days li::before { content: none; }
+  .days .chest { border-color: var(--vw-gold-dark); }
+  .no { font: 700 20px/1.2 var(--vw-font-display); color: var(--vw-gold-bright); }
+  .marks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 767px) { .days { grid-template-columns: repeat(2, minmax(0, 1fr)); } .marks { grid-template-columns: minmax(0, 1fr); } }
+</style>

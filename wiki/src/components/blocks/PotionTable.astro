@@ -2,7 +2,6 @@
 // Potions (S42): consumables with use.kind = "potion" from items.json (share of the pool restored, walka-E; level),
 // grouped by resource.
 import ItemIcon from "../ItemIcon.svelte";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { items } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -35,4 +34,3 @@ const potions = items()
     </tbody>
   </table>
 </div>
-<Source from="Data/Items" />

@@ -33,6 +33,8 @@ export const TOPICS: Topic[] = [
   { key: "fishing", group: "world", icon: "M6 26L20 5m0 0c5 3 6 8 5 13m0 0a2.5 2.5 0 1 0 0.1 0M25 23v2a2 2 0 0 1-4 0" },
   { key: "pets", group: "character", icon: "M16 15c4 0 7 4 7 7s-3 4-7 4-7-1-7-4 3-7 7-7zM12 6a2 3 0 1 0 0.1 0M20 6a2 3 0 1 0 0.1 0M6 12a2 3 0 1 0 0.1 0M26 12a2 3 0 1 0 0.1 0" },
   { key: "cauldron", group: "world", icon: "M5 13h22M7 13c0 8 2 12 9 12s9-4 9-12M10 25l-2 3m14-3l2 3M13 9V7m6 2V5" },
+  { key: "travel", group: "world", icon: "M4 21V11h14v10M18 14h5l5 4v3M4 21h24M9 21a2.5 2.5 0 1 0 0.1 0M23 21a2.5 2.5 0 1 0 0.1 0M7 11V8h8v3" },
+  { key: "calendar", group: "character", icon: "M6 8h20v18H6zM6 13h20M11 5v5m10-5v5M10 18h2m3 0h2m3 0h2M10 22h2m3 0h2" },
   { key: "partyGrounds", group: "world", icon: "M16 5l10 20H6zM16 12v6m0 3v1" },
 ];
 

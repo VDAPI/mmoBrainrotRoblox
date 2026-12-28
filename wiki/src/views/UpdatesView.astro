@@ -8,6 +8,7 @@ import { mdxComponents } from "../components/mdx";
 import { href, type Lang } from "../i18n/routes";
 import { formatDate } from "../lib/format";
 import { t } from "../lib/i18n";
+import { renderSrc } from "../lib/renders";
 interface Props {
   lang: Lang;
 }
@@ -15,6 +16,11 @@ const { lang } = Astro.props;
 const notes = (await getCollection("updates"))
   .filter((u) => u.id.startsWith(`${lang}/`))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || (a.id < b.id ? 1 : -1));
+const picOf = (id: string): string => {
+  const src = renderSrc(id);
+  if (!src) throw new Error(`updates: no picture ${id}`);
+  return src;
+};
 const rendered = await Promise.all(notes.map(async (u) => ({ u, slug: u.id.slice(lang.length + 1), Content: (await render(u)).Content })));
 ---
 <Base lang={lang} title={t(lang, "updates.title")} description={t(lang, "updates.lead")} section="updates">
@@ -31,6 +37,7 @@ const rendered = await Promise.all(notes.map(async (u) => ({ u, slug: u.id.slice
             <h2 class="title">{u.data.title}</h2>
             <p class="sum">{u.data.summary}</p>
             <div class="vw-prose text"><Content components={mdxComponents} /></div>
+            {u.data.pics && <div class="pics">{u.data.pics.map((id) => <img src={picOf(id)} alt="" width="160" height="160" loading="lazy" decoding="async" />)}</div>}
           </div>
         </li>
       ))}
@@ -46,6 +53,8 @@ const rendered = await Promise.all(notes.map(async (u) => ({ u, slug: u.id.slice
   .title { margin: 0; font: 800 22px/1.2 var(--vw-font-ui); color: var(--vw-text); }
   .sum { margin: 6px 0 0; font-size: 15px; color: var(--vw-text-muted); }
   .text { margin-top: 12px; font-size: 17px; }
+  .pics { display: grid; grid-template-columns: repeat(4, minmax(0, 160px)); gap: 10px; }
+  .pics img { width: 100%; height: auto; background: #14161b; border: 1px solid var(--vw-border); }
   .text :global(p) { margin: 0 0 10px; }
   @media (max-width: 767px) { .note { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; } .title { font-size: 19px; } }
 </style>

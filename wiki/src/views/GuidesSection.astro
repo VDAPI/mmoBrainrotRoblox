@@ -8,7 +8,6 @@ import Crumbs from "../components/Crumbs.astro";
 import { mdxComponents } from "../components/mdx";
 import { href, type Lang } from "../i18n/routes";
 import { contentEntries } from "../lib/content";
-import { formatDate } from "../lib/format";
 import { t } from "../lib/i18n";
 interface Props {
   lang: Lang;
@@ -38,7 +37,6 @@ const list = contentEntries("guides").filter((e) => e.lang === lang);
       <Fragment slot="badges">
         {levels && <span class="vw-chip vw-chip--static">{t(lang, "levelRange", { min: levels[0], max: levels[1] })}</span>}
         {(entry.data.tags ?? []).map((tag) => <span class="vw-chip vw-chip--static">{tag}</span>)}
-        <span class="vw-chip vw-chip--static">{t(lang, "article.updated", { date: formatDate(entry.data.updated.toISOString(), lang) })}</span>
       </Fragment>
       <Content components={mdxComponents} />
     </Article>
@@ -57,9 +55,9 @@ const list = contentEntries("guides").filter((e) => e.lang === lang);
               <span class="no">{String(i + 1).padStart(2, "0")}</span>
               <span class="text">
                 <span class="title">{g.title}</span>
+                {g.levels && <span class="lv">{t(lang, "levelRange", { min: g.levels[0], max: g.levels[1] })}</span>}
                 <span class="desc">{g.description}</span>
               </span>
-              {g.levels && <span class="vw-chip vw-chip--static lv">{t(lang, "levelRange", { min: g.levels[0], max: g.levels[1] })}</span>}
             </a>
           </li>
         ))}
@@ -76,7 +74,7 @@ const list = contentEntries("guides").filter((e) => e.lang === lang);
   .text { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
   .title { font: 800 20px/1.2 var(--vw-font-ui); }
   .desc { font-size: 15px; color: var(--vw-text-muted); }
-  .lv { flex-shrink: 0; }
+  .lv { font-weight: 700; font-size: 15px; color: var(--vw-gold); }
   @media (max-width: 1023px) { .cards { grid-template-columns: 1fr; } }
-  @media (max-width: 767px) { .card { flex-wrap: wrap; min-height: 0; padding: 14px; gap: 12px; } .no { font-size: 30px; min-width: 40px; } .lv { margin-left: 52px; } }
+  @media (max-width: 767px) { .card { align-items: flex-start; min-height: 0; padding: 14px; gap: 12px; } .no { font-size: 30px; min-width: 40px; } }
 </style>

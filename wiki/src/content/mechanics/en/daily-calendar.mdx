@@ -1,0 +1,36 @@
+---
+title: Daily Calendar
+description: "The daily reward for entering the game: what each day gives, the weekly chest, looks and the day streak."
+key: calendar
+order: 28
+updated: 2026-12-28
+tags: [Rewards, Daily]
+---
+
+<Callout kind="tip" title="In short">
+- You claim a reward once a day. The calendar has <Stat path="calendar.fields" /> days and starts anew when you finish it.
+- A break takes nothing away: the calendar waits on the same day.
+- Every seventh day gives a chest with an item for your class.
+</Callout>
+
+## How it works
+
+The calendar is shared by your whole account. The character you play claims the reward, and its level decides how much you get, so your highest one is the best choice. A new day starts at midnight UTC. A new character sees the calendar only after the tutorial. With a full backpack the reward comes by mail.
+
+## Rewards of the week
+
+This layout repeats in each of the <Stat path="calendar.weeks" /> weeks. Gold is shown for the lowest and the highest level.
+
+<CalendarTable part="days" />
+
+## Looks
+
+These three days add something to your wardrobe, with no edge in combat.
+
+<CalendarTable part="milestones" />
+
+If you already own a look, you get the next one of the same pool.
+
+## Day streak
+
+The streak grows with every day you play in a row. From <Stat path="calendar.flame.0.days" /> days the calendar's gold is <Stat path="calendar.flame.0.pct" />% bigger, from <Stat path="calendar.flame.1.days" /> days <Stat path="calendar.flame.1.pct" />%. One missed day a week is forgiven. A longer break only weakens the streak, the calendar keeps waiting. The same streak also improves the <Link to="mechanics" id="dailies">Daily Chest</Link>.

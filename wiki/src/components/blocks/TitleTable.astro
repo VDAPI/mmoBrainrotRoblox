@@ -1,6 +1,5 @@
 ---
 // Titles (S42): name in the title colour and its condition (titles.json `req`).
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -24,7 +23,7 @@ const reqText = (req: (typeof titles)[number]["req"]) =>
     desc: req.desc ? name(req.desc, lang) : "",
   });
 ---
-<table class="vw-table vw-table--plain">
+<table class="vw-table vw-table--plain vw-table--stack vw-titles">
   <caption class="vw-sr">{t(lang, "block.titles.caption")}</caption>
   <thead><tr><th scope="col">{t(lang, "block.titles.title")}</th><th scope="col">{t(lang, "block.titles.req")}</th></tr></thead>
   <tbody>
@@ -36,4 +35,9 @@ const reqText = (req: (typeof titles)[number]["req"]) =>
     ))}
   </tbody>
 </table>
-<Source from="Data/Titles" />
+<style>
+  @media (max-width: 767px) {
+    .vw-titles td[data-label]::before { content: none; }
+    .vw-titles td + td { color: var(--vw-text-muted); font-size: 16px; }
+  }
+</style>

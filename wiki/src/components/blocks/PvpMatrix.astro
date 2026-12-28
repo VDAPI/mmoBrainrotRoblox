@@ -1,72 +1,61 @@
 ---
-// Who may attack whom (S42): PvpRules.canAttack for every zone x relation x PvP toggles (mechanics.pvp). A relation
-// whose answer does not depend on the toggles collapses to one row. On phones every row is a card with the zones.
-import Source from "./Source.astro";
+// Who may attack whom (S42, 2026-12-28: four rows): PvpRules.canAttack for every zone (mechanics.pvp). The four toggle
+// pairs of a stranger come down to two answers: both players switched PvP on, or somebody did not. A guild without
+// protection is a stranger again (the article says so). On phones every row is a card with the three zones.
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { name, t, type Key } from "../../lib/i18n";
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
-const pvp = load("mechanics").pvp;
-const zones = load("mechanics").zones;
+const { pvp, zones } = load("mechanics");
 const zoneIds = ["green", "yellow", "red"];
-const relations = [...new Set(pvp.rows.map((r) => r.relation))];
-const toggles = [
-  [true, true],
-  [true, false],
-  [false, true],
-  [false, false],
-] as const;
-const cell = (relation: string, mine: boolean, theirs: boolean, zone: string) =>
-  pvp.rows.find((r) => r.relation === relation && r.attackerPvp === mine && r.targetPvp === theirs && r.zone === zone)!;
-const sig = (relation: string, mine: boolean, theirs: boolean) => zoneIds.map((z) => `${cell(relation, mine, theirs, z).allowed}:${cell(relation, mine, theirs, z).reason ?? ""}`).join("|");
-const rows = relations.flatMap((relation) => {
-  const same = new Set(toggles.map(([a, b]) => sig(relation, a, b))).size === 1;
-  return same ? [{ relation, mine: true, theirs: true, any: true }] : toggles.map(([mine, theirs]) => ({ relation, mine, theirs, any: false }));
-});
-const onOff = (v: boolean) => t(lang, v ? "block.pvp.on" : "block.pvp.off");
+type Row = { key: string; relation: string; toggles: [boolean, boolean][] };
+const all: [boolean, boolean][] = [[true, true], [true, false], [false, true], [false, false]];
+const rows: Row[] = [
+  { key: "strangerOn", relation: "stranger", toggles: [all[0]] },
+  { key: "strangerOff", relation: "stranger", toggles: all.slice(1) },
+  { key: "party", relation: "party", toggles: all },
+  { key: "guild", relation: "guild", toggles: all },
+];
+const allowed = (row: Row, zone: string): boolean => {
+  const answers = new Set(
+    row.toggles.map(([mine, theirs]) => pvp.rows.find((r) => r.relation === row.relation && r.attackerPvp === mine && r.targetPvp === theirs && r.zone === zone)?.allowed),
+  );
+  const [answer] = answers;
+  if (answers.size !== 1 || answer === undefined) throw new Error(`PvpMatrix: ${row.key} has no single answer in the ${zone} zone`);
+  return answer;
+};
 ---
-<div class="vw-scroll" tabindex="0">
-  <table class="vw-table vw-matrix">
-    <caption class="vw-sr">{t(lang, "block.pvp.caption")}</caption>
-    <thead>
+<table class="vw-table vw-table--plain vw-matrix">
+  <caption class="vw-sr">{t(lang, "block.pvp.caption")}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{t(lang, "block.pvp.target")}</th>
+      {zoneIds.map((z) => <th scope="col"><span class={`dot dot--${z}`} aria-hidden="true"></span>{name(zones[z]?.name, lang)}</th>)}
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((r) => (
       <tr>
-        <th scope="col">{t(lang, "block.pvp.target")}</th>
-        <th scope="col">{t(lang, "block.pvp.toggles")}</th>
-        {zoneIds.map((z) => <th scope="col">{name(zones[z]?.name, lang)}</th>)}
+        <th scope="row" class="rel">{t(lang, `block.pvp.row.${r.key}` as Key)}</th>
+        {zoneIds.map((z) => {
+          const ok = allowed(r, z);
+          return <td data-label={name(zones[z]?.name, lang)} class={ok ? "yes" : "no"}><strong>{t(lang, ok ? "block.yes" : "block.no")}</strong></td>;
+        })}
       </tr>
-    </thead>
-    <tbody>
-      {rows.map((r) => (
-        <tr>
-          <th scope="row" class="rel">{t(lang, `block.pvp.rel.${r.relation}` as Key)}</th>
-          <td class="tog">{r.any ? t(lang, "block.pvp.any") : t(lang, "block.pvp.pair", { mine: onOff(r.mine), theirs: onOff(r.theirs) })}</td>
-          {zoneIds.map((z) => {
-            const c = cell(r.relation, r.mine, r.theirs, z);
-            return (
-              <td data-label={name(zones[z]?.name, lang)} class={c.allowed ? "yes" : "no"}>
-                <strong>{t(lang, c.allowed ? "block.yes" : "block.no")}</strong>
-                {c.reasonName && <span class="why">{name(c.reasonName, lang)}</span>}
-              </td>
-            );
-          })}
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
-<Source from="Logic/PvpRules" />
+    ))}
+  </tbody>
+</table>
 <style>
-  .vw-matrix th.rel { font: 800 15px/1.2 var(--vw-font-ui); letter-spacing: 0; text-transform: none; color: var(--vw-text); border-bottom: 1px solid var(--vw-border-subtle); }
-  .vw-matrix td { height: auto; padding: 10px 14px; vertical-align: top; }
-  .vw-matrix tbody tr { cursor: default; }
-  .tog { color: var(--vw-text-muted); font-size: 15px; }
-  .yes strong { color: var(--vw-success); }
-  .no strong { color: var(--vw-danger); }
-  .why { display: block; font-size: 13px; color: var(--vw-text-muted); }
+  .vw-matrix th.rel { font: 800 16px/1.3 var(--vw-font-ui); letter-spacing: 0; text-transform: none; color: var(--vw-text); border-bottom: 1px solid var(--vw-border-subtle); white-space: normal; }
+  .vw-matrix th:not(.rel) { white-space: normal; line-height: 1.3; }
+  .dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--vw-success); }
+  .dot--yellow { background: var(--vw-warning); }
+  .dot--red { background: var(--vw-danger); }
+  .yes strong { color: var(--vw-danger); }
+  .no strong { color: var(--vw-success); }
   @media (max-width: 767px) {
-    .vw-matrix th.rel { display: block; grid-column: 1 / -1; padding: 0; border: 0; }
-    .vw-matrix .tog { grid-column: 1 / -1; padding: 0 0 4px; }
-    .vw-matrix td[data-label] { grid-column: 1 / -1; padding: 2px 0; }
-    .vw-matrix .why { display: inline; margin-left: 6px; }
+    .vw-matrix tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vw-matrix th.rel { display: block; grid-column: 1 / -1; padding: 0; border: 0; height: auto; }
+    .vw-matrix td[data-label]::before { display: block; font-size: 13px; line-height: 1.25; }
   }
 </style>

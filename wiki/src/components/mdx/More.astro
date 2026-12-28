@@ -1,0 +1,12 @@
+---
+// <More title="How the champion travels">…</More>: a native fold for the details of a long article, so the short
+// version stays on top (2026-12-28). Headings do not belong inside: the table of contents could not show them.
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<details class="vw-fold">
+  <summary>{title}</summary>
+  <div class="vw-fold__body"><slot /></div>
+</details>

@@ -2,7 +2,6 @@
 // Upgrade chances (S43, guides): every step +1…+max with its chance, where a failure drops you, where it drops you with
 // the protection scroll, and the average number of attempts from +0 without and with protection (src/lib/upgrade.ts,
 // the same Markov chain as the calculator, on upgrade.json).
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
@@ -46,4 +45,3 @@ const fmt = (v: number) => formatNumber(Math.round(v * 10) / 10, lang);
     </tbody>
   </table>
 </div>
-<Source from="Logic/Upgrade" />

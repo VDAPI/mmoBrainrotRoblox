@@ -2,7 +2,6 @@
 // Ranked arena (S131): arena.json (tools/WikiData/Arena.luau, Data/Arena). `part` = "tiers" (rating tiers), "rules"
 // (match, queue and rating rules), "tokens" (Arena Tokens per match and the weekly cap), "shop" (the Arena Master's
 // shop, costs in tokens) or "rewards" (season rewards by tier; Dragon Shards only as "yes", never an amount).
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -118,7 +117,6 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
     </table>
   </div>
 )}
-<Source from="Data/Arena" />
 <style>
   .gold { color: var(--vw-gold-bright); }
   /* label/value tables stay two columns on phones; long Polish labels wrap instead of widening the page */

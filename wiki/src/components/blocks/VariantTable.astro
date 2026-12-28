@@ -1,7 +1,6 @@
 ---
 // Monster ranks (S42): mechanics.variants (Data/Combat variants + EXP and gold multipliers).
 import RankBadge from "../RankBadge.astro";
-import Source from "./Source.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -41,4 +40,3 @@ const x = (v: number) => `×${formatNumber(v, lang)}`;
     </tbody>
   </table>
 </div>
-<Source from="Data/Combat, Data/Progression" />
