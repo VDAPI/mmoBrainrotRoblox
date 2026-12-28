@@ -924,8 +924,8 @@
 
 - Poprawki po teście 1–20 (2026-12-28), nieobejrzane w grze. Zostały: prześwietlone miasto nocą (3, 12), kamera w koronach drzew
   i ścianach domów (4, 41, 47, 77), postać Ilvara z klocków i miejsce sceny `ch1_close` (90), pierwsze ujęcie wstępu (95), ikony
-  Ognia maga wyglądające jak lód (98), brakujące obrazy (69), miecz +1 „9 → 9” przez zaokrąglenie (22), tytuł krainy na mapie
-  świata (92), etykieta celu na minimapie (39), „Załóż nowy przedmiot” zalicza stary przedmiot (24).
+  Ognia maga wyglądające jak lód: Ognisty Pocisk, Kula Ognia, Meteor, Żar, Deszcz Meteorów (98), niewczytujące się obrazy (69):
+  tekstury `Assets.Weapons.Meadows.hammer2h_1` i `heavycrossbow_1`, `shadow_body.png`. Oba wpisy wymagają wgrania obrazów.
 
 ## Zgłoszone błędy
 (Właściciel wpisuje tu błędy po testach albo przekazuje je przez sesję poprawek.)

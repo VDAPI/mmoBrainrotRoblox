@@ -215,6 +215,7 @@ local PRIORITY: { [string]: number } = {
 local AREA_FILL = 0.9 -- a hunting ground: its edge in the colour of its level, the painted land clear inside it
 local PREBUILD = 240 -- studs past the disc whose tiles load ahead
 local REGION_NAME_TIME = 3 -- s: the region's name at the top of the disc after walking into it
+local CAPTION_W = 110 -- the hunting zone's caption
 local LABEL_LOW = 0.45 -- a name due east or west sits this much (of its way out) lower
 local LABEL_INSET = 12 -- pixels inside the visible radius where a neighbour's name sits
 -- A fixed symbol before the declutter (owner 2026-10-20 "Mapa").
@@ -448,9 +449,9 @@ local function Minimap(scope: Scope, props: Props): Instance
 	questZoneStroke.Parent = questZone
 	local questZoneCaption = Instance.new("TextLabel")
 	questZoneCaption.Name = "Caption"
-	questZoneCaption.AnchorPoint = Vector2.new(0.5, 1)
+	questZoneCaption.AnchorPoint = Vector2.new(0.5, 0.5)
 	questZoneCaption.Position = UDim2.fromScale(0.5, 0)
-	questZoneCaption.Size = UDim2.fromOffset(110, 14)
+	questZoneCaption.Size = UDim2.fromOffset(CAPTION_W, 14)
 	questZoneCaption.BackgroundTransparency = 1
 	questZoneCaption.FontFace = Theme.Fonts.BodyBold
 	questZoneCaption.TextScaled = true
@@ -1322,6 +1323,22 @@ local function Minimap(scope: Scope, props: Props): Instance
 					questZoneCaption.Text = caption
 				end
 				questZoneCaption.Rotation = uprightAngle
+				-- whole inside the disc (Logic/MinimapWorld.fitCaption, on the screen's axes); none for a zone out of it
+				local width = math.max(4, a2.X - a1.X)
+				local near = Vector2.new(math.clamp(pixel.X, a1.X, a2.X), math.clamp(pixel.Y, a1.Y, a2.Y))
+				questZoneCaption.Visible = (near - pixel).Magnitude < INNER
+				if questZoneCaption.Visible then
+					local turn = math.rad(-uprightAngle) -- what the disc is turned by
+					local wish = Vector2.new(a1.X + width / 2, a1.Y - 7) - pixel
+					local sx = wish.X * math.cos(turn) - wish.Y * math.sin(turn)
+					local sy = wish.X * math.sin(turn) + wish.Y * math.cos(turn)
+					local fx, fy = MinimapWorld.fitCaption(sx, sy, CAPTION_W / 2, 7, INNER)
+					local back = Vector2.new(
+						fx * math.cos(turn) + fy * math.sin(turn),
+						-fx * math.sin(turn) + fy * math.cos(turn)
+					) + pixel
+					questZoneCaption.Position = UDim2.fromOffset(back.X - a1.X, back.Y - a1.Y)
+				end
 				questZone.Visible = true
 			else
 				questZone.Visible = false

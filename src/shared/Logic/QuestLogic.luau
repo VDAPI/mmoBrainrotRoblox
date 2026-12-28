@@ -89,7 +89,7 @@ function QuestLogic.amount(objective: Objective, kind: string, data: { [string]:
 	elseif t == "upgrade" then
 		return if kind == "upgrade" and (data.to or 0) >= (objective.up or 1) then 1 else 0
 	elseif t == "equip" then
-		return if kind == "equip" and (data.rarity or 1) >= (objective.rarity or 1) then 1 else 0
+		return if kind == "equip" and not data.worse and (data.rarity or 1) >= (objective.rarity or 1) then 1 else 0
 	elseif t == "talk" then
 		local target = QuestLogic.npcFor(objective.npc, data.classId)
 		return if kind == "talk" and target ~= nil and data.npc == target then 1 else 0

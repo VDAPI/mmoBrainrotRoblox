@@ -51,8 +51,8 @@ Items.UPS = 10 -- +0..+9
 Items.BONUS_TIER_ROLLS = 10000
 
 local Weapon = rec("ItemWeapon", {
-	dmg = arr("int"),
-	mdmg = arr("int"),
+	dmg = arr("number"),
+	mdmg = arr("number"),
 	speed = "number",
 	ranged = "bool",
 	twoHanded = "bool",

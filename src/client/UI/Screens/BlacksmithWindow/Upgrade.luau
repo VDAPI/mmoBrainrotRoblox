@@ -62,15 +62,18 @@ local function statLines(use: Fusion.Use, item: Types.ItemInstance, up: number):
 	copy.up = up
 	local stats = ItemRoll.itemStats(copy)
 	local lines: { StatLine } = {}
+	-- "2,5" in Polish (format.decimal), as the item tooltip writes the same stat
+	local function said(value: number): string
+		return if value % 1 == 0
+			then Format.number(value)
+			else (string.gsub(string.format("%.1f", value), "%.", Text.get(use, "format.decimal")))
+	end
 	if stats.weapon then
 		if stats.weapon.dmg > 0 then
-			table.insert(lines, { label = Text.get(use, "smith.upgrade.dmg"), value = Format.number(stats.weapon.dmg) })
+			table.insert(lines, { label = Text.get(use, "smith.upgrade.dmg"), value = said(stats.weapon.dmg) })
 		end
 		if stats.weapon.mdmg > 0 then
-			table.insert(
-				lines,
-				{ label = Text.get(use, "smith.upgrade.mdmg"), value = Format.number(stats.weapon.mdmg) }
-			)
+			table.insert(lines, { label = Text.get(use, "smith.upgrade.mdmg"), value = said(stats.weapon.mdmg) })
 		end
 	end
 	local keys = {}
@@ -84,10 +87,7 @@ local function statLines(use: Fusion.Use, item: Types.ItemInstance, up: number):
 		local def = Stats.get(aliases[stat] or stat)
 		local name = Text.get(use, `stat.{aliases[stat] or stat}`)
 		local value = stats.base[key]
-		-- "2,5%" in Polish (format.decimal), as the item tooltip writes the same stat
-		local text = if value % 1 == 0
-			then tostring(value)
-			else (string.gsub(string.format("%.1f", value), "%.", Text.get(use, "format.decimal")))
+		local text = said(value)
 		if isPct or (def and def.format == "pct") then
 			text ..= "%"
 		end

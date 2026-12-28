@@ -27,6 +27,18 @@ describe("MinimapWorld on", function()
 		expect(cz).toBeNil()
 	end)
 
+	it("keeps a zone's caption whole inside the disc", function()
+		local x, y = MinimapWorld.fitCaption(10, -20, 55, 7, 82)
+		expect(x).toBe(10)
+		expect(y).toBe(-20)
+		for angle = 0, 350, 10 do
+			local a = math.rad(angle)
+			local fx, fy = MinimapWorld.fitCaption(math.cos(a) * 200, math.sin(a) * 200, 55, 7, 82)
+			local far = math.sqrt((math.abs(fx) + 55) ^ 2 + (math.abs(fy) + 7) ^ 2)
+			expect(far <= 82.001).toBe(true)
+		end
+	end)
+
 	it("names the Meadows east of the player at the east gate", function()
 		local labels = MinimapWorld.labels("city", 560, 0, 300, true)
 		expect(#labels >= 1).toBe(true)

@@ -245,6 +245,8 @@ describe("QuestLogic.amount", function()
 		expect(QuestLogic.amount({ type = "upgrade", n = 1, up = 5 }, "upgrade", { to = 4 }, 0)).toBe(0)
 		expect(QuestLogic.amount({ type = "upgrade", n = 1, up = 5 }, "upgrade", { to = 5 }, 0)).toBe(1)
 		expect(QuestLogic.amount({ type = "equip", n = 1, rarity = 3 }, "equip", { rarity = 2 }, 0)).toBe(0)
+		expect(QuestLogic.amount({ type = "equip", n = 1 }, "equip", { rarity = 1, worse = false }, 0)).toBe(1)
+		expect(QuestLogic.amount({ type = "equip", n = 1 }, "equip", { rarity = 1, worse = true }, 0)).toBe(0)
 		expect(QuestLogic.amount({ type = "talk", n = 1, npc = "healer" }, "talk", { npc = "healer" }, 0)).toBe(1)
 	end)
 

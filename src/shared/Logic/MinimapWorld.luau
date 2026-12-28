@@ -152,4 +152,14 @@ function MinimapWorld.meters(studs: number): number
 	return math.max(0, math.floor(studs + 0.5))
 end
 
+-- Where a caption `halfW` x `halfH` (half its size) whose middle wants to stand at (dx, dy) from the disc's middle fits
+-- whole in the disc of `radius`: the same place, or the nearest one along the axes (2026-12-28: the hunting zone's
+-- "Toad 0/5" was cut by the rim).
+function MinimapWorld.fitCaption(dx: number, dy: number, halfW: number, halfH: number, radius: number): (number, number)
+	local maxY = math.max(0, math.sqrt(math.max(0, radius ^ 2 - halfW ^ 2)) - halfH)
+	local y = math.clamp(dy, -maxY, maxY)
+	local maxX = math.max(0, math.sqrt(math.max(0, radius ^ 2 - (math.abs(y) + halfH) ^ 2)) - halfW)
+	return math.clamp(dx, -maxX, maxX), y
+end
+
 return table.freeze(MinimapWorld)

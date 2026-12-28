@@ -421,6 +421,13 @@ function ItemRoll.lineMultiplier(item: ItemInstance, bonusId: string): number
 end
 
 -- Stats of an item instance: base (rarity + upgrade), weapon, and bonus totals mapped to StatCalc ids.
+-- 2026-12-28: an upgraded weapon's damage below this keeps one decimal: rounded to whole points the first upgrades of a
+-- starting sword added nothing ("9 -> 9"). Not upgraded weapons and stronger ones stay whole.
+local FINE_UNDER = 20
+local function weaponDamage(value: number, up: number): number
+	return roundTo(value, if up > 0 and value < FINE_UNDER then 1 else 0)
+end
+
 function ItemRoll.itemStats(item: ItemInstance): ItemStats
 	local def = Items.get(item.id)
 	local result: ItemStats = { base = {}, weapon = nil, flat = {}, pct = {}, hooks = {}, bonuses = {} }
@@ -452,8 +459,8 @@ function ItemRoll.itemStats(item: ItemInstance): ItemStats
 	end
 	if weapon then
 		result.weapon = {
-			dmg = math.floor(weapon.dmg * multiplier + 0.5),
-			mdmg = math.floor(weapon.mdmg * multiplier + 0.5),
+			dmg = weaponDamage(weapon.dmg * multiplier, item.up or 0),
+			mdmg = weaponDamage(weapon.mdmg * multiplier, item.up or 0),
 			speed = weapon.speed,
 			ranged = weapon.ranged,
 			twoHanded = weapon.twoHanded,

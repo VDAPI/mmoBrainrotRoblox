@@ -20,6 +20,17 @@ local function stack(id: string, n: number): any
 end
 
 T.describe("ItemRoll", function()
+	T.it("the first upgrades of a weak weapon show in its damage", function()
+		local item = ItemRoll.rollItem("sword1h_1", 1, 1, Rng.new(1), uid())
+		local before = 0
+		for up = 0, 9 do
+			item.up = up
+			local weapon = ItemRoll.itemStats(item).weapon :: any
+			T.expect(weapon.dmg > before).toBe(true)
+			before = weapon.dmg
+		end
+	end)
+
 	T.it("rolls the right number of distinct bonuses per rarity", function()
 		local rng = Rng.new(1)
 		for rarity = 1, 5 do

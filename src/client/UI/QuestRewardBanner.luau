@@ -63,6 +63,8 @@ function QuestRewardBanner.show(title: string, reward: StoryRewards.Summary)
 		text = title,
 		tone = "quest",
 		seconds = 5,
+		windowWaits = true, -- 2026-12-28: it lay over an open window's tabs; it comes once the window closes
+		wait = math.huge,
 		w = QuestRewardBanner.W,
 		height = function(phone: boolean): number
 			return if phone then QuestRewardBanner.PHONE_H else QuestRewardBanner.H

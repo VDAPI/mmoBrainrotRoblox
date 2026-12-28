@@ -811,6 +811,16 @@ function Canvas.applyZone(cached: Cached, zone: { map: string, rect: { number } 
 	f.Visible = true
 end
 
+-- Where the quest zone's caption stands (the canvas pixel of its bottom middle) and its text; nil without one.
+function Canvas.zoneCaption(cached: Cached): (Vector2?, string?)
+	local frame = cached.layers.areas:FindFirstChild("QuestZone") :: Frame?
+	local label = frame and frame:FindFirstChild("Caption") :: TextLabel?
+	if not frame or not label or not frame.Visible or label.Text == "" then
+		return nil, nil
+	end
+	return Vector2.new(frame.Position.X.Offset + frame.Size.X.Offset / 2, frame.Position.Y.Offset), label.Text
+end
+
 -- Map-relative position -> canvas pixel (zoom 1).
 function Canvas.toPixel(cached: Cached, x: number, z: number): Vector2
 	return MapSketch.toPixel(cached.sketch, cached.scale, x, z)

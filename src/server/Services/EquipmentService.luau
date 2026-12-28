@@ -13,6 +13,7 @@ local Binding = require(Shared.Logic.Binding)
 local GearPower = require(Shared.Logic.GearPower)
 local Inventory = require(Shared.Logic.Inventory)
 local ItemRoll = require(Shared.Logic.ItemRoll)
+local ItemScore = require(Shared.Logic.ItemScore)
 local Items = require(Shared.Data.Items)
 local Net = require(Shared.Net)
 local Paths = require(Shared.Logic.Paths)
@@ -341,10 +342,13 @@ function EquipmentService.Equip(
 		InventoryService.SetSlot(player, free, offhandToStore)
 	end
 	Binding.onEquip(item, def) -- bind on equip (DESIGN §5.6, Logic/Binding)
+	-- 2026-12-28: a weaker item put on over a better one is no "new item" of a quest
+	local context = ItemScore.contextFor(char)
+	local worse = previous ~= nil and ItemScore.score(item, context) < ItemScore.score(previous, context)
 	equipment[slot] = item
 	InventoryService.SetSlot(player, index, inventory[key])
 	changed(player, touched)
-	QuestEvents.fire(player, "equip", { rarity = item.rarity })
+	QuestEvents.fire(player, "equip", { rarity = item.rarity, worse = worse })
 	return true, nil
 end
 

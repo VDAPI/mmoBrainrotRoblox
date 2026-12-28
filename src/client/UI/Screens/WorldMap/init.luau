@@ -393,7 +393,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		}
 	end
 
-	-- Places on screen the marks keep off: the live markers.
+	-- Places on screen the marks keep off: the live markers and the quest zone's caption.
 	local function takenBoxes(size: Vector2): { { x0: number, y0: number, x1: number, y1: number } }
 		local out = {}
 		for _, block in overlay.blocks() do
@@ -404,6 +404,15 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				x1 = p.X + block.w / 2,
 				y1 = p.Y + block.h / 2,
 			})
+		end
+		local at, said = nil :: Vector2?, nil :: string?
+		if current then
+			at, said = Canvas.zoneCaption(current)
+		end
+		if at and said then
+			local p = (at - center) * zoom + size / 2
+			local half = TextMeasure.width(Fusion.peek :: any, said, Theme.Fonts.BodyBold, Theme.TextSize.Body) / 2 + 4
+			table.insert(out, { x0 = p.X - half, y0 = p.Y - 4 * zoom - 22, x1 = p.X + half, y1 = p.Y })
 		end
 		return out
 	end
@@ -1082,6 +1091,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		local zone = Fusion.peek(QuestZoneState.Zone)
 		local shown = if Fusion.peek(hidden).objective then nil else zone
 		Canvas.applyZone(cached, shown, if shown then QuestZoneState.caption(shown, Text.now) else nil)
+		layoutDue = true -- the lands' names step off its caption
 	end
 
 	-- The way to the guide's target, else to the led quest's goal.

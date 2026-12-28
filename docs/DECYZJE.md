@@ -9473,3 +9473,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-28: trasa „Idź do” omija drogę, gdy ta jest ponad 6 razy dłuższa od linii prostej, także przez teren silniejszych potworów, w którym leży cel (`RoadNet.ROUND`); w innych wypadkach zasada bez zmian.
 - 2026-12-28: klasa bez many dostaje z questów miksturę życia tego samego stopnia zamiast mikstury many (`Logic/ClassItems`, dane questów bez zmian).
 - 2026-12-28: moc postaci może spaść po awansie, bo liczy się względem potwora z poziomu postaci (wzór z R01); to nie błąd.
+- 2026-12-28: ulepszona słaba broń (obrażenia < 20) ma obrażenia z jednym miejscem po przecinku, żeby pierwsze ulepszenia coś dawały („9 → 9,5”); broń bez ulepszeń i mocniejsza bez zmian (`ItemRoll.itemStats`). „Załóż nowy przedmiot” nie zalicza rzeczy słabszej od noszonej (`EquipmentService`, `QuestLogic`).

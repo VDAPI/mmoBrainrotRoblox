@@ -1009,6 +1009,11 @@ end
 
 -- The weapon's rows: damage and magic damage (bold), attacks per second, DPS; each with its change against the worn
 -- weapon; a damage kind only the worn weapon deals is a lost row.
+-- A whole number as it is, a fraction (an upgraded weak weapon, ItemRoll.itemStats) with one decimal.
+local function damageText(value: number, lang: string): string
+	return if value % 1 == 0 then Format.number(value) else decimal(value, 1, lang)
+end
+
 local function weaponRows(
 	b: Builder,
 	w: { dmg: number, mdmg: number, speed: number },
@@ -1023,12 +1028,20 @@ local function weaponRows(
 		local label = Locale.T(kind.label, nil, lang)
 		local delta: string, tone: DeltaTone? = "", nil
 		if compared then
-			delta, tone = deltaOf({ deltaPart(value, old, 0, "", lang) }, false, lang)
+			local places = if value % 1 == 0 and old % 1 == 0 then 0 else 1
+			delta, tone = deltaOf({ deltaPart(value, old, places, "", lang) }, false, lang)
 		end
 		if value > 0 then
 			table.insert(
 				b.lines,
-				rowLine("stat", label, Format.number(value), delta, tone, { main = true, size = "body", font = "bold" })
+				rowLine(
+					"stat",
+					label,
+					damageText(value, lang),
+					delta,
+					tone,
+					{ main = true, size = "body", font = "bold" }
+				)
 			)
 		elseif compared and old > 0 then
 			table.insert(
@@ -1799,7 +1812,7 @@ local function dpsLine(
 	end
 	return Locale.T(if magic then "tooltip.more.dpsMagic" else "tooltip.more.dps", {
 		dps = decimal(TooltipModel.dps(weapon), 1, lang),
-		dmg = if magic then weapon.mdmg else weapon.dmg,
+		dmg = damageText(if magic then weapon.mdmg else weapon.dmg, lang),
 		speed = decimal(weapon.speed, 2, lang),
 		change = change,
 	}, lang)
