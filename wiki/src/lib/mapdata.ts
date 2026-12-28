@@ -88,6 +88,10 @@ export function mapData(lang: Lang): MapData {
     const label = name(b.name, lang);
     out.bosses[b.id] = { name: label, level: b.level, cave: b.gateCave ?? "", href: sectionHref(lang, "bosses", b.id) ?? searchHref(lang, label) };
   }
+  for (const b of load("bosses").world) {
+    const label = name(b.name, lang);
+    out.bosses[b.id] = { name: label, level: b.level, cave: b.map, href: sectionHref(lang, "bosses", b.id) ?? searchHref(lang, label), world: true, line: [name(b.place.name, lang), t(lang, "worldboss.times")].join(" · ") };
+  }
   for (const p of load("portals").portals) out.portals[p.id] = { map: p.map, target: p.target, kind: p.kind };
   for (const w of load("maps").ways) {
     if (!w.name) continue;

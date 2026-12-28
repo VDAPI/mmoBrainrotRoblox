@@ -43,11 +43,6 @@ const crumbPlace = firstPlaces[0];
 const title = name(m.variants[first].name, lang);
 const quests = questsFor(id);
 const others = neighboursOf(m);
-const kindText = (element?: string) => {
-  const kind = t(lang, m.damageKind === "magic" ? "dmg.magic" : "dmg.phys");
-  const el = element ? load("elements").elements.find((e) => e.id === element) : undefined;
-  return el ? `${kind} (${name(el.name, lang).toLowerCase()})` : kind;
-};
 const countText = (what: "groups" | "monsters", n: number) => t(lang, `monster.where.${what}.${pluralForm(n, lang)}`, { n });
 // the first places only: all of them stand under "where"
 const placeLine = (names: string[]) => (names.length > 3 ? t(lang, "monster.desc.more", { places: names.slice(0, 2).join(", ") }) : names.join(", "));
@@ -70,7 +65,6 @@ const views = variants.map((v) => {
     ? t(lang, "monster.desc", {
         places: placeLine(places.map((p) => (p.wide && places.length > 1 ? t(lang, "monster.whereWide", { name: p.name }) : p.name))),
         attack: t(lang, m.attack === "ranged" ? "monster.attack.ranged" : "monster.attack.melee"),
-        kind: kindText(m.element),
       })
     : t(lang, "monster.none", { bosses: summonerNames });
   const levelAdd = mech.variants[v]?.levelAdd ?? 0;
@@ -163,7 +157,6 @@ const statCols = [
                   <li><span>{t(lang, "monster.stat.mres")}</span><strong data-cell="mres">{cell.mres}</strong></li>
                   <li><span>{t(lang, "monster.stat.attackEvery")}</span><strong><span data-cell="interval">{cell.interval}</span> s</strong></li>
                   <li><span>{t(lang, "monster.stat.range")}</span><strong>{t(lang, "monster.studs", { n: cell.range })}</strong></li>
-                  <li><span>{t(lang, "monster.stat.kind")}</span><strong>{kindText(m.element)}</strong></li>
                   <li><span>{t(lang, "monster.stat.aggro")}</span><strong>{t(lang, "monster.studs", { n: cell.aggro })}</strong></li>
                   <li><span>{t(lang, "monster.stat.speed")}</span><strong>{formatNumber(m.moveSpeed, lang)}</strong></li>
                   {(m.dodge ?? 0) > 0 && <li><span>{t(lang, "monster.stat.dodge")}</span><strong>{formatNumber(m.dodge!, lang)}%</strong></li>}

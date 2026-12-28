@@ -50,6 +50,9 @@ const signOf = (n: (typeof people)[number]) => {
   return signs.find((s) => s !== "shop") ?? signs[0] ?? "story"; // what sets the person apart before the plain shop
 };
 const title = name(map.name, lang);
+// the sentence about the region, the world boss in it as a link
+const worldBoss = load("bosses").world.find((b) => b.map === id);
+const lead = worldBoss ? mapDescription(lang, map).split(name(worldBoss.name, lang)) : [mapDescription(lang, map), ""];
 ---
 <Base lang={lang} title={title} description={mapDescription(lang, map)} section="map" search={{ type: "region", meta: { title, line: `${levels(lang, map.minLevel, map.maxLevel)} · ${name(zone?.name, lang)}`, type: "map" } }}>
   <div class="page">
@@ -61,7 +64,7 @@ const title = name(map.name, lang);
           <span class="vw-rank">{levels(lang, map.minLevel, map.maxLevel)}</span>
           <ZoneBadge zone={map.zone} lang={lang} />
         </div>
-        <p class="lead">{mapDescription(lang, map)}</p>
+        <p class="lead">{lead[0]}{worldBoss && <a href={sectionHref(lang, "bosses", worldBoss.id) ?? undefined}>{name(worldBoss.name, lang)}</a>}{lead[1]}</p>
         <p class="rule">{name(zone?.rule, lang)}</p>
         {!isCity && (
           <div class="way">

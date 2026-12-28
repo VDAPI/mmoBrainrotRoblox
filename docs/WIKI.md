@@ -103,7 +103,7 @@ Identyfikatory w URL to **id z danych gry** (stabilne między językami, także 
 | Potwór | `/pl/bestiariusz/<id>/` | `/en/bestiary/<id>/` |
 | Bossy, boss | `/pl/bossy/`, `/pl/bossy/<id>/` | `/en/bosses/`, `/en/bosses/<id>/` |
 | Klasy, klasa | `/pl/klasy/`, `/pl/klasy/<classId>/?b=<kod buildu v2>&s=<id umiejętności albo węzła>` (S82) | `/en/classes/`, `/en/classes/<classId>/` |
-| Mapa świata | `/pl/mapa/` (`?m=<mapa>&a=<obszar>&x=&z=&s=`) | `/en/map/` |
+| Mapa świata | `/pl/mapa/` (`?m=<mapa>&a=<obszar>&x=&z=&s=`, zbieractwo `&l=gather&n=<rodzaj>`) | `/en/map/` |
 | Krainy, kraina | `/pl/krainy/`, `/pl/krainy/<mapId>/` | `/en/regions/`, `/en/regions/<mapId>/` |
 | Obszar / jaskinia | `/pl/krainy/<mapId>/<areaId>/` | `/en/regions/<mapId>/<areaId>/` |
 | Kalkulator ulepszania | `/pl/ulepszanie/` (`?item=&r=&el=&from=&to=&prot=`) | `/en/upgrading/` |
@@ -264,7 +264,7 @@ do HTML bez JS, wyspy importują te same pliki). Dane przez `src/lib/data.ts` (`
 | `WorldMap.svelte` (S37) | `{ lang, labels }` — wyspa strony `/mapa/`: bierze `#vw-stage` / `#vw-pan` z widoku, dane z `/<lang>/map-data.json`, SVG map z `/img/maps/<id>.svg` |
 
 **Mapy (S37):** `src/lib/mapsvg.ts` (`loadMapSvg`, `inlineMap(svg, { viewBox, highlight, stripIds, stripStyle, k, label })`,
-`cropViewBox`), `src/lib/deeplink.ts` (`parse`, `serialize` dla `?m=&a=&x=&z=&s=`), `src/lib/world.ts` (kolejność map,
+`cropViewBox`), `src/lib/deeplink.ts` (`parse`, `serialize` dla `?m=&a=&x=&z=&s=&l=&n=`), `src/lib/world.ts` (kolejność map,
 sąsiedzi, potwory mapy, zadania miejsca, adresy `placeHref` / `mapHref` / `mapLinkFor`), style `src/styles/map.css`
 (tokeny `--vw-map-*`, poziomy szczegółów `[data-lod]`, podświetlenia `.is-hl`/`.is-sel`, ramka `.vw-mapframe`). Id
 elementów SVG: `area-`, `cave-`, `portal-`, `npc-`, `group-`, `boss-`, `node-`, `link-a--b`, `room-<jaskinia>-<n>`.

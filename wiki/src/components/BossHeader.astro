@@ -1,6 +1,6 @@
 ---
 // Boss header (.vw-boss): picture, badges, name, the HP alone with phase thresholds, phase tabs "Phase 1 · 100–70%" with the phase
-// shout (and the -p2 / -p3 render when it exists) and the mechanics of each phase: attacks (what to do, the numbers behind "More") with their telegraph,
+// shout (the bar reads as the course of the fight, left to right, so its marks stand over the phase tabs) (and the -p2 / -p3 render when it exists) and the mechanics of each phase: attacks (what to do, the numbers behind "More") with their telegraph,
 // summons, shield, haste, enrage and `notes` (script mechanics from src/content/bosses). Without JS every phase panel
 // is shown one under another. Behaviour: src/scripts/boss.ts. WIKI-3: also a world boss (bosses.json `world`).
 import type { Boss, BossCast, BossHazard, WorldBoss } from "../data/types";
@@ -115,7 +115,7 @@ function mechanics(phase: number): Mech[] {
       <p class="hplabel">{t(lang, party ? "boss.hpSolo" : "boss.hpFull")}</p>
       <div class="hpbar">
         <Bar value={hp} max={hp} lang={lang} label={formatNumber(hp, lang)} />
-        {boss.phases.map((p) => <span class="mark" style={`left: ${p * 100}%`} aria-hidden="true"></span>)}
+        {boss.phases.map((p) => <span class="mark" style={`left: ${(1 - p) * 100}%`} aria-hidden="true"></span>)}
       </div>
     </div>
     <div class="vw-boss__phases tabs" role="tablist" aria-label={t(lang, "boss.mechanics", { n: "" }).trim()}>

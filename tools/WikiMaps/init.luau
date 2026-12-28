@@ -14,6 +14,7 @@ local Bosses = require("../src/shared/Data/Bosses")
 local CavePlan = require("../src/shared/Logic/CavePlan")
 local CaveTerrain = require("../src/shared/Logic/CaveTerrain")
 local Clean = require("./WikiData/Clean")
+local WorldBossData = require("../src/shared/Data/WorldBoss")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
 local WorldPicture = require("../src/shared/Data/WorldPicture")
 local WorldWays = require("../src/shared/Data/WorldWays")
@@ -252,8 +253,10 @@ end
 local function gatherLayer(ctx: Ctx, mapId: string): { string }
 	local out = {}
 	local points: { [string]: { string } } = {}
+	local families: { [string]: string } = {}
 	for i, p in ctx.placements[mapId] or {} do
 		local family = string.match(p.kind, "^(%a+)_") or "vein"
+		families[p.kind] = family
 		if p.rect then
 			local r = p.rect
 			table.insert(
@@ -270,21 +273,26 @@ local function gatherLayer(ctx: Ctx, mapId: string): { string }
 				})
 			)
 		elseif p.x and p.z then
-			points[family] = points[family] or {}
+			points[p.kind] = points[p.kind] or {}
 			-- a line of no length: its round or square cap is the sign, as wide as the stroke (the same size at every zoom)
-			table.insert(points[family], `M{Svg.n(p.x)} {Svg.n(p.z)}h0`)
+			table.insert(points[p.kind], `M{Svg.n(p.x)} {Svg.n(p.z)}h0`)
 		end
 	end
-	for _, family in Clean.keys(points) do
-		local d = table.concat(points[family])
-		table.insert(out, Svg.el("path", { { "class", `m-gather-rim m-{family}` }, { "d", d } }))
+	-- one path a kind: a link from an ore or a herb dims the others (WorldMap.svelte)
+	for _, kind in Clean.keys(points) do
+		local family = families[kind]
+		local d = table.concat(points[kind])
+		table.insert(
+			out,
+			Svg.el("path", { { "class", `m-gather-rim m-{family}` }, { "d", d }, { "data-kind", kind } })
+		)
 		table.insert(
 			out,
 			Svg.el("path", {
 				{ "class", `m-gather-pt m-{family}` },
 				{ "d", d },
-				{ "data-kind", family },
-				{ "data-n", #points[family] },
+				{ "data-kind", kind },
+				{ "data-n", #points[kind] },
 			})
 		)
 	end
@@ -388,7 +396,28 @@ local function region(ctx: Ctx, mapId: string): string
 	end
 	table.insert(out, layer("caves", caves))
 	table.insert(out, layer("npcs", npcMarkers(mapId)))
-	table.insert(out, layer("bosses", {}))
+	-- the world boss wakes in the open: his place from the game (Data/WorldBoss)
+	local bosses = {}
+	local worldBoss = Bosses.get(WorldBossData.boss)
+	if WorldBossData.map == mapId and worldBoss then
+		local spot = WorldBossData.spots[1]
+		table.insert(
+			bosses,
+			Svg.marker({
+				id = `boss-{worldBoss.id}`,
+				dataId = worldBoss.id,
+				x = spot.x,
+				z = spot.z,
+				cls = "m-boss",
+				shape = "diamond",
+				r = 11,
+				glyph = "☠",
+				name = Names.of(spot.nameKey),
+				labelCls = "lod-1",
+			})
+		)
+	end
+	table.insert(out, layer("bosses", bosses))
 	table.insert(out, layer("labels", labels))
 	table.insert(out, "</svg>")
 	return table.concat(out)

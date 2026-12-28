@@ -9452,3 +9452,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## Wiki: mechaniki, poradniki i zadania po krytyku r12 (2026-12-28)
 - „W skrócie” odpowiada na główne pytanie strony liczbami, najwyżej 4 krótkie linie; termin wydarzenia pokazuje `<EventClock only>` (czas czytelnika), a w zdaniu `<When event>`.
 - W polskich mechanikach i poradnikach miejsce polowania to „expowisko”; „łowisko” tylko dla ryb i „łowisko drużynowe”.
+
+## Wiki: bossy, krainy i mapa po krytyku r13 (2026-12-28)
+- Boss świata ma znak na mapie swojej krainy (pozycja z `Data/WorldBoss`), kartę i wpis w legendzie; kreski faz na pasku życia stoją nad kartami faz, od lewej.
+- Mapa świata: warstwy i legenda zwinięte poniżej 1500 px; link ze złoża lub zioła (`l=gather&n=<rodzaj>`) przygasza pozostałe rodzaje.

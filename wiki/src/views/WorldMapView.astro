@@ -16,7 +16,7 @@ interface Props {
 const { lang } = Astro.props;
 const labels: Record<string, string> = {};
 for (const key of Object.keys(pl) as Key[]) {
-  if (key.startsWith("map.") || key === "level" || key === "levelRangeCap") labels[key] = t(lang, key);
+  if (key.startsWith("map.") || key === "level" || key === "levelRangeCap" || key === "worldboss.rank") labels[key] = t(lang, key);
 }
 const world = inlineMap(loadMapSvg("world"), { label: t(lang, "map.title") });
 const list = mapList();

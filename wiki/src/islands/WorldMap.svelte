@@ -31,7 +31,9 @@
   let data = $state<MapData | null>(null);
   let mapId = $state<string | null>(null); // null = world
   let selected = $state<string | null>(null); // svg element id (area-…, node-…)
-  let layersOpen = $state(true); // desktop: the list of layers can be folded to see more of the map
+  let layersOpen = $state(true); // desktop: the lists of layers and signs can be folded to see more of the map
+  let legendOpen = $state(true);
+  let gatherKind = $state<string | null>(null); // the one ore or herb a link points at: the others are dimmed
   let layersOn = $state<Set<Layer>>(new Set(DEFAULT_ON));
   let counts = $state<Record<string, number>>({});
   let drawn = $state<Record<string, boolean>>({}); // which signs of the legend this map has
@@ -136,6 +138,7 @@
     applyScale(1);
   }
 
+  const wide = () => innerWidth >= 1500;
   const PANEL = 428; // desktop panel width + gaps (px)
 
   function centerOn(x: number, z: number, scale: number, animate = true, panelShift?: number) {
@@ -164,7 +167,7 @@
       return;
     }
     const c = content();
-    const right = 300; // search and layers on the right
+    const right = wide() ? 300 : 24; // search and layers on the right; a narrower window starts with them folded, over the map
     const s = Math.min(1, (c.W - PANEL - right) / (c.vb.w * c.f), c.H / (c.vb.h * c.f));
     centerOn(c.vb.x + c.vb.w / 2, c.vb.y + c.vb.h / 2, s, animate, (PANEL - right) / 2);
   }
@@ -235,7 +238,7 @@
     const svg = svgEl();
     if (!svg) return;
     const n = (sel: string) => svg.querySelectorAll(sel).length;
-    drawn = Object.fromEntries(["dungeon", "group", "elite", "elite2", ...GATHER.map((g) => g[0])].map((k) => [k, n(`.m-${k}`) > 0]));
+    drawn = Object.fromEntries(["boss", "dungeon", "group", "elite", "elite2", ...GATHER.map((g) => g[0])].map((k) => [k, n(`.m-${k}`) > 0]));
     passages = n(".m-portal, .m-gate, .m-pass") > 0 ? "portal" : n(".m-exit") > 0 ? "exit" : null;
     counts = {
       zones: n(".m-glow-red"),
@@ -260,10 +263,12 @@
     } catch {
       /* private mode */
     }
+    svgEl()?.querySelectorAll<SVGElement>("#layer-gather [data-kind]").forEach((e) => e.classList.toggle("is-dim", gatherKind !== null && e.dataset.kind !== gatherKind));
     mark();
   }
 
   function toggleLayer(l: Layer) {
+    if (l === "gather") gatherKind = null;
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- local value, not reactive state
     const next = new Set(layersOn);
     if (next.has(l)) next.delete(l);
@@ -382,6 +387,7 @@
     for (const [id, m] of Object.entries(data.maps)) if (m.svg) sizes[id] = { x: m.size[0], z: m.size[1] };
     const link = parse(search, sizes);
     if (link.l) layersOn = new Set([...layersOn, link.l]);
+    gatherKind = link.n ?? null;
     const m = link.m ?? null;
     if (m) await loadSvg(m).catch(() => undefined);
     await openMap(m, { select: resolveSelection(m, link.a), x: link.x, z: link.z, s: link.s, push });
@@ -483,6 +489,7 @@
     worldHtml = pan.innerHTML;
     const mq = matchMedia("(max-width: 1023px)");
     mobile = mq.matches;
+    layersOpen = legendOpen = wide();
     ready = true;
     mq.addEventListener("change", () => (mobile = mq.matches));
     try {
@@ -560,7 +567,7 @@
         .map(([id, c]) => ({ id, name: c.name, line: levels(c.min, c.max), sel: `cave-${id}`, kind: "cave", zone: "red" }));
       const people = Object.entries(data.npcs)
         .filter(([, n]) => n.map === mapId)
-        .map(([id, n]) => ({ id, name: n.name, line: n.role, sel: `npc-${id}`, kind: "npc", zone: "" }));
+        .map(([id, n]) => ({ id, name: n.name, line: n.name.toLowerCase().includes(n.role.toLowerCase()) ? "" : n.role, sel: `npc-${id}`, kind: "npc", zone: "" }));
       return [...areas, ...caves, ...people];
     }
     return data.order.map((id) => ({ id, name: data!.maps[id].name, line: levels(data!.maps[id].min, data!.maps[id].max), sel: `node-${id}`, kind: data!.maps[id].kind, zone: data!.maps[id].zone }));
@@ -635,6 +642,7 @@
           {#if listItems.some((i) => i.kind === "area")}<li><span class="sq dash"></span>{L("map.kind.area")}</li>{/if}
           {#if listItems.some((i) => i.kind === "cave")}<li><span class="dia" style="--c:#e0503f"></span>{L("map.legend.cave")}</li>{/if}
         {/if}
+        {#if !here && drawn.boss}<li><span class="dia skull" style="--c:#e0503f"></span>{L("worldboss.rank")}</li>{/if}
         {#if drawn.dungeon}<li><span class="dia" style="--c:#e0503f"></span>{L("map.kind.dungeon")}</li>{/if}
         {#if passages === "exit"}<li><span class="sq" style="--c:#9aa4b4"></span>{L("map.legend.exit")}</li>{:else if passages}<li><span class="sq" style="--c:#4a8be8"></span>{L("map.legend.portal")}</li>{/if}
         {#if listItems.some((i) => i.kind === "npc")}<li><span class="dot" style="--c:#e8c25a"></span>{L("map.legend.npc")}</li>{/if}
@@ -648,7 +656,7 @@
   {/snippet}
 
   {#if !mobile}
-    <details class="legend" open>
+    <details class="legend" bind:open={legendOpen}>
       <summary class="vw-label">{L("map.legend")}</summary>
       {@render signs()}
     </details>
@@ -753,9 +761,10 @@
         {/if}
       {:else if card?.kind === "boss"}
         {@const b = card.boss}
-        <p class="vw-label">{rankOf("boss")}</p>
+        <p class="vw-label">{b.world ? L("worldboss.rank") : rankOf("boss")}</p>
         <h2 class="title">{b.name}</h2>
-        <div class="badges"><span class="vw-rank vw-rank--boss">{L("level", { level: b.level })}</span><span class="vw-zone vw-zone--red">{data?.zones.red?.name}</span></div>
+        <div class="badges"><span class="vw-rank vw-rank--boss">{L("level", { level: b.level })}</span>{#if !b.world}<span class="vw-zone vw-zone--red">{data?.zones.red?.name}</span>{/if}</div>
+        {#if b.line}<p class="desc">{b.line}</p>{/if}
         <div class="actions">
           <a class="vw-btn vw-btn--primary wide" href={b.href}>{L("map.openBoss")}</a>
           {#if mapId !== b.cave}<button type="button" class="vw-btn" onclick={() => openMap(b.cave, { select: `boss-${card.id}`, push: true })}>{L("map.show")}</button>{/if}

@@ -84,7 +84,8 @@ export interface MapData {
   caves: Record<string, MDCave>;
   /** monster id -> [normal name, elite name?, elite II name?] */
   monsters: Record<string, string[]>;
-  bosses: Record<string, { name: string; level: number; cave: string; href: string }>;
+  /** `cave`: the map the sign stands on; `world`: a world boss, `line` its place and days */
+  bosses: Record<string, { name: string; level: number; cave: string; href: string; world?: boolean; line?: string }>;
   portals: Record<string, { map: string; target: string; kind: string; name?: string; min?: number }>;
   npcs: Record<string, MDNpc>;
   quests: MDQuest[];

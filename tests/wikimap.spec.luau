@@ -14,6 +14,7 @@ local Places = require("../tools/WikiData/Places")
 local Portals = require("../src/shared/Data/Portals")
 local QuestData = require("../src/shared/Data/Quests")
 local T = require("./Test")
+local WorldBoss = require("../src/shared/Data/WorldBoss")
 local WikiMap = require("../tools/WikiMaps")
 
 local function readText(path: string): string?
@@ -238,6 +239,10 @@ T.describe("wikimap: ids the wiki links to", function()
 				T.expect(set[`node-{id}`]).toBe(true)
 			end
 		end
+	end)
+
+	T.it("the world boss stands on the map of its region", function()
+		T.expect(idsOf(WorldBoss.map)[`boss-{WorldBoss.boss}`]).toBe(true)
 	end)
 
 	T.it("the boss cave of every region shows the dungeon gate and the boss", function()

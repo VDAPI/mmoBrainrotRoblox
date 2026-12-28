@@ -3,6 +3,7 @@ import type { Lang } from "../i18n/routes";
 import { load } from "./data";
 import { name, t } from "./i18n";
 import { loadMapSvg } from "./mapsvg";
+import { sectionHref } from "./sections";
 import { areaRespawn, areasOf, cavesOf, getMapInfo, levels, npcs, placeHref, respawn, waysOf } from "./world";
 
 export interface Card {
@@ -39,6 +40,9 @@ export function cardsFor(lang: Lang, mapId: string): Record<string, Card> {
   }
   for (const b of load("bosses").bosses.filter((x) => x.gateCave === mapId)) {
     out[`boss-${b.id}`] = { title: name(b.name, lang), line: `${t(lang, "rank.boss")} · ${t(lang, "level", { level: b.level })}`, href: placeHref(lang, b.dungeon) };
+  }
+  for (const b of load("bosses").world.filter((x) => x.map === mapId)) {
+    out[`boss-${b.id}`] = { title: name(b.name, lang), line: `${t(lang, "worldboss.rank")} · ${name(b.place.name, lang)}`, href: placeHref(lang, b.id) ?? sectionHref(lang, "bosses", b.id) };
   }
   const monsterNames = new Map(load("monsters").monsters.map((m) => [m.id, m]));
   for (const g of load("areas").groups[mapId] ?? []) {
@@ -84,6 +88,7 @@ export function legendFor(lang: Lang, kind: string, mapId: string): { cls: strin
   return [
     { cls: "area", label: t(lang, "region.areas") },
     ...(cavesOf(mapId).length > 0 ? [{ cls: "cave", label: t(lang, "map.legend.cave") }] : []),
+    ...(load("bosses").world.some((b) => b.map === mapId) ? [{ cls: "boss", label: t(lang, "worldboss.rank") }] : []),
     ...elites,
     ...passages,
     { cls: "npc", label: t(lang, "map.legend.npc") },

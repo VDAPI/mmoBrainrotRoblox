@@ -3,6 +3,6 @@ boss: azgor
 phase: 3
 title: Pole lawy
 ---
-W fazie 3, po {WARN} s ostrzeżenia, posadzkę zalewa lawa. Bezpieczny jest tylko krąg z niebieską obwódką na środku. Kurczy się razem ze zdrowiem Azgora: z {SAFE_START} do {SAFE_END} studów promienia. Kto stoi na lawie, płonie co {TICK} s.
+Po {WARN} s ostrzeżenia lawa zalewa posadzkę i parzy co {TICK} s. Bezpieczny jest tylko krąg z niebieską obwódką na środku. Kurczy się razem ze zdrowiem Azgora: z {SAFE_START} do {SAFE_END} studów promienia.
 
-W tej fazie wracają golemy ognia. Pokonany golem zostawia szarą plamę żużlu o promieniu {SLAG_RADIUS} studów, na której lawa nie parzy przez {SLAG_SECONDS} s. To dobre miejsce dla gracza z Popielnym Piętnem, który musi odejść od drużyny.
+Pokonany golem ognia zostawia szarą plamę żużlu o promieniu {SLAG_RADIUS} studów. Przez {SLAG_SECONDS} s lawa na niej nie parzy: to dobre miejsce dla gracza z Popielnym Piętnem.
