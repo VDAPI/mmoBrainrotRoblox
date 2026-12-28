@@ -148,7 +148,8 @@ const title = name(map.name, lang);
                   <span class="dia red" aria-hidden="true"></span>
                   <span class="strong">{name(c.name, lang)}</span>
                   <span class="muted">{levels(lang, c.levelMin, c.levelMax)} · {t(lang, "col.groups")}: {c.groups}</span>
-                  <span class="soft small">{t(lang, "region.elites", { names: elites.join(", ") })}</span>
+                  {getMapInfo(c.id)?.zone === "red" && <span class="pvp small">{name(zones.red.name, lang)}: {t(lang, "region.cavePvp")}</span>}
+                  <span class="soft small">{t(lang, "region.elites", { names: elites.join(", ") })}{c.elite2.length > 0 && ` + ${t(lang, "region.elites2", { n: c.elite2.length })}`}</span>
                   {boss && <span class="boss small">☠ {t(lang, "region.bossGate", { boss: name(boss.name, lang) })}</span>}
                 </a>
               );
@@ -240,6 +241,7 @@ const title = name(map.name, lang);
   .card { display: grid; grid-template-columns: 16px 1fr; gap: 4px 10px; align-items: center; align-content: start; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
   .card > :not(.dia) { grid-column: 2; }
   .card:hover { text-decoration: none; border-color: var(--vw-gold-dark); }
+  .card .pvp { color: var(--vw-zone-red-text); font-weight: 700; }
   .card .boss { color: var(--vw-zone-red-text); font-weight: 700; }
   .dia.lair { background: #ff9f1c; }
   @media (max-width: 1279px) { .page { padding: 24px 32px 64px; } .head { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 32px; } }

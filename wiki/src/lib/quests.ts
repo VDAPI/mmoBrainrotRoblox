@@ -152,7 +152,8 @@ export function arcQuests(arc: string): SideQuest[] {
  * The game's goal line ends with the number ("Złów ryby 4"): the number apart ("×4"), so it does not read as a level.
  * A counter of the HUD ("Obejrzyj znak 0/2", "fala 1/3") becomes the count it leads to ("×2", "3 fale").
  */
-export function goalText(label: string, n: number, lang: Lang): { text: string; n: string } {
+export function goalText(full: string, n: number, lang: Lang): { text: string; n: string } {
+  const label = full.replace(/^(\w+) The /, "$1 the "); // a place name with its article inside the sentence
   const waves = /:? (?:fala|wave) \d+\/(\d+)$/.exec(label);
   if (waves) return { text: label.slice(0, waves.index), n: t(lang, `quests.waves.${pluralForm(Number(waves[1]), lang)}`, { n: Number(waves[1]) }) };
   const counter = / 0\/(\d+)$/.exec(label);

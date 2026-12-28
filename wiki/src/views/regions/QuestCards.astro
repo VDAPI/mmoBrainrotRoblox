@@ -12,24 +12,33 @@ interface Props {
   limit?: number;
 }
 const { lang, quests, place, limit = 8 } = Astro.props;
-const shown = quests.slice(0, limit);
+const parts = [quests.slice(0, limit), quests.slice(limit)];
+const goalLine = (o: ReturnType<typeof objectiveAt>) => {
+  if (!o) return "";
+  const g = goalText(name(o.label, lang), o.n, lang);
+  return ` · ${g.text}${g.n ? (g.n.startsWith("×") ? ` ${g.n}` : ` · ${g.n}`) : ""}`; // "×8" belongs to the goal, "2 waves" follows it
+};
 ---
-{shown.length === 0 ? (
+{quests.length === 0 ? (
   <p class="none">{t(lang, "region.noQuests")}</p>
 ) : (
-  <div class="stack">
-    {shown.map((q) => {
-      const o = objectiveAt(q, place);
-      const title = name(q.title, lang);
-      return (
-        <a class="quest" href={sectionHref(lang, "quests", q.id) ?? searchHref(lang, title)} data-el={o?.where?.area ? `area-${o.where.area}` : o?.where?.cave ? `cave-${o.where.cave}` : o?.where?.npc ? `npc-${o.where.npc}` : undefined}>
-          <span class="title">{title}</span>
-          <span class="line">{t(lang, "level", { level: q.level })}{o ? ` · ${Object.values(goalText(name(o.label, lang), o.n, lang)).join(" ").trim()}` : ""}</span>
-        </a>
-      );
-    })}
-    {quests.length > limit && <a class="more" href={sectionHref(lang, "quests") ?? searchHref(lang, "")}>{t(lang, "region.allQuests", { n: quests.length })} →</a>}
-  </div>
+  parts.map((part, i) => {
+    const cards = (
+      <div class="stack">
+        {part.map((q) => {
+          const o = objectiveAt(q, place);
+          const title = name(q.title, lang);
+          return (
+            <a class="quest" href={sectionHref(lang, "quests", q.id) ?? searchHref(lang, title)} data-el={o?.where?.area ? `area-${o.where.area}` : o?.where?.cave ? `cave-${o.where.cave}` : o?.where?.npc ? `npc-${o.where.npc}` : undefined}>
+              <span class="title">{title}</span>
+              <span class="line">{t(lang, "level", { level: q.level })}{goalLine(o)}</span>
+            </a>
+          );
+        })}
+      </div>
+    );
+    return i === 0 ? cards : part.length > 0 && <details class="rest"><summary>{t(lang, "region.allQuests", { n: quests.length })}</summary>{cards}</details>;
+  })
 )}
 <style>
   .stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
@@ -39,5 +48,8 @@ const shown = quests.slice(0, limit);
   .title { font: 800 17px/1.2 var(--vw-font-ui); }
   .line { font-size: 14px; color: var(--vw-text-muted); }
   .none { margin: 0; color: var(--vw-text-muted); }
-  .more { align-self: center; font-weight: 800; }
+  .rest summary { display: flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 800; cursor: pointer; list-style: none; }
+  .rest summary::-webkit-details-marker { display: none; }
+  .rest summary::before { content: "▸"; color: var(--vw-gold); }
+  .rest[open] summary::before { content: "▾"; }
 </style>

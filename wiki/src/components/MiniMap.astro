@@ -65,7 +65,7 @@ for (const id of highlight.areas ?? []) {
   const a = areaData.areas.find((x) => x.id === id);
   if (!a) continue;
   const [c1, c2] = [px(Math.min(a.rect[0], a.rect[2]), Math.min(a.rect[1], a.rect[3])), px(Math.max(a.rect[0], a.rect[2]), Math.max(a.rect[1], a.rect[3]))];
-  const [x, y, half] = [(c1.x + c2.x) / 2, (c1.y + c2.y) / 2, a.name[lang].length * 3.7 + 6];
+  const [x, y, half] = [(c1.x + c2.x) / 2, (c1.y + c2.y) / 2, a.name[lang].length * 3.1 + 2];
   marks.push({
     box: { l: x - half, r: x + half, t: y - 16, b: y + 18 },
     home: { l: c1.x, r: c2.x, t: c1.y, b: c2.y },

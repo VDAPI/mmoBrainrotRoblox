@@ -314,7 +314,10 @@
       const vb = viewBox();
       centerOn(vb.x + vb.w / 2, vb.y + vb.h / 2, opts.s, false);
     } else {
-      fit(false);
+      const c = content();
+      const tall = mobile && mapId ? Math.min(1.7, (c.H * 0.75) / (c.vb.h * c.f)) : 1;
+      if (tall > 1.1) centerOn(c.vb.x + c.vb.w / 2, c.vb.y + c.vb.h / 2, tall, false); // a wide land on a tall phone: closer, dragged by finger
+      else fit(false);
     }
     if (selected && mobile) sheet = "peek";
     writeUrl(opts.push ?? false);

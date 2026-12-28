@@ -82,10 +82,9 @@ const views = variants.map((v) => {
   const mini = at
     ? { map: at, highlight: { caves: here.flatMap((s) => (s.cave ? [s.cave] : [])), areas: here.flatMap((s) => (s.area && !s.cave ? [s.area] : [])), point: lair ? { x: lair.x, z: lair.z, label: name(lair.name, lang) } : undefined } }
     : undefined;
-  const skills = (m.ability && variants.includes("elite2")) || (info.kit ?? []).length > 0;
+  const skills = (m.ability && v === "elite2") || (info.kit ?? []).length > 0;
   return { mini, spawns, skills, v, info, cells, places, min, max, zone, oneZone, rows, preview, desc, levelAdd };
 });
-const abilityCells = m.variants.elite2?.levels[0] ? levelCells(m.variants.elite2.levels[0], lang) : undefined;
 const description = t(lang, "og.monster", { name: title, min: fMin, max: fMax, place: crumbPlace?.name ?? "" });
 const tabLabel = (v: MonsterRank) => name(mech.variants[v]?.name, lang);
 const statCols = [
@@ -169,12 +168,14 @@ const statCols = [
                   <li><span>{t(lang, "monster.stat.speed")}</span><strong>{formatNumber(m.moveSpeed, lang)}</strong></li>
                   {(m.dodge ?? 0) > 0 && <li><span>{t(lang, "monster.stat.dodge")}</span><strong>{formatNumber(m.dodge!, lang)}%</strong></li>}
                   <li class="full"><strong>{m.passive ? t(lang, "monster.passive") : t(lang, "monster.gap", { n: gap })}</strong></li>
+                  {m.ability && view.v !== "elite2" && variants.includes("elite2") && <li class="full"><span>{t(lang, "monster.elite2Extra")} <a href="?v=elite2">{name(m.ability.name, lang) || m.ability.id}</a></span></li>}
                 </ul>
               </details>
             </div>
           </div>
 
           <div class="lower">
+            <div class="col">
             <section class="loot" aria-labelledby={`loot-${view.v}`}>
               <div class="lhead">
                 <SectionTitle id={`loot-${view.v}`}>{t(lang, "monster.loot")}</SectionTitle>
@@ -225,36 +226,17 @@ const statCols = [
               <p class="note">{t(lang, "monster.familyLoot", { family: familyName(m.family, lang) })}</p>
             </section>
 
-            <aside class="preview" aria-label={t(lang, "monster.lootPreview")}>
-              <h3 class="vw-label">{t(lang, "monster.lootPreview")}</h3>
-              {view.rows.map((r) => {
-                const data = r.item ? tooltipData(r.item, { rarity: r.itemRarity, lang }) : undefined;
-                return (
-                  <div class="tip" data-tip={r.key} hidden={r.key !== view.preview.key}>
-                    {data ? (
-                      <>
-                        <ItemTooltip data={data} href={r.href} labels={{ bind: bindLabel }} />
-                        {r.href && <a class="open" href={r.href}>{t(lang, "monster.openItem")}</a>}
-                      </>
-                    ) : (
-                      <div class="plain"><strong>{r.name}</strong><span>{r.sub}</span><span class="muted">{r.type} · {r.chanceText}</span></div>
-                    )}
-                  </div>
-                );
-              })}
-            </aside>
-
             <div class="stack">
             {view.skills && <section class="skills" aria-labelledby={`skills-${view.v}`}>
               <SectionTitle id={`skills-${view.v}`}>{t(lang, "monster.skills")}</SectionTitle>
               <ul class="skill-list">
-                {m.ability && variants.includes("elite2") && (
+                {m.ability && view.v === "elite2" && (
                   <li class="skill">
                     <Telegraph shape={m.ability.shape} radius={m.ability.radius} inner={m.ability.inner} angle={m.ability.angle} length={m.ability.length} width={m.ability.width} origin={m.ability.origin} size={44} label={t(lang, "telegraph.label", { shape: shapeText(m.ability, m.ability.origin, lang) })} />
                     <div>
                       <h4>{name(m.ability.name, lang) || m.ability.id}</h4>
                       <p class="kicker">{t(lang, "monster.ability")}</p>
-                      <p>{abilityText(m.ability, view.v === "elite2" ? cell : abilityCells, lang, m.damageKind)}</p>
+                      <p>{abilityText(m.ability, cell, lang, m.damageKind)}</p>
                     </div>
                   </li>
                 )}
@@ -291,6 +273,27 @@ const statCols = [
               />
             </details>
             </div>
+            </div>
+
+            <div class="col">
+            <aside class="preview" aria-label={t(lang, "monster.lootPreview")}>
+              <h3 class="vw-label">{t(lang, "monster.lootPreview")}</h3>
+              {view.rows.map((r) => {
+                const data = r.item ? tooltipData(r.item, { rarity: r.itemRarity, lang }) : undefined;
+                return (
+                  <div class="tip" data-tip={r.key} hidden={r.key !== view.preview.key}>
+                    {data ? (
+                      <>
+                        <ItemTooltip data={data} href={r.href} labels={{ bind: bindLabel }} />
+                        {r.href && <a class="open" href={r.href}>{t(lang, "monster.openItem")}</a>}
+                      </>
+                    ) : (
+                      <div class="plain"><strong>{r.name}</strong><span>{r.sub}</span><span class="muted">{r.type} · {r.chanceText}</span></div>
+                    )}
+                  </div>
+                );
+              })}
+            </aside>
 
             <section class="where" aria-labelledby={`where-${view.v}`}>
               <h3 class="vw-label" id={`where-${view.v}`}>{t(lang, "monster.where")}</h3>
@@ -313,6 +316,7 @@ const statCols = [
                 );
               })}
             </section>
+            </div>
           </div>
         </section>
       );
@@ -370,8 +374,8 @@ const statCols = [
   .badges { display: flex; flex-wrap: wrap; gap: 8px; }
   .h1 { margin: 0; font: 700 84px/1 var(--vw-font-display); color: var(--vw-text); }
   .desc { margin: 0; max-width: 720px; font-size: 21px; font-style: italic; line-height: 1.5; color: var(--vw-text-soft); }
-  .levels { display: flex; flex-wrap: wrap; gap: 6px; }
-  .levels .vw-chip { min-width: 44px; min-height: 44px; justify-content: center; }
+  .levels { display: flex; flex-wrap: wrap; gap: 5px; }
+  .levels .vw-chip { min-width: 42px; min-height: 44px; padding: 0 4px; justify-content: center; }
   .cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 760px; margin: 0; border: 1px solid var(--vw-border); background: var(--vw-panel); }
   .cells > div { padding: 14px; border-right: 1px solid var(--vw-border); }
   .cells > div:last-of-type { border-right: 0; }
@@ -387,14 +391,15 @@ const statCols = [
   .combat li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--vw-border-subtle); color: var(--vw-text-soft); }
   .combat li.full { grid-column: 1 / -1; color: var(--vw-gold-bright); }
 
-  .lower { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-areas: "loot preview" "stack where"; gap: 32px 48px; margin-top: 56px; align-items: start; }
-  .loot { grid-area: loot; min-width: 0; }
-  .preview { grid-area: preview; display: flex; flex-direction: column; gap: 10px; }
-  .stack { grid-area: stack; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+  .lower { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 32px 48px; margin-top: 56px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+  .loot { min-width: 0; }
+  .preview { display: flex; flex-direction: column; gap: 10px; }
+  .stack { min-width: 0; display: flex; flex-direction: column; gap: 32px; }
   .alllv { min-width: 0; overflow-x: auto; }
   .alllv :global(td), .alllv :global(th) { white-space: nowrap; padding: 0 8px; font-size: 14px; }
   .skills { min-width: 0; }
-  .where { grid-area: where; display: flex; flex-direction: column; gap: 12px; }
+  .where { display: flex; flex-direction: column; gap: 12px; }
   .lhead { display: flex; align-items: baseline; gap: 16px; }
   .lhead :global(.vw-section-title) { flex: 1; }
   .hint { font-size: 15px; color: var(--vw-text-muted); white-space: nowrap; }
@@ -445,6 +450,11 @@ const statCols = [
   }
   @media (max-width: 1023px) {
     .top { grid-template-columns: 1fr; gap: 20px; }
+    .col { display: contents; }
+    .loot { grid-area: loot; }
+    .preview { grid-area: preview; }
+    .stack { grid-area: stack; }
+    .where { grid-area: where; }
     .lower { grid-template-columns: minmax(0, 1fr); grid-template-areas: "where" "loot" "preview" "stack"; }
   }
   @media (max-width: 767px) {
@@ -454,6 +464,8 @@ const statCols = [
     .top { margin-top: 12px; gap: 16px; }
     .h1 { font-size: 48px; }
     .desc { font-size: 17px; }
+    .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; }
+    .levels .vw-chip { min-width: 0; }
     .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cells > div { border-right: 1px solid var(--vw-border); border-bottom: 1px solid var(--vw-border); }
     .cells > div:nth-child(2n) { border-right: 0; }
