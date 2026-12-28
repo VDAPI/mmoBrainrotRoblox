@@ -818,6 +818,11 @@ export interface DailyLevel {
   reward: QuestReward;
 }
 
+export interface DailyNoExp {
+  chest: string; // id in items.json
+  contract: string; // id in items.json
+}
+
 export interface DailyQuests {
   offer: number;
   perDay: number;
@@ -827,6 +832,7 @@ export interface DailyQuests {
 
 export interface DailySet {
   bonus: DailyBonusLevel[];
+  noExp: DailyNoExp;
   rerolls: number;
   shardMinLevel: number;
   slots: string[];
@@ -1220,6 +1226,7 @@ export interface ItemSources {
   page?: string;
   quests: SourceQuest[];
   shops: SourceShop[];
+  starting?: boolean;
   wanderer?: SourceWanderer[];
 }
 

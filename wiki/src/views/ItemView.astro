@@ -20,7 +20,7 @@ import type { ItemState } from "../lib/itemState";
 import { forgeOnly, itemDetail, itemTooltip, tooltipLabels } from "../lib/items";
 import { dropRarities, itemSources, tiersWith, usedInAlchemy } from "../lib/itemsources";
 import { bossRuleText } from "../lib/bossitems";
-import { itemEffect, pageNote, rodEffect } from "../lib/itemeffect";
+import { itemEffect, pageNote, potionCooldown, rodEffect } from "../lib/itemeffect";
 import { sectionHref } from "../lib/sections";
 
 interface Props {
@@ -58,7 +58,12 @@ const more = allMonsters.length > 3 ? t(lang, "item.desc.more") : "";
 const best = d.equipment ? [] : [...item.sources.monsters.map((s) => s.chance), ...item.sources.bosses.map((s) => s.chance)].length > 0
   ? sources.filter((s) => (s.kind === "monster" || s.kind === "boss") && s.chance).map((s) => ({ s, p: s.kind === "boss" ? s.sort - 1 : s.sort })).sort((a, b) => b.p - a.p)
   : [];
+// many sources of one chance: "every Elite II" when it is all of them, else no three random names called the best
+const tie = best.filter((x) => x.p === best[0].p);
+const tieRank = tie.length > 3 && tie.every((x) => x.s.kind === "monster" && x.s.monster!.variant === tie[0].s.monster!.variant) ? (tie[0].s.monster!.variant as "normal" | "elite" | "elite2") : null;
+const everyRank = tieRank && tieRank !== "normal" && load("monsters").monsters.filter((m) => m.variants[tieRank]).length === tie.length ? tieRank : null;
 const bestText = best.slice(0, 3).map(({ s }) => `${s.title} (${s.chance})`).join(", ");
+const bestSentence = !bestText ? "" : everyRank ? t(lang, `item.desc.every.${everyRank}`, { chance: best[0].s.chance! }) : t(lang, best.length > 3 && tie.length <= 3 ? "item.desc.best" : "item.desc.from", { list: bestText, more: tie.length > 3 ? t(lang, "item.desc.more") : "" });
 const list = (keys: string[]) => keys.map((k) => name(rarities().find((r) => r.key === k)?.name, lang)).join(", ");
 const drops = d.equipment ? dropRarities(item) : [];
 const forged = d.rarities.map((r) => r.key).filter((k) => forgeOnly(item, k));
@@ -68,6 +73,9 @@ const bossSource = item.sources.bosses.some((b) => b.personal) ? sources.find((s
 const bossRule = (key: string) => item.sources.bosses.filter((b) => b.personal && b.byRarity?.[key]).map((b) => bossRuleText(b.boss, lang, key)).join(" ");
 const sameWord = name(d.typeName, lang) === name(d.categoryName, lang);
 const sentences = [
+  // what it does comes first, where it drops after it
+  !d.equipment ? [itemEffect(item, lang), potionCooldown(item, lang)].filter(Boolean).join(" ") : "",
+  d.equipment ? "" : (rodEffect(id, lang) ?? pageNote(item, lang)),
   d.equipment
     ? t(lang, d.allClasses ? "item.desc.equipAll" : "item.desc.equip", { type: name(d.typeName, lang), classes: classText, level: d.level })
     : sameWord
@@ -75,14 +83,14 @@ const sentences = [
       : t(lang, "item.desc.other", { type: name(d.typeName, lang), category: name(d.categoryName, lang) }),
   drops.length > 0 && d.rarities.length > 1 ? t(lang, "item.desc.rarities", { list: list(drops) }) : "",
   forged.length > 0 && d.rarities.length > 1 ? t(lang, "item.desc.forge", { list: list(forged) }) : "",
-  namedBoss && forged.length === d.rarities.length ? t(lang, "item.desc.bossForge", { boss: name(namedBoss.name, lang) }) : bossSource ? t(lang, "item.desc.boss", { boss: bossSource.title }) : bestText ? t(lang, best.length > 3 ? "item.desc.best" : "item.desc.from", { list: bestText, more: "" }) : topMonsters.length > 0 ? (d.rarities.length > 1 ? t(lang, "item.desc.fromRarity", { rarity: name(rarities().find((r) => r.key === monsterSet!.key)?.name, lang), list: topMonsters.join(", "), more }) : t(lang, "item.desc.from", { list: topMonsters.join(", "), more })) : "",
-  !d.equipment ? (itemEffect(item, lang) ?? "") : "",
-  d.equipment ? "" : (rodEffect(id, lang) ?? pageNote(item, lang)),
+  namedBoss && forged.length === d.rarities.length ? t(lang, "item.desc.bossForge", { boss: name(namedBoss.name, lang) }) : bossSource ? t(lang, "item.desc.boss", { boss: bossSource.title }) : bestSentence ? bestSentence : topMonsters.length > 0 ? (d.rarities.length > 1 ? t(lang, "item.desc.fromRarity", { rarity: name(rarities().find((r) => r.key === monsterSet!.key)?.name, lang), list: topMonsters.join(", "), more }) : t(lang, "item.desc.from", { list: topMonsters.join(", "), more })) : "",
 ].filter(Boolean);
 if (sentences.length === 0) sentences.push(`${name(d.typeName, lang)}.`);
 const isScroll = id === load("upgrade").protection;
 const upgradedRods = load("fish").rods.filter((r) => r.upgradeFish === id);
-const crafted = isScroll || rod !== undefined || upgradedRods.length > 0 || item.sources.crafting.length > 0 || d.equipment || usedInAlchemy(item).length > 0 || (item.usedFor?.upgrade ?? []).length > 0 || (item.usedFor?.crafting ?? 0) > 0;
+const forStone = ["reroll_stone", "effect_stone", "transmute_scroll"].includes(id);
+const standIn = load("crafting").rows.some((r) => r.materials.some((m) => m.alt === id));
+const crafted = isScroll || forStone || standIn || id === "pickaxe" || rod !== undefined || upgradedRods.length > 0 || item.sources.crafting.length > 0 || d.equipment || usedInAlchemy(item).length > 0 || (item.usedFor?.upgrade ?? []).length > 0 || (item.usedFor?.crafting ?? 0) > 0;
 const upgradeLabels = {
   gold: t(lang, "item.gold"),
   stats: t(lang, "item.statsByUp"),

@@ -83,6 +83,7 @@ local Sources = rec("ItemSources", {
 	fishingChest = "bool",
 	gathering = arr(rec("SourceGather", { node = "string", chance = "number", min = "int", max = "int" })),
 	dismantle = "bool",
+	["starting?"] = "bool", -- every new character has it
 	-- what the wandering merchant may bring (Data/WanderingMerchant); one price of gold / goldPerLevel (x the buyer's
 	-- level) / goldShare (of the alchemist's price) / marks; `map` = only at this region's spots, `rare` = the rarity
 	["wanderer?"] = arr(rec("SourceWanderer", {
@@ -443,6 +444,7 @@ local function sourcesFor(
 		fishingChest = chest,
 		gathering = gather[id] or {},
 		dismantle = dismantled[id] == true,
+		starting = if id == ItemData.startingBackpack then true else nil,
 		wanderer = if ctx.hidden.wanderer then nil else wandererOf[id],
 		page = PAGES[id],
 	}

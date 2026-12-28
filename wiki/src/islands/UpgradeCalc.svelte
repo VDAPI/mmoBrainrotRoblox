@@ -284,7 +284,7 @@
         {#each compare as c (c.key)}
           <div><dt>{c.key === "dmg" ? tooltip.dmg : c.key === "mdmg" ? tooltip.mdmg : (c.label?.[lang] ?? c.key)}</dt><dd>{statValue(c, from, lang)} → <strong>{statValue(c, to, lang)}</strong></dd></div>
         {/each}
-        {#if trait}<div><dt>{labels.trait}: {detail.trait?.name[lang]}</dt><dd><strong>{trait}</strong></dd></div>{/if}
+        {#if trait}<div><dt>{labels.trait}: {detail.trait?.name[lang]}</dt><dd>{#each trait.split(", ") as part, i (i)}{@const [a, b] = part.split(" → ")}{i > 0 ? ", " : ""}{a} → <strong>{b}</strong>{/each}</dd></div>{/if}
       </dl>
     {/if}
     <span class="vw-sr">{before.name}</span>

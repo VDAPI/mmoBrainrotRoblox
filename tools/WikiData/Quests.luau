@@ -152,6 +152,8 @@ S.file(
 				streakCap = "int",
 				streakShardsFrom = "int",
 				shardMinLevel = "int",
+				-- what a character without EXP (the level cap, the Monk's freeze) gets instead: per contract, in the chest
+				noExp = rec("DailyNoExp", { contract = "ref:items", chest = "ref:items" }),
 				bonus = arr(rec("DailyBonusLevel", {
 					level = "int",
 					expFirst = "int",
@@ -456,6 +458,10 @@ function Quests.dailySet(hidden: { [string]: boolean }): any
 			return D.STREAK_CAP
 		end)(),
 		shardMinLevel = D.SHARD_MIN_LEVEL,
+		noExp = {
+			contract = D.capped({ exp = 0, gold = 0 }, 1).items[1].id,
+			chest = D.capped({ exp = 0, gold = 0 }, 1, true).items[1].id,
+		},
 		bonus = rows,
 	}
 end
@@ -490,6 +496,7 @@ function Quests.build(ctx: any): any
 	for _, q in QuestData.Main.list do
 		if not ctx.hidden[q.id] then
 			noteItems(q.id, q.reward)
+			noteItems(q.id, { items = q.start }) -- handed over when the quest is taken
 			order += 1
 			local chapter = QuestData.Main.chapterOf(q.id)
 			local levels = chapterLevels[chapter] or {}

@@ -125,14 +125,17 @@ const portrait = classPortrait(c.id, 300, 88);
 
     <section class="growth" id="growth" aria-labelledby="growth-title">
       <SectionTitle id="growth-title">{t(lang, "class.growth")}</SectionTitle>
-      <ul class="growth__list">
-        <li>{t(lang, "class.growth.points", { list: growth.pointsAt.map((p) => t(lang, "class.growth.pointsAt", { n: p.n, level: p.level })).join(", ") })}</li>
-        <li>{t(lang, "class.growth.limit")}</li>
-        <li>{t(lang, "class.growth.pool", { bar: growth.barSlots })}</li>
-        <li>{t(lang, "class.growth.bp", { list: growth.breakpointLevels.join(lang === "pl" ? " i " : " and ") })}</li>
-        <li>{t(lang, "class.growth.refund", { n: growth.freeRespecLevel })} {scrollHref ? <a href={scrollHref}>{name(scroll?.name, lang)}</a> : name(scroll?.name, lang)}.</li>
-        <li>{t(lang, "class.growth.talents", { every: growth.pathPointsEvery, max: growth.pathPointsMax })}</li>
-      </ul>
+      <details class="rules">
+        <summary>{t(lang, "class.growthRules")}</summary>
+        <ul class="growth__list">
+          <li>{t(lang, "class.growth.points", { list: growth.pointsAt.map((p) => t(lang, "class.growth.pointsAt", { n: p.n, level: p.level })).join(", ") })}</li>
+          <li>{t(lang, "class.growth.limit")}</li>
+          <li>{t(lang, "class.growth.pool", { bar: growth.barSlots })}</li>
+          <li>{t(lang, "class.growth.bp", { list: growth.breakpointLevels.join(lang === "pl" ? " i " : " and ") })}</li>
+          <li>{t(lang, "class.growth.refund", { n: growth.freeRespecLevel })} {scrollHref ? <a href={scrollHref}>{name(scroll?.name, lang)}</a> : name(scroll?.name, lang)}.</li>
+          <li>{t(lang, "class.growth.talents", { every: growth.pathPointsEvery, max: growth.pathPointsMax })}</li>
+        </ul>
+      </details>
     </section>
 
     {directions.length > 0 && (
