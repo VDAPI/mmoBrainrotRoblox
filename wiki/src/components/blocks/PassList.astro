@@ -5,9 +5,10 @@
 // weekly limit), `packs` = the starter packs (contents only, the Dragon Shards named without an amount).
 import ItemIcon from "../ItemIcon.svelte";
 import type { Lang } from "../../i18n/routes";
-import { load } from "../../lib/data";
+import { getItem, load } from "../../lib/data";
 import { uiIcon } from "../../lib/gamepics";
 import { name, t, type Key } from "../../lib/i18n";
+import { itemEffect } from "../../lib/itemeffect";
 import { materialRef } from "../../lib/items";
 import { sectionHref } from "../../lib/sections";
 interface Props {
@@ -38,6 +39,13 @@ const services = (cat: string) => {
   }
   return out;
 };
+// what an item of the shop does: its numbers, else the first sentence of the game's description
+const what = (id: string) => {
+  const item = getItem(id);
+  if (!item) return "";
+  if (id === "potion_full") return t(lang, "premiumItems.elixir.what");
+  return itemEffect(item, lang) ?? (item.desc ? name(item.desc, lang).replace(/^(.*?\.)(?= [A-ZŻŹĆŚŁ]).*$/s, "$1") : "");
+};
 // what these do stands in <PremiumItems> further down the page
 const EXPLAINED = ["lure", "autoPotion", "autoGrind"];
 const cosmeticName = (id: string) => {
@@ -64,7 +72,7 @@ const passName = (key: string) => {
   cats.map((cat) => (
     <>
       <h3 class="vw-h3 cat">{t(lang, (cat === "gold" ? "block.mount.gold" : `cos.cat.${cat}`) as Key)}</h3>
-      <ul class:list={["vw-pass", { short: services(cat).every((x) => !x.s.desc || cat === "service") }]}>
+      <ul class:list={["vw-pass", { short: services(cat).every((x) => (!x.s.desc && !x.s.item) || cat === "service") }]}>
         {services(cat).map(({ s, title, lengths }) => {
           const h = s.item ? sectionHref(lang, "items", s.item) : null;
           const ref = s.item ? materialRef(s.item) : null;
@@ -75,6 +83,7 @@ const passName = (key: string) => {
               <span class="txt">
                 <strong>{h ? <a href={h}>{title}</a> : title}</strong>
                 {s.desc && !EXPLAINED.includes(s.kind) && <span>{name(s.desc, lang)}</span>}
+                {!s.desc && s.item && what(s.item) && <span>{what(s.item)}</span>}
                 {lengths.length > 0 && <span class="len">{lengths.join(" · ")}</span>}
                 {s.dailyLimit !== undefined && <span>{t(lang, "cos.dailyLimit", { n: s.dailyLimit })}</span>}
                 {s.weeklyLimit !== undefined && <span>{t(lang, "cos.weeklyLimit", { n: s.weeklyLimit })}</span>}

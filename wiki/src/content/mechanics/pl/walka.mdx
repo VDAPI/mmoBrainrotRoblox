@@ -17,7 +17,7 @@ tags: [Obrażenia, Potwory]
 
 Wszystko liczy serwer, w tej kolejności:
 
-1. **Trafienie.** Szansa celu na unik minus twoja celność, najwyżej <Stat path="mechanics.combat.dodgeCap" format="pct" />. Unik oznacza zero obrażeń. Tak samo blok: osobna szansa, najwyżej <Stat path="mechanics.combat.blockCap" format="pct" />, która zatrzymuje cały cios. Potwory unikają tylko twoich ataków podstawowych (umiejętności zawsze je trafiają); ty możesz uniknąć zwykłego ataku potwora (nie czerwonej strefy) i ciosów innego gracza.
+1. **Trafienie.** Szansa celu na unik minus twoja celność, najwyżej <Stat path="mechanics.combat.dodgeCap" format="pct" />. Unik oznacza zero obrażeń. Tak samo blok: osobna szansa, najwyżej <Stat path="mechanics.combat.blockCap" format="pct" />, która zatrzymuje cały cios.
 2. **Siła ciosu.** Twój atak (fizyczny albo magiczny) razy mnożnik umiejętności.
 3. **Pancerz.** Obrona celu (po odjęciu twojego przebicia pancerza) zatrzymuje część obrażeń, tym mniejszą, im wyższy jest twój poziom. Przy magii tę rolę gra odporność magiczna.
 4. **Losowość.** Wynik mnożony przez wartość od <Stat path="mechanics.combat.randomMin" format="frac" /> do <Stat path="mechanics.combat.randomMax" format="frac" />.
@@ -94,6 +94,7 @@ Zdolności Elit mogą zatruć, podpalić albo spowolnić, ale nie ogłuszają. T
 
 ## Ataki do unikania
 
+- **Unik ze statystyk.** Działa na zwykły atak potwora i ciosy gracza, na czerwone strefy nie. Potwory unikają tylko twoich ataków podstawowych, umiejętności trafiają zawsze.
 - **Zwykły cios wręcz.** Krok w tył przed nim nie chroni. Chroni unik ze statystyk albo blok.
 - **Pociski łuczników i czarowników.** Lecą tam, gdzie będziesz za chwilę, więc zmień kierunek w ostatniej chwili. Unik ze statystyk i blok też działają.
 - **Czerwone strefy.** Wyjdź z nich, zanim spadnie cios.

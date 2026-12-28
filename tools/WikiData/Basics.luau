@@ -351,6 +351,9 @@ S.file(
 				lettersPerDay = "int",
 				minLevel = "int",
 				strangerLevel = "int",
+				feeBase = "int", -- postage in gold: feePerLevel x level, at least feeBase, + feePerItem each (Mail.postage)
+				feePerLevel = "int",
+				feePerItem = "int",
 			}),
 			tradeLevel = "int", -- Config.Trade.minLevel
 			categories = arr(rec("AuctionCategory", { id = "string", name = "name" })),
@@ -1199,6 +1202,9 @@ function Basics.market(): any
 			lettersPerDay = Config.PlayerMail.perDay,
 			minLevel = Config.PlayerMail.minLevel,
 			strangerLevel = Config.PlayerMail.strangerLevel,
+			feeBase = Config.PlayerMail.feeBase,
+			feePerLevel = Config.PlayerMail.feePerLevel,
+			feePerItem = Config.PlayerMail.feePerItem,
 		},
 		tradeLevel = Config.Trade.minLevel,
 		categories = categories,
