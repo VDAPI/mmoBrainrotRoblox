@@ -14,6 +14,7 @@ import { uiIcon } from "./gamepics";
 import { name, t } from "./i18n";
 import { iconFor } from "./icons";
 import { sectionHref } from "./sections";
+import { SIGNS } from "./signs";
 import { type PlanCtx, type PlannerData, type PlannerPath, type PlannerPool, type PlannerSkill, type RuleSkill } from "./skills";
 
 /** Scroll of Skill Renewal (S138): the full reset of every pool's ranks and the nodes. */
@@ -93,6 +94,7 @@ export function resourceName(c: ClassInfo, lang: Lang): string {
 
 interface Formula {
   hpPerLevel: number;
+  manaBase: number;
   manaPerLevel: number;
   manaPerInt: number;
   energyBase: number;
@@ -105,11 +107,11 @@ export function hpPerLevel(): number {
   return formula().hpPerLevel;
 }
 
-/** "+6/poz., +8 za INT" (mana) or "100 + 1/poz." (energy), from Stats.Formula. */
+/** "40 + 6/poz., +8 za INT" (mana) or "100 + 1/poz." (energy), from Stats.Formula. */
 export function resourceLine(c: ClassInfo, lang: Lang): string {
   const f = formula();
   return c.resource === "mana"
-    ? t(lang, "class.res.mana", { perLevel: formatNumber(f.manaPerLevel, lang), perInt: formatNumber(f.manaPerInt, lang) })
+    ? t(lang, "class.res.mana", { base: formatNumber(f.manaBase, lang), perLevel: formatNumber(f.manaPerLevel, lang), perInt: formatNumber(f.manaPerInt, lang) })
     : t(lang, "class.res.energy", { base: formatNumber(f.energyBase, lang), perLevel: formatNumber(f.energyPerLevel, lang) });
 }
 
@@ -228,8 +230,8 @@ export function plannerPath(p: SkillPath, lang: Lang): PlannerPath {
     branches: p.branches.map((b) => ({
       id: b.id,
       name: name(b.name, lang),
+      sign: SIGNS[b.id] ?? "",
       desc: name(b.desc, lang),
-      glyph: signOf(b.id, b.glyph),
       weapon: b.weaponLabel ? name(b.weaponLabel, lang) : null,
     })),
     rows: p.rows.map((row) => ({
@@ -265,16 +267,12 @@ export function plannerPath(p: SkillPath, lang: Lang): PlannerPath {
   };
 }
 
-// signs the page draws in place of the game's: a hairline arrow for two-handed weapons, one sign for both Hunter branches
-const SIGNS: Record<string, string> = { twohand: "†", kingslayer: "♛" };
-const signOf = (id: string, glyph: string) => SIGNS[id] ?? glyph;
-
 export function plannerPools(classId: string, lang: Lang): PlannerPool[] {
   return poolsOf(classId).map((p) => ({
     id: p.id,
     skills: [...p.skills],
+    sign: SIGNS[p.id] ?? "",
     name: name(p.name, lang),
-    glyph: signOf(p.id, p.glyph),
     weapons: p.weapons.map((w) => baseName(w, lang)),
     element: elementName(p.element, lang),
     identity: t(lang, `class.pool.${p.id}` as Key),
@@ -349,7 +347,6 @@ export interface SkillRow {
 export interface SkillGroup {
   id: string;
   title: string;
-  glyph: string;
   identity: string | null;
   weapons: string | null;
   rows: SkillRow[];
@@ -398,8 +395,7 @@ export function skillGroups(c: ClassInfo, lang: Lang): SkillGroup[] {
     groups.push({
       id: p.id,
       title: name(p.name, lang),
-      glyph: signOf(p.id, p.glyph),
-      identity: t(lang, `class.pool.${p.id}` as Key),
+        identity: t(lang, `class.pool.${p.id}` as Key),
       weapons: [p.weapons.map((w) => baseName(w, lang)).join(", "), element].filter(Boolean).join(" · "),
       rows: take(p.skills, (s) => s.pool === p.id),
     });
@@ -407,14 +403,14 @@ export function skillGroups(c: ClassInfo, lang: Lang): SkillGroup[] {
   const all = pools.flatMap((p) => p.skills);
   const common = take(all, (s) => s.pool === "common");
   if (common.length > 0) {
-    groups.push({ id: "common", title: t(lang, "class.commonSkills"), glyph: "◈", identity: t(lang, "class.commonText"), weapons: null, rows: common });
+    groups.push({ id: "common", title: t(lang, "class.commonSkills"), identity: t(lang, "class.commonText"), weapons: null, rows: common });
   }
   const direction = take(all, (s) => s.path !== undefined);
   if (direction.length > 0) {
-    groups.push({ id: "directions", title: t(lang, "class.directionSkills"), glyph: "✦", identity: t(lang, "class.directionText"), weapons: null, rows: direction });
+    groups.push({ id: "directions", title: t(lang, "class.directionSkills"), identity: t(lang, "class.directionText"), weapons: null, rows: direction });
   }
   const rest = take([...byId.keys()], () => true);
-  if (rest.length > 0) groups.push({ id: "other", title: t(lang, "class.otherSkills"), glyph: "·", identity: null, weapons: null, rows: rest });
+  if (rest.length > 0) groups.push({ id: "other", title: t(lang, "class.otherSkills"), identity: null, weapons: null, rows: rest });
   return groups;
 }
 
@@ -443,7 +439,7 @@ export function treeRuleTexts(classId: string, lang: Lang): string[] {
 export interface DirectionNodeCard {
   id: string;
   name: string;
-  glyph: string;
+  pic: string | null;
   kind: string;
   maxRank: number;
   cost: number;
@@ -461,7 +457,6 @@ export interface DirectionPart {
   id: string | null;
   name: string;
   desc: string | null;
-  glyph: string | null;
   weapon: string | null;
   rows: { row: number; at: number; level: number; required: number; kind: string; choice: boolean; nodes: DirectionNodeCard[] }[];
 }
@@ -492,7 +487,7 @@ export function directionCards(c: ClassInfo, lang: Lang): DirectionCard[] {
           nodes: r.nodes.map((n) => ({
             id: n.id,
             name: name(n.name, lang),
-            glyph: n.glyph,
+            pic: uiIcon("node", n.id) ?? (n.skill ? uiIcon("skill", n.skill) : null),
             kind: n.kind,
             maxRank: n.maxRank,
             cost: n.cost,
@@ -513,12 +508,11 @@ export function directionCards(c: ClassInfo, lang: Lang): DirectionCard[] {
       desc: name(p.desc, lang),
       roleName: t(lang, `planner.role.${p.role}` as Key),
       parts: [
-        { id: null, name: t(lang, "planner.trunk"), desc: null, glyph: null, weapon: null, rows: rowsOf(undefined) },
+        { id: null, name: t(lang, "planner.trunk"), desc: null, weapon: null, rows: rowsOf(undefined) },
         ...p.branches.map((b) => ({
           id: b.id,
           name: name(b.name, lang),
           desc: name(b.desc, lang),
-          glyph: b.glyph,
           weapon: b.weaponLabel ? name(b.weaponLabel, lang) : null,
           rows: rowsOf(b.id),
         })),

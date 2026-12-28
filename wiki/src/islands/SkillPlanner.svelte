@@ -9,6 +9,7 @@
   // default pool and its first skill (also the SSR state).
   import { onMount, tick } from "svelte";
   import SkillNode from "../components/SkillNode.svelte";
+  import PathSign from "../components/PathSign.svelte";
   import {
     COLUMNS,
     addNodeRank,
@@ -482,7 +483,7 @@
     {#each s.breakpoints as bp (bp.rank)}
       {@const choice = choiceAt(build, s.id, bp.rank)}
       {@const open = best >= bp.rank}
-      <div class="sp-bp" class:is-on={open}>
+      <div class="sp-bp">
         <span class="sp-label" id={`sp-bp-${bp.rank}`}>{T("bp", { n: bp.rank })} · {T("bpFrom", { n: bp.level })}</span>
         <div class="sp-bp__opts" role="radiogroup" aria-labelledby={`sp-bp-${bp.rank}`} aria-disabled={!open} data-bp={bp.rank}>
           {#each optionsOf(bp.b) as o (o)}
@@ -658,12 +659,12 @@
   <div class="sp-tabs" style={`--tabs: ${pools.length + (paths.length > 0 ? 1 : 0) === 4 ? 2 : 3}`} role="tablist" aria-label={L.tabs} tabindex="-1" onkeydown={onTabKey}>
     {#each pools as p (p.id)}
       <button type="button" role="tab" id={`sp-tab-${p.id}`} data-pool={p.id} aria-selected={tab === p.id} aria-controls="sp-panel" tabindex={tab === p.id ? 0 : -1} onclick={() => openTab(p.id)}>
-        <span aria-hidden="true">{p.glyph}</span> {p.name} <small>{T("poolFree", { n: freeIn(ctx, build, p.id) })}</small>
+        <PathSign d={p.sign} /> {p.name} <small>{T("poolFree", { n: freeIn(ctx, build, p.id) })}</small>
       </button>
     {/each}
     {#if paths.length > 0}
       <button type="button" role="tab" id={`sp-tab-${DIR}`} aria-selected={tab === DIR} aria-controls="sp-panel" tabindex={tab === DIR ? 0 : -1} onclick={() => openTab(DIR)}>
-        <span aria-hidden="true">✦</span> {L.directions} <small>{T("poolFree", { n: pathFree(ctx, build) })}</small>
+        <PathSign d="M12 21.500V12M12 12C12 8 6 9 6 3.500M12 12c0-4 6-3 6-8.500M3.5 6L6 3.5 8.5 6M15.5 6L18 3.5 20.5 6" /> {L.directions} <small>{T("poolFree", { n: pathFree(ctx, build) })}</small>
       </button>
     {/if}
   </div>
@@ -742,7 +743,7 @@
           {@const used = part ? v.branches[part.id] : null}
           <div class="sp-part">
             <h4 class="sp-part__head">
-              {#if part}<span aria-hidden="true">{part.glyph}</span>{/if}
+              {#if part}<PathSign d={part.sign} />{/if}
               {part ? T("branch", { name: part.name }) : L.trunk}
               <small>{[part?.weapon, T("pathPoints", { n: used?.points ?? v.trunkPoints })].filter(Boolean).join(" · ")}</small>
               {#if used?.use}<span class="sp-badge">{used.use === "main" ? L.isMain : L.isSide}</span>{/if}

@@ -33,10 +33,10 @@ describe("monster page", () => {
     const morvane = getBoss("morvane")!;
     const mark = morvane.attacks.find((a) => a.mechanic === "mark")!;
     const markText = attackText(mark, "pl", morvane.damageKind);
-    expect(markText).toContain(`${formatNumber(mark.mark!.seconds, "pl")} s`);
+    expect(markText).toContain(`${formatNumber(mark.mark!.seconds, "pl")}\u00A0s`);
     expect(markText).toContain(formatNumber(Math.round(mark.dmgMax * mark.mark!.self), "pl"));
     const channel = morvane.attacks.find((a) => a.mechanic === "channel")!;
-    expect(attackText(channel, "en", morvane.damageKind)).toContain(`${formatNumber(channel.channel!.seconds, "en")} s`);
+    expect(attackText(channel, "en", morvane.damageKind)).toContain(`${formatNumber(channel.channel!.seconds, "en")}\u00A0s`);
     const grimrok = getBoss("grimrok")!;
     const split = grimrok.attacks.find((a) => a.mechanic === "split")!;
     expect(attackText(split, "pl", grimrok.damageKind)).toContain(`${Math.round(load("bosses").split.inside * 100)}%`);

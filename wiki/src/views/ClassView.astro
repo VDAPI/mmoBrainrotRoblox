@@ -8,6 +8,7 @@ import Base from "../layouts/Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import ClassOutfits from "../components/blocks/ClassOutfits.astro";
 import ItemIcon from "../components/ItemIcon.svelte";
+import PathSign from "../components/PathSign.svelte";
 import SectionTitle from "../components/SectionTitle.astro";
 import SkillNode from "../components/SkillNode.svelte";
 import SkillPlanner from "../islands/SkillPlanner.svelte";
@@ -35,6 +36,7 @@ import { classPortrait, uiIcon } from "../lib/gamepics";
 import { name, t, type Key } from "../lib/i18n";
 import { mechanicsHref } from "../lib/links";
 import { sectionHref } from "../lib/sections";
+import { SIGNS } from "../lib/signs";
 
 interface Props {
   lang: Lang;
@@ -149,7 +151,7 @@ const portrait = classPortrait(c.id, 300, 88);
               <p class="dir__desc">{d.desc}</p>
               {d.parts.map((part) => (
                 <details class="dir__part">
-                  <summary>{part.glyph && <span aria-hidden="true">{part.glyph}</span>} {part.id === null ? part.name : t(lang, "planner.branch", { name: part.name })}{part.weapon && <small> · {part.weapon}</small>}</summary>
+                  <summary>{part.id && <PathSign d={SIGNS[part.id]} />} {part.id === null ? part.name : t(lang, "planner.branch", { name: part.name })}{part.weapon && <small> · {part.weapon}</small>}</summary>
                   {part.desc && <p class="dir__desc">{part.desc}</p>}
                   <ol class="dir__rows">
                     {part.rows.map((r) => (
@@ -158,7 +160,7 @@ const portrait = classPortrait(c.id, 300, 88);
                         <ul>
                           {r.nodes.map((n) => (
                             <li id={`n-${n.id}`}>
-                              <b><span aria-hidden="true">{n.glyph}</span> {n.name}</b> <small>{t(lang, `planner.kind.${n.kind}` as Key)} · {n.maxRank}{n.cost > 1 && ` · ${t(lang, "planner.nodeCost", { n: n.cost })}`}</small>
+                              <b>{n.pic && <img class="dir__pic" src={`${n.pic}-64.webp`} alt="" width="28" height="28" loading="lazy" decoding="async" />} {n.name}</b> <small>{t(lang, `planner.kind.${n.kind}` as Key)} · {n.maxRank}{n.cost > 1 && ` · ${t(lang, "planner.nodeCost", { n: n.cost })}`}</small>
                               <p>{n.maxRank > 1 ? <>{t(lang, "class.directions.rank", { first: n.first })}<br />{t(lang, "class.directions.max", { n: n.maxRank, last: n.last })}</> : n.first}</p>
                               {n.variants.map((v) => <p>{v.weapon && <b>{v.weapon}: </b>}{v.text}</p>)}
                               {n.drawback && <p class="dir__weapon">{t(lang, "planner.drawback", { text: n.drawback })}</p>}
@@ -189,7 +191,7 @@ const portrait = classPortrait(c.id, 300, 88);
       <p class="lead">{t(lang, "class.allSkillsText")}</p>
       {groups.map((g) => (
         <details class="group" id={`pool-${g.id}`}>
-          <summary><h3><span aria-hidden="true">{g.glyph}</span> {g.title}</h3><small>{t(lang, `classes.skills.${pluralForm(g.rows.length, lang)}` as Key, { n: g.rows.length })}</small></summary>
+          <summary><h3><PathSign d={SIGNS[g.id]} size={24} /> {g.title}</h3><small>{t(lang, `classes.skills.${pluralForm(g.rows.length, lang)}` as Key, { n: g.rows.length })}</small></summary>
           {g.identity && <p class="group__text">{g.identity}{g.weapons && <span> · {g.weapons}</span>}</p>}
           <ul class="skills">
             {g.rows.map((r) => {
@@ -295,6 +297,7 @@ const portrait = classPortrait(c.id, 300, 88);
   .dir__head { font: 800 12px/1.3 var(--vw-font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--vw-gold); }
   .dir__row ul { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
   .dir__row b { font-size: 15px; }
+  .dir__pic { vertical-align: middle; margin-right: 4px; background: #14161b; border: 1px solid var(--vw-border); }
   .dir__row small { font-size: 12px; color: var(--vw-text-muted); }
   .dir__row p { margin: 2px 0 0; font-size: 14px; line-height: 1.4; color: var(--vw-text-soft); }
   .dir__row p.dir__weapon { color: var(--vw-text-muted); }

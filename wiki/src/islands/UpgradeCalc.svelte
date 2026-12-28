@@ -355,6 +355,7 @@
   .cmp dd { margin: 0; }
   .cmp strong { color: var(--vw-success); }
   @media (max-width: 1439px) { .calc { grid-template-columns: 300px minmax(0, 1fr); } .left { grid-row: 1 / span 2; } .calc { grid-template-rows: auto 1fr; } .right { grid-column: 2; position: static; } }
+  @media (min-width: 1024px) and (max-width: 1439px) { .right { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: start; gap: 12px 20px; } .right h2 { grid-column: 1 / -1; } }
   @media (max-width: 1023px) {
     .calc { grid-template-columns: minmax(0, 1fr); }
     .left { grid-row: auto; }

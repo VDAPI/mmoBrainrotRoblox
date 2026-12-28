@@ -255,11 +255,11 @@ main { flex: 1; }
 .sp-points__value b { font-size: 22px; font-weight: 800; color: var(--vw-gold-bright); }
 .sp-points__value b.is-zero { color: var(--vw-text-muted); }
 .sp-points__value b.is-over { color: var(--vw-warning); }
-.sp-code { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
-.sp-code__field { display: flex; align-items: center; gap: 8px; height: var(--vw-touch); padding: 0 6px 0 12px; background: var(--vw-bg-sunken); border: 1px solid var(--vw-border); }
+.sp-code { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 100%; padding-top: 14px; border-top: 1px solid var(--vw-border-subtle); }
+.sp-code__field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: var(--vw-touch); padding: 0 6px 0 12px; background: var(--vw-bg-sunken); border: 1px solid var(--vw-border); }
 .sp-code__field:focus-within { border-color: var(--vw-gold-dark); }
 .sp-code__field.has-error { border-color: var(--vw-danger); }
-.sp-code__field input { width: 210px; min-width: 0; background: none; border: 0; color: var(--vw-text-soft); font: 400 13px/1 var(--vw-font-mono); }
+.sp-code__field input { flex: 1; width: 210px; min-width: 0; background: none; border: 0; color: var(--vw-text-soft); font: 400 13px/1 var(--vw-font-mono); }
 .sp-code__field input:focus { outline: none; }
 .sp-code__error { position: absolute; right: 0; top: 100%; margin: 6px 0 0; padding: 6px 10px; z-index: 3; font-size: 14px; color: var(--vw-danger); background: var(--vw-panel); border: 1px solid var(--vw-danger); }
 .sp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--vw-touch); padding: 0 16px; background: transparent; border: 1px solid var(--vw-border); color: var(--vw-text); font: 800 14px/1 var(--vw-font-ui); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
@@ -317,15 +317,15 @@ main { flex: 1; }
 .sp-detail__hint { margin: 0; font-size: 14px; line-height: 1.4; color: var(--vw-text-muted); }
 .sp-detail__mods ul { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; padding: 0; list-style: none; font-size: 15px; }
 .sp-detail__actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
-.sp-bp { display: flex; flex-direction: column; gap: 6px; opacity: .75; }
-.sp-bp.is-on { opacity: 1; }
+.sp-bp { display: flex; flex-direction: column; gap: 6px; }
 .sp-bp__opts { display: flex; flex-direction: column; gap: 6px; }
 .sp-bp__opt { display: flex; align-items: flex-start; gap: 10px; min-height: var(--vw-touch); padding: 8px 10px; background: var(--vw-bg-sunken); border: 1px solid var(--vw-border); font-size: 15px; line-height: 1.4; cursor: pointer; }
 .sp-bp__opt b { flex-shrink: 0; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--vw-text-muted); border: 1px solid var(--vw-border); }
 .sp-bp__opt[aria-checked="true"] { border-color: var(--vw-gold); }
 .sp-bp__opt[aria-checked="true"] b { color: var(--vw-text-on-gold); background: var(--vw-gold); border-color: var(--vw-gold); }
 .sp-bp__opt:focus-visible { outline: none; box-shadow: var(--vw-focus); }
-.sp-bp__opts[aria-disabled="true"] .sp-bp__opt { opacity: .55; cursor: not-allowed; }
+/* a locked choice is read before the points are spent: full text, only the frame says it is closed */
+.sp-bp__opts[aria-disabled="true"] .sp-bp__opt { background: none; border-style: dashed; cursor: not-allowed; }
 .sp-link { padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
 /* S148: planner v3 (pool tree by the ladder, tiles, the pool's bar, directions switcher) */
 .sp-leading { display: flex; flex-direction: column; gap: 2px; max-width: 260px; }
@@ -376,7 +376,6 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
   .sp-bar { gap: 10px; padding: 10px; }
   .sp-level { width: 100%; }
   .sp-slider { flex: 1; width: auto; min-width: 120px; }
-  .sp-code { width: 100%; margin-left: 0; }
   .sp-code__field { flex: 1 1 100%; }
   .sp-code__field input { flex: 1; width: auto; }
   .sp-code > .sp-btn { flex: 1; }

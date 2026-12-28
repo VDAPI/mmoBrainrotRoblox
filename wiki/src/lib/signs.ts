@@ -1,0 +1,43 @@
+// One set of line signs (24 x 24, stroke) for the skill pools and the branches of the directions. The game writes them
+// as characters of many fonts and sizes; on the page they share one weight and one box (components/PathSign.svelte).
+// A pool and a branch with the same id mean the same thing.
+export const SIGNS: Record<string, string> = {
+  // pools
+  onehand: "M12 3l8 3v6c0 5-3.5 7.6-8 9-4.5-1.4-8-4-8-9V6zM12 7v10M8.5 11h7",
+  twohand: "M12 2.5l1.8 3V15h-3.6V5.5zM7 15h10M12 15v6.5",
+  hammer: "M5 4h14v6H5zM12 10v11.5",
+  light: "M12 8.5a3.5 3.5 0 1 0 .1 0M12 2.5V5M5.3 5.3l1.8 1.8M18.7 5.3l-1.8 1.8M3 12h2.5M18.5 12H21M12 15.5v6",
+  fire: "M12 2.5c1 4 6 6 6 11.5a6 6 0 0 1-12 0c0-3 2-4.5 2.5-7 1.5 1 2 2 2 3.5 1.5-1.5 2-4 1.5-8z",
+  ice: "M12 2.500v19M3.8 7.200l16.4 9.600M20.2 7.200L3.8 16.800M9.5 4.500L12 7l2.5-2.500M9.5 19.500L12 17l2.5 2.5",
+  lightning: "M13.5 2.500L5 13.500h6l-1 8 9-11.500h-6.500z",
+  bow: "M6 3c8 2 12 6 12 9s-4 7-12 9zM3 12h17M17 9.500l3 2.5-3 2.5",
+  crossbow: "M12 3v18.500M9.5 5.500L12 2.500l2.5 3M3 12c2-5 5-6 9-6s7 1 9 6M3 12h18",
+  common: "M12 3l9 9-9 9-9-9z",
+  directions: "M12 21.500V12M12 12C12 8 6 9 6 3.500M12 12c0-4 6-3 6-8.500M3.5 6L6 3.5 8.5 6M15.5 6L18 3.5 20.5 6",
+  // branches of the directions
+  bastion: "M4 21V5h3.500v3h3V5h3v3h3V5H20v16zM10 21v-5h4v5",
+  keeper: "M12 3l8 3v6c0 5-3.5 7.6-8 9-4.5-1.4-8-4-8-9V6zM12 8v8M8 12h8",
+  bonds: "M10 7H7a5 5 0 0 0 0 10h3M14 7h3a5 5 0 0 1 0 10h-3M8.5 12h7",
+  snarer: "M5 12a7 7 0 1 0 14 0A7 7 0 0 0 5 12M12 5v4M12 15v4M5 12h4M15 12h4",
+  bountyHunter: "M6 3h12v18H6zM9 15h6M9 18h6M12 6.500a2.5 2.5 0 1 0 .1 0",
+  butcher: "M4 5h13v8H6a2 2 0 0 1-2-2zM17 7l4-3M14 13v8",
+  doom: "M6 17v-3a6 6.5 0 1 1 12 0v3l-3 1v3H9v-3zM9.5 12v1.500M14.5 12v1.5",
+  duelist: "M5 4l14 14M19 4L5 18M16 20l4-4M4 16l4 4",
+  executor: "M12 3v18.500M12 4C7 3 4 6 4 9s3 5 8 4zM12 4c5-1 8 2 8 5s-3 5-8 4z",
+  frontline: "M3 12h18M12 3v18M7 7l5-4 5 4M7 17l5 4 5-4",
+  gladiator: "M5 21V11a7 7.5 0 0 1 14 0v10h-4.500v-7h-5v7zM12 3.500V9",
+  guide: "M12 3a9 9 0 1 0 .1 0M15.5 8.500l-2 5-5 2 2-5z",
+  hex: "M2.5 12C6 6.5 18 6.5 21.5 12 18 17.5 6 17.5 2.5 12zM12 9a3 3 0 1 0 .1 0",
+  hurricane: "M4 6h16M6 10h12M8 14h9M10.5 18h4",
+  judge: "M12 3v18M7 21h10M4 7h16M4 7l-2 6h5zM20 7l-3 6h5z",
+  kingslayer: "M4 18L3 7l5 4 4-7 4 7 5-4-1 11zM4 21h16",
+  loot: "M12 4a8 8 0 1 0 .1 0M12 8l3.5 4-3.5 4-3.5-4z",
+  party: "M12 20.500C5 15.5 3 12 3 8.500a4.5 4.5 0 0 1 9-1.5 4.5 4.5 0 0 1 9 1.500c0 3.5-2 7-9 12z",
+  poisoner: "M12 3c4 5 6 8 6 11.500a6 6 0 0 1-12 0C6 11 8 8 12 3zM9.5 14.500h5",
+  skirmisher: "M3 9c3-4 6-4 9 0s6 4 9 0M3 16c3-4 6-4 9 0s6 4 9 0",
+  slayer: "M4 20L18 6M14 4h6v6M7 13l4 4",
+  spring: "M12 21v-9M12 12C7 12 5 9 5 5c5 0 7 3 7 7zM12 15c0-4 2-6 7-6 0 4-2 6-7 6z",
+  standard: "M6 21.500V3M6 4h13l-3.5 4.500L19 13H6",
+  storm: "M7 14a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.5 1.500A3.3 3.3 0 0 1 17 14M12.5 11l-3 5h4.500l-3 5.5",
+  sun: "M12 7.500a4.5 4.5 0 1 0 .1 0M12 2v2.500M12 19.500V22M2 12h2.500M19.5 12H22M5 5l1.7 1.700M17.3 17.300L19 19M19 5l-1.7 1.700M6.7 17.300L5 19",
+};

@@ -1047,13 +1047,14 @@ export interface PlannerPath extends RulePath {
   desc: string;
   role: string;
   roleName: string;
-  branches: { id: string; name: string; desc: string; glyph: string; weapon: string | null }[];
+  branches: { id: string; name: string; desc: string; sign: string; weapon: string | null }[];
   rows: (RuleRow & { nodes: PlannerNode[] })[];
 }
 
 export interface PlannerPool extends RulePool {
+  /** Path of its sign (lib/signs.ts). */
+  sign: string;
   name: string;
-  glyph: string;
   /** Weapon base type names that select the pool. */
   weapons: string[];
   element: string | null;

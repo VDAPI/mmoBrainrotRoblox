@@ -53,14 +53,14 @@ export function pluralForm(n: number, lang: Lang): "one" | "few" | "many" {
 /** Seconds as "45 s", "6 min", "1 h 30 min". */
 export function formatDuration(seconds: number, lang: Lang): string {
   if (seconds < 60) {
-    return `${formatNumber(Math.round(seconds), lang)} s`;
+    return `${formatNumber(Math.round(seconds), lang)}\u00A0s`;
   }
   if (seconds < 3600) {
-    return `${formatNumber(Math.round(seconds / 60), lang)} min`;
+    return `${formatNumber(Math.round(seconds / 60), lang)}\u00A0min`;
   }
   const h = Math.floor(seconds / 3600);
   const m = Math.round((seconds % 3600) / 60);
-  return m > 0 ? `${h} h ${m} min` : `${h} h`;
+  return m > 0 ? `${h}\u00A0h ${m}\u00A0min` : `${h}\u00A0h`;
 }
 
 /** ISO date as "07.10.2026" (pl) or "2026-10-07" (en); "DD.MM" short form. */
