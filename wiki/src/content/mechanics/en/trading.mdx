@@ -17,8 +17,9 @@ tags: [Gold, Auctions]
 
 <Pic src="/img/city/targ-1000.webp" alt="The market stalls in the city" side />
 
-Click a player and choose trade. You must stand at most <Stat path="mechanics.config.TradeRange" /> studs apart, and the invitation waits <Stat path="mechanics.config.TradeInviteSeconds" format="s" />. You both need level <Stat path="mechanics.market.tradeLevel" />, and trading does not work in combat. In the settings you choose who may invite you.
-
+- Click a player and choose trade. You must stand at most <Stat path="mechanics.config.TradeRange" /> studs apart, and the invitation waits <Stat path="mechanics.config.TradeInviteSeconds" format="s" />.
+- You both need level <Stat path="mechanics.market.tradeLevel" />, and trading does not work in combat.
+- In the settings you choose who may invite you.
 - Each of you puts items and gold on your side of the window. You can give just a part of a stack.
 - You both click “Accept”. Any change of the offer on either side cancels the acceptance and makes the next countdown longer.
 - After accepting there is a <Stat path="mechanics.config.TradeConfirmDelay" format="s" /> countdown, then “Confirm”. The trade happens completely or not at all.
@@ -44,15 +45,23 @@ You collect mail at the mailboxes in the city and the settlements and from <Npc 
 - A letter holds up to <Stat path="mechanics.market.mail.letterItems" /> items. You can send up to <Stat path="mechanics.market.mail.lettersPerDay" /> letters a day.
 - Parcels from the game hold up to <Stat path="mechanics.market.mail.maxItemsPerParcel" /> items.
 
-Nothing is lost. A player's letter waits <Stat path="mechanics.market.mail.lifetimeDays" /> days and then goes back to its sender. Auction gold and rewards from the game wait with no time limit. An account can have at most <Stat path="mechanics.market.mail.maxParcels" /> parcels from players at once.
+Nothing is lost.
+
+- A player's letter waits <Stat path="mechanics.market.mail.lifetimeDays" /> days and then goes back to its sender.
+- Auction gold and rewards from the game wait with no time limit.
+- An account can have at most <Stat path="mechanics.market.mail.maxParcels" /> parcels from players at once.
 
 ## Merchants in the city
 
-Every merchant buys items at their value. The value and the merchant price of every item are in the <Link to="items">item database</Link>. Items that cannot be sold and locked items stay in your backpack. One button sells all your junk, and you can buy a mistake back from the same merchant.
+- Every merchant buys items at their value. The value and the merchant price of every item are in the <Link to="items">item database</Link>.
+- Items that cannot be sold and locked items stay in your backpack. One button sells all your junk, and you can buy a mistake back from the same merchant.
 
 ## Loot in a party
 
-Gold from a monster defeated by a party forms a pool like EXP (it grows with every fighting member) and is split evenly. Each item goes separately to one of the members nearby. An item for a specific class goes to players of that class first, and to everybody if nobody has that class. Equipment from Heroic up goes by turns, the game rolls the rest. The party chat tells who got what. A loot bag stays on the ground for <Stat path="mechanics.config.LootLifetime" format="min" />. At first only its owner can pick it up, later anyone can.
+- **Gold** is split evenly, and everyone who fights makes the pool bigger.
+- **An item for a class** goes to a player of that class. If there is none, anybody can get it.
+- **Heroic equipment and better** goes by turns, the game rolls the rest. The party chat tells who got what.
+- **A loot bag** stays for <Stat path="mechanics.config.LootLifetime" format="min" />. At first only its owner can pick it up, later anyone can.
 
 ## What next
 

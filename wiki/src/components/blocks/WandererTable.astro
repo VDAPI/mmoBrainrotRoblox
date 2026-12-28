@@ -5,6 +5,7 @@
 // materials of the lands, the rarity of a stop and the caravan dyes). Prices in gold or Hunter's Marks only; the game rolls the stock for every visit.
 import ItemIcon from "../ItemIcon.svelte";
 import Item from "../mdx/Item.astro";
+import More from "../mdx/More.astro";
 import type { Lang } from "../../i18n/routes";
 import { getItem, getMap, load, rarities } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
@@ -115,7 +116,7 @@ const rarePrice = (o: Offer) => {
       </>
     ))}
     <p class="vw-tnote">{t(lang, "block.wand.chanceNote")}</p>
-    <h3 class="vw-h3">{t(lang, "block.wand.local")}</h3>
+    <More title={t(lang, "block.wand.local")}>
     <table class="vw-table vw-table--plain">
       <caption class="vw-sr">{t(lang, "block.wand.local")}</caption>
       <thead><tr><th scope="col">{t(lang, "block.wand.offer")}</th><th scope="col">{t(lang, "block.wand.map")}</th><th scope="col" style="text-align: right">{t(lang, "block.wand.price")}</th></tr></thead>
@@ -129,6 +130,7 @@ const rarePrice = (o: Offer) => {
         ))}
       </tbody>
     </table>
+    </More>
     <h3 class="vw-h3">{t(lang, "block.wand.rare")}</h3>
     <table class="vw-table vw-table--plain goods">
       <caption class="vw-sr">{t(lang, "block.wand.rare")}</caption>

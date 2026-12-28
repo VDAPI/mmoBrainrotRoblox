@@ -8,16 +8,18 @@ tags: [Łowienie, Rzemiosło]
 ---
 
 <Callout kind="tip" title="W skrócie">
-- Pierwszą wędkę za <Stat path="fish.rods[fishing_rod].gold" format="gold" /> sprzedaje <Npc id="angler_master" />. Z nią w plecaku podejdź do łowiska i wciśnij <Key action="interact" />.
+- Pierwszą wędkę za <Stat path="fish.rods[fishing_rod].gold" format="gold" /> sprzedaje <Npc id="merchant" /> w mieście. Z nią w plecaku podejdź do łowiska i wciśnij <Key action="interact" />.
 - Każda wędka łowi wszędzie. Znaleziska i lepsze ryby bierze tylko ta, która sięga wody danego łowiska.
-- Wędka zmienia wyłącznie łowienie i kosztuje złoto.
+- Pierwsze łowisko jest na Łąkach. Lepsze wędki sprzedaje <Npc id="angler_master" />.
 </Callout>
 
 ## Jak łowić
 
-Zarzuć wędkę przy łowisku i czekaj na branie. Trwa to od <Stat path="fish.rules.biteMin" format="s" /> do <Stat path="fish.rules.biteMax" format="s" />, a lepsza wędka skraca ten czas. Potem po pasku biega znacznik. Kliknij, dotknij ekranu albo wciśnij spację, gdy jest w zielonej strefie.
-
-Ryba jest twoja po <Stat path="fish.rules.hits" /> trafieniach. Po każdym strefa trochę się zwęża, a znacznik przyspiesza. Możesz spudłować <Stat path="fish.rules.misses" /> razy, następne pudło płoszy rybę. Na całość masz <Stat path="fish.rules.timeLimit" format="s" />. Odejście od wody i otrzymane obrażenia przerywają łowienie.
+- Zarzuć wędkę przy łowisku i czekaj na branie. Trwa to od <Stat path="fish.rules.biteMin" format="s" /> do <Stat path="fish.rules.biteMax" format="s" />, a lepsza wędka skraca ten czas.
+- Potem po pasku biega znacznik. Kliknij, dotknij ekranu albo wciśnij spację, gdy jest w zielonej strefie.
+- Ryba jest twoja po <Stat path="fish.rules.hits" /> trafieniach. Po każdym strefa trochę się zwęża, a znacznik przyspiesza.
+- Możesz spudłować <Stat path="fish.rules.misses" /> razy, następne pudło płoszy rybę. Na całość masz <Stat path="fish.rules.timeLimit" format="s" />.
+- Odejście od wody i otrzymane obrażenia przerywają łowienie.
 
 Czasem razem z rybą wyciągasz skrzynię z esencjami i złotem: <Stat path="fish.chest.gold" format="gold" /> za każdy poziom postaci. Trafia się na każdą wędkę i w każdym łowisku.
 
@@ -47,7 +49,11 @@ Co <Stat path="fish.rules.shoalEveryMin" /> do <Stat path="fish.rules.shoalEvery
 
 ## Zamówienia i atlas
 
-Mistrz Wędkarski ma dla każdej postaci <Stat path="fish.rules.orders" /> zamówienia dziennie. Prosi o ryby i znaleziska z wód, których sięga twoja najlepsza wędka. Nagrodą jest złoto i <Item id="essence_dust" />, bez doświadczenia. Darmowe zamiany zamówienia na dzień: <Stat path="fish.rules.orderSwaps" />.
+Mistrz Wędkarski ma dla każdej postaci <Stat path="fish.rules.orders" /> zamówienia dziennie.
+
+- Prosi o ryby i znaleziska z wód, których sięga twoja najlepsza wędka.
+- Nagrodą jest złoto i <Item id="essence_dust" />, bez doświadczenia.
+- Darmowe zamiany zamówienia na dzień: <Stat path="fish.rules.orderSwaps" />.
 
 Atlas ryb znajdziesz w oknie osiągnięć (<Key action="win_achievements" />). Zapisuje każdy gatunek i twój rekord wagi. Komplet gatunków z jednego łowiska daje tytuł.
 

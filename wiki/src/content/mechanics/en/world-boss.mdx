@@ -11,7 +11,7 @@ tags: [Bosses, Events, Rewards]
 
 <Callout kind="tip" title="In short">
 - Hrimvald wakes <When event="boss" /> Polish time. The whole server fights him.
-- The reward starts at level <Stat path="bosses.world[hrimvald].minLevel" />, for everyone with enough contribution.
+- The reward starts at level <Stat path="bosses.world[hrimvald].minLevel" />, for everyone with at least <Stat path="bosses.world[hrimvald].sharePct" format="pct" /> contribution.
 - A bigger contribution means a better chance of a Legendary, a Mythic and Hrimvald's own items.
 </Callout>
 
@@ -35,7 +35,9 @@ When the circle stays empty for a while, Hrimvald starts to heal, so do not leav
 
 ## The fight
 
-Hrimvald's health follows the number of fighters: a smaller group has less of it to beat down. He has no level lock: anyone may hit him. He is best fought by <Stat path="bosses.world[hrimvald].players.0" /> to <Stat path="bosses.world[hrimvald].players.1" /> people. He has three phases; from the second his helpers join in, and in the third he strikes faster.
+- Hrimvald's health follows the number of fighters: a smaller group has less of it to beat down. He is best fought by <Stat path="bosses.world[hrimvald].players.0" /> to <Stat path="bosses.world[hrimvald].players.1" /> people.
+- He has no level lock: anyone may hit him.
+- He has three phases; from the second his helpers join in, and in the third he strikes faster.
 
 Most of his blows you run from, and three need the whole group to work together.
 
@@ -94,7 +96,9 @@ If Hrimvald leaves unbeaten but you reached at least the second phase, you get a
 
 ## Hrimvald's items
 
-Each class can win two of Hrimvald's Mythic items from him: a weapon and one more, such as a helmet, a shield or jewellery. They are stronger than a regular Mythic and than the dungeon bosses' items. They drop next to the regular item, not instead of it. While one of the two is missing, you never get the other twice.
+- Each class can win two of Hrimvald's Mythic items from him: a weapon and one more, such as a helmet, a shield or jewellery. They are stronger than a regular Mythic and than the dungeon bosses' items.
+- They drop next to the regular item, not instead of it.
+- While one of the two is missing, you never get the other twice.
 
 Below the item's own level you get Hrimvald's Seal in its place. You exchange it for the item once you reach that level.
 

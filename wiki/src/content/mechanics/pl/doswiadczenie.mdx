@@ -10,12 +10,12 @@ tags: [Poziomy, Potwory]
 <Callout kind="tip" title="W skrócie">
 - Potwór do <Stat path="progression.levelDiffRules.freeDiff" /> poziomów słabszy daje pełny EXP. Każdy kolejny poziom niżej to <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> mniej.
 - Silniejszy daje <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> więcej za poziom, najwyżej <Stat path="progression.levelDiffRules.maxBonus" format="frac" />.
-- W grupie każdy dostaje więcej, niż wynika z równego podziału, a różne klasy dodają premię.
+- W grupie dwóch osób każdy dostaje <Stat path="progression.party.shares.1.pct" format="pct" /> EXP potwora, w pięć <Stat path="progression.party.shares.4.pct" format="pct" />, ale zabijacie dużo szybciej.
 </Callout>
 
 ## Krzywa poziomów
 
-Maksymalny poziom to <Stat path="progression.maxLevel" />. Każdy kolejny poziom wymaga więcej doświadczenia niż poprzedni. Na pierwszy awans potrzebujesz <Stat path="progression.expToNext.0.exp" /> EXP, a na ostatni <Stat path="progression.expToNext.98.exp" />. Na maksymalnym poziomie EXP się już nie zbiera.
+Maksymalny poziom to <Stat path="progression.maxLevel" />. Na pierwszy awans potrzebujesz <Stat path="progression.expToNext.0.exp" /> EXP, a na ostatni <Stat path="progression.expToNext.98.exp" />. Na maksymalnym poziomie EXP się już nie zbiera.
 
 <ExpChart />
 
@@ -29,7 +29,11 @@ EXP za potwora zależy od jego poziomu i rangi. Elity dają <Stat path="mechanic
 
 ## Różnica poziomów
 
-Bij potwory blisko swojego poziomu. Gdy potwór jest słabszy od ciebie o więcej niż <Stat path="progression.levelDiffRules.freeDiff" /> poziomów, za każdy kolejny poziom tracisz <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> nagrody, aż do <Stat path="progression.levelDiffRules.minMultiplier" format="frac" />. Silniejszy potwór daje premię <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> za poziom, najwyżej <Stat path="progression.levelDiffRules.maxBonus" format="frac" />. Za bossa lochu dużo wyższego od ciebie premia jest mniejsza.
+Bij potwory blisko swojego poziomu.
+
+- Gdy potwór jest słabszy od ciebie o więcej niż <Stat path="progression.levelDiffRules.freeDiff" /> poziomów, za każdy kolejny poziom tracisz <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> nagrody, aż do <Stat path="progression.levelDiffRules.minMultiplier" format="frac" />.
+- Silniejszy potwór daje premię <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> za poziom, najwyżej <Stat path="progression.levelDiffRules.maxBonus" format="frac" />.
+- Za bossa lochu dużo wyższego od ciebie premia jest mniejsza.
 
 <ExpDiffChart />
 
@@ -39,7 +43,20 @@ Słupki mają kolory, które gra daje poziomowi nad potworem:
 
 ## Grupa
 
-W grupie EXP i złoto z potwora tworzą pulę, która rośnie z każdym członkiem obok, i dzielą się równo, więc każdy dostaje więcej niż przy zwykłym podziale. Potem każdy dostaje własną karę albo premię za różnicę poziomów, a różne klasy w grupie dodają swoją premię. Członek, który nie walczy, albo ten dużo słabszy od potwora puli nie powiększa i dostaje zwykłą część. Kto poległ tuż przed zabiciem potwora, też dostaje swoją część. Grupa bije też szybciej i bezpieczniej, więc opłaca się bardziej niż gra w pojedynkę.
+Im więcej osób walczy, tym więcej EXP i złota daje jeden potwór. Dzielicie je po równo:
+
+<PartyShareTable />
+
+Grupa bije też szybciej, więc na godzinę każdy zyskuje. Każda kolejna klasa w grupie dodaje wszystkim <Stat path="progression.party.varietyPerClass" format="pct" /> EXP, najwyżej <Stat path="progression.party.varietyMax" format="pct" />.
+
+<More title="Wyjątki">
+
+- Liczy się każdy, kto stoi najwyżej <Stat path="progression.party.range" /> studów od potwora.
+- Kto nie walczy albo ma o ponad <Stat path="progression.party.carryGap" /> poziomów mniej od potwora, nie powiększa puli i dostaje mniejszą część.
+- Kto poległ najwyżej <Stat path="progression.party.fallenSeconds" format="s" /> przed zabiciem potwora, dostaje swoją część EXP, ale bez złota i łupu.
+- Kara albo premia za różnicę poziomów liczy się każdemu osobno.
+
+</More>
 
 ## Dodatkowe źródła
 

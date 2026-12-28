@@ -1,6 +1,6 @@
 ---
 // Upgrade chances (S43, guides): every step +1…+max with its chance, where a failure drops you, where it drops you with
-// the protection scroll, and the average number of attempts from +0 without and with protection (src/lib/upgrade.ts,
+// the average number of attempts from +0 without and with protection (src/lib/upgrade.ts,
 // the same Markov chain as the calculator, on upgrade.json).
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
@@ -10,11 +10,12 @@ import { expected } from "../../lib/upgrade";
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const upgrade = load("upgrade");
 const costs = upgrade.costs[String(upgrade.tiers[0])].common;
+// the guide's plan: the scroll only from +5 on
+const PROTECT_FROM = 5;
 const rows = upgrade.steps.map((s) => ({
   ...s,
   plain: expected(upgrade.steps, costs, 0, s.to, null).attempts,
-  prot: expected(upgrade.steps, costs, 0, s.to, 1).scrolls,
-  protAttempts: expected(upgrade.steps, costs, 0, s.to, 1).attempts,
+  protAttempts: expected(upgrade.steps, costs, 0, s.to, PROTECT_FROM).attempts,
 }));
 const fmt = (v: number) => formatNumber(Math.round(v * 10) / 10, lang);
 ---

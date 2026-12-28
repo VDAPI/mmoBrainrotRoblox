@@ -9456,3 +9456,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 ## Wiki: bossy, krainy i mapa po krytyku r13 (2026-12-28)
 - Boss świata ma znak na mapie swojej krainy (pozycja z `Data/WorldBoss`), kartę i wpis w legendzie; kreski faz na pasku życia stoją nad kartami faz, od lewej.
 - Mapa świata: warstwy i legenda zwinięte poniżej 1500 px; link ze złoża lub zioła (`l=gather&n=<rodzaj>`) przygasza pozostałe rodzaje.
+- 2026-12-28 wiki, runda 13 krytyka (mechaniki, poradniki): akapit dłuższy niż 3 zdania to punkty; „W skrócie” musi zgadzać się z treścią i danymi. EXP w grupie to tabela z `progression.party` (`PartyShareTable`, z `PartyLoot.poolMul`), a średnia prób ulepszania „ze zwojem” liczy zwój od +5, tak jak radzi poradnik.

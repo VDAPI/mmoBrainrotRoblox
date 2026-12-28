@@ -139,7 +139,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
           <div class="badges">
             <span class="vw-chip vw-chip--static">{kindLine}</span>
             <span class="vw-chip vw-chip--static">{t(lang, "level", { level: q.level })}</span>
-            <ZoneBadge zone={zoneOf(region)} lang={lang} />
+            <ZoneBadge zone={zoneOf(bossGoal?.where?.map ?? region)} lang={lang} />
           </div>
 
           {bossGoal?.boss && (

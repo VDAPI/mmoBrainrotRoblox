@@ -11,7 +11,7 @@ tags: [Bossowie, Wydarzenia, Nagrody]
 
 <Callout kind="tip" title="W skrócie">
 - Hrimvald budzi się <When event="boss" /> czasu polskiego. Walczy z nim cały serwer.
-- Nagroda jest od poziomu <Stat path="bosses.world[hrimvald].minLevel" />, dla każdego z wystarczającym wkładem.
+- Nagroda jest od poziomu <Stat path="bosses.world[hrimvald].minLevel" />, dla każdego, kto ma co najmniej <Stat path="bosses.world[hrimvald].sharePct" format="pct" /> wkładu.
 - Większy wkład to większa szansa na przedmiot Legendarny, Mityczny i przedmioty Hrimvalda.
 </Callout>
 
@@ -35,7 +35,9 @@ Gdy w kręgu przez chwilę nie ma nikogo, Hrimvald zaczyna się leczyć, więc n
 
 ## Walka
 
-Zdrowie Hrimvalda zależy od liczby walczących: mniejsza grupa ma mniej do zbicia. Nie ma blokady poziomu, może go bić każdy. Najlepiej idzie w <Stat path="bosses.world[hrimvald].players.0" /> do <Stat path="bosses.world[hrimvald].players.1" /> osób. Ma trzy fazy; od drugiej walczą z nim jego pomocnicy, a w trzeciej uderza szybciej.
+- Zdrowie Hrimvalda zależy od liczby walczących: mniejsza grupa ma mniej do zbicia. Najlepiej idzie w <Stat path="bosses.world[hrimvald].players.0" /> do <Stat path="bosses.world[hrimvald].players.1" /> osób.
+- Nie ma blokady poziomu, może go bić każdy.
+- Ma trzy fazy; od drugiej walczą z nim jego pomocnicy, a w trzeciej uderza szybciej.
 
 Przed większością jego ciosów się ucieka, a trzy wymagają współpracy całej grupy.
 
@@ -94,7 +96,9 @@ Jeśli Hrimvald odejdzie niepokonany, ale doszliście co najmniej do drugiej faz
 
 ## Przedmioty Hrimvalda
 
-Każda klasa może zdobyć z Hrimvalda dwa jego Mityczne przedmioty: broń i jeszcze jeden, na przykład hełm, tarczę albo biżuterię. Są mocniejsze od zwykłego Mityka i od przedmiotów bossów lochów. Wypadają obok zwykłego przedmiotu, nie zamiast niego. Dopóki brakuje ci jednego z nich, drugi raz tego samego nie dostaniesz.
+- Każda klasa może zdobyć z Hrimvalda dwa jego Mityczne przedmioty: broń i jeszcze jeden, na przykład hełm, tarczę albo biżuterię. Są mocniejsze od zwykłego Mityka i od przedmiotów bossów lochów.
+- Wypadają obok zwykłego przedmiotu, nie zamiast niego.
+- Dopóki brakuje ci jednego z nich, drugi raz tego samego nie dostaniesz.
 
 Na niższym poziomie, niż ma sam przedmiot, dostajesz w jego miejsce Pieczęć Hrimvalda. Zamienisz ją na przedmiot, gdy dorośniesz do jego poziomu.
 

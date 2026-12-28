@@ -29,7 +29,11 @@ Guilds that look for people are on the guild board. Some let you join at once, s
 
 ## Guild level
 
-A guild grows up to level <Stat path="mechanics.guild.progress.maxLevel" /> from the EXP its members earn by simply playing. A monster counts if it is at most <Stat path="mechanics.guild.progress.greyGap" /> levels below the character. A character can give the guild at most <Stat path="mechanics.guild.progress.dailyCap" /> EXP a day (by UTC); the rest still counts for the weekly goals. The ranking goes by <Link to="mechanics" id="rankings">Diligence Points</Link>, not by the guild level.
+A guild grows up to level <Stat path="mechanics.guild.progress.maxLevel" /> from the EXP its members earn by simply playing.
+
+- A monster counts if it is at most <Stat path="mechanics.guild.progress.greyGap" /> levels below the character.
+- A character can give the guild at most <Stat path="mechanics.guild.progress.dailyCap" /> EXP a day (by UTC); the rest still counts for the weekly goals.
+- The ranking goes by <Link to="mechanics" id="rankings">Diligence Points</Link>, not by the guild level.
 
 <More title="Guild EXP of every activity">
 <GuildProgressTable part="points" />
@@ -41,15 +45,24 @@ The level opens higher guild skills, item vault slots, and banner emblems and co
 
 ## Weekly goals and the Rally
 
-Every week (from Monday midnight UTC) the guild gets three goals: one of fight, one of adventure and one of craft. They are the same on every server, and their size follows the member count at the start of the week. A goal done gives the guild EXP and gold into the treasury. Every member who earned at least <Stat path="mechanics.guild.progress.claimMin" /> guild EXP that week collects Dragon Shards for that goal in the guild window, once per account and week.
+From every Monday (midnight UTC) the guild has three goals: one of fight, one of adventure and one of craft.
+
+- The size of a goal follows the member count at the start of the week.
+- A goal done gives the guild EXP and gold into the treasury.
+- Everyone who earned at least <Stat path="mechanics.guild.progress.claimMin" /> guild EXP that week collects Dragon Shards for the goal, once per account.
 
 Once the guild completes all three goals, the **Rally** starts: until the end of the next week the members get <Stat path="mechanics.guild.progress.rallyExp" format="pct" /> more experience and <Stat path="mechanics.guild.progress.rallyGold" format="pct" /> more gold.
 
+<More title="The size and reward of every goal">
 <GuildProgressTable part="goals" />
+</More>
 
 ## Ranks and rights
 
-The table shows the defaults. In Settings the leader can change the rights and daily limits of the lower ranks. Only the leader hands over leadership and disbands the guild. After <Stat path="mechanics.guild.progress.leaderAwayDays" /> days away, an active member of the highest rank can take over.
+The table shows the defaults.
+
+- In Settings the leader can change the rights and daily limits of the lower ranks. Only the leader hands over leadership and disbands the guild.
+- After <Stat path="mechanics.guild.progress.leaderAwayDays" /> days away, an active member of the highest rank can take over.
 
 <GuildRanksTable />
 

@@ -33,6 +33,7 @@ import MapLegend from "./MapLegend.astro";
 import MonsterExpTable from "./MonsterExpTable.astro";
 import MountTable from "./MountTable.astro";
 import OilTable from "./OilTable.astro";
+import PartyShareTable from "./PartyShareTable.astro";
 import PassList from "./PassList.astro";
 import PetTable from "./PetTable.astro";
 import PotionTable from "./PotionTable.astro";
@@ -85,6 +86,7 @@ export const BLOCKS = {
   MapLegend,
   MonsterExpTable,
   MountTable,
+  PartyShareTable,
   PassList,
   PetTable,
   PotionTable,
