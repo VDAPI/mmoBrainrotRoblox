@@ -2586,6 +2586,7 @@ export interface TourneyInfo {
   inviteSec: number;
   minPlayers: number;
   rewards: EventReward[];
+  signupEndMin: number;
   signupFromMin: number;
   signupToMin: number;
   slot: EventSlot;

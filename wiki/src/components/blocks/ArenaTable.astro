@@ -21,12 +21,12 @@ const r = arena.rules;
 const tok = arena.tokens;
 const rules: [string, string][] = [
   [t(lang, "arena.rules.rounds"), n(r.roundsToWin)],
-  [t(lang, "arena.rules.roundTime"), `${n(r.roundTime / 60)} min`],
-  [t(lang, "arena.rules.teamTime"), `${n(r.teamTime / 60)} min`],
+  [t(lang, "arena.rules.roundTime"), `${n(r.roundTime / 60)}\u00a0min`],
+  [t(lang, "arena.rules.teamTime"), `${n(r.teamTime / 60)}\u00a0min`],
   [t(lang, "arena.rules.potions"), n(r.potions)],
-  [t(lang, "arena.rules.accept"), `${n(r.acceptSec)} s`],
-  [t(lang, "arena.rules.penalty"), `${n(r.declinePenaltyMin)} min`],
-  [t(lang, "arena.rules.surrender"), `${n(r.surrenderSec)} s`],
+  [t(lang, "arena.rules.accept"), `${n(r.acceptSec)}\u00a0s`],
+  [t(lang, "arena.rules.penalty"), `${n(r.declinePenaltyMin)}\u00a0min`],
+  [t(lang, "arena.rules.surrender"), `${n(r.surrenderSec)}\u00a0s`],
   [t(lang, "arena.rules.sameOpponent"), n(r.sameOpponentDaily)],
   [t(lang, "arena.rules.start"), n(r.start)],
   [t(lang, "arena.rules.k"), n(r.k)],

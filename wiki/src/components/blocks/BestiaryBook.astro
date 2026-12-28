@@ -1,13 +1,13 @@
 ---
 // The in-game bestiary (WIKI-3, S151c): mechanics.bestiary. `part` = "tiers" (kills of the four tiers for monsters and
 // bosses, what each tier shows) or "regions" (entries of every land and the title for a mastered land: titles.json
-// best_<region>, best_all). The points are left out: the game shows them nowhere.
+// best_<region>, best_all) or "entry" (one page before and after its first kill). The points are left out: the game shows them nowhere.
 import type { Lang } from "../../i18n/routes";
 import { getMap, load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
 import { name, t } from "../../lib/i18n";
 interface Props {
-  part: "tiers" | "regions";
+  part: "tiers" | "regions" | "entry";
 }
 const { part } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
@@ -36,7 +36,14 @@ const at = (tier: number) =>
     .flatMap(([what]) => (REVEAL[what] ? [REVEAL[what][lang]] : []));
 const shows = (tier: number) => at(tier).map(([, text]) => text).join(", ");
 const label = (tier: number) => [ROMAN[tier - 1], ...at(tier).map(([title]) => title)].join(" · ");
+const sample = load("monsters").monsters.find((m) => m.id === "werewolf")!;
 ---
+{part === "entry" && (
+  <div class="entry">
+    <figure><div><img class="hidden" src="/img/mobs/werewolf.webp" width="512" height="512" alt="" loading="lazy" decoding="async" /></div><figcaption><strong>???</strong>{t(lang, "block.best.before")}</figcaption></figure>
+    <figure><div><img src="/img/mobs/werewolf.webp" width="512" height="512" alt="" loading="lazy" decoding="async" /></div><figcaption><strong>{name(sample.name, lang)}</strong>{t(lang, "block.best.after", { n: n(b.monsterTiers[0]) })}</figcaption></figure>
+  </div>
+)}
 {part === "tiers" && (
     <table class="vw-table vw-table--plain vw-table--wrap best">
       <caption class="vw-sr">{t(lang, "block.best.tiers")}</caption>
@@ -95,5 +102,12 @@ const label = (tier: number) => [ROMAN[tier - 1], ...at(tier).map(([title]) => t
   </table>
 )}
 <style>
-  @media (max-width: 767px) { .best tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } .best .wide { grid-column: 1 / -1; } }
+  .entry { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 12px; margin: 0 0 20px; }
+  .entry figure { margin: 0; background: var(--vw-panel); border: 1px solid var(--vw-border); text-align: center; }
+  .entry div { background: #4a505d; }
+  .entry img { display: block; width: 100%; height: auto; }
+  .entry .hidden { filter: brightness(0); }
+  .entry figcaption { padding: 8px; font-size: 14px; line-height: 1.35; color: var(--vw-text-muted); }
+  .entry strong { display: block; font-size: 16px; color: var(--vw-text); }
+  @media (max-width: 767px) { .best tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } .best td { padding: 0; } .best .wide { grid-column: 1 / -1; } }
 </style>

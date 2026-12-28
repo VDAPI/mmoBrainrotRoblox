@@ -12,7 +12,7 @@ tags: [Wydarzenia, Arena]
 <Callout kind="tip" title="W skrócie">
 - **Kiedy:** <When event="tourney" /> czasu polskiego. Zapisy trwają cały tydzień, na każdym serwerze.
 - Na <Stat path="arena.tourney.signupToMin" /> min przed startem potwierdź udział przyciskiem „Jestem”. Bez tego nie zagrasz.
-- Walczysz jeden na jeden, w przedziale do <Stat path="arena.tourney.cap" /> graczy. Kto przegra, odpada.
+- Od poziomu <Stat path="arena.minLevel" /> walczysz jeden na jeden, w przedziale do <Stat path="arena.tourney.cap" /> graczy. Kto przegra, odpada.
 - Miejsce w drabince zależy od ratingu areny. Zakupy nic nie zmieniają.
 </Callout>
 
@@ -22,7 +22,9 @@ tags: [Wydarzenia, Arena]
 
 Zapisy prowadzi <Npc id="arenamaster" />. Zapiszesz się też w zakładce „Turniej” okna areny. Przypomnienia przychodzą dzień i godzinę przed startem.
 
-Kto zapisze się dopiero tuż przed startem, jest potwierdzony od razu. Przedział turnieju to przedział areny według poziomu z chwili zapisu.
+W ostatniej pół godzinie zapis od razu potwierdza udział. Przedział zależy od poziomu z chwili zapisu:
+
+<ArenaTable part="brackets" />
 
 <EventSchedule event="tourney" part="when" />
 

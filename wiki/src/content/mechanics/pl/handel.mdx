@@ -17,22 +17,28 @@ tags: [Złoto, Aukcje]
 
 <Pic src="/img/city/targ-1000.webp" alt="Targ w mieście" side />
 
-- Kliknij gracza i wybierz wymianę. Musicie stać najwyżej <Stat path="mechanics.config.TradeRange" /> studów od siebie, a zaproszenie czeka <Stat path="mechanics.config.TradeInviteSeconds" format="s" />.
-- Obaj potrzebujecie poziomu <Stat path="mechanics.market.tradeLevel" />, a w walce wymiana nie działa.
-- W ustawieniach wybierasz, kto może cię zapraszać.
-- Każdy wkłada przedmioty i złoto na swoją stronę okna. Ze stosu możesz dać tylko część.
-- Obaj klikacie „Akceptuj”. Każda zmiana oferty po którejkolwiek stronie cofa akceptację i wydłuża następne odliczanie.
-- Po akceptacji jest odliczanie <Stat path="mechanics.config.TradeConfirmDelay" format="s" />, potem „Potwierdź”. Wymiana dzieje się w całości albo wcale.
+1. **Zaproś.** Kliknij gracza i wybierz wymianę. Obaj macie co najmniej poziom <Stat path="mechanics.market.tradeLevel" />, stoicie najwyżej <Stat path="mechanics.config.TradeRange" /> studów od siebie i nie walczycie.
+2. **Włóż.** Każdy kładzie przedmioty i złoto na swoją stronę. Ze stosu możesz dać część.
+3. **Akceptuj.** Zmiana oferty po którejkolwiek stronie cofa akceptację.
+4. **Potwierdź** po <Stat path="mechanics.config.TradeConfirmDelay" format="s" /> odliczania. Wymiana dzieje się w całości albo wcale.
+
+<More title="Ograniczenia">
+
+- Zaproszenie czeka <Stat path="mechanics.config.TradeInviteSeconds" format="s" />. W ustawieniach wybierasz, kto może cię zapraszać.
+- Po zmianie oferty następne odliczanie jest dłuższe.
 - Wymienisz tylko przedmioty niezwiązane. <Item id="scroll_unbind" /> odwiąże przedmiot, ale nie taki, który jest związany na stałe: za Żetony Areny, za Odznaki Łowieckie albo ze sklepu premium.
 - Na niektórych kontach (zasady Roblox w danym kraju) nie przekażesz innym złota kupionego w sklepie premium.
+
+</More>
 
 ## Dom aukcyjny
 
 Dom aukcyjny w Sukiennicach działa między serwerami: wystawiasz przedmiot za złoto, a ktoś kupuje go od razu, bez licytacji. Materiały i przedmioty zużywalne można kupić także po kawałku stosu.
 
-- Przy wystawieniu płacisz kaucję <Stat path="mechanics.market.auction.depositPct" format="pct" /> ceny. Wraca do ciebie razem z zapłatą, a przy wycofaniu oferty przepada.
+- Przy wystawieniu płacisz kaucję <Stat path="mechanics.market.auction.depositPct" format="pct" /> ceny. Wraca do ciebie razem z zapłatą.
 - Od sprzedaży dom pobiera prowizję <Stat path="mechanics.market.auction.feePct" format="pct" />.
 - Oferta wisi <Stat path="mechanics.market.auction.durations.0" /> albo <Stat path="mechanics.market.auction.durations.1" /> godzin. Naraz możesz mieć <Stat path="mechanics.market.auction.maxListings" /> ofert na postać.
+- Gdy wycofasz ofertę albo minie jej czas, przedmiot wraca pocztą, a kaucja przepada.
 - Złoto ze sprzedaży i kupione przedmioty przychodzą pocztą.
 
 <AuctionTable />

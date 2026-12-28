@@ -36,7 +36,7 @@ const places = (list: Parameters<typeof name>[0][]) => {
   </section>
   <section>
     <h3 class="vw-h3">{t(lang, "premiumItems.lure")}</h3>
-    <p>{t(lang, "premiumItems.lure.pull", { n: n(lure.cooldown), r: n(lure.radius) })}</p>
+    <p>{t(lang, "premiumItems.lure.pull", { max: n(lure.maxPulled), n: n(lure.cooldown), r: n(lure.radius) })}</p>
     <details>
     <summary>{t(lang, "premiumItems.rules")}</summary>
     <ul>
@@ -61,12 +61,12 @@ const places = (list: Parameters<typeof name>[0][]) => {
   </section>
   <section>
     <h3 class="vw-h3">{t(lang, "premiumItems.autoGrind")}</h3>
-    <p>{t(lang, "premiumItems.autoGrind.walk")}</p>
+    <p>{t(lang, "premiumItems.autoGrind.walk")}. {t(lang, "premiumItems.autoGrind.short", { exp: n(grind.expPct), gold: n(grind.goldPct), n: n(grind.dailyHours) })}</p>
     <details>
     <summary>{t(lang, "premiumItems.rules")}</summary>
     <ul>
-      <li>{t(lang, "premiumItems.autoGrind.daily", { n: n(grind.dailyHours) })}</li>
-      <li>{t(lang, "premiumItems.autoGrind.reward", { exp: n(grind.expPct), gold: n(grind.goldPct) })}</li>
+      <li>{t(lang, "premiumItems.autoGrind.daily")}</li>
+      <li>{t(lang, "premiumItems.autoGrind.reward")}</li>
       <li>{t(lang, "premiumItems.autoGrind.gap", { n: n(grind.levelGap) })}</li>
       <li>{t(lang, "premiumItems.autoGrind.scroll", { m: n(grind.scrollMin) })}</li>
       <li>{t(lang, "premiumItems.autoGrind.stops")}</li>

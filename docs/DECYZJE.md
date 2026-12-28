@@ -9462,3 +9462,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   potworów, z id `<przejście>_guard_n`), nie „poza obszarami”; strona potwora wymienia też jego zlecenia łowieckie.
 - 2026-12-28 (wiki): legenda zbieractwa na mapie wymienia rudy, zioła i łowiska z nazwy, a klik w nazwę przygasza resztę;
   karta potwora pokazuje żywioł tylko wtedy, gdy nie jest to zwykły cios fizyczny.
+- 2026-12-28 (wiki, runda 16, mechaniki): wiki po angielsku pisze „armour”, „colour”, „defence”, jak większość tekstów gry. Obrazek kotła (`wiki/public/img/city/cauldron.webp`) to render modelu z gry `art/zespol/miasto/gospodarstwo/v3_kociol.glb` (`tools/wiki-renders/models.py`).

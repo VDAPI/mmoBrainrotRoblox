@@ -12,7 +12,7 @@ tags: [Events, Arena]
 <Callout kind="tip" title="In short">
 - **When:** <When event="tourney" /> Polish time. Signups are open all week, on every server.
 - <Stat path="arena.tourney.signupToMin" /> min before the start confirm with the “I’m here” button. Without it you do not play.
-- You fight one on one, in a range of up to <Stat path="arena.tourney.cap" /> players. Lose once and you are out.
+- From level <Stat path="arena.minLevel" /> you fight one on one, in a range of up to <Stat path="arena.tourney.cap" /> players. Lose once and you are out.
 - Your place in the bracket follows your arena rating. Purchases change nothing.
 </Callout>
 
@@ -22,7 +22,9 @@ tags: [Events, Arena]
 
 You sign up with <Npc id="arenamaster" /> or on the "Tournament" tab of the arena window. Reminders come a day and an hour before the start.
 
-Anyone who signs up only just before the start is confirmed at once. Your range is the arena range of your level at the moment of the signup.
+In the last half hour a signup confirms you at once. Your range follows your level at the moment of the signup:
+
+<ArenaTable part="brackets" />
 
 <EventSchedule event="tourney" part="when" />
 
