@@ -1,16 +1,16 @@
 ---
 title: Łowiska drużynowe i dzikie stada
-description: "Trzy trudniejsze łowiska dla drużyny, ich grupy z uzdrowicielem i Elita na końcu, oraz stada, które krążą między łowiskami."
+description: "Trzy łowiska drużynowe, ich grupy z uzdrowicielem i Elita na końcu, oraz stada, które krążą między expowiskami."
 key: partyGrounds
 order: 20
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Drużyna, Potwory, Mapa]
 ---
 
 <Callout kind="tip" title="W skrócie">
-- Łowiska drużynowe są dla <Stat path="grounds.party.playersMin" /> do <Stat path="grounds.party.playersMax" /> graczy. Mapa oznacza je czerwoną czaszką.
+- Dla <Stat path="grounds.party.playersMin" /> do <Stat path="grounds.party.playersMax" /> graczy. Potwory mają <Stat path="grounds.party.hpMul" format="x" /> zdrowia i dają <Stat path="grounds.party.expMul" format="x" /> EXP.
 - W każdej grupie jest uzdrowiciel. Zacznij od niego albo przerywaj mu leczenie.
-- Gdy pokonacie wszystkie grupy na czas, przychodzi Elita.
+- Pokonajcie wszystkie grupy w <Stat path="grounds.party.window" format="min" />, a przyjdzie Elita.
 </Callout>
 
 ## Gdzie są
@@ -33,7 +33,7 @@ Pokonajcie wszystkie grupy na łowisku w ciągu <Stat path="grounds.party.window
 
 ## Nagrody
 
-W porównaniu ze zwykłym łowiskiem potwory dają tu:
+W porównaniu ze zwykłym expowiskiem potwory dają tu:
 
 - doświadczenie <Stat path="grounds.party.expMul" format="x" />,
 - złoto <Stat path="grounds.party.goldMul" format="x" />,
@@ -43,7 +43,7 @@ Doświadczenie i złoto dzielą się w drużynie jak zwykle. Łup losuje się ra
 
 ## Dzikie stada
 
-Między łowiskami krążą luźne stada zwykłych potworów, po <Stat path="grounds.herds.sizeMin" /> lub <Stat path="grounds.herds.sizeMax" /> sztuki. Omijają wioski, pola i ludzi. Pokonane stado wraca po <Stat path="grounds.herds.respawn" format="min" />. To dobry cel po drodze, ale patrz na poziomy: im dalej od bram miasta, tym są wyższe.
+Między expowiskami krążą luźne stada zwykłych potworów, po <Stat path="grounds.herds.sizeMin" /> lub <Stat path="grounds.herds.sizeMax" /> sztuki. Omijają wioski, pola i ludzi. Pokonane stado wraca po <Stat path="grounds.herds.respawn" format="min" />. To dobry cel po drodze, ale patrz na poziomy: im dalej od bram miasta, tym są wyższe.
 
 <GroundsTable part="wilds" />
 

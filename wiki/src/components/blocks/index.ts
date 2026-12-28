@@ -47,6 +47,7 @@ import UpgradeChances from "./UpgradeChances.astro";
 import VariantTable from "./VariantTable.astro";
 import VipBenefits from "./VipBenefits.astro";
 import WandererTable from "./WandererTable.astro";
+import When from "./When.astro";
 import WayTable from "./WayTable.astro";
 import WeekGoals from "./WeekGoals.astro";
 import ZoneCards from "./ZoneCards.astro";
@@ -98,6 +99,7 @@ export const BLOCKS = {
   VariantTable,
   VipBenefits,
   WandererTable,
+  When,
   WayTable,
   WeekGoals,
   ZoneCards,

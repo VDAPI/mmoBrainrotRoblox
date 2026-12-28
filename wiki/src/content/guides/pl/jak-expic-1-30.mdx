@@ -1,22 +1,22 @@
 ---
 title: Jak expić 1–30
-description: "Gdzie i jak zdobywać poziomy od 1 do 30: polecane obszary, różnica poziomów, elity, jaskinie, zlecenia, grupa i Fortuna."
+description: "Gdzie i jak zdobywać poziomy od 1 do 30: polecane expowiska, różnica poziomów, elity, jaskinie, zlecenia, grupa i Fortuna."
 key: leveling-1-30
 order: 2
 levels: [1, 30]
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Doświadczenie]
 ---
 
 <Callout kind="tip" title="W skrócie">
-- Bij potwory w swoim kolorze poziomu: za dużo słabsze dają coraz mniej, aż prawie nic.
-- Rób zadania główne i zlecenia dzienne po drodze, a nie zamiast polowania.
-- Elity, jaskinie i gra w grupie dają więcej EXP na minutę, gdy jesteś gotów.
+- Bij potwory najwyżej <Stat path="progression.levelDiffRules.freeDiff" /> poziomów słabsze od ciebie: dają pełny EXP. Każdy kolejny poziom niżej to <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> mniej.
+- Rób zadania główne i <Stat path="quests.daily.perDay" /> zlecenia dziennie przy okazji polowania.
+- Elita daje <Stat path="mechanics.variants.elite.expMul" format="x" /> EXP, Elita II <Stat path="mechanics.variants.elite2.expMul" format="x" />. Najwięcej elit jest w jaskiniach.
 </Callout>
 
 ## Ścieżka poziomów
 
-Gra poleca obszar dla twojego poziomu na mapie. Tak wygląda ta ścieżka od początku do poziomu trzydziestego. Obszary z plakietką mają swój charakter: jedne dają szybszy EXP, inne lepszy łup albo więcej złota.
+Gra poleca na mapie expowisko dla twojego poziomu. Oto kolejne, aż do trzydziestego poziomu. Te z plakietką mają swój charakter: jedne dają szybszy EXP, inne lepszy łup albo więcej złota.
 
 <LevelPath from={1} to={30} />
 
@@ -24,7 +24,7 @@ Gra poleca obszar dla twojego poziomu na mapie. Tak wygląda ta ścieżka od poc
 
 <Pic src="/img/mobs/goblinShaman.webp" alt="Goblin Szaman" side />
 
-Potwór słabszy od ciebie o więcej niż <Stat path="progression.levelDiffRules.freeDiff" /> poziomów traci <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> nagrody za każdy kolejny poziom, aż do <Stat path="progression.levelDiffRules.minMultiplier" format="frac" />. Silniejszy daje premię, najwyżej <Stat path="progression.levelDiffRules.maxBonus" format="frac" />. Gdy potwory w obszarze robią się szare albo zielone, czas iść dalej.
+Potwór słabszy od ciebie o więcej niż <Stat path="progression.levelDiffRules.freeDiff" /> poziomów traci <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> nagrody za każdy kolejny poziom, aż do <Stat path="progression.levelDiffRules.minMultiplier" format="frac" />. Silniejszy daje premię, najwyżej <Stat path="progression.levelDiffRules.maxBonus" format="frac" />. Gdy potwory są od ciebie słabsze o więcej niż <Stat path="progression.levelDiffRules.freeDiff" /> poziomów, czas iść dalej.
 
 ## Elity i jaskinie
 

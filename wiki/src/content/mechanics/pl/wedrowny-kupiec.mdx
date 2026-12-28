@@ -3,21 +3,27 @@ title: Wędrowny kupiec
 description: "Karawana Radosława: o której przyjeżdża, gdzie staje, jak długo zostaje, co ma na wozie i ile to kosztuje."
 key: wanderer
 order: 16
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Handel, Ekwipunek, Kosmetyki]
 ---
 
+<EventClock only="wanderer" />
+
 <Callout kind="tip" title="W skrócie">
-- Radosław przyjeżdża co <Stat path="shops.wanderer.everyHours" /> godziny i zostaje <Stat path="shops.wanderer.stayMin" /> min.
-- Staje w mieście albo w obozie w jednej z krain; na mapie świata i na minimapie widać go jako ⚖.
-- Towar jest nowy na każdej wizycie i taki sam na każdym serwerze. Płacisz złotem albo Odznakami Łowieckimi, nigdy Robux ani Smoczą Walutą.
+- Radosław przyjeżdża co <Stat path="shops.wanderer.everyHours" /> godziny i zostaje <Stat path="shops.wanderer.stayMin" /> min, w mieście albo w obozie jednej z krain. Na mapie to znak ⚖.
+- Za złoto kupisz Heroiczny ekwipunek dla swojej klasy, materiały i zapasy, a za Odznaki Łowieckie czasem Legendarny.
+- Towar zmienia się przy każdej wizycie. Nigdy nie płacisz Robux ani Smoczą Walutą.
 </Callout>
 
 ## Kiedy
 
-Karawana przyjeżdża o stałych porach, osiem razy na dobę. Godziny w czasie UTC i w czasie polskim, zimą i latem:
+Karawana przyjeżdża o stałych porach, osiem razy na dobę.
+
+<More title="Wszystkie godziny">
 
 <WandererTable part="schedule" />
+
+</More>
 
 Na <Stat path="shops.wanderer.warnMin.0" /> min przed przyjazdem i przy przyjeździe pojawia się ogłoszenie. Na mapie świata ⚖ pokazuje czas do przyjazdu albo odjazdu; na minimapie widać znak, a gdy kupiec jest poza nią, strzałkę na krawędzi.
 

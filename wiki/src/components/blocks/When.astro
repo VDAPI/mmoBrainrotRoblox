@@ -1,0 +1,12 @@
+---
+// The hours of a PvP event as words for a sentence (r12): "wtorek i czwartek 20:00 (latem 21:00)", "sobota 20:00", "co 2 dni, o 19:00".
+// arena.json: the Blood Moon's slots are UTC, the tournament's is Polish time.
+import type { Lang } from "../../i18n/routes";
+import { eventWhen } from "../../lib/eventwhen";
+interface Props {
+  event: "bloodMoon" | "tourney" | "boss";
+}
+const { event } = Astro.props;
+const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
+---
+{eventWhen(event, lang)}

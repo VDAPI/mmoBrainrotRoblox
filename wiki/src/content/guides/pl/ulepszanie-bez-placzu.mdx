@@ -3,14 +3,14 @@ title: Ulepszanie bez płaczu
 description: "Jak ulepszać przedmioty i nie tracić nerwów: szanse na każdy krok, co robi porażka, kiedy użyć Zwoju Ochrony i ile to kosztuje."
 key: upgrading
 order: 5
-updated: 2026-10-21
+updated: 2026-12-28
 tags: [Ulepszanie, Przedmioty]
 ---
 
 <Callout kind="tip" title="W skrócie">
-- Porażka nigdy nie niszczy przedmiotu: cofa go o jeden poziom ulepszenia.
-- Niskie poziomy rób bez ochrony, wysokie ze zwojem.
-- Ulepszaj przedmiot, który zostanie z tobą dłużej, nie ten, który zaraz wymienisz.
+- Do +4 ulepszaj bez zwoju, od +5 ze Zwojem Ochrony.
+- Szansa spada od pewnego +1 do <Stat path="upgrade.steps.8.chance" format="frac" /> na +9.
+- Porażka cofa przedmiot o jeden poziom, a ze zwojem nie cofa. Nigdy go nie niszczy.
 </Callout>
 
 ## Jak to działa
@@ -21,7 +21,13 @@ Ulepszasz u kowala. Każda próba kosztuje złoto i esencje, a szansa maleje z k
 
 <UpgradeChances />
 
-Ze Zwojem Ochrony porażka nie zmienia poziomu.
+## Prosty plan
+
+1. **Do +4** ulepszaj bez zwoju: szansa jest wysoka, a spadek kosztuje mało.
+2. **Od +5** używaj zwoju. Tabela pokazuje, ile prób oszczędza.
+3. **Od +7** ulepszaj tylko przedmiot, który zostanie z tobą na długo.
+
+Dokładny koszt dowolnego przedmiotu, ze zwojem od wybranego poziomu, policzy <Link to="upgrading">kalkulator ulepszania</Link>.
 
 ## Porażka
 
@@ -31,32 +37,17 @@ Nieudana próba cofa przedmiot o jeden poziom: z +6 robi się +5. Przedmiot nie 
 
 Niższe poziomy kosztują <Item id="essence_dust" />, średnie <Item id="essence_shard" />, a najwyższe <Item id="essence_crystal" />. Przedmioty legendarne i mityczne na najwyższych poziomach potrzebują jeszcze <Item id="legend_core" />. Esencje dostajesz z rozbijania przedmiotów, z zadań i zleceń (zobacz <Link to="crafting" hash="dismantle">Rzemiosło</Link>).
 
-## Przemiana premii
+## Przemiana premii i zmiana efektu
 
-W zakładce „Przemiana” u kowala losujesz od nowa jedną dodatkową premię przedmiotu (broni, zbroi albo biżuterii, od Unikatu po Mityczny). Wybierasz linię, a kowal pokazuje, co może wyjść: każdą statystykę z puli przedmiotu z szansą i zakresem wartości. Może wyjść inna statystyka albo ta sama z nową wartością, nigdy taka, którą przedmiot już ma w innej linii.
+U kowala poprawisz też to, co przedmiot wylosował. Obie usługi kosztują złoto, <Item id="essence_dust" /> i jeden kamień.
 
-- Pierwsza przemiana zamyka wybór: odtąd na tym przedmiocie przemieniasz tylko tę linię, pozostałe zostają na zawsze.
-- Nie podlegają przemianie statystyki bazy, cecha broni, efekty legendarne i mityczne ani premie nazwanych przedmiotów z bossów.
-- Próba kosztuje złoto i trochę <Item id="essence_dust" />. Każda kolejna próba na tym samym przedmiocie jest droższa o <Stat path="upgrade.reroll.growth" format="frac" />, najwyżej <Stat path="upgrade.reroll.growthCap" format="x" /> pierwszej. Na przykład Heroiczny przedmiot na poziomie <Stat path="upgrade.reroll.levels.1" />: pierwsza próba <Stat path="upgrade.reroll.costs.45.heroic.0.gold" format="gold" />, dziesiąta <Stat path="upgrade.reroll.costs.45.heroic.2.gold" format="gold" />.
-- Licznik prób i zamknięta linia idą z przedmiotem przy handlu: kupujący płaci dalej tyle, ile poprzedni właściciel.
-- Każda próba bierze też jeden <Item id="reroll_stone" />: płacisz złoto, esencję i kamień naraz, nigdy jedno zamiast drugiego. Kamienie za darmo: sklep Areny (<Stat path="arena.shop[reroll_stone].tokens" /> Żetonów, <Stat path="arena.shop[reroll_stone].weekly" /> na tydzień), Skrzynia dnia na najwyższym poziomie i rzadko Elity II. Sprzedaje je też sklep premium, do <Stat path="premium.shop.4.dailyLimit" /> dziennie.
-- <Item id="transmute_scroll" /> ze sklepu premium przelosowuje u kowala naraz wszystkie zwykłe linie premii przedmiotu, także na przedmiocie z zamkniętą linią. Pule i wartości są takie jak przy zdobyciu przedmiotu. Kosztuje <Stat path="upgrade.reroll.allGoldMul" format="x" /> złota jednej przemiany, bez esencji, i liczy się jako jedna przemiana. Można go kupić raz dziennie.
+- **Przemiana** losuje od nowa jedną premię, od Unikatu po Mityczny. Pierwsza próba zamyka wybór: potem na tym przedmiocie zmienisz już tylko tę linię. Każda następna próba jest droższa o <Stat path="upgrade.reroll.growth" format="frac" />, najwyżej <Stat path="upgrade.reroll.growthCap" format="x" /> pierwszej.
+- **Zmiana efektu** losuje nowy efekt umiejętności przedmiotu Legendarnego albo Mitycznego. Cena nie rośnie.
+- **Bez zmian** zostają statystyki bazy, cecha broni oraz premie i efekty nazwanych przedmiotów z bossów.
 
-## Zmiana efektu
+**Skąd kamienie:** sklep Areny ma <Item id="reroll_stone" /> za <Stat path="arena.shop[reroll_stone].tokens" /> Żetonów (<Stat path="arena.shop[reroll_stone].weekly" /> na tydzień) i <Item id="effect_stone" /> za <Stat path="arena.shop[effect_stone].tokens" /> (<Stat path="arena.shop[effect_stone].weekly" /> na tydzień). Kamień Przemiany daje też Skrzynia dnia na najwyższym poziomie i rzadko Elita II. Oba sprzedaje sklep premium, do <Stat path="premium.shop.4.dailyLimit" /> dziennie.
 
-W zakładce „Efekt” u kowala zmieniasz jeden efekt umiejętności przedmiotu Legendarnego albo Mitycznego. Nowy efekt jest tej samej rangi (legendarny zostaje legendarnym, mityczny mitycznym) i pochodzi z tej samej puli co przy zdobyciu przedmiotu: klasa, żywioł broni maga i pula broni. Nigdy nie wyjdzie efekt, który przedmiot już ma. Każdy możliwy efekt ma tę samą szansę.
-
-- Zmiana kosztuje złoto (tyle samo za każdą zmianę, koszt nie rośnie), <Item id="essence_dust" /> (Legendarny <Stat path="upgrade.reroll.effectEssence.legendary.n" />, Mityczny <Stat path="upgrade.reroll.effectEssence.mythic.n" />) i jeden <Item id="effect_stone" />, wszystko naraz.
-- Kamień za darmo daje sklep Areny (<Stat path="arena.shop[effect_stone].tokens" /> Żetonów, <Stat path="arena.shop[effect_stone].weekly" /> na tydzień). Sprzedaje go też sklep premium, do <Stat path="premium.shop.5.dailyLimit" /> dziennie.
-- Efektów nazwanych przedmiotów z bossów nie da się zmienić.
-
-## Prosty plan
-
-- Na niskich poziomach szansa jest wysoka, a spadek kosztuje mało: ulepszaj bez zwoju, mniej więcej do +4.
-- Wyżej każda porażka zabiera drogi krok. Porównaj w tabeli średnią liczbę prób bez zwoju i ze zwojem: od tego miejsca zwój oszczędza złoto i esencje.
-- Ostatnie poziomy rób na przedmiocie, który zostanie z tobą na długo.
-
-Dokładny koszt dowolnego przedmiotu, ze zwojem od wybranego poziomu, policzy <Link to="upgrading">kalkulator ulepszania</Link>.
+<Item id="transmute_scroll" /> ze sklepu premium losuje od nowa wszystkie zwykłe premie naraz, także przy zamkniętej linii. Kosztuje <Stat path="upgrade.reroll.allGoldMul" format="x" /> złota jednej przemiany.
 
 ## Co dalej
 

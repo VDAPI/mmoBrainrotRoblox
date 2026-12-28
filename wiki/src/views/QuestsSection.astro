@@ -447,7 +447,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   @media (max-width: 767px) { .rewards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .reward--item, .reward--choice { grid-column: 1 / -1; } }
   .reward--item { flex-direction: row; align-items: center; gap: 12px; }
   .reward--item .iname { font-weight: 800; }
-  .reward--item .iname a { color: inherit; }
+  .reward--item .iname a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .reward--choice { grid-column: 1 / -1; }
   .n { color: var(--vw-text-muted); font-weight: 400; }
   .tip { display: none; position: absolute; z-index: 20; left: 0; top: calc(100% + 6px); width: 340px; }

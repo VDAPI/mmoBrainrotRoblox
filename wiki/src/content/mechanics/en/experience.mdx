@@ -3,14 +3,14 @@ title: Experience
 description: "How much EXP each level needs, what monsters give, how the level gap changes the reward and what gives extra experience."
 key: experience
 order: 3
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Levels, Monsters]
 ---
 
 <Callout kind="tip" title="In short">
-- Monsters close to your level give the most EXP. Much weaker ones give a fraction of the reward.
-- In a party everyone gets more than a plain split would give, and different classes add their own bonus.
-- Quests and daily contracts give EXP on top of fighting.
+- A monster up to <Stat path="progression.levelDiffRules.freeDiff" /> levels below you gives full EXP. Every level further down costs <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" />.
+- A stronger one gives <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> more per level, at most <Stat path="progression.levelDiffRules.maxBonus" format="frac" />.
+- In a party everyone gets more than an even split, and different classes add a bonus.
 </Callout>
 
 ## The level curve
@@ -29,11 +29,11 @@ A monster's EXP depends on its level and rank. Elites give <Stat path="mechanics
 
 ## Level gap
 
-Fight monsters close to your level. When a monster is more than <Stat path="progression.levelDiffRules.freeDiff" /> levels below you, every further level costs <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> of the reward, down to <Stat path="progression.levelDiffRules.minMultiplier" format="frac" />. A stronger monster gives a bonus of <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> per level, at most <Stat path="progression.levelDiffRules.maxBonus" format="frac" />. Dungeon bosses are the exception: a player below the level of the boss quest does not get the full bonus, only the share of their own level that a player at the boss quest level gets for that boss.
+Fight monsters close to your level. When a monster is more than <Stat path="progression.levelDiffRules.freeDiff" /> levels below you, every further level costs <Stat path="progression.levelDiffRules.penaltyPerLevel" format="frac" /> of the reward, down to <Stat path="progression.levelDiffRules.minMultiplier" format="frac" />. A stronger monster gives a bonus of <Stat path="progression.levelDiffRules.bonusPerLevel" format="frac" /> per level, at most <Stat path="progression.levelDiffRules.maxBonus" format="frac" />. For a dungeon boss far above your level the bonus is smaller.
 
 <ExpDiffChart />
 
-The colour of the level above a monster tells you whether it is worth fighting:
+The bars wear the colours the game gives the level above a monster:
 
 <LevelBandStrip />
 

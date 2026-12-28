@@ -3,27 +3,27 @@ title: Wydarzenia świata
 description: "Inwazje i Wędrowny czempion: kiedy i gdzie się zaczynają, jak liczy się udział i jaką nagrodę dostają uczestnicy."
 key: worldEvents
 order: 12
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Wydarzenia, Potwory, Nagrody]
 ---
 
 <EventClock />
 
 <Callout kind="tip" title="W skrócie">
-- Inwazja to obóz potworów, które pojawiają się falami, z dowódcą na końcu. Czempion to jedna potężna Elita II w drodze przez krainę.
-- Nagrodę dostaje każdy, kto naprawdę pomógł, także uzdrowiciel i obrońca.
-- Zwycięstwo daje skrzynię z przedmiotem na twój poziom. Wydarzenie dobiera łowisko do poziomu graczy.
+- Inwazja i Czempion przychodzą co <Stat path="mechanics.worldEvents.intervalMin" mul={1 / 60} /> godziny i trwają do <Stat path="mechanics.worldEvents.kinds[invasion].durationMin" /> min.
+- Inwazja to obóz potworów z dowódcą na końcu. Czempion to jedna potężna Elita II w drodze przez krainę.
+- Zwycięstwo daje każdemu, kto pomógł, skrzynię z przedmiotem na jego poziom. Uzdrowicielom też.
 </Callout>
 
 ## Kiedy i gdzie
 
 Pory są te same na każdym serwerze. Najbliższe terminy pokazuje też panel „Odliczanie” w grze. Termin, w którym wypada boss świata albo Krwawy Księżyc, przepada.
 
-Wydarzenie wybiera jedną z czterech krain: Szepczące Łąki, Mroczny Bór, Spalone Pustkowia albo Lodowe Szczyty. Im więcej tam graczy, tym większa szansa. Gdy wydarzenie jest blisko twojego poziomu, <Stat path="mechanics.worldEvents.warnMin" /> minut przed startem widzisz baner z nazwą łowiska, a przycisk „Idź do” prowadzi na miejsce.
+Wydarzenie wybiera jedną z czterech krain: Szepczące Łąki, Mroczny Bór, Spalone Pustkowia albo Lodowe Szczyty. Im więcej tam graczy, tym większa szansa. Gdy wydarzenie jest blisko twojego poziomu, <Stat path="mechanics.worldEvents.warnMin" /> minut przed startem widzisz baner z nazwą expowiska, a przycisk „Idź do” prowadzi na miejsce.
 
 ## Inwazja
 
-Na środku łowiska otwiera się wyrwa, a wokół niej staje obóz najeźdźców w świecącym kręgu. Inwazja ma <Stat path="mechanics.worldEvents.kinds[invasion].waves" /> faz i trwa do <Stat path="mechanics.worldEvents.kinds[invasion].durationMin" /> minut.
+Na środku expowiska otwiera się wyrwa, a wokół niej staje obóz najeźdźców w świecącym kręgu. Inwazja ma <Stat path="mechanics.worldEvents.kinds[invasion].waves" /> faz i trwa do <Stat path="mechanics.worldEvents.kinds[invasion].durationMin" /> minut.
 
 - Potwory są trochę silniejsze od zwykłych, ale dają więcej doświadczenia. Im więcej graczy w kręgu, tym więcej potworów.
 - Faza kończy się po czasie albo gdy pokonacie dość potworów. W późniejszych fazach jest więcej Elit, a w przedostatniej wchodzi Elita II.
@@ -49,7 +49,7 @@ Pojawiają się w całym kręgu i w nim zostają. Atakują każdego, kto wejdzie
 
 <Pic src="/img/mobs/frostGiant.webp" alt="Mroźny Olbrzym" side />
 
-Potężna Elita II odwiedza po kolei kilka łowisk krainy. W każdym chwilę odpoczywa, a po walce idzie dalej. Zostaje <Stat path="mechanics.worldEvents.kinds[champion].durationMin" /> minut, a jeśli nikt jej nie zatrzyma, odchodzi. Im więcej graczy jest przy niej na początku, tym jest silniejsza.
+Potężna Elita II odwiedza po kolei kilka expowisk krainy. W każdym chwilę odpoczywa, a po walce idzie dalej. Zostaje <Stat path="mechanics.worldEvents.kinds[champion].durationMin" /> minut, a jeśli nikt jej nie zatrzyma, odchodzi. Im więcej graczy jest przy niej na początku, tym jest silniejsza.
 
 ## Udział i nagroda
 
@@ -57,7 +57,7 @@ Do udziału liczą się obrażenia, leczenie i tarcze dla graczy w pobliżu oraz
 
 - **Zwycięstwo:** doświadczenie, złoto i skrzynia z jednym przedmiotem na twój poziom, Unikatowym, Heroicznym albo rzadko Legendarnym.
 - **Koniec czasu:** <Stat path="mechanics.worldEvents.failPct" format="pct" /> doświadczenia i złota, bez skrzyni.
-- **Zawsze:** zwykłe nagrody i łup z potworów, a ich zabicia liczą się do zadań na tym łowisku.
+- **Zawsze:** zwykłe nagrody i łup z potworów, a ich zabicia liczą się do zadań na tym expowisku.
 
 <More title="Kto nie dostanie nagrody">
 

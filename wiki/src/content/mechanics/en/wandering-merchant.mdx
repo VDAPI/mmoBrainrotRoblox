@@ -3,21 +3,27 @@ title: Wandering merchant
 description: "Radoslaw's caravan: when it arrives, where it stops, how long it stays, what is on the wagon and what it costs."
 key: wanderer
 order: 16
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Trading, Equipment, Cosmetics]
 ---
 
+<EventClock only="wanderer" />
+
 <Callout kind="tip" title="In short">
-- Radoslaw arrives every <Stat path="shops.wanderer.everyHours" /> hours and stays <Stat path="shops.wanderer.stayMin" /> min.
-- He stops in town or at a camp in one of the lands; the world map and the minimap show him as ⚖.
-- The goods are new on every visit and the same on every server. You pay with gold or Hunting Badges, never Robux or Dragon Shards.
+- Radoslaw arrives every <Stat path="shops.wanderer.everyHours" /> hours and stays <Stat path="shops.wanderer.stayMin" /> min, in town or at a camp in one of the lands. The map shows him as ⚖.
+- Gold buys Heroic equipment for your class, materials and supplies; Hunting Badges sometimes buy a Legendary.
+- The goods change on every visit. You never pay with Robux or Dragon Shards.
 </Callout>
 
 ## When
 
-The caravan arrives at fixed times, eight times a day. The times in UTC and in Polish time, winter and summer:
+The caravan arrives at fixed times, eight times a day.
+
+<More title="All hours">
 
 <WandererTable part="schedule" />
+
+</More>
 
 An announcement comes up <Stat path="shops.wanderer.warnMin.0" /> min before the arrival and on arrival. On the world map ⚖ shows the time to the arrival or departure; the minimap shows the mark, or an arrow on its edge when the merchant is off it.
 

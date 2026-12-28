@@ -509,8 +509,6 @@ button.sp-slot:hover { border-color: var(--vw-gold-dark); }
 .vw-chart .fill { fill: var(--vw-gold); opacity: .1; }
 .vw-chart .dot { fill: var(--vw-gold-bright); stroke: var(--vw-bg-sunken); stroke-width: 2; }
 .vw-chart .bar { fill: var(--vw-text-muted); }
-.vw-chart .bar--up { fill: var(--vw-success); }
-.vw-chart .bar--down { fill: var(--vw-danger); }
 @media (max-width: 767px) { .vw-chart { padding: 12px; } .vw-chart .tick, .vw-chart .region, .vw-chart .mark { font-size: 15px; } }
 .vw-chart figcaption { margin-top: 10px; }
 .vw-chart .is-tel { display: none; }

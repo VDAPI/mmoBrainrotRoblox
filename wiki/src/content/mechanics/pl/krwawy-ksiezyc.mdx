@@ -3,14 +3,17 @@ title: Krwawy Księżyc
 description: "Krwawy Księżyc dwa razy w tygodniu: czerwona strefa w otwartych regionach, częstsze Elity, punkty, ranking regionu i nagrody."
 key: bloodMoon
 order: 17
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Wydarzenia, PvP]
 ---
 
+<EventClock only="bloodMoon" />
+
 <Callout kind="tip" title="W skrócie">
-- Trzy regiony stają się czerwoną strefą, o tych samych porach na każdym serwerze.
-- Punkty dostajesz za pokonanych graczy i za Elity. Śmierć ich nie odbiera.
-- Nagrody przychodzą pocztą po końcu, także za sam udział.
+- **Kiedy:** <When event="bloodMoon" /> czasu polskiego, przez <Stat path="arena.bloodMoon.durationMin" /> min.
+- **Gdzie:** Mroczny Bór, Spalone Pustkowia i Lodowe Szczyty. PvP jest tam włączone dla wszystkich.
+- **Punkty:** gracz <Stat path="arena.bloodMoon.points.player" />, Elita II <Stat path="arena.bloodMoon.points.elite2" />, Elita <Stat path="arena.bloodMoon.points.elite" />. Śmierć ich nie odbiera.
+- Od <Stat path="arena.bloodMoon.minPoints" /> punktów nagroda przychodzi pocztą.
 </Callout>
 
 ## Kiedy

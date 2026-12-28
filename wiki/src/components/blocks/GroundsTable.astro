@@ -70,6 +70,7 @@ const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
   .elite :global(.vw-ref > :not(a)) { display: none; } /* the column already says Elite */
   @media (max-width: 767px) {
     td { text-align: left !important; }
-    td:not([style]), .full { grid-column: 1 / -1; }
+    td:not([style])::before { display: block; }
+    .full { grid-column: 1 / -1; }
   }
 </style>
