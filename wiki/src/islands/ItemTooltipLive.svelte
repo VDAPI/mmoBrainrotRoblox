@@ -13,7 +13,7 @@
     lang: Lang;
     initial: ItemState;
     tooltip: TooltipLabels;
-    labels: Record<"bind" | "id" | "bonuses" | "effects" | "bonusesFixed" | "random" | "value" | "shop" | "ilvl" | "noSell" | "modelCommon" | "modelMythic", string>;
+    labels: Record<"bind" | "id" | "bonuses" | "effects" | "bonusesFixed" | "random" | "value" | "shop" | "ilvl" | "noSell" | "gold" | "modelCommon" | "modelMythic", string>;
     pics: { common: string; mythic: string | null } | null;
     shopPrice: number | null;
   }
@@ -37,6 +37,9 @@
     const tip = buildTooltip(detail, { rarity: state.rarity, upgrade: state.up, lang, element: state.element ?? undefined }, tooltip);
     return detail.equipment ? tip : { ...tip, flavor: undefined };
   });
+  // an item without stats: on a phone the picture and its value are enough
+  const plain = $derived(!detail.equipment && !data.bind);
+  const worth = $derived(detail.noSell ? undefined : detail.value[state.rarity]?.[0]);
   const rarity = $derived(detail.rarities.find((r) => r.key === data.rarity));
   // the fixed skill effects of one class (an item for several classes gives each its own)
   const fixedEffects = $derived.by(() => {
@@ -54,7 +57,7 @@
   const mythicPic = $derived(data.rarity === "mythic" && pics?.mythic ? pics.mythic : null);
 </script>
 
-<div class="live" style={`--c: var(--vw-r-${data.rarity}); --g: var(--vw-glow-${data.rarity});`}>
+<div class="live" class:plain style={`--c: var(--vw-r-${data.rarity}); --g: var(--vw-glow-${data.rarity});`}>
   {#if pics}
     <figure class="model">
       <img src={mythicPic ?? pics.common} alt={data.name} width="400" height="400" decoding="async" />
@@ -70,7 +73,8 @@
     <div class="idrow"><dt>{labels.id}</dt><dd class="mono">{detail.id}</dd></div>
     {#if bonusCount}<div><dt>{labels.bonuses}</dt><dd>{bonusCount}</dd></div>{/if}
     {#if detail.noSell}<div><dt>{labels.value}</dt><dd>{labels.noSell}</dd></div>{/if}
-    {#if shopPrice !== null}<div><dt>{labels.shop}</dt><dd>{formatNumber(shopPrice, lang)}</dd></div>{/if}
+    {#if plain && worth !== undefined}<div class="worth"><dt>{labels.value}</dt><dd>{formatNumber(worth, lang)} {labels.gold}</dd></div>{/if}
+    {#if shopPrice !== null}<div><dt>{labels.shop}</dt><dd>{formatNumber(shopPrice, lang)} {labels.gold}</dd></div>{/if}
     {#if detail.equipment && detail.tier !== undefined}<div><dt>{labels.ilvl}</dt><dd>{detail.tier}</dd></div>{/if}
   </dl>
 </div>
@@ -91,5 +95,6 @@
   .tech dd { margin: 0; font-weight: 800; text-align: right; }
   .mono { font-family: var(--vw-font-mono); font-weight: 500 !important; }
   .small { font-size: 13px; }
-  @media (max-width: 767px) { .stage { height: 236px; } .model img { max-height: 300px; } .tech .idrow, .tech:not(:has(> div:not(.idrow))) { display: none; } }
+  .worth { display: none !important; }
+  @media (max-width: 767px) { .plain > :global(.vw-tooltip) { display: none; } .plain .worth { display: flex !important; } .stage { height: 236px; } .model img { max-height: 300px; } .tech .idrow, .live:not(.plain) .tech:not(:has(> div:not(.idrow))) { display: none; } }
 </style>

@@ -132,6 +132,14 @@ export function armorNames(c: ClassInfo, lang: Lang): string[] {
     .map((key) => name(bases[key].name, lang));
 }
 
+/** The other armour pieces of a class: helmets, gloves and boots. */
+export function armorPieces(c: ClassInfo, lang: Lang): string[] {
+  const bases = load("items").bases;
+  return ["helmet", "gloves", "boots"].flatMap((slot) =>
+    Object.keys(bases).sort().filter((key) => bases[key].slot === slot && (bases[key].classes ?? []).includes(c.id)).map((key) => name(bases[key].name, lang)),
+  );
+}
+
 export interface GearRef {
   id: string;
   name: string;

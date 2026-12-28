@@ -135,14 +135,25 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
       sort: 2.4,
     });
   }
-  const nodes = load("gather").nodes;
+  const gather = load("gather");
+  const nodes = gather.nodes;
   for (const g of s.gathering) {
     const node = nodes.find((n) => n.id === g.node);
+    // where it grows: the maps by the number of nodes, then the caves
+    const maps = Object.entries(gather.placements)
+      .map(([map, list]) => ({ map, n: list.filter((p) => p.kind === g.node).length }))
+      .filter((x) => x.n > 0)
+      .sort((a, b) => b.n - a.n);
+    const inCaves = load("caves").caves.some((c) => c.ores.includes(g.node));
     out.push({
       kind: "gathering",
       title: node ? name(node.name, lang) : g.node,
-      href: sectionHref(lang, "crafting") ? `${sectionHref(lang, "crafting")}#gathering` : null,
-      line: `${t(lang, "item.src.gathering")} · ${g.min === g.max ? g.min : `${g.min}–${g.max}`}`,
+      href: maps[0] ? mapHref(lang, { m: maps[0].map }) : null,
+      line: [
+        [...maps.map((x) => name(getMap(x.map)?.name, lang)), inCaves ? t(lang, "item.src.caves") : ""].filter(Boolean).join(", "),
+        node?.tool ? name(getItem(node.tool)?.name, lang).toLowerCase() : "",
+        t(lang, "item.src.pieces", { n: g.min === g.max ? g.min : `${g.min}–${g.max}` }),
+      ].filter(Boolean).join(" · "),
       chance: formatChance(g.chance, lang),
       sort: 1 + g.chance,
       item: item.id,
@@ -153,7 +164,7 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
       kind: "fishing",
       title: spotName(f.spot, lang),
       href: sectionHref(lang, "crafting") ? `${sectionHref(lang, "crafting")}#fishing` : null,
-      line: t(lang, "item.src.fishing"),
+      line: t(lang, "item.src.fishing.fish"),
       chance: formatChance(f.chance, lang),
       sort: 1 + f.chance,
       item: item.id,

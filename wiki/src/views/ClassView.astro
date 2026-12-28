@@ -16,6 +16,7 @@ import { href, type Lang } from "../i18n/routes";
 import { artFor } from "../lib/art";
 import {
   armorNames,
+  armorPieces,
   baseName,
   directionCards,
   getClass,
@@ -48,9 +49,9 @@ const title = name(c.name, lang);
 const roles = roleParts(c, lang);
 const facts = [
   { k: t(lang, "class.resource"), v: resourceName(c, lang), sub: resourceLine(c, lang) },
-  { k: t(lang, "class.mainStats"), v: c.mainStats.map((s) => statName(s, lang)).join(", ") },
+  { k: t(lang, c.mainStats.length > 1 ? "class.mainStats" : "class.mainStat"), v: c.mainStats.map((s) => statName(s, lang)).join(", ") },
   { k: t(lang, "class.weapons"), v: c.weaponTypes.map((w) => baseName(w, lang)).join(", "), sub: c.offhandTypes.map((w) => baseName(w, lang)).join(", ") },
-  { k: t(lang, "class.armor"), v: armorNames(c, lang).join(", ") },
+  { k: t(lang, "class.armor"), v: armorNames(c, lang).join(", "), sub: armorPieces(c, lang).join(", ") },
 ];
 const startStats = ["str", "dex", "int", "vit"]
   .filter((s) => c.startStats[s] !== undefined)

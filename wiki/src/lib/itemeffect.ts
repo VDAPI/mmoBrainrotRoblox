@@ -28,6 +28,10 @@ export function itemEffect(item: Item, lang: Lang): string | null {
       const family = load("monsters").families[use.target ?? ""];
       return family ? t(lang, "item.effect.oil", { pct: formatNumber(file.oilValue, lang), family: name(family.name, lang), time: formatDuration(file.oilDuration, lang) }) : null;
     }
+    case "strange": {
+      const brew = load("cauldron").useful.find((x) => x.id === item.id);
+      return brew ? t(lang, "item.effect.timed", { list: name(brew.effect, lang).replace(/ %/g, "%"), time: formatDuration(brew.minutes * 60, lang) }) : null;
+    }
     default:
       return null;
   }
@@ -38,12 +42,12 @@ export function rodEffect(id: string, lang: Lang): string | null {
   const rod = load("fish").rods.find((r) => r.id === id);
   if (!rod) return null;
   const waters = ["fresh", "coastal", "deep", "lava", "ice"].filter((w) => rod.waters.includes(w)).map((w) => t(lang, `block.fish.water.${w}` as Key));
-  const fish = load("items").items.find((i) => i.id === rod.upgradeFish);
+  const pct = (n: number) => formatNumber(Math.round(Math.abs(n - 1) * 100), lang);
   return [
     t(lang, "item.effect.rodWaters", { list: waters.join(", ") }),
-    t(lang, "item.effect.rod", { zone: formatNumber(rod.base.zone, lang), bite: formatNumber(rod.base.bite, lang), find: formatChance(rod.base.find, lang), range: rod.range }),
-    t(lang, "item.effect.rodUpgrade", { max: rod.upgrades.length, n: rod.upgrades[0].n, fish: name(fish?.name, lang) }),
-  ].join(" ");
+    rod.base.zone > 1 ? t(lang, "item.effect.rodBetter", { zone: pct(rod.base.zone), bite: pct(rod.base.bite) }) : "",
+    t(lang, "item.effect.rod", { find: formatChance(rod.base.find, lang), range: rod.range }),
+  ].filter(Boolean).join(" ");
 }
 
 /** The description of an item for its page: a material's bare "A monster part." says less than what it is used for. */

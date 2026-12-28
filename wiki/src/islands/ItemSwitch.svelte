@@ -8,10 +8,12 @@
     detail: ItemDetail;
     lang: Lang;
     initial: ItemState;
-    labels: Record<"rarity" | "element", string>;
+    /** rarities nobody can get at this level */
+    missing: string[];
+    labels: Record<"rarity" | "element" | "missing", string>;
   }
 
-  let { detail, lang, initial, labels }: Props = $props();
+  let { detail, lang, initial, missing, labels }: Props = $props();
   let state = $state<ItemState>(initial);
   $effect(() => {
     startItemState(initial, { rarities: detail.rarities.map((r) => r.key), elements: (detail.elements ?? []).map((e) => e.id) });
@@ -41,6 +43,8 @@
           type="button"
           role="radio"
           class="vw-chip rchip"
+          class:is-missing={missing.includes(r.key)}
+          title={missing.includes(r.key) ? labels.missing : undefined}
           style={`--rc: var(--vw-r-${r.key}); --rt: var(--vw-r-${r.key}-text)`}
           aria-checked={r.key === state.rarity}
           tabindex={r.key === state.rarity ? 0 : -1}
@@ -48,6 +52,7 @@
           onkeydown={(e) => keyNav(e, detail.rarities.length, rarityIndex, (n) => set({ rarity: detail.rarities[n].key }))}
         >{r.name[lang]}</button>
       {/each}
+      {#if missing.includes(state.rarity)}<span class="missing">{labels.missing}</span>{/if}
     </div>
   {/if}
   {#if detail.elements}
@@ -75,6 +80,8 @@
   .switch .vw-label { margin-right: 6px; }
   .rchip, .echip { min-height: 44px; color: var(--rt); border-color: color-mix(in srgb, var(--rc) 45%, var(--vw-border)); }
   .rchip[aria-checked="true"], .echip[aria-checked="true"] { background: color-mix(in srgb, var(--rc) 20%, var(--vw-panel)); border-color: var(--rc); color: var(--rt); font-weight: 800; }
+  .rchip.is-missing { border-style: dashed; color: var(--vw-text-muted); }
+  .missing { font-size: 14px; font-weight: 700; color: var(--vw-warning); }
   /* S44: the tinted chip of a light colour is too pale for coloured text: dark text in the light theme */
   :global([data-theme="light"]) .rchip[aria-checked="true"] { color: var(--vw-text); }
   @media (max-width: 767px) { .switch { gap: 6px; } .switch .vw-label { flex-basis: 100%; } .switch .vw-chip { padding-left: 10px; padding-right: 10px; } }

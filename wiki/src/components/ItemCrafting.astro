@@ -41,10 +41,14 @@ const alchemyResults = [...Map.groupBy(alchemy, (a) => name(getItem(a.result)?.n
   icon: materialRef(list[0].result),
   links: list.map((a) => ({ text: list.length > 1 ? rarityText(materialRef(a.result).rarity ?? "common") : title, href: sectionHref(lang, "items", a.result) })),
 }));
+// the fish a rod is upgraded with, both ways
+const rods = load("fish").rods;
+const rod = rods.find((r) => r.id === id);
+const upgradedRods = rods.filter((r) => r.upgradeFish === id);
 const ref = (rid: string) => materialRef(rid);
 ---
 <section>
-  <SectionTitle>{t(lang, d.equipment ? "item.craft" : "item.usedFor")}</SectionTitle>
+  <SectionTitle>{t(lang, d.equipment ? "item.craft" : rod ? "item.rodUpgrade" : "item.usedFor")}</SectionTitle>
   {(recipe || dismantle) && d.rarities.map(({ key, name: rarityName }) => {
     const own = recipeOf.get(key);
     const parts = dismantleOf[key];
@@ -81,7 +85,15 @@ const ref = (rid: string) => materialRef(rid);
       </div>
     );
   })}
-  {(isScroll || alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
+  {rod && (
+    <div class="box">
+      <p class="mats">
+        <span class="mat"><ItemIcon glyph={ref(rod.upgradeFish).glyph} color={ref(rod.upgradeFish).color} rarity={ref(rod.upgradeFish).rarity} size={28} src={ref(rod.upgradeFish).icon} /><a href={href(lang, "items", rod.upgradeFish)}>{name(ref(rod.upgradeFish).name, lang)}</a> ×{rod.upgrades[0].n}</span>
+      </p>
+      <p class="note">{t(lang, "item.effect.rodUpgrade", { max: rod.upgrades.length, from: formatNumber(rod.upgrades[0].gold, lang), to: formatNumber(rod.upgrades[rod.upgrades.length - 1].gold, lang) })}</p>
+    </div>
+  )}
+  {(isScroll || upgradedRods.length > 0 || alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
     <div class="box">
       {d.equipment && <h3 class="vw-label">{t(lang, "item.usedFor")}</h3>}
       <ul class="used">
@@ -94,6 +106,9 @@ const ref = (rid: string) => materialRef(rid);
               {" "}<span class="muted">({t(lang, "item.src.alchemy")})</span>
             </span>
           </li>
+        ))}
+        {upgradedRods.map((r) => (
+          <li><ItemIcon glyph={ref(r.id).glyph} color={ref(r.id).color} rarity={ref(r.id).rarity} size={28} src={ref(r.id).icon} /><span><a href={href(lang, "items", r.id)}>{name(ref(r.id).name, lang)}</a> <span class="muted">({t(lang, "item.note.upgrade")}, ×{r.upgrades[0].n})</span></span></li>
         ))}
         {usedUpgrade.length > 0 && <li>{t(lang, "item.usedUpgrade", { levels: usedUpgrade.map((u) => `+${u}`).join(", ") })}</li>}
         {isScroll && <li><a href={href(lang, "upgrading")}>{t(lang, "item.usedScroll")}</a></li>}
