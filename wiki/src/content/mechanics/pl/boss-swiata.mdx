@@ -19,13 +19,19 @@ tags: [Bossowie, Wydarzenia, Nagrody]
 
 <EventClock only="boss" />
 
-<Monster id="hrimvald" /> śpi w Kurhanie Praojca w krainie <Region id="frostpeak" />. Na <Stat path="bosses.world[hrimvald].schedule.warn.0" format="min" />, <Stat path="bosses.world[hrimvald].schedule.warn.1" format="min" /> i <Stat path="bosses.world[hrimvald].schedule.warn.2" format="min" /> przed startem cały serwer widzi czerwone ogłoszenie na czacie i na ekranie.
+- **Gdzie:** Kurhan Praojca, kamienny plac pod wschodnimi górami krainy <Region id="frostpeak" />.
+- **Jak długo:** do zabicia, najdłużej <Stat path="bosses.world[hrimvald].timeLimit" format="min" />. Możesz dołączyć w każdej chwili.
+- **PvP:** w kręgu walki wyłączone w czasie walki i chwilę po niej, w przedsionku zawsze.
 
-Od ostrzeżenia do końca walki na ekranie wisi linia z koroną: najpierw czas do przebudzenia, potem czas, który bossowi został. Dotknięcie tej linii otwiera mapę świata na karcie bossa, a przycisk „Idź do” wyznacza drogę. Na kwadrans przed walką pojawia się też „Dołącz do walki”: przenosi cię na serwer, na którym zbiera się najwięcej graczy. Działa od poziomu nagrody.
+<More title="Ostrzeżenia i „Dołącz do walki”">
 
-Kurhan to rozległy, kamienny plac u stóp wschodnich gór. Główna droga prowadzi przez przedsionek z ogniem. W przedsionku nigdy nie działa PvP, a w kręgu walki nie działa w czasie walki i chwilę po niej.
+- Na <Stat path="bosses.world[hrimvald].schedule.warn.0" format="min" />, <Stat path="bosses.world[hrimvald].schedule.warn.1" format="min" /> i <Stat path="bosses.world[hrimvald].schedule.warn.2" format="min" /> przed startem cały serwer widzi czerwone ogłoszenie.
+- Od poziomu <Stat path="bosses.world[hrimvald].minLevel" /> na każdej mapie widzisz też linię z koroną i czasem. Niższa postać widzi ją tylko na mapie bossa. Dotknij jej, a otworzy się mapa z przyciskiem „Idź do”.
+- Na kwadrans przed walką pojawia się „Dołącz do walki”: przenosi cię na serwer, na którym zbiera się najwięcej graczy. Działa od poziomu nagrody.
 
-Boss zostaje do zabicia, najdłużej <Stat path="bosses.world[hrimvald].timeLimit" format="min" />. Możesz dołączyć w każdej chwili. Gdy w kręgu przez chwilę nie ma nikogo, Hrimvald zaczyna się leczyć, więc nie zostawiajcie go samego.
+</More>
+
+Gdy w kręgu przez chwilę nie ma nikogo, Hrimvald zaczyna się leczyć, więc nie zostawiajcie go samego.
 
 ## Walka
 
@@ -37,9 +43,10 @@ Przed większością jego ciosów się ucieka, a trzy wymagają współpracy ca�
 
 Przed większością jego ciosów się ucieka:
 
+- **Pięść Praojca** uderza stożkiem przed olbrzymem. Odejdź w bok.
 - **Głaz** leci łukiem na jednego gracza; jego cień i krąg na ziemi pokazują, gdzie spadnie.
 - **Fala lodowych kolców** biegnie po ziemi w trzech pasach. Stań między nimi.
-- **Bryły lodu** spadają na kilku graczy naraz, każda na swój krąg, a po chwili druga fala sypie się po całym placu.
+- **Bryły lodu** (od drugiej fazy) spadają na kilku graczy naraz, każda na swój krąg, a po chwili druga fala sypie się po całym placu.
 - **Tupnięcie** rozpycha po ziemi dwa niskie pierścienie: przeskocz oba. Drugi jest słabszy, ale dobiega aż do strzelców.
 - **Deszcz odłamków** sypie małymi soplami na całe pole, każdy z własnym kręgiem.
 - **Mroźny oddech** to stożek, który obraca się przed olbrzymem. Wyjdź za jego plecy albo ucieknij przed nim w bok.
@@ -79,8 +86,8 @@ Lepszy łup to szansa na Legendę i Mityka. Między tymi progami nagroda rośnie
 
 Za pokonanie Hrimvalda dostajesz:
 
-- **Doświadczenie:** <Stat path="bosses.world[hrimvald].reward.expKills" format="x" /> tyle co za zwykłego potwora twojego poziomu.
-- **Złoto:** <Stat path="bosses.world[hrimvald].reward.goldKills" format="x" /> tyle co za zwykłego potwora twojego poziomu.
+- **Doświadczenie:** <Stat path="bosses.world[hrimvald].reward.expKills" /> razy tyle, co za zwykłego potwora twojego poziomu.
+- **Złoto:** <Stat path="bosses.world[hrimvald].reward.goldKills" /> razy tyle, co za zwykłego potwora twojego poziomu.
 - **Jeden przedmiot** Heroiczny, Legendarny albo Mityczny i materiały. Pełne tabele są na <Link to="bosses" id="hrimvald">stronie bossa</Link>.
 
 Jeśli Hrimvald odejdzie niepokonany, ale doszliście co najmniej do drugiej fazy, dostajesz część doświadczenia i złota, bez przedmiotu. Im dalsza faza, tym większa część.
@@ -91,7 +98,7 @@ Każda klasa może zdobyć z Hrimvalda dwa jego Mityczne przedmioty: broń i jes
 
 Na niższym poziomie, niż ma sam przedmiot, dostajesz w jego miejsce Pieczęć Hrimvalda. Zamienisz ją na przedmiot, gdy dorośniesz do jego poziomu.
 
-Szansa to <Stat path="bosses.world[hrimvald].reward.named.chance" format="frac" /> razy mnożnik wkładu. Każda nagrodzona walka bez przedmiotu Hrimvalda podnosi ją o <Stat path="bosses.world[hrimvald].reward.named.step" format="frac" />, a po <Stat path="bosses.world[hrimvald].reward.named.pityAt" /> takich walkach przedmiot jest pewny. Przy średnim wkładzie wypada mniej więcej raz na <Stat path="bosses.world[hrimvald].reward.named.expectedFights" /> walk.
+Szansa to <Stat path="bosses.world[hrimvald].reward.named.chance" format="frac" /> razy mnożnik wkładu. Każda nagrodzona walka bez przedmiotu Hrimvalda podnosi ją o <Stat path="bosses.world[hrimvald].reward.named.step" format="frac" />, a po <Stat path="bosses.world[hrimvald].reward.named.pityAt" /> takich walkach przedmiot jest pewny. Przy średnim wkładzie wypada raz na około <Stat path="bosses.world[hrimvald].reward.named.expectedFights" decimals={0} /> walk.
 
 <More title="Gdy cię zabraknie">
 

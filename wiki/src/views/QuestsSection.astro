@@ -146,7 +146,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
             <a class="boss mobile" href={sectionHref(lang, "bosses", bossGoal.boss) ?? undefined}><MonsterImage id={bossGoal.boss} kind="boss" stage="portrait" alt={bossName(bossGoal.boss)} /></a>
           )}
 
-          <section aria-labelledby="goals">
+          <section class="goals-box" aria-labelledby="goals">
             <SectionTitle id="goals">{t(lang, "quests.objectives")}</SectionTitle>
             <ul class="goals">
               {q.objectives.map((o) => {
@@ -494,14 +494,15 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   }
   @media (max-width: 767px) {
     .page { padding-top: 16px; }
-    /* the facts (who gives it, who takes it) stand right under the badges */
+    /* the goals stand right under the badges, then who gives it and who takes it */
     .layout { display: flex; flex-direction: column; align-items: stretch; gap: 28px; }
     .side, .main { display: contents; }
     .kicker, .title, .badges { order: 1; }
-    .facts { order: 2; }
+    .facts { order: 3; }
     .facts .dup { display: none; }
-    .main > .boss { order: 3; max-width: 220px; }
-    .main > section, .main > .mini, .chain { order: 4; }
+    .main > .goals-box { order: 2; }
+    .main > .boss { order: 4; max-width: 220px; }
+    .main > section, .main > .mini, .chain { order: 5; }
     .bossq tr { grid-template-columns: 72px minmax(0, 1fr); }
     .bossq th, .bossq td:last-child { grid-column: 1 / -1; }
     .kicker { margin-bottom: -20px; }

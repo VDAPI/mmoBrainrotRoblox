@@ -7,6 +7,7 @@ import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
 import { name, t } from "../../lib/i18n";
+import { getMapInfo } from "../../lib/world";
 interface Props {
   part: "party" | "wilds";
 }
@@ -14,6 +15,13 @@ const { part } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const file = load("grounds");
 const n = (v: number) => formatNumber(v, lang);
+// the herds in folds by region (r11): a phone had one long list of cards
+const herds: { map: string; list: typeof file.wilds }[] = [];
+for (const w of file.wilds) {
+  const group = herds.find((g) => g.map === w.map);
+  if (group) group.list.push(w);
+  else herds.push({ map: w.map, list: [w] });
+}
 const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
 ---
 {part === "party" && (
@@ -37,23 +45,27 @@ const mapOf = new Map(load("areas").areas.map((a) => [a.id, a.map]));
     </table>
   </div>
 )}
-{part === "wilds" && (
-  <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--wrap">
-    <caption class="vw-sr">{t(lang, "block.ground.wilds")}</caption>
-    <thead><tr><th scope="col">{t(lang, "block.ground.place")}</th><th scope="col" style="text-align: right">{t(lang, "block.ground.levels")}</th><th scope="col" style="text-align: right">{t(lang, "block.ground.herds")}</th><th scope="col">{t(lang, "block.ground.kinds")}</th></tr></thead>
-    <tbody>
-      {file.wilds.map((w) => (
-        <tr>
-          <th scope="row"><Region id={w.map} plain />{w.land && <span class="sub">{name(w.land, lang)}</span>}</th>
-          <td data-label={t(lang, "block.ground.levels")} style="text-align: right">{n(w.levelMin)}–{n(w.levelMax)}</td>
-          <td data-label={t(lang, "block.ground.herds")} style="text-align: right">{n(w.herds)}</td>
-          <td class="full" data-label={t(lang, "block.ground.kinds")}>{w.kinds.map((k, i) => <>{i > 0 && ", "}<Monster id={k} /></>)}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table></div>
-)}
+{part === "wilds" && herds.map((g) => (
+  <details class="vw-fold">
+    <summary>{name(getMapInfo(g.map)!.name, lang)} <span class="meta">{t(lang, "levelRange", { min: Math.min(...g.list.map((w) => w.levelMin)), max: Math.max(...g.list.map((w) => w.levelMax)) })}</span></summary>
+    <div class="vw-scroll" tabindex="0"><table class="vw-table vw-table--plain vw-table--wrap">
+      <caption class="vw-sr">{t(lang, "block.ground.wilds")}</caption>
+      <thead><tr><th scope="col">{t(lang, "block.ground.place")}</th><th scope="col" style="text-align: right">{t(lang, "block.ground.levels")}</th><th scope="col" style="text-align: right">{t(lang, "block.ground.herds")}</th><th scope="col">{t(lang, "block.ground.kinds")}</th></tr></thead>
+      <tbody>
+        {g.list.map((w) => (
+          <tr>
+            <th scope="row">{w.land ? name(w.land, lang) : <Region id={w.map} plain />}</th>
+            <td data-label={t(lang, "block.ground.levels")} style="text-align: right">{n(w.levelMin)}–{n(w.levelMax)}</td>
+            <td data-label={t(lang, "block.ground.herds")} style="text-align: right">{n(w.herds)}</td>
+            <td class="full" data-label={t(lang, "block.ground.kinds")}>{w.kinds.map((k, i) => <>{i > 0 && ", "}<Monster id={k} /></>)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table></div>
+  </details>
+))}
 <style>
+  .vw-fold { margin-bottom: 8px; }
   .sub { display: block; font-weight: 400; font-size: 14px; color: var(--vw-text-muted); }
   .elite :global(.vw-ref > :not(a)) { display: none; } /* the column already says Elite */
   @media (max-width: 767px) {

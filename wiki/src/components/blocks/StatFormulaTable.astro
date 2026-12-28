@@ -16,6 +16,7 @@ for (const [k, v] of Object.entries(f)) if (typeof v === "number") args[k] = n(v
 args.physPct = n(f.physPerStat * 100);
 args.magPct = n(f.magPerInt * 100);
 args.atkPct = n(f.atkSpeedPerDex * 100);
+args.energyCombat = n(f.energyRegenBase * f.energyRegenCombatMul);
 // S54: above this level a DEX point gives less crit, speed and dodge (x dexLevel / character level)
 args.dexLevel = n(load("mechanics").dexRatingLevel as number);
 const rows = ["maxHp", "maxMana", "maxEnergy", "physAtk", "magAtk", "critChance", "critDmg", "atkSpeed", "armor", "mres", "dodge", "hpRegen", "hpRegenCombat", "manaRegen", "energyRegen", "energyRegenCombat"];
