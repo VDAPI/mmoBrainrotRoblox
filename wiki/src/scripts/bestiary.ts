@@ -105,7 +105,7 @@ function init(page: HTMLElement, cfg: Config) {
     $("[data-range]")!.textContent = found.length ? fill(cfg.text.range, { from: from + 1, to, total: found.length }) : "";
     const more = $<HTMLButtonElement>("[data-more]")!;
     more.hidden = !mobile.matches || to >= found.length;
-    more.textContent = fill(cfg.text.more, { n: Math.min(per, found.length - to) });
+    more.textContent = fill(cfg.text.more, { n: Math.min(per, found.length - to), shown: to, total: found.length });
     pager(pageNo, mobile.matches ? 1 : pages);
     controls();
     const url = `${location.pathname}${serializeFilters({ ...state, page: pageNo })}${location.hash}`;

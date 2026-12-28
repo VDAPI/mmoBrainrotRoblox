@@ -196,7 +196,7 @@ function mechanics(phase: number): Mech[] {
   .mname { display: block; font-size: 17px; font-weight: 800; color: var(--vw-text); }
   .mtext { margin: 4px 0 0; font-size: 15px; color: var(--vw-text-soft); line-height: 1.45; }
   .mtext :global(p) { margin: 0; }
-  .mark-icon { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 1px solid var(--c); color: var(--c); font-size: 22px; background: #14161B; }
+  .mark-icon { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 1px solid var(--c); color: color-mix(in srgb, var(--c) 55%, #fff); font: 800 30px/1 var(--vw-font-ui); background: #14161B; }
   @media (max-width: 1023px) {
     .boss { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
     .picture { aspect-ratio: auto; height: 300px; }

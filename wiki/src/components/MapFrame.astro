@@ -32,7 +32,7 @@ const kd = box.w / 780;
 const html = inlineMap(svg, { label });
 ---
 <div class="wrap">
-<div class={`vw-mapframe vw-mapframe--${zone} frame`} data-mapframe data-lod="2" data-w={box.w} style={`--kd:${Math.round(kd * 100) / 100}; aspect-ratio:${box.w} / ${box.h}`} data-pagefind-ignore>
+<div class={`vw-mapframe vw-mapframe--${zone} frame`} data-mapframe data-lod="2" style={`--kd:${Math.round(kd * 100) / 100}; aspect-ratio:${box.w} / ${box.h}`} data-pagefind-ignore>
   <Fragment set:html={html} />
   <ul class="legend" aria-label={t(lang, "map.legend")}>
     {legend.map((l) => <li><span class={`mark ${l.cls}`} aria-hidden="true"></span>{l.label}</li>)}
@@ -44,74 +44,25 @@ const html = inlineMap(svg, { label });
 </div>
 
 <script>
+  import { arrangeNames } from "../scripts/maplabels";
+
   for (const frame of document.querySelectorAll<HTMLElement>("[data-mapframe]")) {
     const svg = frame.querySelector("svg")!;
-    // Markers keep their size on screen, and labels that would lie on each other or on a cave step aside (up to three
-    // lines); on a narrow map the names lose their level line first.
-    const labels = [...svg.querySelectorAll<SVGGElement>(".m-al .k")];
+    // Markers keep their size on screen; the names step off the signs and each other (scripts/maplabels.ts), and on a
+    // narrow map they lose their level line first.
+    const vb = svg.viewBox.baseVal;
+    const legend = frame.querySelector<HTMLElement>(".legend")!;
     const place = () => {
       const w = frame.clientWidth;
       if (w === 0) return;
-      frame.style.setProperty("--k", String(Number(frame.dataset.w) / w));
-      const small = w < 560;
-      frame.toggleAttribute("data-small", small);
-      labels.forEach((l) => l.style.removeProperty("transform"));
-      type Box = { l: number; r: number; t: number; b: number };
-      const box = (e: Element, pad = 0): Box => {
-        const r = e.getBoundingClientRect();
-        return { l: r.left - pad, r: r.right + pad, t: r.top - pad, b: r.bottom + pad };
-      };
-      const f = box(frame);
-      const taken: Box[] = [...svg.querySelectorAll(`${small ? ".m-cave .m-shape" : ".m-cave .k"}, .m-gate .m-shape, .m-portal .m-shape, .m-elite .m-shape, .m-elite2 .m-shape, .m-npc .m-shape`)].map((e) => box(e));
-      const meets = (a: Box) => taken.reduce((n, b) => n + Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)), 0);
-      const widen = (b: Box): Box => ({ ...b, l: b.l - 5, r: b.r + 5 });
-      const step = small ? 13 : 16;
-      const boxes = labels.map((l) => ({ l, b: widen(box(l)) })).sort((a, b) => a.b.t - b.b.t);
-      for (const { l, b } of boxes) {
-        const side = b.l < f.l + 4 ? f.l + 4 - b.l : b.r > f.r - 4 ? f.r - 4 - b.r : 0;
-        let best = { dy: 0, dx: side, cost: Infinity, at: b };
-        for (const dy of [0, -1, 1, -2, 2, -3, 3])
-          for (const dx of [0, -24, 24, -48, 48, -72, 72]) {
-            const at = { l: b.l + side + dx, r: b.r + side + dx, t: b.t + dy * step, b: b.b + dy * step };
-            const out = at.l < f.l + 2 || at.r > f.r - 2 || at.t < f.t + 2 || at.b > f.b - 2;
-            const cost = meets(at) * 10 + Math.abs(dy) * step + Math.abs(dx) + (out ? 1e4 : 0);
-            if (cost < best.cost) best = { dy: dy * step, dx: side + dx, cost, at };
-          }
-        taken.push(best.at);
-        if (best.dx || best.dy) l.style.transform = `scale(var(--k)) translate(${Math.round(best.dx)}px, ${Math.round(best.dy)}px)`;
-      }
+      const k = vb.width / w;
+      frame.style.setProperty("--k", String(k));
+      frame.toggleAttribute("data-small", w < 560);
+      arrangeNames(svg, k, { x: vb.x, y: vb.y, w: vb.width, h: vb.height }, legend.offsetWidth ? [{ l: legend.offsetLeft, r: legend.offsetLeft + legend.offsetWidth, t: legend.offsetTop, b: legend.offsetTop + legend.offsetHeight }] : []);
     };
-    // the names of caves, gates and bosses: inside the frame, above the marker when another name lies under it
-    const names = () => {
-      const f = frame.getBoundingClientRect();
-      // the markers of bosses, chambers and gates are drawn over the names: no name may lie under one
-      const signs = [...svg.querySelectorAll(".m-boss .m-shape, .m-dungeon .m-shape, .m-gate .m-shape, .m-cave .m-shape")].map((e) => e.getBoundingClientRect());
-      const taken: DOMRect[] = [];
-      for (const text of svg.querySelectorAll<SVGTextElement>(".mk .m-label")) {
-        text.style.removeProperty("transform");
-        const r = text.getBoundingClientRect();
-        if (r.width === 0) continue;
-        const dx = r.left < f.left + 4 ? f.left + 4 - r.left : r.right > f.right - 4 ? f.right - 4 - r.right : 0;
-        let at = new DOMRect(r.x + dx, r.y, r.width, r.height);
-        const meets = (a: DOMRect) => [...taken, ...signs].some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom);
-        let dy = 0;
-        for (const step of [0, 14, -36, 30, -52, 46]) {
-          dy = step;
-          at = new DOMRect(r.x + dx, r.y + step, r.width, r.height);
-          if (!meets(at)) break;
-        }
-        taken.push(at);
-        if (dx || dy) text.style.transform = `translate(${Math.round(dx)}px, ${dy}px)`;
-      }
-    };
-    const placeAll = () => {
-      place(); // sets the scale of the markers
-      names();
-      place(); // the areas again, round the names that moved
-    };
-    placeAll();
-    void document.fonts?.ready.then(placeAll);
-    new ResizeObserver(placeAll).observe(frame);
+    place();
+    void document.fonts?.ready.then(place);
+    new ResizeObserver(place).observe(frame);
     const data = frame.querySelector('script[type="application/json"]');
     const cards: Record<string, { title: string; line: string; href?: string | null }> = data ? JSON.parse(data.textContent || "{}") : {};
     const card = frame.querySelector<HTMLAnchorElement>("[data-card]")!;

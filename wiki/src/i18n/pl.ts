@@ -322,7 +322,7 @@ export const pl = {
   "bestiary.active": "Aktywne filtry:",
   "bestiary.remove": "Usuń filtr: {label}",
   "bestiary.range": "{from}–{to} z {total}",
-  "bestiary.more": "Pokaż więcej ({n})",
+  "bestiary.more": "Pokaż więcej ({shown} z {total})",
   "bestiary.none": "Nic nie znaleziono",
   "bestiary.noneText": "Żaden potwór nie pasuje do filtrów. Zmień je albo wyczyść.",
   "bestiary.filters": "Filtry",

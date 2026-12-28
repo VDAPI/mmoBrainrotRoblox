@@ -232,7 +232,7 @@ const title = name(map.name, lang);
   :global([data-theme="light"]) .profile { color: var(--vw-text); text-decoration: underline 2px var(--c); text-underline-offset: 4px; }
   .dia { width: 11px; height: 11px; transform: rotate(45deg); background: var(--vw-text-soft); justify-self: center; }
   .dia.red { background: var(--vw-zone-red); }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
   .card { display: grid; grid-template-columns: 16px 1fr; gap: 4px 10px; align-items: center; align-content: start; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
   .card > :not(.dia) { grid-column: 2; }
   .card:hover { text-decoration: none; border-color: var(--vw-gold-dark); }

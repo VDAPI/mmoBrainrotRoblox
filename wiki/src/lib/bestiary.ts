@@ -216,6 +216,7 @@ export function regionTree(lang: Lang): { id: string; name: string; zone: string
   const regions: string[] = [];
   for (const c of caves) if (!regions.includes(c.region)) regions.push(c.region);
   for (const m of load("maps").maps) if (m.kind === "region" && !regions.includes(m.id)) regions.push(m.id); // a region without caves
+  regions.sort((a, b) => (getMap(a)?.minLevel ?? 0) - (getMap(b)?.minLevel ?? 0) || (getMap(a)?.maxLevel ?? 0) - (getMap(b)?.maxLevel ?? 0)); // the order of the lands' page
   for (const r of regions) {
     const map = getMap(r);
     if (!map) continue;

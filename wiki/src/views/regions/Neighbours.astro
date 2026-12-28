@@ -20,9 +20,9 @@ const passes = (to: string) => waysOf(id).filter((w) => w.name && (w.from === to
       <a class="card row" href={placeHref(lang, m.id)}>
         <span class={`dia z-${m.zone}`} aria-hidden="true"></span>
         <span class="strong">{name(m.name, lang)}</span>
-        <span class="muted small">{levels(lang, m.minLevel, m.maxLevel)}</span>
+        <span class="muted small lv">{levels(lang, m.minLevel, m.maxLevel)}</span>
         {passes(m.id).map((w) => (
-          <span class="muted small">{t(lang, w.shortcut ? "region.shortcut" : "region.pass", { name: name(w.name, lang), n: w.minLevel })}</span>
+          <span class="muted small pass">{t(lang, w.shortcut ? "region.shortcut" : "region.pass", { name: name(w.name, lang), n: w.minLevel })}</span>
         ))}
       </a>
     ))}
@@ -31,11 +31,12 @@ const passes = (to: string) => waysOf(id).filter((w) => w.name && (w.from === to
 <style>
   .way { display: flex; flex-direction: column; gap: 10px; }
   .way h2 { margin: 6px 0 0; }
-  .near { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-  .card { display: grid; grid-template-columns: 16px 1fr; gap: 4px 10px; align-items: center; align-content: start; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
-  .card > :not(.dia) { grid-column: 2; }
+  .near { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .lv { white-space: nowrap; }
+  .card { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; align-content: start; padding: 10px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text); }
+  .pass { grid-column: 2 / -1; }
   .card:hover { text-decoration: none; border-color: var(--vw-gold-dark); }
-  .dia { grid-row: 1 / span 2; width: 11px; height: 11px; transform: rotate(45deg); justify-self: center; }
+  .dia { width: 11px; height: 11px; transform: rotate(45deg); justify-self: center; }
   .dia.z-red { background: var(--vw-zone-red); } .dia.z-yellow { background: var(--vw-zone-yellow); } .dia.z-green { background: var(--vw-zone-green); }
   .strong { font-weight: 800; }
   .muted { color: var(--vw-text-muted); }

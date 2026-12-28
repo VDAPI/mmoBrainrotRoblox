@@ -3,7 +3,7 @@
   // adds pan / zoom (@panzoom/panzoom), loads a map's SVG on demand (/img/maps/<id>.svg, cached), selection with a
   // card (desktop: left panel, mobile: bottom sheet), layers, legend, search (MapSearch rules, src/lib/search.ts)
   // and the address ?m=&a=&x=&z=&s= (src/lib/deeplink.ts). Data: /<lang>/map-data.json.
-  import { placeNames } from "../scripts/maplabels";
+  import { arrangeNames } from "../scripts/maplabels";
   import type { PanzoomObject } from "@panzoom/panzoom";
   import { onMount, tick } from "svelte";
   import { parse, serialize, type MapLink } from "../lib/deeplink";
@@ -107,42 +107,11 @@
       // markers and labels a bit smaller on phones (the mock-up shows short labels there)
       const shrink = mobile ? (world ? 0.6 : 0.85) : 1;
       stage.toggleAttribute("data-caves", !world && !mobile); // the caves' names from the first level of detail
-      stage.style.setProperty("--k", String(shrink / (c.f * scale)));
-      keepNames(shrink / (c.f * scale), scale);
+      const k = shrink / (c.f * scale);
+      stage.style.setProperty("--k", String(k));
       stage.dataset.lod = world ? (scale < 1.6 ? "1" : "2") : scale < 1.8 ? "1" : scale < 3.5 ? "2" : "3";
-    });
-  }
-
-  // The names keep their size while the map shrinks: the areas' names step off the signs and each other, and on the
-  // whole map those at its edges move in, not to be cut.
-  function keepNames(k: number, scale: number) {
-    const vb = viewBox();
-    const at = (e: Element) => {
-      const m = /translate\((-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(e.closest("[transform]")?.getAttribute("transform") ?? "");
-      return m ? { x: Number(m[1]) / k, y: Number(m[2]) / k } : null;
-    };
-    const boxOf = (e: SVGGraphicsElement) => {
-      const p = at(e);
-      const b = e.getBBox();
-      return p && b.width > 0 ? { l: p.x + b.x - 3, r: p.x + b.x + b.width + 3, t: p.y + b.y, b: p.y + b.y + b.height } : null;
-    };
-    const frame = { l: vb.x / k, r: (vb.x + vb.w) / k, t: vb.y / k, b: (vb.y + vb.h) / k };
-    for (const label of pan.querySelectorAll<SVGGElement>(".mk .m-label, .m-node .m-node-name")) {
-      label.style.removeProperty("transform");
-      const b = scale > 1.5 ? null : boxOf(label);
-      if (!b) continue;
-      const dx = b.l < frame.l + 1 ? frame.l + 1 - b.l : b.r > frame.r - 1 ? frame.r - 1 - b.r : 0;
-      if (dx) label.style.transform = `translate(${dx.toFixed(1)}px)`;
-    }
-    const names = [...pan.querySelectorAll<SVGGElement>(".m-al .k")];
-    const boxes = names.map(boxOf);
-    const signs = [...pan.querySelectorAll<SVGGraphicsElement>(`${mobile ? ".m-cave .m-shape" : ".m-cave .k"}, .m-gate .m-shape, .m-portal .m-shape, .m-elite .m-shape, .m-elite2 .m-shape, .m-npc .m-shape`)].map(boxOf).filter((b) => b !== null);
-    const shown = names.filter((_, i) => boxes[i]);
-    const moves = placeNames(boxes.filter((b) => b !== null), signs, frame);
-    shown.forEach((label, i) => {
-      const { dx, dy } = moves[i];
-      if (dx || dy) label.style.transform = `scale(var(--k)) translate(${dx.toFixed(1)}px, ${dy}px)`;
-      else label.style.removeProperty("transform");
+      stage.toggleAttribute("data-short", mobile && !world && scale < 1.8); // a whole land on a phone: names without levels
+      arrangeNames(pan, k, c.vb); // after the level of detail: only the shown names
     });
   }
 
@@ -279,6 +248,10 @@
     const off = LAYERS.filter((l) => !layersOn.has(l) && l !== "gather");
     stage.dataset.off = off.join(" ");
     stage.dataset.on = layersOn.has("gather") ? "gather" : "";
+    if (pz) {
+      lastScale = -1; // other signs, other free places for the names
+      applyScale(pz.getScale());
+    }
     try {
       localStorage.setItem("vw-map-layers", [...layersOn].join(","));
     } catch {

@@ -324,7 +324,7 @@ export const en: Record<Key, string> = {
   "bestiary.active": "Active filters:",
   "bestiary.remove": "Remove filter: {label}",
   "bestiary.range": "{from}–{to} of {total}",
-  "bestiary.more": "Show more ({n})",
+  "bestiary.more": "Show more ({shown} of {total})",
   "bestiary.none": "Nothing found",
   "bestiary.noneText": "No monster matches the filters. Change or clear them.",
   "bestiary.filters": "Filters",
