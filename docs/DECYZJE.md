@@ -9416,3 +9416,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28, runda 4, przedmioty): szansa przy źródle przedmiotu dotyczy jednej, wybranej rzadkości i jest liczona dokładnie z reguł łupu
   (`tools/WikiData/DropChance.luau`, pole `byRarity`), nie losowana. Napierśniki od Legendarnego pokazują tylko Wielką Kuźnię (`LootRules.craftOnly`),
   broń klasowa bossa jest na wiki tylko Legendarna, a strona przedmiotu otwiera się na najwyższej rzadkości, którą da się zdobyć.
+- WIKI (2026-12-28, runda 4, mechaniki i poradniki): tabele szersze niż artykuł (wędki, łowiska, błogosławieństwa, umiejętności gildii)
+  są kartami `.vw-dcards`; lista aktualizacji pokazuje 5 najnowszych, reszta jest w „Starsze aktualizacje”; `calendar.json` podaje mikstury i esencje jako `[min, max]`.

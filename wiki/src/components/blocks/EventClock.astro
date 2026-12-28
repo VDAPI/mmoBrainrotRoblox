@@ -5,6 +5,11 @@ import type { Lang } from "../../i18n/routes";
 import { getWorldBoss, load } from "../../lib/data";
 import { name, t } from "../../lib/i18n";
 import { mechanicsHref } from "../../lib/links";
+interface Props {
+  /** only this event ("boss") */
+  only?: string;
+}
+const { only } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const clock = load("clock");
 const two = (v: number) => String(v).padStart(2, "0");
@@ -21,9 +26,9 @@ const rows = [
     when: e.hours.map((h) => `${h}:${two(clock.minute)}`).join(", "),
     href: mechanicsHref(lang, "worldEvents"),
   })),
-];
+].filter((r) => !only || r.id === only);
 ---
-<div class="clock" data-clock={JSON.stringify(clock)} data-lang={lang}>
+<div class:list={["clock", { one: only }]} data-clock={JSON.stringify(clock)} data-lang={lang}>
   {rows.map((r) => (
     <div class="ev" data-ev={r.id}>
       <a class="nm" href={r.href ?? undefined}>{r.name}</a>
@@ -59,6 +64,7 @@ const rows = [
 </script>
 <style>
   .clock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .one { grid-template-columns: minmax(0, 420px); }
   .ev { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .nm { font: 800 18px/1.2 var(--vw-font-ui); }
   .next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 16px; }

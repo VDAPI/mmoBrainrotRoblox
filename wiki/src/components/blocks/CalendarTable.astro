@@ -14,6 +14,7 @@ const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const file = load("calendar");
 type Day = (typeof file.days)[number];
 const cell = (id: string) => `/img/items/${id}-64.webp`;
+const range = ([lo, hi]: number[]) => (lo === hi ? String(lo) : `${lo}–${hi}`);
 const icons = (d: Day): string[] => [
   ...(d.potions ? [cell("pot-potion_hp_1")] : []),
   ...(d.essence ? [cell("mat-essence_dust")] : []),
@@ -22,8 +23,8 @@ const icons = (d: Day): string[] => [
 ];
 const parts = (d: Day): string[] => [
   ...(d.gold.length ? [t(lang, "calendar.gold", { from: formatNumber(d.gold[0], lang), to: formatNumber(d.gold[d.gold.length - 1], lang) })] : []),
-  ...(d.potions ? [t(lang, "calendar.potions")] : []),
-  ...(d.essence ? [t(lang, "calendar.essence")] : []),
+  ...(d.potions ? [t(lang, "calendar.potions", { n: range(d.potions) })] : []),
+  ...(d.essence ? [t(lang, "calendar.essence", { n: range(d.essence) })] : []),
   ...(d.stones ? [t(lang, "calendar.stones", { n: d.stones })] : []),
   ...(d.blessing ? [t(lang, "calendar.blessing", { rarity: name(d.blessing, lang) })] : []),
 ];

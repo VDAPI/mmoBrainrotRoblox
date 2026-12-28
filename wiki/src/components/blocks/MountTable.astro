@@ -1,8 +1,8 @@
 ---
 // Mounts (S97; 2026-12-15 tiers): the levels 1…5 of every tier, a fold each (speed, mounting time, Condition, the character level,
 // gold and parts of the shoeing at the stablemaster), the mounts (picture of the model, name, tier and speed range, where they
-// come from: the stablemaster's quest or a boss with the kills on average and the sure kill) and the mount skins (shop, boss, quest). `part` = "levels" | "mounts" | "skins" shows one
-// table only. No prices of skins and never the premium mount (mounts.json leaves it out).
+// come from: the stablemaster's quest or a boss with the kills on average and the sure kill) and the mount skins (shop, boss, quest). `part` = "levels" | "first" (from a quest) |
+// "bosses" | "skins". No prices of skins and never the premium mount (mounts.json leaves it out).
 import Item from "../mdx/Item.astro";
 import type { Lang } from "../../i18n/routes";
 import { getBoss, load } from "../../lib/data";
@@ -11,12 +11,13 @@ import { mountPic, uiIcon } from "../../lib/gamepics";
 import { name, t } from "../../lib/i18n";
 import { sectionHref } from "../../lib/sections";
 interface Props {
-  part?: "levels" | "mounts" | "skins";
+  part: "levels" | "first" | "bosses" | "skins";
 }
 const { part } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const file = load("mounts");
-const show = (p: string) => part === undefined || part === p;
+const show = (p: string) => part === p;
+const mounts = file.mounts.filter((m) => (m.source === "boss") === (part === "bosses"));
 const mul = (v: number) => `×${formatNumber(Math.round(v * 100) / 100, lang)}`;
 const tiers = [...new Set(file.levels.map((l) => l.tier))].map((tier) => file.levels.filter((l) => l.tier === tier));
 const bossName = (id: string) => {
@@ -66,9 +67,9 @@ const bossName = (id: string) => {
     ))}
   </div>
 )}
-{show("mounts") && (
+{(show("first") || show("bosses")) && (
   <ul class="vw-mounts">
-    {file.mounts.map((m) => {
+    {mounts.map((m) => {
       const bossLink = m.boss ? sectionHref(lang, "bosses", m.boss) : null;
       return (
         <li>
@@ -125,7 +126,7 @@ const bossName = (id: string) => {
   </div>
 )}
 <style>
-  .vw-mounts { margin: 0 0 8px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .vw-mounts { margin: 0 0 18px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
   .vw-mounts li { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .sw { flex-shrink: 0; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--c1) 0 55%, var(--c2) 55% 100%); border: 2px solid var(--vw-gold-dark); font-size: 26px; color: #fff; text-shadow: 0 1px 2px #000; }
   .pic { flex-shrink: 0; width: 96px; height: 96px; object-fit: contain; background: #14161b; border: 2px solid var(--vw-gold-dark); }

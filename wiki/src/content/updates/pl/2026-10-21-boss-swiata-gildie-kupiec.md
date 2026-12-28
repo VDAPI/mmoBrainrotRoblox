@@ -1,7 +1,7 @@
 ---
 date: 2026-10-21
 title: "Boss świata, gildie, zlecenia, bestiariusz i wędrowny kupiec"
-summary: "Hrimvald dwa razy dziennie z przedmiotami z pity, bossowie z atakami do unikania, poziomy i cele gildii, zestawy zleceń z serią, bestiariusz w grze i karawana Radosława"
+summary: "Hrimvald dwa razy dziennie z pewnym przedmiotem po serii walk, bossowie z atakami do unikania, poziomy i cele gildii, zestawy zleceń z serią, bestiariusz w grze i karawana Radosława"
 ---
 Hrimvald, Praojciec Olbrzymów, budzi się codziennie rano i wieczorem o tych samych godzinach czasu polskiego i zostaje do zabicia. Nagrodę dostaje każdy z wystarczającym wkładem, większy wkład podnosi szansę na Legendę i Mityka, a każda klasa ma dwa Mityczne przedmioty Hrimvalda z pewnym dropem po serii walk bez nich. Kto zniknął przed końcem, dostaje nagrodę pocztą. Na wiki boss ma własną stronę z godzinami, nagrodami i wszystkimi przedmiotami.
 

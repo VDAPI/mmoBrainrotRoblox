@@ -1,6 +1,6 @@
 ---
 // Starting attributes of the classes (S42): classes.json startStats, main attributes highlighted; class emblem from the
-// owner's pictures (WIKI-GRAFIKA), else the glyph.
+// owner's pictures (WIKI-GRAFIKA), else a sword (the Warrior has no picture).
 import ArtIcon from "../ArtIcon.astro";
 import type { Lang } from "../../i18n/routes";
 import { statName } from "../../lib/blocks";
@@ -21,7 +21,7 @@ const start = (c: (typeof classes)[number], p: string): number => (c.startStats 
         const h = sectionHref(lang, "classes", c.id);
         return (
           <tr>
-            <th scope="row" class="rowhead"><ArtIcon kind="class" id={c.id} size={24}><span style={`color: var(--vw-class-${c.id})`} aria-hidden="true">{c.icon}</span></ArtIcon> {h ? <a href={h}>{name(c.name, lang)}</a> : name(c.name, lang)}</th>
+            <th scope="row" class="rowhead"><ArtIcon kind="class" id={c.id} size={24}><svg class="sword" viewBox="0 0 24 24" width="24" height="24" style={`color: var(--vw-class-${c.id})`} aria-hidden="true"><path d="M20 4L9 15M6 12l6 6M8 16l-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg></ArtIcon> {h ? <a href={h}>{name(c.name, lang)}</a> : name(c.name, lang)}</th>
             {primary.map((p) => <td style="text-align: right" class={c.mainStats.includes(p) ? "gold" : undefined}>{start(c, p)}</td>)}
           </tr>
         );
@@ -29,3 +29,7 @@ const start = (c: (typeof classes)[number], p: string): number => (c.startStats 
     </tbody>
   </table>
 </div>
+
+<style>
+  .sword { vertical-align: middle; }
+</style>

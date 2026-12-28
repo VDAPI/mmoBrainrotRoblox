@@ -42,7 +42,11 @@ const { items, lang } = Astro.props;
 <style>
   .vw-toc .vw-label { padding: 0 14px; }
   .mobile { display: none; border: 1px solid var(--vw-border); background: var(--vw-panel); }
-  .mobile summary { min-height: var(--vw-touch); display: flex; align-items: center; padding: 0 14px; font-weight: 800; cursor: pointer; }
+  .mobile summary { min-height: var(--vw-touch); display: flex; align-items: center; padding: 0 14px; font-weight: 800; cursor: pointer; list-style: none; }
+  .mobile summary::-webkit-details-marker { display: none; }
+  .mobile summary::before { content: "▸"; width: 22px; color: var(--vw-gold); }
+  .mobile[open] > summary::before { content: "▾"; }
+  .mobile[open] > summary { border-bottom: 1px solid var(--vw-border-subtle); }
   .mobile .vw-toc { position: static; border-left: 0; padding-bottom: 8px; }
   @media (max-width: 1023px) { .desktop { display: none; } .mobile { display: block; } }
 </style>

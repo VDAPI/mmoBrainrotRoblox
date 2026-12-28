@@ -2,11 +2,14 @@
 // Fishing (2026-12-27): fish.json. `part` = "rods" (the five rods: level, gold, waters, green zone, bite delay and
 // chance of a find at +0 and at the top upgrade, the cost of the upgrades) or "spots" (every fishing spot: map, water,
 // the fish of any rod, the deep fish, finds and the shoal's legendary fish of a rod that reaches the water).
+import ItemIcon from "../ItemIcon.svelte";
 import Item from "../mdx/Item.astro";
 import type { Lang } from "../../i18n/routes";
 import { getMap, load } from "../../lib/data";
 import { formatChance, formatNumber } from "../../lib/format";
 import { name, t, type Key } from "../../lib/i18n";
+import { materialRef } from "../../lib/items";
+import { sectionHref } from "../../lib/sections";
 interface Props {
   part: "rods" | "spots";
 }
@@ -26,73 +29,47 @@ const mapOf = (spot: string) => {
 const spots = [...file.spots].sort((a, b) => a.level - b.level);
 ---
 {part === "rods" && (
-  <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
-      <caption class="vw-sr">{t(lang, "block.fish.rods", { n: file.rules.maxPlus })}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t(lang, "block.fish.rod")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.fish.level")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.fish.gold")}</th>
-          <th scope="col">{t(lang, "block.fish.waters")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.fish.zone")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.fish.bite")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.fish.find")}</th>
-          <th scope="col">{t(lang, "block.fish.upgrade")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {file.rods.map((r) => (
-          <tr>
-            <th scope="row"><Item id={r.id} /></th>
-            <td style="text-align: right">{n(r.level)}</td>
-            <td style="text-align: right" class="gold">{n(r.gold)}</td>
-            <td>{waters(r.waters)}</td>
-            <td style="text-align: right" class="nowrap">{span(r.base.zone, r.top.zone)}</td>
-            <td style="text-align: right" class="nowrap">{span(r.base.bite, r.top.bite)}</td>
-            <td style="text-align: right" class="nowrap">{formatChance(r.base.find, lang)} → {formatChance(r.top.find, lang)}</td>
-            <td class="nowrap">{t(lang, "block.fish.upgradeCost", { a: n(r.upgrades[0].gold), b: n(r.upgrades[r.upgrades.length - 1].gold) })} + <Item id={r.upgradeFish} n={r.upgrades[0].n} /></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-    <p class="vw-label note">{t(lang, "block.fish.rodsNote", { n: file.rules.maxPlus })}</p>
-  </div>
+  <>
+    <ul class="vw-dcards" aria-label={t(lang, "block.fish.rods", { n: file.rules.maxPlus })}>
+      {file.rods.map((r) => (
+        <li>
+          <div class="head"><ItemIcon glyph={materialRef(r.id).glyph} color={materialRef(r.id).color} rarity="common" size={44} src={materialRef(r.id).icon} alt="" /><a href={sectionHref(lang, "items", r.id) ?? undefined}>{name(materialRef(r.id).name, lang)}</a><span class="aside">{t(lang, "block.fish.levelN", { n: r.level })}</span></div>
+          <dl>
+            <div><dt>{t(lang, "block.fish.gold")}</dt><dd class="gold">{n(r.gold)}</dd></div>
+            <div><dt>{t(lang, "block.fish.waters")}</dt><dd>{waters(r.waters)}</dd></div>
+            <div><dt>{t(lang, "block.fish.zone")}</dt><dd>{span(r.base.zone, r.top.zone)}</dd></div>
+            <div><dt>{t(lang, "block.fish.bite")}</dt><dd>{span(r.base.bite, r.top.bite)}</dd></div>
+            <div><dt>{t(lang, "block.fish.find")}</dt><dd>{formatChance(r.base.find, lang)} → {formatChance(r.top.find, lang)}</dd></div>
+            <div><dt>{t(lang, "block.fish.upgrade")}</dt><dd>{t(lang, "block.fish.upgradeCost", { a: n(r.upgrades[0].gold), b: n(r.upgrades[r.upgrades.length - 1].gold) })}<br /><Item id={r.upgradeFish} n={r.upgrades[0].n} /></dd></div>
+          </dl>
+        </li>
+      ))}
+    </ul>
+    <p class="vw-tnote">{t(lang, "block.fish.rodsNote", { n: file.rules.maxPlus })}</p>
+  </>
 )}
 {part === "spots" && (
-  <div class="vw-scroll" tabindex="0">
-    <table class="vw-table vw-table--plain vw-table--keep">
-      <caption class="vw-sr">{t(lang, "block.fish.spots")}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{t(lang, "block.fish.spot")}</th>
-          <th scope="col" style="text-align: right">{t(lang, "block.fish.level")}</th>
-          <th scope="col">{t(lang, "block.fish.anyRod")}</th>
-          <th scope="col">{t(lang, "block.fish.deep")}</th>
-          <th scope="col">{t(lang, "block.fish.finds")}</th>
-          <th scope="col">{t(lang, "block.fish.legendary")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {spots.map((s) => (
-          <tr>
-            <th scope="row">{name(s.name, lang)}<span class="sub">{mapOf(s.id)} · {water(s.water)}</span></th>
-            <td style="text-align: right">{n(s.level)}</td>
-            <td>{s.fish.map((f) => <span class="row"><Item id={f.id} />{" "}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</td>
-            <td>{s.deep.length > 0 ? s.deep.map((f) => <span class="row"><Item id={f.id} />{" "}<span class="pct">{formatChance(f.chance, lang)}</span></span>) : "—"}</td>
-            <td>{s.finds.map((f) => <span class="row">{f.chest ? t(lang, "block.fish.chest") : <Item id={f.id} />} {f.max > 1 && `×${n(f.min)}–${n(f.max)} `}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</td>
-            <td><Item id={s.legendary} /></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-    <p class="vw-label note">{t(lang, "block.fish.spotsNote")}</p>
-  </div>
+  <>
+    <ul class="vw-dcards" aria-label={t(lang, "block.fish.spots")}>
+      {spots.map((s) => (
+        <li>
+          <div class="head">{name(s.name, lang)}<span class="aside">{t(lang, "block.fish.levelN", { n: s.level })}</span></div>
+          <p class="sub">{mapOf(s.id)} · {t(lang, "block.fish.waterN", { w: water(s.water) })}</p>
+          <dl>
+            <div><dt>{t(lang, "block.fish.anyRod")}</dt><dd>{s.fish.map((f) => <span class="row"><Item id={f.id} />{" "}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</dd></div>
+            {s.deep.length > 0 && <div><dt>{t(lang, "block.fish.deep")}</dt><dd>{s.deep.map((f) => <span class="row"><Item id={f.id} />{" "}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</dd></div>}
+            <div><dt>{t(lang, "block.fish.finds")}</dt><dd>{s.finds.map((f) => <span class="row">{f.chest ? t(lang, "block.fish.chest") : <Item id={f.id} />}{"\u00a0"}{f.max > 1 && `×${n(f.min)}–${n(f.max)} `}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</dd></div>
+            <div><dt>{t(lang, "block.fish.legendary")}</dt><dd><Item id={s.legendary} /></dd></div>
+          </dl>
+        </li>
+      ))}
+    </ul>
+    <p class="vw-tnote">{t(lang, "block.fish.spotsNote")}</p>
+  </>
 )}
 <style>
-  .nowrap, .row { white-space: nowrap; }
   .row { display: block; }
   .pct { margin-left: 6px; color: var(--vw-text-muted); }
-  .sub { display: block; font-weight: 400; font-size: 14px; color: var(--vw-text-muted); }
-  .note { margin: 6px 0 14px; color: var(--vw-text-muted); }
+  .gold { color: var(--vw-gold-bright); font-weight: 800; }
+  .sub { margin: -4px 0 8px; font-size: 14px; color: var(--vw-text-muted); }
 </style>

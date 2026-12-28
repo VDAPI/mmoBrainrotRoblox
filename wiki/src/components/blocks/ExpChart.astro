@@ -1,6 +1,6 @@
 ---
 // EXP to the next level (S42): pure SVG line chart of progression.expToNext with the region borders (maps.json) and
-// four labelled points; the data table sits in <details> under it.
+// three labelled points; the data table sits in <details> under it.
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { formatNumber } from "../../lib/format";
@@ -18,23 +18,23 @@ const x = (level: number) => pad.l + ((level - 1) / (maxLevel - 1)) * (W - pad.l
 const y = (exp: number) => H - pad.b - (exp / top) * (H - pad.t - pad.b);
 const line = rows.map((r, i) => `${i === 0 ? "M" : "L"}${x(r.level).toFixed(1)},${y(r.exp).toFixed(1)}`).join(" ");
 const area = `${line} L${x(maxLevel).toFixed(1)},${y(0)} L${x(1)},${y(0)} Z`;
-const marks = [1, 10, 50, maxLevel].map((l) => rows.find((r) => r.level === l)!).filter(Boolean);
+const marks = [10, 50, maxLevel].map((l) => rows.find((r) => r.level === l)!).filter(Boolean);
 const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * top);
 const total = rows[rows.length - 1].total;
 const label = t(lang, "block.exp.aria", { from: formatNumber(rows[0].exp, lang), to: formatNumber(rows[rows.length - 1].exp, lang), max: maxLevel + 1 });
 ---
 <figure class="vw-chart">
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+  <div class="vw-scroll" tabindex="0"><svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
     {ticks.map((v) => (
       <g>
         <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} class="grid" />
         <text x={pad.l - 8} y={y(v) + 4} text-anchor="end" class="tick">{formatNumber(v, lang)}</text>
       </g>
     ))}
-    {regions.filter((m) => m.minLevel > 1).map((m) => (
+    {regions.filter((m) => m.minLevel > 1).map((m, i) => (
       <g>
         <line x1={x(m.minLevel)} x2={x(m.minLevel)} y1={pad.t} y2={H - pad.b} class="border" />
-        <text x={x(m.minLevel) + 4} y={pad.t + 12} class="region">{name(m.name, lang)}</text>
+        <text x={x(m.minLevel) + 4} y={pad.t + 12 + (i % 3) * 18} class="region">{name(m.name, lang)}</text>
       </g>
     ))}
     <path d={area} class="fill" />
@@ -42,12 +42,12 @@ const label = t(lang, "block.exp.aria", { from: formatNumber(rows[0].exp, lang),
     {marks.map((r) => (
       <g>
         <circle cx={x(r.level)} cy={y(r.exp)} r="4" class="dot" />
-        <text x={x(r.level) + (r.level === maxLevel ? -6 : 6)} y={y(r.exp) - 8} text-anchor={r.level === maxLevel ? "end" : "start"} class="mark">{t(lang, "block.exp.point", { level: r.level, exp: formatNumber(r.exp, lang) })}</text>
+        <text x={x(r.level) + (r.level >= 50 ? -6 : 0)} y={y(r.exp) - 12} text-anchor={r.level >= 50 ? "end" : "start"} class="mark">{t(lang, "block.exp.point", { level: r.level, exp: formatNumber(r.exp, lang) })}</text>
       </g>
     ))}
     {[1, 25, 50, 75, maxLevel].map((l) => <text x={x(l)} y={H - pad.b + 20} text-anchor="middle" class="tick">{l}</text>)}
-  </svg>
-  <figcaption class="vw-label">{t(lang, "block.exp.caption", { total: formatNumber(total, lang), max: maxLevel + 1 })}</figcaption>
+  </svg></div>
+  <figcaption class="vw-tnote">{t(lang, "block.exp.caption", { total: formatNumber(total, lang), max: maxLevel + 1 })}</figcaption>
   <details class="vw-chart__data">
     <summary>{t(lang, "block.chart.data")}</summary>
     <div class="vw-scroll" tabindex="0">

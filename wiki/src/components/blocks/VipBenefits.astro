@@ -22,7 +22,7 @@ const month = (m: string) => {
   return `${mm}.${y}`;
 };
 ---
-<ul class="vw-vip">
+<ul>
   {rows.map((row) => <li>{row}</li>)}
 </ul>
 <table class="vw-table vw-table--plain">
@@ -35,6 +35,5 @@ const month = (m: string) => {
   </tbody>
 </table>
 <style>
-  .vw-vip { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; }
   caption { text-align: left; padding: 6px 0; color: var(--vw-text-muted); }
 </style>

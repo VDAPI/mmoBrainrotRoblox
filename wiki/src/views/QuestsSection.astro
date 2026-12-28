@@ -150,7 +150,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
               {side?.reward.choice && choiceRarity && (
                 <div class="reward reward--choice">
                   <span class="vw-label">{t(lang, "quests.choice")}</span>
-                  <span>{t(lang, "quests.choiceText", { n: file.sideChoice.count })} <RarityBadge rarity={choiceRarity} label={name(rarityOf(choiceRarity)?.name, lang)} /></span>
+                  <span>{t(lang, "quests.choiceText", { n: file.sideChoice.count })}{"\u00a0"}<RarityBadge rarity={choiceRarity} label={name(rarityOf(choiceRarity)?.name, lang)} /></span>
                 </div>
               )}
             </div>

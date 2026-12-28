@@ -30,7 +30,7 @@ const x = (v: number) => `×${formatNumber(v, lang)}`;
           <tr>
             <th scope="row" class="rowhead"><RankBadge rank={v} lang={lang} /></th>
             <td class="num" data-label={t(lang, "block.var.level")}>{r.levelAdd > 0 ? `+${r.levelAdd}` : "0"}</td>
-            <td class="num" data-label={t(lang, "block.var.hp")}>{x(r.hpMul)}</td>
+            <td class="num" data-label={t(lang, "block.var.hp")}>{v === "boss" ? t(lang, "block.var.own") : x(r.hpMul)}</td>
             <td class="num" data-label={t(lang, "block.var.dmg")}>{x(r.dmgMul)}</td>
             <td class="num" data-label={t(lang, "block.var.exp")}>{x(r.expMul)}</td>
             <td class="num" data-label={t(lang, "block.var.gold")}>{x(r.goldMul)}</td>
