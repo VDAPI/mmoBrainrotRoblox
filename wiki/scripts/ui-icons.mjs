@@ -19,15 +19,18 @@ const MANIFEST = join(WIKI, "src", "generated", "ui-icons.json");
 
 const read = (name) => JSON.parse(readFileSync(join(WIKI, "src", "data", `${name}.json`), "utf8"));
 const { cells: gameCells, hud, singles } = JSON.parse(readFileSync(join(ART, "ui_art.json"), "utf8"));
+// a remade picture that shows only a boot at the edge of the cell: the wiki keeps the first drawing, a whole figure
+const KEEP_FIRST = new Set(["trail_vip_thaw"]);
 const cells = { ...gameCells, ...hud.cells };
 const skills = read("skills");
 const nodes = skills.paths.flatMap((p) => p.rows.flatMap((r) => r.nodes)).filter((n) => !n.skill);
 const wanted = [
-  ...[...new Set([...read("cosmetics").cosmetics, ...read("mounts").skins].map((c) => c.id))].map((id) => ["cosmetic", id, [`kosmetyki/${id}_b`, `kosmetyki/${id}`]]),
+  ...[...new Set([...read("cosmetics").cosmetics, ...read("mounts").skins].map((c) => c.id))].map((id) => ["cosmetic", id, KEEP_FIRST.has(id) ? [`kosmetyki/${id}`] : [`kosmetyki/${id}_b`, `kosmetyki/${id}`]]),
   ...read("classes").classes.map((c) => ["look", c.id, [`kosmetyki/outfit_class_${c.id.toLowerCase()}`]]),
   ...skills.skills.map((s) => ["skill", s.id, [`umiejetnosci/skill_${s.id}`]]),
   ...nodes.map((n) => ["node", n.id, [`drzewka/node_${n.id}`]]),
   ...read("mechanics").mapCategories.filter((c) => c.art).map((c) => ["map", c.id, [`mapa/${c.art}`, `hudicons/${c.art}`]]),
+  ["map", "partyground", ["mapa/mark_skull"]],
   ...read("premium").passes.map((p) => ["pass", p.key, [`sklep/pass_${p.key}`]]),
   ...[["rename", "sklep/rename"], ["lure", "sklep/lure"], ["autoPotion", "sklep/autoPotion"], ["autoGrind", "sklep/autoGrind"], ["gold", "hudicons/coins"]].map(([id, key]) => ["pass", id, [key]]),
 ];

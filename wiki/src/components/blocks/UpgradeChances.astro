@@ -26,7 +26,6 @@ const fmt = (v: number) => formatNumber(Math.round(v * 10) / 10, lang);
         <th scope="col">{t(lang, "block.up.step")}</th>
         <th scope="col" style="text-align: right">{t(lang, "block.up.chance")}</th>
         <th scope="col">{t(lang, "block.up.fail")}</th>
-        <th scope="col">{t(lang, "block.up.failProt")}</th>
         <th scope="col" style="text-align: right">{t(lang, "block.up.tries")}</th>
         <th scope="col" style="text-align: right">{t(lang, "block.up.triesProt")}</th>
       </tr>
@@ -37,7 +36,6 @@ const fmt = (v: number) => formatNumber(Math.round(v * 10) / 10, lang);
           <th scope="row" class="rowhead">+{r.to - 1} → +{r.to}</th>
           <td style="text-align: right" class="gold">{formatChance(r.chance, lang)}</td>
           <td>{r.failTo === undefined ? "—" : r.failTo === r.to - 1 ? t(lang, "block.up.stay") : `+${r.failTo}`}</td>
-          <td>{r.failTo === undefined ? "—" : r.protectedTo === r.to - 1 ? t(lang, "block.up.stay") : `+${r.protectedTo}`}</td>
           <td style="text-align: right">{fmt(r.plain)}</td>
           <td style="text-align: right">{fmt(r.protAttempts)}</td>
         </tr>

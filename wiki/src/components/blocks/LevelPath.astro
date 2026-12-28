@@ -1,13 +1,12 @@
 ---
 // Where to level (S43, guides): progression.bestArea from..to (AreaAdvice.best on the region maps), consecutive levels
-// with the same area in one row, with the area's hunting profile and the main quests of that level range.
+// with the same area in one row, with the area's hunting profile and the main quests whose goals lie there.
 import ArtIcon from "../ArtIcon.astro";
 import type { Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { name, t } from "../../lib/i18n";
 import { questHref } from "../../lib/links";
-import { mainQuests } from "../../lib/quests";
-import { placeHref } from "../../lib/world";
+import { placeHref, questsAt } from "../../lib/world";
 interface Props {
   from: number;
   to: number;
@@ -24,7 +23,6 @@ for (const b of best) {
   if (last && last.area === b.area) last.to = b.level;
   else rows.push({ from: b.level, to: b.level, area: b.area, map: b.map });
 }
-const quests = mainQuests();
 const range = (a: number, b: number) => (a === b ? t(lang, "level", { level: a }) : t(lang, "levelRangeCap", { min: a, max: b }));
 ---
 <ol class="vw-path">
@@ -33,7 +31,7 @@ const range = (a: number, b: number) => (a === b ? t(lang, "level", { level: a }
     const map = load("maps").maps.find((m) => m.id === r.map);
     const profile = area?.profile ? profiles[area.profile] : undefined;
     const h = placeHref(lang, r.area);
-    const qs = quests.filter((q) => q.level >= r.from && q.level <= r.to);
+    const qs = questsAt({ map: r.map, area: r.area }, false).filter((q) => !q.side);
     return (
       <li>
         <span class="lv">{range(r.from, r.to)}</span>

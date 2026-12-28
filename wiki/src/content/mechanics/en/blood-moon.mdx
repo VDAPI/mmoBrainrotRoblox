@@ -17,31 +17,37 @@ tags: [Events, PvP]
 
 <Pic src="/img/mobs/werewolf.webp" alt="Werewolf" side />
 
-The Blood Moon rises at the same time on every server. An announcement comes first, and a counter on the screen shows the time to the start and to the end.
+An announcement comes first, and a counter on the screen shows the time to the start and to the end.
 
-<EventSchedule event="bloodMoon" />
+<EventSchedule event="bloodMoon" part="when" />
 
 ## What happens
 
 <Callout kind="warn" title="The whole region is a red zone">
-During the Blood Moon PvP is on for everyone in the open regions and the PvP switch does nothing. The protection of much weaker players and the novice shield still hold (see <Link to="mechanics" id="pvp">PvP</Link>). Death takes no items, but the event maps have no instant or faster respawn, neither paid nor the free VIP one. The city stays safe.
+PvP is on for everyone and the switch does nothing. The protection of much weaker players and the novice shield still hold (see <Link to="mechanics" id="pvp">PvP</Link>). The city, the Meadows and the coast stay as they are.
 </Callout>
 
-Three open regions (Duskwood, the Ashen Wastes and Frostpeak; the Meadows and the coast stay as they are) become a red zone (their caves always are one) and the sky above them turns red. Points count in the regions and in their caves. An ordinary monster group respawning in an open region may come back as an Elite. The city, boss dungeons and arena servers take no part. World events do not start during it or just before.
-
-On the event maps the Elixir of Wholeness, the Cloak of Luring, automatic potions and Auto Hunt do not work meanwhile. You cannot travel to a friend there either.
+- A monster group respawning in an open region may come back as an Elite.
+- Death takes no items, but there is no instant respawn, not even with VIP.
+- The Elixir of Wholeness, the Cloak of Luring, automatic potions and Auto Hunt do not work. You cannot travel to a friend there either.
+- World events do not start during it or just before.
 
 ## Points
 
-You earn points for defeated players and for Elites. A player <Stat path="arena.bloodMoon.points.levelGap" /> or more levels below you gives nothing, and the same player counts at most <Stat path="arena.bloodMoon.points.sameVictim" /> times per event. Dying takes no points away. An Elite's points go to whoever dealt the most damage, together with their party nearby.
+You score in the regions and in their caves.
 
-## Region ranking
+<EventSchedule event="bloodMoon" part="points" />
 
-Every region has its own ranking, counted where you earned the points. You open the results window from the menu during the event: it shows the region's top ten and your own line. Without the shared Roblox services the ranking covers your server only, and the window says so. On equal points, whoever scored first stands higher.
+- A player <Stat path="arena.bloodMoon.points.levelGap" /> or more levels below you gives nothing. The same player counts at most <Stat path="arena.bloodMoon.points.sameVictim" /> times.
+- An Elite's points go to whoever dealt the most damage, together with their party nearby.
 
 ## Rewards
 
-Rewards come by mail after the event, once per event. The table at the top of the page shows the thresholds. The winner of a region is announced to the whole world.
+Every region has its own ranking. On equal points, whoever scored first stands higher. Rewards come by mail after the end.
+
+<EventSchedule event="bloodMoon" part="rewards" />
+
+The results window in the menu shows the region's top ten and your own line.
 
 ## What next
 

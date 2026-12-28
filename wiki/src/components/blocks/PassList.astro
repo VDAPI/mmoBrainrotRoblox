@@ -38,6 +38,8 @@ const services = (cat: string) => {
   }
   return out;
 };
+// what these do stands in <PremiumItems> further down the page
+const EXPLAINED = ["lure", "autoPotion", "autoGrind"];
 const cosmeticName = (id: string) => {
   const c = cosmetics.find((x) => x.id === id);
   return c ? name(c.name, lang) : id;
@@ -53,9 +55,7 @@ const passName = (key: string) => {
       <li>
         <span class="txt">
           <strong>{name(p.name, lang)}</strong>
-          {p.desc && <span>{name(p.desc, lang)}</span>}
           <span>{[...(p.currency ? [t(lang, "cos.pack.currency")] : []), ...p.cosmetics.map(cosmeticName), ...p.passes.map(passName)].join(" · ")}</span>
-          <span>{t(lang, "cos.pack.once")}</span>
         </span>
       </li>
     ))}
@@ -63,8 +63,8 @@ const passName = (key: string) => {
 ) : shop ? (
   cats.map((cat) => (
     <>
-      <h3 class="vw-h3">{t(lang, (cat === "gold" ? "block.mount.gold" : `cos.cat.${cat}`) as Key)}</h3>
-      <ul class="vw-pass">
+      <h3 class="vw-h3 cat">{t(lang, (cat === "gold" ? "block.mount.gold" : `cos.cat.${cat}`) as Key)}</h3>
+      <ul class:list={["vw-pass", { short: services(cat).every((x) => !x.s.desc || cat === "service") }]}>
         {services(cat).map(({ s, title, lengths }) => {
           const h = s.item ? sectionHref(lang, "items", s.item) : null;
           const ref = s.item ? materialRef(s.item) : null;
@@ -74,7 +74,7 @@ const passName = (key: string) => {
               {ref ? <ItemIcon glyph={ref.glyph} color={ref.color} rarity={ref.rarity} size={48} src={ref.icon} alt="" /> : img && <img class="pic" src={img} width="48" height="48" alt="" loading="lazy" decoding="async" />}
               <span class="txt">
                 <strong>{h ? <a href={h}>{title}</a> : title}</strong>
-                {s.desc && <span>{name(s.desc, lang)}</span>}
+                {s.desc && !EXPLAINED.includes(s.kind) && <span>{name(s.desc, lang)}</span>}
                 {lengths.length > 0 && <span class="len">{lengths.join(" · ")}</span>}
                 {s.dailyLimit !== undefined && <span>{t(lang, "cos.dailyLimit", { n: s.dailyLimit })}</span>}
                 {s.weeklyLimit !== undefined && <span>{t(lang, "cos.weeklyLimit", { n: s.weeklyLimit })}</span>}
@@ -103,4 +103,12 @@ const passName = (key: string) => {
   .len { font-weight: 700; color: var(--vw-text-soft) !important; }
   .txt { display: flex; flex-direction: column; gap: 2px; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
+  @media (max-width: 767px) {
+    .vw-pass { gap: 8px; }
+    .vw-pass li { padding: 8px 12px; }
+    .cat { margin-top: 20px !important; }
+    .short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .short li { gap: 8px; padding: 8px; }
+    .short li strong { font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+  }
 </style>

@@ -9438,3 +9438,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28): strażnicy kryjówek Elity II są z ich prawdziwych spawnerów, a żywioł bossa z jego ataków.
 - **Wiki, mechaniki i zadania na telefonie (2026-12-28).** Tabele mechanik nie przewijają się w bok: karty z `data-label` albo `vw-table--tight`; wykresy EXP mają osobny rysunek na telefon (`is-pc` / `is-tel`). `ui-icons.mjs` ma rodzaje `map` (symbole mapy) i `pass` (przepustki).
 - **Wiki, strona zadania:** mapka pokazuje bramę lochu bossa, potem miejsce celu, potem punkt (eskorta, obrona, ślad); na telefonie „Zleca / Oddajesz” są tuż pod tytułem.
+- **Wiki, mechaniki, runda 10 (2026-12-28).** `EventSchedule` ma wymagane `part`: tabela stoi w sekcji, której dotyczy. „Ścieżka poziomów” bierze zadania główne po obszarze celu.
+  `ui-icons.mjs`: `KEEP_FIRST` zostawia pierwszy rysunek ikony, gdy późniejsza wersja jest ucięta (ślad Roztopy).
