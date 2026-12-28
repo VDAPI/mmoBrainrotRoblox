@@ -45,7 +45,9 @@ const tiers = d.generated ? items().filter((x) => x.type === item.type && x.id =
 const classText = d.allClasses ? t(lang, "item.allClasses") : d.classes.map((c) => name(c.name, lang)).join(", ");
 // the monsters of the rarity the page opens on; when none drops it, of the best rarity that monsters do drop, named in the text
 const monsterSet = [sourceSets.find((s) => s.key === rarity), ...[...sourceSets].reverse()].find((s) => s?.sources.some((x) => x.kind === "monster"));
-const topMonsters = [...new Set((monsterSet?.sources ?? []).filter((s) => s.kind === "monster").map((s) => s.title))].slice(0, 3);
+const allMonsters = [...new Set((monsterSet?.sources ?? []).filter((s) => s.kind === "monster").map((s) => s.title))];
+const topMonsters = allMonsters.slice(0, 3);
+const more = allMonsters.length > 3 ? t(lang, "item.desc.more") : "";
 const list = (keys: string[]) => keys.map((k) => name(rarities().find((r) => r.key === k)?.name, lang)).join(", ");
 const drops = d.equipment ? dropRarities(item) : [];
 const forged = d.rarities.map((r) => r.key).filter((k) => forgeOnly(item, k));
@@ -62,7 +64,7 @@ const sentences = [
       : t(lang, "item.desc.other", { type: name(d.typeName, lang), category: name(d.categoryName, lang) }),
   drops.length > 0 && d.rarities.length > 1 ? t(lang, "item.desc.rarities", { list: list(drops) }) : "",
   forged.length > 0 && d.rarities.length > 1 ? t(lang, "item.desc.forge", { list: list(forged) }) : "",
-  namedBoss && forged.length === d.rarities.length ? t(lang, "item.desc.bossForge", { boss: name(namedBoss.name, lang) }) : bossSource ? t(lang, "item.desc.boss", { boss: bossSource.title }) : topMonsters.length > 0 ? (d.equipment && d.rarities.length > 1 ? t(lang, "item.desc.fromRarity", { rarity: name(rarities().find((r) => r.key === monsterSet!.key)?.name, lang), list: topMonsters.join(", ") }) : t(lang, "item.desc.from", { list: topMonsters.join(", ") })) : "",
+  namedBoss && forged.length === d.rarities.length ? t(lang, "item.desc.bossForge", { boss: name(namedBoss.name, lang) }) : bossSource ? t(lang, "item.desc.boss", { boss: bossSource.title }) : topMonsters.length > 0 ? (d.equipment && d.rarities.length > 1 ? t(lang, "item.desc.fromRarity", { rarity: name(rarities().find((r) => r.key === monsterSet!.key)?.name, lang), list: topMonsters.join(", "), more }) : t(lang, "item.desc.from", { list: topMonsters.join(", "), more })) : "",
   !d.equipment && d.desc ? name(d.desc, lang) : "",
   !d.equipment ? (itemEffect(item, lang) ?? "") : "",
 ].filter(Boolean);

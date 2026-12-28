@@ -634,7 +634,7 @@
           {#if passages === "exit"}<li><span class="sq" style="--c:#9aa4b4"></span>{L("map.legend.exit")}</li>{:else if passages}<li><span class="sq" style="--c:#4a8be8"></span>{L("map.legend.portal")}</li>{/if}
           {#if listItems.some((i) => i.kind === "npc")}<li><span class="dot" style="--c:#e8c25a"></span>{L("map.legend.npc")}</li>{/if}
           {#if drawn.group}<li><span class="dot sm" style="--c:#f0ece2"></span>{L("map.legend.group")}</li>{/if}
-          {#if drawn.elite}<li><span class="dia" style="--c:#e8c25a"></span>{rankOf("elite")}</li>{/if}
+          {#if drawn.elite}<li><span class="dia" style="--c:#e8c25a"></span>{L("map.legend.near").replace("{sign}", rankOf("elite"))}</li>{/if}
           {#if drawn.elite2}<li><span class="dia" style="--c:#ff9f1c"></span>{rankOf("elite2")}</li>{/if}
           {#if layersOn.has("quests")}<li><span class="sq ring" style="--c:#5fcf6b"></span>{L("map.legend.quest")}</li>{/if}
           {#if layersOn.has("gather")}<li><span class="dot" style="--c:#6fcf5a"></span>{L("map.legend.gather")}</li>{/if}

@@ -40,6 +40,9 @@ const html = inlineMap(svg, { label });
   <a class="card" hidden data-card href={openHref}><span class="title"></span><span class="line"></span><span class="go" aria-hidden="true">›</span></a>
   <script type="application/json" set:html={JSON.stringify(cards).replace(/</g, "\\u003c")} />
 </div>
+<ul class="legend legend-below" aria-label={t(lang, "map.legend")}>
+  {legend.map((l) => <li><span class={`mark ${l.cls}`} aria-hidden="true"></span>{l.label}</li>)}
+</ul>
 <a class="open vw-btn vw-btn--ghost" href={openHref}>{t(lang, "region.openMap")}</a>
 </div>
 
@@ -114,6 +117,7 @@ const html = inlineMap(svg, { label });
     margin: 0; padding: 8px 12px; list-style: none; font: 700 13px/1.2 var(--vw-font-ui); color: var(--vw-text-soft);
     background: color-mix(in srgb, var(--vw-panel) 90%, transparent); border: 1px solid var(--vw-border);
   }
+  .legend-below { display: none; }
   .legend li { display: inline-flex; align-items: center; gap: 6px; }
   .mark { width: 9px; height: 9px; transform: rotate(45deg); background: var(--c, #f0ece2); box-shadow: 0 0 0 1.5px #14161b; }
   .mark.boss { --c: #e0503f; } .mark.elite { --c: #e8c25a; } .mark.elite2 { --c: #ff9f1c; width: 11px; height: 11px; } .mark.portal { --c: #4a8be8; transform: none; } .mark.exit { --c: #9aa4b4; transform: none; }
@@ -136,6 +140,7 @@ const html = inlineMap(svg, { label });
   @media (max-width: 767px) {
     .frame { --k: calc(var(--kd) * 2); margin: 0 -16px; border-left: 0; border-right: 0; }
     .legend { display: none; }
+    .legend-below { display: flex; position: static; max-width: none; margin: 0 -16px; border-width: 0 0 1px; }
     .open { width: 100%; min-height: 44px; }
   }
 </style>

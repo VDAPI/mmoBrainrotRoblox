@@ -19,5 +19,6 @@ const { width, height } = await sharp(file).metadata();
   .vw-pic { margin: 0 0 24px; }
   .vw-pic img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; background: #14161b; border: 1px solid var(--vw-border); }
   .side { float: right; width: 300px; margin: 0 0 16px 28px !important; }
+  :global(.vw-article__main h2) { clear: both; }
   @media (max-width: 1023px) { .side { float: none; width: auto; margin: 0 0 20px !important; } .side img { max-height: 300px; } }
 </style>

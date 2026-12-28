@@ -25,7 +25,7 @@ const first = sortRows(
 ).slice(0, 50);
 const initial = first.map((r) => all.find((x) => x.id === r.id)!);
 const file = load("items");
-const slotIds = [...Object.keys(file.slots).filter((s) => s !== "backpack"), ...Object.keys(file.categories).filter((c) => c !== "equipment")];
+const slotIds = [...Object.keys(file.slots).filter((s) => s !== "backpack").sort((a, b) => Number(b === "weapon") - Number(a === "weapon")), ...Object.keys(file.categories).filter((c) => c !== "equipment")];
 const slots = slotIds.map((id) => ({ id, name: name(file.slots[id]?.name ?? file.categories[id]?.name, lang) }));
 const classes = load("classes").classes.map((c) => ({ id: c.id, name: name(c.name, lang) }));
 const keys = [

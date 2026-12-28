@@ -17,16 +17,14 @@ tags: [Obrażenia, Potwory]
 
 Wszystko liczy serwer, w tej kolejności:
 
-1. **Trafienie.** Szansa celu na unik minus twoja celność, najwyżej <Stat path="mechanics.combat.dodgeCap" format="pct" />. Unik oznacza zero obrażeń. Potwory unikają tylko twoich ataków podstawowych (umiejętności zawsze je trafiają); ty możesz uniknąć zwykłego ataku potwora (nie czerwonej strefy) i ciosów innego gracza.
+1. **Trafienie.** Szansa celu na unik minus twoja celność, najwyżej <Stat path="mechanics.combat.dodgeCap" format="pct" />. Unik oznacza zero obrażeń. Tak samo blok: osobna szansa, najwyżej <Stat path="mechanics.combat.blockCap" format="pct" />, która zatrzymuje cały cios. Potwory unikają tylko twoich ataków podstawowych (umiejętności zawsze je trafiają); ty możesz uniknąć zwykłego ataku potwora (nie czerwonej strefy) i ciosów innego gracza.
 2. **Siła ciosu.** Twój atak (fizyczny albo magiczny) razy mnożnik umiejętności.
 3. **Pancerz.** Obrona celu (po odjęciu twojego przebicia pancerza) zatrzymuje część obrażeń, tym mniejszą, im wyższy jest twój poziom. Przy magii tę rolę gra odporność magiczna.
 4. **Losowość.** Wynik mnożony przez wartość od <Stat path="mechanics.combat.randomMin" format="frac" /> do <Stat path="mechanics.combat.randomMax" format="frac" />.
-5. **Przewaga poziomu.** Gdy ty i potwór różnicie się o co najmniej <Stat path="mechanics.combat.levelGapFrom" /> poziomy, wyższy z was za każdy poziom różnicy zadaje o <Stat path="mechanics.combat.levelGapDmg" format="frac" /> więcej obrażeń i ma o <Stat path="mechanics.combat.levelGapCrit" format="pct" /> większą szansę na krytyk. Liczy się najwyżej <Stat path="mechanics.combat.levelGapMaxSteps" /> poziomów różnicy. Między graczami ta zasada nie działa.
+5. **Przewaga poziomu.** Gdy ty i potwór różnicie się o <Stat path="mechanics.combat.levelGapFrom" /> poziomy, wyższy z was zadaje o <Stat path="mechanics.combat.levelGapDmg" format="frac" /> więcej obrażeń i ma o <Stat path="mechanics.combat.levelGapCrit" format="pct" /> większą szansę na krytyk. Każdy następny poziom różnicy dodaje drugie tyle, a premia rośnie najwyżej <Stat path="mechanics.combat.levelGapMaxSteps" /> razy. Między graczami ta zasada nie działa.
 6. **Krytyk.** Podstawowa szansa to <Stat path="mechanics.formula.critBase" format="pct" />, najwyżej <Stat path="stats.stats[critChance].cap" format="pct" />. Krytyk zadaje <Stat path="mechanics.formula.critDmgBase" format="pct" /> obrażeń.
 7. **Żywioł.** Odporność celu na żywioł ataku zmniejsza obrażenia, najwyżej o <Stat path="stats.stats[resFire].cap" format="pct" />.
 8. **PvP.** Przeciw graczowi obrażenia są dużo mniejsze (zobacz <Link to="mechanics" id="pvp">PvP</Link>).
-
-Blok to osobna szansa, najwyżej <Stat path="mechanics.combat.blockCap" format="pct" />.
 
 Każde trafienie zadaje co najmniej <Stat path="mechanics.combat.minDamage" /> punkt obrażeń.
 

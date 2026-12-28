@@ -421,7 +421,7 @@
       <span class="sp-tile__lv">{T("level", { n: s.unlock })}</span>
       {#if v.bp.length > 0}
         <span class="sp-tile__bps" aria-hidden="true">
-          {#each v.bp as bp (bp.rank)}<span class="sp-bpmark" class:is-open={bp.reached}>{bp.rank}{bp.choice.toUpperCase()}</span>{/each}
+          {#each v.bp.filter((x) => x.reached) as bp (bp.rank)}<span class="sp-bpmark is-open">{bp.rank}{bp.choice.toUpperCase()}</span>{/each}
         </span>
       {/if}
     </div>

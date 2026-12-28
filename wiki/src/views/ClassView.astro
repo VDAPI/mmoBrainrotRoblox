@@ -128,7 +128,7 @@ const portrait = classPortrait(c.id, 300, 88);
         <li>{t(lang, "class.growth.points", { list: growth.pointsAt.map((p) => t(lang, "class.growth.pointsAt", { n: p.n, level: p.level })).join(", ") })}</li>
         <li>{t(lang, "class.growth.limit")}</li>
         <li>{t(lang, "class.growth.pool", { bar: growth.barSlots })}</li>
-        <li>{t(lang, "class.growth.bp", { list: growth.breakpointLevels.join(" / ") })}</li>
+        <li>{t(lang, "class.growth.bp", { list: growth.breakpointLevels.join(lang === "pl" ? " i " : " and ") })}</li>
         <li>{t(lang, "class.growth.refund", { n: growth.freeRespecLevel })} {scrollHref ? <a href={scrollHref}>{name(scroll?.name, lang)}</a> : name(scroll?.name, lang)}.</li>
         <li>{t(lang, "class.growth.talents", { every: growth.pathPointsEvery, max: growth.pathPointsMax })}</li>
       </ul>
@@ -275,6 +275,7 @@ const portrait = classPortrait(c.id, 300, 88);
   .small { margin: 0; font-size: 15px; color: var(--vw-text-muted); }
   .gear { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
   .gear__item { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--vw-text); }
+  a.gear__item { text-decoration: underline; text-decoration-color: var(--vw-gold); text-underline-offset: 3px; }
   a.gear__item:hover { color: var(--vw-gold-bright); }
   .gear__more { font-weight: 800; }
   .planner, .all, .looks, .growth, .dirs { scroll-margin-top: 88px; }

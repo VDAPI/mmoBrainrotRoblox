@@ -104,7 +104,7 @@ const title = name(map.name, lang);
         <section>
           <SectionTitle id="monsters">{t(lang, "region.monsters")}</SectionTitle>
         {sectionHref(lang, "bestiary") && <p class="bestiary-link"><a href={`${sectionHref(lang, "bestiary")}?region=${id}`}>{t(lang, "map.bestiary")} →</a></p>}
-          <MonsterGrid lang={lang} monsters={own} />
+          <MonsterGrid lang={lang} monsters={own} outside />
           {strong.length > 0 && (
             <details class="strong-fold">
               <summary>{t(lang, "region.strong")} <span class="muted">{strong.length}</span></summary>
