@@ -1210,7 +1210,7 @@ SPECS = {
     'city_tavern_01': {
         'label': 'miasto.karczma v2', 'glb': 'v02.glb', 'hide': ['trawa', 'ziemia', 'skala'], 'cap': 14,
         # 2026-12-28: the front door (4 wide): its frame, a leaf and the sill left 2 studs to go through
-        'open': [(-2.25, -9.0, 2.25, -5.0, 0.0)],
+        'open': [(-1.9, -9.0, 1.9, -5.0, 0.0)],
         'ground': (-22, -30, 22, 22),
         # R29: the art's hill behind the inn rose over the garden there: the ground falls to the street's level instead
         'cut': [(-30.0, 16.8, 30.0, 30.0)],  # ... and the wall that held it (its back was never modelled) goes

@@ -79,7 +79,16 @@ T.describe("Telegraph cues: the rim says what to do (audit lochy R01)", function
 		T.expect(Config.Telegraph.mechanicColors.split).toBe(CUE.together)
 		-- the stripes contrast hard; their rim gradient fits 20 keypoints
 		T.expect(Contrast.contrast(CUE.stripes[1], CUE.stripes[2]) >= 10).toBe(true)
-		T.expect(CUE.stripeCount <= 10 and CUE.dashCount <= 10).toBe(true)
+		-- every band shows, and a sequence takes them: at most 20 keypoints, from 0 to 1, in order
+		for _, count in { CUE.stripeCount, CUE.dashCount, 40 } do
+			local bands = TelegraphCue.bands(count)
+			T.expect(#bands * 2 <= 20).toBe(true)
+			T.expect(#bands == count * 2 or count == 40).toBe(true)
+			T.expect({ bands[1].from, bands[#bands].to }).toEqual({ 0, 1 })
+			for i, band in bands do
+				T.expect(band.to > band.from and (i == 1 or band.from >= bands[i - 1].to)).toBe(true)
+			end
+		end
 	end)
 
 	T.it("one symbol per cue", function()

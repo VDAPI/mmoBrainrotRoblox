@@ -171,4 +171,18 @@ function TelegraphCue.kindsOf(pattern: { emitters: { any } }?): ({ string }, boo
 	return kinds, low
 end
 
+-- 2026-12-28: a ColorSequence and a NumberSequence take 20 keypoints; a band is two of them, so a rim has at most 5 pairs
+-- (8 and 10 raised an error and the whole circle of a lethal blow stayed unseen).
+TelegraphCue.MAX_PAIRS = 5
+
+-- The hard bands of a rim's gradient: { from, to, odd } for every band, `count` pairs of them.
+function TelegraphCue.bands(count: number): { { from: number, to: number, odd: boolean } }
+	local n = math.clamp(math.floor(count), 1, TelegraphCue.MAX_PAIRS) * 2
+	local out = {}
+	for i = 1, n do
+		table.insert(out, { from = if i == 1 then 0 else (i - 1) / n + 1e-3, to = i / n, odd = i % 2 == 1 })
+	end
+	return out
+end
+
 return TelegraphCue

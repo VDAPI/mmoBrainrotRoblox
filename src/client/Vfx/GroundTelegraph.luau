@@ -43,6 +43,7 @@ local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Pool = require(script.Parent.Pool)
 local State = require(script.Parent.Parent.UI.State)
 local Telegraph = require(ReplicatedStorage.Shared.Logic.Telegraph)
+local TelegraphCue = require(ReplicatedStorage.Shared.Logic.TelegraphCue)
 local Textures = require(script.Parent.Textures)
 
 local GroundTelegraph = {}
@@ -313,34 +314,23 @@ local function px(frame: Frame, size: number)
 	frame.Size = UDim2.fromOffset(size, size)
 end
 
--- Audit lochy R01: `count` pairs of hard bands across a circle's rim gradient (at most 10 pairs: 20 keypoints).
-local function bands(count: number): { number }
-	local n = math.clamp(count, 1, 10) * 2
-	local edges = {}
-	for i = 0, n do
-		table.insert(edges, i / n)
-	end
-	return edges
-end
-
+-- Audit lochy R01: `count` pairs of hard bands across a circle's rim gradient (Logic/TelegraphCue.bands).
 local function stripeColors(a: Color3, b: Color3, count: number): ColorSequence
-	local edges = bands(count)
 	local keys = {}
-	for i = 1, #edges - 1 do
-		local c = if i % 2 == 1 then a else b
-		table.insert(keys, ColorSequenceKeypoint.new(if i == 1 then 0 else edges[i] + 1e-3, c))
-		table.insert(keys, ColorSequenceKeypoint.new(edges[i + 1], c))
+	for _, band in TelegraphCue.bands(count) do
+		local c = if band.odd then a else b
+		table.insert(keys, ColorSequenceKeypoint.new(band.from, c))
+		table.insert(keys, ColorSequenceKeypoint.new(band.to, c))
 	end
 	return ColorSequence.new(keys)
 end
 
 local function dashAlpha(count: number): NumberSequence
-	local edges = bands(count)
 	local keys = {}
-	for i = 1, #edges - 1 do
-		local t = if i % 2 == 1 then 0 else 1
-		table.insert(keys, NumberSequenceKeypoint.new(if i == 1 then 0 else edges[i] + 1e-3, t))
-		table.insert(keys, NumberSequenceKeypoint.new(edges[i + 1], t))
+	for _, band in TelegraphCue.bands(count) do
+		local t = if band.odd then 0 else 1
+		table.insert(keys, NumberSequenceKeypoint.new(band.from, t))
+		table.insert(keys, NumberSequenceKeypoint.new(band.to, t))
 	end
 	return NumberSequence.new(keys)
 end

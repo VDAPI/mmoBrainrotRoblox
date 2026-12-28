@@ -125,6 +125,7 @@ type Point = NavPath.Point
 local points: { Point } = {}
 local partial = false -- the path ends short of the goal (pathRange or no path found)
 local straight = false -- no path: a straight line
+local spot: Vector3? = nil -- where the path ends when the goal itself has no room for the body (PathAgent)
 local segment = 1
 local goalKey = ""
 local goalWorld: Vector3? = nil
@@ -394,6 +395,7 @@ local function resetPath()
 	table.clear(points)
 	table.clear(rawPoints)
 	table.clear(roadTail)
+	spot = nil
 	segment = 1
 	partial = false
 	straight = false
@@ -642,10 +644,12 @@ local function compute(from: Vector3, goal: Vector3)
 			isPartial = true
 		end
 		local raw: { Point } = {}
+		local goalSpot: Vector3? = nil
 		local function attempt(to: Vector3): boolean
-			local found = PathAgent.compute(from, to)
+			local found, moved = PathAgent.compute(from, to)
 			if found then
 				raw = found
+				goalSpot = if to == goal then moved else nil
 			end
 			return found ~= nil
 		end
@@ -681,6 +685,7 @@ local function compute(from: Vector3, goal: Vector3)
 			straight = true
 			partial = false
 		end
+		spot = goalSpot
 		segment = 1
 		walkIndex = 2
 		walkIssuedIndex = 0
@@ -1195,6 +1200,8 @@ local function step()
 		-- NPCs: close to the NPC itself or at the spot in front of them (both inside the "Talk" prompt range).
 		local near = distance <= NAV.arrive
 			or (target.npc ~= nil and npcPosition ~= nil and flat(r.Position, npcPosition) <= NAV.arriveNpc)
+			-- 2026-12-28: a goal inside a rock ends at the free spot beside it
+			or (target.npc == nil and spot ~= nil and flat(r.Position, spot) <= NAV.waypointReach)
 		if near then
 			-- S133: "Follow player" keeps going after the player; standing next to them is not the end
 			if target.keep then

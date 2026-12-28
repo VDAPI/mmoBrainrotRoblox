@@ -29,6 +29,67 @@ local SKIP = {
 	"Vaelthorn_ClientDecor",
 }
 
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
+params.RespectCanCollide = true
+params.IgnoreWater = true
+local overlap = OverlapParams.new()
+overlap.FilterType = Enum.RaycastFilterType.Exclude
+overlap.RespectCanCollide = true
+overlap.MaxParts = 1
+
+local function exclude(extra: Instance?)
+	local list: { Instance } = {}
+	local player = Players.LocalPlayer
+	if player.Character then
+		table.insert(list, player.Character)
+	end
+	for _, name in SKIP do
+		local folder = Workspace:FindFirstChild(name)
+		if folder then
+			table.insert(list, folder)
+		end
+	end
+	if extra then
+		table.insert(list, extra)
+	end
+	params.FilterDescendantsInstances = list
+	overlap.FilterDescendantsInstances = list
+end
+
+local BODY = Vector3.new(0, 3, 0) -- from the feet to the middle of the body
+local START_RINGS = { 3, 5 }
+local GOAL_RINGS = { 4, 8, 12, 18 }
+
+-- Whether the agent's body around `at` (its middle) touches something solid.
+local function crowded(at: Vector3): boolean
+	local width = NAV.agentRadius * 2
+	return #Workspace:GetPartBoundsInBox(CFrame.new(at), Vector3.new(width, 3, width), overlap) > 0
+end
+
+-- The nearest spot with room for the agent on the rings round `at` (the middle of a body), nil when `at` has room itself
+-- or none has.
+local function freeSpot(at: Vector3, rings: { number }): Vector3?
+	exclude(nil)
+	if not crowded(at) then
+		return nil
+	end
+	for _, radius in rings do
+		for i = 0, 7 do
+			local angle = i * math.pi / 4
+			local side = at + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+			local hit = Workspace:Raycast(side + Vector3.new(0, 4, 0), Vector3.new(0, -16, 0), params)
+			if hit and hit.Material ~= Enum.Material.Water and not crowded(hit.Position + BODY) then
+				-- the walker gets there in a straight line; a goal's spot only has to be near
+				if rings ~= START_RINGS or Workspace:Raycast(at, side - at, params) == nil then
+					return hit.Position + BODY
+				end
+			end
+		end
+	end
+	return nil
+end
+
 local function find(from: Vector3, to: Vector3, radius: number, jumps: boolean): { NavPath.Point }?
 	local path = PathfindingService:CreatePath({
 		AgentRadius = radius,
@@ -59,18 +120,31 @@ end
 -- Waypoints (with jumps) from `from` to `to`, or nil when no path was found. Yields. 2026-12-28: a way on foot first
 -- (a path with jumps goes straight over the low walls of the city and the walk hung on them), then one through narrow
 -- doors, and one with jumps only where no other leads there or the way round is far longer (Logic/NavPath.detour).
-function PathAgent.compute(from: Vector3, to: Vector3): { NavPath.Point }?
+-- A walker right at a fence and a goal inside a rock have no way at all in the navmesh: then the way starts and ends at
+-- the free spot next to them, and the second result is that end when the goal had to move.
+function PathAgent.compute(from: Vector3, to: Vector3): ({ NavPath.Point }?, Vector3?)
 	local foot = find(from, to, NAV.agentRadius, false)
 	if foot and not NavPath.detour(foot, NAV.detourRatio, NAV.detourMin) then
-		return foot
+		return foot, nil
 	end
 	if not foot then
+		local start = freeSpot(from, START_RINGS)
+		local goal = freeSpot(to + BODY, GOAL_RINGS)
+		if start or goal then
+			local beside = find(start or from, if goal then goal - BODY else to, NAV.agentRadius, false)
+			if beside then
+				if start then
+					table.insert(beside, 1, { x = from.X, y = from.Y, z = from.Z })
+				end
+				return beside, goal
+			end
+		end
 		foot = find(from, to, NAV.doorRadius, false)
 		if foot and not NavPath.detour(foot, NAV.detourRatio, NAV.detourMin) then
 			return foot
 		end
 	end
-	return find(from, to, NAV.agentRadius, true) or foot
+	return find(from, to, NAV.agentRadius, true) or foot, nil
 end
 
 local ownJump = -math.huge
@@ -92,29 +166,6 @@ end
 -- The player's own jump from a button on the screen (Hud/JumpButton).
 function PathAgent.playerJumped()
 	ownJump = -math.huge
-end
-
-local params = RaycastParams.new()
-params.FilterType = Enum.RaycastFilterType.Exclude
-params.RespectCanCollide = true
-params.IgnoreWater = true
-
-local function exclude(extra: Instance?)
-	local list: { Instance } = {}
-	local player = Players.LocalPlayer
-	if player.Character then
-		table.insert(list, player.Character)
-	end
-	for _, name in SKIP do
-		local folder = Workspace:FindFirstChild(name)
-		if folder then
-			table.insert(list, folder)
-		end
-	end
-	if extra then
-		table.insert(list, extra)
-	end
-	params.FilterDescendantsInstances = list
 end
 
 -- Whether a body as wide as the agent gets from `from` to `to` in a straight line at `from`'s height (the root's: a

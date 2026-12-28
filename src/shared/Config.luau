@@ -757,8 +757,8 @@ local Config = {
 			together = "#FFE04A",
 			safe = "#4FC8FF",
 			stripes = { "#FFFFFF", "#141414" },
-			stripeCount = 8,
-			dashCount = 10, -- the mark's dashed rim: this many dashes round it
+			stripeCount = 5, -- at most 5 (TelegraphCue.MAX_PAIRS)
+			dashCount = 5, -- the mark's dashed rim: this many dashes round it
 		},
 		mechanicColors = { split = "#FFE04A", mark = "#A35BFF" },
 		markRange = 60, -- studs: the marked player's glow shows for players this close (and the marked one)
