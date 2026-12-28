@@ -250,7 +250,7 @@
                       <span>{e.row.level}</span>
                       <button type="button" aria-label={labels.nextTier} disabled={e.group.tiers.indexOf(e.row) === e.group.tiers.length - 1} onclick={(ev) => { ev.stopPropagation(); step(e.group.base, e.group.tiers, e.row, 1); }}>›</button>
                     </span>
-                  {:else}{e.row.level}{/if}
+                  {:else}{e.row.category === "equipment" || e.row.level > 1 ? e.row.level : "—"}{/if}
                 </td>
                 <td class="r stat">{#if e.row.stats[r]}<small>{e.row.statLabel}</small>{e.row.stats[r]}{:else}—{/if}</td>
               </tr>

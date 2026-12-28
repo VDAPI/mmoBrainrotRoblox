@@ -65,9 +65,9 @@
   }
   function respawn(min: number, max: number): string {
     const m = (v: number) => v >= 120;
-    const f = (v: number) => (m(v) ? `${Math.round(v / 60)} min` : `${v} s`);
+    const f = (v: number) => (m(v) ? `${Math.round(v / 60)}\u00A0min` : `${v}\u00A0s`);
     if (min === max) return f(min);
-    return m(min) === m(max) ? (m(min) ? `${Math.round(min / 60)}–${Math.round(max / 60)} min` : `${min}–${max} s`) : `${f(min)} – ${f(max)}`;
+    return m(min) === m(max) ? (m(min) ? `${Math.round(min / 60)}–${Math.round(max / 60)}\u00A0min` : `${min}–${max}\u00A0s`) : `${f(min)} – ${f(max)}`;
   }
   const monsterName = (id: string, rank = 0) => data?.monsters[id]?.[rank] || data?.monsters[id]?.[0] || id;
 

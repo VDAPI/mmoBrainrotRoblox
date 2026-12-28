@@ -232,9 +232,9 @@ export function areaRespawn(area: { id: string; map: string; respawnMin: number;
 /** Respawn time: "30–45 s", "10–20 min", "90 s – 3 min". */
 export function respawn(min: number, max: number): string {
   const minutes = (v: number) => v >= 120;
-  const fmt = (v: number) => (minutes(v) ? `${Math.round(v / 60)} min` : `${v} s`);
+  const fmt = (v: number) => (minutes(v) ? `${Math.round(v / 60)}\u00A0min` : `${v}\u00A0s`);
   if (min === max) return fmt(min);
-  if (minutes(min) === minutes(max)) return minutes(min) ? `${Math.round(min / 60)}–${Math.round(max / 60)} min` : `${min}–${max} s`;
+  if (minutes(min) === minutes(max)) return minutes(min) ? `${Math.round(min / 60)}–${Math.round(max / 60)}\u00A0min` : `${min}–${max}\u00A0s`;
   return `${fmt(min)} – ${fmt(max)}`;
 }
 

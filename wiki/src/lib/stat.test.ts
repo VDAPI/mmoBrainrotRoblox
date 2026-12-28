@@ -30,9 +30,9 @@ describe("stat formats", () => {
     expect(formatStat(0.15, "frac", "pl")).toBe("15%");
     expect(formatStat(0.075, "frac", "en")).toBe("7.5%");
     expect(formatStat(1.5, "x", "pl")).toBe("×1,5");
-    expect(formatStat(10, "s", "en")).toBe("10 s");
-    expect(formatStat(180, "min", "pl")).toBe("3 min");
-    expect(formatStat(3600, "h", "en")).toBe("1 h");
+    expect(formatStat(10, "s", "en")).toBe("10\u00A0s");
+    expect(formatStat(180, "min", "pl")).toBe("3\u00A0min");
+    expect(formatStat(3600, "h", "en")).toBe("1\u00A0h");
     expect(formatStat(12500, "gold", "pl")).toBe("12 500 złota");
     expect(formatStat(12500, "gold", "en")).toBe("12,500 gold");
     expect(formatStat(20, "lvl", "pl")).toBe("poz. 20");

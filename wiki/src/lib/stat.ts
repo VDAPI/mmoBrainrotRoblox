@@ -67,11 +67,11 @@ export function formatStat(value: number, format: StatFormat = "num", lang: Lang
     case "x":
       return `×${n(value)}`;
     case "s":
-      return `${n(value)} s`;
+      return `${n(value)}\u00A0s`;
     case "min":
-      return `${n(value / 60)} min`;
+      return `${n(value / 60)}\u00A0min`;
     case "h":
-      return `${n(value / 3600)} h`;
+      return `${n(value / 3600)}\u00A0h`;
     case "gold":
       return `${n(value)} ${UNITS[lang].gold}`;
     case "lvl":

@@ -9424,3 +9424,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   przełącznik rzadkości stoi w telefonie nad kartą przedmiotu (`ItemSwitch`), przepis i rozbicie pod kartą (`ItemCrafting`).
 - WIKI (2026-12-28, runda 5, mechaniki i poradniki): rzadkość błogosławieństwa odmienia się przez `neuter` (`lib/i18n.ts`: Zwykłe, Heroiczne);
   strona zleceń ma jeden wybór poziomu dla obu list; grupy mieszkańców miasta są na telefonie zwinięte, a `#npc-<id>` otwiera swoją.
+- WIKI (2026-12-28, krytyk, runda 6, klasy i przedmioty): pule i gałęzie mają jeden zestaw znaków SVG (`wiki/src/lib/signs.ts`,
+  nowa pula albo gałąź = nowy znak, pilnuje test), a liczba z jednostką nie łamie się między wiersze (`t` i `name` w `lib/i18n.ts`).

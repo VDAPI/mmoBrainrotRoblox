@@ -72,8 +72,8 @@ export function respawnText(v: MonsterVariant, lang: Lang): string {
 /** "30–45 s", "10–20 min", "45 s–2 min". */
 export function durationRange(min: number, max: number, lang: Lang): string {
   if (min === max) return formatDuration(min, lang);
-  if (max < 60) return `${formatNumber(min, lang)}–${formatNumber(max, lang)} s`;
-  if (min >= 60 && max < 3600 && min % 60 === 0 && max % 60 === 0) return `${formatNumber(min / 60, lang)}–${formatNumber(max / 60, lang)} min`;
+  if (max < 60) return `${formatNumber(min, lang)}–${formatNumber(max, lang)}\u00A0s`;
+  if (min >= 60 && max < 3600 && min % 60 === 0 && max % 60 === 0) return `${formatNumber(min / 60, lang)}–${formatNumber(max / 60, lang)}\u00A0min`;
   return `${formatDuration(min, lang)}–${formatDuration(max, lang)}`;
 }
 

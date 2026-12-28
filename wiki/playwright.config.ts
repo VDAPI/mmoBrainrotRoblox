@@ -2,7 +2,7 @@
 // `astro preview` on a fixed port, on a phone (390 x 844, touch) and a desktop (1440 x 900). Build first.
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4329;
+const PORT = Number(process.env.QA_PORT ?? 4329);
 
 export default defineConfig({
   testDir: "e2e",
