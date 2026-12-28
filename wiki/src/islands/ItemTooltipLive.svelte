@@ -53,7 +53,7 @@
     </figure>
   {:else}
   <div class="stage" aria-hidden="true">
-    <div class="pic"><ItemIcon glyph={data.glyph} color={data.color} rarity={data.rarity} size={128} src={data.icon} hd={data.iconHd} /></div>
+    <div class="pic"><ItemIcon glyph={data.glyph} color={data.color} rarity={data.rarity} size={208} src={data.icon} hd={data.iconHd} /></div>
   </div>
   {/if}
   <ItemTooltip {data} labels={{ bind: labels.bind }} />
@@ -71,7 +71,7 @@
 <style>
   .live { display: flex; flex-direction: column; gap: 18px; width: 100%; }
   .stage, .model { background: radial-gradient(ellipse 62% 55% at 50% 52%, color-mix(in srgb, var(--c) 34%, #14161b), #14161b 75%); border: 1px solid color-mix(in srgb, var(--c) 55%, var(--vw-border)); }
-  .stage { display: flex; align-items: center; justify-content: center; height: 220px; }
+  .stage { display: flex; align-items: center; justify-content: center; height: 264px; }
   .pic { box-shadow: 0 0 34px color-mix(in srgb, var(--c) 45%, transparent); }
   .model { margin: 0; }
   .model img { display: block; width: 100%; height: auto; aspect-ratio: 1; padding: 14px; box-sizing: border-box; object-fit: contain; }
@@ -84,5 +84,5 @@
   .tech dd { margin: 0; font-weight: 800; text-align: right; }
   .mono { font-family: var(--vw-font-mono); font-weight: 500 !important; }
   .small { font-size: 13px; }
-  @media (max-width: 767px) { .stage { height: 180px; } .model img { max-height: 300px; } }
+  @media (max-width: 767px) { .stage { height: 236px; } .model img { max-height: 300px; } }
 </style>

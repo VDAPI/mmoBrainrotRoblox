@@ -653,6 +653,7 @@ export interface ClassLooksFile {
 }
 
 export interface ClassOutfit {
+  boss?: string;
   id: string;
   source: string;
 }

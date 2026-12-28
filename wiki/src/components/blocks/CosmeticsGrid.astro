@@ -6,28 +6,32 @@ import MonsterImage from "../MonsterImage.astro";
 import PageTabs from "../PageTabs.astro";
 import PageTabsInit from "../PageTabsInit.astro";
 import type { Lang } from "../../i18n/routes";
-import { load } from "../../lib/data";
+import { bossHref } from "../../lib/bestiary";
+import { getBoss, load } from "../../lib/data";
 import { uiIcon } from "../../lib/gamepics";
 import { name, t, type Key } from "../../lib/i18n";
 import { renderSrc } from "../../lib/renders";
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const file = load("cosmetics");
 type Cosmetic = (typeof file.cosmetics)[number];
-const source = new Map(load("classlooks").classes.flatMap((l) => l.outfits.map((o) => [o.id, o.source] as const)));
+const source = new Map(load("classlooks").classes.flatMap((l) => l.outfits.map((o) => [o.id, o] as const)));
 const describe = (c: Cosmetic): string => {
   const from = source.get(c.id);
-  if (from) return t(lang, `cos.source.${from}` as Key);
+  if (from) return from.boss ? "" : t(lang, `cos.source.${from.source}` as Key);
   if (c.parts?.length) return c.parts.map((p) => t(lang, `cos.part.${p}` as Key)).join(t(lang, "cos.and"));
   if (c.kind === "pet") return t(lang, c.flies ? "cos.flies" : "cos.walks");
   return "";
 };
+// the outfits to win come first, the free starter clothes last
+const ORDER = ["boss", "quest", "shop", "free"];
+const place = (c: Cosmetic) => ORDER.indexOf(source.get(c.id)?.source ?? "shop");
 const classes = [...load("classes").classes].sort((a, b) => a.order - b.order);
 const kinds = file.kinds
   .map((k) => {
     const list = file.cosmetics.filter((c) => c.kind === k.id);
     const groups = list.some((c) => c.class)
       ? [
-          ...classes.map((c) => ({ title: name(c.name, lang) as string | null, list: list.filter((x) => x.class === c.id) })),
+          ...classes.map((c) => ({ title: name(c.name, lang) as string | null, list: list.filter((x) => x.class === c.id).sort((a, b) => place(a) - place(b)) })),
           { title: t(lang, "cos.anyClass"), list: list.filter((x) => !x.class) },
         ].filter((g) => g.list.length > 0)
       : [{ title: null, list }];
@@ -46,6 +50,7 @@ const kinds = file.kinds
           {g.list.map((c) => {
             const icon = uiIcon("cosmetic", c.id);
             const text = describe(c);
+            const boss = getBoss(source.get(c.id)?.boss ?? "");
             return (
               <li>
                 {c.kind === "pet" && renderSrc(c.id, "normal", "thumb") ? (
@@ -56,6 +61,7 @@ const kinds = file.kinds
                   <span class="sw" style={`--c1: ${c.color}; --c2: ${c.color2 ?? c.color}`} aria-hidden="true"><span>{c.icon}</span></span>
                 )}
                 <strong>{name(c.name, lang)}</strong>
+                {boss && <span class="txt"><a href={bossHref(lang, boss.id)}>{t(lang, "cos.source.boss", { boss: name(boss.name, lang) })}</a></span>}
                 {text && <span class="txt">{text}</span>}
               </li>
             );

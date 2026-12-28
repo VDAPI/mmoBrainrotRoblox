@@ -26,7 +26,8 @@ S.file(
 			colors = rec("LookColors", { main = "color", second = "color", trim = "color" }),
 			garments = arr("name"),
 			-- source: "shop" (Dragon Shards, no price here), "quest" (a story quest), "boss" (a boss defeated with the class), "free"
-			outfits = arr(rec("ClassOutfit", { id = "string", source = "string" })),
+			-- `boss`: the boss to defeat (source "boss")
+			outfits = arr(rec("ClassOutfit", { id = "string", source = "string", ["boss?"] = "string" })),
 		})),
 		faces = "int",
 		hairs = "int",
@@ -61,7 +62,7 @@ function ClassLooksWiki.build(ctx: any): any
 			local outfits = {}
 			for _, def in Cosmetics.list do
 				if def.class == classId and not ctx.hidden[def.id] then
-					table.insert(outfits, { id = def.id, source = sourceOf(def) })
+					table.insert(outfits, { id = def.id, source = sourceOf(def), boss = def.obtain and def.obtain.bossWin })
 				end
 			end
 			table.insert(classes, {

@@ -249,7 +249,7 @@
       <div class="scroll" tabindex="0" role="region" aria-label={labels.ladder}>
       <table class="vw-table steps">
         <caption class="vw-sr">{labels.ladder}</caption>
-        <thead><tr><th scope="col">{labels.step}</th><th scope="col">{labels.chance}</th><th scope="col">{labels.avgTries}</th><th scope="col">{labels.gold}</th><th scope="col" class="hide-m">{labels.materials}</th><th scope="col" class="hide-m">{labels.onFail}</th></tr></thead>
+        <thead><tr><th scope="col">{labels.step}</th><th scope="col">{labels.chance}</th><th scope="col">{labels.avgTries}</th><th scope="col">{labels.gold}</th><th scope="col" class="second">{labels.materials}</th><th scope="col" class="second">{labels.onFail}</th></tr></thead>
         <tbody>
           {#each result.perStep as s (s.to)}
             <tr>
@@ -257,13 +257,13 @@
               <td>{formatChance(s.chance, lang)}</td>
               <td>{n1(s.attempts)}</td>
               <td class="gold">{n0(s.gold)}</td>
-              <td class="hide-m mats">
+              <td class="second mats">
                 {#each Object.entries(s.materials).filter(([, n]) => n > 0.0001) as [id, n] (id)}
                   {@const m = detail.materials[id]}
                   <span class="mat" title={m?.name[lang]}><ItemIcon glyph={m?.glyph ?? "◆"} color={m?.color ?? "#999"} rarity={m?.rarity} size={20} src={m?.icon} alt={m?.name[lang]} />{n1(n)}</span>
                 {/each}
               </td>
-              <td class="hide-m">{s.chance >= 1 || s.failTo === s.from ? labels.noDrop : fill(labels.dropTo, { n: s.failTo })}</td>
+              <td class="second">{s.chance >= 1 || s.failTo === s.from ? labels.noDrop : fill(labels.dropTo, { n: s.failTo })}</td>
             </tr>
           {/each}
         </tbody>
@@ -365,7 +365,14 @@
     .pct { font-size: 56px; }
     .ladder { grid-template-columns: repeat(9, minmax(0, 1fr)); }
     .ladder .ch { font-size: 11px; }
-    .steps { display: table; width: 100%; } .steps thead { display: table-header-group; } .steps tbody { display: table-row-group; } .steps tr { display: table-row; } .steps td, .steps th { display: table-cell; padding: 0 8px; height: 44px; }
-    .steps td.hide-m, .steps th.hide-m { display: none; }
+    /* two lines per step: the numbers, then the materials and what a failure does */
+    .steps, .steps thead, .steps tbody { display: block; }
+    .steps tr { display: grid; grid-template-columns: 72px 64px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; align-items: center; min-height: 0; margin: 0; padding: 9px 12px; border-width: 0 0 1px; }
+    .steps tr > :first-child { grid-column: auto !important; }
+    .steps td, .steps th { display: block; padding: 0; height: auto; border: 0; white-space: normal; overflow-wrap: anywhere; }
+    .steps th.second { display: none; }
+    .steps td.second { font-size: 14px; }
+    .steps tr > td.mats { grid-column: 1 / span 2; }
+    .steps tr > td.second:last-child { grid-column: 3 / -1; justify-self: end; color: var(--vw-text-muted); }
   }
 </style>

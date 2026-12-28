@@ -9404,3 +9404,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   pokazuje jeden poziom i jedną rzadkość. Strona przedmiotu pokazuje model broni, a przepis, rozbijanie i opis cechy idą za
   wybraną rzadkością. Lista przedmiotów zaczyna od ekwipunku z najniższego progu.
 - WIKI (2026-12-28): długie listy i liczby na wiki są zwinięte (`vw-fold`, `<More>`), na wierzchu zostaje skrót. Godziny wydarzeń liczy `EventClock` z danych gry; receptury kociołka i ukryta szansa na Legendę z wydarzeń nadal nie trafiają na wiki.
+- WIKI (2026-12-28, runda 3, przedmioty i klasy): szansa przy potworze jest podpisana „w dowolnej rzadkości”, cena sklepu „(Zwykły)”;
+  przedmiot bossa pokazuje szansę i pewne zabicie; `classlooks.json` podaje bossa stroju (`boss`); na telefonie ulepszanie pokazuje koszt.

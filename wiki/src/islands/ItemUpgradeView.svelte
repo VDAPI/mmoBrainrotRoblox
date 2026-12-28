@@ -53,6 +53,10 @@
   const classIndex = $derived(detail.poolClasses.findIndex((c) => c.id === cls));
   const traitLine = $derived(detail.trait?.line[state.rarity]?.[state.up]);
 
+  // S134g: the skill effects a named item always has (with the class when it fits several)
+  const effects = $derived(detail.fixedEffects ?? []);
+  const manyClasses = $derived(new Set(effects.map((e) => e.className[lang])).size > 1);
+
   function keyNav(event: KeyboardEvent, count: number, current: number, pick: (i: number) => void) {
     const delta = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (delta === undefined) return;
@@ -118,7 +122,7 @@
           >+{up}</button>
         {/each}
       </div>
-      <table class="vw-table uptable">
+      <table class="vw-table uptable" style={`--n: ${columns.length}`}>
         <caption class="vw-sr">{labels.caption}</caption>
         <thead>
           <tr>
@@ -176,6 +180,7 @@
       <h2 class="vw-section-title vw-h2">{labels.fixed}</h2>
       <ul class="fixed">
         {#each detail.fixed as b, i (i)}<li class:legendary={b.tier === "legendary"} class:mythic={b.tier === "mythic"}>{b.text[lang]}</li>{/each}
+        {#each effects as e (e.id)}<li class:legendary={e.tier === "legendary"} class:mythic={e.tier === "mythic"}>{manyClasses ? `${e.className[lang]}: ` : ""}{e.name[lang]}: {e.line[lang]}</li>{/each}
       </ul>
     </section>
   {:else if detail.pool && rarity}
@@ -306,11 +311,18 @@
     .pool td { padding: 0; }
     .pool tr { grid-template-columns: minmax(0, 1fr) auto; }
     .ups { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    .uptable { display: table; width: 100%; }
-    .uptable thead { display: table-header-group; }
-    .uptable tbody { display: table-row-group; }
-    .uptable tr { display: table-row; }
-    .uptable td, .uptable th { display: table-cell; padding: 0 8px; height: 40px; }
-    .uptable .cost, .uptable td.fail, .uptable th.fail { display: none; }
+    /* two lines per level: the numbers, then what a failure does and what an attempt costs */
+    .uptable, .uptable thead, .uptable tbody { display: block; }
+    .uptable tr { display: grid; grid-template-columns: 66px repeat(var(--n), minmax(0, 1fr)) 58px; gap: 4px 8px; align-items: center; min-height: 0; margin: 0; padding: 9px 12px; border-width: 0 0 1px; }
+    .uptable tr > :first-child { grid-column: auto !important; }
+    .uptable td, .uptable th { display: block; padding: 0; height: auto; border: 0; }
+    .uptable th.cost, .uptable th.fail { display: none; }
+    .uptable tr > td.fail { grid-column: 1 / span 2; font-size: 14px; }
+    .uptable tr > td.cost { grid-column: 3 / -1; justify-self: end; font-size: 14px; }
+    .uptable th:nth-last-child(3), .uptable td:nth-last-child(3) { text-align: right; }
+    .uptable .mat { margin: 0 0 0 6px; }
+    .uptable .gold { margin: 0; }
+    .uptable tbody tr:first-child { grid-template-rows: auto; }
+    .uptable tbody tr:first-child .cost { display: none; }
   }
 </style>

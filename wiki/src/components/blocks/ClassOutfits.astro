@@ -2,9 +2,10 @@
 // Look of a class on its page (S132, DESIGN-17 §9a): its own clothes and the four outfits won from the region bosses.
 // The rest is on the cosmetics page. No prices and no catalog ids: classlooks.json and cosmetics.json have none.
 import type { Lang } from "../../i18n/routes";
-import { load } from "../../lib/data";
+import { bossHref } from "../../lib/bestiary";
+import { getBoss, load } from "../../lib/data";
 import { uiIcon } from "../../lib/gamepics";
-import { name, t, type Key } from "../../lib/i18n";
+import { name, t } from "../../lib/i18n";
 
 interface Props {
   cls: string;
@@ -15,10 +16,10 @@ const look = load("classlooks").classes.find((l) => l.class === cls);
 const cosmetics = new Map(load("cosmetics").cosmetics.map((c) => [c.id, c]));
 const cards = look
   ? [
-      { pic: uiIcon("look", cls), title: name(look.name, lang), note: t(lang, "cos.classlook.default") },
+      { pic: uiIcon("look", cls), title: name(look.name, lang), note: t(lang, "cos.classlook.default"), href: null as string | null },
       ...look.outfits
         .filter((o) => o.source === "boss" && cosmetics.has(o.id))
-        .map((o) => ({ pic: uiIcon("cosmetic", o.id), title: name(cosmetics.get(o.id)!.name, lang), note: t(lang, `cos.source.${o.source}` as Key) })),
+        .map((o) => ({ pic: uiIcon("cosmetic", o.id), title: name(cosmetics.get(o.id)!.name, lang), note: t(lang, "cos.source.boss", { boss: name(getBoss(o.boss ?? "")?.name, lang) }), href: bossHref(lang, o.boss ?? "") })),
     ]
   : [];
 ---
@@ -27,7 +28,7 @@ const cards = look
     <li>
       {c.pic && <img src={`${c.pic}-128.webp`} alt="" width="128" height="128" loading="lazy" decoding="async" />}
       <strong>{c.title}</strong>
-      <span>{c.note}</span>
+      <span>{c.href ? <a href={c.href}>{c.note}</a> : c.note}</span>
     </li>
   ))}
 </ul>
