@@ -266,3 +266,13 @@ export function mapDescription(lang: Lang, map: MapInfo): string {
   }
   return "";
 }
+
+/** Name of a fishing spot (fish.json): its map, or the water of a map with several ("Wybrzeże: Zatoka"). */
+export function spotName(id: string, lang: Lang): string {
+  const map = getMapInfo(id);
+  if (map) return name(map.name, lang);
+  const { nodes, placements } = load("gather");
+  const node = nodes.find((n) => n.spot === id);
+  const on = Object.keys(placements).find((m) => placements[m].some((p) => p.kind === node?.id));
+  return [on ? name(getMapInfo(on)?.name, lang) : "", node ? name(node.name, lang) : id].filter(Boolean).join(": ");
+}

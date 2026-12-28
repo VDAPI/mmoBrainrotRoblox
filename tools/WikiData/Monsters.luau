@@ -14,7 +14,9 @@ local Damage = require("../../src/shared/Logic/Damage")
 local Exp = require("../../src/shared/Logic/Exp")
 local ItemRoll = require("../../src/shared/Logic/ItemRoll")
 local Items = require("../../src/shared/Data/Items")
+local LevelCurves = require("../../src/shared/Logic/LevelCurves")
 local Json = require("./Json")
+local DropChance = require("./DropChance")
 local Loot = require("../../src/shared/Logic/Loot")
 local LootTables = require("../../src/shared/Data/LootTables")
 local MonsterAbilities = require("../../src/shared/Data/MonsterAbilities")
@@ -420,7 +422,8 @@ function Monsters.build(ctx: any): any
 					table.insert(spawns, spawnGroups[key])
 				end
 				local drops = Rarities.itemDrops[variant] or Rarities.itemDrops.normal
-				local weights = Rarities.dropWeights[variant] or Rarities.dropWeights.normal
+				-- with the region's Unique / Heroic factor, as Loot.rollMonsterLoot rolls it
+				local weights = ItemRoll.rarityWeights(variant, nil, LevelCurves.dropFactor(def.region))
 				local wTotal = 0
 				for _, w in weights do
 					wTotal += w
@@ -448,9 +451,21 @@ function Monsters.build(ctx: any): any
 					table.insert(ctx.drops[m.id], { monster = def.id, variant = variant, chance = m.chance })
 				end
 				local visibleItems = Clean.dropRefs(items, ctx.hidden, "id")
+				local baseLevels = {}
+				for _, entry in levelList do
+					local level = MonsterStats.compute(def, entry.level, variant :: any).level
+					table.insert(baseLevels, Loot.dropBaseLevel(level, variant, entry.cap))
+				end
 				for _, entry in visibleItems do
 					ctx.drops[entry.id] = ctx.drops[entry.id] or {}
-					table.insert(ctx.drops[entry.id], { monster = def.id, variant = variant, chance = entry.chance })
+					table.insert(ctx.drops[entry.id], {
+						monster = def.id,
+						variant = variant,
+						chance = entry.chance,
+						byRarity = DropChance.table(entry.id, function(class, rarity)
+							return DropChance.monster(entry.id, def, variant, baseLevels, class, weights, rarity)
+						end),
+					})
 				end
 				variants[variant] = {
 					name = Names.of((def.nameKeys :: any)[variant] or def.nameKeys.normal),

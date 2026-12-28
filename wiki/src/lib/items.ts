@@ -55,6 +55,12 @@ function statRows(item: Item, rarity: string): StatRow[] {
   return rows;
 }
 
+/** Gear that never drops in a rarity (Data/LootRules.craftOnly): only the Great Forge makes it. */
+export function forgeOnly(item: Item | undefined, rarity: string): boolean {
+  const rule = load("items").craftOnly;
+  return item?.slot !== undefined && (rule.slots as string[]).includes(item.slot) && (rule.rarities as string[]).includes(rarity);
+}
+
 /** Upgrade cost row of the export for an item level: the highest cost tier <= level. */
 export function costTier(level: number): string {
   const tiers = load("upgrade").tiers.filter((x) => x <= level);
@@ -144,6 +150,7 @@ export function itemDetail(id: string): ItemDetail | undefined {
   const allowed = [...item.rarities].sort((a, b) => order.indexOf(a) - order.indexOf(b));
   const equipment = item.category === "equipment";
   const generated = isGenerated(item);
+  const rolled = generated || (equipment && item.tier !== undefined && !item.fixedBonuses); // a boss's class weapon too
   const classes = load("classes").classes;
   const itemClasses = classes.filter((c) => item.classes?.includes(c.id));
   const typeName = equipment && file.bases[item.type] ? file.bases[item.type].name : file.categories[item.category]?.name;
@@ -162,7 +169,7 @@ export function itemDetail(id: string): ItemDetail | undefined {
   for (const c of item.sources.crafting) for (const m of craftRecipe(c.recipe)?.materials ?? []) materials[m.id] ??= materialRef(m.id);
   const elements = item.elemental ? load("elements").elements.filter((e) => e.weapon) : [];
   const base = equipment ? file.bases[item.type] : undefined;
-  const poolClasses = generated && base ? base.poolClasses : [];
+  const poolClasses = rolled && base ? base.poolClasses : [];
   const traitInfo = base?.trait ? file.traits[base.trait] : undefined;
   const rarityInfo = (key: string) => rarities().find((x) => x.key === key);
   const hasEffects = allowed.some((r) => (rarityInfo(r)?.legendaryEffects ?? 0) + (rarityInfo(r)?.mythicEffects ?? 0) > 0);
@@ -208,9 +215,9 @@ export function itemDetail(id: string): ItemDetail | undefined {
     }),
     trait: traitInfo && base?.trait ? { id: base.trait, ...traitInfo } : undefined,
     poolClasses: poolClasses.map((id) => ({ id, name: classes.find((c) => c.id === id)?.name ?? { pl: id, en: id } })),
-    pool: generated && item.bonusGroup ? byClass(poolClasses, (c) => poolOf(item, item.bonusGroup!, c, item.tier!, allowed)) : undefined,
+    pool: rolled && item.bonusGroup ? byClass(poolClasses, (c) => poolOf(item, item.bonusGroup!, c, item.tier!, allowed)) : undefined,
     effectPool:
-      generated && hasEffects
+      rolled && hasEffects
         ? Object.fromEntries(poolClasses.map((c) => [c, { legendary: effectsOf(c, "legendary"), mythic: effectsOf(c, "mythic") }]))
         : undefined,
     fixedEffects: fixedEffects && fixedEffects.length > 0 ? fixedEffects : undefined,

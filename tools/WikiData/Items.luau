@@ -18,6 +18,12 @@ local EffectData = require("../../src/shared/Data/ItemEffects")
 local Elements = require("../../src/shared/Data/Elements")
 local Experiments = require("../../src/shared/Data/Experiments")
 local Fish = require("../../src/shared/Data/Fish")
+local HuntShopData = require("../../src/shared/Data/HuntShop")
+local Leaderboards = require("../../src/shared/Data/Leaderboards")
+local LoginReward = require("../../src/shared/Data/LoginReward")
+local LootRules = require("../../src/shared/Data/LootRules")
+local Wanderer = require("../../src/shared/Data/WanderingMerchant")
+local WorldEvents = require("../../src/shared/Data/WorldEvents")
 local GatherNodes = require("../../src/shared/Data/GatherNodes")
 local ItemEffects = require("../../src/shared/Logic/ItemEffects")
 local ItemRoll = require("../../src/shared/Logic/ItemRoll")
@@ -57,8 +63,20 @@ local Weapon = rec("ItemWeapon", {
 local IconLayer = rec("IconLayer", { image = "int", x = "int", y = "int", ["tint?"] = "color" })
 
 local Sources = rec("ItemSources", {
-	monsters = arr(rec("SourceMonster", { monster = "ref:monsters", variant = "string", chance = "number" })),
-	bosses = arr(rec("SourceBoss", { boss = "ref:bosses", chance = "number", personal = "bool" })),
+	-- `byRarity` (equipment): rarity -> lowest and highest chance in percent over the classes that can wear it (WikiData/DropChance)
+	monsters = arr(rec("SourceMonster", {
+		monster = "ref:monsters",
+		variant = "string",
+		chance = "number",
+		["byRarity?"] = map(arr("number")),
+	})),
+	bosses = arr(rec("SourceBoss", {
+		boss = "ref:bosses",
+		chance = "number",
+		personal = "bool",
+		["byRarity?"] = map(arr("number")),
+		["rarities?"] = arr(enum("RarityKey")), -- a world boss's rolled item: the level decides, so no chance
+	})),
 	shops = arr(rec("SourceShop", { shop = "ref:shops", gold = "int", ["ilvl?"] = "int" })),
 	crafting = arr(rec("SourceCraft", { recipe = "string", level = "int", gold = "int" })),
 	alchemy = arr("string"),
@@ -147,6 +165,10 @@ S.file(
 			name = "name",
 			line = "name",
 		})),
+		-- gear that never drops, only the smith makes it (Data/LootRules.craftOnly)
+		craftOnly = rec("CraftOnly", { slots = arr(enum("SlotGroup")), rarities = arr(enum("RarityKey")) }),
+		-- chests and offers that give an item for the character's own level and class, and its possible rarities
+		gearChests = arr(rec("GearChest", { topic = "string", minLevel = "int", rarities = arr(enum("RarityKey")) })),
 	})
 )
 
@@ -537,6 +559,53 @@ function Items.wikiReady(_sheet: number): boolean
 	return true
 end
 
+local function rarityKeys(keep: (rarity: number) -> boolean): { string }
+	local out = {}
+	for _, r in Rarities.list do
+		if keep(r.id) then
+			table.insert(out, r.key)
+		end
+	end
+	return out
+end
+
+-- The sources that roll a base for the character's own level with the boss slot weights, by their mechanics topic.
+local function gearChests(): { any }
+	local function weighted(...: { [number]: number }): { string }
+		local tables = { ... }
+		return rarityKeys(function(r)
+			for _, weights in tables do
+				if (weights[r] or 0) > 0 then
+					return true
+				end
+			end
+			return false
+		end)
+	end
+	local hunt: { [number]: number } = {}
+	local huntLevel = math.huge
+	for _, entry in HuntShopData.ENTRIES :: { any } do
+		if entry.kind == "chest" then
+			hunt[(HuntShopData.CHEST_RARITY :: any)[entry.id]] = 1
+			huntLevel = math.min(huntLevel, entry.minLevel or 1)
+		end
+	end
+	local week: { [number]: number } = {}
+	for _, tier in Leaderboards.WEEK_TIERS do
+		if tier.chest then
+			week[tier.chest] = 1
+		end
+	end
+	local gear = Wanderer.gear
+	return {
+		{ topic = "worldEvents", minLevel = 1, rarities = weighted(WorldEvents.reward.chest.rarity) },
+		{ topic = "dailies", minLevel = huntLevel, rarities = weighted(hunt) },
+		{ topic = "calendar", minLevel = 1, rarities = weighted(LoginReward.chest.rarity) },
+		{ topic = "rankings", minLevel = Leaderboards.WEEK_POINTS.minLevel, rarities = weighted(week) },
+		{ topic = "wanderer", minLevel = 1, rarities = weighted(gear.rarity, gear.rareRarity) },
+	}
+end
+
 function Items.build(ctx: any): any
 	local ItemIcons = if ctx.features.itemIcons then (require :: any)("../../src/shared/Logic/ItemIcons") else nil
 	local used = usedForIndex()
@@ -569,7 +638,8 @@ function Items.build(ctx: any): any
 	local list = {}
 	for _, def in sortedDefs() do
 		if not ctx.hidden[def.id] then
-			local rarities = Items.allowedRarities(def)
+			-- a boss's class weapon only comes as a Legendary (Loot.rollBossItem)
+			local rarities = if (def :: any).bossLegend then { Rarities.LEGENDARY } else Items.allowedRarities(def)
 			local keys = {}
 			local stats = nil
 			local value = {}
@@ -684,6 +754,13 @@ function Items.build(ctx: any): any
 		bases = bases,
 		traits = traits,
 		effects = effectList(ctx.hidden),
+		craftOnly = {
+			slots = Clean.keys(LootRules.craftOnly.slots),
+			rarities = rarityKeys(function(r)
+				return r >= LootRules.craftOnly.from
+			end),
+		},
+		gearChests = gearChests(),
 	}
 end
 

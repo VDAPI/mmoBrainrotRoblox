@@ -682,7 +682,7 @@
         <div class="sp-tree" role="group" aria-label={pool.name} style={`--cols: 56px repeat(${columns.length - 1}, minmax(0, 1fr)) minmax(0, 2fr)`}>
           <div class="sp-tree__head" aria-hidden="true">
             <span></span>
-            {#each columns as c (c)}<span class:is-common={c === "C"}>{L[`col.${c}`]}</span>{/each}
+            {#each columns as c (c)}<span>{L[`col.${c}`]}</span>{/each}
           </div>
           {#each bands as row (row.from)}
             <div class="sp-tree__row" class:is-future={row.from > build.level}>

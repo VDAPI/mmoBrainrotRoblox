@@ -67,7 +67,7 @@
       {@render lines(data.bonuses.filter((b) => b.ofClass))}
     </details>
   {/if}
-  {#if data.flavor}<p class="vw-tooltip__flavor">„{data.flavor}”</p>{/if}
+  {#if data.flavor}<p class="vw-tooltip__flavor">{data.flavor}</p>{/if}
   {#if data.meta.length > 0}
     <dl class="vw-tooltip__rows">
       {#each data.meta as row (row.label)}

@@ -310,7 +310,7 @@
   .chips [aria-checked="true"]:not(.rchip) { background: var(--vw-gold-bright); color: var(--vw-text-on-gold); }
   .levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .levels button { height: 48px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text-soft); font: 800 15px/1 var(--vw-font-ui); cursor: pointer; }
-  .from button[aria-checked="true"] { background: #EFE7D2; color: #14161B; border-color: #EFE7D2; }
+  .from button[aria-checked="true"] { background: color-mix(in srgb, var(--vw-gold) 22%, var(--vw-panel)); color: var(--vw-text); border: 2px solid var(--vw-gold); }
   .to button[aria-checked="true"] { background: linear-gradient(180deg, var(--vw-gold-bright), var(--vw-gold)); color: var(--vw-text-on-gold); border-color: var(--vw-gold-bright); }
   .stepper { display: none; align-items: center; gap: 10px; }
   .stepper button { width: 48px; height: 48px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-gold-bright); font: 800 22px/1 var(--vw-font-ui); cursor: pointer; }

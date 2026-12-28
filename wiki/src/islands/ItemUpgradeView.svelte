@@ -215,7 +215,7 @@
             <tr>
               <td class="bonus">
                 {bonusText(b.name[lang], range(b), lang, b.decimals)}
-                {#if b.boost}<span class="boost" title={labels.poolBoost}>×3</span>{/if}
+                {#if b.boost}<span class="boost">{labels.poolBoost}</span>{/if}
                 {#if b.variants}
                   <details class="variants">
                     <summary>{b.over === "family" ? labels.variantFamily : labels.variantClass}</summary>
@@ -286,7 +286,7 @@
   .bonus { color: var(--vw-info); font-weight: 700; }
   .bonus.leg { color: var(--vw-r-legendary-text); }
   .bonus.myth { color: var(--vw-r-mythic-text); }
-  .boost { margin-left: 6px; padding: 0 6px; border: 1px solid var(--vw-gold-dark); color: var(--vw-gold-bright); font-size: 13px; font-weight: 800; }
+  .boost { display: inline-block; white-space: nowrap; margin-left: 6px; padding: 0 6px; border: 1px solid var(--vw-gold-dark); color: var(--vw-gold-bright); font-size: 13px; font-weight: 800; }
   .variants { margin-top: 4px; font-weight: 500; color: var(--vw-text-soft); font-size: 14px; }
   .variants summary { cursor: pointer; }
   .variants ul { margin: 4px 0 0; padding-left: 18px; }
@@ -316,6 +316,7 @@
     .uptable tr { display: grid; grid-template-columns: 66px repeat(var(--n), minmax(0, 1fr)) 58px; gap: 4px 8px; align-items: center; min-height: 0; margin: 0; padding: 9px 12px; border-width: 0 0 1px; }
     .uptable tr > :first-child { grid-column: auto !important; }
     .uptable td, .uptable th { display: block; padding: 0; height: auto; border: 0; }
+    .uptable th { white-space: normal; line-height: 1.2; letter-spacing: .06em; font-size: 12px; }
     .uptable th.cost, .uptable th.fail { display: none; }
     .uptable tr > td.fail { grid-column: 1 / span 2; font-size: 14px; }
     .uptable tr > td.cost { grid-column: 3 / -1; justify-self: end; font-size: 14px; }

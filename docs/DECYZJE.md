@@ -9413,3 +9413,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28, runda 4, potwory i świat): legendy map pokazują tylko znaki, które na danej mapie stoją; elity są w wyszukiwarce
   pod swoimi nazwami; panel mapy jaskini wymienia jej potwory; obszar drużyny podaje, dla ilu jest graczy i kiedy przychodzi Elita
   (`respawn` 0 = bez własnego zegara, nie „0 s”). Reguły pilnuje `wiki/src/lib/critic.test.ts`.
+- WIKI (2026-12-28, runda 4, przedmioty): szansa przy źródle przedmiotu dotyczy jednej, wybranej rzadkości i jest liczona dokładnie z reguł łupu
+  (`tools/WikiData/DropChance.luau`, pole `byRarity`), nie losowana. Napierśniki od Legendarnego pokazują tylko Wielką Kuźnię (`LootRules.craftOnly`),
+  broń klasowa bossa jest na wiki tylko Legendarna, a strona przedmiotu otwiera się na najwyższej rzadkości, którą da się zdobyć.

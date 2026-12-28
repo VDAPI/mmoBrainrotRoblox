@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych de5310e0 (`wiki/src/data/meta.json`).
+> Odcisk danych 9346e6cd (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -656,7 +656,7 @@ Cecha: **Rana rąbana**: 15%: rana 36% ciosu w 4 s
 | Żelazny Topór Bojowy | 10 | obr. 47, szybkość 0,8 | 80 | — |
 | Wzmocniony Topór Bojowy | 15 | obr. 66, szybkość 0,8 | 120 | 600 |
 | Stalowy Topór Bojowy | 20 | obr. 85, szybkość 0,8 | 160 | — |
-| Topór Wodza Goblinów | 20 | obr. 85, szybkość 0,8 | 160 | — |
+| Topór Wodza Goblinów | 20 | — | 0 | — |
 | Hartowany Topór Bojowy | 25 | obr. 103, szybkość 0,8 | 200 | 1000 |
 | Srebrny Topór Bojowy | 30 | obr. 122, szybkość 0,8 | 240 | — |
 | Szlachetny Topór Bojowy | 35 | obr. 140, szybkość 0,8 | 280 | 1400 |
@@ -718,7 +718,7 @@ Cecha: **Łatwy cel**: +9% na celach pod kontrolą
 | Szlachetna Kusza | 35 | obr. 128, szybkość 0,75 | 280 | 1400 |
 | Runiczna Kusza | 40 | obr. 145, szybkość 0,75 | 320 | — |
 | Mithrilowa Kusza | 45 | obr. 162, szybkość 0,75 | 360 | 1800 |
-| Kusza Żałobnej Straży | 45 | obr. 162, szybkość 0,75 | 360 | — |
+| Kusza Żałobnej Straży | 45 | — | 0 | — |
 | Elfia Kusza | 50 | obr. 179, szybkość 0,75 | 400 | — |
 | Obsydianowa Kusza | 55 | obr. 196, szybkość 0,75 | 440 | 2200 |
 | Adamantytowa Kusza | 60 | obr. 213, szybkość 0,75 | 480 | — |
@@ -747,7 +747,7 @@ Cecha: **Wstrząs**: 7%: ogłuszenie 0,5 s
 | Szlachetny Cep | 35 | obr. 95, obr. mag. 100, szybkość 0,95 | 280 | 1400 |
 | Runiczny Cep | 40 | obr. 108, obr. mag. 113, szybkość 0,95 | 320 | — |
 | Mithrilowy Cep | 45 | obr. 121, obr. mag. 126, szybkość 0,95 | 360 | 1800 |
-| Kiścień Całunu | 45 | obr. 121, obr. mag. 126, szybkość 0,95 | 360 | — |
+| Kiścień Całunu | 45 | — | 0 | — |
 | Elfi Cep | 50 | obr. 133, obr. mag. 139, szybkość 0,95 | 400 | — |
 | Obsydianowy Cep | 55 | obr. 146, obr. mag. 152, szybkość 0,95 | 440 | 2200 |
 | Adamantytowy Cep | 60 | obr. 159, obr. mag. 166, szybkość 0,95 | 480 | — |
@@ -781,7 +781,7 @@ Cecha: **Niszczenie pancerza**: Pancerz celu −5%, do 25%, 6 s
 | Adamantytowy Młot Wojenny | 60 | obr. 251, szybkość 0,75 | 480 | — |
 | Królewski Młot Wojenny | 65 | obr. 271, szybkość 0,75 | 520 | 2600 |
 | Płomienny Młot Wojenny | 70 | obr. 291, szybkość 0,75 | 560 | — |
-| Młot Wulkanicznej Kuźni | 70 | obr. 291, szybkość 0,75 | 560 | — |
+| Młot Wulkanicznej Kuźni | 70 | — | 0 | — |
 | Gwiezdny Młot Wojenny | 75 | obr. 311, szybkość 0,75 | 600 | 3000 |
 | Tytanowy Młot Wojenny | 80 | obr. 331, szybkość 0,75 | 640 | — |
 | Pradawny Młot Wojenny | 85 | obr. 351, szybkość 0,75 | 680 | 3400 |
@@ -816,7 +816,7 @@ Cecha: **Bełt przeciwpancerny**: Ignoruje 20% pancerza
 | Niebiańska Ciężka Kusza | 90 | obr. 377, szybkość 0,62 | 720 | — |
 | Eteryczna Ciężka Kusza | 95 | obr. 398, szybkość 0,62 | 760 | 3800 |
 | Smocza Ciężka Kusza | 100 | obr. 418, szybkość 0,62 | 800 | — |
-| Kusza Łuskołamacza | 100 | obr. 418, szybkość 0,62 | 800 | — |
+| Kusza Łuskołamacza | 100 | — | 0 | — |
 
 #### Kostur Święty (`holystaff`) · Kapłan
 
@@ -839,7 +839,7 @@ Cecha: **Zbawczy cios**: 2,5% obrażeń leczy rannego
 | Adamantytowy Kostur Święty | 60 | obr. 69, obr. mag. 207, szybkość 0,8 | 480 | — |
 | Królewski Kostur Święty | 65 | obr. 75, obr. mag. 224, szybkość 0,8 | 520 | 2600 |
 | Płomienny Kostur Święty | 70 | obr. 80, obr. mag. 240, szybkość 0,8 | 560 | — |
-| Kostur Płonącej Modlitwy | 70 | obr. 80, obr. mag. 240, szybkość 0,8 | 560 | — |
+| Kostur Płonącej Modlitwy | 70 | — | 0 | — |
 | Gwiezdny Kostur Święty | 75 | obr. 86, obr. mag. 257, szybkość 0,8 | 600 | 3000 |
 | Tytanowy Kostur Święty | 80 | obr. 91, obr. mag. 273, szybkość 0,8 | 640 | — |
 | Pradawny Kostur Święty | 85 | obr. 97, obr. mag. 290, szybkość 0,8 | 680 | 3400 |
@@ -868,7 +868,7 @@ Cecha: **Siła krytyka**: +20 pkt obrażeń krytycznych
 | Adamantytowy Łuk Długi | 60 | obr. 203, szybkość 0,78 | 480 | — |
 | Królewski Łuk Długi | 65 | obr. 219, szybkość 0,78 | 520 | 2600 |
 | Płomienny Łuk Długi | 70 | obr. 235, szybkość 0,78 | 560 | — |
-| Łuk Popielnej Cięciwy | 70 | obr. 235, szybkość 0,78 | 560 | — |
+| Łuk Popielnej Cięciwy | 70 | — | 0 | — |
 | Gwiezdny Łuk Długi | 75 | obr. 251, szybkość 0,78 | 600 | 3000 |
 | Tytanowy Łuk Długi | 80 | obr. 268, szybkość 0,78 | 640 | — |
 | Pradawny Łuk Długi | 85 | obr. 284, szybkość 0,78 | 680 | 3400 |
@@ -925,7 +925,7 @@ Cecha: **Pieczęć runiczna**: Stoisz 1,5 s: obrażenia +5,5%
 | Adamantytowy Kostur Runiczny | 60 | obr. 0, obr. mag. 242, szybkość 0,72 | 480 | — |
 | Królewski Kostur Runiczny | 65 | obr. 0, obr. mag. 261, szybkość 0,72 | 520 | 2600 |
 | Płomienny Kostur Runiczny | 70 | obr. 0, obr. mag. 280, szybkość 0,72 | 560 | — |
-| Runiczny Kostur Azgora | 70 | obr. 0, obr. mag. 280, szybkość 0,72 | 560 | — |
+| Runiczny Kostur Azgora | 70 | — | 0 | — |
 | Gwiezdny Kostur Runiczny | 75 | obr. 0, obr. mag. 299, szybkość 0,72 | 600 | 3000 |
 | Tytanowy Kostur Runiczny | 80 | obr. 0, obr. mag. 319, szybkość 0,72 | 640 | — |
 | Pradawny Kostur Runiczny | 85 | obr. 0, obr. mag. 338, szybkość 0,72 | 680 | 3400 |
@@ -948,7 +948,7 @@ Cecha: **Podwójne cięcie**: Co 5. cios drugie cięcie 58%
 | Srebrna Szabla | 30 | obr. 61, szybkość 1,4 | 240 | — |
 | Szlachetna Szabla | 35 | obr. 71, szybkość 1,4 | 280 | 1400 |
 | Runiczna Szabla | 40 | obr. 80, szybkość 1,4 | 320 | — |
-| Szabla Królowej Krypt | 45 | obr. 89, szybkość 1,4 | 360 | — |
+| Szabla Królowej Krypt | 45 | — | 0 | — |
 | Mithrilowa Szabla | 45 | obr. 89, szybkość 1,4 | 360 | 1800 |
 | Elfia Szabla | 50 | obr. 99, szybkość 1,4 | 400 | — |
 | Obsydianowa Szabla | 55 | obr. 108, szybkość 1,4 | 440 | 2200 |
@@ -972,7 +972,7 @@ Cecha: **Namaszczenie**: Leczenie i tarcze +5%
 | Solidne Berło | 5 | obr. 7, obr. mag. 19, szybkość 1 | 40 | 200 |
 | Żelazne Berło | 10 | obr. 11, obr. mag. 31, szybkość 1 | 80 | — |
 | Wzmocnione Berło | 15 | obr. 16, obr. mag. 43, szybkość 1 | 120 | 600 |
-| Berło Wojennego Bębna | 20 | obr. 20, obr. mag. 55, szybkość 1 | 160 | — |
+| Berło Wojennego Bębna | 20 | — | 0 | — |
 | Stalowe Berło | 20 | obr. 20, obr. mag. 55, szybkość 1 | 160 | — |
 | Hartowane Berło | 25 | obr. 24, obr. mag. 67, szybkość 1 | 200 | 1000 |
 | Srebrne Berło | 30 | obr. 29, obr. mag. 79, szybkość 1 | 240 | — |
@@ -990,7 +990,7 @@ Cecha: **Namaszczenie**: Leczenie i tarcze +5%
 | Niebiańskie Berło | 90 | obr. 82, obr. mag. 224, szybkość 1 | 720 | — |
 | Eteryczne Berło | 95 | obr. 86, obr. mag. 237, szybkość 1 | 760 | 3800 |
 | Smocze Berło | 100 | obr. 90, obr. mag. 249, szybkość 1 | 800 | — |
-| Berło Vaelgratha | 100 | obr. 90, obr. mag. 249, szybkość 1 | 800 | — |
+| Berło Vaelgratha | 100 | — | 0 | — |
 
 #### Łuk Krótki (`shortbow`) · Łowca
 
@@ -1003,7 +1003,7 @@ Cecha: **Nękanie**: 6%: cel 20% wolniejszy, 2 s
 | Żelazny Łuk Krótki | 10 | obr. 25, szybkość 1,3 | 80 | — |
 | Wzmocniony Łuk Krótki | 15 | obr. 35, szybkość 1,3 | 120 | 600 |
 | Stalowy Łuk Krótki | 20 | obr. 45, szybkość 1,3 | 160 | — |
-| Łuk Zwiadowcy Grimroka | 20 | obr. 45, szybkość 1,3 | 160 | — |
+| Łuk Zwiadowcy Grimroka | 20 | — | 0 | — |
 | Hartowany Łuk Krótki | 25 | obr. 55, szybkość 1,3 | 200 | 1000 |
 | Srebrny Łuk Krótki | 30 | obr. 65, szybkość 1,3 | 240 | — |
 | Szlachetny Łuk Krótki | 35 | obr. 75, szybkość 1,3 | 280 | 1400 |
@@ -1048,7 +1048,7 @@ Cecha: **Przeszycie**: Wróg za celem dostaje 55%
 | Niebiańska Włócznia | 90 | obr. 312, szybkość 0,88 | 720 | — |
 | Eteryczna Włócznia | 95 | obr. 329, szybkość 0,88 | 760 | 3800 |
 | Smocza Włócznia | 100 | obr. 346, szybkość 0,88 | 800 | — |
-| Włócznia Smoczego Upadku | 100 | obr. 346, szybkość 0,88 | 800 | — |
+| Włócznia Smoczego Upadku | 100 | — | 0 | — |
 
 #### Kostur (`staff`) · Mag
 
@@ -1065,7 +1065,7 @@ Cecha: **Moc żywiołu**: Efekty żywiołu +39%
 | Srebrny Kostur | 30 | obr. 0, obr. mag. 106, szybkość 0,85 | 240 | — |
 | Szlachetny Kostur | 35 | obr. 0, obr. mag. 122, szybkość 0,85 | 280 | 1400 |
 | Runiczny Kostur | 40 | obr. 0, obr. mag. 138, szybkość 0,85 | 320 | — |
-| Kostur Grobowej Ciszy | 45 | obr. 0, obr. mag. 154, szybkość 0,85 | 360 | — |
+| Kostur Grobowej Ciszy | 45 | — | 0 | — |
 | Mithrilowy Kostur | 45 | obr. 0, obr. mag. 154, szybkość 0,85 | 360 | 1800 |
 | Elfi Kostur | 50 | obr. 0, obr. mag. 171, szybkość 0,85 | 400 | — |
 | Obsydianowy Kostur | 55 | obr. 0, obr. mag. 187, szybkość 0,85 | 440 | 2200 |
@@ -1078,7 +1078,7 @@ Cecha: **Moc żywiołu**: Efekty żywiołu +39%
 | Niebiański Kostur | 90 | obr. 0, obr. mag. 300, szybkość 0,85 | 720 | — |
 | Eteryczny Kostur | 95 | obr. 0, obr. mag. 316, szybkość 0,85 | 760 | 3800 |
 | Smoczy Kostur | 100 | obr. 0, obr. mag. 332, szybkość 0,85 | 800 | — |
-| Kostur Mroźnego Skrzydła | 100 | obr. 0, obr. mag. 332, szybkość 0,85 | 800 | — |
+| Kostur Mroźnego Skrzydła | 100 | — | 0 | — |
 
 #### Miecz (`sword1h`) · Wojownik
 
@@ -1147,7 +1147,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Żelazna Różdżka | 10 | obr. 0, obr. mag. 28, szybkość 1,15 | 80 | — |
 | Wzmocniona Różdżka | 15 | obr. 0, obr. mag. 39, szybkość 1,15 | 120 | 600 |
 | Stalowa Różdżka | 20 | obr. 0, obr. mag. 50, szybkość 1,15 | 160 | — |
-| Różdżka Szamana Grimroka | 20 | obr. 0, obr. mag. 50, szybkość 1,15 | 160 | — |
+| Różdżka Szamana Grimroka | 20 | — | 0 | — |
 | Hartowana Różdżka | 25 | obr. 0, obr. mag. 61, szybkość 1,15 | 200 | 1000 |
 | Srebrna Różdżka | 30 | obr. 0, obr. mag. 72, szybkość 1,15 | 240 | — |
 | Szlachetna Różdżka | 35 | obr. 0, obr. mag. 83, szybkość 1,15 | 280 | 1400 |

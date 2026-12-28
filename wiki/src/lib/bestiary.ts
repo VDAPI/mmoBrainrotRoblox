@@ -5,6 +5,7 @@ import type { Lang } from "../i18n/routes";
 import { bosses, getItem, getMap, load, monsters, worldBosses } from "./data";
 import type { FilterEntry, Rank } from "./bestiary-filters";
 import { name } from "./i18n";
+import { forgeOnly } from "./items";
 import { normalize } from "./search";
 import { sectionHref, searchHref } from "./sections";
 
@@ -140,7 +141,7 @@ function bossEntry(b: Boss, lang: Lang, order: number): BestiaryEntry {
     placeList: places,
     places: [b.dungeon, ...(cave ? [cave.id] : [])],
     regions: [b.region],
-    signature: b.loot.named[0],
+    signature: b.loot.named.find((id) => !forgeOnly(getItem(id), "mythic")),
     key: normalize(`${label} ${b.id} ${name(b.name, lang === "pl" ? "en" : "pl")}`),
     href: bossHref(lang, b.id),
     order,

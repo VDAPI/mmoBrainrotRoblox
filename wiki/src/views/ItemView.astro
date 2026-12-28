@@ -11,15 +11,16 @@ import SourceRow from "../components/SourceRow.astro";
 import ItemTooltipLive from "../islands/ItemTooltipLive.svelte";
 import ItemUpgradeView from "../islands/ItemUpgradeView.svelte";
 import { href, type Lang } from "../i18n/routes";
-import { getItem, items, load, rarities } from "../lib/data";
+import { getBoss, getItem, getWorldBoss, items, load, rarities } from "../lib/data";
 import { formatNumber } from "../lib/format";
 import { weaponPics } from "../lib/gamepics";
 import { name, t } from "../lib/i18n";
-import { defaultRarityOf } from "../lib/item-model";
+import { defaultRarityOf, quoted } from "../lib/item-model";
 import type { ItemState } from "../lib/itemState";
-import { craftRecipe, itemDetail, itemTooltip, materialRef, tooltipLabels } from "../lib/items";
-import { itemSources, usedInAlchemy } from "../lib/itemsources";
+import { craftRecipe, forgeOnly, itemDetail, itemTooltip, materialRef, tooltipLabels } from "../lib/items";
+import { dropRarities, itemSources, tiersWith, usedInAlchemy } from "../lib/itemsources";
 import { bossRuleText } from "../lib/bossitems";
+import { itemEffect } from "../lib/itemeffect";
 import { sectionHref } from "../lib/sections";
 
 interface Props {
@@ -29,15 +30,16 @@ interface Props {
 const { lang, id } = Astro.props;
 const item = getItem(id)!;
 const d = itemDetail(id)!;
-const rarity = defaultRarityOf(d);
+// the sources of every rarity (equipment) or of the item; the page opens on the best rarity that can be had
+const sourceSets = d.rarities.map((r) => ({ key: r.key, sources: itemSources(item, lang, d.equipment ? r.key : undefined) }));
+const rarity = [...sourceSets].reverse().find((s) => s.sources.length > 0)?.key ?? defaultRarityOf(d);
 const initial: ItemState = { rarity, up: 0, element: d.elements?.[0]?.id ?? null };
 const title = name(d.name, lang);
 const listHref = href(lang, "items");
 const groupHref = `${listHref}?slot=${item.slot ?? item.category}`;
 const groupName = name(d.slotName ?? d.categoryName, lang);
-const sources = itemSources(item, lang);
-const firstSources = sources.slice(0, 8);
-const moreSources = sources.slice(8);
+const FIRST = 7;
+const sources = sourceSets.find((s) => s.key === rarity)!.sources;
 const shopPrice = item.sources.shops.length > 0 ? Math.min(...item.sources.shops.map((s) => s.gold)) : null;
 // the recipe and the dismantling of every rarity; ItemTooltipLive shows the blocks of the chosen one
 const recipeOf = new Map(item.sources.crafting.map((c) => craftRecipe(c.recipe)).filter((r) => r !== undefined).map((r) => [r.rarity, r]));
@@ -48,22 +50,30 @@ const alchemy = usedInAlchemy(item);
 const usedUpgrade = item.usedFor?.upgrade ?? [];
 const usedCrafting = item.usedFor?.crafting ?? 0;
 const tiers = d.generated ? items().filter((x) => x.type === item.type && x.id === `${x.type}_${x.tier}`).sort((a, b) => (a.tier ?? 0) - (b.tier ?? 0)) : [];
-const rarityNames = d.rarities.map((r) => name(r.name, lang));
 const classText = d.allClasses ? t(lang, "item.allClasses") : d.classes.map((c) => name(c.name, lang)).join(", ");
-const topMonsters = sources.filter((s) => s.kind === "monster").slice(0, 3).map((s) => s.title);
+const topMonsters = [...new Set((sourceSets.find((s) => s.sources.some((x) => x.kind === "monster"))?.sources ?? []).filter((s) => s.kind === "monster").map((s) => s.title))].slice(0, 3);
+const list = (keys: string[]) => keys.map((k) => name(rarities().find((r) => r.key === k)?.name, lang)).join(", ");
+const drops = d.equipment ? dropRarities(item) : [];
+const forged = d.rarities.map((r) => r.key).filter((k) => forgeOnly(item, k));
+const namedBoss = item.boss ? (getBoss(item.boss) ?? getWorldBoss(item.boss)) : undefined;
 // "only from its personal roll" holds for a boss's own item, not for a material a boss also drops
 const bossSource = item.sources.bosses.some((b) => b.personal) ? sources.find((s) => s.kind === "boss") : undefined;
-const bossRule = item.sources.bosses.filter((b) => b.personal).map((b) => bossRuleText(b.boss, lang)).join(" ");
+const bossRule = (key: string) => item.sources.bosses.filter((b) => b.personal && b.byRarity?.[key]).map((b) => bossRuleText(b.boss, lang, key)).join(" ");
 const sameWord = name(d.typeName, lang) === name(d.categoryName, lang);
 const sentences = [
   d.equipment
     ? t(lang, d.allClasses ? "item.desc.equipAll" : "item.desc.equip", { type: name(d.typeName, lang), classes: classText, level: d.level })
     : sameWord
-      ? `${name(d.typeName, lang)}.`
+      ? ""
       : t(lang, "item.desc.other", { type: name(d.typeName, lang), category: name(d.categoryName, lang) }),
-  d.equipment && d.rarities.length > 1 ? t(lang, "item.desc.rarities", { list: rarityNames.join(", ") }) : "",
-  bossSource ? t(lang, "item.desc.boss", { boss: bossSource.title }) : topMonsters.length > 0 ? t(lang, "item.desc.from", { list: topMonsters.join(", ") }) : "",
+  drops.length > 0 && d.rarities.length > 1 ? t(lang, "item.desc.rarities", { list: list(drops) }) : "",
+  forged.length > 0 && d.rarities.length > 1 ? t(lang, "item.desc.forge", { list: list(forged) }) : "",
+  namedBoss && forged.length === d.rarities.length ? t(lang, "item.desc.bossForge", { boss: name(namedBoss.name, lang) }) : bossSource ? t(lang, "item.desc.boss", { boss: bossSource.title }) : topMonsters.length > 0 ? t(lang, "item.desc.from", { list: topMonsters.join(", ") }) : "",
+  !d.equipment && d.desc ? name(d.desc, lang) : "",
+  !d.equipment ? (itemEffect(item, lang) ?? "") : "",
 ].filter(Boolean);
+if (sentences.length === 0) sentences.push(`${name(d.typeName, lang)}.`);
+const crafted = recipe || dismantle || alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0;
 const upgradeLabels = {
   rarity: t(lang, "item.rarity"),
   element: t(lang, "item.element"),
@@ -103,6 +113,7 @@ const liveLabels = {
   bindYes: t(lang, "item.tech.bindYes"),
   bindNo: t(lang, "item.tech.bindNo"),
   bonuses: t(lang, "item.tech.bonuses"),
+  effects: t(lang, "item.tech.effects"),
   bonusesFixed: t(lang, "item.tech.fixed"),
   random: t(lang, "item.tech.random"),
   value: t(lang, "tooltip.value"),
@@ -150,28 +161,46 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
           {d.stackable && d.maxStack > 1 && <span class="vw-rank">{t(lang, "tooltip.stack", { n: d.maxStack })}</span>}
         </div>
         <p class="lead">{sentences.join(" ")}</p>
-        {d.desc && d.equipment && <p class="flavor">„{name(d.desc, lang)}”</p>}
+        <p class="tosrc"><a href="#sources">{t(lang, "item.toSources")}</a></p>
+        {d.desc && d.equipment && <p class="flavor">{quoted(name(d.desc, lang), lang)}</p>}
 
         <ItemUpgradeView client:load detail={d} lang={lang} initial={initial} labels={upgradeLabels} calcHref={sectionHref(lang, "upgrading")} scrollHref={sectionHref(lang, "items", load("upgrade").protection)} />
 
-        <div class="two">
-          <section data-pagefind-ignore>
+        <div class={`two${crafted ? "" : " two--one"}`}>
+          <section data-pagefind-ignore id="sources">
             <SectionTitle>{t(lang, "item.sources")}</SectionTitle>
-            {sources.length === 0 && <p class="muted">{t(lang, "item.noSources")}</p>}
-            {d.equipment && d.rarities.length > 1 && sources.some((s) => s.kind === "monster") && <p class="note chancenote">{t(lang, "item.anyRarity")}</p>}
-            <ul class="cards">{firstSources.map((s) => <li><SourceRow source={s} /></li>)}</ul>
-            {moreSources.length > 0 && (
-              <details class="more">
-                <summary>{t(lang, "item.moreSources", { n: moreSources.length })}</summary>
-                <ul class="cards">{moreSources.map((s) => <li><SourceRow source={s} /></li>)}</ul>
-              </details>
-            )}
-            {d.equipment && sources.some((s) => s.kind === "monster") && <p class="note">{t(lang, "item.monsterNote")}</p>}
-            {bossRule && <p class="note">{bossRule}</p>}
+            {sourceSets.map(({ key, sources }) => {
+              const more = sources.slice(FIRST);
+              const chances = d.equipment && sources.some((s) => s.chance);
+              const others = d.equipment && sources.length === 0 ? tiersWith(item, key, lang) : [];
+              return (
+                <div data-for-rarity={d.equipment ? key : undefined} hidden={d.equipment && key !== rarity}>
+                  {forgeOnly(item, key) && <p class="note chancenote">{t(lang, "item.forgeOnlyText")}</p>}
+                  {sources.length === 0 && (
+                    d.equipment ? (
+                      <div class="nosrc">
+                        <p>{t(lang, "item.noSourceRarity", { rarity: rarityText(key) })}</p>
+                        {others.length > 0 && <p>{t(lang, "item.noSourceTiers")}</p>}
+                        {others.length > 0 && <p class="tiers">{others.map((x) => <a class="vw-chip" href={`${href(lang, "items", x.id)}?r=${key}`}>{x.requiredLevel}</a>)}</p>}
+                      </div>
+                    ) : <p class="muted">{t(lang, "item.noSources")}</p>
+                  )}
+                  {chances && <p class="note chancenote">{t(lang, "item.anyRarity")}{sources.some((s) => s.chance?.includes("–")) && ` ${t(lang, "item.anyRarity.range")}`}</p>}
+                  <ul class="cards">{sources.slice(0, FIRST).map((s) => <li><SourceRow source={s} /></li>)}</ul>
+                  {more.length > 0 && (
+                    <details class="more">
+                      <summary>{t(lang, "item.moreSources", { n: more.length })}</summary>
+                      <ul class="cards">{more.map((s) => <li><SourceRow source={s} /></li>)}</ul>
+                    </details>
+                  )}
+                  {bossRule(key) && <p class="note">{bossRule(key)}</p>}
+                </div>
+              );
+            })}
           </section>
 
-          <section>
-            <SectionTitle>{t(lang, "item.craft")}</SectionTitle>
+          {crafted && <section>
+            <SectionTitle>{t(lang, d.equipment ? "item.craft" : "item.usedFor")}</SectionTitle>
             {(recipe || dismantle) && d.rarities.map(({ key, name: rarityName }) => {
               const own = recipeOf.get(key);
               const parts = dismantleOf[key];
@@ -199,7 +228,7 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
                       <p class="mats">
                         {parts.map((x) => {
                           const r = ref(x.id);
-                          return <span class="mat"><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{name(r.name, lang)} {x.min === x.max ? x.min : `${x.min}–${x.max}`}</span>;
+                          return <span class="mat"><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{sectionHref(lang, "items", x.id) ? <a href={sectionHref(lang, "items", x.id)!}>{name(r.name, lang)}</a> : name(r.name, lang)} {x.min === x.max ? x.min : `${x.min}–${x.max}`}</span>;
                         })}
                       </p>
                       <p class="note">{t(lang, "item.craft.refund")}</p>
@@ -210,7 +239,7 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
             })}
             {(alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
               <div class="box">
-                <h3 class="vw-label">{t(lang, "item.usedFor")}</h3>
+                {d.equipment && <h3 class="vw-label">{t(lang, "item.usedFor")}</h3>}
                 <ul class="used">
                   {alchemyResults.map((a) => (
                     <li>
@@ -227,8 +256,7 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
                 </ul>
               </div>
             )}
-            {!recipe && !dismantle && alchemy.length === 0 && usedUpgrade.length === 0 && usedCrafting === 0 && <p class="muted">{t(lang, "item.noCraft")}</p>}
-          </section>
+          </section>}
         </div>
 
         {tiers.length > 1 && (
@@ -254,13 +282,21 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .lead { margin: 0; max-width: 760px; font-size: 19px; line-height: 1.6; color: var(--vw-text-soft); }
   .none { margin: 0; }
+  .tosrc { display: none; margin: 0; font-weight: 800; }
+  .tosrc a { display: inline-flex; align-items: center; min-height: 44px; }
+  .two section { scroll-margin-top: 90px; }
+  .nosrc { padding: 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
+  .nosrc p { margin: 0 0 10px; }
+  .nosrc p:last-child { margin: 0; }
   .rar[hidden] { display: none; }
   .rar { background: var(--vw-panel); border: 1px solid var(--c); color: var(--ct); }
   .flavor { margin: -8px 0 0; font-style: italic; color: var(--vw-parchment); }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 12px; }
+  .two--one { grid-template-columns: minmax(0, 1fr); }
+  .two--one .cards { max-width: 560px; }
   .cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--vw-gold); font-weight: 800; }
-  .chancenote { margin: 0 0 12px; }
+  .note.chancenote { margin: 0 0 12px; }
   .note { margin: 8px 0 0; font-size: 14px; color: var(--vw-text-muted); }
   .box { padding: 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); margin-bottom: 12px; }
   .box h3 { margin: 0 0 10px; }
@@ -278,7 +314,8 @@ const pageTitle = sameName ? `${title} (${rarityText(rarity)})` : title;
     .page { padding: 16px 16px 48px; }
     .grid { display: flex; flex-direction: column; gap: 22px; margin-top: 12px; }
     .right { display: contents; }
-    .h1, .chips { order: -2; }
+    .h1, .chips, .tosrc { order: -2; }
+    .tosrc { display: block; margin-top: -16px; margin-bottom: -10px; }
     .left { order: -1; position: static; width: 100%; }
     .right > * { width: 100%; }
     .h1 { font-size: 34px; margin-bottom: -10px; }
