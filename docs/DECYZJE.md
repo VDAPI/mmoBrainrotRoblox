@@ -9443,3 +9443,7 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `ui-icons.mjs`: `KEEP_FIRST` zostawia pierwszy rysunek ikony, gdy późniejsza wersja jest ucięta (ślad Roztopy).
 - Wiki, runda 11 krytyka (przedmioty): strona przedmiotu zaczyna od działania, potem źródła; źródła obejmują też rozbijanie, zlecenia, skrzynie dnia i tygodnia, sklep Łowczego i plecaki startowe (`daily.set.noExp`, `sources.starting`).
 - **Wiki, runda 11 (mechaniki, poradniki, zadania):** zasady poprawione według kodu (pierwszy goblin na targu, wydarzenia tylko w czterech krainach, linia bossa świata od poziomu nagrody, darmowy reset poniżej 20. poziomu, bramy na Łąki, Wyspa z targiem). Cel eskorty wiki składa sama („Eskorta: X · cel: Y”), bo nazwy z gry nie mają odmiany.
+
+## Wiki: mechaniki, poradniki i zadania po krytyku r12 (2026-12-28)
+- „W skrócie” odpowiada na główne pytanie strony liczbami, najwyżej 4 krótkie linie; termin wydarzenia pokazuje `<EventClock only>` (czas czytelnika), a w zdaniu `<When event>`.
+- W polskich mechanikach i poradnikach miejsce polowania to „expowisko”; „łowisko” tylko dla ryb i „łowisko drużynowe”.

@@ -1,23 +1,40 @@
 ---
 // When the next event starts (2026-12-28): the Invasion, the Champion and the world boss with their hours in Polish
-// time (clock.json), the next start in the reader's own time and a countdown (script, src/lib/clock.ts).
+// time (clock.json), and on their own pages (`only`) the Blood Moon, the tournament and the merchant; the next start in the reader's own time and a countdown (script, src/lib/clock.ts).
 import type { Lang } from "../../i18n/routes";
+import type { ClockSlot } from "../../lib/clock";
 import { getWorldBoss, load } from "../../lib/data";
+import { eventWhen } from "../../lib/eventwhen";
 import { name, t } from "../../lib/i18n";
 import { mechanicsHref } from "../../lib/links";
 interface Props {
-  /** only this event ("boss") */
-  only?: string;
+  /** only this event; without it the world events and the boss */
+  only?: "boss" | "bloodMoon" | "tourney" | "wanderer";
 }
 const { only } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const clock = load("clock");
 const two = (v: number) => String(v).padStart(2, "0");
-const rows = [
+interface Row {
+  id: string;
+  name: string;
+  when: string;
+  href: string | null;
+  zone?: boolean; // false: `when` names no hour
+  weekly?: { slots: ClockSlot[]; polish: boolean; stay: number }; // stay: minutes it lasts, so a running one reads "now"
+}
+const { bloodMoon, tourney } = load("arena");
+const caravan = load("shops").wanderer;
+const own: Row[] = [
+  { id: "bloodMoon", name: t(lang, "mech.topic.bloodMoon"), when: eventWhen("bloodMoon", lang), href: null, weekly: { slots: bloodMoon.slots, polish: false, stay: bloodMoon.durationMin } },
+  { id: "tourney", name: t(lang, "mech.topic.tourney"), when: eventWhen("tourney", lang), href: null, weekly: { slots: [tourney.slot], polish: true, stay: 0 } },
+  ...(caravan ? [{ id: "wanderer", name: t(lang, "mech.topic.wanderer"), when: t(lang, "clock.wandererWhen", { h: caravan.everyHours, min: caravan.stayMin }), href: null, zone: false, weekly: { slots: caravan.utc.map((u) => ({ weekday: 0, hour: Number(u.slice(0, 2)), minute: Number(u.slice(3)) })), polish: false, stay: caravan.stayMin } }] : []),
+];
+const world: Row[] = [
   {
     id: "boss",
     name: name(getWorldBoss("hrimvald")?.name, lang),
-    when: t(lang, "clock.bossWhen", { days: clock.boss.everyDays, time: `${clock.boss.hour}:${two(clock.boss.minute)}` }),
+    when: eventWhen("boss", lang),
     href: mechanicsHref(lang, "worldBoss"),
   },
   ...clock.events.map((e) => ({
@@ -26,19 +43,20 @@ const rows = [
     when: e.hours.map((h) => `${h}:${two(clock.minute)}`).join(", "),
     href: mechanicsHref(lang, "worldEvents"),
   })),
-].filter((r) => !only || r.id === only);
+];
+const rows = only ? [...world, ...own].filter((r) => r.id === only) : world;
 ---
 <div class:list={["clock", { one: only }]} data-clock={JSON.stringify(clock)} data-lang={lang}>
   {rows.map((r) => (
-    <div class="ev" data-ev={r.id}>
-      <a class="nm" href={r.href ?? undefined}>{r.name}</a>
+    <div class="ev" data-ev={r.id} data-weekly={r.weekly && JSON.stringify(r.weekly)}>
+      {r.href ? <a class="nm" href={r.href}>{r.name}</a> : <span class="nm">{r.name}</span>}
       <span class="next" hidden><span><span class="at"></span>{" "}<small>{t(lang, "clock.yours")}</small></span><strong class="in"></strong></span>
-      <span class="when">{r.when} <small>{t(lang, "clock.polish")}</small></span>
+      <span class="when">{r.when} {r.zone !== false && <small>{t(lang, "clock.polish")}</small>}</span>
     </div>
   ))}
 </div>
 <script>
-  import { nextBoss, nextEvent } from "../../lib/clock";
+  import { nextBoss, nextEvent, nextSlot, type ClockSlot } from "../../lib/clock";
   import type { ClockFile } from "../../data/types";
   for (const box of document.querySelectorAll<HTMLElement>("[data-clock]")) {
     const clock = JSON.parse(box.dataset.clock!) as ClockFile;
@@ -48,12 +66,14 @@ const rows = [
       const now = Date.now() / 1000;
       for (const row of box.querySelectorAll<HTMLElement>("[data-ev]")) {
         const id = row.dataset.ev!;
-        const at = id === "boss" ? nextBoss(clock, now) : nextEvent(clock, id, now);
+        const weekly = row.dataset.weekly ? (JSON.parse(row.dataset.weekly) as { slots: ClockSlot[]; polish: boolean; stay: number }) : null;
+        const at = weekly ? nextSlot(clock, weekly.slots, weekly.polish, now - weekly.stay * 60) : id === "boss" ? nextBoss(clock, now) : nextEvent(clock, id, now);
+        const end = new Date((at + (weekly?.stay ?? 0) * 60) * 1000).toLocaleTimeString(pl ? "pl-PL" : "en-GB", { hour: "2-digit", minute: "2-digit" });
         const min = Math.ceil((at - now) / 60);
         const [d, h, m] = [Math.floor(min / 1440), Math.floor(min / 60) % 24, min % 60];
         const left = [d ? `${d} d` : "", h ? `${h} h` : "", d ? "" : `${m} min`].filter(Boolean).join(" ");
         row.querySelector(".at")!.textContent = format.format(at * 1000);
-        row.querySelector(".in")!.textContent = pl ? `za ${left}` : `in ${left}`;
+        row.querySelector(".in")!.textContent = at <= now ? (pl ? `trwa do ${end}` : `on until ${end}`) : pl ? `za ${left}` : `in ${left}`;
         row.querySelector<HTMLElement>(".next")!.hidden = false;
       }
     };

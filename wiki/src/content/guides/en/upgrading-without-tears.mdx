@@ -3,14 +3,14 @@ title: Upgrading without tears
 description: "How to upgrade items without losing your nerve: the chance of every step, what a failure does, when to use a Scroll of Protection and what it costs."
 key: upgrading
 order: 5
-updated: 2026-10-21
+updated: 2026-12-28
 tags: [Upgrading, Items]
 ---
 
 <Callout kind="tip" title="In short">
-- A failure never destroys an item: it moves it back one upgrade level.
-- Do the low levels without protection and the high ones with a scroll.
-- Upgrade an item you will keep for a while, not one you are about to replace.
+- Up to +4 upgrade without a scroll, from +5 with a Scroll of Protection.
+- The chance drops from a certain +1 to <Stat path="upgrade.steps.8.chance" format="frac" /> for +9.
+- A failure moves the item back one level, with a scroll it does not. It never destroys the item.
 </Callout>
 
 ## How it works
@@ -21,7 +21,13 @@ You upgrade at the blacksmith. Every attempt costs gold and essences, and the ch
 
 <UpgradeChances />
 
-With a Scroll of Protection a failure keeps the level.
+## A simple plan
+
+1. **Up to +4** upgrade without a scroll: the chance is high and a drop costs little.
+2. **From +5** use a scroll. The table shows how many attempts it saves.
+3. **From +7** upgrade only an item you will keep for a long time.
+
+The <Link to="upgrading">upgrade calculator</Link> works out the exact cost for any item, with a scroll from the level you choose.
 
 ## Failure
 
@@ -31,32 +37,17 @@ A failed attempt moves the item back one level: +6 becomes +5. The item does not
 
 Low levels cost <Item id="essence_dust" />, middle ones <Item id="essence_shard" /> and the highest <Item id="essence_crystal" />. Legendary and mythic items also need a <Item id="legend_core" /> on the highest levels. You get essences from dismantling items, from quests and contracts (see <Link to="crafting" hash="dismantle">Crafting</Link>).
 
-## Bonus transmutation
+## Transmuting bonuses and changing effects
 
-In the blacksmith's "Transmute" tab you reroll one extra bonus of an item (a weapon, armor or jewellery, Unique to Mythic). Pick a line and the blacksmith shows what it can become: every stat of the item's pool with its chance and value range. It can turn into another stat or the same one with a new value, never one the item already has on another line.
+The blacksmith also improves what an item rolled. Both services cost gold, <Item id="essence_dust" /> and one stone.
 
-- The first transmutation locks the choice: from then on only that line of the item can be transmuted, the other lines stay for good.
-- Base stats, the weapon trait, legendary and mythic effects and the bonuses of named boss items cannot be transmuted.
-- An attempt costs gold and a little <Item id="essence_dust" />. Every further attempt on the same item costs <Stat path="upgrade.reroll.growth" format="frac" /> more, at most <Stat path="upgrade.reroll.growthCap" format="x" /> the first. For example a Heroic item of level <Stat path="upgrade.reroll.levels.1" />: the first attempt <Stat path="upgrade.reroll.costs.45.heroic.0.gold" format="gold" />, the tenth <Stat path="upgrade.reroll.costs.45.heroic.2.gold" format="gold" />.
-- The attempt count and the locked line travel with the item in a trade: the buyer keeps paying what the previous owner did.
-- Every attempt also takes one <Item id="reroll_stone" />: you pay the gold, the essence and the stone together, never one instead of another. Free stones: the Arena shop (<Stat path="arena.shop[reroll_stone].tokens" /> tokens, <Stat path="arena.shop[reroll_stone].weekly" /> a week), the Daily Chest at the level cap and, rarely, Elite IIs. The premium shop sells them too, up to <Stat path="premium.shop.4.dailyLimit" /> a day.
-- A <Item id="transmute_scroll" /> from the premium shop rerolls every regular bonus line of an item at once at the blacksmith, even on an item with a locked line. The pools and values are the same as when the item drops. It costs <Stat path="upgrade.reroll.allGoldMul" format="x" /> the gold of one transmutation, no essence, and counts as one transmutation. You can buy it once a day.
+- **Transmutation** rerolls one bonus of a Unique to Mythic item. The first attempt locks the choice: from then on only that line of the item can change. Every further attempt costs <Stat path="upgrade.reroll.growth" format="frac" /> more, at most <Stat path="upgrade.reroll.growthCap" format="x" /> the first.
+- **Changing an effect** rolls a new skill effect of a Legendary or Mythic item. The price does not grow.
+- **Never changed:** base stats, the weapon trait, and the bonuses and effects of named boss items.
 
-## Changing an effect
+**Where the stones come from:** the Arena shop has the <Item id="reroll_stone" /> for <Stat path="arena.shop[reroll_stone].tokens" /> tokens (<Stat path="arena.shop[reroll_stone].weekly" /> a week) and the <Item id="effect_stone" /> for <Stat path="arena.shop[effect_stone].tokens" /> (<Stat path="arena.shop[effect_stone].weekly" /> a week). The Stone of Bonus Transmutation also comes from the Daily Chest at the level cap and, rarely, from Elite IIs. The premium shop sells both, up to <Stat path="premium.shop.4.dailyLimit" /> a day.
 
-In the blacksmith's "Effect" tab you change one skill effect of a Legendary or Mythic item. The new effect has the same rank (a legendary one stays legendary, a mythic one mythic) and comes from the same pool as when the item drops: the class, a Mage weapon's element and the weapon's pool. It is never an effect the item already has. Every possible effect has the same chance.
-
-- A change costs gold (the same for every change, it does not grow), <Item id="essence_dust" /> (Legendary <Stat path="upgrade.reroll.effectEssence.legendary.n" />, Mythic <Stat path="upgrade.reroll.effectEssence.mythic.n" />) and one <Item id="effect_stone" />, all together.
-- The Arena shop gives the stone for free play (<Stat path="arena.shop[effect_stone].tokens" /> tokens, <Stat path="arena.shop[effect_stone].weekly" /> a week). The premium shop sells it too, up to <Stat path="premium.shop.5.dailyLimit" /> a day.
-- Effects of named boss items cannot be changed.
-
-## A simple plan
-
-- On low levels the chance is high and a drop costs little: upgrade without a scroll, roughly up to +4.
-- Higher up every failure takes away an expensive step. Compare the average attempts without and with a scroll in the table: from that point on the scroll saves gold and essences.
-- Do the last levels on an item you will keep for a long time.
-
-The <Link to="upgrading">upgrade calculator</Link> works out the exact cost for any item, with a scroll from the level you choose.
+A <Item id="transmute_scroll" /> from the premium shop rerolls every regular bonus at once, even with a locked line. It costs <Stat path="upgrade.reroll.allGoldMul" format="x" /> the gold of one transmutation.
 
 ## What next
 

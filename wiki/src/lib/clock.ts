@@ -42,6 +42,28 @@ export function nextBoss(clock: ClockFile, now: number): number {
   }
 }
 
+/** A start in the week: ISO weekday (1 = Monday; 0 = every day), hour and minute. */
+export interface ClockSlot {
+  weekday: number;
+  hour: number;
+  minute: number;
+}
+
+/** The next start of a weekly event after `now`; `polish`: the slots are Polish time, else UTC. */
+export function nextSlot(clock: ClockFile, slots: ClockSlot[], polish: boolean, now: number): number {
+  const today = Math.floor(now / DAY);
+  const starts: number[] = [];
+  for (let day = today - 1; day <= today + 8; day++) {
+    const weekday = ((day + 3) % 7) + 1; // day 0 was a Thursday
+    for (const s of slots) {
+      if (s.weekday !== 0 && s.weekday !== weekday) continue;
+      const at = day * DAY + s.hour * HOUR + s.minute * 60;
+      starts.push(polish ? at - polishOffset(clock, at - clock.tz.winter * HOUR) * HOUR : at);
+    }
+  }
+  return Math.min(...starts.filter((t) => t > now));
+}
+
 /** "(u ciebie o 01:00)": the reader's hour of the next midnight UTC; `weekly`: of the next Monday's, with its weekday. */
 export function resetLabel(now: Date, weekly: boolean, pl: boolean, timeZone?: string): string {
   const days = weekly ? (8 - now.getUTCDay()) % 7 || 7 : 1;

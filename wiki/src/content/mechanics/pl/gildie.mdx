@@ -8,9 +8,9 @@ tags: [Gracze, Skarbiec]
 ---
 
 <Callout kind="tip" title="W skrócie">
-- Gildię zakładasz od poziomu <Stat path="mechanics.guild.rules.createLevel" /> za <Stat path="mechanics.guild.rules.createCost" format="gold" />. Dołączyć możesz z tablicy gildii albo z zaproszenia.
-- Gildia rośnie, gdy jej członkowie po prostu grają. Poziomu gildii nie da się kupić.
-- Co tydzień są trzy wspólne cele. Gdy wykonacie wszystkie, w następnym tygodniu działa Zryw: więcej EXP i złota.
+- Gildię zakładasz od poziomu <Stat path="mechanics.guild.rules.createLevel" /> za <Stat path="mechanics.guild.rules.createCost" format="gold" />. Dołączysz z tablicy gildii albo z zaproszenia.
+- Poziom gildii rośnie od zwykłej gry członków. Nie da się go kupić.
+- Trzy cele tygodnia dają Zryw: <Stat path="mechanics.guild.progress.rallyExp" format="pct" /> EXP i <Stat path="mechanics.guild.progress.rallyGold" format="pct" /> złota więcej przez następny tydzień.
 </Callout>
 
 ## Założenie
@@ -41,7 +41,7 @@ Poziom otwiera wyższe umiejętności gildii, miejsca w Schowku oraz godła i ba
 
 ## Cele tygodnia i Zryw
 
-Co tydzień (od poniedziałku o północy czasu UTC) gildia dostaje trzy cele: walki, przygody i rzemiosła. Są takie same na każdym serwerze, a ich wielkość zależy od liczby członków na początku tygodnia. Wykonany cel daje gildii EXP i złoto do skarbca. Każdy członek, który w tym tygodniu zdobył co najmniej <Stat path="mechanics.guild.progress.claimMin" /> EXP gildii, odbiera w oknie gildii Smoczą Walutę za ten cel, raz na konto i tydzień.
+Co tydzień (od poniedziałku o północy czasu UTC) gildia dostaje trzy cele: walki, przygody i rzemiosła. Są takie same na każdym serwerze, a ich wielkość zależy od liczby członków na początku tygodnia. Wykonany cel daje gildii EXP i złoto do Kasy. Każdy członek, który w tym tygodniu zdobył co najmniej <Stat path="mechanics.guild.progress.claimMin" /> EXP gildii, odbiera w oknie gildii Smoczą Walutę za ten cel, raz na konto i tydzień.
 
 Gdy gildia wykona wszystkie trzy cele, zaczyna się **Zryw**: do końca następnego tygodnia członkowie dostają <Stat path="mechanics.guild.progress.rallyExp" format="pct" /> więcej doświadczenia i <Stat path="mechanics.guild.progress.rallyGold" format="pct" /> więcej złota.
 
@@ -63,7 +63,7 @@ Skarbiec ma dwie części. Do Kasy gildii złoto wpłaca każdy, a wypłaty maj�
 
 ## Umiejętności
 
-Za złoto ze skarbca kupuje się umiejętności gildii, każdą do poziomu <Stat path="mechanics.guild.maxLevel" />, a Rozbudowę do <Stat path="mechanics.guild.skills[expansion].max" />. Kolejne poziomy czekają na poziom gildii. Premie działają na wszystkich członków, także na tych, którzy dołączą później.
+Za złoto z Kasy kupuje się umiejętności gildii, każdą do poziomu <Stat path="mechanics.guild.maxLevel" />, a Rozbudowę do <Stat path="mechanics.guild.skills[expansion].max" />. Kolejne poziomy czekają na poziom gildii. Premie działają na wszystkich członków, także na tych, którzy dołączą później.
 
 <GuildSkillsTable />
 

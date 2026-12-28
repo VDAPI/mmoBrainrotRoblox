@@ -4,14 +4,14 @@ description: "Your first hour in Vaelthorn: controls, the first quests, where to
 key: first-steps
 order: 1
 levels: [1, 10]
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Start]
 ---
 
 <Callout kind="tip" title="In short">
 - Follow the main quests: they lead you through the city and the Meadows in the right order.
-- Spend your points right after every level up, mostly on your class's main attribute.
-- Death takes nothing from you, so do not be afraid to try.
+- After every level up spend your <Stat path="progression.statPointsPerLevel" /> points, mostly on your class's main attribute.
+- Death takes nothing from you, and below level <Stat path="mechanics.pvpProtection.noviceLevel" /> players cannot attack you.
 </Callout>
 
 ## Controls
@@ -47,7 +47,7 @@ Drink potions with <Key action="potion_hp" /> (health) and <Key action="potion_m
 
 ## Where to level
 
-This path shows the area the game recommends for every level, with the main quests of that range. Fight monsters close to your level: the colour of the level above a monster tells you whether it is a good target.
+This path shows the hunting ground the game recommends for every level, with the main quests of that range. Fight monsters close to your level: the colour of the level above a monster tells you whether it is a good target.
 
 <LevelPath from={1} to={10} />
 

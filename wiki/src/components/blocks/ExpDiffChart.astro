@@ -13,6 +13,9 @@ const VIEWS = [
   { cls: "is-pc", W: 720, H: 240, pad: { l: 48, r: 12, t: 16, b: 40 } },
   { cls: "is-tel", W: 340, H: 220, pad: { l: 46, r: 14, t: 12, b: 40 } },
 ];
+// the bars wear the colour the game gives the monster's level (the strip under the chart)
+const bands = load("mechanics").levelBands;
+const band = (d: number) => (bands.find((b) => d <= b.max) ?? bands[bands.length - 1]).color;
 const sign = (d: number) => (d > 0 ? `+${d}` : String(d));
 const label = t(lang, "block.diff.aria", {
   low: formatPercent(rows[0].multiplier, lang),
@@ -28,7 +31,7 @@ const label = t(lang, "block.diff.aria", {
       </g>
     ))}
     {rows.map((r, i) => (
-      <rect x={pad.l + i * bw + 1} y={y(r.multiplier)} width={bw - 2} height={y(0) - y(r.multiplier)} class={r.multiplier > 1 ? "bar bar--up" : r.multiplier < 1 ? "bar bar--down" : "bar"}>
+      <rect x={pad.l + i * bw + 1} y={y(r.multiplier)} width={bw - 2} height={y(0) - y(r.multiplier)} class="bar" style={`fill: ${band(r.diff)}`}>
         <title>{`${sign(r.diff)}: ${formatPercent(r.multiplier, lang)}`}</title>
       </rect>
     ))}

@@ -859,6 +859,7 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
 - **WIKI-3** Artykuły `worldBoss`, `dailies`, `bestiaryBook`, `wanderer` (mechaniki) i `map-and-phone` (poradnik), bloki `GuildProgressTable`, `DailySetTable`, `BestiaryBook`, `MapLegend`, `WandererTable`; wzory do unikania jako notatki faz w `content/bosses` (bez cyfr).
 
 - **2026-12-28** Krytyk wiki, obszar zadań i mechanik: `WikiData/Travel.luau` (`travel`, `calendar`, `clock`, `bounty`), tematy `travel` i `calendar`, bloki `EventClock` (odliczanie z `lib/clock.ts`), `TravelStops`, `WayTable`, `CalendarTable`, `ContractTable`; w MDX `<More title>` (zwijany szczegół, bez nagłówków w środku) i `<Pic>`. Wspólna klasa zwijania `vw-fold`; kotwica otwiera swoją sekcję (`Article.astro`). Zlecenia dzienne i tygodniowe są w temacie `dailies`, nie na stronie zadań. Wpis aktualizacji może mieć `pics` (id potworów, bossów, zwierzaków). Podpis źródła danych pod blokami usunięty.
+- **2026-12-28 (r12)** `<EventClock only="boss|bloodMoon|tourney|wanderer">` na stronie wydarzenia, `<When event>` w zdaniu (`lib/eventwhen.ts`), emblematy klas `uiIcon("emblem", id)`.
 
 ## Niedokończone
 

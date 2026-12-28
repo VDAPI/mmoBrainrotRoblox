@@ -1320,6 +1320,8 @@ export const en: Record<Key, string> = {
   "block.up.stay": "no change",
   // 2026-12-28: starts of the events, the wagon stops, the Wanderer's Calendar
   "clock.bossWhen": "every {days} days, at {time}",
+  "clock.moonWhen": "{days} {winter} (summer {summer})",
+  "clock.wandererWhen": "every {h} hours, stays {min} min",
   "clock.yours": "your time",
   "clock.polish": "Polish time",
   "travel.caption": "Wagon stops and the quests that open them",
