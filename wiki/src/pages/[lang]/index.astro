@@ -17,6 +17,7 @@ import { isoWeek, pickFeaturedItem, pickHeroBoss, pickMonsterOfWeek, pickWeeklyL
 import { formatDate, formatNumber } from "../../lib/format";
 import { iconFor } from "../../lib/icons";
 import { name, t } from "../../lib/i18n";
+import { bestiaryEntries } from "../../lib/bestiary";
 import { durationRange } from "../../lib/monster";
 import { renderSrc } from "../../lib/renders";
 import { searchHref, sectionHref } from "../../lib/sections";
@@ -30,7 +31,7 @@ const allItems = items();
 const hero = pickFeaturedItem(allItems, rarities());
 const heroRarity = hero ? rarityOf(hero.rarities[0]) : undefined;
 // S38: the boss that drops the hero item (else the highest level) stands on the right, facing the title.
-const heroBoss = pickHeroBoss(load("bosses").bosses, hero);
+const heroBoss = pickHeroBoss(load("bosses").bosses, hero, load("bosses").world);
 const heroBossSrc = heroBoss ? renderSrc(heroBoss.id, "boss", "hero") : null;
 const heroHref = hero ? (sectionHref(lang, "items", hero.id) ?? searchHref(lang, name(hero.name, lang))) : null;
 const weekly = pickWeeklyLegendary(allItems, week);
@@ -46,9 +47,10 @@ const monsterHref = featured ? (sectionHref(lang, "bestiary", featured.monster.i
 const highestRegion = load("maps").maps.filter((m) => m.kind === "region").sort((a, b) => b.maxLevel - a.maxLevel)[0];
 
 const quests = load("quests");
-const SECTION_CARDS: { key: RouteKey; title: Parameters<typeof t>[1]; desc: Parameters<typeof t>[1]; n?: number; icon: string }[] = [
+const bestiaryCount = bestiaryEntries(lang).length; // the same number as the head of the bestiary
+const SECTION_CARDS: { key: RouteKey; title: Parameters<typeof t>[1]; desc: Parameters<typeof t>[1]; n?: number; all?: number; icon: string }[] = [
   { key: "items", title: "home.section.items", desc: "home.section.items.desc", n: allItems.length, icon: "M8 26l14-14m-4-4l6 6M6 22l4 4m14-20l2 2" },
-  { key: "bestiary", title: "home.section.bestiary", desc: "home.section.bestiary.desc", n: monsters().length, icon: "M8 22c0-8 4-14 8-14s8 6 8 14M12 16h1m6 0h1M11 24l2-3 3 3 3-3 2 3" },
+  { key: "bestiary", title: "home.section.bestiary", desc: "home.section.bestiary.desc", n: monsters().length, all: bestiaryCount, icon: "M8 22c0-8 4-14 8-14s8 6 8 14M12 16h1m6 0h1M11 24l2-3 3 3 3-3 2 3" },
   { key: "map", title: "home.section.map", desc: "home.section.map.desc", icon: "M6 9l7-3 6 3 7-3v17l-7 3-6-3-7 3zM13 6v17m6-14v17" },
   { key: "upgrading", title: "home.section.upgrading", desc: "home.section.upgrading.desc", icon: "M7 25h18M10 25l2-6h8l2 6M16 19V7m-4 4l4-4 4 4" },
   { key: "quests", title: "home.section.quests", desc: "home.section.quests.desc", n: quests.main.length + quests.side.length, icon: "M9 6h14v20H9zM12 11h8m-8 4h8m-8 4h5" },
@@ -127,7 +129,7 @@ const dataDate = formatDate(meta().dataDate, lang);
               </span>
               <span class="section-text">
                 <span class="section-title">{t(lang, card.title)}{!target && <span class="vw-soon__tag">{t(lang, "soon")}</span>}</span>
-                <span class="section-desc">{t(lang, card.desc, { n: card.n ?? "" })}</span>
+                <span class="section-desc">{t(lang, card.desc, { n: card.n ?? "", all: card.all ?? "" })}</span>
               </span>
             </Tag>
           );

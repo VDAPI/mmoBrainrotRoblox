@@ -6,7 +6,7 @@ import type { Lang } from "../i18n/routes";
 import { bosses, getItem, load, monsters, rarities } from "./data";
 import { formatChance, formatDuration, formatNumber } from "./format";
 import { name, t, type Key } from "./i18n";
-import { occurringVariants, placesOf, type MonsterRank } from "./bestiary";
+import { occurringVariants, type MonsterRank } from "./bestiary";
 import { sectionHref } from "./sections";
 import { respawn } from "./world";
 import { artFor } from "./art";
@@ -48,8 +48,8 @@ export function levelCells(row: MonsterLevel, lang: Lang): LevelCells {
     hp: row.hp,
     hpText: formatNumber(row.hp, lang),
     dmg: range(lang, row.dmgMin, row.dmgMax),
-    armor: formatNumber(row.armor, lang),
-    mres: formatNumber(row.mres, lang),
+    armor: formatNumber(Math.round(row.armor), lang),
+    mres: formatNumber(Math.round(row.mres), lang),
     exp: formatNumber(row.exp, lang),
     gold: range(lang, row.goldMin, row.goldMax),
     interval: formatNumber(Math.round(row.attackInterval * 100) / 100, lang),
@@ -336,10 +336,12 @@ export function questsFor(id: string): { id: string; title: { pl: string; en: st
     .map((x) => ({ id: x.id, title: x.title, type: x.objectives.find((o) => o.monster === id)!.type, level: x.level }));
 }
 
-/** Other kinds living in the same areas / caves as a kind's occurring variants. */
-export function neighboursOf(m: Monster, lang: Lang): Monster[] {
-  const mine = new Set(occurringVariants(m).flatMap((v) => placesOf(m, v, lang).map((p) => p.id)));
+/** Other kinds a player meets there: the same area / cave (or the open land) and levels that touch the kind's own. */
+export function neighboursOf(m: Monster): Monster[] {
+  const spawns = (x: Monster) =>
+    occurringVariants(x).flatMap((v) => x.variants[v].spawns.map((s) => ({ place: s.cave ?? s.lair ?? s.area ?? s.map, min: s.levelMin, max: s.levelMax })));
+  const mine = spawns(m);
   return monsters().filter(
-    (o) => o.id !== m.id && occurringVariants(o).some((v) => placesOf(o, v, lang).some((p) => mine.has(p.id))),
+    (o) => o.id !== m.id && spawns(o).some((s) => mine.some((a) => a.place === s.place && s.min <= a.max && s.max >= a.min)),
   );
 }

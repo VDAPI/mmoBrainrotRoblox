@@ -1,6 +1,6 @@
 // What the home page features (S36): the hero item, the legendary item and the monster of the week. Pure functions
 // over the exported data; the week is taken at build time (the site is static: weekly rebuild in S44).
-import type { Boss, Item, Monster, Rarity } from "../data/types";
+import type { Boss, Item, Monster, Rarity, WorldBoss } from "../data/types";
 
 export interface IsoWeek {
   year: number;
@@ -50,18 +50,23 @@ export function pickWeeklyLegendary(items: Item[], week: string): { item: Item; 
   return { item: pool[h % pool.length], upgrade: Math.floor(h / pool.length) % 10 };
 }
 
+/** Kinds the game paints in one flat colour: their picture says little at portrait size. */
+const FLAT = new Set(["blackBear"]);
+
 /** Monster of the week: kinds whose Elite variant really spawns; level = the top of that variant's range. */
 export function pickMonsterOfWeek(monsters: Monster[], week: string): { monster: Monster; level: number } | undefined {
   const pool = monsters
-    .filter((m) => (m.variants.elite?.spawns.length ?? 0) > 0)
+    .filter((m) => !FLAT.has(m.id) && (m.variants.elite?.spawns.length ?? 0) > 0)
     .sort((a, b) => (a.id < b.id ? -1 : 1));
   if (pool.length === 0) return undefined;
   const monster = pool[hash(`monster:${week}`) % pool.length];
   return { monster, level: monster.variants.elite.levelMax };
 }
 
-/** Boss behind the hero (S38): the boss that drops the hero item, else the highest level, then the id. */
-export function pickHeroBoss(bosses: Boss[], featuredItem: Item | undefined): Boss | undefined {
+/** Boss behind the hero (S38): the (world) boss that drops the hero item, else the highest level, then the id. */
+export function pickHeroBoss(bosses: Boss[], featuredItem: Item | undefined, world: WorldBoss[] = []): Boss | WorldBoss | undefined {
+  const owner = featuredItem && world.find((b) => b.reward.named.items.some((x) => x.id === featuredItem.id));
+  if (owner) return owner;
   const byRank = [...bosses].sort((a, b) => (a.level !== b.level ? b.level - a.level : a.id < b.id ? -1 : 1));
   const dropIds = new Set((featuredItem?.sources.bosses ?? []).map((s) => s.boss));
   return byRank.find((b) => dropIds.has(b.id)) ?? byRank[0];

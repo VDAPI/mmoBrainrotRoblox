@@ -79,8 +79,6 @@ tools/
                           nazwa inna niż wikidump, bo na Windows Lune myli plik z folderem tej samej nazwy)
   wikimap.luau            SVG map z danych; logika w tools/WikiMaps/*.luau (nie WikiMap: ta sama kolizja nazw
                           z plikiem na Windows co przy WikiData)
-  wikirelief.luau         2026-12-09: rzeźba lądu krain (Logic/MapRelief) jako surowe RGBA; WebP robi
-                          wiki/scripts/map-relief.mjs (krok `npm run data`)
   WikiLooks.luau          wyglądy potworów, bossów i petów do renderów (lookdump.luau --wiki; nie LookDump:
                           na Windows ta sama nazwa co lookdump.luau)
   wiki-renders/           rendery potworów, bossów i petów (Python + numpy + Pillow; tylko lokalnie)
@@ -337,7 +335,8 @@ UTC”), `VipBenefits`, `PremiumItems`, `PassList` (`shop?` z sekcjami `cat`, `p
 ## Obrazy potworów (S38)
 
 - **2026-12-27: obrazki z prawdziwych modeli gry** (właściciel: „wiki w ogóle nie odnowione pod względem modeli”).
-  Potwory i bossowie: `tools/wiki-renders/models.py` (Blender, plik modelu FBX / GLB spoza repo), wpis `"fixed": true`
+  Potwory i bossowie: `tools/wiki-renders/models.py` (Blender, plik modelu FBX / GLB spoza repo), potem
+  `tools/wiki-renders/frame.py` (kadr: figura 86% kwadratu, bez skalowania), wpis `"fixed": true`
   w `overrides.json`, żeby `npm run renders` ich nie nadpisał; elity biorą obrazek zwykłego potwora (model ten sam).
   Broń i druga ręka: `tools/wiki-renders/weapons.py` z paczek kuźni → `public/img/weapons/<przedmiot>.webp` i `-r5.webp`
   (mityczna), sekcja „Model w grze” na stronie przedmiotu. Garderoba, umiejętności i węzły drzewek:
@@ -761,14 +760,13 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
 - **S37** Kolory map: surowe kolory gry jako `--vw-map-*` w `tokens.data.css`; SVG nakłada na grunt jedną warstwę
   `.m-shade` (kolor i krycie z `map.css`: ciemny UI 0,46, jasny 0,18) zamiast przeliczać każdy kolor. SVG mają własny
   `<style>` z wartościami zapasowymi, więc plik otwarty samodzielnie wygląda dobrze.
-- **2026-12-09** Krainy po przebudowie (`Logic/MapRim`: wolny brzeg lądu, mapy 1952–2016 studów, nie kwadrat 1600) leżą
-  na rzeźbie terenu jak mapa świata w grze: `Logic/MapRelief` 1024 px (`tools/wikirelief.luau` → `scripts/map-relief.mjs`,
-  WebP q78, 60–90 KB) jako `<image class="m-relief" href="/img/maps/<mapa>-relief.webp">` w warstwie `bg`; nad nią tylko
-  kształty szkicu, które nie są samym lądem (`LAND` z `UI/MapSketch.luau`, jak `MapSketch.overRelief`), bez jezior
-  i strumieni z danych (są w obrazie), las z kryciem 0,4, ostra linia brzegu `layer-edge` (kontur `rim.contour(0, 8)`).
-  Pod obrazem góry za brzegiem jako ścieżka `m-rim` (kwadrat mapy bez lądu, even-odd): tak wygląda plik bez obrazu
-  (miniatura karty mapy to `<img>`, które obrazów nie ładuje; karta krainy bierze więc sam WebP, `MDMap.relief`).
-  ViewBox zostaje kwadratem mapy (ląd sięga do ±1006 studów: kaniony do portali). Testy biorą wymiary z danych mapy.
+- **2026-12-28** Mapy krain (strony krain i obszarów, mini mapy, mapa świata po wejściu w krainę) leżą na wycinku malowanej
+  mapy gry: `<image class="m-painted" href="/img/maps/<mapa>-painted.webp">`, nad nim tylko obszary, znaczniki i nazwy.
+  Kadr = `Places.frame(mapId)` (`tools/WikiData/Places.luau`: kwadrat mapy razem z terenami na lądach wokół), to samo daje
+  viewBox. Wycinek: `python tools/worldmap/paint.py <dir> <out.png> --style hybrid --scale S --part X Z W H` (X, Z = kadr
+  przesunięty o miejsce mapy z `WorldLayout`), WebP q68; krok ręczny po zmianie mapy: meadows 2,5 `-1498 -1020 4146 3190`,
+  duskwood 2,2 `-2716 -3032 3372 2136`, ashen 2,2 `644 -3156 3484 2112`, frostpeak 2,2 `-1806 -5324 3478 2144`,
+  coast 1,25 `-952 2200 1504 1504`. `MapFrame` rozsuwa nazwy skryptem; na telefonie nazwy jaskiń są w kartach, nie na mapie.
 - **2026-12-28** Mapa świata, miasto i karty krain pokazują malowaną mapę gry: `public/img/maps/world-painted.webp`
   (kadr `Data/WorldPicture.FRAME`, 2048×2560, 4 study na piksel), `city-painted.webp` (1200×1200, kwadrat mapy miasta)
   i wycinki `<mapa>-land.webp` (640×360). Po zmianie mapy: `bash tools/worldmap/build.sh <dir> 4`, potem
@@ -944,7 +942,7 @@ jako wzór dla nowego kierunku albo ponownej publikacji po `wiki = false`.
   `docs/PRZEDMIOTY.md`. Test: `tests/wikidump.spec.luau`.
 - **Po każdej sesji zmieniającej `src/shared/Data` (albo Logic używaną przez eksport) uruchom `lune run tools/wikidump.luau`**
   (od S36: `npm run data` w `wiki/`, od S37 robi też mapy SVG `lune run tools/wikimap.luau` → `wiki/public/img/maps/`,
-  od 2026-12-09 też rzeźbę lądu krain `<mapa>-relief.webp` pod SVG, `scripts/map-relief.mjs`, ≈ 45 s)
+  obrazy pod nimi `<mapa>-painted.webp` to krok ręczny, „Mapy krain” wyżej)
   i zacommituj zmiany; `--check` mówi, czy dane są aktualne. S148: ten sam eksport pisze `wiki/test-fixtures/planner.json`
   (parzystość planera, `npm test`); zmiana kształtu danych przechodzi `tools/wiki_keys_diff.luau` po commicie albo z
   `WIKI_KEYS_ALLOW`.

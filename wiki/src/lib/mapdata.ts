@@ -5,9 +5,13 @@ import { artFor } from "./art";
 import { load } from "./data";
 import { name, t } from "./i18n";
 import type { MapData, MapRank } from "./mapdata.types";
-import { loadMapSvg, reliefOf } from "./mapsvg";
+import { loadMapSvg, parseViewBox } from "./mapsvg";
 import { searchHref, sectionHref } from "./sections";
 import { allQuests, bossOfCave, caves, mapDescription, mapList, maps, monstersOn, npcs, placeHref, areas } from "./world";
+
+// A region's picture reaches past its square to the hunting grounds round it: twice the farther side, both ways.
+const reach = (v: { x: number; y: number; w: number; h: number } | null): [number, number] | null =>
+  v && [2 * Math.max(-v.x, v.x + v.w), 2 * Math.max(-v.y, v.y + v.h)];
 
 export function mapData(lang: Lang): MapData {
   const zones = load("mechanics").zones;
@@ -36,14 +40,14 @@ export function mapData(lang: Lang): MapData {
       zone: m.zone,
       min: m.minLevel,
       max: m.maxLevel,
-      size: [m.size.x, m.size.z],
+      size: reach(m.kind === "region" ? parseViewBox(loadMapSvg(m.id)) : null) ?? [m.size.x, m.size.z],
       region: caves().find((c) => c.id === m.id)?.region,
       href: placeHref(lang, m.id),
       desc: mapDescription(lang, m),
       route: m.route ?? [],
       mons: monstersOn(m.id).map((x): [string, MapRank, number, number] => [x.monster.id, x.rank, x.levelMin, x.levelMax]),
       svg: withSvg.has(m.id),
-      relief: m.kind === "region" && withSvg.has(m.id) ? (reliefOf(loadMapSvg(m.id)) ?? undefined) : undefined,
+      relief: m.kind === "region" && withSvg.has(m.id) ? `/img/maps/${m.id}-land.webp` : undefined,
     };
   }
   for (const a of areas()) {

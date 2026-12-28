@@ -16,7 +16,7 @@ import { getMapInfo } from "../lib/world";
 interface Props {
   map: string;
   lang: Lang;
-  highlight?: { areas?: string[]; caves?: string[]; portals?: string[]; npcs?: string[]; point?: { x: number; z: number } };
+  highlight?: { areas?: string[]; caves?: string[]; portals?: string[]; npcs?: string[]; point?: { x: number; z: number; label?: string } };
   size?: "sm" | "md";
   href?: string | null;
   label?: string;
@@ -51,7 +51,19 @@ if (highlight.point) pts.push(highlight.point);
 const bounds: Bounds = pts.length
   ? { x1: Math.min(...pts.map((p) => p.x)), z1: Math.min(...pts.map((p) => p.z)), x2: Math.max(...pts.map((p) => p.x)), z2: Math.max(...pts.map((p) => p.z)) }
   : { x1: full.x, z1: full.y, x2: full.x + full.w, z2: full.y + full.h };
-const view = cropViewBox(full, bounds, dims.w / dims.h);
+// a single place on a big land needs its neighbourhood (and the painted ground its sharpness)
+const view = cropViewBox(full, bounds, dims.w / dims.h, 0.25, info?.kind === "region" ? 900 : 320);
+// the names of the highlighted areas stay inside the frame, also for an area at the edge of the map
+const scale = view.w / dims.w;
+let ground = svg;
+for (const id of highlight.areas ?? []) {
+  const half = ((areaData.areas.find((x) => x.id === id)?.name[lang].length ?? 0) * 4.3 + 8) * scale;
+  ground = ground.replace(new RegExp(`(data-for="area-${id}" transform="translate\\()(-?[\\d.]+) (-?[\\d.]+)`), (_, head: string, x: string, z: string) => {
+    const cx = Math.min(Math.max(Number(x), view.x + half), view.x + view.w - half);
+    const cz = Math.min(Math.max(Number(z), view.y + 22 * scale), view.y + view.h - 22 * scale);
+    return `${head}${Math.round(cx)} ${Math.round(cz)}`;
+  });
+}
 const ids = [
   ...(highlight.areas ?? []).map((id) => `area-${id}`),
   ...(highlight.caves ?? []).map((id) => `cave-${id}`),
@@ -59,7 +71,7 @@ const ids = [
   ...(highlight.npcs ?? []).map((id) => `npc-${id}`),
 ];
 const mapName = info ? info.name[lang] : map;
-const html = inlineMap(svg, { viewBox: view, highlight: ids, stripIds: true, stripStyle: false, k: view.w / dims.w, label: label ?? t(lang, "region.mapOf", { name: mapName }) });
+const html = inlineMap(ground, { viewBox: view, highlight: ids, stripIds: true, onlyHighlighted: ["groups", "gather", "npcs", "portals", "caves", "bosses"], k: view.w / dims.w, label: label ?? t(lang, "region.mapOf", { name: mapName }) });
 const first = highlight.areas?.[0] ?? highlight.caves?.[0] ?? highlight.npcs?.[0] ?? highlight.portals?.[0];
 const link =
   Astro.props.href === null
@@ -72,6 +84,7 @@ const pin = highlight.point ? { x: ((highlight.point.x - view.x) / view.w) * 100
   <div class={`vw-mapframe vw-mapframe--${info?.zone ?? "yellow"}`} data-lod="2" style={`aspect-ratio:${dims.w} / ${dims.h}`}>
     <Fragment set:html={html} />
     {pin && <span class="pin" style={`left:${pin.x}%;top:${pin.y}%`} aria-hidden="true">⚑</span>}
+    {pin && highlight.point?.label && <span class={`pinlabel${pin.x > 60 ? " left" : ""}`} style={`left:${pin.x}%;top:${pin.y}%`}>{highlight.point.label}</span>}
     {link && <a class="open" href={link}>{t(lang, "minimap.open")} ›</a>}
   </div>
 </figure>
@@ -86,6 +99,8 @@ const pin = highlight.point ? { x: ((highlight.point.x - view.x) / view.w) * 100
     border: 1px solid var(--vw-gold-dark);
   }
   .open:hover { text-decoration: none; border-color: var(--vw-gold); }
-  .pin { position: absolute; transform: translate(-30%, -90%); color: #e8c25a; font-size: 22px; text-shadow: 0 0 6px #000; }
+  .pin { position: absolute; transform: translate(-30%, -90%); color: #e8c25a; font-size: 26px; line-height: 1; text-shadow: 0 0 2px #000, 0 0 6px #000; }
+  .pinlabel { position: absolute; transform: translate(18px, -100%); padding: 3px 8px; font: 800 14px/1.2 var(--vw-font-ui); color: #f0ece2; background: rgba(16, 18, 22, .84); border: 1px solid #e8c25a; white-space: nowrap; }
+  .pinlabel.left { transform: translate(calc(-100% - 12px), -100%); }
   @media (max-width: 767px) { .vw-minimap--sm, .vw-minimap--md { max-width: none; } .open { min-height: 44px; } }
 </style>

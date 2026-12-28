@@ -231,13 +231,15 @@ export function mapDescription(lang: Lang, map: MapInfo): string {
   }
   if (map.kind === "region") {
     const boss = bosses().find((b) => cavesOf(map.id).some((c) => c.id === b.gateCave));
-    return t(lang, boss ? "region.desc.region" : "region.desc.regionNoBoss", {
+    const world = load("bosses").world.filter((b) => b.map === map.id).map((b) => name(b.name, lang));
+    const text = t(lang, boss ? "region.desc.region" : "region.desc.regionNoBoss", {
       min: map.minLevel,
       max: map.maxLevel,
       areas: areasOf(map.id).length,
       caves: cavesOf(map.id).length,
       boss: boss ? name(boss.name, lang) : "",
     });
+    return world.length > 0 ? `${text} ${t(lang, "region.desc.worldBoss", { boss: world.join(", ") })}` : text;
   }
   const cave = caveOf(map.id);
   if (cave) {

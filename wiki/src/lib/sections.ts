@@ -44,12 +44,14 @@ export function searchHref(lang: Lang, query: string): string {
 export interface NavGroup {
   id: "items" | "monsters" | "world" | "character" | "more";
   sections: RouteKey[];
+  /** Mechanics articles (their keys) that belong to this group, not to "Mechanics" (2026-12-28). */
+  topics?: string[];
 }
 
 export const NAV_GROUPS: NavGroup[] = [
   { id: "items", sections: ["items", "upgrading", "crafting"] },
   { id: "monsters", sections: ["bestiary", "bosses"] },
-  { id: "world", sections: ["map", "regions", "quests"] },
+  { id: "world", sections: ["map", "regions", "quests"], topics: ["city", "travel", "worldEvents", "worldBoss"] },
   { id: "character", sections: ["classes", "mechanics"] },
   { id: "more", sections: ["guides", "updates", "rankings", "search"] },
 ];

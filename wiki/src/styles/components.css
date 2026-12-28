@@ -169,7 +169,7 @@ a:hover { color: #FFE7C2; text-decoration: underline; text-underline-offset: 3px
 .vw-topbar__link[aria-current="page"] { color: var(--vw-text); border-bottom-color: var(--vw-gold-bright); }
 @media (max-width: 1023px) { .vw-topbar { height: 60px; padding: 0 12px 0 16px; } .vw-topbar__links { display: none; } .vw-topbar__logo { font-size: 28px; } }
 .vw-tabbar { position: sticky; bottom: 0; height: 68px; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--vw-metal-gradient); border-top: 1px solid var(--vw-gold-dark); padding-bottom: env(safe-area-inset-bottom); }
-.vw-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font: 800 12px/1 var(--vw-font-ui); color: var(--vw-text-muted); }
+.vw-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 12px/1 var(--vw-font-ui); color: var(--vw-text-muted); }
 .vw-tabbar a[aria-current="page"] { color: var(--vw-gold-bright); }
 .vw-search { display: flex; align-items: center; height: 40px; gap: 12px; padding: 0 12px 0 14px; background: var(--vw-bg); border: 1px solid var(--vw-border); box-shadow: var(--vw-well); color: var(--vw-text-muted); }
 .vw-search:hover { border-color: var(--vw-gold-dark); }
@@ -230,8 +230,8 @@ main { flex: 1; }
 .vw-tabbar { z-index: 40; }
 @media (min-width: 1024px) { .vw-tabbar { display: none; } }
 .vw-tabbar a:hover { text-decoration: none; color: var(--vw-text); }
-.vw-tabbar__mark { width: 14px; height: 14px; border: 1.5px solid currentColor; transform: rotate(45deg); }
-.vw-tabbar a[aria-current="page"] .vw-tabbar__mark { background: var(--vw-gold-bright); border-color: var(--vw-gold-bright); box-shadow: 0 0 10px rgba(232,194,90,.6); }
+.vw-tabbar__mark { display: block; width: 24px; height: 24px; }
+.vw-tabbar a[aria-current="page"] .vw-tabbar__mark { filter: drop-shadow(0 0 5px rgba(232,194,90,.6)); }
 .vw-ph { background: repeating-linear-gradient(135deg, #1B1D23 0 10px, #202229 10px 20px); }
 
 /* S82: skill planner (src/islands/SkillPlanner.svelte): bar with the level slider, tabs, path rows, details panel with

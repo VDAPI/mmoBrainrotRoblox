@@ -68,6 +68,8 @@ export interface InlineOptions {
   highlight?: string[];
   /** Remove every id attribute (keeps data-id), so the SVG can appear more than once on a page. */
   stripIds?: boolean;
+  /** Layers without a highlighted element are left out (mini maps: no loose markers, a smaller page). */
+  onlyHighlighted?: string[];
   /** Extra classes on the root <svg>. */
   className?: string;
   /** Accessible label (role="img" + aria-label); without it the SVG is decorative (aria-hidden). */
@@ -83,6 +85,14 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 export function inlineMap(svg: string, opts: InlineOptions = {}): string {
   let out = svg;
   const hl = new Set(opts.highlight ?? []);
+  for (const id of opts.onlyHighlighted ?? []) {
+    const from = out.indexOf(`<g id="layer-${id}">`);
+    if (from < 0) continue;
+    const next = out.indexOf('<g id="layer-', from + 1);
+    const to = next < 0 ? out.lastIndexOf("</svg>") : next;
+    const part = out.slice(from, to);
+    if (!opts.highlight?.some((h) => part.includes(`id="${h}"`))) out = out.slice(0, from) + out.slice(to);
+  }
   if (hl.size > 0) {
     // add is-hl to the class of highlighted elements (and to labels pointing at them with data-for)
     out = out.replace(/<(\w+)([^>]*?)\s(id|data-for)="([^"]+)"([^>]*?)(\/?)>/g, (whole, tag: string, a: string, attr: string, id: string, b: string, close: string) => {
@@ -118,12 +128,9 @@ export function inlineMap(svg: string, opts: InlineOptions = {}): string {
   return out;
 }
 
-/**
- * Address of the relief picture a region map lays under its vector layers (tools/wikimap.luau, 2026-12-09: the land
- * as the game's world map draws it), null for a map without one.
- */
-export function reliefOf(svg: string): string | null {
-  return /<image class="m-relief" href="([^"]+)"/.exec(svg)?.[1] ?? null;
+/** Address of the painted picture a map lies on (tools/wikimap.luau, 2026-12-28), null for a map without one. */
+export function pictureOf(svg: string): string | null {
+  return /<image class="m-painted" href="([^"]+)"/.exec(svg)?.[1] ?? null;
 }
 
 /** Ids present in an SVG (for tests and checks). */

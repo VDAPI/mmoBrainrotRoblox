@@ -1,16 +1,19 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { cropViewBox, idsIn, inlineMap, loadMapSvg, parseViewBox, reliefOf } from "./mapsvg";
-import { getMapInfo, maps } from "./world";
+import { cropViewBox, idsIn, inlineMap, loadMapSvg, parseViewBox, pictureOf } from "./mapsvg";
+import { areas, getMapInfo, maps } from "./world";
 
 describe("mapsvg", () => {
   const svg = loadMapSvg("meadows");
-  // 2026-12-08: the regions are no longer 1600-stud squares (Logic/MapRim); every number comes from the map's data
-  const size = getMapInfo("meadows")!.size;
 
-  it("reads the viewBox of a generated map: the map's square, centred", () => {
-    expect(parseViewBox(svg)).toEqual({ x: -size.x / 2, y: -size.z / 2, w: size.x, h: size.z });
+  it("reads the viewBox of a generated map: the map's square with its outer grounds", () => {
+    const size = getMapInfo("meadows")!.size;
+    const v = parseViewBox(svg);
+    expect(v.x).toBeLessThanOrEqual(-size.x / 2);
+    expect(v.y).toBeLessThanOrEqual(-size.z / 2);
+    expect(v.x + v.w).toBeGreaterThanOrEqual(size.x / 2);
+    expect(v.y + v.h).toBeGreaterThanOrEqual(size.z / 2);
   });
 
   it("crops around bounds with padding, a minimum size and inside the map", () => {
@@ -44,18 +47,21 @@ describe("mapsvg", () => {
     expect(b).toContain("is-hl");
   });
 
-  it("lays every region on its relief picture, with the land's free edge over it (2026-12-09)", () => {
+  it("lays every region on its cut of the painted world map, every hunting ground inside it (2026-12-28)", () => {
     const regions = maps().filter((m) => m.kind === "region");
     expect(regions.length).toBeGreaterThan(0);
     for (const m of regions) {
       const text = loadMapSvg(m.id);
-      const relief = reliefOf(text);
-      expect(relief, m.id).toBe(`/img/maps/${m.id}-relief.webp`);
-      expect(existsSync(join(process.cwd(), "public", relief!)), `${relief} exists`).toBe(true);
-      // the picture covers the map's square
-      expect(text).toContain(`x="${-m.size.x / 2}" y="${-m.size.z / 2}" width="${m.size.x}" height="${m.size.z}"`);
-      expect(text).toMatch(/<g id="layer-edge"><path class="m-edge" d="M/);
+      const picture = pictureOf(text);
+      expect(picture, m.id).toBe(`/img/maps/${m.id}-painted.webp`);
+      expect(existsSync(join(process.cwd(), "public", picture!)), `${picture} exists`).toBe(true);
+      const v = parseViewBox(text);
+      expect(text).toContain(`x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}"`);
+      for (const a of areas().filter((x) => x.map === m.id)) {
+        expect(text, a.id).toContain(`id="area-${a.id}"`);
+        expect(a.rect[0] >= v.x && a.rect[1] >= v.y && a.rect[2] <= v.x + v.w && a.rect[3] <= v.y + v.h, a.id).toBe(true);
+      }
     }
-    expect(reliefOf(loadMapSvg("city"))).toBeNull();
+    expect(pictureOf(loadMapSvg("city"))).toBe("/img/maps/city-painted.webp");
   });
 });

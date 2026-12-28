@@ -18,7 +18,7 @@ export interface MDMap {
   mons: [string, MapRank, number, number][];
   /** has its own SVG in /img/maps */
   svg: boolean;
-  /** relief picture of a region's land (/img/maps/<id>-relief.webp), the map card's thumbnail */
+  /** cut of the painted map (/img/maps/<id>-land.webp), the map card's thumbnail */
   relief?: string;
 }
 

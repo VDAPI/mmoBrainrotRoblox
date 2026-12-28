@@ -13,6 +13,7 @@ import { translateSlug } from "../lib/content";
 import { meta } from "../lib/data";
 import { formatDate } from "../lib/format";
 import { t, type Key } from "../lib/i18n";
+import { mechanicsHref } from "../lib/links";
 import { NAV_GROUPS, SECTIONS, sectionHref } from "../lib/sections";
 import SoonLink from "../components/SoonLink.astro";
 
@@ -59,20 +60,26 @@ const navLabel: Record<string, Parameters<typeof t>[1]> = {
   home: "nav.home",
   search: "nav.search",
 };
-const TABS: { key: RouteKey; label: Parameters<typeof t>[1] }[] = [
-  { key: "home", label: "nav.home" },
-  { key: "items", label: "nav.items" },
-  { key: "bestiary", label: "nav.bestiaryShort" },
-  { key: "map", label: "nav.map" },
-  { key: "search", label: "nav.search" },
+const TABS: { key: RouteKey; label: Parameters<typeof t>[1]; icon: string }[] = [
+  { key: "home", label: "nav.home", icon: "M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5M10 20v-6h4v6" },
+  { key: "items", label: "nav.items", icon: "M20 4l-9.5 9.5M20 4h-4L8.5 11.5M20 4v4l-7.500 7.500M6 11l7 7M8.500 15.500L4 20" },
+  { key: "bestiary", label: "nav.bestiaryShort", icon: "M5 11a7 7 0 0 1 14 0v4l-3 1.500V20H8v-3.500L5 15zM9 11.500v1.500m6-1.500v1.500M12 14.500v1.500M10.500 20v-2m3 2v-2" },
+  { key: "map", label: "nav.map", icon: "M3.500 6.500L9 4l6 2.500L20.500 4v13.500L15 20l-6-2.500L3.500 20zM9 4v13.500M15 6.500V20" },
+  { key: "search", label: "nav.search", icon: "M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M15.300 15.300L20.500 20.500" },
 ];
 // Top navigation: every section in groups (desktop: one dropdown per group, phones: the Menu panel).
-const navGroups = NAV_GROUPS.map((group) => ({
-  id: group.id,
-  label: t(lang, `nav.group.${group.id}` as Key),
-  current: section !== undefined && group.sections.includes(section),
-  links: group.sections.map((key) => ({ key, label: t(lang, navLabel[key]), href: sectionHref(lang, key), current: section === key })),
-}));
+// An article of the world (city, travel, events) stands under "World" and lights that group up, not "Character".
+const inTopic = NAV_GROUPS.some((group) => (group.topics ?? []).some((key) => mechanicsHref(lang, key) === here));
+const navGroups = NAV_GROUPS.map((group) => {
+  const links = [
+    ...group.sections.map((key) => ({ key: key as string, label: t(lang, navLabel[key]), href: sectionHref(lang, key), current: section === key && !inTopic })),
+    ...(group.topics ?? []).map((key) => {
+      const target = mechanicsHref(lang, key);
+      return { key, label: t(lang, `mech.topic.${key}` as Key), href: target, current: target === here };
+    }),
+  ];
+  return { id: group.id, label: t(lang, `nav.group.${group.id}` as Key), current: links.some((link) => link.current), links };
+});
 const tabHref = (key: RouteKey) => (key === "home" ? href(lang, "home") : sectionHref(lang, key) ?? null);
 const footerSections = SECTIONS.filter((s) => s.ready && s.id !== "styleguide");
 const searchMeta = search?.meta ?? {};
@@ -236,7 +243,7 @@ const ICON_AUTHORS =
       <div>
         <p class="vw-label">{t(lang, "footer.data")}</p>
         <ul>
-          <li>{t(lang, "footer.commit", { commit: data.dataCommit, date: dataDate })}</li>
+          <li>{t(lang, "footer.commit", { date: dataDate })}</li>
           <li><a href={pagePl} lang="pl" data-lang="pl">Polski</a> · <a href={pageEn} lang="en" data-lang="en">English</a></li>
         </ul>
       </div>
@@ -253,9 +260,9 @@ const ICON_AUTHORS =
         const target = tabHref(tab.key);
         const current = tab.key === "home" ? section === undefined && path === href(lang, "home") : section === tab.key;
         return target ? (
-          <a href={target} aria-current={current ? "page" : undefined}><span class="vw-tabbar__mark" aria-hidden="true"></span>{t(lang, tab.label)}</a>
+          <a href={target} aria-current={current ? "page" : undefined}><svg class="vw-tabbar__mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={tab.icon} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg>{t(lang, tab.label)}</a>
         ) : (
-          <a aria-disabled="true" class="tab-soon"><span class="vw-tabbar__mark" aria-hidden="true"></span>{t(lang, tab.label)}</a>
+          <a aria-disabled="true" class="tab-soon"><svg class="vw-tabbar__mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={tab.icon} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg>{t(lang, tab.label)}</a>
         );
       })}
     </nav>

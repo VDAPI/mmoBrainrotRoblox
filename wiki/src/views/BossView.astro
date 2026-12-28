@@ -11,6 +11,7 @@ import Crumbs from "../components/Crumbs.astro";
 import ItemIcon from "../components/ItemIcon.svelte";
 import ItemTile from "../components/ItemTile.astro";
 import MiniMap from "../components/MiniMap.astro";
+import MonsterImage from "../components/MonsterImage.astro";
 import MonsterCard from "../components/MonsterCard.astro";
 import SectionTitle from "../components/SectionTitle.astro";
 import { href, type Lang } from "../i18n/routes";
@@ -65,6 +66,9 @@ const helpers = (list: { monster: string; level: number }[]) =>
   });
 // WIKI-3: the world boss page
 const wbMap = wb ? getMap(wb.map) : undefined;
+// below the level of the boss's own items a seal is given in their place (Logic of the world boss reward)
+const seal = wb ? getItem(`${wb.id}_seal`) : undefined;
+const wbItemLevel = wb ? Math.min(...wb.reward.named.items.map((x) => getItem(x.id)?.requiredLevel ?? wb.level)) : 0;
 const pct = (v: number) => formatChance(v, lang);
 const classNames = new Map<string, Name>(load("classes").classes.map((c) => [c.id as string, c.name]));
 const wbClasses = wb ? [...new Set(wb.reward.named.items.map((x) => x.class))] : [];
@@ -84,9 +88,26 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
         <section class="worldlist">
           <SectionTitle>{t(lang, "worldboss.listTitle")}</SectionTitle>
           <p class="lead small">{t(lang, "worldboss.listLead")}</p>
-          <ul class="bossgrid">
-            {worldBosses().map((b) => <li><MonsterCard boss={b} lang={lang} href={bossHref(lang, b.id)} /></li>)}
-          </ul>
+          {worldBosses().map((b) => {
+            const drop = getItem(b.reward.named.items[0]?.id ?? "");
+            const rar = drop?.rarities[drop.rarities.length - 1];
+            return (
+              <a class="wbcard" href={bossHref(lang, b.id)}>
+                <span class="wbpic"><MonsterImage id={b.id} kind="boss" alt="" /></span>
+                <span class="wbinfo">
+                  <strong class="wbname">{name(b.name, lang)}</strong>
+                  <span class="wbmeta"><span class="wblv">{t(lang, "level", { level: b.level })}</span> · {t(lang, "worldboss.rank")}</span>
+                  <span class="wbfacts">
+                    <span><span class="muted">{t(lang, "worldboss.times")}</span><b>{b.schedule.times.join(", ")}</b></span>
+                    <span><span class="muted">{t(lang, "worldboss.place")}</span><b>{name(b.place.name, lang)} · {name(getMap(b.map)?.name, lang)}</b></span>
+                    <span><span class="muted">{t(lang, "worldboss.minLevel")}</span><b>{t(lang, "level", { level: b.minLevel })}</b></span>
+                    <span><span class="muted">{t(lang, "worldboss.players")}</span><b>{range(b.players[0], b.players[b.players.length - 1])}</b></span>
+                  </span>
+                  {drop && <span class="wbdrop"><ItemIcon glyph={drop.glyph} color={drop.color} rarity={rar} size={36} src={iconFor(drop.id)} /><span style={`color: var(--vw-r-${rar}-text)`}>{name(drop.name, lang)}</span></span>}
+                </span>
+              </a>
+            );
+          })}
         </section>
       )}
     </div>
@@ -163,6 +184,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
           <section>
             <SectionTitle>{t(lang, "worldboss.named")}</SectionTitle>
             <p>{t(lang, "worldboss.namedText", { chance: pct(wb.reward.named.chance), step: pct(wb.reward.named.step), per: Math.max(...wbClasses.map((c) => wb.reward.named.items.filter((x) => x.class === c).length)), pity: wb.reward.named.pityAt, avg: formatNumber(wb.reward.named.expectedFights, lang) })}</p>
+            {seal && <p class="seal"><ItemIcon glyph={seal.glyph} color={seal.color} rarity={seal.rarities[seal.rarities.length - 1]} size={40} src={iconFor(seal.id)} /><span>{t(lang, "worldboss.sealText", { level: wbItemLevel, seal: name(seal.name, lang) })}</span></p>}
             {wbClasses.map((c) => (
               <>
                 <h3 class="vw-h3">{name(classNames.get(c), lang) || c}</h3>
@@ -192,7 +214,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
               <div><dt>{t(lang, "worldboss.minLevel")}</dt><dd>{t(lang, "level", { level: wb.minLevel })} <span class="sub">{t(lang, "worldboss.minLevelText")}</span></dd></div>
               <div><dt>{t(lang, "worldboss.pvp")}</dt><dd>{t(lang, wb.pvpSafe ? "worldboss.pvpSafe" : "worldboss.pvpOn")}</dd></div>
             </dl>
-            {wbMap && <MiniMap map={wbMap.id} lang={lang} size="md" highlight={{ point: { x: wb.place.x, z: wb.place.z } }} />}
+            {wbMap && <MiniMap map={wbMap.id} lang={lang} size="md" highlight={{ point: { x: wb.place.x, z: wb.place.z, label: name(wb.place.name, lang) } }} />}
           </section>
           {wb.summons.length > 0 && (
             <section>
@@ -392,13 +414,31 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
   .rules .sub { display: block; font-size: 14px; font-weight: 500; color: var(--vw-text-muted); }
   .rules dd { margin: 2px 0 0; font-weight: 700; }
   .worldlist { margin-top: 48px; }
+  .wbcard { display: grid; grid-template-columns: 300px minmax(0, 1fr); color: var(--vw-text); background: radial-gradient(ellipse at 0 50%, color-mix(in srgb, var(--vw-zone-red) 16%, transparent), transparent 60%), var(--vw-panel); border: 1px solid var(--vw-border); border-top: 2px solid var(--vw-zone-red); }
+  .wbcard:hover { text-decoration: none; border-color: var(--vw-zone-red); }
+  .wbpic { height: 300px; border-right: 1px solid var(--vw-border); }
+  .wbinfo { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px 32px; min-width: 0; }
+  .wbname { font: 700 52px/1 var(--vw-font-display); }
+  .wbmeta { font-weight: 700; color: var(--vw-text-muted); }
+  .wblv { color: var(--vw-gold-bright); }
+  .wbfacts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 12px 40px; }
+  .wbfacts > span { display: flex; flex-direction: column; gap: 3px; }
+  .wbfacts .muted { font-size: 14px; }
+  .wbdrop { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+  .seal { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); border-left: 3px solid var(--vw-r-mythic); }
   .lead.small { font-size: 16px; margin-bottom: 16px; }
   .rowhead { text-align: left; font-weight: 700; }
   .summons { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
   @media (max-width: 1279px) { .bossgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cells { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 1023px) { .lower { grid-template-columns: minmax(0, 1fr); } .pity { grid-template-columns: 1fr; } }
+  @media (max-width: 1023px) { .wbfacts { grid-template-columns: repeat(2, auto); } }
   @media (max-width: 767px) {
     .page { padding: 12px 16px 48px; }
+    .wbcard { grid-template-columns: minmax(0, 1fr); }
+    .wbpic { height: 240px; border-right: 0; border-bottom: 1px solid var(--vw-border); }
+    .wbinfo { padding: 16px; }
+    .wbname { font-size: 38px; }
+    .wbfacts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .h1 { font-size: 44px; }
     .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cells > div { border-bottom: 1px solid var(--vw-border); }

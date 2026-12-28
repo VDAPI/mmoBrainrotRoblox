@@ -291,6 +291,8 @@
     syncLayers();
     updateCounts();
     await tick();
+    // a new Panzoom sets its start position in a timeout: wait for it, or it undoes the first centring
+    await new Promise((done) => setTimeout(done, 20));
     const target = pin ?? (selected ? elementCentre(selected) : null);
     if (target) centerOn(target.x, target.z, opts.s ?? (mapId ? 2.5 : 1.6), false);
     else if (opts.s && opts.s > 1) {

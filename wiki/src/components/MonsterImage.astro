@@ -3,11 +3,13 @@
 // mock-up's diagonal pattern with a diamond in the element colour when there is no file. The stage is always dark
 // (also in the light theme), with dimmed stripes and an elliptical glow at the bottom in the rank colour.
 //   card     .vw-monster__render 4:3 (the card gives the box; rank / element badges sit over the corners)
-//   page     monster page: desktop 380 x 460 with a gold frame and double ring, mobile a 260 px full-width band
+//   page     monster page: desktop a 420 px square with a gold frame and double ring, mobile a 280 px full-width band
 //   portrait square in a double frame (home page "Monster of the week"; the parent sets the size)
 //   none     the picture only (hero)
+// The stage is lighter behind the figure and a thin light runs along its edge, so dark kinds (wolf, raven, bosses) stand
+// out in the colours the game gives them (2026-12-28). An elite drawn with the normal picture gets an aura of its rank.
 // `size="thumb"` (pictures up to 64 CSS px) takes the 128 px file; bosses on `page` get srcset 512 1x / 1024 2x.
-import { renderSrc, type RenderVariant } from "../lib/renders";
+import { renderFiles, renderSrc, type RenderVariant } from "../lib/renders";
 interface Props {
   id: string;
   variant?: "normal" | "elite" | "elite2";
@@ -24,6 +26,7 @@ const v: RenderVariant = kind === "monster" ? variant : kind;
 const src = renderSrc(id, v, size);
 const hero = kind === "boss" && size === "full" ? renderSrc(id, v, "hero") : null;
 const srcset = src && hero && hero !== src ? `${src} 1x, ${hero} 2x` : undefined;
+const borrowed = (v === "elite" || v === "elite2") && !!src && !renderFiles().has(`${id}-${v}.webp`);
 const px = size === "thumb" && src?.endsWith("-128.webp") ? 128 : 512;
 const RANK: Record<string, string> = {
   normal: "var(--vw-gold-dark)",
@@ -35,7 +38,7 @@ const RANK: Record<string, string> = {
 const glow = RANK[v] ?? RANK.normal;
 const mark = element ? `var(--vw-el-${element})` : kind === "boss" ? "var(--vw-zone-red)" : "var(--vw-gold-dark)";
 ---
-<div class={`mob stage-${stage} ${src ? "" : "is-empty"} ${extra}`} style={`--glow: ${glow}; --c: ${mark}`} data-variant={v}>
+<div class={`mob stage-${stage} ${src ? "" : "is-empty"} ${borrowed ? "is-borrowed" : ""} ${extra}`} style={`--glow: ${glow}; --c: ${mark}`} data-variant={v}>
   {src ? (
     <img
       src={src}
@@ -55,20 +58,21 @@ const mark = element ? `var(--vw-el-${element})` : kind === "boss" ? "var(--vw-z
   .mob { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
   .mob:not(.stage-none) {
     background:
-      radial-gradient(ellipse 60% 22% at 50% 96%, color-mix(in srgb, var(--glow) 34%, transparent), transparent 70%),
-      repeating-linear-gradient(135deg, #15171C 0 12px, #181A20 12px 24px),
-      #14161B;
+      radial-gradient(ellipse 60% 18% at 50% 95%, color-mix(in srgb, var(--glow) 40%, transparent), transparent 72%),
+      radial-gradient(ellipse 62% 60% at 50% 46%, #7d8899 0, #474f5e 45%, transparent 100%),
+      #171A20;
   }
+  .mob:not(.stage-none) img { filter: drop-shadow(0 0 1px rgba(255, 240, 214, .6)); }
+  .stage-page img, .stage-portrait img { filter: brightness(1.07) drop-shadow(0 -1px 1px rgba(255, 240, 214, .6)) drop-shadow(0 0 7px rgba(206, 220, 240, .22)); }
+  .mob.is-borrowed:not(.stage-none) img { filter: drop-shadow(0 0 1px color-mix(in srgb, var(--glow) 80%, #fff)) drop-shadow(0 0 9px color-mix(in srgb, var(--glow) 65%, transparent)); }
   .mob.is-empty:not(.stage-none) { background: repeating-linear-gradient(135deg, #1B1D23 0 10px, #202229 10px 20px); }
   img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
   .ph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
   .mark { width: 22%; max-width: 40px; aspect-ratio: 1; border: 2px solid var(--c); transform: rotate(45deg); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 50%, transparent); opacity: .8; }
 
-  .stage-page { width: 380px; height: 460px; border: 2px solid var(--vw-gold); box-shadow: 0 0 0 3px var(--vw-bg), 0 0 0 4px var(--vw-gold-dark); }
-  .stage-page img { padding: 12px 8px 0; }
+  .stage-page { width: 420px; height: 420px; border: 2px solid var(--vw-gold); box-shadow: 0 0 0 3px var(--vw-bg), 0 0 0 4px var(--vw-gold-dark); }
   @media (max-width: 767px) {
-    .stage-page { width: 100%; height: 260px; border: 0; border-bottom: 2px solid var(--vw-gold); box-shadow: none; }
-    .stage-page img { padding: 8px 0 0; }
+    .stage-page { width: 100%; height: 280px; border: 0; border-bottom: 2px solid var(--vw-gold); box-shadow: none; }
   }
   .stage-portrait { aspect-ratio: 1; height: auto; border: 1px solid var(--vw-gold); outline: 1px solid var(--vw-gold-dark); outline-offset: 3px; overflow: hidden; }
 </style>

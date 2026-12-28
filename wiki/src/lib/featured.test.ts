@@ -14,6 +14,14 @@ describe("featured", () => {
     expect(isoWeek(new Date("2026-10-07T12:00:00Z")).week).toBe(41);
   });
 
+  it("puts the boss that really drops the hero item next to it (2026-12-28)", () => {
+    const { bosses, world } = load("bosses");
+    const boss = pickHeroBoss(bosses, pickFeaturedItem(load("items").items, load("rarities").rarities), world)!;
+    const hero = pickFeaturedItem(load("items").items, load("rarities").rarities)!;
+    const drops = "map" in boss ? boss.reward.named.items.map((x) => x.id) : boss.loot.named;
+    expect(drops).toContain(hero.id);
+  });
+
   it("picks deterministically from the data", () => {
     const items = load("items").items;
     const hero = pickFeaturedItem(items, load("rarities").rarities)!;

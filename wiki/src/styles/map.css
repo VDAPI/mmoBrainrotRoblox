@@ -20,8 +20,8 @@
   --vw-map-world: #ece6d8;
   --vw-map-area: rgba(20, 22, 27, .06);
   --vw-map-area-line: rgba(20, 22, 27, .55);
-  --vw-map-hl: #9a6b12;
-  --vw-map-hl-glow: rgba(154, 107, 18, .45);
+  --vw-map-hl: #f0c64e;
+  --vw-map-hl-glow: rgba(240, 198, 78, .5);
   --vw-map-label: #f7f3ea;
   --vw-map-label-halo: #1b1d23;
   --vw-map-stripes: repeating-linear-gradient(135deg, #ece6d8 0 22px, #e6dfcf 22px 44px);
@@ -57,7 +57,7 @@ html[lang="pl"] .vw-mapsvg .mk.is-hl .m-label[lang="en"], html[lang="en"] .vw-ma
 
 /* a highlighted mini map dims the rest */
 .vw-mapsvg[data-hl] .m-area:not(.is-hl), .vw-mapsvg[data-hl] .mk:not(.is-hl) { opacity: .45; }
-.vw-mapsvg[data-hl] .m-al:not(.is-hl) { opacity: .6; }
+.vw-mapsvg[data-hl] .m-al:not(.is-hl) { display: none; }
 
 /* quest goals (layer "quests") */
 .vw-mapsvg .is-quest.m-area { stroke: #5fcf6b; stroke-dasharray: none; stroke-width: 2.5px; }

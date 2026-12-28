@@ -14,10 +14,6 @@ local Bosses = require("../src/shared/Data/Bosses")
 local CavePlan = require("../src/shared/Logic/CavePlan")
 local CaveTerrain = require("../src/shared/Logic/CaveTerrain")
 local Clean = require("./WikiData/Clean")
-local MapRelief = require("../src/shared/Logic/MapRelief")
-local MapRim = require("../src/shared/Logic/MapRim")
-local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
-local WorldGen = require("../src/shared/Logic/WorldGen")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
 local WorldPicture = require("../src/shared/Data/WorldPicture")
 local Monsters = require("../src/shared/Data/Monsters")
@@ -25,7 +21,6 @@ local Names = require("./WikiData/Names")
 local Npcs = require("../src/shared/Data/Npcs")
 local Places = require("./WikiData/Places")
 local Portals = require("../src/shared/Data/Portals")
-local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Svg = require("@self/Svg")
 local Visibility = require("./WikiData/Visibility")
 local World = require("./WikiData/World")
@@ -38,43 +33,21 @@ WikiMap.WORLD = { w = 2048, h = 2560 } -- the painted picture: 4 studs a unit (D
 WikiMap.BUDGET = { region = 120000, city = 150000, cave = 60000, world = 60000 }
 -- Default on-screen width the --k fallback assumes (a file opened on its own).
 WikiMap.VIEW_PX = 900
--- 2026-12-09: relief pictures under the region maps (Logic/MapRelief, like the game's world map): pixels per side
--- and the address the SVG loads (tools/wikirelief.luau + wiki/scripts/map-relief.mjs write the WebP files).
-WikiMap.RELIEF = { size = 1024, dir = "/img/maps" }
+-- 2026-12-28: a region lies on a crop of the game's painted world map (<map>-painted.webp over Places.frame, docs/WIKI.md);
+-- the picture has the land, the water, the roads and the buildings, so the SVG draws only what the wiki links to.
+WikiMap.PICTURES = "/img/maps"
 
--- Region maps with a relief picture (a terrain Logic/MapRelief can read), in Places.REGION_MAPS order.
-function WikiMap.reliefMaps(): { string }
-	local out = {}
-	for _, id in Places.REGION_MAPS do
-		if MapRelief.has(id) then
-			table.insert(out, id)
-		end
-	end
-	return out
-end
-
-function WikiMap.reliefUrl(mapId: string): string
-	return `{WikiMap.RELIEF.dir}/{mapId}-relief.webp`
-end
-
--- The free edge of a region's land (Logic/MapRim), nil for a map that still ends at a square.
-local function rimOf(mapId: string): MapRim.Rim?
-	if mapId == "meadows" then
-		return MeadowsTerrain.rim
-	end
-	local region = RegionTerrain.get(mapId)
-	return if region then region.rim else nil
+function WikiMap.pictureUrl(mapId: string): string
+	return `{WikiMap.PICTURES}/{mapId}-painted.webp`
 end
 
 local FALLBACK_BG = "#3A3A3A"
-local FOREST_OVER_RELIEF = 0.4 -- fill opacity of the forest patches over a relief picture
 
 export type Opts = { readText: ((path: string) -> string?)?, only: { string }? }
 
 type Ctx = {
 	maps: { [string]: any },
 	colors: { [string]: string },
-	land: { [string]: boolean }?, -- sketch kinds a relief picture already shows (Places.sketchLand)
 	placements: { [string]: { any } },
 	groups: { [string]: { any } },
 	areaNames: { [string]: any },
@@ -229,86 +202,6 @@ end
 
 -- Region map --------------------------------------------------------------------------------------------------------
 
--- Forest patches of a generated region (S26 Meadows, S45 every map of Logic/WorldGen): 80-stud cells holding 3+ big
--- trees (like the game's map, S20).
-local function forestPatches(gen: WorldGen.Generator): { string }
-	local cells: { [string]: { x: number, z: number, n: number } } = {}
-	for _, t in gen.trees() do
-		local cx, cz = math.floor(t.x / 80), math.floor(t.z / 80)
-		local key = `{cx},{cz}`
-		local c = cells[key] or { x = 0, z = 0, n = 0 }
-		c.x += t.x
-		c.z += t.z
-		c.n += 1
-		cells[key] = c
-	end
-	local parts = {}
-	for _, key in Clean.keys(cells) do
-		local c = cells[key]
-		if c.n >= 3 then
-			table.insert(parts, Svg.circlePath(c.x / c.n, c.z / c.n, 34 + math.min(c.n, 12) * 2))
-		end
-	end
-	return parts
-end
-
--- Shapes of a sketch (TownSketch / MeadowsGen.sketch): one <path> per kind (fill) or kind and width (lines), in
--- the order each kind first appears.
-local function sketchShapes(ctx: Ctx, shapes: { { [string]: any } }): { string }
-	local order: { string } = {}
-	local fills: { [string]: { string } } = {}
-	local lines: { [string]: { string } } = {}
-	for _, s in shapes do
-		local kind = string.lower((string.gsub(string.gsub(s.c, "[:_]", "-"), "(%l)(%u)", "%1-%2")))
-		if s.t == "line" then
-			local key = `{kind}|{Svg.n(s.w)}`
-			if not lines[key] then
-				lines[key] = {}
-				table.insert(order, "L" .. key)
-			end
-			table.insert(lines[key], Svg.polyline(s.p))
-		else
-			if not fills[kind] then
-				fills[kind] = {}
-				table.insert(order, "F" .. kind)
-			end
-			if s.t == "circle" then
-				table.insert(fills[kind], Svg.circlePath(s.x, s.z, s.r))
-			else
-				table.insert(fills[kind], Svg.rectPath(s.x, s.z, s.w, s.h, s.r))
-			end
-		end
-	end
-	local out = {}
-	for _, entry in order do
-		local tag, key = string.sub(entry, 1, 1), string.sub(entry, 2)
-		if tag == "F" then
-			table.insert(
-				out,
-				Svg.el("path", {
-					{ "class", `m-s m-s-{key}` },
-					{ "d", table.concat(fills[key]) },
-					{ "style", `fill:{color(ctx, key)}` },
-				})
-			)
-		else
-			local kind, w = string.match(key, "^(.-)|(.*)$")
-			table.insert(
-				out,
-				Svg.el("path", {
-					{ "class", `m-s m-s-{kind}` },
-					{ "d", table.concat(lines[key]) },
-					{
-						"style",
-						`fill:none;stroke:{color(ctx, kind :: string)};stroke-width:{w};stroke-linecap:round;stroke-linejoin:round`,
-					},
-				})
-			)
-		end
-	end
-	return out
-end
-
 local function gatherLayer(ctx: Ctx, mapId: string): { string }
 	local out = {}
 	local points: { [string]: { string } } = {}
@@ -347,163 +240,33 @@ local function gatherLayer(ctx: Ctx, mapId: string): { string }
 	return out
 end
 
--- Sketch kinds drawn under the water and the roads (terrain shapes of the generators).
-local UNDER: { [string]: boolean } = {
-	marsh = true,
-	basin = true,
-	ravine = true,
-	ravineWall = true,
-	plateau = true,
-	cliff = true,
-	-- S46
-	drylake = true,
-	["ground:Sand"] = true,
-	dune = true,
-	mesa = true,
-}
-
--- 2026-12-09: the mountains past the free edge of a reshaped region (Logic/MapRim) as one path, the map's square
--- with the land cut out (the edge's closed loops, even-odd), under the relief picture: what the map shows without its
--- picture (the map card's thumbnail is an <img>, which loads no picture).
-local function rimFill(ctx: Ctx, map: any, loops: { { number } }): string
-	local sx, sz = map.size.x, map.size.z
-	local d = { `M{Svg.n(-sx / 2)} {Svg.n(-sz / 2)}h{Svg.n(sx)}v{Svg.n(sz)}h{Svg.n(-sx)}z` }
-	for _, line in loops do
-		table.insert(d, Svg.polyline(line, true))
-	end
-	return Svg.el("path", {
-		{ "class", "m-rim" },
-		{ "d", table.concat(d) },
-		{ "style", `fill:{color(ctx, "ravine-wall")};fill-rule:evenodd` },
-	})
-end
-
--- The relief picture of a region (Logic/MapRelief through tools/wikirelief.luau) over the square it covers.
-local function reliefImage(mapId: string): string
-	local x0, z0, side = MapRelief.frame(mapId)
-	return Svg.el("image", {
-		{ "class", "m-relief" },
-		{ "href", WikiMap.reliefUrl(mapId) },
-		{ "x", Svg.n(x0) },
-		{ "y", Svg.n(z0) },
-		{ "width", Svg.n(side) },
-		{ "height", Svg.n(side) },
-		{ "preserveAspectRatio", "none" },
-	})
-end
-
 local function region(ctx: Ctx, mapId: string): string
 	local map = ctx.maps[mapId]
-	local data = Areas.square[mapId] -- (a ground on a land lies outside its map's own picture)
-	local sx, sz = map.size.x, map.size.z
-	local out = header(sx, sz, -sx / 2, -sz / 2, mapId, sx / WikiMap.VIEW_PX, map.name)
-	-- 2026-12-09: a reshaped region shows its land like the game's world map: the relief picture of the terrain
-	-- (Logic/MapRelief: the land's colours and light, water by depth, the mountains past the free edge in grey) and the
-	-- edge as a crisp line over it; the shapes of the land itself (Places.sketchLand: marshes, gorges, cliffs, the
-	-- sketch's water) are in the picture, so only the rest of the sketch is drawn over it (UI/MapSketch overRelief)
-	local rim = rimOf(mapId)
-	local relief = MapRelief.has(mapId)
-	local loops = if rim then rim.contour(0, 8) else {}
-	local extra = {}
-	if rim then
-		table.insert(extra, rimFill(ctx, map, loops))
-	end
-	if relief then
-		table.insert(extra, reliefImage(mapId))
-	end
-	table.insert(out, background(ctx, map, extra))
-	local land = if relief then ctx.land else nil
-	-- forest and the generator's sketch (S26 Meadows, S45 every region of Logic/WorldGen); water and roads come from
-	-- the data below, the terrain shapes of the sketch (marshes, hollows, gorges, cliffs) lie under them
-	local gen = WorldGen.get(mapId)
-	local under: { { [string]: any } } = {}
-	local over: { { [string]: any } } = {}
-	if gen then
-		for _, s in gen.sketch() do
-			if s.c == "water" or s.c == "path" then
-				continue
-			end
-			if land and Places.isLand(land, s.c) then
-				continue
-			end
-			table.insert(if UNDER[s.c] then under else over, s)
-		end
-	end
-	if gen then
-		local patches = forestPatches(gen)
-		if #patches > 0 then
-			table.insert(
-				out,
-				layer("forest", {
-					Svg.el("path", {
-						{ "class", "m-s m-s-forest" },
-						{ "d", table.concat(patches) },
-						-- over a relief picture a see-through shade (the game's map: forest at 0.35 transparency)
-						{
-							"style",
-							`fill:{color(ctx, "forest")}`
-								.. (if relief then `;fill-opacity:{FOREST_OVER_RELIEF}` else ""),
-						},
-					}),
-				})
-			)
-		end
-	end
-	if #under > 0 then
-		table.insert(out, layer("terrain", sketchShapes(ctx, under)))
-	end
-	-- water (in the relief picture where there is one: its lakes and brooks as the terrain has them)
-	local water = {}
-	local lakes = {}
-	for _, l in if relief then {} else data.lakes do
-		table.insert(lakes, Svg.circlePath(l.x, l.z, l.r))
-	end
-	if #lakes > 0 then
-		table.insert(water, Svg.el("path", { { "class", "m-water" }, { "d", table.concat(lakes) } }))
-	end
-	for _, st in if relief then {} else data.streams or {} do
-		local total = 0
-		for _, w in st.widths do
-			total += w
-		end
-		table.insert(
-			water,
-			Svg.el("path", {
-				{ "class", "m-stream" },
-				{ "d", Svg.polyline(st.points) },
-				{ "style", `stroke-width:{Svg.n(total / math.max(1, #st.widths))}` },
-			})
-		)
-	end
-	table.insert(out, layer("water", water))
-	-- roads (one path per width)
-	local byWidth: { [number]: { string } } = {}
-	for _, r in data.roads do
-		byWidth[r.width] = byWidth[r.width] or {}
-		table.insert(byWidth[r.width], Svg.polyline(r.points))
-	end
-	local roads = {}
-	for _, w in Clean.keys(byWidth) do
-		table.insert(
-			roads,
-			Svg.el(
-				"path",
-				{ { "class", "m-road" }, { "d", table.concat(byWidth[w]) }, { "style", `stroke-width:{Svg.n(w)}` } }
-			)
-		)
-	end
-	table.insert(out, layer("roads", roads))
-	if gen then
-		table.insert(out, layer("sketch", sketchShapes(ctx, over)))
-	end
-	if #loops > 0 then
-		local d = {}
-		for _, line in loops do
-			table.insert(d, Svg.polyline(line, true))
-		end
-		table.insert(out, layer("edge", { Svg.el("path", { { "class", "m-edge" }, { "d", table.concat(d) } }) }))
-	end
-	table.insert(out, shade(map))
+	local data = Areas.byMap[mapId]
+	local x0, z0, w0, h0 = Places.frame(mapId)
+	local out = header(w0, h0, x0, z0, mapId, w0 / WikiMap.VIEW_PX, map.name)
+	table.insert(
+		out,
+		layer("bg", {
+			Svg.el("rect", {
+				{ "class", "m-bg" },
+				{ "x", Svg.n(x0) },
+				{ "y", Svg.n(z0) },
+				{ "width", Svg.n(w0) },
+				{ "height", Svg.n(h0) },
+				{ "style", `fill:{color(ctx, "bg-" .. map.biome)}` },
+			}),
+			Svg.el("image", {
+				{ "class", "m-painted" },
+				{ "href", WikiMap.pictureUrl(mapId) },
+				{ "x", Svg.n(x0) },
+				{ "y", Svg.n(z0) },
+				{ "width", Svg.n(w0) },
+				{ "height", Svg.n(h0) },
+				{ "preserveAspectRatio", "none" },
+			}),
+		})
+	)
 	-- areas
 	local areas, labels = {}, {}
 	for _, a in data.areas do
@@ -592,7 +355,7 @@ local function city(ctx: Ctx): string
 		background(ctx, map, {
 			Svg.el("image", {
 				{ "class", "m-painted" },
-				{ "href", `{WikiMap.RELIEF.dir}/city-painted.webp` },
+				{ "href", WikiMap.pictureUrl("city") },
 				{ "x", Svg.n(-sx / 2) },
 				{ "y", Svg.n(-sz / 2) },
 				{ "width", Svg.n(sx) },
@@ -824,7 +587,7 @@ local function world(ctx: Ctx): string
 			),
 			Svg.el("image", {
 				{ "class", "m-painted" },
-				{ "href", "/img/maps/world-painted.webp" },
+				{ "href", WikiMap.pictureUrl("world") },
 				{ "x", "0" },
 				{ "y", "0" },
 				{ "width", Svg.n(W.w) },
@@ -962,7 +725,6 @@ function WikiMap.context(opts: Opts?): Ctx
 	for _, c in Places.sketchColors(sketchText, warnings) do
 		colors[c.name] = c.hex
 	end
-	local land = Places.sketchLand(sketchText, warnings)
 	local areaNames = {}
 	for _, data in Areas.byMap do
 		for _, a in data.areas do
@@ -981,7 +743,6 @@ function WikiMap.context(opts: Opts?): Ctx
 	local ctx: any = {
 		maps = maps,
 		colors = colors,
-		land = land,
 		placements = Places.gather(o.readText, warnings),
 		groups = Places.groups(),
 		areaNames = areaNames,

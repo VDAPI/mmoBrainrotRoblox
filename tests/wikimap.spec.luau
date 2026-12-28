@@ -186,45 +186,20 @@ T.describe("wikimap: files", function()
 	end)
 end)
 
-T.describe("wikimap: reshaped regions (2026-12-09)", function()
-	T.it("lay every region on its relief picture with the land's free edge over it", function()
-		local relief = WikiMap.reliefMaps()
-		T.expect(#relief).toBe(5)
-		for _, id in relief do
+T.describe("wikimap: regions on the painted map (2026-12-28)", function()
+	T.it("lie on their picture over Places.frame, with every hunting ground inside it", function()
+		for _, id in Places.REGION_MAPS do
 			local text = files[id]
-			local map = Maps.get(id) :: any
-			local image = `<image class="m-relief" href="{WikiMap.reliefUrl(id)}" x="{-map.size.x / 2}" y="{-map.size.z / 2}"`
-				.. ` width="{map.size.x}" height="{map.size.z}" preserveAspectRatio="none"/>`
+			local x0, z0, w, h = Places.frame(id)
+			local image = `<image class="m-painted" href="{WikiMap.pictureUrl(id)}" x="{x0}" y="{z0}" width="{w}" height="{h}"`
 			if not string.find(text, image, 1, true) then
-				error(`{id}: no relief picture over the map's square`)
+				error(`{id}: no picture over its frame`)
 			end
-			T.expect(string.find(text, '<g id="layer-edge"><path class="m-edge" d="M', 1, true) ~= nil).toBe(true)
-			-- the mountains past the edge for a file seen without its picture (the map card's thumbnail)
-			T.expect(string.find(text, '<path class="m-rim" d="M', 1, true) ~= nil).toBe(true)
-			-- the lakes and brooks are in the picture as the terrain has them: no circles from the data over it
-			T.expect(string.find(text, 'class="m-water"', 1, true)).toBeNil()
-			T.expect(string.find(text, 'class="m-stream"', 1, true)).toBeNil()
-		end
-	end)
-
-	T.it("draw over a relief only the sketch shapes that are not the land itself (UI/MapSketch LAND)", function()
-		local warnings = {}
-		local land = Places.sketchLand(readText("src/client/UI/MapSketch.luau"), warnings) :: { [string]: boolean }
-		T.expect(land ~= nil).toBe(true)
-		T.expect(#warnings).toBe(0)
-		for _, kind in { "water", "ravineWall", "cliff", "glacier", "dune" } do
-			T.expect(Places.isLand(land, kind)).toBe(true)
-		end
-		for _, kind in { "building", "wall", "bridge", "forest", "field" } do
-			T.expect(Places.isLand(land, kind)).toBe(false)
-		end
-		T.expect(Places.isLand(land, "ground:Sand")).toBe(true)
-		for _, id in WikiMap.reliefMaps() do
-			for kind in land do
-				local token = string.lower((string.gsub(string.gsub(kind, "[:_]", "-"), "(%l)(%u)", "%1-%2")))
-				if string.find(files[id], `m-s-{token}"`, 1, true) then
-					error(`{id}: draws {kind} over its relief picture`)
-				end
+			for _, a in Areas.byMap[id].areas do
+				local r = a.rect
+				T.expect(math.min(r[1], r[3]) >= x0 and math.max(r[1], r[3]) <= x0 + w).toBe(true)
+				T.expect(math.min(r[2], r[4]) >= z0 and math.max(r[2], r[4]) <= z0 + h).toBe(true)
+				T.expect(string.find(text, `id="area-{a.id}"`, 1, true) ~= nil).toBe(true)
 			end
 		end
 	end)
@@ -235,8 +210,7 @@ T.describe("wikimap: ids the wiki links to", function()
 		for mapId, data in Areas.byMap do
 			local set = idsOf(mapId)
 			for _, a in data.areas do
-				-- 2026-12-25: a ground on a land round the city (Data/Lands) lies outside its map's own picture
-				T.expect({ a.id, set[`area-{a.id}`] == true }).toEqual({ a.id, a.land == nil })
+				T.expect({ a.id, set[`area-{a.id}`] == true }).toEqual({ a.id, true })
 			end
 			for _, c in data.caves do
 				T.expect(set[`cave-{c.cave}`]).toBe(true)
@@ -339,13 +313,12 @@ T.describe("wikidump: places (S37)", function()
 		local warnings = {}
 		local placements = Places.gather(readText, warnings)
 		for mapId, list in placements do
-			local half = Maps.byId[mapId].size.x / 2
+			local x0, z0, w, h = Places.frame(mapId)
 			T.expect(#list > 0).toBe(true)
 			for _, p in list do
-				local coords = p.rect or { p.x, p.z }
-				for _, v in coords do
-					T.expect(math.abs(v) <= half).toBe(true)
-				end
+				local r = p.rect or { p.x, p.z, p.x, p.z }
+				T.expect(math.min(r[1], r[3]) >= x0 and math.max(r[1], r[3]) <= x0 + w).toBe(true)
+				T.expect(math.min(r[2], r[4]) >= z0 and math.max(r[2], r[4]) <= z0 + h).toBe(true)
 			end
 		end
 	end)

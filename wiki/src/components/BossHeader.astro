@@ -156,19 +156,18 @@ function mechanics(phase: number): Mech[] {
   </div>
 </section>
 <style>
-  .boss { grid-template-columns: 320px minmax(0, 1fr); box-shadow: 0 -40px 120px -60px rgba(214, 74, 62, .45); }
-  .picture { aspect-ratio: 3 / 4; border: 2px solid var(--vw-zone-red); box-shadow: 0 0 0 3px var(--vw-bg), 0 0 0 4px color-mix(in srgb, var(--vw-zone-red) 55%, transparent); background: #14161B; }
+  .boss { grid-template-columns: 380px minmax(0, 1fr); align-items: start; box-shadow: 0 -40px 120px -60px rgba(214, 74, 62, .45); }
+  .picture { aspect-ratio: 1; border: 2px solid var(--vw-zone-red); box-shadow: 0 0 0 3px var(--vw-bg), 0 0 0 4px color-mix(in srgb, var(--vw-zone-red) 55%, transparent); background: #14161B; }
   .body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; }
   .name { margin: 0; font: 700 72px/1 var(--vw-font-display); color: var(--vw-text); }
   .hp { max-width: 760px; }
   .hplabel { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--vw-text-muted); }
   .hpbar { position: relative; }
-  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: auto 0 0; border-top: 1px solid var(--vw-border); }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 4px 0 0; border-top: 1px solid var(--vw-border); }
   .facts > div { padding: 14px 14px 0 0; }
   .facts dt { font-size: 13px; color: var(--vw-text-muted); }
   .facts dd { margin: 4px 0 0; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  @media (min-width: 1024px) { .note { grid-column: span 2; } }
   .more { margin-top: 6px; font-size: 14px; color: var(--vw-text-muted); }
   .more summary { cursor: pointer; min-height: 24px; font-weight: 800; color: var(--vw-gold); }
   .more p { margin: 4px 0 0; line-height: 1.45; }
@@ -184,8 +183,10 @@ function mechanics(phase: number): Mech[] {
   :global(html.js) .panel:not([data-active]) { display: none; }
   :global(html:not(.js)) .panel + .panel { margin-top: 20px; }
   .panel-title { margin: 0 0 12px; }
-  .mechs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
-  .mech { display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--vw-panel-raised); border: 1px solid var(--vw-border); --c: #E8763A; }
+  /* a wrapping row: the last cards share the whole width, no hole at the end */
+  .mechs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .mech.note { flex-basis: 100%; }
+  .mech { flex: 1 1 320px; display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--vw-panel-raised); border: 1px solid var(--vw-border); --c: #E8763A; }
   .type-summon { --c: #A88BE8; } .type-zone { --c: #E8665A; } .type-buff { --c: #E0C23B; } .type-leap { --c: #E8763A; }
   .type-kill { --c: var(--vw-zone-red-text); border: 3px double var(--vw-zone-red); }
   .type { display: block; font: 800 12px/1.4 var(--vw-font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
@@ -198,10 +199,10 @@ function mechanics(phase: number): Mech[] {
   @media (max-width: 1023px) {
     .boss { grid-template-columns: 1fr; padding: 16px; gap: 18px; }
     .picture { aspect-ratio: auto; height: 300px; }
+    .mech { flex-basis: 100%; }
     .name { font-size: 44px; }
     .tabs { grid-auto-flow: row; }
     .vw-phase { flex-direction: row; justify-content: space-between; align-items: baseline; flex-wrap: wrap; }
-    .mechs { grid-template-columns: 1fr; }
     .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

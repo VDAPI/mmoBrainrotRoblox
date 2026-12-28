@@ -95,16 +95,33 @@ local function round1(v: number): number
 	return math.floor(v * 10 + 0.5) / 10
 end
 
--- 2026-12-22: a person in a land behind the city (Data/Lands: the Mill Village's wagoner) stands off the picture of their
--- map: the pin goes to the picture's edge on that side. Everyone else keeps their place.
+-- 2026-12-28: the picture of a region (a crop of the painted world, public/img/maps/<map>-painted.webp) covers its
+-- square and the hunting grounds of its lands round it (Data/Lands), PAD studs past them: x and z of the west and
+-- north edge, width, height. Any other map: its square.
+local PAD = 80
 local EDGE = 24
+function Places.frame(mapId: string): (number, number, number, number)
+	local size = (Maps.get(mapId) :: any).size
+	local x1, z1, x2, z2 = -size.x / 2, -size.z / 2, size.x / 2, size.z / 2
+	local data = Areas.byMap[mapId]
+	for _, a in if data then data.areas else {} do
+		local r = a.rect
+		x1, x2 = math.min(x1, r[1] - PAD, r[3] - PAD), math.max(x2, r[1] + PAD, r[3] + PAD)
+		z1, z2 = math.min(z1, r[2] - PAD, r[4] - PAD), math.max(z2, r[2] + PAD, r[4] + PAD)
+	end
+	return x1, z1, x2 - x1, z2 - z1
+end
+
+-- A person past the picture: the pin goes to the picture's edge on that side. Everyone else keeps their place.
 function Places.onPicture(mapId: string, x: number, z: number): (number, number)
-	local map = Maps.get(mapId)
-	if not map or (math.abs(x) <= map.size.x / 2 and math.abs(z) <= map.size.z / 2) then
+	if not Maps.get(mapId) then
 		return x, z
 	end
-	local hx, hz = map.size.x / 2 - EDGE, map.size.z / 2 - EDGE
-	return math.clamp(x, -hx, hx), math.clamp(z, -hz, hz)
+	local x0, z0, w, h = Places.frame(mapId)
+	if x >= x0 and x <= x0 + w and z >= z0 and z <= z0 + h then
+		return x, z
+	end
+	return math.clamp(x, x0 + EDGE, x0 + w - EDGE), math.clamp(z, z0 + EDGE, z0 + h - EDGE)
 end
 
 -- Map search ------------------------------------------------------------------------------------------------------
@@ -222,11 +239,12 @@ function Places.groups(): { [string]: { any } }
 	local out = {}
 	for _, mapId in Clean.keys(Spawns.byMap) do
 		local list = {}
-		local size = (Maps.get(mapId) :: any).size
+		local x0, z0, w, h = Places.frame(mapId)
 		for _, s in Spawns.byMap[mapId] do
-			-- 2026-12-17 (one world): the groups inside the tunnel ways stand under the rims, and the passes' guards
-			-- beyond the map's square: both off the map's picture
-			local outside = math.abs(s.position.x) > size.x / 2 or math.abs(s.position.z) > size.z / 2
+			-- 2026-12-17 (one world): the groups inside the tunnel ways stand under the rims, and some passes'
+			-- guards past the map's picture
+			local x, z = s.position.x, s.position.z
+			local outside = x < x0 or x > x0 + w or z < z0 or z > z0 + h
 			if (s :: any).tunnel ~= nil or outside then
 				continue
 			end
@@ -343,27 +361,6 @@ function Places.sketchColors(text: string?, warnings: { string }): { { name: str
 		return a.name < b.name
 	end)
 	return out
-end
-
--- 2026-12-09: the sketch kinds that are shapes of the land itself (LAND of UI/MapSketch.luau, plus every
--- "ground:<Material>"): over a relief picture the game's map draws only the rest (MapSketch.overRelief), and so do the
--- wiki's region maps. Nil without the text or the table (the maps then draw every shape, as before the reliefs).
-function Places.sketchLand(text: string?, warnings: { string }): { [string]: boolean }?
-	local land = if text then string.match(text, "local LAND[^=]*=%s*(%b{})") else nil
-	if not land then
-		table.insert(warnings, "MapSketch.luau: LAND not found, region maps draw every sketch shape over the relief")
-		return nil
-	end
-	local out: { [string]: boolean } = {}
-	for name in string.gmatch(land, '%[?"?([%w_:]+)"?%]?%s*=%s*true') do
-		out[name] = true
-	end
-	return out
-end
-
--- Whether a sketch shape of kind `kind` is a shape of the land (see sketchLand).
-function Places.isLand(land: { [string]: boolean }, kind: string): boolean
-	return land[kind] == true or string.sub(kind, 1, 7) == "ground:"
 end
 
 return Places

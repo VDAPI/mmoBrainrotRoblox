@@ -13,6 +13,8 @@
     placeholder: string;
     button: string;
     all: string;
+    byName: string; // pages with the words in their name
+    mentions: string; // pages that only mention them (folded)
     results: string; // "{count} dla „{q}”"
     noneTitle: string;
     noneText: string;
@@ -70,6 +72,9 @@
   let query = $state("");
   let tab = $state<string | null>(null);
   let rows = $state<Row[]>([]);
+  let mentions = $state<Row[]>([]);
+  let mentionCount = $state(0);
+  let named = $state(false); // some page has the words in its name: the counts are of names
   let counts = $state<Record<string, number>>({});
   let total = $state(0);
   let status = $state<"idle" | "loading" | "ready" | "missing">("idle");
@@ -96,6 +101,7 @@
     syncUrl();
     if (!pagefind || query.trim() === "") {
       rows = [];
+      mentions = [];
       counts = {};
       total = 0;
       return;
@@ -104,9 +110,14 @@
     const byHref = new Map(names.filter((e) => e.h).map((e) => [path(e.h!), e]));
     const all = await pagefind.search(query);
     // totalFilters: counts of every type for the phrase (filters is empty without an active filter).
+    const byName = titleMatches(names.filter((e) => e.h), query);
+    named = byName.length > 0;
     const typeCounts: Record<string, number> = all?.totalFilters?.type ?? all?.filters?.type ?? {};
-    counts = typeCounts;
-    total = all?.unfilteredResultCount ?? all?.results?.length ?? 0;
+    const nameCounts: Record<string, number> = {};
+    for (const e of byName) nameCounts[TAB[e.t] ?? "guide"] = (nameCounts[TAB[e.t] ?? "guide"] ?? 0) + 1;
+    counts = named ? nameCounts : typeCounts;
+    total = named ? byName.length : (all?.unfilteredResultCount ?? all?.results?.length ?? 0);
+    if (tab && !counts[tab]) tab = null;
     const search = tab ? await pagefind.search(query, { filters: { type: tab } }) : all;
     const data = await Promise.all((search?.results ?? []).slice(0, 30).map((r: { data: () => Promise<unknown> }) => r.data()));
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -134,12 +145,15 @@
         pic: byHref.get(path(d.url))?.i,
       };
     });
-    // the names first (a whole word before a part of one), then the pages that only mention the words
-    const byName = titleMatches(names.filter((e) => e.h && (!tab || TAB[e.t] === tab)), query).slice(0, 30);
+    // the names (a whole word before a part of one); the pages that only mention the words are folded under them
     const have = new Map(found.map((r) => [path(r.url), r]));
-    const top = byName.map((e): Row => have.get(path(e.h!)) ?? { url: e.h!, title: e.n, type: TAB[e.t] ?? "guide", meta: e.m, excerpt: "", pending: false, rarity: e.r, pic: e.i });
-    const shown = new Set(top.map((r) => path(r.url)));
-    rows = [...top, ...found.filter((r) => !shown.has(path(r.url)))].slice(0, 40);
+    const list = byName.filter((e) => !tab || TAB[e.t] === tab);
+    const top = list.slice(0, 40).map((e): Row => have.get(path(e.h!)) ?? { url: e.h!, title: e.n, type: TAB[e.t] ?? "guide", meta: e.m, excerpt: "", pending: false, rarity: e.r, pic: e.i });
+    const inName = new Set(list.map((e) => path(e.h!)));
+    const rest = found.filter((r) => !inName.has(path(r.url)));
+    rows = named ? top : rest;
+    mentions = named ? rest : [];
+    mentionCount = named ? Math.max(rest.length, (search?.results?.length ?? 0) - list.filter((e) => have.has(path(e.h!))).length) : 0;
   }
 
   function schedule() {
@@ -178,6 +192,37 @@
   const best = $derived(rows[0]?.tooltip ? rows[0] : undefined);
   const visibleTabs = $derived(TYPES.filter((type) => (counts[type] ?? 0) > 0));
 </script>
+
+{#snippet result(row: Row, excerpt: boolean)}
+  <li class="row">
+    {#if row.glyph}
+      <ItemIcon glyph={row.glyph} color={row.color ?? "#C9CED6"} rarity={row.rarity ?? null} size={64} src={row.tooltip?.icon ?? null} />
+    {:else if row.pic}
+      <img class="pic" class:thing={row.type === "item"} src={row.pic} alt="" width="64" height="64" loading="lazy" decoding="async" />
+    {:else}
+      <span class="mark" style={`--c: ${COLORS[row.type] ?? "var(--vw-border)"}`} aria-hidden="true">{SYMBOL[row.type] ?? "§"}</span>
+    {/if}
+    <div class="body">
+      <div class="top">
+        <span class="badge" style={`--c: ${COLORS[row.type] ?? "var(--vw-text-muted)"}`}>{labels.badges[row.type] ?? row.type}</span>
+        <span class="meta">{row.meta}</span>
+      </div>
+      {#if row.pending}
+        <span class="name" style={row.rarity ? `color: var(--vw-r-${row.rarity}-text)` : undefined}>
+          {#each highlight(row.title, query) as part, p (p)}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}
+        </span>
+        <span class="pending">{labels.pending}</span>
+      {:else}
+        <a class="name" href={row.url} style={row.rarity ? `color: var(--vw-r-${row.rarity}-text)` : undefined}>
+          {#each highlight(row.title, query) as part, p (p)}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}
+        </a>
+      {/if}
+      <!-- Pagefind excerpts are escaped text with <mark> tags. -->
+      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+      {#if excerpt || row.type === "guide"}<p class="excerpt" class:why={excerpt}>{@html row.excerpt}</p>{/if}
+    </div>
+  </li>
+{/snippet}
 
 <form class="field" role="search" onsubmit={(e) => { e.preventDefault(); run(); }}>
   <input
@@ -232,40 +277,23 @@
       <p class="summary">{labels.loading}</p>
     {:else}
       <p class="summary" aria-live="polite">
-        {labels.results.replace("{count}", `${tab ? (counts[tab] ?? 0) : total} ${plural(tab ? (counts[tab] ?? 0) : total)}`).replace("{q}", query)}
+        {(named ? labels.byName : labels.results).replace("{count}", `${tab ? (counts[tab] ?? 0) : total} ${plural(tab ? (counts[tab] ?? 0) : total)}`).replace("{q}", query)}
       </p>
       <ol class="list">
         {#each rows as row (row.url)}
-          <li class="row">
-            {#if row.glyph}
-              <ItemIcon glyph={row.glyph} color={row.color ?? "#C9CED6"} rarity={row.rarity ?? null} size={64} src={row.tooltip?.icon ?? null} />
-            {:else if row.pic}
-              <img class="pic" class:thing={row.type === "item"} src={row.pic} alt="" width="64" height="64" loading="lazy" decoding="async" />
-            {:else}
-              <span class="mark" style={`--c: ${COLORS[row.type] ?? "var(--vw-border)"}`} aria-hidden="true">{SYMBOL[row.type] ?? "§"}</span>
-            {/if}
-            <div class="body">
-              <div class="top">
-                <span class="badge" style={`--c: ${COLORS[row.type] ?? "var(--vw-text-muted)"}`}>{labels.badges[row.type] ?? row.type}</span>
-                <span class="meta">{row.meta}</span>
-              </div>
-              {#if row.pending}
-                <span class="name" style={row.rarity ? `color: var(--vw-r-${row.rarity}-text)` : undefined}>
-                  {#each highlight(row.title, query) as part, p (p)}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}
-                </span>
-                <span class="pending">{labels.pending}</span>
-              {:else}
-                <a class="name" href={row.url} style={row.rarity ? `color: var(--vw-r-${row.rarity}-text)` : undefined}>
-                  {#each highlight(row.title, query) as part, p (p)}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}
-                </a>
-              {/if}
-              <!-- Pagefind excerpts are escaped text with <mark> tags. -->
-              <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-              {#if row.type === "guide"}<p class="excerpt">{@html row.excerpt}</p>{/if}
-            </div>
-          </li>
+          {@render result(row, !named)}
         {/each}
       </ol>
+      {#if mentions.length > 0}
+        <details class="mentions">
+          <summary>{labels.mentions.replace("{q}", query).replace("{n}", String(mentionCount))}</summary>
+          <ol class="list">
+            {#each mentions as row (row.url)}
+              {@render result(row, true)}
+            {/each}
+          </ol>
+        </details>
+      {/if}
     {/if}
   </div>
   {#if best?.tooltip}
@@ -305,6 +333,11 @@
   .excerpt { margin: 0; font-size: 16px; color: var(--vw-text-soft); }
   /* S44: highlighted text in the body colour (a rarity colour on the gold tint fell under AA) */
   mark, .excerpt :global(mark) { background: rgba(232, 194, 90, .22); color: var(--vw-text); box-shadow: inset 0 -2px 0 var(--vw-gold-bright); }
+  .mentions { margin-top: 20px; }
+  .mentions summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; font-weight: 800; color: var(--vw-gold); }
+  .mentions summary::-webkit-details-marker { display: none; }
+  .mentions summary::before { content: "▸"; }
+  .mentions[open] summary::before { content: "▾"; }
   .vw-empty .title { margin: 0; font: 400 var(--vw-fs-h2)/var(--vw-lh-h2) var(--vw-font-display); color: var(--vw-gold-bright); }
   .vw-empty p { margin: 0; }
   .examples { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -326,6 +359,7 @@
     .badge { border: 0; padding: 0; font-size: 11px; }
     .top .meta { display: none; }
     .name { font-size: 18px; }
-    .excerpt { display: none; }
+    .excerpt:not(.why) { display: none; }
+    .excerpt { font-size: 14px; }
   }
 </style>
