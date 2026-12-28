@@ -120,9 +120,10 @@ export function placesOf(m: Monster, variant: MonsterRank, lang: Lang): Place[] 
 /** The element of most of a boss's attacks (the badge by its plain hit would send the player for the wrong resistance). */
 export function bossElement(b: Pick<Boss | WorldBoss, "attacks">): string | undefined {
   const count = new Map<string, number>();
-  for (const a of b.attacks) if (a.element) count.set(a.element, (count.get(a.element) ?? 0) + 1);
+  const attacks = b.attacks.filter((a) => !a.grave); // the same blow, listed again for its later phases
+  for (const a of attacks) if (a.element) count.set(a.element, (count.get(a.element) ?? 0) + 1);
   const top = [...count].sort((x, y) => y[1] - x[1])[0];
-  return top && top[1] * 2 > b.attacks.length ? top[0] : undefined;
+  return top && top[1] * 2 > attacks.length ? top[0] : undefined;
 }
 
 export function monsterHref(lang: Lang, id: string, variant: Rank = "normal"): string {

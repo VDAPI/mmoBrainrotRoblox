@@ -328,6 +328,7 @@ export interface Boss {
   attack: string;
   attacks: BossAttack[];
   aura: string;
+  casts: BossCast[];
   damageKind: string;
   dungeon: string; // id in maps.json
   enrageAfter: number;
@@ -370,6 +371,8 @@ export interface BossAttack {
   dmgMax: number;
   dmgMin: number;
   element?: ElementId;
+  grave?: boolean;
+  hazard?: BossHazard;
   id: string;
   inner?: number;
   leap?: boolean;
@@ -388,9 +391,26 @@ export interface BossAttack {
   windup: number;
 }
 
+export interface BossCast {
+  attack?: string;
+  damageKind?: string;
+  dmgMax: number;
+  dmgMin: number;
+  element?: ElementId;
+  every?: number;
+  hazard: BossHazard;
+  id: string;
+  name: Name;
+  phases: number[];
+  targets?: number;
+  when: string;
+  windup: number;
+}
+
 export interface BossChannel {
   breakPct: number;
   finale?: BossFinale;
+  need: number[];
   seconds: number;
   stagger: number;
 }
@@ -418,6 +438,21 @@ export interface BossFury {
   every: number;
   grow: number;
   pct: number;
+}
+
+export interface BossHazard {
+  cone?: number;
+  count?: number;
+  farRadius?: number;
+  gap?: number;
+  gaps?: number;
+  length?: number;
+  mode: string;
+  radius?: number;
+  range?: number;
+  scattered?: number;
+  seconds?: number;
+  width?: number;
 }
 
 export interface BossItemChance {
@@ -519,6 +554,7 @@ export interface BossesFile {
   countdown: number;
   dailyRuns: number;
   entryRange: number;
+  farRange: number;
   fury: BossFury;
   legendShare: number;
   namedShare: number;
@@ -2784,6 +2820,7 @@ export interface WorldBoss {
   attack: string;
   attacks: BossAttack[];
   aura: string;
+  casts: BossCast[];
   damageKind: string;
   enrageAfter: number;
   enrageDamage: number;

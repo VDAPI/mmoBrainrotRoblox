@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { occurringVariants, signatureDrop } from "./bestiary";
 import { getBoss, load, getItem, getMonster, monsters } from "./data";
 import { formatNumber } from "./format";
-import { attackAdvice, attackText, levelCells, lootRarities, lootRows, pageVariants } from "./monster";
+import { attackAdvice, attackText, castText, castWhen, levelCells, lootRarities, lootRows, pageVariants } from "./monster";
+import { monstersOn } from "./world";
 
 describe("monster page", () => {
   it("shows the variants that have spawns", () => {
@@ -41,6 +42,26 @@ describe("monster page", () => {
     const split = grimrok.attacks.find((a) => a.mechanic === "split")!;
     expect(attackText(split, "pl", grimrok.damageKind)).toContain(`${Math.round(load("bosses").split.inside * 100)}%`);
     for (const b of [...load("bosses").bosses, ...load("bosses").world]) for (const a of b.attacks) expect(attackAdvice(a, "pl")).toMatch(/\.$/);
+  });
+
+  it("describes the attacks the game replaces and the casts outside the list (2026-12-28)", () => {
+    const morvane = getBoss("morvane")!;
+    const orbs = morvane.attacks.find((a) => a.id === "shadowBolt")!;
+    expect(orbs.hazard?.mode).toBe("homing");
+    expect(attackAdvice(orbs, "en")).not.toMatch(/circle/);
+    expect(morvane.attacks.find((a) => a.id === "soulReap")!.phases).toEqual([1]);
+    expect(morvane.attacks.find((a) => a.grave)!.phases).toEqual([2, 3]);
+    for (const b of [...load("bosses").bosses, ...load("bosses").world])
+      for (const lang of ["pl", "en"] as const) {
+        for (const a of b.attacks) expect(attackText(a, lang, b.damageKind)).not.toMatch(/\{|hazard\.|undefined|NaN/);
+        for (const c of b.casts) expect(`${castWhen(c, b, lang)} ${castText(c, lang, b.damageKind)}`).not.toMatch(/\{|hazard\.|cast\.|undefined|NaN/);
+      }
+  });
+
+  it("names the lair of an Elite II that stands outside the areas", () => {
+    const elite = monstersOn("duskwood").filter((m) => m.rank === "elite2" && m.areas.length === 0);
+    expect(elite.length).toBeGreaterThan(0);
+    for (const m of elite) expect(m.lair).toBeTruthy();
   });
 
   it("gives a boss the HP of the fight, not its base (2026-12-28)", () => {

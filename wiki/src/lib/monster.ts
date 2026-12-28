@@ -1,7 +1,7 @@
 // Monster and boss pages (S39, build time): stat cells per level, loot rows (equipment groups, materials, quest
 // items, gold), ability and attack texts from templates, places and relations. Every number comes from the export;
 // this module only picks, sums and formats.
-import type { Ability, Boss, BossAttack, Monster, MonsterLevel, MonsterLoot, MonsterVariant, RarityKey } from "../data/types";
+import type { Ability, Boss, BossAttack, BossCast, BossHazard, WorldBoss, Monster, MonsterLevel, MonsterLoot, MonsterVariant, RarityKey } from "../data/types";
 import type { Lang } from "../i18n/routes";
 import { bosses, getItem, load, monsters, rarities } from "./data";
 import { formatChance, formatDuration, formatNumber } from "./format";
@@ -274,6 +274,10 @@ export function kitText(a: Ability, lang: Lang, kind: string): string {
 /** What a player does about a boss attack, in one or two short sentences (the numbers are in attackText). */
 export function attackAdvice(a: BossAttack, lang: Lang): string {
   if (a.mechanic === "split" || a.mechanic === "mark" || a.mechanic === "channel") return t(lang, `boss.do.${a.mechanic}`);
+  const big = a.avoid ? `${t(lang, "boss.do.big")} ` : "";
+  if (a.grave) return `${big}${t(lang, "boss.do.grave")}`;
+  if (a.linger) return `${big}${t(lang, "boss.do.linger", { seconds: n(a.linger, lang) })}`;
+  if (a.hazard) return `${big}${a.target === "all" ? t(lang, "boss.do.all") : hazardAdvice(a.hazard, lang)}`;
   const key: Key =
     a.shape === "cone" && a.target === "threat" ? "boss.do.tank"
     : a.shape === "cone" ? "boss.do.cone"
@@ -282,7 +286,36 @@ export function attackAdvice(a: BossAttack, lang: Lang): string {
     : a.target === "self" ? "boss.do.around"
     : a.target === "all" ? "boss.do.all"
     : "boss.do.circle";
-  return `${a.avoid ? `${t(lang, "boss.do.big")} ` : ""}${t(lang, key)}`;
+  return `${big}${t(lang, key)}`;
+}
+
+/** What to do about a dodgeable pattern: by how it moves, not by a red area. */
+export const hazardAdvice = (h: BossHazard, lang: Lang): string =>
+  t(lang, h.mode === "lob" && (h.scattered ?? 0) > 0 ? "hazard.do.rain" : (`hazard.do.${h.mode}` as Key));
+
+/** "Fala biegnie pasem 40 × 6 studów" from the fields of a pattern. */
+export function hazardShape(h: BossHazard, lang: Lang): string {
+  const args = Object.fromEntries(Object.entries(h).map(([k, v]) => [k, typeof v === "number" ? n(v, lang) : v]));
+  const more = h.scattered ? t(lang, "hazard.scattered", { n: h.scattered }) : h.farRadius ? t(lang, "hazard.farRing", { radius: n(h.farRadius, lang) }) : "";
+  return t(lang, h.mode === "lob" && h.count === 1 ? "hazard.lobOne" : (`hazard.${h.mode}` as Key), args) + more;
+}
+
+/** When the boss casts a pattern outside his attack list: behind the shield, at people who keep away, on a timer, after an attack. */
+export function castWhen(c: BossCast, boss: Boss | WorldBoss, lang: Lang): string {
+  if (c.when === "after") return t(lang, "cast.after", { attack: name(boss.attacks.find((a) => a.id === c.attack)?.name, lang) });
+  if (c.when === "timer") return t(lang, "cast.timer", { every: n(c.every, lang) });
+  return t(lang, c.when === "shield" ? "cast.shield" : "cast.far");
+}
+
+/** The numbers of a cast: shape, target, warning, damage, how often. */
+export function castText(c: BossCast, lang: Lang, kind: string): string {
+  const target = c.when === "far" ? t(lang, "target.farthest") : c.targets === undefined ? "" : c.targets === 1 ? t(lang, "target.randomOne") : t(lang, "target.random", { count: c.targets });
+  return [
+    `${hazardShape(c.hazard, lang)}.`,
+    target && t(lang, "hazard.target", { target }),
+    t(lang, c.every ? "hazard.desc" : "hazard.descOnce", { windup: n(c.windup, lang), dmg: range(lang, c.dmgMin, c.dmgMax), kind: elementText(c.element, c.damageKind ?? kind, lang), cd: n(c.every, lang) }),
+    c.when === "far" && t(lang, "cast.farText", { range: n(load("bosses").farRange, lang) }),
+  ].filter(Boolean).join(" ");
 }
 
 /** Boss attack: shape, target and count, warning, damage, cooldown and element. S134: a mark blasts after its
@@ -295,7 +328,7 @@ export function attackText(a: BossAttack, lang: Lang, kind: string): string {
   if (a.mechanic === "channel" && a.channel) {
     return t(lang, "attack.descChannel", {
       seconds: n(a.channel.seconds, lang),
-      pct: n(Math.round(a.channel.breakPct * 1000) / 10, lang),
+      need: a.channel.need.length > 1 ? t(lang, "attack.needParty", { solo: n(a.channel.need[0], lang), pair: n(a.channel.need[1], lang), party: n(a.channel.need[2], lang) }) : n(a.channel.need[0], lang),
       stagger: n(a.channel.stagger, lang),
       dmg: range(lang, a.dmgMin, a.dmgMax),
       kind: dmgKind,
@@ -324,8 +357,14 @@ export function attackText(a: BossAttack, lang: Lang, kind: string): string {
       cd: n(a.cooldown, lang),
     });
   }
+  if (a.hazard)
+    return [
+      `${hazardShape(a.hazard, lang)}.`,
+      t(lang, "hazard.target", { target }),
+      t(lang, "hazard.desc", { windup: n(a.windup, lang), dmg: range(lang, a.dmgMin, a.dmgMax), kind: dmgKind, cd: n(a.cooldown, lang) }),
+    ].join(" ");
   return t(lang, a.leap ? "attack.descLeap" : "attack.desc", {
-    shape: shapeText(a, origin, lang),
+    shape: a.grave ? t(lang, "shape.grave", { angle: n(a.angle, lang), radius: n(a.radius, lang) }) : shapeText(a, origin, lang),
     target,
     windup: n(a.windup, lang),
     dmg: range(lang, a.dmgMin, a.dmgMax),

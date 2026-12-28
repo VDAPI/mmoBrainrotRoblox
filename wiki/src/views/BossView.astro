@@ -101,7 +101,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
                   <strong class="wbname">{name(b.name, lang)}</strong>
                   <span class="wbmeta"><span class="wblv">{t(lang, "level", { level: b.level })}</span> · {t(lang, "worldboss.rank")}</span>
                   <span class="wbfacts">
-                    <span><span class="muted">{t(lang, "worldboss.times")}</span><b>{t(lang, "worldboss.timesAt", { times: b.schedule.times.join(", ") })}{lang !== "pl" && <span class="utc">UTC: {t(lang, "worldboss.utcText", { winter: b.schedule.utcWinter.join(", "), summer: b.schedule.utcSummer.join(", ") })}</span>}<NextBoss lang={lang} /></b></span>
+                    <span><span class="muted">{t(lang, "worldboss.times")}</span><b>{t(lang, "worldboss.timesAt", { times: b.schedule.times.join(", ") })}<NextBoss lang={lang} /></b></span>
                     <span><span class="muted">{t(lang, "worldboss.place")}</span><b>{name(b.place.name, lang)} · {name(getMap(b.map)?.name, lang)}</b></span>
                     <span><span class="muted">{t(lang, "worldboss.minLevel")}</span><b>{t(lang, "level", { level: b.minLevel })}</b></span>
                     <span><span class="muted">{t(lang, "worldboss.players")}</span><b>{range(b.players[0], b.players[b.players.length - 1])}</b></span>
@@ -149,7 +149,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
               <caption class="vw-sr">{t(lang, "worldboss.reward")}</caption>
               <thead><tr><th scope="col"><span class="vw-sr">{t(lang, "renders.title")}</span></th><th scope="col">{t(lang, "loot.col.item")}</th><th scope="col">{t(lang, "loot.col.count")}</th><th scope="col" style="text-align: right">{t(lang, "loot.col.chance")}</th></tr></thead>
               <tbody>
-                {wb.reward.materials.map((m) => {
+                {[...wb.reward.materials].sort((a, b) => a.chance - b.chance).map((m) => {
                   const item = getItem(m.id);
                   const rar = item?.rarities[item.rarities.length - 1] ?? "common";
                   const ih = itemHref(lang, m.id);
@@ -282,7 +282,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
               <caption class="vw-sr">{t(lang, "boss.shared")}</caption>
               <thead><tr><th scope="col"><span class="vw-sr">{t(lang, "renders.title")}</span></th><th scope="col">{t(lang, "loot.col.item")}</th><th scope="col">{t(lang, "loot.col.count")}</th><th scope="col" style="text-align: right">{t(lang, "loot.col.chance")}</th></tr></thead>
               <tbody>
-                {[...boss.loot.materials.map((m) => ({ ...m, blessing: false })), { id: "", min: 1, max: 1, chance: boss.loot.legendaryBlessingChance, blessing: true }].sort((a, b) => b.chance - a.chance).map((m) => {
+                {[...boss.loot.materials.map((m) => ({ ...m, blessing: false })), { id: "", min: 1, max: 1, chance: boss.loot.legendaryBlessingChance, blessing: true }].sort((a, b) => a.chance - b.chance).map((m) => {
                   const item = m.blessing ? null : getItem(m.id);
                   const rar = m.blessing ? "legendary" : (item?.rarities[item.rarities.length - 1] ?? "common");
                   const ih = m.blessing ? null : itemHref(lang, m.id);
@@ -337,7 +337,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
               <div><dt>{t(lang, "boss.daily")}</dt><dd>{t(lang, "boss.dailyText")}</dd></div>
               <div><dt>{t(lang, "boss.party")}</dt><dd>{t(lang, "boss.partyText", { range: formatNumber(file.entryRange, lang) })}</dd></div>
               <div><dt>{t(lang, "boss.still")}</dt><dd>{t(lang, "boss.stillText", { seconds: formatNumber(file.still.seconds, lang), radius: formatNumber(file.still.radius, lang) })}</dd></div>
-              <div><dt>{t(lang, "boss.fury")}</dt><dd>{t(lang, "boss.furyText", { first: formatDuration(boss.enrageAfter, lang), mul: formatNumber(boss.enrageDamage, lang), time: formatDuration(boss.enrageAfter + file.fury.after, lang), every: formatNumber(file.fury.every, lang), pct: Math.round(file.fury.pct * 100), grow: Math.round(file.fury.grow * 100) })}</dd></div>
+              <div><dt>{t(lang, "boss.fury")}</dt><dd>{t(lang, "boss.furyText", { time: formatDuration(boss.enrageAfter + file.fury.after, lang), every: formatNumber(file.fury.every, lang), pct: Math.round(file.fury.pct * 100), grow: Math.round(file.fury.grow * 100) })}</dd></div>
               <div><dt>{t(lang, "boss.countdown")}</dt><dd>{t(lang, "boss.countdownText", { n: file.countdown })}</dd></div>
               <div><dt>{t(lang, "boss.release")}</dt><dd>{t(lang, "boss.releaseText", { n: file.releaseAfter })}</dd></div>
             </dl>
@@ -416,7 +416,6 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
   .wbfacts { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 12px 40px; }
   .wbfacts > span { display: flex; flex-direction: column; gap: 3px; }
   .wbfacts .muted { font-size: 14px; }
-  .wbfacts .utc { display: block; font-size: 14px; font-weight: 500; color: var(--vw-text-muted); }
   .wbdrop { display: flex; align-items: center; gap: 12px; font-weight: 800; }
   .seal { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); border-left: 3px solid var(--vw-r-mythic); }
   .lead.small { font-size: 16px; margin-bottom: 16px; }

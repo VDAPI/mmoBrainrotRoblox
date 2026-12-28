@@ -3,11 +3,11 @@
 // shout (and the -p2 / -p3 render when it exists) and the mechanics of each phase: attacks (what to do, the numbers behind "More") with their telegraph,
 // summons, shield, haste, enrage and `notes` (script mechanics from src/content/bosses). Without JS every phase panel
 // is shown one under another. Behaviour: src/scripts/boss.ts. WIKI-3: also a world boss (bosses.json `world`).
-import type { Boss, WorldBoss } from "../data/types";
+import type { Boss, BossCast, BossHazard, WorldBoss } from "../data/types";
 import { getMap, getMonster, load } from "../lib/data";
 import { formatDuration, formatNumber } from "../lib/format";
 import { name, t } from "../lib/i18n";
-import { summonLevel, attackAdvice, attackText, shapeText } from "../lib/monster";
+import { summonLevel, attackAdvice, attackText, castText, castWhen, hazardAdvice, hazardShape, shapeText } from "../lib/monster";
 import { bossElement, monsterHref, type MonsterRank } from "../lib/bestiary";
 import { renderFiles } from "../lib/renders";
 import type { Lang } from "../i18n/routes";
@@ -51,21 +51,38 @@ const phases = boss.phases.map((_, i) => i).concat(boss.phases.length).map((i) =
 }));
 const base = renderFiles().has(`${boss.id}.webp`) ? `/img/mobs/${boss.id}.webp` : null;
 
-type Mech = { type: "area" | "leap" | "summon" | "zone" | "buff" | "kill"; title: string; text: string; more?: string; shape?: Record<string, unknown>; href?: string };
+/** The picture of a dodgeable pattern: circles, strips, rings and cones as areas, the rest as flying pieces. */
+const hazardPicture = (h: BossHazard, target: string) => {
+  const shape = h.mode === "wave" ? "line" : h.mode === "sweep" ? "cone" : h.mode === "ring" ? "ring" : "circle";
+  return { shape, mode: h.mode, count: h.count, radius: h.radius ?? 6, inner: h.mode === "ring" ? (h.radius ?? 0) * 0.8 : undefined, angle: h.cone, length: h.length, width: h.width, origin: h.mode === "ring" ? "self" : target, label: t(lang, "telegraph.label", { shape: hazardShape(h, lang).toLowerCase() }) };
+};
+const flies = (h: BossHazard) => ["homing", "fan", "boomerang", "whirl", "spiral", "bounce"].includes(h.mode);
+const castCard = (c: BossCast): Mech => ({
+  type: flies(c.hazard) ? "shot" : "area",
+  when: castWhen(c, boss, lang),
+  title: name(c.name, lang),
+  text: hazardAdvice(c.hazard, lang),
+  more: castText(c, lang, boss.damageKind),
+  shape: hazardPicture(c.hazard, "target"),
+});
+
+type Mech = { when?: string; type: "area" | "shot" | "leap" | "summon" | "zone" | "buff" | "kill"; title: string; text: string; more?: string; shape?: Record<string, unknown>; href?: string };
 function mechanics(phase: number): Mech[] {
   const out: Mech[] = [];
   for (const a of boss.attacks.filter((x) => x.phases.includes(phase))) {
     const origin = a.target === "self" ? "self" : "target";
     out.push({
-      type: a.leap ? "leap" : "area",
+      type: a.leap ? "leap" : a.hazard && flies(a.hazard) ? "shot" : "area",
       title: name(a.name, lang) || a.id,
       // what to do first, the numbers behind "More"
       text: attackAdvice(a, lang),
       more: attackText(a, lang, boss.damageKind),
       // S134: a channel has no area (it hits everyone unless broken)
-      shape: a.mechanic === "channel" ? undefined : { shape: a.shape, radius: a.radius, inner: a.inner, angle: a.angle, length: a.length, width: a.width, origin, gold: a.mechanic === "split", label: t(lang, "telegraph.label", { shape: shapeText(a, origin, lang) }) },
+      shape: a.mechanic === "channel" ? undefined : a.hazard ? hazardPicture(a.hazard, origin) : { shape: a.shape, radius: a.radius, inner: a.inner, angle: a.angle, length: a.length, width: a.width, origin, gold: a.mechanic === "split", label: t(lang, "telegraph.label", { shape: shapeText(a, origin, lang) }) },
     });
+    out.push(...boss.casts.filter((c) => c.attack === a.id && c.phases.includes(phase)).map(castCard));
   }
+  out.push(...boss.casts.filter((c) => !c.attack && c.phases.includes(phase)).map(castCard));
   for (const s of boss.summons.filter((x) => x.phase === phase)) {
     const m = getMonster(s.monster);
     const mName = (s.name && name(s.name, lang)) || name(m?.variants.normal?.name ?? m?.name, lang) || s.monster;
@@ -75,7 +92,7 @@ function mechanics(phase: number): Mech[] {
       text: t(lang, "boss.summonText", { count: s.byParty?.[0] && s.byParty[0] !== s.count ? t(lang, "boss.summonSolo", { count: s.count, solo: s.byParty[0] }) : `${s.count}×`, name: mName, level: summonLevel(s), every: s.every ? t(lang, "boss.summonEvery", { every: formatNumber(s.every, lang) }) : "" }),
       href: monsterHref(lang, s.monster, s.variant as MonsterRank | undefined),
     });
-    if (s.shield) out.push({ type: "zone", title: t(lang, "boss.type.zone"), text: t(lang, "boss.shieldText") });
+    if (s.shield) out.push({ type: "zone", title: t(lang, "boss.shield"), text: t(lang, "boss.shieldText") });
   }
   const haste = boss.haste?.[String(phase)];
   if (haste) out.push({ type: "buff", title: t(lang, "boss.type.buff"), text: t(lang, "boss.hasteText", { pct: Math.round((haste - 1) * 100) }) });
@@ -122,7 +139,7 @@ function mechanics(phase: number): Mech[] {
             <li class={`mech type-${m.type}`}>
               {m.shape ? <Telegraph {...(m.shape as { shape: string })} size={52} /> : <span class="mark-icon" aria-hidden="true">{m.type === "summon" ? "✚" : m.type === "buff" ? "▲" : "◎"}</span>}
               <div>
-                <span class="type">{t(lang, `boss.type.${m.type}`)}</span>
+                <span class="type">{t(lang, `boss.type.${m.type}`)}{m.when && <span class="when"> · {m.when}</span>}</span>
                 {m.href ? <a class="mname" href={m.href}>{m.title}</a> : <span class="mname">{m.title}</span>}
                 <p class="mtext">{m.text}</p>
                 {m.more && <details class="more"><summary>{t(lang, "boss.more")}</summary><p>{m.more}</p></details>}
@@ -189,6 +206,7 @@ function mechanics(phase: number): Mech[] {
   .type-summon { --c: #A88BE8; } .type-zone { --c: #E8665A; } .type-buff { --c: #E0C23B; } .type-leap { --c: #E8763A; }
   .type-kill { --c: var(--vw-zone-red-text); border: 3px double var(--vw-zone-red); }
   .type { display: block; font: 800 12px/1.4 var(--vw-font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+  .when { letter-spacing: .02em; text-transform: none; font-size: 13px; color: var(--vw-text-muted); }
   /* S44: data colours are tuned for the dark UI; in the light theme the text is dark and the colour stays on the frame */
   :global([data-theme="light"]) .type { color: var(--vw-text); }
   .mname { display: block; font-size: 17px; font-weight: 800; color: var(--vw-text); }

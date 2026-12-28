@@ -12,17 +12,41 @@ interface Props {
   origin?: string;
   size?: number;
   label?: string;
+  /** What a dodgeable pattern does (bosses.json BossHazard.mode): balls and waves are drawn, not a red area. */
+  mode?: string;
+  count?: number;
   gold?: boolean; // a circle to stand in (a split blow), drawn gold as in the game
 }
-const { shape, radius = 6, inner = 0, angle = 90, length = 10, width = 4, origin = "self", size = 56, label, gold = false } = Astro.props;
+const { shape, radius = 6, inner = 0, angle = 90, length = 10, width = 4, origin = "self", size = 56, label, gold = false, mode, count = 1 } = Astro.props;
 const R = 40; // drawing radius in the 100 x 100 box
 const atSelf = origin === "self" || shape === "cone" || shape === "line";
 let area: string;
 let hole = "";
+let trail = ""; // the way the balls go (dashed)
+const dot = (x: number, y: number, r = 6) => `M${(x - r).toFixed(1)} ${y.toFixed(1)} a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0`;
+const spread = (n: number, step: number) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * step * (Math.PI / 180));
 const cx = 50;
 let cy = 50;
 let caster: [number, number] = [50, 50];
-if (shape === "cone") {
+if (mode === "fan" || mode === "boomerang") {
+  caster = [50, 88];
+  const angles = spread(count, Math.min(22, 90 / count));
+  area = angles.map((a) => dot(50 + 60 * Math.sin(a), 88 - 60 * Math.cos(a))).join(" ");
+  trail = angles.map((a) => `M50 88 L${(50 + 60 * Math.sin(a)).toFixed(1)} ${(88 - 60 * Math.cos(a)).toFixed(1)}`).join(" ");
+} else if (mode === "homing") {
+  caster = [50, 90];
+  const angles = spread(count, 30);
+  area = angles.map((a) => dot(50 + 58 * Math.sin(a) + 8, 86 - 58 * Math.cos(a), 8)).join(" ");
+  trail = angles.map((a) => `M50 86 Q${(50 + 40 * Math.sin(a) - 26).toFixed(1)} ${(86 - 30 * Math.cos(a)).toFixed(1)} ${(50 + 58 * Math.sin(a) + 8).toFixed(1)} ${(86 - 58 * Math.cos(a)).toFixed(1)}`).join(" ");
+} else if (mode === "whirl" || mode === "bounce" || mode === "spiral") {
+  const arms = Array.from({ length: count }, (_, i) => (i / count) * 2 * Math.PI + 0.5);
+  const steps = mode === "spiral" ? [16, 27, 38] : [36];
+  const at = (a: number, r: number): [number, number] => [50 + r * Math.sin(a + (mode === "spiral" ? r / 28 : 0)), 50 - r * Math.cos(a + (mode === "spiral" ? r / 28 : 0))];
+  area = arms.flatMap((a) => steps.map((r) => dot(...at(a, r), mode === "bounce" ? 9 : 6))).join(" ");
+  trail = arms.map((a) => `M50 50 L${steps.map((r) => at(a, r).map((v) => v.toFixed(1)).join(" ")).join(" L")}`).join(" ");
+} else if (mode === "walls") {
+  area = "M12 22 h16 v14 h-16 Z M42 22 h16 v14 h-16 Z M72 22 h16 v14 h-16 Z M12 64 h16 v14 h-16 Z M42 64 h16 v14 h-16 Z M72 64 h16 v14 h-16 Z";
+} else if (shape === "cone") {
   cy = 82;
   caster = [50, 82];
   const a = (Math.min(angle, 359) / 2) * (Math.PI / 180);
@@ -47,6 +71,7 @@ if (shape === "cone") {
 <svg class:list={["telegraph", { gold }]} width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={label ?? shape}>
   <rect x="1" y="1" width="98" height="98" class="bg"></rect>
   <path d={`${area} ${hole}`} fill-rule="evenodd" class="area"></path>
+  {trail && <path d={trail} class="trail"></path>}
   {hole && <path d={hole} class="safe"></path>}
   <rect x={caster[0] - 5} y={caster[1] - 5} width="10" height="10" transform={`rotate(45 ${caster[0]} ${caster[1]})`} class="caster"></rect>
 </svg>
@@ -55,6 +80,7 @@ if (shape === "cone") {
   .bg { fill: #14161B; stroke: var(--vw-border); stroke-width: 2; }
   .area { fill: rgba(214, 74, 62, .38); stroke: #E8665A; stroke-width: 2.5; }
   .gold .area { fill: rgba(232, 184, 74, .34); stroke: #F2C95C; }
+  .trail { fill: none; stroke: #E8665A; stroke-width: 2; stroke-dasharray: 4 4; }
   .safe { fill: none; stroke: var(--vw-gold-dark); stroke-width: 2; stroke-dasharray: 4 3; }
   .caster { fill: var(--vw-gold-bright); }
 </style>
