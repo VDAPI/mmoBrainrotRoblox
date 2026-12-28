@@ -653,7 +653,7 @@ export const pl = {
   "item.effect.energy": "Przywraca {pct}% energii.",
   "item.effect.timed": "{list}. Działa {time}.",
   "item.effect.rodWaters": "Wody: {list}.",
-  "item.effect.rod": "{find} szans na znalezisko, rzut na {range} studów",
+  "item.effect.rod": "{find} szans na znalezisko, rzut na {range} studów.",
   "item.effect.rodBetter": "Zielona strefa +{zone}%, brania o {bite}% szybciej.",
   "item.effect.rodUpgrade": "Tyle ryb kosztuje każdy poziom, do +{max}, a do tego złoto: od {from} do {to}.",
   "item.effect.oil": "+{pct}% obrażeń przeciw rodzinie: {family}. Działa {time}, naraz działa jeden olej.",

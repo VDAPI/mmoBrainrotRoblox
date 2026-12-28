@@ -51,6 +51,8 @@ describe("item browser", () => {
 
   it("main stat: weapon damage, armor, else the first base stat", () => {
     expect(mainStat(itemDetail("sword2h_35")!, "common", "pl")?.key).toBe("dmg");
+    // a priest's staff deals more magic than physical damage
+    expect(mainStat(itemDetail("holystaff_40")!, "common", "pl")?.key).toBe("mdmg");
     const armor = items().find((i) => i.slot === "armor" && i.tier === 30)!;
     expect(mainStat(itemDetail(armor.id)!, "common", "pl")?.key).toBe("armor");
   });

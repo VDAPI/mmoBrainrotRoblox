@@ -271,9 +271,10 @@ export function buildTooltip(detail: ItemDetail, options: TooltipOptions, L: Too
 /** The main stat of the list: weapon damage (or magic damage), armor, otherwise the first base stat. */
 export function mainStat(detail: Pick<ItemDetail, "stats">, rarity: string, lang: Lang): { label?: Name; key: string; text: string } | null {
   const rows = detail.stats[rarity] ?? [];
+  // a weapon with both kinds of damage counts by the bigger one, like the game's tooltip and auction list
+  const damage = rows.filter((r) => (r.key === "dmg" || r.key === "mdmg") && r.values[0] > 0).sort((a, b) => b.values[0] - a.values[0]);
   const pick =
-    rows.find((r) => r.key === "dmg" && r.values[0] > 0) ??
-    rows.find((r) => r.key === "mdmg" && r.values[0] > 0) ??
+    damage[0] ??
     rows.find((r) => r.key === "armor") ??
     rows.find((r) => r.key !== "speed" && r.key !== "dmg" && r.key !== "mdmg");
   return pick ? { key: pick.key, label: pick.label, text: statValue(pick, 0, lang) } : null;

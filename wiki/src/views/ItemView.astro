@@ -53,7 +53,8 @@ const classText = d.allClasses ? t(lang, "item.allClasses") : d.classes.map((c) 
 const monsterSet = [sourceSets.find((s) => s.key === rarity), ...[...sourceSets].reverse()].find((s) => s?.sources.some((x) => x.kind === "monster" && (!d.equipment || x.sort >= 0.0005)));
 const allMonsters = [...new Set((monsterSet?.sources ?? []).filter((s) => s.kind === "monster" && (!d.equipment || s.sort >= 0.0005)).map((s) => s.title))];
 const topMonsters = allMonsters.slice(0, 3);
-const more = allMonsters.length > 3 ? t(lang, "item.desc.more") : "";
+const hidden = (monsterSet?.sources ?? []).some((s) => s.kind === "monster" && !allMonsters.includes(s.title));
+const more = allMonsters.length > 3 || hidden ? t(lang, "item.desc.more") : "";
 // anything but equipment: the best chances first, bosses included
 const best = d.equipment ? [] : [...item.sources.monsters.map((s) => s.chance), ...item.sources.bosses.map((s) => s.chance)].length > 0
   ? sources.filter((s) => (s.kind === "monster" || s.kind === "boss") && s.chance).map((s) => ({ s, p: s.kind === "boss" ? s.sort - 1 : s.sort })).sort((a, b) => b.p - a.p)
