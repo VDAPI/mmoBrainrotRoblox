@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 9346e6cd (`wiki/src/data/meta.json`).
+> Odcisk danych a0e13f0f (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
