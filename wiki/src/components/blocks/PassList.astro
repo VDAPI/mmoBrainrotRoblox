@@ -43,11 +43,15 @@ const services = (cat: string) => {
 const what = (id: string) => {
   const item = getItem(id);
   if (!item) return "";
-  if (id === "potion_full") return t(lang, "premiumItems.elixir.what");
   return itemEffect(item, lang) ?? (item.desc ? name(item.desc, lang).replace(/^(.*?\.)(?= [A-ZŻŹĆŚŁ]).*$/s, "$1") : "");
 };
-// what these do stands in <PremiumItems> further down the page
-const EXPLAINED = ["lure", "autoPotion", "autoGrind"];
+// one short sentence here, the rules in <PremiumItems> further down the page
+const extra = premium.items;
+const SHORT: Record<string, string> = {
+  lure: t(lang, "premiumItems.lure.short", { n: extra.lure.maxPulled }),
+  autoPotion: t(lang, "premiumItems.autoPotion.short"),
+  autoGrind: t(lang, "premiumItems.autoGrind.card", { exp: extra.autoGrind.expPct, gold: extra.autoGrind.goldPct }),
+};
 const cosmeticName = (id: string) => {
   const c = cosmetics.find((x) => x.id === id);
   return c ? name(c.name, lang) : id;
@@ -72,7 +76,7 @@ const passName = (key: string) => {
   cats.map((cat) => (
     <>
       <h3 class="vw-h3 cat">{t(lang, (cat === "gold" ? "block.mount.gold" : `cos.cat.${cat}`) as Key)}</h3>
-      <ul class:list={["vw-pass", { short: services(cat).every((x) => (!x.s.desc && !x.s.item) || cat === "service") }]}>
+      <ul class:list={["vw-pass", { short: services(cat).every((x) => (!x.s.desc && !x.s.item) && cat !== "service") }]}>
         {services(cat).map(({ s, title, lengths }) => {
           const h = s.item ? sectionHref(lang, "items", s.item) : null;
           const ref = s.item ? materialRef(s.item) : null;
@@ -82,8 +86,15 @@ const passName = (key: string) => {
               {ref ? <ItemIcon glyph={ref.glyph} color={ref.color} rarity={ref.rarity} size={48} src={ref.icon} alt="" /> : img && <img class="pic" src={img} width="48" height="48" alt="" loading="lazy" decoding="async" />}
               <span class="txt">
                 <strong>{h ? <a href={h}>{title}</a> : title}</strong>
-                {s.desc && !EXPLAINED.includes(s.kind) && <span>{name(s.desc, lang)}</span>}
-                {!s.desc && s.item && what(s.item) && <span>{what(s.item)}</span>}
+                {s.item === "potion_full" ? (
+                  <a class="down" href="#premium-elixir">{t(lang, "premiumItems.below")} ↓</a>
+                ) : SHORT[s.kind] ? (
+                  <span>{SHORT[s.kind]}</span>
+                ) : s.desc ? (
+                  <span>{name(s.desc, lang)}</span>
+                ) : s.item && what(s.item) ? (
+                  <span>{what(s.item)}</span>
+                ) : null}
                 {lengths.length > 0 && <span class="len">{lengths.join(" · ")}</span>}
                 {s.dailyLimit !== undefined && <span>{t(lang, "cos.dailyLimit", { n: s.dailyLimit })}</span>}
                 {s.weeklyLimit !== undefined && <span>{t(lang, "cos.weeklyLimit", { n: s.weeklyLimit })}</span>}
@@ -110,6 +121,7 @@ const passName = (key: string) => {
   .icon { flex-shrink: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--vw-gold-dark); color: var(--vw-gold-bright); font-size: 20px; }
   .pic { flex-shrink: 0; width: 48px; height: 48px; object-fit: contain; }
   .len { font-weight: 700; color: var(--vw-text-soft) !important; }
+  .down { font-size: 14px; }
   .txt { display: flex; flex-direction: column; gap: 2px; }
   .txt span { font-size: 14px; color: var(--vw-text-muted); }
   @media (max-width: 767px) {

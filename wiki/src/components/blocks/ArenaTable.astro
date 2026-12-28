@@ -134,7 +134,7 @@ const nextMin = (i: number) => arena.tiers[i + 1]?.min;
           <tr>
             <th scope="row">{name(s.name, lang)}</th>
             <td>{s.title ? name(s.title, lang) : "—"}</td>
-            <td>{[s.frame && `${name(s.frame, lang)} (${t(lang, "arena.rewards.frame")})`, s.aura && name(s.aura, lang), s.weapon && `${name(s.weapon, lang)} (${t(lang, "arena.rewards.weapon")})`].filter(Boolean).join(", ") || "—"}</td>
+            <td>{[...s.seasonLooks.map((k) => t(lang, `arena.rewards.season.${k}` as Key)), s.aura && name(s.aura, lang), s.weapon && `${name(s.weapon, lang)} (${t(lang, "arena.rewards.weapon")})`].filter(Boolean).join(", ") || "—"}</td>
             <td>{[s.tokens ? t(lang, "arena.rewards.tokens", { n: n(s.tokens) }) : null, s.currency ? t(lang, "arena.rewards.currency") : null].filter(Boolean).join(", ") || "—"}</td>
           </tr>
         ))}

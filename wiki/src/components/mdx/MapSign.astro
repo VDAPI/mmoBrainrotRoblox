@@ -1,0 +1,9 @@
+---
+// <MapSign>word</MapSign>: the wandering merchant's sign on the game's map (UiArt service "vendors"), kept on one line
+// with the word before it. The picture is white, so it stands on a dark disc in both themes.
+---
+<span class="sign"><slot /> <img src="/img/art/service/shop-64.webp" width="24" height="24" alt="" decoding="async" /></span>
+<style>
+  .sign { white-space: nowrap; }
+  img { display: inline-block; width: 24px; height: 24px; vertical-align: -6px; padding: 3px; border-radius: 50%; background: #2a2118; }
+</style>

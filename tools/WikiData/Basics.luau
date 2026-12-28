@@ -1042,6 +1042,9 @@ function Basics.guild(): any
 			rules[key] = value
 		end
 	end
+	-- the guild board: requests one character may have waiting, and for how many days
+	rules.askMax = Config.GuildRecruit.askMax
+	rules.requestDays = Config.GuildRecruit.requestDays
 	local limits = {}
 	for n = 0, Guild.skillMax("expansion") do
 		table.insert(limits, Guild.memberLimit({ expansion = n }))

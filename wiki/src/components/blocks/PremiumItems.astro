@@ -23,7 +23,7 @@ const places = (list: Parameters<typeof name>[0][]) => {
 ---
 <div class="vw-pitems">
   <section>
-    <h3 class="vw-h3">{t(lang, "premiumItems.elixir")}</h3>
+    <h3 class="vw-h3" id="premium-elixir">{t(lang, "premiumItems.elixir")}</h3>
     <p>{t(lang, "premiumItems.elixir.what")} {t(lang, "premiumItems.elixir.cooldown", { n: n(elixir.cooldown / 60) })}</p>
     <details>
     <summary>{t(lang, "premiumItems.rules")}</summary>
@@ -79,7 +79,7 @@ const places = (list: Parameters<typeof name>[0][]) => {
   .vw-pitems { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; gap: 14px; }
   .vw-pitems section { padding: 12px 14px 4px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .vw-pitems ul { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; }
-  .vw-pitems h3 { margin: 0 0 4px; }
+  .vw-pitems h3 { margin: 0 0 4px; scroll-margin-top: 90px; }
   .vw-pitems section > p { margin: 0; font-size: 16px; }
   .vw-pitems summary { min-height: var(--vw-touch); display: flex; align-items: center; cursor: pointer; color: var(--vw-gold); font-weight: 800; font-size: 15px; }
   .vw-pitems summary::before { content: "▸"; margin-right: 8px; }

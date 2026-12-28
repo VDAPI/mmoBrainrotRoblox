@@ -9466,3 +9466,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-28 (wiki, runda 16 krytyka): `LevelPath` pokazuje miniatury potworów z każdego etapu; nagroda z wydarzeń świata jest opisana słowami, bo S101 trzyma jej wzory i wagi skrzyni poza wiki.
 - 2026-12-28 (wiki, runda 17, mapa): każda ruda i zioło ma na mapie wiki własny kolor (`tools/WikiMaps/Svg.luau`, `KIND_COLORS`), rudy to kwadraty, a zioła kropki; legenda czyta kolory z SVG. Złoty zostaje dla NPC.
 - 2026-12-28 (wiki, runda 17, poradniki): `<Link>` do artykułu bez treści pokazuje jego tytuł, więc odnośniki nie rozjeżdżają się z tytułami poradników.
+- **Wiki, runda 17 mechanik (2026-12-28):** tabela rang na stronie walki liczy mnożniki względem zwykłego potwora
+  (w danych gry baza to nie on: życie ×0,7, złoto ×0,3), a nagrody sezonu Areny podają „Ramka / Aura sezonu” zamiast
+  nazw z jednego miesiąca (`seasonLooks`; `aura` to tylko własna aura progu).
