@@ -1,4 +1,5 @@
 ---
+// `part` = "when" (the slots and the frame of the event), "points" (Blood Moon) or "rewards": each table in its own section.
 // PvP events on the clock (S131): arena.json (Data/ScheduledEvents, Data/Arena.TOURNEY). `event` = "bloodMoon" (slots,
 // length, warnings, regions, points, rewards) or "tourney" (slot, signups, places, rewards). The Blood Moon's slots are
 // UTC, the tournament's slot is Polish time (Data/ScheduledEvents `tz`); no conversion, the labels name the zone. Dragon Shards only as "yes", never an amount.
@@ -8,8 +9,9 @@ import { formatNumber } from "../../lib/format";
 import { name, neuter, t, type Key } from "../../lib/i18n";
 interface Props {
   event: "bloodMoon" | "tourney";
+  part: "when" | "points" | "rewards";
 }
-const { event } = Astro.props;
+const { event, part } = Astro.props;
 const lang = (Astro.url.pathname.startsWith("/en/") ? "en" : "pl") as Lang;
 const arena = load("arena");
 const n = (v: number) => formatNumber(v, lang);
@@ -47,12 +49,6 @@ const rows: [string, string][] =
         [t(lang, "sched.length"), `${n(moon.durationMin)} min`],
         [t(lang, "sched.warn"), moon.warnMin.map((m) => `${n(m)} min`).join(", ")],
         [t(lang, "sched.regions"), moon.regions.map((x) => name(x, lang)).join(", ")],
-        [t(lang, "sched.points.player"), n(moon.points.player)],
-        [t(lang, "sched.points.elite"), n(moon.points.elite)],
-        [t(lang, "sched.points.elite2"), n(moon.points.elite2)],
-        [t(lang, "sched.points.levelGap"), n(moon.points.levelGap)],
-        [t(lang, "sched.points.sameVictim"), n(moon.points.sameVictim)],
-        [t(lang, "sched.points.min"), n(moon.minPoints)],
         [t(lang, "sched.eliteChance"), `${n(Math.round(moon.eliteChance * 100))}%`],
       ]
     : [
@@ -61,29 +57,37 @@ const rows: [string, string][] =
         [t(lang, "sched.cap"), n(cup.cap)],
         [t(lang, "sched.minPlayers"), n(cup.minPlayers)],
         [t(lang, "sched.invite"), `${n(cup.inviteSec / 60)} min`],
-        [t(lang, "sched.fields"), n(cup.fields)],
-        [t(lang, "sched.hall"), n(cup.hallWeeks)],
       ];
+const points: [string, string][] = [
+  [t(lang, "sched.points.player"), n(moon.points.player)],
+  [t(lang, "sched.points.elite"), n(moon.points.elite)],
+  [t(lang, "sched.points.elite2"), n(moon.points.elite2)],
+  [t(lang, "sched.points.min"), n(moon.minPoints)],
+];
 const rewards = event === "bloodMoon" ? moon.rewards : cup.rewards;
+const shown = part === "points" ? points : rows;
 ---
-<table class="vw-table vw-table--plain">
-  <caption class="vw-sr">{t(lang, "sched.caption")}</caption>
-  <tbody>
-    {rows.map(([label, value]) => (
-      <tr><th scope="row">{label}</th><td>{value}</td></tr>
-    ))}
-  </tbody>
-</table>
-<p class="vw-label utc">{zone.note}</p>
-<table class="vw-table vw-table--plain">
-  <caption class="vw-sr">{t(lang, "sched.rewards")}</caption>
-  <thead><tr><th scope="col">{t(lang, "sched.place")}</th><th scope="col">{t(lang, "sched.rewards")}</th></tr></thead>
-  <tbody>
-    {rewards.map((r) => (
-      <tr><th scope="row">{placeText(r)}</th><td>{parts(r).join(" · ") || "—"}</td></tr>
-    ))}
-  </tbody>
-</table>
+{part === "rewards" ? (
+  <table class="vw-table vw-table--keep vw-table--tight">
+    <caption class="vw-sr">{t(lang, "sched.rewards")}</caption>
+    <thead><tr><th scope="col">{t(lang, "sched.place")}</th><th scope="col">{t(lang, "sched.rewards")}</th></tr></thead>
+    <tbody>
+      {rewards.map((r) => (
+        <tr><th scope="row" class="rowhead">{placeText(r)}</th><td>{parts(r).join(" · ") || "—"}</td></tr>
+      ))}
+    </tbody>
+  </table>
+) : (
+  <table class="vw-table vw-table--keep vw-table--tight">
+    <caption class="vw-sr">{t(lang, "sched.caption")}</caption>
+    <tbody>
+      {shown.map(([label, value]) => (
+        <tr><th scope="row" class="rowhead">{label}</th><td>{value}</td></tr>
+      ))}
+    </tbody>
+  </table>
+)}
+{part === "when" && <p class="vw-label utc">{zone.note}</p>}
 <style>
   .utc { margin: 6px 0 14px; color: var(--vw-text-muted); }
 </style>

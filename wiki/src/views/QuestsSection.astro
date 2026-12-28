@@ -444,6 +444,7 @@ const minLevel = q ? Math.max(1, q.level - (side ? file.sideLevelSlack : file.le
   .reward { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .reward strong { font: 800 24px/1 var(--vw-font-ui); color: var(--vw-text); }
   .reward .goldv { color: var(--vw-gold-bright); }
+  @media (max-width: 767px) { .rewards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .reward--item, .reward--choice { grid-column: 1 / -1; } }
   .reward--item { flex-direction: row; align-items: center; gap: 12px; }
   .reward--item .iname { font-weight: 800; }
   .reward--item .iname a { color: inherit; }

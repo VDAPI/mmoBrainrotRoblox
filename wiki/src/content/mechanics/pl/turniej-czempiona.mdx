@@ -17,11 +17,11 @@ tags: [Wydarzenia, Arena]
 
 <Pic src="/img/city/arena-1000.webp" alt="Arena, na której toczy się turniej" side />
 
-Turniej odbywa się w każdą sobotę wieczorem czasu polskiego. Zapisy trwają cały tydzień, z każdego serwera: prowadzi je <Npc id="arenamaster" />, a także zakładka „Turniej” okna areny. Przypomnienia przychodzą dzień i godzinę przed startem.
+Zapiszesz się u <Npc id="arenamaster" /> albo w zakładce „Turniej” okna areny. Przypomnienia przychodzą dzień i godzinę przed startem.
 
-W sobotę tuż przed turniejem musisz potwierdzić udział przyciskiem „Jestem”. Bez potwierdzenia nie zagrasz. Kto zapisze się dopiero wtedy, jest potwierdzony od razu. Przedział turnieju to przedział areny według poziomu z chwili zapisu.
+Kto zapisze się dopiero tuż przed startem, jest potwierdzony od razu. Przedział turnieju to przedział areny według poziomu z chwili zapisu.
 
-<EventSchedule event="tourney" />
+<EventSchedule event="tourney" part="when" />
 
 Gdy chętnych w przedziale jest więcej niż miejsc, wchodzą najwyżsi ratingiem, a przy równym ratingu ci, którzy zapisali się wcześniej. Przed startem potwierdzeni dostają zaproszenie: po przyjęciu gra przenosi ich na serwer turnieju z lobby i kilkoma polami walki.
 
@@ -37,7 +37,11 @@ Mecz toczy się jak na arenie: do dwóch wygranych rund, pełne życie i mana na
 
 ## Nagrody i posąg
 
-Nagrody z tabeli wyżej przychodzą pocztą. Przy małej liczbie graczy Smoczej Waluty jest mniej. Czempioni ostatnich tygodni stoją na planszy Sali Sław Turnieju w mieście, obok posągów, a zwycięstwo ogłasza cały świat.
+Nagrody przychodzą pocztą.
+
+<EventSchedule event="tourney" part="rewards" />
+
+Przy małej liczbie graczy Smoczej Waluty jest mniej. Czempioni ostatnich tygodni stoją na planszy Sali Sław Turnieju w mieście, obok posągów, a zwycięstwo ogłasza cały świat.
 
 ## Co dalej
 

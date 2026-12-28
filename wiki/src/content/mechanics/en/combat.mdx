@@ -26,7 +26,7 @@ The server counts everything, in this order:
 7. **Element.** The target's resistance to the attack's element reduces the damage, by at most <Stat path="stats.stats[resFire].cap" format="pct" />.
 8. **PvP.** Damage against a player is much lower (see <Link to="mechanics" id="pvp">PvP</Link>).
 
-Every hit deals at least <Stat path="mechanics.combat.minDamage" /> point of damage.
+Every hit deals at least <Stat path="mechanics.combat.minDamage" /> point of damage. A basic melee attack reaches <Stat path="mechanics.combat.meleeRange" /> studs, a ranged one <Stat path="mechanics.combat.rangedRange" /> studs.
 
 ## Armor
 
@@ -39,10 +39,6 @@ The table shows the share of damage armor stops against an attacker of a given l
 Mage weapons and some skills deal elemental damage. An attack without an element is physical. Each element is blocked by its own resistance.
 
 <ElementList />
-
-## Range
-
-A basic melee attack reaches <Stat path="mechanics.combat.meleeRange" /> studs, a ranged one <Stat path="mechanics.combat.rangedRange" /> studs.
 
 ## Monster ranks
 

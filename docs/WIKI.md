@@ -300,7 +300,7 @@ sama data), spoiler `inert` + `data-pagefind-ignore`. `src/lib/stat.ts` (`resolv
 `PotionTable`, `KeybindTable` (`groups?`, `fixed?`); S43: `CityNpcs`, `CityGallery` (`names?`, `hero?`), `GuildRanksTable`,
 `GuildSkillsTable`, `AuctionTable`, `CosmeticsGrid`, `PassList` (`shop?`), `LevelPath` (`from`, `to`), `UpgradeChances`,
 `MountTable` (S97; `part?`: `levels` | `mounts` | `skins`; artykuł mechaniki `mounts`); S131: `ArenaTable` (`part`:
-`tiers` | `rules` | `tokens` | `shop` | `rewards`), `EventSchedule` (`event`: `bloodMoon` | `tourney`, podpis „czas
+`tiers` | `rules` | `tokens` | `shop` | `rewards`), `EventSchedule` (`event`: `bloodMoon` | `tourney`, `part`: `when` | `points` | `rewards`, podpis „czas
 UTC”), `VipBenefits`, `PremiumItems`, `PassList` (`shop?` z sekcjami `cat`, `packs?`), `TitleTable` (warunki `vip`,
 `timed`, `arenaSeason`). Widoki S43:
 `GuidesSection.astro`, `UpdatesView.astro`, `src/lib/city.ts`. Klasy CSS: `.vw-article*`, `.vw-prose`, `.vw-h3`, `.vw-stat`,

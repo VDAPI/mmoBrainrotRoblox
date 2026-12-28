@@ -24,36 +24,47 @@ const places = (list: Parameters<typeof name>[0][]) => {
 <div class="vw-pitems">
   <section>
     <h3 class="vw-h3">{t(lang, "premiumItems.elixir")}</h3>
+    <p>{t(lang, "premiumItems.elixir.cooldown", { n: n(elixir.cooldown / 60) })}</p>
+    <details>
+    <summary>{t(lang, "premiumItems.rules")}</summary>
     <ul>
-      <li>{t(lang, "premiumItems.elixir.cooldown", { n: n(elixir.cooldown / 60) })}</li>
       <li>{t(lang, "premiumItems.elixir.daily", { n: n(elixir.dailyLimit) })}</li>
       <li>{t(lang, "premiumItems.bound")}</li>
     </ul>
     <p class="blocked"><strong>{t(lang, "premiumItems.blocked")}</strong> {places(elixir.blocked)}.</p>
+    </details>
   </section>
   <section>
     <h3 class="vw-h3">{t(lang, "premiumItems.lure")}</h3>
+    <p>{t(lang, "premiumItems.lure.pull", { n: n(lure.cooldown), r: n(lure.radius) })}</p>
+    <details>
+    <summary>{t(lang, "premiumItems.rules")}</summary>
     <ul>
-      <li>{t(lang, "premiumItems.lure.pull", { n: n(lure.cooldown), r: n(lure.radius) })}</li>
       <li>{t(lang, "premiumItems.lure.max", { n: n(lure.maxPulled) })}</li>
       <li>{t(lang, "premiumItems.lure.gap", { n: n(lure.levelGap) })}</li>
       <li>{t(lang, "premiumItems.lure.only")}</li>
     </ul>
     <p class="blocked"><strong>{t(lang, "premiumItems.blocked")}</strong> {places(lure.blocked)}.</p>
+    </details>
   </section>
   <section>
     <h3 class="vw-h3">{t(lang, "premiumItems.autoPotion")}</h3>
+    <p>{t(lang, "premiumItems.autoPotion.same")}</p>
+    <details>
+    <summary>{t(lang, "premiumItems.rules")}</summary>
     <ul>
-      <li>{t(lang, "premiumItems.autoPotion.same")}</li>
       <li>{t(lang, "premiumItems.autoPotion.thresholds", { min: n(potion.minPct), max: n(potion.maxPct), step: n(potion.step) })}</li>
       <li>{t(lang, "premiumItems.autoPotion.forms")}</li>
     </ul>
     <p class="blocked"><strong>{t(lang, "premiumItems.blocked")}</strong> {places(potion.blocked)}.</p>
+    </details>
   </section>
   <section>
     <h3 class="vw-h3">{t(lang, "premiumItems.autoGrind")}</h3>
+    <p>{t(lang, "premiumItems.autoGrind.walk")}</p>
+    <details>
+    <summary>{t(lang, "premiumItems.rules")}</summary>
     <ul>
-      <li>{t(lang, "premiumItems.autoGrind.walk")}</li>
       <li>{t(lang, "premiumItems.autoGrind.daily", { n: n(grind.dailyHours) })}</li>
       <li>{t(lang, "premiumItems.autoGrind.reward", { exp: n(grind.expPct), gold: n(grind.goldPct) })}</li>
       <li>{t(lang, "premiumItems.autoGrind.gap", { n: n(grind.levelGap) })}</li>
@@ -61,12 +72,18 @@ const places = (list: Parameters<typeof name>[0][]) => {
       <li>{t(lang, "premiumItems.autoGrind.stops")}</li>
     </ul>
     <p class="blocked"><strong>{t(lang, "premiumItems.blocked")}</strong> {places(grind.blocked)}.</p>
+    </details>
   </section>
 </div>
 <style>
-  .vw-pitems { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-  .vw-pitems section { padding: 12px 14px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
+  .vw-pitems { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; gap: 14px; }
+  .vw-pitems section { padding: 12px 14px 4px; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .vw-pitems ul { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; }
-  .vw-pitems h3 { margin: 0 0 8px; }
-  .blocked { margin: 0; color: var(--vw-text-muted); font-size: 15px; }
+  .vw-pitems h3 { margin: 0 0 4px; }
+  .vw-pitems section > p { margin: 0; font-size: 16px; }
+  .vw-pitems summary { min-height: var(--vw-touch); display: flex; align-items: center; cursor: pointer; color: var(--vw-gold); font-weight: 800; font-size: 15px; }
+  .vw-pitems summary::before { content: "▸"; margin-right: 8px; }
+  .vw-pitems details[open] summary::before { content: "▾"; }
+  .blocked { margin: 0 0 8px; color: var(--vw-text-muted); font-size: 15px; }
+  @media (max-width: 767px) { .vw-pitems { gap: 8px; } }
 </style>

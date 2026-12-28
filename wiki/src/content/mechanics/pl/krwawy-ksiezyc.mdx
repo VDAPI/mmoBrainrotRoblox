@@ -17,31 +17,37 @@ tags: [Wydarzenia, PvP]
 
 <Pic src="/img/mobs/werewolf.webp" alt="Wilkołak" side />
 
-Krwawy Księżyc wschodzi o tej samej porze na każdym serwerze. Zapowiada go ogłoszenie, a licznik na ekranie odlicza czas do początku i do końca.
+Zapowiada go ogłoszenie, a licznik na ekranie odlicza czas do początku i do końca.
 
-<EventSchedule event="bloodMoon" />
+<EventSchedule event="bloodMoon" part="when" />
 
 ## Co się dzieje
 
 <Callout kind="warn" title="Cały region to czerwona strefa">
-W czasie Krwawego Księżyca PvP jest włączone dla wszystkich w otwartych regionach, a przełącznik PvP nie działa. Ochrona dużo słabszych graczy i tarcza nowicjusza działają dalej (zobacz <Link to="mechanics" id="pvp">PvP</Link>). Śmierć nie zabiera przedmiotów, ale na mapach wydarzenia nie ma natychmiastowego ani szybszego odrodzenia, ani płatnego, ani darmowego z VIP. Miasto zostaje bezpieczne.
+PvP jest włączone dla wszystkich, a przełącznik nie działa. Ochrona dużo słabszych graczy i tarcza nowicjusza działają dalej (zobacz <Link to="mechanics" id="pvp">PvP</Link>). Miasto, Łąki i wybrzeże zostają bez zmian.
 </Callout>
 
-Trzy otwarte regiony (Bór, Pustkowia i Lodowe Szczyty; Łąki i wybrzeże zostają bez zmian) stają się czerwoną strefą (ich jaskinie są nią zawsze), a niebo nad nimi czerwienieje. Punkty liczą się w regionach i w ich jaskiniach. Zwykła grupa potworów, która odradza się w otwartym regionie, może wrócić jako Elita. Miasto, lochy bossów i serwery areny nie biorą udziału. W trakcie i tuż przed startem nie zaczynają się wydarzenia świata.
-
-Na mapach wydarzenia nie działają wtedy Eliksir Pełni, Płaszcz Przynęty, automatyczne mikstury ani Samodzielne Łowy. Nie przeniesiesz się tam też do znajomego.
+- Grupa potworów, która odradza się w otwartym regionie, może wrócić jako Elita.
+- Śmierć nie zabiera przedmiotów, ale nie ma natychmiastowego odrodzenia, nawet z VIP.
+- Nie działają Eliksir Pełni, Płaszcz Przynęty, automatyczne mikstury ani Samodzielne Łowy. Nie przeniesiesz się też do znajomego.
+- W trakcie i tuż przed startem nie zaczynają się wydarzenia świata.
 
 ## Punkty
 
-Punkty dostajesz za pokonanych graczy i za Elity. Gracz o <Stat path="arena.bloodMoon.points.levelGap" /> i więcej poziomów niżej nie daje punktów, a ten sam gracz liczy się najwyżej <Stat path="arena.bloodMoon.points.sameVictim" /> razy na wydarzenie. Śmierć nie odbiera punktów. Punkty Elity dostaje ten, kto zadał najwięcej obrażeń, razem z drużyną w pobliżu.
+Punkty zdobywasz w regionach i w ich jaskiniach.
 
-## Ranking regionu
+<EventSchedule event="bloodMoon" part="points" />
 
-Każdy region ma własny ranking, liczony tam, gdzie zdobyłeś punkty. Okno wyników otwierasz z menu w trakcie wydarzenia: pokazuje pierwszą dziesiątkę regionu i twoją linię. Bez dostępu do wspólnych usług Roblox ranking obejmuje tylko twój serwer i okno to mówi. Przy równej liczbie punktów wyżej stoi ten, kto zdobył je wcześniej.
+- Gracz o <Stat path="arena.bloodMoon.points.levelGap" /> i więcej poziomów niżej nie daje punktów. Ten sam gracz liczy się najwyżej <Stat path="arena.bloodMoon.points.sameVictim" /> razy.
+- Punkty Elity dostaje ten, kto zadał najwięcej obrażeń, razem z drużyną w pobliżu.
 
 ## Nagrody
 
-Nagrody przychodzą pocztą po końcu wydarzenia, raz na wydarzenie. Progi pokazuje tabela na górze strony. Zwycięzcę regionu ogłasza cały świat.
+Każdy region ma własny ranking. Przy równej liczbie punktów wyżej stoi ten, kto zdobył je wcześniej. Nagrody przychodzą pocztą po końcu.
+
+<EventSchedule event="bloodMoon" part="rewards" />
+
+Wyniki pokazuje okno z menu: pierwszą dziesiątkę regionu i twoją linię.
 
 ## Co dalej
 
