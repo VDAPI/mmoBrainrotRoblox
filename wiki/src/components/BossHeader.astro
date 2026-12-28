@@ -108,7 +108,7 @@ function mechanics(phase: number): Mech[] {
       {world ? <span class="vw-rank vw-rank--boss">{t(lang, "worldboss.rank")}</span> : <RankBadge rank="boss" lang={lang} />}
       <span class="vw-rank">{t(lang, "level", { level: boss.level })}</span>
       <ElementBadge element={bossElement(boss)} damageKind={boss.damageKind} lang={lang} />
-      <ZoneBadge zone={dungeon?.zone ?? "red"} lang={lang} />
+      {"pvpSafe" in boss && boss.pvpSafe ? <span class="vw-zone vw-zone--green">{t(lang, "worldboss.noPvp")}</span> : <ZoneBadge zone={dungeon?.zone ?? "red"} lang={lang} />}
     </div>
     <Heading class="name">{name(boss.name, lang)}</Heading>
     <div class="hp">
@@ -205,6 +205,13 @@ function mechanics(phase: number): Mech[] {
   .mech { flex: 1 1 320px; display: flex; gap: 14px; align-items: flex-start; padding: 14px; background: var(--vw-panel-raised); border: 1px solid var(--vw-border); --c: #E8763A; }
   .type-summon { --c: #A88BE8; } .type-zone { --c: #E8665A; } .type-buff { --c: #E0C23B; } .type-leap { --c: #E8763A; }
   .type-kill { --c: var(--vw-zone-red-text); border: 3px double var(--vw-zone-red); }
+  /* the same in every phase: one slim line under the attacks */
+  @media (min-width: 768px) {
+    .type-kill { flex-basis: 100%; align-items: center; padding: 8px 14px; }
+    .type-kill .mark-icon { width: 32px; height: 32px; font-size: 18px; }
+    .type-kill > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+    .type-kill .mtext { margin: 0; }
+  }
   .type { display: block; font: 800 12px/1.4 var(--vw-font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
   .when { letter-spacing: .02em; text-transform: none; font-size: 13px; color: var(--vw-text-muted); }
   /* S44: data colours are tuned for the dark UI; in the light theme the text is dark and the colour stays on the frame */

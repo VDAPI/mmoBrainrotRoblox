@@ -60,12 +60,12 @@ const pity = boss
   ? (["legendary", "mythic"] as const).map((k) => ({ key: k, line: boss.personal[k], rarity: k === "legendary" ? "legendary" : "mythic" }))
   : [];
 /** The kinds a boss calls, each once with its levels (the same helpers come in two phases). */
-const helpers = (list: { monster: string; level: number; count: number; variant?: string; name?: Name }[]) =>
+const helpers = (list: { monster: string; level: number; count: number; byParty?: number[]; variant?: string; name?: Name }[]) =>
   [...new Set(list.map((s) => s.monster))].map((monster) => {
     const calls = list.filter((s) => s.monster === monster);
     const lv = calls.map(summonLevel);
-    const same = calls.every((s) => s.count === calls[0].count);
-    return { monster, levels: [Math.min(...lv), Math.max(...lv)] as [number, number], variant: calls[0].variant as MonsterRank | undefined, title: calls[0].name && name(calls[0].name, lang), count: same ? calls[0].count : undefined };
+    const counts = calls.flatMap((s) => [s.count, ...(s.byParty ?? [])]); // fewer come for a small party
+    return { monster, levels: [Math.min(...lv), Math.max(...lv)] as [number, number], variant: calls[0].variant as MonsterRank | undefined, title: calls[0].name && name(calls[0].name, lang), count: range(Math.min(...counts), Math.max(...counts)) };
   });
 // WIKI-3: the world boss page
 const wbMap = wb ? getMap(wb.map) : undefined;
@@ -307,6 +307,10 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
             <div class="named">
               {boss.loot.named.map((itemId) => <ItemTile id={itemId} lang={lang} />)}
             </div>
+            <h3 class="vw-h3 legends-title">{t(lang, "bossItems.legends")}</h3>
+            <div class="named">
+              {boss.loot.legends.map((itemId) => <ItemTile id={itemId} lang={lang} />)}
+            </div>
           </section>
 
           <section>
@@ -340,9 +344,14 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
               <div><dt>{t(lang, "boss.party")}</dt><dd>{t(lang, "boss.partyText", { range: formatNumber(file.entryRange, lang) })}</dd></div>
               <div><dt>{t(lang, "boss.still")}</dt><dd>{t(lang, "boss.stillText", { seconds: formatNumber(file.still.seconds, lang), radius: formatNumber(file.still.radius, lang) })}</dd></div>
               <div><dt>{t(lang, "boss.fury")}</dt><dd>{t(lang, "boss.furyText", { time: formatDuration(boss.enrageAfter + file.fury.after, lang), every: formatNumber(file.fury.every, lang), pct: Math.round(file.fury.pct * 100), grow: Math.round(file.fury.grow * 100) })}</dd></div>
-              <div><dt>{t(lang, "boss.countdown")}</dt><dd>{t(lang, "boss.countdownText", { n: file.countdown })}</dd></div>
-              <div><dt>{t(lang, "boss.release")}</dt><dd>{t(lang, "boss.releaseText", { n: file.releaseAfter })}</dd></div>
             </dl>
+            <details class="rulesmore">
+              <summary>{t(lang, "boss.more")}</summary>
+              <dl>
+                <div><dt>{t(lang, "boss.countdown")}</dt><dd>{t(lang, "boss.countdownText", { n: file.countdown })}</dd></div>
+                <div><dt>{t(lang, "boss.release")}</dt><dd>{t(lang, "boss.releaseText", { n: file.releaseAfter })}</dd></div>
+              </dl>
+            </details>
             {cave && gate && <MiniMap map={cave.id} lang={lang} size="md" highlight={{ portals: [gate.id] }} />}
           </section>
           {boss.summons.length > 0 && (
@@ -404,6 +413,11 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
   .side { display: flex; flex-direction: column; gap: 28px; }
   .side h2 { margin: 0 0 10px; }
   .rules dl { margin: 0 0 12px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); display: flex; flex-direction: column; gap: 10px; }
+  .legends-title { margin: 20px 0 10px; }
+  .rulesmore { margin: 0 0 12px; }
+  .rulesmore summary { display: flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--vw-gold); cursor: pointer; }
+  .rulesmore summary::before { content: "▸"; margin-right: 6px; }
+  .rulesmore[open] summary::before { content: "▾"; }
   .rules dt { font-size: 13px; color: var(--vw-text-muted); }
   .rules .sub { display: block; font-size: 14px; font-weight: 500; color: var(--vw-text-muted); }
   .rules dd { margin: 2px 0 0; font-weight: 700; }

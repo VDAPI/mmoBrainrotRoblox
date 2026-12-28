@@ -327,7 +327,7 @@
   .count { padding: 2px 5px; font-size: 12px; background: var(--vw-panel-raised); color: var(--vw-text-muted); }
   .tabs button[aria-selected="true"] .count { background: var(--vw-gold-bright); color: var(--vw-text-on-gold); }
   /* S44: results load after the page; the reserved height keeps the footer from jumping (CLS) */
-  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 48px; margin-top: 24px; min-height: 100vh; }
+  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 48px; margin-top: 24px; min-height: calc(100vh - 230px); }
   .layout.wide { grid-template-columns: minmax(0, 1fr); }
   .summary { margin: 0 0 8px; font-size: 15px; color: var(--vw-text-muted); }
   .list { list-style: none; margin: 0; padding: 0; }

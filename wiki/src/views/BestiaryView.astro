@@ -308,6 +308,15 @@ const placeText = (e: (typeof entries)[number]) => e.placeList[0]?.name ?? "";
     .count { font-size: 15px; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .searchbox input { height: 50px; }
+    /* search and sorting share a line, so the first cards come sooner */
+    .layout { flex-flow: row wrap; gap: 8px; }
+    .layout > *, .results > * { width: 100%; }
+    .toolbar > .searchbox { flex: 1 1 0; width: auto; }
+    .toolbar > .tools { order: -2; width: auto; }
+    .toolbar > .tools:has(.mobile-clear:not([hidden])) { order: 0; width: 100%; }
+    .sort { padding: 0 4px; }
+    .filters { gap: 8px; }
+    .regions, .chips { padding-bottom: 0; scrollbar-width: none; }
     .foot { flex-direction: column; align-items: stretch; }
     .foot p, .vw-pager { display: none; }
   }

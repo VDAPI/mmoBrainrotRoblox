@@ -33,6 +33,7 @@
   let selected = $state<string | null>(null); // svg element id (area-…, node-…)
   let layersOpen = $state(true); // desktop: the lists of layers and signs can be folded to see more of the map
   let legendOpen = $state(true);
+  let gatherKey = $state(false); // opened by an ore or herb link: the legend is a short key of those signs, on phones too
   let gatherKind = $state<string | null>(null); // the one ore or herb a link points at: the others are dimmed
   let layersOn = $state<Set<Layer>>(new Set(DEFAULT_ON));
   let counts = $state<Record<string, number>>({});
@@ -386,11 +387,18 @@
     const sizes: Record<string, { x: number; z: number }> = {};
     for (const [id, m] of Object.entries(data.maps)) if (m.svg) sizes[id] = { x: m.size[0], z: m.size[1] };
     const link = parse(search, sizes);
-    if (link.l) layersOn = new Set([...layersOn, link.l]);
+    if (link.l) {
+      layersOn = new Set([...layersOn, link.l]);
+      legendOpen = gatherKey = true;
+    }
     gatherKind = link.n ?? null;
     const m = link.m ?? null;
     if (m) await loadSvg(m).catch(() => undefined);
     await openMap(m, { select: resolveSelection(m, link.a), x: link.x, z: link.z, s: link.s, push });
+    if (link.l && mobile) {
+      await tick();
+      document.querySelector(".mobile .layer:last-child")?.scrollIntoView({ inline: "end", block: "nearest" });
+    }
   }
 
   // ---- search ---------------------------------------------------------------------------------------------------
@@ -628,6 +636,9 @@
     <button type="button" class="fit" aria-label={L("map.fit")} onclick={() => fit()}>⤢</button>
   </div>
 
+  {#snippet gatherSigns()}
+    {#if layersOn.has("gather")}{#each GATHER.filter((g) => drawn[g[0]]) as [family, sign, color] (family)}<li><span class={sign} style={`--c:${color}`}></span>{L(`map.legend.${family}`)}</li>{/each}{/if}
+  {/snippet}
   {#snippet signs()}
     <ul>
       {#if mapId === null}
@@ -650,15 +661,15 @@
         {#if drawn.elite}<li><span class="dia" style="--c:#e8c25a"></span>{L("map.legend.near").replace("{sign}", rankOf("elite"))}</li>{/if}
         {#if drawn.elite2}<li><span class="dia" style="--c:#ff9f1c"></span>{rankOf("elite2")}</li>{/if}
         {#if layersOn.has("quests")}<li><span class="sq ring" style="--c:#5fcf6b"></span>{L("map.legend.quest")}</li>{/if}
-        {#if layersOn.has("gather")}{#each GATHER.filter((g) => drawn[g[0]]) as [family, sign, color] (family)}<li><span class={sign} style={`--c:${color}`}></span>{L(`map.legend.${family}`)}</li>{/each}{/if}
+        {@render gatherSigns()}
       {/if}
     </ul>
   {/snippet}
 
-  {#if !mobile}
-    <details class="legend" bind:open={legendOpen}>
+  {#if !mobile || (gatherKey && layersOn.has("gather"))}
+    <details class="legend" class:key={gatherKey} bind:open={legendOpen} ontoggle={() => !legendOpen && (gatherKey = false)}>
       <summary class="vw-label">{L("map.legend")}</summary>
-      {@render signs()}
+      {#if gatherKey}<ul>{@render gatherSigns()}</ul>{:else}{@render signs()}{/if}
     </details>
   {/if}
 
@@ -919,6 +930,7 @@
   .mobile .layer .box, .mobile .layer .count { display: none; }
   .mobile .layer[aria-pressed="true"] { border-color: var(--vw-gold); }
   .chip { display: inline-flex; align-items: center; color: var(--vw-text); cursor: pointer; font-size: 20px; min-width: 44px; justify-content: center; }
+  .mobile .legend { left: 10px; right: auto; bottom: 56px; }
   .mobile .zoom { right: 10px; top: 60px; bottom: auto; }
   .mobile .zoom button { width: 44px; height: 44px; }
   .mobile .back { left: 10px; top: 60px; }

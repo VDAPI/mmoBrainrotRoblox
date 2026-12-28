@@ -21,7 +21,7 @@ interface Props {
   level?: number;
   levels?: [number, number]; // a range instead of `level` (a boss calls the same helpers at two levels)
   title?: string; // the name a boss gives its helper
-  count?: number; // how many of them come
+  count?: string; // how many of them come ("2", "4–8")
   lang: Lang;
   href?: string | null;
   eager?: boolean;
