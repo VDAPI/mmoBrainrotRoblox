@@ -316,7 +316,6 @@ export interface BonusesFile {
   frequency: Record<string, Record<string, Record<string, Record<string, number>>>>;
   params: Record<string, BonusParam>;
   pools: Record<string, string[]>;
-  rolls: number;
 }
 
 export interface Boss {

@@ -26,20 +26,22 @@ const describe = (c: Cosmetic): string => {
 const ORDER = ["boss", "quest", "shop", "free"];
 const place = (c: Cosmetic) => ORDER.indexOf(source.get(c.id)?.source ?? "shop");
 const classes = [...load("classes").classes].sort((a, b) => a.order - b.order);
+// the clothes every character of the class starts in: not in the wardrobe list, but the first of its looks
+const garbs = new Map(load("classlooks").classes.map((l) => [l.class as string, { title: name(l.name, lang), pic: uiIcon("look", l.class) }]));
 const kinds = file.kinds
   .map((k) => {
     const list = file.cosmetics.filter((c) => c.kind === k.id);
     const groups = list.some((c) => c.class)
       ? [
-          ...classes.map((c) => ({ title: name(c.name, lang) as string | null, list: list.filter((x) => x.class === c.id).sort((a, b) => place(a) - place(b)) })),
-          { title: t(lang, "cos.anyClass"), list: list.filter((x) => !x.class) },
+          ...classes.map((c) => ({ title: name(c.name, lang) as string | null, garb: garbs.get(c.id), list: list.filter((x) => x.class === c.id).sort((a, b) => place(a) - place(b)) })),
+          { title: t(lang, "cos.anyClass"), garb: undefined, list: list.filter((x) => !x.class) },
         ].filter((g) => g.list.length > 0)
-      : [{ title: null, list }];
-    return { id: `cos-${k.id}`, title: name(k.name, lang) || k.id, note: t(lang, `cos.kind.${k.id}` as Key), list, groups };
+      : [{ title: null, garb: undefined, list }];
+    return { id: `cos-${k.id}`, title: name(k.name, lang) || k.id, note: t(lang, `cos.kind.${k.id}` as Key), count: list.length + groups.filter((g) => g.garb).length, list, groups };
   })
   .filter((k) => k.list.length > 0);
 ---
-<PageTabs group="cos" label={t(lang, "cos.tabs")} items={kinds.map((k) => ({ id: k.id, label: k.title, count: k.list.length }))} />
+<PageTabs group="cos" label={t(lang, "cos.tabs")} items={kinds.map((k) => ({ id: k.id, label: k.title, count: k.count }))} />
 {kinds.map((k) => (
   <section class="vw-cos" id={k.id} data-page-panel="cos">
     <h3 class="vw-h3">{k.title}</h3>
@@ -47,6 +49,13 @@ const kinds = file.kinds
     {k.groups.map((g, i) => {
       const cards = (
         <ul>
+          {g.garb && (
+            <li>
+              {g.garb.pic && <img class="pic" src={`${g.garb.pic}-128.webp`} alt="" width="128" height="128" loading="lazy" decoding="async" />}
+              <strong>{g.garb.title}</strong>
+              <span class="txt">{t(lang, "cos.classlook.default")}</span>
+            </li>
+          )}
           {g.list.map((c) => {
             const icon = uiIcon("cosmetic", c.id);
             const text = describe(c);
@@ -68,7 +77,7 @@ const kinds = file.kinds
           })}
         </ul>
       );
-      return g.title === null ? cards : <details open={i === 0}><summary>{g.title} <small>{g.list.length}</small></summary>{cards}</details>;
+      return g.title === null ? cards : <details open={i === 0}><summary>{g.title} <small>{g.list.length + (g.garb ? 1 : 0)}</small></summary>{cards}</details>;
     })}
   </section>
 ))}

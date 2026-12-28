@@ -242,7 +242,7 @@
                   <a href={withR(e.row, r)} style={`color: var(--vw-r-${r}-text)`} onfocus={() => { if (!inline) select(e.row, r); }} onclick={(ev) => { if (!inline && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); select(e.row, r); } }}>{e.row.name}</a>
                   {#if e.row.category === "equipment"}<span class="cls">{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}</span>{/if}
                 </td>
-                <td class="type">{#if e.row.category !== "equipment" && twins.has(e.row.name)}<span class="twin">{rarityName(r)}</span> · {/if}{e.row.type}{#if e.row.trait}&nbsp;<span class="trait">· {e.row.trait}</span>{/if}</td>
+                <td class="type">{#if e.row.category !== "equipment" && twins.has(e.row.name)}<span class="twin">{rarityName(r)}</span>&nbsp;·&nbsp;{/if}{e.row.type}{#if e.row.trait}&nbsp;<span class="trait">· {e.row.trait}</span>{/if}{#if e.row.category === "equipment" || e.row.level > 1}<span class="meta">{labels.lv.replace("{level}", String(e.row.level))}{#if e.row.category === "equipment"}&nbsp;·&nbsp;{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}{/if}</span>{/if}</td>
                 <td class="lvcell">
                   {#if e.group.tiers.length > 1}
                     <span class="stepper">
@@ -330,6 +330,7 @@
   .stepper button { width: 30px; height: 30px; background: var(--vw-panel-raised); border: 1px solid var(--vw-border); color: var(--vw-gold-bright); font: 800 16px/1 var(--vw-font-ui); cursor: pointer; }
   .stepper button:disabled { opacity: .35; cursor: default; }
   .stepper span { min-width: 30px; text-align: center; }
+  .meta { display: none; }
   .r { text-align: right; }
   .stat { font-weight: 800; font-variant-numeric: tabular-nums; }
   .stat small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; color: var(--vw-text-muted); }
@@ -368,6 +369,7 @@
     .items td.icon { grid-row: 1 / 3; }
     .items td.type { grid-column: 2; grid-row: 2; font-size: 13px; color: var(--vw-text-muted); }
     .items td.lvcell { display: none; }
+    .meta { display: block; margin-top: 3px; color: var(--vw-text-soft); font-weight: 700; }
     .items td.stat { grid-column: 3; grid-row: 1 / 3; }
     .items td.name .cls { display: none; }
     .items tr.tiprow { display: block; padding: 0; background: none; border: 0; }

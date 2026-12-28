@@ -9420,3 +9420,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   są kartami `.vw-dcards`; lista aktualizacji pokazuje 5 najnowszych, reszta jest w „Starsze aktualizacje”; `calendar.json` podaje mikstury i esencje jako `[min, max]`.
 - WIKI (2026-12-28, runda 5, potwory i świat): ikony przedmiotów zadań idą z atlasu gry (`itemIcon` w `quests.json`); legenda i warstwy mapy
   biorą wpisy ze znaków narysowanych w SVG, nazwy obszarów omijają znaki (`wiki/src/scripts/maplabels.ts`); na telefonie podgląd łupu otwiera się pod klikniętym wierszem.
+- WIKI (2026-12-28, runda 5, przedmioty i klasy): szansa na linię bonusu jest liczona dokładnie (`ItemRoll.inclusion`), nie z prób;
+  przełącznik rzadkości stoi w telefonie nad kartą przedmiotu (`ItemSwitch`), przepis i rozbicie pod kartą (`ItemCrafting`).

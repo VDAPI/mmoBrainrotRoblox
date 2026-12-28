@@ -1,0 +1,109 @@
+---
+// Item page: the recipe and the dismantling of every rarity (ItemTooltipLive shows the blocks of the chosen one) and
+// what the item is used for.
+import ItemIcon from "./ItemIcon.svelte";
+import SectionTitle from "./SectionTitle.astro";
+import { href, type Lang } from "../i18n/routes";
+import { getItem, load, rarities } from "../lib/data";
+import { formatNumber } from "../lib/format";
+import { name, t } from "../lib/i18n";
+import { craftRecipe, itemDetail, materialRef } from "../lib/items";
+import { usedInAlchemy } from "../lib/itemsources";
+import { sectionHref } from "../lib/sections";
+
+interface Props {
+  lang: Lang;
+  id: string;
+  /** the rarity the page opens on */
+  rarity: string;
+}
+const { lang, id, rarity } = Astro.props;
+const item = getItem(id)!;
+const d = itemDetail(id)!;
+const recipeOf = new Map(item.sources.crafting.map((c) => craftRecipe(c.recipe)).filter((r) => r !== undefined).map((r) => [r.rarity, r]));
+const dismantleOf = d.equipment ? load("crafting").dismantle : {};
+const recipe = recipeOf.size > 0;
+const dismantle = d.rarities.some((r) => dismantleOf[r.key]);
+const alchemy = usedInAlchemy(item);
+const usedUpgrade = item.usedFor?.upgrade ?? [];
+const usedCrafting = item.usedFor?.crafting ?? 0;
+const rarityText = (key: string) => name(rarities().find((r) => r.key === key)?.name, lang);
+// results of one name (blessings of one line) share a row: a link per rarity
+const alchemyResults = [...Map.groupBy(alchemy, (a) => name(getItem(a.result)?.name, lang))].map(([title, list]) => ({
+  title,
+  icon: materialRef(list[0].result),
+  links: list.map((a) => ({ text: list.length > 1 ? rarityText(materialRef(a.result).rarity ?? "common") : title, href: sectionHref(lang, "items", a.result) })),
+}));
+const ref = (rid: string) => materialRef(rid);
+---
+<section>
+  <SectionTitle>{t(lang, d.equipment ? "item.craft" : "item.usedFor")}</SectionTitle>
+  {(recipe || dismantle) && d.rarities.map(({ key, name: rarityName }) => {
+    const own = recipeOf.get(key);
+    const parts = dismantleOf[key];
+    return (
+      <div data-for-rarity={key} hidden={key !== rarity}>
+        {recipe && (
+          <div class="box">
+            <h3 class="vw-label">{t(lang, "item.craft.recipe")} ({name(rarityName, lang)})</h3>
+            {own ? (
+              <p class="mats">
+                <span class="gold">{formatNumber(own.gold, lang)} {t(lang, "item.gold")}</span>
+                {own.materials.map((mm) => {
+                  const r = ref(mm.id);
+                  const h = sectionHref(lang, "items", mm.id);
+                  return <span class="mat"><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{h ? <a href={h}>{name(r.name, lang)}</a> : name(r.name, lang)} ×{mm.n}</span>;
+                })}
+              </p>
+            ) : <p class="muted none">{t(lang, "item.craft.none")}</p>}
+            {own && d.elements && <p class="note">{t(lang, "item.craft.elements")}</p>}
+          </div>
+        )}
+        {parts && (
+          <div class="box">
+            <h3 class="vw-label">{t(lang, "item.craft.dismantle", { rarity: name(rarityName, lang) })}</h3>
+            <p class="mats">
+              {parts.map((x) => {
+                const r = ref(x.id);
+                return <span class="mat"><ItemIcon glyph={r.glyph} color={r.color} rarity={r.rarity} size={28} src={r.icon} />{sectionHref(lang, "items", x.id) ? <a href={sectionHref(lang, "items", x.id)!}>{name(r.name, lang)}</a> : name(r.name, lang)} {x.min === x.max ? x.min : `${x.min}–${x.max}`}</span>;
+              })}
+            </p>
+            <p class="note">{t(lang, "item.craft.refund")}</p>
+          </div>
+        )}
+      </div>
+    );
+  })}
+  {(alchemy.length > 0 || usedUpgrade.length > 0 || usedCrafting > 0) && (
+    <div class="box">
+      {d.equipment && <h3 class="vw-label">{t(lang, "item.usedFor")}</h3>}
+      <ul class="used">
+        {alchemyResults.map((a) => (
+          <li>
+            <ItemIcon glyph={a.icon.glyph} color={a.icon.color} rarity={a.icon.rarity} size={28} src={a.icon.icon} />
+            <span>
+              {a.links.length > 1 && `${a.title}: `}
+              {a.links.map((l, i) => <>{i > 0 && ", "}{l.href ? <a href={l.href}>{l.text}</a> : l.text}</>)}
+              {" "}<span class="muted">({t(lang, "item.src.alchemy")})</span>
+            </span>
+          </li>
+        ))}
+        {usedUpgrade.length > 0 && <li>{t(lang, "item.usedUpgrade", { levels: usedUpgrade.map((u) => `+${u}`).join(", ") })}</li>}
+        {usedCrafting > 0 && <li><a href={href(lang, "crafting")}>{t(lang, "item.usedCrafting", { n: usedCrafting })}</a></li>}
+      </ul>
+    </div>
+  )}
+</section>
+
+<style>
+  .none { margin: 0; }
+  .note { margin: 8px 0 0; font-size: 14px; color: var(--vw-text-muted); }
+  .box { padding: 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); margin-bottom: 12px; }
+  .box h3 { margin: 0 0 10px; }
+  .mats { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 0; }
+  .mat { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+  .gold { color: var(--vw-gold-bright); font-weight: 800; }
+  .used { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .used li { display: flex; align-items: center; gap: 8px; }
+  .muted { color: var(--vw-text-muted); }
+</style>

@@ -229,7 +229,7 @@ export function plannerPath(p: SkillPath, lang: Lang): PlannerPath {
       id: b.id,
       name: name(b.name, lang),
       desc: name(b.desc, lang),
-      glyph: b.glyph,
+      glyph: signOf(b.id, b.glyph),
       weapon: b.weaponLabel ? name(b.weaponLabel, lang) : null,
     })),
     rows: p.rows.map((row) => ({
@@ -265,12 +265,16 @@ export function plannerPath(p: SkillPath, lang: Lang): PlannerPath {
   };
 }
 
+// signs the page draws in place of the game's: a hairline arrow for two-handed weapons, one sign for both Hunter branches
+const SIGNS: Record<string, string> = { twohand: "†", kingslayer: "♛" };
+const signOf = (id: string, glyph: string) => SIGNS[id] ?? glyph;
+
 export function plannerPools(classId: string, lang: Lang): PlannerPool[] {
   return poolsOf(classId).map((p) => ({
     id: p.id,
     skills: [...p.skills],
     name: name(p.name, lang),
-    glyph: p.glyph,
+    glyph: signOf(p.id, p.glyph),
     weapons: p.weapons.map((w) => baseName(w, lang)),
     element: elementName(p.element, lang),
     identity: t(lang, `class.pool.${p.id}` as Key),
@@ -394,7 +398,7 @@ export function skillGroups(c: ClassInfo, lang: Lang): SkillGroup[] {
     groups.push({
       id: p.id,
       title: name(p.name, lang),
-      glyph: p.glyph,
+      glyph: signOf(p.id, p.glyph),
       identity: t(lang, `class.pool.${p.id}` as Key),
       weapons: [p.weapons.map((w) => baseName(w, lang)).join(", "), element].filter(Boolean).join(" · "),
       rows: take(p.skills, (s) => s.pool === p.id),
