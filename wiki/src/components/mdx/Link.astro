@@ -1,8 +1,10 @@
 ---
 // <Link to="upgrading" id?>text</Link>: link to a wiki section, an entity of it, or an article key of mechanics /
-// guides (to="mechanics" id="death"); a target that does not exist yet shows the text with "Soon".
+// guides (to="mechanics" id="death"); a target that does not exist yet shows the text with "Soon". An article link
+// without text (<Link to="guides" id="leveling-1-30" />) shows the article's own title.
 import SoonLink from "../SoonLink.astro";
 import { ROUTES, type Lang, type RouteKey } from "../../i18n/routes";
+import { contentEntry } from "../../lib/content";
 import { guideHref, mechanicsHref } from "../../lib/links";
 import { sectionHref } from "../../lib/sections";
 interface Props {
@@ -18,6 +20,8 @@ let link: string | null;
 if (key === "mechanics" && id) link = mechanicsHref(lang, id);
 else if (key === "guides" && id) link = guideHref(lang, id);
 else link = id ? sectionHref(lang, key, id) : sectionHref(lang, key);
+const title = (key === "mechanics" || key === "guides") && id ? contentEntry(key, lang, id)?.title : undefined;
+if (!Astro.slots.has("default") && !title) throw new Error(`<Link to="${to}">: no text and no article title`);
 if (link && hash) link = `${link}#${hash}`;
 ---
-<SoonLink href={link} lang={lang}><slot /></SoonLink>
+<SoonLink href={link} lang={lang}><slot>{title}</slot></SoonLink>

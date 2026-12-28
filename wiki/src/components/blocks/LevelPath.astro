@@ -59,7 +59,7 @@ const range = (a: number, b: number) => (a === b ? t(lang, "level", { level: a }
   .lv { font-weight: 800; color: var(--vw-gold-bright); }
   .body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .meta, .qs { font-size: 14px; color: var(--vw-text-muted); }
-  .prof { color: color-mix(in srgb, var(--pc) 45%, var(--vw-text)); font-weight: 700; }
+  .prof { white-space: nowrap; color: color-mix(in srgb, var(--pc) 45%, var(--vw-text)); font-weight: 700; }
   .mobs { display: flex; gap: 6px; }
   .mobs img { display: block; width: 48px; height: 48px; object-fit: cover; background: #14161b; border: 1px solid var(--vw-border); }
   @media (max-width: 767px) { .vw-path li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .body { grid-column: 1; } .mobs { grid-column: 2; grid-row: 1 / 3; align-self: start; } }

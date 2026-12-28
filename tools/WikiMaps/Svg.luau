@@ -175,6 +175,27 @@ function Svg.marker(opts: {
 	return Svg.group(a, { Svg.group({ { "class", "k" } }, inner) })
 end
 
+local KIND_COLORS = {
+	{ "vein_copper", "#EE7B3C" },
+	{ "vein_iron", "#A8452F" },
+	{ "vein_silver", "#E4E9F0" },
+	{ "vein_mithril", "#4FD8E0" },
+	{ "vein_adamantite", "#C98CF5" },
+	{ "bush_meadowsweet", "#C6EB4E" },
+	{ "bush_moonpetal", "#3FD6A0" },
+	{ "bush_nightshade", "#E067D2" },
+	{ "bush_firebloom", "#FF6A4D" },
+	{ "bush_frostleaf", "#6FCF5A" },
+}
+
+function Svg.kindColors(): string
+	local out = {}
+	for _, pair in KIND_COLORS do
+		table.insert(out, `.m-{pair[1]}\{stroke:{pair[2]};fill:{pair[2]}}`)
+	end
+	return table.concat(out)
+end
+
 -- Shared style: colours through the wiki tokens (tokens.data.css / map.css) with the game's colours as fallbacks,
 -- so a file opened on its own looks right too. English labels hidden unless the page is English.
 function Svg.style(k: number): string
@@ -194,6 +215,8 @@ function Svg.style(k: number): string
 		".m-room{fill:none;stroke:rgba(240,236,226,.25);stroke-width:1px;vector-effect:non-scaling-stroke}",
 		".m-gather{fill:none;stroke-width:1px;vector-effect:non-scaling-stroke;stroke-dasharray:3 5;opacity:.7}",
 		".m-vein{stroke:#C98CF5;fill:#C98CF5}.m-bush{stroke:#6FCF5A;fill:#6FCF5A}.m-fishing{stroke:#5AA8E8;fill:#5AA8E8}",
+		-- one colour an ore and a herb (none like the gold of the characters); the legend of the map reads them from here
+		Svg.kindColors(),
 		".m-gather-rect{fill-opacity:.06}",
 		`.m-gather-pt\{stroke-linecap:round;stroke-width:calc(var(--k,{Svg.f(k)})*8px)}.m-gather-pt.m-vein,.m-gather-rim.m-vein\{stroke-linecap:square}`,
 		`.m-gather-rim\{stroke:#101216;stroke-linecap:round;stroke-width:calc(var(--k,{Svg.f(k)})*11.5px)}`,

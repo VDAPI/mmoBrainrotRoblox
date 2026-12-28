@@ -22,8 +22,8 @@
   const LAYERS: Layer[] = ["zones", "bosses", "portals", "quests", "npcs", "gather"];
   const DEFAULT_ON: Layer[] = ["zones", "bosses", "portals", "npcs"];
   const LAYER_COLOR: Record<Layer, string> = { zones: "var(--vw-zone-red)", bosses: "#e0503f", portals: "#4a8be8", quests: "#5fcf6b", npcs: "#e8c25a", gather: "#6fcf5a" };
-  // the three signs of the gathering layer (tools/WikiMaps/Svg.luau)
-  const GATHER = [["vein", "sq", "#c98cf5"], ["bush", "dot", "#6fcf5a"], ["fishing", "dot", "#5aa8e8"]];
+  // the signs of the gathering layer, in the order of the legend; their colours come from the map (tools/WikiMaps/Svg.luau)
+  const GATHER = [["vein", "sq"], ["bush", "dot"], ["fishing", "dot"]];
   // the sign of a layer = its shape on the map
   const LAYER_SIGN: Record<Layer, string> = { zones: "dia", bosses: "dia skull", portals: "sq", quests: "sq ring", npcs: "dot", gather: "dot" };
   const KIND_RANK: Record<string, number> = { npc: 1, map: 2, cave: 3, area: 4, lair: 5, boss: 5, monster: 6, node: 7 };
@@ -241,8 +241,8 @@
     if (!svg) return;
     const n = (sel: string) => svg.querySelectorAll(sel).length;
     drawn = Object.fromEntries(["boss", "dungeon", "group", "elite", "elite2"].map((k) => [k, n(`.m-${k}`) > 0]));
-    const kinds = new Set([...svg.querySelectorAll<SVGElement>("#layer-gather [data-kind]")].map((e) => e.dataset.kind!));
-    gatherKinds = GATHER.flatMap(([family, sign, color]) => [...kinds].filter((k) => k.startsWith(`${family}_`)).map((k): [string, string, string] => [k, sign, color]));
+    const kinds = new Map([...svg.querySelectorAll<SVGElement>("#layer-gather [data-n]")].map((e) => [e.dataset.kind!, getComputedStyle(e).stroke]));
+    gatherKinds = GATHER.flatMap(([family, sign]) => [...kinds].filter(([k]) => k.startsWith(`${family}_`)).map(([k, color]): [string, string, string] => [k, sign, color]));
     passages = n(".m-portal, .m-gate, .m-pass") > 0 ? "portal" : n(".m-exit") > 0 ? "exit" : null;
     counts = {
       zones: n(".m-glow-red"),
@@ -646,6 +646,7 @@
   </div>
 
   {#snippet gatherSigns()}
+    {#if layersOn.has("gather") && gatherKinds.length > 1}<li class="tip">{L("map.legend.pick")}</li>{/if}
     {#if layersOn.has("gather")}{#each gatherKinds as [id, sign, color] (id)}<li><button type="button" class="kind" aria-pressed={gatherKind === id} onclick={() => pickKind(id)}><span class={sign} style={`--c:${color}`}></span>{data?.gather[id] ?? id}</button></li>{/each}{/if}
   {/snippet}
   {#snippet signs()}
@@ -865,6 +866,7 @@
   .legend { position: absolute; right: 90px; bottom: 24px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); pointer-events: none; }
   .legend summary { cursor: pointer; pointer-events: auto; }
   .legend[open] summary { margin: 0 0 8px; }
+  .tip { font-size: 13px; color: var(--vw-text-muted); }
   .kind { display: flex; align-items: center; gap: 10px; min-height: 28px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; pointer-events: auto; }
   .kind > span { flex: none; }
   .kind:hover, .kind[aria-pressed="true"] { color: var(--vw-gold-bright); }

@@ -32,12 +32,13 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
 {part === "rods" && (
   <>
     <ul class="vw-dcards fish" aria-label={t(lang, "block.fish.rods", { n: file.rules.maxPlus })}>
-      {file.rods.map((r) => (
+      {file.rods.map((r, i) => (
         <li>
           <details open>
           <summary class="head"><ItemIcon glyph={materialRef(r.id).glyph} color={materialRef(r.id).color} rarity="common" size={64} src={materialRef(r.id).icon} alt="" /><span>{name(materialRef(r.id).name, lang)}</span><span class="aside">{t(lang, "block.fish.levelN", { n: r.level })}</span></summary>
           <dl>
             <div><dt>{t(lang, "block.fish.gold")}</dt><dd class="gold">{n(r.gold)}</dd></div>
+            {r.trophy && <div><dt>{t(lang, "block.fish.also")}</dt><dd><Item id={file.rods[i - 1].id} /> {t(lang, "block.fish.trophy", { n: file.rules.maxPlus })}</dd></div>}
             <div><dt>{t(lang, "block.fish.waters")}</dt><dd>{waters(r.waters)}</dd></div>
             <div><dt>{t(lang, "block.fish.zone")}</dt><dd>{span(r.base.zone, r.top.zone)}</dd></div>
             <div><dt>{t(lang, "block.fish.bite")}</dt><dd>{span(r.base.bite, r.top.bite)}</dd></div>
@@ -60,7 +61,7 @@ const spots = [...file.spots].sort((a, b) => a.level - b.level);
         return (
         <li>
           <details open>
-          <summary class="head"><span>{name(s.name, lang)}</span><span class="aside">{t(lang, "block.fish.levelN", { n: s.level })}</span></summary>
+          <summary class="head"><span>{name(s.name, lang)}</span><span class="aside">{t(lang, "block.fish.spotLevel", { n: s.level })}</span></summary>
           <p class="sub">{where?.href ? <a href={where.href}>{where.name}</a> : (where?.name ?? "—")} · {t(lang, "block.fish.waterN", { w: water(s.water) })}</p>
           <dl>
             <div><dt>{t(lang, "block.fish.anyRod")}</dt><dd>{s.fish.map((f) => <span class="row"><Item id={f.id} />{" "}<span class="pct">{formatChance(f.chance, lang)}</span></span>)}</dd></div>

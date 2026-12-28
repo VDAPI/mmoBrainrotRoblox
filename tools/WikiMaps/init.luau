@@ -262,7 +262,7 @@ local function gatherLayer(ctx: Ctx, mapId: string): { string }
 			table.insert(
 				out,
 				Svg.el("rect", {
-					{ "class", `m-gather m-gather-rect m-{family} lod-2` },
+					{ "class", `m-gather m-gather-rect m-{family} m-{p.kind} lod-2` },
 					{ "x", Svg.n(math.min(r[1], r[3])) },
 					{ "y", Svg.n(math.min(r[2], r[4])) },
 					{ "width", Svg.n(math.abs(r[3] - r[1])) },
@@ -289,7 +289,7 @@ local function gatherLayer(ctx: Ctx, mapId: string): { string }
 		table.insert(
 			out,
 			Svg.el("path", {
-				{ "class", `m-gather-pt m-{family}` },
+				{ "class", `m-gather-pt m-{family} m-{kind}` },
 				{ "d", d },
 				{ "data-kind", kind },
 				{ "data-n", #points[kind] },

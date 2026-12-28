@@ -8,18 +8,21 @@ interface Props {
   src: string;
   alt: string;
   side?: boolean;
+  /** a line under the picture */
+  caption?: string;
 }
-const { src, alt, side = false } = Astro.props;
+const { src, alt, side = false, caption } = Astro.props;
 const file = join(process.cwd(), "public", src);
 if (!existsSync(file)) throw new Error(`<Pic src="${src}">: no such file`);
 const { width, height } = await sharp(file).metadata();
 ---
-<figure class:list={["vw-pic", { side, map: src.includes("/maps/") }]}><img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" /></figure>
+<figure class:list={["vw-pic", { side, map: src.includes("/maps/") }]}><img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />{caption && <figcaption>{caption}</figcaption>}</figure>
 <style>
   .vw-pic { margin: 0 0 24px; }
   .vw-pic img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; background: #14161b; border: 1px solid var(--vw-border); }
   /* the painted maps run on into paper, not into the dark of a portrait */
   .vw-pic.map img { background: var(--vw-bg-sunken); }
+  figcaption { margin-top: 6px; font-size: 14px; color: var(--vw-text-muted); }
   .side { float: right; width: 300px; margin: 0 0 32px 28px !important; }
   :global(.vw-article__main h2) { clear: both; }
   @media (max-width: 1023px) { .side { float: none; width: auto; margin: 0 0 20px !important; } .side img { max-height: 300px; } }
