@@ -22,6 +22,8 @@
   const LAYERS: Layer[] = ["zones", "bosses", "portals", "quests", "npcs", "gather"];
   const DEFAULT_ON: Layer[] = ["zones", "bosses", "portals", "npcs"];
   const LAYER_COLOR: Record<Layer, string> = { zones: "var(--vw-zone-red)", bosses: "#e0503f", portals: "#4a8be8", quests: "#5fcf6b", npcs: "#e8c25a", gather: "#6fcf5a" };
+  // the three signs of the gathering layer (tools/WikiMaps/Svg.luau)
+  const GATHER = [["vein", "sq", "#c98cf5"], ["bush", "dot", "#6fcf5a"], ["fishing", "dot", "#5aa8e8"]];
   // the sign of a layer = its shape on the map
   const LAYER_SIGN: Record<Layer, string> = { zones: "dia", bosses: "dia skull", portals: "sq", quests: "sq ring", npcs: "dot", gather: "dot" };
   const KIND_RANK: Record<string, number> = { npc: 1, map: 2, cave: 3, area: 4, lair: 5, boss: 5, monster: 6, node: 7 };
@@ -232,7 +234,7 @@
     const svg = svgEl();
     if (!svg) return;
     const n = (sel: string) => svg.querySelectorAll(sel).length;
-    drawn = Object.fromEntries(["dungeon", "group", "elite", "elite2"].map((k) => [k, n(`.m-${k}`) > 0]));
+    drawn = Object.fromEntries(["dungeon", "group", "elite", "elite2", ...GATHER.map((g) => g[0])].map((k) => [k, n(`.m-${k}`) > 0]));
     passages = n(".m-portal, .m-gate, .m-pass") > 0 ? "portal" : n(".m-exit") > 0 ? "exit" : null;
     counts = {
       zones: n(".m-glow-red"),
@@ -240,7 +242,7 @@
       portals: n("#layer-portals .mk, #layer-caves .mk"),
       quests: questTargets().length,
       npcs: n("#layer-npcs .mk"),
-      gather: n("#layer-gather > *"),
+      gather: [...svg.querySelectorAll<SVGElement>("#layer-gather [data-n]")].reduce((sum, e) => sum + Number(e.dataset.n), 0),
     };
   }
 
@@ -618,32 +620,36 @@
     <button type="button" class="fit" aria-label={L("map.fit")} onclick={() => fit()}>⤢</button>
   </div>
 
+  {#snippet signs()}
+    <ul>
+      {#if mapId === null}
+        <li><span class="dia" style="--c:var(--vw-zone-green)"></span>{data?.zones.green?.name}</li>
+        <li><span class="dia" style="--c:var(--vw-zone-yellow)"></span>{data?.zones.yellow?.name}</li>
+        <li><span class="dia" style="--c:var(--vw-zone-red)"></span>{data?.zones.red?.name}</li>
+        <li><span class="dia skull" style="--c:#e0503f"></span>{L("map.legend.boss")}</li>
+      {:else}
+        {#if here}
+          {#if here.boss}<li><span class="dia skull" style="--c:#e0503f"></span>{L("map.legend.boss")}</li>{/if}
+        {:else}
+          {#if listItems.some((i) => i.kind === "area")}<li><span class="sq dash"></span>{L("map.kind.area")}</li>{/if}
+          {#if listItems.some((i) => i.kind === "cave")}<li><span class="dia" style="--c:#e0503f"></span>{L("map.legend.cave")}</li>{/if}
+        {/if}
+        {#if drawn.dungeon}<li><span class="dia" style="--c:#e0503f"></span>{L("map.kind.dungeon")}</li>{/if}
+        {#if passages === "exit"}<li><span class="sq" style="--c:#9aa4b4"></span>{L("map.legend.exit")}</li>{:else if passages}<li><span class="sq" style="--c:#4a8be8"></span>{L("map.legend.portal")}</li>{/if}
+        {#if listItems.some((i) => i.kind === "npc")}<li><span class="dot" style="--c:#e8c25a"></span>{L("map.legend.npc")}</li>{/if}
+        {#if drawn.group}<li><span class="dot sm" style="--c:#f0ece2"></span>{L("map.legend.group")}</li>{/if}
+        {#if drawn.elite}<li><span class="dia" style="--c:#e8c25a"></span>{L("map.legend.near").replace("{sign}", rankOf("elite"))}</li>{/if}
+        {#if drawn.elite2}<li><span class="dia" style="--c:#ff9f1c"></span>{rankOf("elite2")}</li>{/if}
+        {#if layersOn.has("quests")}<li><span class="sq ring" style="--c:#5fcf6b"></span>{L("map.legend.quest")}</li>{/if}
+        {#if layersOn.has("gather")}{#each GATHER.filter((g) => drawn[g[0]]) as [family, sign, color] (family)}<li><span class={sign} style={`--c:${color}`}></span>{L(`map.legend.${family}`)}</li>{/each}{/if}
+      {/if}
+    </ul>
+  {/snippet}
+
   {#if !mobile}
     <div class="legend">
       <p class="vw-label">{L("map.legend")}</p>
-      <ul>
-        {#if mapId === null}
-          <li><span class="dia" style="--c:var(--vw-zone-green)"></span>{data?.zones.green?.name}</li>
-          <li><span class="dia" style="--c:var(--vw-zone-yellow)"></span>{data?.zones.yellow?.name}</li>
-          <li><span class="dia" style="--c:var(--vw-zone-red)"></span>{data?.zones.red?.name}</li>
-          <li><span class="dia skull" style="--c:#e0503f"></span>{L("map.legend.boss")}</li>
-        {:else}
-          {#if here}
-            {#if here.boss}<li><span class="dia skull" style="--c:#e0503f"></span>{L("map.legend.boss")}</li>{/if}
-          {:else}
-            {#if listItems.some((i) => i.kind === "area")}<li><span class="sq dash"></span>{L("map.kind.area")}</li>{/if}
-            {#if listItems.some((i) => i.kind === "cave")}<li><span class="dia" style="--c:#e0503f"></span>{L("map.legend.cave")}</li>{/if}
-          {/if}
-          {#if drawn.dungeon}<li><span class="dia" style="--c:#e0503f"></span>{L("map.kind.dungeon")}</li>{/if}
-          {#if passages === "exit"}<li><span class="sq" style="--c:#9aa4b4"></span>{L("map.legend.exit")}</li>{:else if passages}<li><span class="sq" style="--c:#4a8be8"></span>{L("map.legend.portal")}</li>{/if}
-          {#if listItems.some((i) => i.kind === "npc")}<li><span class="dot" style="--c:#e8c25a"></span>{L("map.legend.npc")}</li>{/if}
-          {#if drawn.group}<li><span class="dot sm" style="--c:#f0ece2"></span>{L("map.legend.group")}</li>{/if}
-          {#if drawn.elite}<li><span class="dia" style="--c:#e8c25a"></span>{L("map.legend.near").replace("{sign}", rankOf("elite"))}</li>{/if}
-          {#if drawn.elite2}<li><span class="dia" style="--c:#ff9f1c"></span>{rankOf("elite2")}</li>{/if}
-          {#if layersOn.has("quests")}<li><span class="sq ring" style="--c:#5fcf6b"></span>{L("map.legend.quest")}</li>{/if}
-          {#if layersOn.has("gather")}<li><span class="dot" style="--c:#6fcf5a"></span>{L("map.legend.gather")}</li>{/if}
-        {/if}
-      </ul>
+      {@render signs()}
     </div>
   {/if}
 
@@ -755,6 +761,7 @@
         </div>
       {:else}
         <h2 class="title sm">{current ? current.name : L("map.list")}</h2>
+        {#if mobile}<div class="signs"><p class="vw-label">{L("map.legend")}</p>{@render signs()}</div>{/if}
         {#if current}<p class="desc">{current.desc} <strong>{data?.zones[current.zone]?.rule}</strong></p>{/if}
         {#if questList.length}
           <p class="vw-label">{L("map.quests")}</p>
@@ -824,9 +831,14 @@
   .zoom .fit { font-size: 18px; }
   .legend { position: absolute; right: 90px; bottom: 24px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); pointer-events: none; }
   .legend .vw-label { margin: 0 0 8px; }
+  .signs { padding: 12px 14px; background: var(--vw-panel-raised); border: 1px solid var(--vw-border); }
+  .signs .vw-label { margin: 0 0 8px; }
+  .signs ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; font-size: 14px; color: var(--vw-text-soft); }
+  .signs li { display: flex; align-items: center; gap: 10px; }
+  .signs li > span { flex: none; }
   .legend ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--vw-text-soft); }
   .legend li { display: flex; align-items: center; gap: 10px; }
-  .legend .dia, .legend .sq:not(.dash, .ring), .legend .dot, .layer .dia, .layer .sq:not(.ring), .layer .dot { box-shadow: 0 0 0 1.5px #14161b; }
+  .legend .dia, .legend .sq:not(.dash, .ring), .legend .dot, .signs .dia, .signs .sq:not(.dash, .ring), .signs .dot, .layer .dia, .layer .sq:not(.ring), .layer .dot { box-shadow: 0 0 0 1.5px #14161b; }
   .dia.skull { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; }
   .dia.skull::before { content: "☠"; transform: rotate(-45deg); font: 800 11px/1 var(--vw-font-ui); color: #14161b; }
   .sq.ring { background: none; border: 2px solid var(--c); }

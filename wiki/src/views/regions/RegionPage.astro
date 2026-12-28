@@ -105,13 +105,13 @@ const title = name(map.name, lang);
         <section>
           <SectionTitle id="monsters">{t(lang, "region.monsters")}</SectionTitle>
         {sectionHref(lang, "bestiary") && <p class="bestiary-link"><a href={`${sectionHref(lang, "bestiary")}?region=${id}`}>{t(lang, "map.bestiary")} →</a></p>}
-          <MonsterGrid lang={lang} monsters={own} outside />
+          <MonsterGrid lang={lang} monsters={own} outside compact />
           {below.length > 0 && <p class="below">{t(lang, "region.below")} {below.map((m, i) => <>{i > 0 && ", "}<a href={bestiaryHref(lang, m.id)}>{name(m.variants.normal?.name ?? m.name, lang)}</a></>)}</p>}
           {strong.length > 0 && (
             <details class="strong-fold">
               <summary>{t(lang, "region.strong")} <span class="muted">{strong.length}</span></summary>
               <p class="soft small">{t(lang, "region.strongText", { max: map.maxLevel })}</p>
-              <MonsterGrid lang={lang} monsters={strong} />
+              <MonsterGrid lang={lang} monsters={strong} compact />
             </details>
           )}
         </section>

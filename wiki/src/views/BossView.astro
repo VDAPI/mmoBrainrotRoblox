@@ -11,6 +11,7 @@ import Crumbs from "../components/Crumbs.astro";
 import ItemIcon from "../components/ItemIcon.svelte";
 import ItemTile from "../components/ItemTile.astro";
 import MiniMap from "../components/MiniMap.astro";
+import NextBoss from "../components/NextBoss.astro";
 import MonsterImage from "../components/MonsterImage.astro";
 import MonsterCard from "../components/MonsterCard.astro";
 import SectionTitle from "../components/SectionTitle.astro";
@@ -100,7 +101,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
                   <strong class="wbname">{name(b.name, lang)}</strong>
                   <span class="wbmeta"><span class="wblv">{t(lang, "level", { level: b.level })}</span> · {t(lang, "worldboss.rank")}</span>
                   <span class="wbfacts">
-                    <span><span class="muted">{t(lang, "worldboss.times")}</span><b>{t(lang, "worldboss.timesAt", { times: b.schedule.times.join(", ") })}{lang !== "pl" && <span class="utc">UTC: {t(lang, "worldboss.utcText", { winter: b.schedule.utcWinter.join(", "), summer: b.schedule.utcSummer.join(", ") })}</span>}</b></span>
+                    <span><span class="muted">{t(lang, "worldboss.times")}</span><b>{t(lang, "worldboss.timesAt", { times: b.schedule.times.join(", ") })}{lang !== "pl" && <span class="utc">UTC: {t(lang, "worldboss.utcText", { winter: b.schedule.utcWinter.join(", "), summer: b.schedule.utcSummer.join(", ") })}</span>}<NextBoss lang={lang} /></b></span>
                     <span><span class="muted">{t(lang, "worldboss.place")}</span><b>{name(b.place.name, lang)} · {name(getMap(b.map)?.name, lang)}</b></span>
                     <span><span class="muted">{t(lang, "worldboss.minLevel")}</span><b>{t(lang, "level", { level: b.minLevel })}</b></span>
                     <span><span class="muted">{t(lang, "worldboss.players")}</span><b>{range(b.players[0], b.players[b.players.length - 1])}</b></span>
@@ -205,7 +206,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
           <section class="rules">
             <h2 class="vw-label">{t(lang, "worldboss.when")}</h2>
             <dl>
-              <div><dt>{t(lang, "worldboss.times")}</dt><dd>{t(lang, "worldboss.timesAt", { times: wb.schedule.times.join(", ") })} <span class="sub">{t(lang, "worldboss.timesPl")}</span></dd></div>
+              <div><dt>{t(lang, "worldboss.times")}</dt><dd>{t(lang, "worldboss.timesAt", { times: wb.schedule.times.join(", ") })} <span class="sub">{t(lang, "worldboss.timesPl")}</span><NextBoss lang={lang} /></dd></div>
               <div><dt>{t(lang, "worldboss.utc")}</dt><dd>{t(lang, "worldboss.utcText", { winter: wb.schedule.utcWinter.join(", "), summer: wb.schedule.utcSummer.join(", ") })}</dd></div>
               <div><dt>{t(lang, "worldboss.warn")}</dt><dd>{t(lang, "worldboss.warnText", { list: wb.schedule.warn.map((s) => formatNumber(Math.round(s / 60), lang)).join(", ") })}</dd></div>
               <div><dt>{t(lang, "monster.stat.time")}</dt><dd>{t(lang, "worldboss.stayText", { time: formatDuration(wb.timeLimit, lang) })}</dd></div>
@@ -281,25 +282,20 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
               <caption class="vw-sr">{t(lang, "boss.shared")}</caption>
               <thead><tr><th scope="col"><span class="vw-sr">{t(lang, "renders.title")}</span></th><th scope="col">{t(lang, "loot.col.item")}</th><th scope="col">{t(lang, "loot.col.count")}</th><th scope="col" style="text-align: right">{t(lang, "loot.col.chance")}</th></tr></thead>
               <tbody>
-                {boss.loot.materials.map((m) => {
-                  const item = getItem(m.id);
-                  const rar = item?.rarities[item.rarities.length - 1] ?? "common";
-                  const ih = itemHref(lang, m.id);
+                {[...boss.loot.materials.map((m) => ({ ...m, blessing: false })), { id: "", min: 1, max: 1, chance: boss.loot.legendaryBlessingChance, blessing: true }].sort((a, b) => b.chance - a.chance).map((m) => {
+                  const item = m.blessing ? null : getItem(m.id);
+                  const rar = m.blessing ? "legendary" : (item?.rarities[item.rarities.length - 1] ?? "common");
+                  const ih = m.blessing ? null : itemHref(lang, m.id);
+                  const label = m.blessing ? t(lang, "boss.blessing") : name(item?.name, lang);
                   return (
                     <tr>
-                      <td class="icon"><ItemIcon glyph={item?.glyph ?? "◆"} color={item?.color ?? "#9DA3AB"} rarity={rar} size={36} src={iconFor(m.id)} /></td>
-                      <td class="strong">{ih ? <a href={ih} style={`color: var(--vw-r-${rar}-text)`}>{name(item?.name, lang)}</a> : <span style={`color: var(--vw-r-${rar}-text)`}>{name(item?.name, lang)}</span>}</td>
+                      <td class="icon"><ItemIcon glyph={m.blessing ? "✦" : (item?.glyph ?? "◆")} color={m.blessing ? "#FF9F1C" : (item?.color ?? "#9DA3AB")} rarity={rar} size={36} src={m.blessing ? undefined : iconFor(m.id)} /></td>
+                      <td class="strong">{ih ? <a href={ih} style={`color: var(--vw-r-${rar}-text)`}>{label}</a> : <span style={`color: var(--vw-r-${rar}-text)`}>{label}</span>}</td>
                       <td class="count">{range(m.min, m.max)}</td>
                       <td class="chance">{formatChance(m.chance, lang)}</td>
                     </tr>
                   );
                 })}
-                <tr>
-                  <td class="icon"><ItemIcon glyph="✦" color="#FF9F1C" rarity="legendary" size={36} /></td>
-                  <td class="strong">{t(lang, "boss.blessing")}</td>
-                  <td class="count">1</td>
-                  <td class="chance">{formatChance(boss.loot.legendaryBlessingChance, lang)}</td>
-                </tr>
               </tbody>
             </table>
           </section>
@@ -334,7 +330,7 @@ const factorLabel = (f: number) => (f === wb?.reward.factorLo ? t(lang, "worldbo
           <section class="rules">
             <h2 class="vw-label">{t(lang, "boss.entry")}</h2>
             <dl>
-              <div><dt>{t(lang, "boss.room")}</dt><dd>{name(dungeon?.name, lang)} · {t(lang, "levelRangeCap", { min: dungeon?.minLevel ?? boss.level, max: dungeon?.maxLevel ?? boss.level })}</dd></div>
+              <div><dt>{t(lang, "boss.room")}</dt><dd>{name(dungeon?.name, lang)}</dd></div>
               <div><dt>{t(lang, "boss.maxLevel")}</dt><dd>{t(lang, "level", { level: boss.maxLevel })} <span class="sub">{t(lang, "boss.maxLevelText")}</span></dd></div>
               {cave && <div><dt>{t(lang, "boss.gate")}</dt><dd>{placeHref(lang, cave.id) ? <a href={placeHref(lang, cave.id)!}>{name(cave.name, lang)}</a> : name(cave.name, lang)}</dd></div>}
               {stone && <div><dt>{t(lang, "boss.stone")}</dt><dd>{itemHref(lang, stone.id) ? <a href={itemHref(lang, stone.id)!}>{name(stone.name, lang)}</a> : name(stone.name, lang)} <span class="sub">{t(lang, "boss.stoneText")}</span></dd></div>}

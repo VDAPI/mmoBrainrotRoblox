@@ -1,0 +1,27 @@
+---
+// The next awakening of the world boss in the reader's own time (2026-12-28). Hidden without JS: the line above it
+// gives the rule ("every other day, 19:00 Polish time"). Times: src/lib/clock.ts.
+import type { Lang } from "../i18n/routes";
+import { load } from "../lib/data";
+import { t } from "../lib/i18n";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+<span class="nextboss" data-next-boss={JSON.stringify(load("clock"))} data-lang={lang} hidden>{t(lang, "worldboss.next")} <b></b></span>
+<script>
+  import { nextBoss } from "../lib/clock";
+  import type { ClockFile } from "../data/types";
+  for (const el of document.querySelectorAll<HTMLElement>("[data-next-boss]")) {
+    const at = nextBoss(JSON.parse(el.dataset.nextBoss!) as ClockFile, Date.now() / 1000);
+    const format = new Intl.DateTimeFormat(el.dataset.lang === "en" ? "en-GB" : "pl-PL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    el.querySelector("b")!.textContent = format.format(at * 1000);
+    el.hidden = false;
+  }
+</script>
+<style>
+  .nextboss { display: block; font-size: 15px; font-weight: 500; color: var(--vw-text-muted); }
+  .nextboss[hidden] { display: none; }
+  .nextboss b { color: var(--vw-gold-bright); }
+</style>

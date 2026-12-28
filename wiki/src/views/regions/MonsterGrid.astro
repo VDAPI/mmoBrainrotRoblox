@@ -14,10 +14,12 @@ interface Props {
   notes?: Record<string, string>;
   /** Says so under a monster that stands in none of the named areas of the land. */
   outside?: boolean;
+  /** Two narrow columns on a phone (the long lists of a region). */
+  compact?: boolean;
 }
-const { lang, monsters, notes = {}, outside = false } = Astro.props;
+const { lang, monsters, notes = {}, outside = false, compact = false } = Astro.props;
 ---
-<ul class="grid">
+<ul class:list={["grid", { compact }]}>
   {monsters.map((m) => {
     const label = name(m.monster.variants[m.rank]?.name ?? m.monster.name, lang);
     const note = m.rank === "elite2" ? notes[m.monster.id] : undefined;
@@ -49,5 +51,12 @@ const { lang, monsters, notes = {}, outside = false } = Astro.props;
   .nm { font: 800 17px/1.2 var(--vw-font-ui); overflow-wrap: anywhere; }
   .lv { font-size: 14px; color: var(--vw-text-muted); }
   .note { font-size: 13px; line-height: 1.3; color: var(--vw-text-soft); }
-  @media (max-width: 767px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+  @media (max-width: 767px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .compact .row { flex-wrap: wrap; align-content: center; gap: 4px 8px; padding: 6px; }
+    .compact .pic { flex-basis: 48px; height: 48px; }
+    .compact .txt { flex: 1 0 calc(100% - 56px); }
+    .compact .nm { font-size: 14px; }
+    .compact .lv { font-size: 13px; }
+  }
 </style>

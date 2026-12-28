@@ -271,16 +271,20 @@ local function gatherLayer(ctx: Ctx, mapId: string): { string }
 			)
 		elseif p.x and p.z then
 			points[family] = points[family] or {}
-			table.insert(points[family], Svg.circlePath(p.x, p.z, if family == "fishing" then 9 else 6))
+			-- a line of no length: its round or square cap is the sign, as wide as the stroke (the same size at every zoom)
+			table.insert(points[family], `M{Svg.n(p.x)} {Svg.n(p.z)}h0`)
 		end
 	end
 	for _, family in Clean.keys(points) do
+		local d = table.concat(points[family])
+		table.insert(out, Svg.el("path", { { "class", `m-gather-rim m-{family}` }, { "d", d } }))
 		table.insert(
 			out,
 			Svg.el("path", {
 				{ "class", `m-gather-pt m-{family}` },
-				{ "d", table.concat(points[family]) },
+				{ "d", d },
 				{ "data-kind", family },
+				{ "data-n", #points[family] },
 			})
 		)
 	end

@@ -334,12 +334,13 @@ export function attackText(a: BossAttack, lang: Lang, kind: string): string {
   });
 }
 
-/** Quests with a kill / collect objective on a monster kind. */
+const HUNT = ["kill", "collect", "packLeader", "miniboss"];
+/** Quests with a kill / collect objective on a monster kind, or on a named leader of it. */
 export function questsFor(id: string): { id: string; title: { pl: string; en: string }; type: string; level: number }[] {
   const q = load("quests");
   return [...q.main, ...q.side]
-    .filter((x) => x.objectives.some((o) => (o.type === "kill" || o.type === "collect") && o.monster === id))
-    .map((x) => ({ id: x.id, title: x.title, type: x.objectives.find((o) => o.monster === id)!.type, level: x.level }));
+    .filter((x) => x.objectives.some((o) => HUNT.includes(o.type) && o.monster === id))
+    .map((x) => ({ id: x.id, title: x.title, type: x.objectives.find((o) => HUNT.includes(o.type) && o.monster === id)!.type, level: x.level }));
 }
 
 /** Other kinds a player meets there: the same area / cave (or the open land) and levels that touch the kind's own. */

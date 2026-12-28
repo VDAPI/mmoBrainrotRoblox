@@ -329,7 +329,7 @@ const statCols = [
           <ul class="rel">
             {quests.map((q) => {
               const qh = sectionHref(lang, "quests", q.id);
-              return <li>{qh ? <a href={qh}>{name(q.title, lang)}</a> : <strong>{name(q.title, lang)}</strong>} <span class="muted">· {t(lang, q.type === "collect" ? "monster.quest.collect" : "monster.quest.kill")} · {t(lang, "level", { level: q.level })}</span></li>;
+              return <li>{qh ? <a href={qh}>{name(q.title, lang)}</a> : <strong>{name(q.title, lang)}</strong>} <span class="muted">· {t(lang, q.type === "collect" ? "monster.quest.collect" : q.type === "kill" ? "monster.quest.kill" : "monster.quest.leader")} · {t(lang, "level", { level: q.level })}</span></li>;
             })}
           </ul>
         </section>
