@@ -148,7 +148,7 @@ export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard
     out.push({
       kind: "gathering",
       title: node ? name(node.name, lang) : g.node,
-      href: maps[0] ? mapHref(lang, { m: maps[0].map }) : null,
+      href: maps[0] ? mapHref(lang, { m: maps[0].map, l: "gather" }) : null,
       line: [
         [...maps.map((x) => name(getMap(x.map)?.name, lang)), inCaves ? t(lang, "item.src.caves") : ""].filter(Boolean).join(", "),
         node?.tool ? name(getItem(node.tool)?.name, lang).toLowerCase() : "",

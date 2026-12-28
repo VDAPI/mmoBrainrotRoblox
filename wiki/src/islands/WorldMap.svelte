@@ -378,6 +378,7 @@
     const sizes: Record<string, { x: number; z: number }> = {};
     for (const [id, m] of Object.entries(data.maps)) if (m.svg) sizes[id] = { x: m.size[0], z: m.size[1] };
     const link = parse(search, sizes);
+    if (link.l) layersOn = new Set([...layersOn, link.l]);
     const m = link.m ?? null;
     if (m) await loadSvg(m).catch(() => undefined);
     await openMap(m, { select: resolveSelection(m, link.a), x: link.x, z: link.z, s: link.s, push });
