@@ -7670,13 +7670,13 @@
   },
   "umiejetnosci/skill_fireball": {
    "atlas": "skills",
-   "h": "c8de2e82e39a",
+   "h": "c1f021741188",
    "i": 23,
    "src": "tylko_2d/umiejetnosci/mage/skill_fireball.png"
   },
   "umiejetnosci/skill_firebolt": {
    "atlas": "skills",
-   "h": "47eaaa1bc7a9",
+   "h": "c4506da3e1e3",
    "i": 24,
    "src": "tylko_2d/umiejetnosci/mage/skill_firebolt.png"
   },
@@ -7862,7 +7862,7 @@
   },
   "umiejetnosci/skill_kindling": {
    "atlas": "skills",
-   "h": "f61fe31d53db",
+   "h": "f6cf2515aa56",
    "i": 105,
    "src": "tylko_2d/umiejetnosci/mage/skill_kindling.png"
   },
@@ -7898,13 +7898,13 @@
   },
   "umiejetnosci/skill_meteor": {
    "atlas": "skills",
-   "h": "b6b4753f0004",
+   "h": "2bc5ab88bac8",
    "i": 38,
    "src": "tylko_2d/umiejetnosci/mage/skill_meteor.png"
   },
   "umiejetnosci/skill_meteorStorm": {
    "atlas": "skills",
-   "h": "0bf14009e594",
+   "h": "43ea725ce0de",
    "i": 39,
    "src": "tylko_2d/umiejetnosci/mage/skill_meteorStorm.png"
   },
@@ -9316,8 +9316,8 @@
   "ui_shop_14.png": "45661bdd5213",
   "ui_shop_15.png": "cc8e06c10b74",
   "ui_shop_16.png": "72e0f40591c3",
-  "ui_skills_01.png": "093ffdd90d5b",
-  "ui_skills_02.png": "52edeb2adf93",
+  "ui_skills_01.png": "7efc89c5787f",
+  "ui_skills_02.png": "4a27b3776f3b",
   "ui_skills_03.png": "7ecdaa730f85",
   "ui_skills_04.png": "d8501bbb6aab",
   "ui_skills_05.png": "635f28c8f2f7",
