@@ -3,7 +3,7 @@ title: Arena
 description: "The ranked arena at the Ristalle: ranges, the queue, one on one and three on three rules, rating and seasons, Arena Tokens, the shop and rewards."
 key: arena
 order: 16
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Arena, PvP]
 ---
 
@@ -17,19 +17,24 @@ tags: [Arena, PvP]
 
 <Pic src="/img/city/arena-1000.webp" alt="The Arena in the city" side />
 
-The arena is run by <Npc id="arenamaster" /> at the Ristalle in the city. You open the arena window with him, from the on-screen menu or with <Key action="win_arena" />. The ranked arena opens at <Stat path="arena.minLevel" format="lvl" />. Players fight only within their level range:
+The arena is run by <Npc id="arenamaster" /> at the Ristalle in the city. You open the arena window with him, from the on-screen menu or with <Key action="win_arena" />. Players fight only within their level range:
 
-<ArenaTable part="rules" />
+<ArenaTable part="brackets" />
 
 ## The queue
 
-You join the one on one or the three on three queue (alone or with a party of three, the leader signs up). The queue looks for an opponent of a similar rating on every server and widens the range over time. When nobody else is waiting, the game offers a fight with someone from your server. A found match must be accepted within <Stat path="arena.rules.acceptSec" /> s. Declining closes the queue for <Stat path="arena.rules.declinePenaltyMin" /> min.
+You join alone or with a party of three (the leader signs up). The game looks for an opponent of a similar rating on every server. A found match must be accepted within <Stat path="arena.rules.acceptSec" /> s; declining closes the queue for <Stat path="arena.rules.declinePenaltyMin" /> min.
 
-A match against another server is played on a separate arena server: the game moves both players there and sends them back after the fight. While you wait in the queue you can keep playing, just not in a dungeon.
+While you wait you can keep playing, just not in a dungeon. For a match against a player from another server the game moves you both and sends you back afterwards.
 
 ## Match rules
 
-One on one is played to two won rounds; three on three is one round won by the team with fighters left standing. A defeated fighter waits on the bench until the round ends. Every round starts with full health, mana and ready skills. You have <Stat path="arena.rules.potions" /> potions for the whole match. When time runs out, the side with the larger share of health wins (a team adds up its members). Leaving the sand loses the round, leaving the game loses the match. After <Stat path="arena.rules.surrenderSec" /> seconds of a round you can surrender: that is a loss without tokens.
+- **One on one:** first to two won rounds.
+- **Three on three:** one round. The team with a fighter left standing wins.
+- You start every round with full health, mana and ready skills. You have <Stat path="arena.rules.potions" /> potions for the whole match.
+- When time runs out, the side with the larger share of health wins.
+- Leaving the sand loses the round, leaving the game loses the match.
+- After <Stat path="arena.rules.surrenderSec" /> seconds of a round you can surrender: that is a loss without tokens.
 
 The Elixir of Wholeness and the Cloak of Luring do not work in the arena, mounts are not allowed, and blessings are suspended (their time keeps running).
 
@@ -39,9 +44,13 @@ The rating works like in chess: beating a stronger player gives more, losing to 
 
 <ArenaTable part="tiers" />
 
+<More title="Every match and rating number">
+<ArenaTable part="rules" />
+</More>
+
 ## Arena Tokens
 
-Every match pays Arena Tokens, the first matches of a day more. Tokens from matches have a weekly cap; event rewards are outside it.
+Tokens from matches have a weekly cap; event rewards are outside it.
 
 <ArenaTable part="tokens" />
 
@@ -53,7 +62,7 @@ Things from this shop are bound for good. Tokens cannot be bought.
 
 ## Season rewards
 
-You get the reward of your best tier the first time you enter the game in the new season, as long as you played at least <Stat path="arena.season.minPlayed" /> rated matches in one mode. Bronze gives Arena Tokens, and titles start at Silver. The frame and aura come from a different set every month. The best of each range with at least <Stat path="arena.season.minPlayed" /> matches in the mode go up in the Arena Gallery of Fame by the Ristalle.
+You get the reward of your best tier the first time you enter the game in the new season. You need at least <Stat path="arena.season.minPlayed" /> rated matches in one mode. The frame and aura change every month. The best players go up in the Arena Gallery of Fame by the Ristalle.
 
 <ArenaTable part="rewards" />
 

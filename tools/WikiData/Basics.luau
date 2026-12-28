@@ -314,6 +314,10 @@ S.file(
 				goalGoldBase = "int",
 				goalGoldPerLevel = "int",
 				claimMin = "int",
+				graceHours = "int", -- a new rank takes nothing out of the bank this long
+				patrons = "int",
+				patronDays = "int",
+				leaderAwayDays = "int", -- after so long away the leader can be replaced
 				rallyExp = "number",
 				rallyGold = "number",
 				logMax = "int",
@@ -1123,6 +1127,10 @@ function Basics.guildProgress(): any
 		goalGoldBase = R.goalGoldBase,
 		goalGoldPerLevel = R.goalGoldPerLevel,
 		claimMin = R.claimMin,
+		graceHours = R.bankGraceHours,
+		patrons = R.patronCount,
+		patronDays = R.patronDays,
+		leaderAwayDays = Config.GuildRecruit.claimDays,
 		rallyExp = R.rallyExp,
 		rallyGold = R.rallyGold,
 		logMax = R.logMax,

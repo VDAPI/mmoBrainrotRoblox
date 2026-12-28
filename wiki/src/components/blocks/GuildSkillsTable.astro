@@ -11,6 +11,20 @@ const guild = load("mechanics").guild;
 const levels = (max: number) => Array.from({ length: max }, (_, i) => i + 1);
 const opensAt = (n: number) => guild.progress?.levels.find((row) => row.skillLevel >= n)?.level;
 ---
+<table class="vw-table vw-table--plain vw-table--keep vw-table--tight skills">
+  <caption class="vw-sr">{t(lang, "block.guild.skillsShort")}</caption>
+  <thead><tr><th scope="col">{t(lang, "block.guild.skill")}</th><th scope="col">{t(lang, "block.guild.range")}</th><th scope="col" style="text-align: right">{t(lang, "block.guild.firstCost")}</th></tr></thead>
+  <tbody>
+    {guild.skills.map((s) => (
+      <tr>
+        <th scope="row"><span class="nm"><ArtIcon kind="guild" id={s.id} size={28}><span class="icon" aria-hidden="true">{s.icon}</span></ArtIcon> {name(s.name, lang)}</span></th>
+        <td>{t(lang, "block.guild.rangeText", { from: name(s.desc[0], lang), to: (name(s.desc[s.max - 1], lang).match(/^\S+/) ?? [""])[0], n: s.max })}</td>
+        <td style="text-align: right" class="gold">{t(lang, "block.guild.cost", { n: formatNumber(s.costs[0], lang) })}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<details class="vw-fold"><summary>{t(lang, "block.guild.skillsAll")}</summary><div class="vw-fold__body">
 <ul class="vw-dcards" aria-label={t(lang, "block.guild.skills")}>
   {guild.skills.map((s) => (
     <li>
@@ -26,7 +40,11 @@ const opensAt = (n: number) => guild.progress?.levels.find((row) => row.skillLev
     </li>
   ))}
 </ul>
+</div></details>
 <style>
+  .nm { display: flex; align-items: center; gap: 8px; }
+  .vw-fold__body > ul { max-width: none; padding: 0; }
+  @media (max-width: 767px) { .skills th:first-child { width: 36%; } .skills th:last-child, .skills td:last-child { width: 24%; } }
   dd strong { display: block; color: var(--vw-text); }
   .cost { display: block; font-size: 13px; color: var(--vw-gold); }
   .icon { color: var(--vw-gold); }

@@ -1,10 +1,10 @@
 ---
-title: Gildie
+title: Jak prowadzić gildię
 description: "Jak założyć gildię, ustawić rangi, rozwijać poziom gildii celami tygodnia i w jakiej kolejności kupować umiejętności."
 key: guilds
 order: 7
 levels: [20, 100]
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [Gildie]
 ---
 
@@ -12,7 +12,7 @@ tags: [Gildie]
 - Gildię zakładasz od poziomu <Stat path="mechanics.guild.rules.createLevel" /> za <Stat path="mechanics.guild.rules.createCost" format="gold" />.
 - Oficerowie mogą zapraszać i kupować umiejętności, weterani zapraszać i brać ze skarbca przedmiotów, członkowie wpłacać i odkładać przedmioty.
 - Gildia rośnie sama, gdy gracie: zbierajcie EXP gildii i robcie trzy cele tygodnia, żeby dostać Zryw.
-- Najpierw Mądrość albo Rozbudowa, potem reszta.
+- Pierwszą umiejętnością niech będzie Mądrość.
 </Callout>
 
 ## Założenie
@@ -25,7 +25,7 @@ Gildię zakłada <Npc id="guildmaster" />. Wybierz nazwę i krótki tag: tag wid
 
 Daj rangę oficera tylko osobom, którym ufasz: oficer może wyrzucać członków, wypłacać złoto i wydawać skarbiec na umiejętności. Ranga weterana to dobra nagroda dla stałych graczy: mogą zapraszać i brać kilka przedmiotów dziennie ze skarbca. Przywódca może te ustawienia zmienić w zakładce Ustawienia.
 
-<GuildRanksTable />
+Kto co może, pokazuje <Link to="mechanics" id="guilds">tabela rang</Link>.
 
 ## Poziom i cele tygodnia
 
@@ -41,18 +41,17 @@ Wpłacać może każdy, a lista członków pokazuje, kto ile dał. Umówcie się
 
 Kolejne poziomy umiejętności otwiera poziom gildii, więc na początku i tak kupicie tylko pierwsze.
 
-- **Mądrość** dodaje <Stat path="mechanics.guild.skills[wisdom].effects.0" format="pct" /> EXP na poziom umiejętności, a na wyższych poziomach więcej. Działa na wszystkich od razu, więc zacznij od niej.
-- **Rozbudowa** dodaje <Stat path="mechanics.guild.skills[expansion].effects.0" /> miejsc na poziom i ma tylko <Stat path="mechanics.guild.skills[expansion].max" /> poziomów. Kupuj, gdy brakuje miejsc dla chętnych.
-- **Szczęście** i **Fortuna** dodają szansę na przedmiot i złoto. Pierwszy poziom kosztuje tyle co Mądrość albo mniej, ale najwięcej dają tym, którzy dużo polują.
-- **Łaska Uzdrowiciela** sprawia, że mikstury leczą mocniej (także manę i energię). Najtańsza, dobra na start, gdy skarbiec jest mały.
+1. **Mądrość**: <Stat path="mechanics.guild.skills[wisdom].effects.0" format="pct" /> EXP dla wszystkich za pierwszy poziom. Pomaga każdemu, cokolwiek robi.
+2. **Rozbudowa**: <Stat path="mechanics.guild.skills[expansion].effects.0" /> miejsc na poziom, najwyżej <Stat path="mechanics.guild.skills[expansion].max" /> poziomów. Kupuj, gdy brakuje miejsc dla chętnych.
+3. **Fortuna**: więcej złota z potworów, więc i większe wpłaty.
+4. **Szczęście**: większa szansa na przedmiot. Najwięcej daje tym, którzy dużo polują.
+5. **Łaska Uzdrowiciela**: mocniejsze mikstury. Jest najtańsza, ale daje najmniej.
 
-<GuildSkillsTable />
+Koszty i premie każdego poziomu są w <Link to="mechanics" id="guilds">zasadach gildii</Link>.
 
 ## Uczty
 
 W zakładce „Umiejętności” wyprawicie też ucztę ze skarbca. Premię dostają wszyscy członkowie, więc zacznijcie ją, gdy gra was najwięcej.
-
-<GuildFeasts />
 
 ## Ochrona PvP
 
