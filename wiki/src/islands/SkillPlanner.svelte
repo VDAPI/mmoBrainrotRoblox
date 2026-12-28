@@ -601,7 +601,7 @@
         <span class="sp-label">{L.skillPoints}</span>
         <span class="sp-points__value" aria-live="polite">
           <span class="vw-sr">{T("skillPointsLive", { free, total })}</span>
-          <span aria-hidden="true"><b class:is-zero={free === 0} class:is-over={free < 0}>{free}</b> / {total}</span>
+          <span aria-hidden="true"><b class:is-zero={free === 0} class:is-over={free < 0}>{free}</b> / {total} <small>{L.free}</small></span>
         </span>
       </div>
     {/if}
@@ -612,7 +612,7 @@
         <span class="sp-label">{L.talentPoints}</span>
         <span class="sp-points__value" aria-live="polite">
           <span class="vw-sr">{T("talentPointsLive", { free: pfree, total: ptotal })}</span>
-          <span aria-hidden="true"><b class:is-zero={pfree === 0} class:is-over={pfree < 0}>{pfree}</b> / {ptotal}</span>
+          <span aria-hidden="true"><b class:is-zero={pfree === 0} class:is-over={pfree < 0}>{pfree}</b> / {ptotal} <small>{L.free}</small></span>
         </span>
       </div>
       <div class="sp-leading">
@@ -704,7 +704,7 @@
         </div>
         <div class="sp-barline">
           <span class="sp-label">{T("bar", { n: bar.length, max: rules.barSlots })}</span>
-          <ol class="sp-slots">
+          {#if bar.length > 0}<ol class="sp-slots">
             {#each Array.from({ length: rules.barSlots }, (_, i) => bar[i] ?? null) as id, i (i)}
               {@const s = id ? skillById.get(id) : null}
               <li>
@@ -717,7 +717,7 @@
                 {/if}
               </li>
             {/each}
-          </ol>
+          </ol>{/if}
           <p class="sp-detail__hint">{L.barHint}</p>
         </div>
       {:else if tab === DIR}
