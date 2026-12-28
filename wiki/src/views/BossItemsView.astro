@@ -9,35 +9,59 @@ import RarityBadge from "../components/RarityBadge.svelte";
 import { href, type Lang } from "../i18n/routes";
 import { bossHref } from "../lib/bestiary";
 import { bosses, worldBosses, getItem, getMap, rarities } from "../lib/data";
-import { bossRuleText } from "../lib/bossitems";
+import { bossRuleText, worldClasses } from "../lib/bossitems";
 import { name, t } from "../lib/i18n";
-import { itemTooltip } from "../lib/items";
+import { forgeOnly, itemDetail, itemTooltip } from "../lib/items";
+import { chanceRange } from "../lib/itemsources";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-// dungeon bosses (personal roll per kill) and world bosses (their own rule per fight), by level
+// dungeon bosses (personal roll per kill) and world bosses (their own rule per fight), by level: the named Mythics
+// (a chest armour is only forged) and the Legendary weapon of each class
+const chanceOf = (id: string, boss: string, rarity: string) => {
+  const own = getItem(id)?.sources.bosses.find((b) => b.boss === boss)?.byRarity?.[rarity];
+  return own ? chanceRange(own, lang) : null;
+};
+const tiles = (ids: string[], boss: string, rarity: string, world = false) =>
+  ids
+    .map((id) => {
+      const chance = chanceOf(id, boss, rarity);
+      const classes = itemDetail(id)!;
+      return {
+        id,
+        data: itemTooltip(id, { lang, rarity })!,
+        classes: classes.allClasses ? t(lang, "item.allClasses") : classes.classes.map((c) => name(c.name, lang)).join(", "),
+        chance: chance ? t(lang, world ? "bossItems.chanceFight" : "bossItems.chance", { chance, classes: worldClasses(boss, id, lang) }) : null,
+        forge: forgeOnly(getItem(id), rarity),
+      };
+    })
+    .sort((x, y) => Number(x.forge) - Number(y.forge));
 const list = [
-  ...bosses().map((b) => ({ id: b.id, title: b.name, level: b.level, map: b.region, items: b.loot.named, how: bossRuleText(b.id, lang) })),
-  ...worldBosses().map((b) => ({ id: b.id, title: b.name, level: b.level, map: b.map, items: b.reward.named.items.map((i) => i.id), how: bossRuleText(b.id, lang) })),
+  ...bosses().map((b) => ({ id: b.id, title: b.name, level: b.level, map: b.region, items: tiles(b.loot.named, b.id, "mythic"), legends: tiles(b.loot.legends, b.id, "legendary"), how: bossRuleText(b.id, lang) })),
+  ...worldBosses().map((b) => ({ id: b.id, title: b.name, level: b.level, map: b.map, items: tiles(b.reward.named.items.map((i) => i.id), b.id, "mythic", true), legends: [], how: bossRuleText(b.id, lang) })),
 ].sort((a, b) => a.level - b.level);
 // the rule most bosses share is told once, above the list; a boss with other numbers keeps its own line
 const shared = [...new Set(list.map((b) => b.how))].find((how) => list.filter((b) => b.how === how).length > 1) ?? null;
+const legendRule = bossRuleText(bosses()[0].id, lang, "legendary");
 const bind = t(lang, "tooltip.bind");
 const title = t(lang, "bossItems.title");
-const rarityOf = (id: string) => {
-  const item = getItem(id);
-  const key = item ? item.rarities[item.rarities.length - 1] : "common";
-  return { key, name: name(rarities().find((r) => r.key === key)?.name, lang) };
-};
+const rarityText = (key: string) => name(rarities().find((r) => r.key === key)?.name, lang);
 ---
 <Base lang={lang} title={title} description={t(lang, "bossItems.lead")} section="items">
   <div class="page">
     <Crumbs items={[{ label: t(lang, "crumbs.wiki"), href: href(lang, "home") }, { label: t(lang, "nav.items"), href: href(lang, "items") }, { label: title }]} />
     <h1 class="h1">{title}</h1>
     <p class="lead">{t(lang, "bossItems.lead")}</p>
-    {shared && <p class="how rule">{shared}</p>}
+    <div class="rules">
+      <h2 class="vw-label">{t(lang, "bossItems.rules")}</h2>
+      <ul>
+        {shared && <li><RarityBadge rarity="mythic" label={rarityText("mythic")} /> <span>{shared}</span></li>}
+        <li><RarityBadge rarity="legendary" label={rarityText("legendary")} /> <span>{legendRule}</span></li>
+      </ul>
+      <p class="note">{t(lang, "bossItems.chanceNote")} {t(lang, "bossItems.forgeNote")}</p>
+    </div>
     {list.map((b) => {
       const region = getMap(b.map);
       return (
@@ -46,23 +70,28 @@ const rarityOf = (id: string) => {
             <h2><a href={bossHref(lang, b.id)}>{name(b.title, lang)}</a></h2>
             <span class="vw-rank">{t(lang, "level", { level: b.level })}</span>
             <span class="muted">{name(region?.name, lang)}</span>
-            {b.items[0] && <RarityBadge rarity={rarityOf(b.items[0]).key} label={rarityOf(b.items[0]).name} />}
           </header>
-          {b.how !== shared ? <p class="how">{b.how}</p> : <div class="gap"></div>}
-          <div class="tips">
-            {b.items.map((id) => {
-              const data = itemTooltip(id, { lang });
-              return data && (
-                <details class="itm">
-                  <summary>
-                    <ItemIcon glyph={data.glyph} color={data.color} rarity={data.rarity} size={56} src={data.icon ?? null} />
-                    <span class="itm__text"><strong style={`color: var(--vw-r-${data.rarity}-text)`}>{data.name}</strong><small>{data.type.split(" · ").pop()} · {data.meta[0]?.value}</small></span>
-                  </summary>
-                  <ItemTooltip data={data} href={href(lang, "items", id)} labels={{ bind }} />
-                </details>
-              );
-            })}
-          </div>
+          {b.how !== shared && <p class="how">{b.how}</p>}
+          {[{ title: t(lang, "bossItems.mythic"), items: b.items }, { title: t(lang, "bossItems.legends"), items: b.legends }].filter((g) => g.items.length > 0).map((g) => (
+            <>
+              <h3 class="vw-label sub">{g.title}</h3>
+              <div class={`tips${g.items.length === 4 ? " tips--even" : ""}`}>
+                {g.items.map(({ id, data, classes, chance, forge }) => (
+                  <details class="itm">
+                    <summary>
+                      <ItemIcon glyph={data.glyph} color={data.color} rarity={data.rarity} size={56} src={data.icon ?? null} />
+                      <span class="itm__text">
+                        <strong style={`color: var(--vw-r-${data.rarity}-text)`}>{data.name}</strong>
+                        <small>{data.type.split(" · ").pop()} · {classes}</small>
+                        {forge ? <span class="tag">{t(lang, "item.forgeOnly")}</span> : chance && <small class="ch">{chance}</small>}
+                      </span>
+                    </summary>
+                    <ItemTooltip data={data} href={href(lang, "items", id)} labels={{ bind }} />
+                  </details>
+                ))}
+              </div>
+            </>
+          ))}
         </section>
       );
     })}
@@ -79,9 +108,16 @@ const rarityOf = (id: string) => {
   .bhead h2 a { color: var(--vw-text); }
   .muted { color: var(--vw-text-muted); }
   .how { margin: 10px 0 16px; color: var(--vw-text-soft); max-width: 900px; }
-  .rule { margin: -16px 0 28px; }
-  .gap { height: 14px; }
+  .rules { margin: 0 0 32px; padding: 18px 20px; max-width: 980px; background: var(--vw-panel); border: 1px solid var(--vw-border); color: var(--vw-text-soft); }
+  .rules h2 { margin: 0 0 12px; }
+  .rules ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .rules li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .note { margin: 12px 0 0; font-size: 15px; color: var(--vw-text-muted); }
+  .sub { margin: 18px 0 10px; }
+  .ch { color: var(--vw-r-legendary-text) !important; font-weight: 800; }
+  .tag { align-self: flex-start; padding: 3px 8px; border: 1px solid var(--vw-gold-dark); color: var(--vw-gold-bright); font: 800 13px/1.2 var(--vw-font-ui); }
   .tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .tips--even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .itm > summary { display: flex; align-items: center; gap: 14px; min-height: 80px; padding: 11px 14px; cursor: pointer; list-style: none; background: var(--vw-panel); border: 1px solid var(--vw-border); }
   .itm > summary::-webkit-details-marker { display: none; }
   .itm > summary::after { content: "▸"; margin-left: auto; color: var(--vw-gold); }
@@ -91,6 +127,6 @@ const rarityOf = (id: string) => {
   .itm__text strong { font-size: 18px; line-height: 1.2; }
   .itm__text small { font-size: 14px; color: var(--vw-text-muted); }
   .itm :global(.vw-tooltip) { max-width: none; }
-  @media (max-width: 1023px) { .tips { grid-template-columns: 1fr; } }
-  @media (max-width: 767px) { .page { padding: 16px 16px 48px; } .h1 { font-size: 40px; } .bhead h2 { font-size: 26px; } }
+  @media (max-width: 1023px) { .tips, .tips--even { grid-template-columns: 1fr; } }
+  @media (max-width: 767px) { .page { padding: 16px 16px 48px; } .h1 { font-size: 40px; } .rules { padding: 16px; } .rules li { grid-template-columns: 1fr; gap: 6px; justify-items: start; } .bhead h2 { font-size: 26px; } }
 </style>

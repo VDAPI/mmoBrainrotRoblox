@@ -5,6 +5,7 @@ import type { Lang } from "../i18n/routes";
 import { getItem, rarities } from "../lib/data";
 import { iconFor } from "../lib/icons";
 import { name, t } from "../lib/i18n";
+import { forgeOnly } from "../lib/items";
 import { itemHref } from "../lib/monster";
 import ItemIcon from "./ItemIcon.svelte";
 interface Props {
@@ -16,7 +17,7 @@ const item = getItem(id);
 const rar = item?.rarities[item.rarities.length - 1] ?? "common";
 const link = itemHref(lang, id);
 const Tag = link ? "a" : "span";
-const line = item ? [name(rarities().find((r) => r.key === rar)?.name, lang), item.requiredLevel ? t(lang, "level", { level: item.requiredLevel }) : ""].filter(Boolean).join(" · ") : "";
+const line = item ? [name(rarities().find((r) => r.key === rar)?.name, lang), item.requiredLevel ? t(lang, "level", { level: item.requiredLevel }) : "", forgeOnly(item, rar) ? t(lang, "item.forgeOnly") : ""].filter(Boolean).join(" · ") : "";
 ---
 {item && (
   <Tag class="tile" href={link ?? undefined} style={`--c: var(--vw-r-${rar}); --ct: var(--vw-r-${rar}-text)`}>

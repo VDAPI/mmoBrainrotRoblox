@@ -187,6 +187,9 @@ export function bonusText(template: string, value: number | [number, number], la
   return template.includes("{v}") ? template.replace("{v}", text) : `+${text} ${template}`;
 }
 
+/** A quotation in the marks of the language. */
+export const quoted = (text: string, lang: Lang) => (lang === "en" ? `“${text}”` : `„${text}”`);
+
 export function statValue(row: StatRow, up: number, lang: Lang): string {
   const v = row.values[Math.min(up, row.values.length - 1)];
   return `${formatNumber(v, lang, row.key === "speed" ? 2 : row.decimals || undefined)}${row.pct ? "%" : ""}`;
@@ -255,7 +258,7 @@ export function buildTooltip(detail: ItemDetail, options: TooltipOptions, L: Too
     bonuses,
     classEffects: bonuses.some((b) => b.ofClass) ? L.classEffects : undefined,
     meta,
-    flavor: detail.desc?.[lang],
+    flavor: detail.desc ? quoted(detail.desc[lang], lang) : undefined,
     bind: detail.bind,
     glyph: detail.glyph,
     color: detail.color,

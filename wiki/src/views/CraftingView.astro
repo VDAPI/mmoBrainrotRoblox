@@ -11,12 +11,12 @@ import ItemIcon from "../components/ItemIcon.svelte";
 import RarityBadge from "../components/RarityBadge.svelte";
 import SectionTitle from "../components/SectionTitle.astro";
 import { href, type Lang } from "../i18n/routes";
-import { getItem, getMap, load, rarities } from "../lib/data";
+import { getItem, load, rarities } from "../lib/data";
 import { formatChance, formatDuration, formatNumber, pluralForm } from "../lib/format";
 import { name, t } from "../lib/i18n";
 import { materialRef } from "../lib/items";
 import { sectionHref } from "../lib/sections";
-import { mapHref, mapLinkFor } from "../lib/world";
+import { mapHref, mapLinkFor, spotName } from "../lib/world";
 
 interface Props {
   lang: Lang;
@@ -146,7 +146,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
                   <td><RarityBadge rarity={k} label={name(rarities().find((r) => r.key === k)?.name, lang)} /></td>
                   <td><span class="mats">{crafting.dismantle[k].map((m) => {
                     const x = ref(m.id);
-                    return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} />{name(x.name, lang)} {range(m.min, m.max)}</span>;
+                    return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} /><a href={itemLink(m.id) ?? undefined}>{name(x.name, lang)}</a> {range(m.min, m.max)}</span>;
                   })}</span></td>
                 </tr>
               ))}
@@ -160,7 +160,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
               {crafting.refund.map((r) => (
                 <tr><td class="strong">+{r.up}</td><td><span class="mats">{r.materials.map((m) => {
                   const x = ref(m.id);
-                  return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} />{name(x.name, lang)} ×{m.n}</span>;
+                  return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} /><a href={itemLink(m.id) ?? undefined}>{name(x.name, lang)}</a> ×{m.n}</span>;
                 })}</span></td></tr>
               ))}
             </tbody>
@@ -186,7 +186,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
                         <td><span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} />{h ? <a href={h} style={`color: var(--vw-r-${x.rarity}-text)`}>{name(x.name, lang)}</a> : name(x.name, lang)}{r.result.n > 1 && ` ×${r.result.n}`}</span></td>
                         <td class="wide"><span class="mats">{r.ingredients.map((m) => {
                           const y = ref(m.id);
-                          return <span class="mat"><ItemIcon glyph={y.glyph} color={y.color} rarity={y.rarity} size={24} src={y.icon} />{name(y.name, lang)} ×{m.n}</span>;
+                          return <span class="mat"><ItemIcon glyph={y.glyph} color={y.color} rarity={y.rarity} size={24} src={y.icon} /><a href={itemLink(m.id) ?? undefined}>{name(y.name, lang)}</a> ×{m.n}</span>;
                         })}</span></td>
                         <td class="gold" data-label={t(lang, "craft.col.gold")}>{formatNumber(r.gold, lang)}</td>
                         <td data-label={t(lang, "craft.col.time")}>{formatDuration(r.time, lang)}</td>
@@ -216,7 +216,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
                   <td data-label={t(lang, "craft.col.respawn")}>{formatDuration(n.respawn, lang)}</td>
                   <td class="wide"><span class="mats">{n.loot.map((l) => {
                     const x = ref(l.id);
-                    return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={24} src={x.icon} />{name(x.name, lang)} {range(l.min, l.max)}{l.chance !== undefined && l.chance < 1 && <span class="muted"> · {formatChance(l.chance, lang)}</span>}</span>;
+                    return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={24} src={x.icon} /><a href={itemLink(l.id) ?? undefined}>{name(x.name, lang)}</a> {range(l.min, l.max)}{l.chance !== undefined && l.chance < 1 && <span class="muted"> · {formatChance(l.chance, lang)}</span>}</span>;
                   })}</span></td>
                 </tr>
               ))}
@@ -244,16 +244,16 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
           <div class="spots">
             {fish.spots.map((s) => (
               <div class="spot">
-                <h3>{name(getMap(s.id)?.name, lang) || s.id}</h3>
+                <h3>{spotName(s.id, lang)}</h3>
                 <table class="vw-table">
-                  <caption class="vw-sr">{name(getMap(s.id)?.name, lang)}</caption>
+                  <caption class="vw-sr">{spotName(s.id, lang)}</caption>
                   <thead><tr><th scope="col">{t(lang, "craft.col.fish")}</th><th scope="col">{t(lang, "craft.col.chance")}</th><th scope="col">{t(lang, "craft.col.zone")}</th><th scope="col">{t(lang, "craft.col.speed")}</th></tr></thead>
                   <tbody>
                     {s.fish.map((f) => {
                       const x = ref(f.id);
                       return (
                         <tr>
-                          <td><span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={f.rarity} size={28} src={x.icon} /><span style={`color: var(--vw-r-${f.rarity}-text)`}>{name(x.name, lang)}</span></span></td>
+                          <td><span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={f.rarity} size={28} src={x.icon} /><a href={itemLink(f.id) ?? undefined} style={`color: var(--vw-r-${f.rarity}-text)`}>{name(x.name, lang)}</a></span></td>
                           <td class="strong" data-label={t(lang, "craft.col.chance")}>{formatChance(f.chance, lang)}</td>
                           <td data-label={t(lang, "craft.col.zone")}>{formatChance(f.zone, lang)}</td>
                           <td data-label={t(lang, "craft.col.speed")}>{formatNumber(f.speed, lang)}/s</td>
@@ -271,7 +271,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
             <p>{t(lang, "craft.chest.text", { gold: fish.chest.gold })}</p>
             <span class="mats">{fish.chest.loot.map((l) => {
               const x = ref(l.id);
-              return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} />{name(x.name, lang)} {range(l.min, l.max)}{l.chance !== undefined && l.chance < 1 && <span class="muted"> · {formatChance(l.chance, lang)}</span>}</span>;
+              return <span class="mat"><ItemIcon glyph={x.glyph} color={x.color} rarity={x.rarity} size={28} src={x.icon} /><a href={itemLink(l.id) ?? undefined}>{name(x.name, lang)}</a> {range(l.min, l.max)}{l.chance !== undefined && l.chance < 1 && <span class="muted"> · {formatChance(l.chance, lang)}</span>}</span>;
             })}</span>
           </div>
         </section>
@@ -335,7 +335,7 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
   .note { font-size: 14px; color: var(--vw-text-muted) !important; }
   .itemsd summary { cursor: pointer; color: var(--vw-gold); font-weight: 800; min-height: 32px; display: flex; align-items: center; }
   @media (max-width: 767px) { .itemsd summary { min-height: var(--vw-touch); } }
-  @media (max-width: 767px) { .forge .slot { grid-column: 1 / -1; width: auto; } .vw-table td { height: auto; padding: 0; } }
+  @media (max-width: 767px) { .forge .slot { width: auto; } .vw-table td { height: auto; padding: 0; } }
   .itemsd ul { margin: 6px 0 8px; padding-left: 18px; }
   .ores { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
   .spots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -348,5 +348,10 @@ const npcLink = (id?: string) => (id ? mapHref(lang, mapLinkFor(id)) : null);
     .h1 { font-size: 40px; }
     .vw-table .wide { grid-column: 1 / -1; }
     .vw-table tr { grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 18px; }
+    .forge .vw-table tbody tr { grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; align-items: baseline; gap: 8px 12px; }
+    .forge .vw-table tbody tr > td.slot:first-child { grid-column: 1; }
+    .forge .vw-table tbody td { padding: 0; }
+    .forge .gold::before { margin-right: 6px; }
+    .forge .itemsd summary { min-height: 36px; }
   }
 </style>

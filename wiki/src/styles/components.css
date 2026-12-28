@@ -331,7 +331,6 @@ main { flex: 1; }
 .sp-tree { display: flex; flex-direction: column; gap: 6px; }
 .sp-tree__head, .sp-tree__row { display: grid; grid-template-columns: var(--cols); gap: 6px; align-items: start; }
 .sp-tree__head span { min-width: 0; font: 800 10px/1.2 var(--vw-font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--vw-text-muted); text-align: center; overflow-wrap: anywhere; hyphens: auto; }
-.sp-tree__head .is-common { color: var(--vw-gold-dark); }
 .sp-tree__row { padding: 6px 0; border-top: 1px solid var(--vw-border-subtle); }
 .sp-tree__row.is-future { opacity: .78; }
 .sp-tree__level { padding-top: 18px; font: 800 13px/1 var(--vw-font-ui); color: var(--vw-text-muted); font-variant-numeric: tabular-nums; }

@@ -35,5 +35,7 @@
     {"name":{"en":"Lightning resistance","pl":"Odporność na błyskawice"},"stat":"resLightning"},
     {"name":{"en":"Poison resistance","pl":"Odporność na truciznę"},"stat":"resPoison"}
   ],
-  "lines": ["warrior","hunter","sage","guardian","fortune"]
+  "lines": ["warrior","hunter","sage","guardian","fortune"],
+  "oilDuration": 1800,
+  "oilValue": 6
 }

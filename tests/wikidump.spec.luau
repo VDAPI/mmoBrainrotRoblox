@@ -8,6 +8,10 @@ local fs = require("@lune/fs")
 local Clean = require("../tools/WikiData/Clean")
 local Codes = require("../src/shared/Data/Codes")
 local Config = require("../src/shared/Config")
+local DropChance = require("../tools/WikiData/DropChance")
+local ItemRoll = require("../src/shared/Logic/ItemRoll")
+local LevelCurves = require("../src/shared/Logic/LevelCurves")
+local LootTables = require("../src/shared/Data/LootTables")
 local Dialogue = require("../src/shared/Logic/Dialogue")
 local Items = require("../src/shared/Data/Items")
 local Json = require("../tools/WikiData/Json")
@@ -510,6 +514,74 @@ T.describe("Wiki export: consistency", function()
 			end
 		end
 		T.expect(checked > 50).toBe(true)
+	end)
+
+	T.it("counts the drop chance by class and rarity like the game rolls it (WikiData/DropChance)", function()
+		local n = 60000
+		local function near(name: string, hits: number, percent: number)
+			local p = percent / 100
+			if math.abs(hits / n - p) > 4 * math.sqrt(p * (1 - p) / n) + 1 / n then
+				error(`{name}: counted {p}, rolled {hits / n}`)
+			end
+		end
+		-- a dungeon boss, a Warrior: rolled items, the named Mythic, the class's Legendary weapon
+		local boss = LootTables.bosses.grimrok
+		local rng = Rng.new(4)
+		local hits: { [string]: number } = {}
+		for _ = 1, n do
+			local drop = Loot.rollBossItem(boss, 0, "Warrior", rng)
+			if drop then
+				local key = `{drop.defId}:{drop.rarity}`
+				hits[key] = (hits[key] or 0) + 1
+			end
+		end
+		for _, id in { "unique_grimrok_cleaver", "legend_grimrok_warrior", "sword2h_20", "ring_20", "armor_heavy_20", "wand_20" } do
+			for rarity = 2, 5 do
+				near(`{id} {rarity}`, hits[`{id}:{rarity}`] or 0, DropChance.boss(id, "grimrok", "Warrior", rarity) * 100)
+			end
+		end
+		-- an Elite II of the export: the armour stops at Heroic, the rest of the Legendary goes to the other slots
+		local slots = LootTables.slotsFor("ashOrc", "elite2")
+		T.expect((slots.armor or 0) > 0).toBe(true)
+		local def = Monsters.get("ashOrc") :: any
+		local weights = ItemRoll.rarityWeights("elite2", nil, LevelCurves.dropFactor(def.region))
+		local got: { [string]: number } = {}
+		for _ = 1, n do
+			local loot = Loot.rollMonsterLoot("ashOrc", "elite2", 54, rng, { classId = "Warrior", dropLevel = 52 })
+			local seen: { [string]: boolean } = {}
+			for _, drop in loot.items do
+				local key = `{drop.defId}:{drop.rarity}`
+				if not seen[key] then
+					seen[key] = true
+					got[key] = (got[key] or 0) + 1
+				end
+			end
+		end
+		for slot in slots do
+			for _, base in Items.byId :: { [string]: any } do
+				if base.slot == slot and base.tier == 50 and not base.fixedBonuses and not base.bossLegend then
+					for rarity = 2, 4 do
+						near(
+							`{base.id} {rarity}`,
+							got[`{base.id}:{rarity}`] or 0,
+							DropChance.monster(base.id, def, "elite2", { 52 }, "Warrior", weights, rarity) * 100
+						)
+					end
+				end
+			end
+		end
+		-- the forged chest armours have no drop source, the export says so
+		for _, item in d.items.items do
+			local craft = table.find(d.items.craftOnly.slots, item.slot) ~= nil
+			for _, list in { item.sources.monsters, item.sources.bosses } :: { any } do
+				for _, src in list do
+					for key in src.byRarity or {} do
+						T.expect(craft and table.find(d.items.craftOnly.rarities, key) ~= nil).toBe(false)
+						T.expect(table.find(item.rarities, key) ~= nil).toBe(true)
+					end
+				end
+			end
+		end
 	end)
 
 	T.it("gives every Elite II ability damage, loot groups in 0..1 and bosses their script numbers (S39)", function()

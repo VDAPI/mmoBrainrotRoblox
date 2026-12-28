@@ -4,11 +4,13 @@
 import type { Item } from "../data/types";
 import type { Lang } from "../i18n/routes";
 import { bossHref, finalLevels, monsterHref, placesOf } from "./bestiary";
-import { getBoss, getWorldBoss, getItem, getMonster, load, rarities } from "./data";
+import { getBoss, getWorldBoss, getItem, getMonster, items, load, rarities } from "./data";
+import { bossSure, worldClasses } from "./bossitems";
 import { formatChance, formatNumber } from "./format";
+import { craftRecipe, forgeOnly, isGenerated } from "./items";
 import { name, t, type Key } from "./i18n";
 import { mechanicsHref } from "./links";
-import { mapHref, mapLinkFor } from "./world";
+import { mapHref, mapLinkFor, spotName } from "./world";
 import { sectionHref } from "./sections";
 
 export interface SourceCard {
@@ -24,14 +26,31 @@ export interface SourceCard {
 
 /** Line icons (32 px grid) of the sources that have neither a monster nor an item to show. */
 export const SOURCE_ICONS: Partial<Record<SourceCard["kind"], string>> = {
+  crafting: "M7 24h18 M10 20h12l-2-5h5c0-3-3-5-6-5H7c0 3 2 5 4 5z",
   shop: "M6 12h20v14H6z M11 12V9a5 5 0 0 1 10 0v3",
   quest: "M9 5h14v22H9z M16 11v7 M16 22v1",
   page: "M6 7c4-1 7 0 10 2 3-2 6-3 10-2v17c-4-1-7 0-10 2-3-2-6-3-10-2z M16 9v17",
 };
 
-export function itemSources(item: Item, lang: Lang): SourceCard[] {
+/** A range of chances in percent (`byRarity`) as text: "0,2%" or "0,17–0,25%" when it depends on the class. */
+export function chanceRange([low, high]: number[], lang: Lang): string {
+  const [a, b] = [formatChance(low / 100, lang), formatChance(high / 100, lang)];
+  return a === b ? a : a.startsWith("<") ? `≤ ${b}` : `${a.slice(0, -1)}–${b}`;
+}
+
+/** The rarities a monster or a boss drops an item in, low to high. */
+export function dropRarities(item: Item): string[] {
+  const s = item.sources;
+  return rarities()
+    .map((r) => r.key as string)
+    .filter((k) => [...s.monsters, ...s.bosses].some((x) => x.byRarity?.[k] || ("rarities" in x && (x.rarities as string[] | undefined)?.includes(k))));
+}
+
+/** Source cards of an item; equipment is asked for one rarity at a time (`rarity`), with the chance of exactly that. */
+export function itemSources(item: Item, lang: Lang, rarity?: string): SourceCard[] {
   const out: SourceCard[] = [];
   const s = item.sources;
+  const equipment = rarity !== undefined;
   const variants = load("mechanics").variants;
   for (const src of s.monsters) {
     const m = getMonster(src.monster);
@@ -39,6 +58,8 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
     const v = (src.variant as "normal" | "elite" | "elite2") ?? "normal";
     const info = m.variants[v];
     if (!info) continue;
+    const own = rarity === undefined ? undefined : src.byRarity?.[rarity];
+    if (equipment && !own) continue;
     const [min, max] = finalLevels(info);
     const place = placesOf(m, v, lang)[0]?.name ?? "";
     out.push({
@@ -46,8 +67,8 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
       title: name(info.name, lang),
       href: monsterHref(lang, m.id, v),
       line: [name(variants[v]?.name, lang), min === max ? t(lang, "level", { level: min }) : t(lang, "levelRangeCap", { min, max }), place].filter(Boolean).join(" · "),
-      chance: formatChance(src.chance, lang),
-      sort: src.chance,
+      chance: own ? chanceRange(own, lang) : formatChance(src.chance, lang),
+      sort: own ? own[1] / 100 : src.chance,
       monster: { id: m.id, variant: v },
     });
   }
@@ -55,29 +76,38 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
     // WIKI-3: a world boss's own items (bosses.json `world`)
     const b = getBoss(src.boss) ?? getWorldBoss(src.boss);
     if (!b) continue;
-    // a boss's own item: the chance of the roll and the kill (fight) that makes it certain
-    const roll = !src.personal ? null : "map" in b ? { chance: b.reward.named.chance, sure: b.reward.named.pityAt, key: "item.src.sureFight" as const } : { chance: b.personal.mythic.chance, sure: b.personal.mythic.sureAt, key: "item.src.sureKill" as const };
-    const rankLabel = "map" in b ? t(lang, "worldboss.rank") : t(lang, "rank.boss");
+    const own = rarity === undefined ? undefined : src.byRarity?.[rarity];
+    if (equipment && !own && !(src.rarities as string[] | undefined)?.includes(rarity)) continue;
+    const world = "map" in b;
+    // the kill (fight) that makes a Mythic or Legendary of this boss certain: any of them, not this item
+    const sure = own && rarity ? bossSure(b.id, rarity, lang) : null;
     out.push({
       kind: "boss",
       title: name(b.name, lang),
       href: bossHref(lang, b.id),
-      line: `${rankLabel} · ${t(lang, "level", { level: b.level })}${roll ? ` · ${t(lang, roll.key, { n: roll.sure })}` : ""}`,
-      chance: formatChance(roll ? roll.chance : src.chance, lang),
-      sort: src.personal ? 2 : src.chance + 1,
+      line: [t(lang, world ? "worldboss.rank" : "rank.boss"), t(lang, "level", { level: b.level }), sure, "map" in b && src.personal ? t(lang, "item.src.dropsFor", { classes: worldClasses(b.id, item.id, lang) }) : null, equipment && !own ? t(lang, "item.src.yourLevel") : null].filter(Boolean).join(" · "),
+      chance: own ? chanceRange(own, lang) : equipment ? undefined : formatChance(src.chance, lang),
+      sort: src.personal ? 2 : own ? own[1] / 100 + 1 : equipment ? 1 : src.chance + 1,
       monster: { id: b.id, variant: "boss" },
     });
+  }
+  for (const c of equipment ? s.crafting : []) {
+    const r = craftRecipe(c.recipe);
+    if (!r || r.rarity !== rarity) continue;
+    const page = sectionHref(lang, "crafting");
+    out.push({ kind: "crafting", title: t(lang, "item.src.forge"), href: page ? `${page}#blacksmith` : null, line: t(lang, "item.src.forgeLine", { gold: formatNumber(r.gold, lang) }), sort: 2.8 });
   }
   const shops = load("shops").shops;
   const npcs = load("npcs").npcs;
   for (const src of s.shops) {
+    if (equipment && rarity !== rarities()[0].key) continue; // traders sell Common gear
     const shop = shops.find((x) => x.id === src.shop);
     const npc = npcs.find((n) => shop?.npcs.includes(n.id));
     out.push({
       kind: "shop",
       title: npc ? name(npc.name, lang) : src.shop,
       href: npc ? mapHref(lang, mapLinkFor(npc.id)) : null,
-      line: `${t(lang, "item.src.shop")}${item.category === "equipment" && item.rarities.length > 1 ? ` (${name(rarities()[0].name, lang)})` : ""} · ${formatNumber(src.gold, lang)} ${t(lang, "item.gold")}${shop?.weekly ? ` · ${t(lang, "item.src.weekly")}` : ""}`,
+      line: `${t(lang, "item.src.shop")} · ${formatNumber(src.gold, lang)} ${t(lang, "item.gold")}${shop?.weekly ? ` · ${t(lang, "item.src.weekly")}` : ""}`,
       sort: 3,
     });
   }
@@ -119,15 +149,14 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
     });
   }
   for (const f of s.fishing) {
-    const map = load("maps").maps.find((m) => m.id === f.spot);
     out.push({
       kind: "fishing",
-      title: map ? name(map.name, lang) : f.spot,
+      title: spotName(f.spot, lang),
       href: sectionHref(lang, "crafting") ? `${sectionHref(lang, "crafting")}#fishing` : null,
       line: t(lang, "item.src.fishing"),
       chance: formatChance(f.chance, lang),
       sort: 1 + f.chance,
-      item: "fish_carp",
+      item: item.id,
     });
   }
   if (s.fishingChest) {
@@ -137,7 +166,23 @@ export function itemSources(item: Item, lang: Lang): SourceCard[] {
   if (s.page === "fishing" || s.page === "pets" || s.page === "cauldron") {
     out.push({ kind: "page", title: t(lang, `mech.topic.${s.page}` as Key), href: mechanicsHref(lang, s.page), line: t(lang, "item.src.page"), sort: 2.6 });
   }
+  const pages = [...(load("premium").shop.some((x) => x.item === item.id) ? ["premiumShop"] : []), ...(item.id === "hrimvald_seal" ? ["worldBoss"] : [])];
+  for (const topic of pages) out.push({ kind: "page", title: t(lang, `mech.topic.${topic}` as Key), href: mechanicsHref(lang, topic), line: t(lang, "item.src.page"), sort: 0.4 });
+  // chests and offers that roll gear for the character's own level and class
+  if (rarity && isGenerated(item) && !forgeOnly(item, rarity)) {
+    for (const c of load("items").gearChests) {
+      if (item.requiredLevel < c.minLevel || !(c.rarities as string[]).includes(rarity)) continue;
+      out.push({ kind: "page", title: t(lang, `mech.topic.${c.topic}` as Key), href: mechanicsHref(lang, c.topic), line: t(lang, "item.src.yourLevel"), sort: 0 });
+    }
+  }
   return out.sort((a, b) => b.sort - a.sort);
+}
+
+/** The other levels of a generated type that have a source in a rarity. */
+export function tiersWith(item: Item, rarity: string, lang: Lang): Item[] {
+  return items()
+    .filter((x) => x.type === item.type && isGenerated(x) && itemSources(x, lang, rarity).length > 0)
+    .sort((a, b) => a.requiredLevel - b.requiredLevel);
 }
 
 /** Alchemy recipes that use an item and their results. */

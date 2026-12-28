@@ -9410,3 +9410,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28, runda 3, przedmioty i klasy): szansa przy potworze jest podpisana „w dowolnej rzadkości”, cena sklepu „(Zwykły)”;
   przedmiot bossa pokazuje szansę i pewne zabicie; `classlooks.json` podaje bossa stroju (`boss`); na telefonie ulepszanie pokazuje koszt.
 - 2026-12-28 (wiki, runda krytyka, działy poza bestiariuszem i przedmiotami): waluta premium po polsku to na wiki „Smocza Waluta" (EN Dragon Shards), jak w grze. Wyglądy nieopublikowanego wierzchowca nie wychodzą do eksportu, a ukryty szablon zlecenia „event" też nie. Ochrona w PvP i progi tygodnia idą z danych (`mechanics.pvpProtection`, `mechanics.weekRanking`).
+- WIKI (2026-12-28, runda 4, przedmioty): szansa przy źródle przedmiotu dotyczy jednej, wybranej rzadkości i jest liczona dokładnie z reguł łupu
+  (`tools/WikiData/DropChance.luau`, pole `byRarity`), nie losowana. Napierśniki od Legendarnego pokazują tylko Wielką Kuźnię (`LootRules.craftOnly`),
+  broń klasowa bossa jest na wiki tylko Legendarna, a strona przedmiotu otwiera się na najwyższej rzadkości, którą da się zdobyć.

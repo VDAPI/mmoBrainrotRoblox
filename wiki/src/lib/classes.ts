@@ -403,7 +403,7 @@ export function skillGroups(c: ClassInfo, lang: Lang): SkillGroup[] {
   const all = pools.flatMap((p) => p.skills);
   const common = take(all, (s) => s.pool === "common");
   if (common.length > 0) {
-    groups.push({ id: "common", title: t(lang, "class.commonSkills"), glyph: c.icon, identity: t(lang, "class.commonText"), weapons: null, rows: common });
+    groups.push({ id: "common", title: t(lang, "class.commonSkills"), glyph: "◈", identity: t(lang, "class.commonText"), weapons: null, rows: common });
   }
   const direction = take(all, (s) => s.path !== undefined);
   if (direction.length > 0) {

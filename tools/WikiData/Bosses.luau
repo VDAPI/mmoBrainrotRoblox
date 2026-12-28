@@ -16,7 +16,10 @@ local BossScaling = require("../../src/shared/Logic/BossScaling")
 local Classes = require("../../src/shared/Data/Classes")
 local Clean = require("./Clean")
 local Config = require("../../src/shared/Config")
+local DropChance = require("./DropChance")
 local Exp = require("../../src/shared/Logic/Exp")
+local ItemRoll = require("../../src/shared/Logic/ItemRoll")
+local Items = require("../../src/shared/Data/Items")
 local Loot = require("../../src/shared/Logic/Loot")
 local LevelLock = require("../../src/shared/Logic/LevelLock")
 local LootTables = require("../../src/shared/Data/LootTables")
@@ -146,6 +149,7 @@ S.file(
 				items = arr(rec("BossItemChance", { id = "ref:items", chance = "number" })),
 				materials = arr(BossMaterial),
 				named = arr("ref:items"),
+				legends = arr("ref:items"), -- the Legendary weapon of each class
 				legendaryBlessingChance = "number",
 				rolls = "int",
 			}),
@@ -211,6 +215,9 @@ S.file(
 			}),
 		})),
 		dailyRuns = "int",
+		-- the share of a boss's Mythics that are its named items, of its Legendaries that are the class's own weapon
+		namedShare = "number",
+		legendShare = "number",
 		entryRange = "number",
 		-- owner 2026-12-09 (Data/Bosses FEW / FURY / STILL): a party of 1 / 2, the fury after the enrage, standing still
 		small = arr(rec("BossSmallParty", { players = "int", hp = "number", damage = "number" })),
@@ -391,9 +398,46 @@ function Bosses.worldBoss(def: BossData.BossDef, ctx: any): any
 		for _, id in (D.reward.named.byClass :: any)[class] do
 			if not ctx.hidden[id] then
 				table.insert(named, { class = class, id = id })
-				ctx.bossDrops[id] = ctx.bossDrops[id] or {}
-				table.insert(ctx.bossDrops[id], { boss = def.id, chance = 0, personal = true })
+				-- a chest armour is only forged (WorldBoss.namedOf leaves it out)
+				local droppable = WorldBossLogic.namedOf(class)
+				if table.find(droppable, id) then
+					local first = WorldBossLogic.namedChance(1, 0) / #droppable * 100
+					local entry = nil
+					for _, e in ctx.bossDrops[id] or {} do
+						entry = if e.boss == def.id then e else entry
+					end
+					if entry then
+						local range = entry.byRarity.mythic
+						range[1], range[2] = math.min(range[1], first), math.max(range[2], first)
+					else
+						ctx.bossDrops[id] = ctx.bossDrops[id] or {}
+						table.insert(
+							ctx.bossDrops[id],
+							{ boss = def.id, chance = 0, personal = true, byRarity = { mythic = { first, first } } }
+						)
+					end
+				end
 			end
+		end
+	end
+	-- its rolled item: any base of a level the reward can have (no chance: it depends on the character's level)
+	local tiers: { [number]: boolean } = {}
+	for level = WorldBossLogic.minLevel(), def.level do
+		local a, b = ItemRoll.dropLevelRange(level)
+		for ilvl = a, b do
+			tiers[Items.generate.tierFor(ilvl)] = true
+		end
+	end
+	for id, base in Items.byId :: { [string]: any } do
+		if base.slot and base.tier and tiers[base.tier] and not base.fixedBonuses and not base.bossLegend and not ctx.hidden[id] then
+			local keys = {}
+			for _, r in Rarities.list do
+				if (WorldBossLogic.rarityWeights(1)[r.id] or 0) > 0 and not Loot.isCraftOnly(id, r.id) then
+					table.insert(keys, r.key)
+				end
+			end
+			ctx.bossDrops[id] = ctx.bossDrops[id] or {}
+			table.insert(ctx.bossDrops[id], { boss = def.id, chance = 0, personal = false, rarities = keys })
 		end
 	end
 	local materials = {}
@@ -482,20 +526,39 @@ function Bosses.build(ctx: any): any
 				if not ctx.hidden[id] then
 					table.insert(items, { id = id, chance = kills[id] / rolls })
 					ctx.bossDrops[id] = ctx.bossDrops[id] or {}
-					table.insert(ctx.bossDrops[id], { boss = def.id, chance = kills[id] / rolls, personal = false })
+					table.insert(ctx.bossDrops[id], {
+						boss = def.id,
+						chance = kills[id] / rolls,
+						personal = false,
+						byRarity = DropChance.table(id, function(class, rarity)
+							return DropChance.boss(id, def.id, class, rarity)
+						end),
+					})
 				end
 			end
 			local named = Clean.dropRefs(tableDef and tableDef.named or {}, ctx.hidden)
-			for _, id in named do
+			local legends = {}
+			local function own(id: string)
 				ctx.bossDrops[id] = ctx.bossDrops[id] or {}
-				table.insert(ctx.bossDrops[id], { boss = def.id, chance = 0, personal = true })
+				table.insert(ctx.bossDrops[id], {
+					boss = def.id,
+					chance = 0,
+					personal = true,
+					byRarity = DropChance.table(id, function(class, rarity)
+						return DropChance.boss(id, def.id, class, rarity)
+					end),
+				})
+			end
+			-- (its chest armours only come from the smith: Loot.droppableNamed)
+			for _, id in Loot.droppableNamed(named, Rarities.MYTHIC) do
+				own(id)
 			end
 			-- its Legendary class weapons (Items/BossLegends): a Legendary of this boss may be the winner's one
 			for _, class in Classes.order do
 				local id = tableDef and tableDef.legends and tableDef.legends[class]
 				if id and not ctx.hidden[id] then
-					ctx.bossDrops[id] = ctx.bossDrops[id] or {}
-					table.insert(ctx.bossDrops[id], { boss = def.id, chance = 0, personal = true })
+					own(id)
+					table.insert(legends, id)
 				end
 			end
 			local weights = Rarities.dropWeights.boss
@@ -565,6 +628,7 @@ function Bosses.build(ctx: any): any
 					items = items,
 					materials = Clean.dropRefs(materials, ctx.hidden, "id"),
 					named = named,
+					legends = legends,
 					legendaryBlessingChance = BossData.LEGENDARY_BLESSING_CHANCE,
 					rolls = rolls,
 				},
@@ -584,6 +648,8 @@ function Bosses.build(ctx: any): any
 	return {
 		bosses = list,
 		world = world,
+		namedShare = Config.BossLoot.mythicNamedShare,
+		legendShare = LootTables.BOSS_LEGEND_SHARE,
 		dailyRuns = (Config :: any).Boss and (Config :: any).Boss.dailyRuns or 1,
 		entryRange = BossData.ENTRY_RANGE,
 		small = (function()

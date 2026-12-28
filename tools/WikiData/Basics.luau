@@ -410,6 +410,8 @@ S.file(
 		elixirs = arr(rec("Elixir", { stat = "string", name = "name" })),
 		elixirDuration = "int",
 		elixirValue = "number",
+		oilDuration = "int", -- weapon oils (items oil_<family>): seconds and % damage against the family
+		oilValue = "number",
 	})
 )
 
@@ -1296,6 +1298,8 @@ function Basics.blessings(ctx: any): any
 		elixirs = elixirs,
 		elixirDuration = Blessings.ELIXIR_DURATION,
 		elixirValue = Blessings.ELIXIR_VALUE,
+		oilDuration = Blessings.OIL_DURATION,
+		oilValue = Blessings.OIL_VALUE,
 	}
 end
 

@@ -7,6 +7,7 @@ import { bosses, getItem, load, monsters, rarities } from "./data";
 import { formatChance, formatDuration, formatNumber } from "./format";
 import { name, t, type Key } from "./i18n";
 import { occurringVariants, type MonsterRank } from "./bestiary";
+import { forgeOnly } from "./items";
 import { sectionHref } from "./sections";
 import { respawn } from "./world";
 import { artFor } from "./art";
@@ -121,13 +122,14 @@ export function itemHref(lang: Lang, id: string): string | null {
 export function lootRows(m: Monster, variant: MonsterRank, lang: Lang): LootRow[] {
   const info = m.variants[variant];
   const loot = info.loot;
-  const allowed = lootRarities(loot);
-  const top = allowed[allowed.length - 1] ?? "common";
+  const rolled = lootRarities(loot);
   const slots = load("items").slots;
   const rows: LootRow[] = [];
   for (const [slot, g] of Object.entries(loot.groups)) {
     const first = g.top[0] ? getItem(g.top[0].id) : undefined;
     const slotName = name(slots[slot]?.name, lang) || slot;
+    const allowed = rolled.filter((r) => !forgeOnly(first, r)); // a chest armour is at most Heroic
+    const top = allowed[allowed.length - 1] ?? "common";
     rows.push({
       kind: "group",
       key: `g-${slot}`,

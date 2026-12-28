@@ -264,6 +264,8 @@ export interface BlessingsFile {
   elixirValue: number;
   elixirs: Elixir[];
   lines: string[];
+  oilDuration: number;
+  oilValue: number;
 }
 
 export interface BloodMoonInfo {
@@ -423,6 +425,7 @@ export interface BossLoot {
   itemMin: number;
   items: BossItemChance[];
   legendaryBlessingChance: number;
+  legends: string[]; // ids in items.json
   materials: BossMaterial[];
   named: string[]; // ids in items.json
   rarities: Record<string, number>;
@@ -512,6 +515,8 @@ export interface BossesFile {
   dailyRuns: number;
   entryRange: number;
   fury: BossFury;
+  legendShare: number;
+  namedShare: number;
   releaseAfter: number;
   small: BossSmallParty[];
   split: BossSplitRule;
@@ -763,6 +768,11 @@ export interface CraftItem {
   recipe: string;
 }
 
+export interface CraftOnly {
+  rarities: RarityKey[];
+  slots: SlotGroup[];
+}
+
 export interface CraftRange {
   id: string; // id in items.json
   max: number;
@@ -993,6 +1003,12 @@ export interface GatherPlacement {
   z?: number;
 }
 
+export interface GearChest {
+  minLevel: number;
+  rarities: RarityKey[];
+  topic: string;
+}
+
 export interface GroundsFile {
   grounds: PartyGround[];
   herds: HerdRules;
@@ -1200,7 +1216,9 @@ export interface ItemWeapon {
 export interface ItemsFile {
   bases: Record<string, BaseInfo>;
   categories: Record<string, CategoryInfo>;
+  craftOnly: CraftOnly;
   effects: ItemEffect[];
+  gearChests: GearChest[];
   items: Item[];
   slots: Record<string, SlotInfo>;
   traits: Record<string, TraitInfo>;
@@ -2328,8 +2346,10 @@ export interface SlotInfo {
 
 export interface SourceBoss {
   boss: string; // id in bosses.json
+  byRarity?: Record<string, number[]>;
   chance: number;
   personal: boolean;
+  rarities?: RarityKey[];
 }
 
 export interface SourceCraft {
@@ -2351,6 +2371,7 @@ export interface SourceGather {
 }
 
 export interface SourceMonster {
+  byRarity?: Record<string, number[]>;
   chance: number;
   monster: string; // id in monsters.json
   variant: string;

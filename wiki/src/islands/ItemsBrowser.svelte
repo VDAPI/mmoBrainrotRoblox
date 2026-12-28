@@ -135,6 +135,7 @@
   const sortBy = (key: ItemSort) => set({ sort: key === "level" ? (f.sort === "level" ? "-level" : "level") : key }, true);
   const ariaSort = (key: string) => (key === "level" ? (f.sort === "-level" ? "descending" : f.sort === "level" ? "ascending" : "none") : f.sort === key ? "descending" : "none");
   const nextSort = () => set({ sort: ({ level: "-level", "-level": "name", name: "type", type: "stat", stat: "level" } as const)[f.sort] }, true);
+  const filtered = $derived(f.q !== "" || f.rarities.length > 0 || f.slot !== "" || f.cls !== "" || f.lv !== null || f.all);
   const clear = () => (f = { ...DEFAULT_ITEM_FILTERS, rarities: [], sort: f.sort });
   const withR = (row: Row, rarity: string) => (row.rarities.length > 1 ? `${row.href}?r=${rarity}` : row.href);
   const lvFrom = (e: Event) => {
@@ -179,11 +180,11 @@
       </div>
       <div class="mobile-bar">
         <button type="button" class="sortbtn" onclick={nextSort}><span class="muted">{labels.sort}</span> <strong>{labels[`sort.${f.sort}`]}</strong></button>
-        <button type="button" class="clear" onclick={clear}>{labels.clear}</button>
+        <button type="button" class="vw-btn morebtn-toggle" aria-expanded={moreOpen} aria-controls="items-more" onclick={() => (moreOpen = !moreOpen)}>{labels.filters}</button>
       </div>
+      {#if filtered}<button type="button" class="clear phone" onclick={clear}>{labels.clear}</button>{/if}
       <!-- S44: a button + CSS instead of <details open={!mobile}>: the same markup on both widths, so hydration on a
            phone no longer collapses the filters and moves the list (CLS) -->
-      <button type="button" class="vw-btn morebtn-toggle" aria-expanded={moreOpen} aria-controls="items-more" onclick={() => (moreOpen = !moreOpen)}>{labels.filters}</button>
       <div class="more" id="items-more" class:is-open={moreOpen}>
         <div class="group">
           <h2 class="vw-label">{labels.slot}</h2>
@@ -208,7 +209,7 @@
           </div>
         </div>
         <label class="alltiers"><input type="checkbox" checked={f.all} onchange={(e) => set({ all: (e.currentTarget as HTMLInputElement).checked })} /> {labels.allTiers}</label>
-        <button type="button" class="clear desk" onclick={clear}>{labels.clear}</button>
+        <button type="button" class="clear desk" hidden={!filtered} onclick={clear}>{labels.clear}</button>
       </div>
     </aside>
 
@@ -239,9 +240,9 @@
                 <td class="icon"><ItemIcon glyph={e.row.glyph} color={e.row.color} rarity={r} size={38} src={e.row.icon} /></td>
                 <td class="name">
                   <a href={withR(e.row, r)} style={`color: var(--vw-r-${r}-text)`} onfocus={() => { if (!inline) select(e.row, r); }} onclick={(ev) => { if (!inline && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); select(e.row, r); } }}>{e.row.name}</a>
-                  {#if e.row.category === "equipment"}<span class="cls">{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}</span>{:else if twins.has(e.row.name)}<span class="cls twin">{rarityName(r)}</span>{/if}
+                  {#if e.row.category === "equipment"}<span class="cls">{e.row.allClasses ? labels.anyClass : e.row.classes.map((c) => classes.find((x) => x.id === c)?.name ?? c).join(", ")}</span>{/if}
                 </td>
-                <td class="type">{e.row.type}{#if e.row.trait}&nbsp;<span class="trait">· {e.row.trait}</span>{/if}</td>
+                <td class="type">{#if e.row.category !== "equipment" && twins.has(e.row.name)}<span class="twin">{rarityName(r)}</span> · {/if}{e.row.type}{#if e.row.trait}&nbsp;<span class="trait">· {e.row.trait}</span>{/if}</td>
                 <td class="lvcell">
                   {#if e.group.tiers.length > 1}
                     <span class="stepper">
@@ -307,6 +308,8 @@
   .alltiers { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
   .alltiers input { width: 18px; height: 18px; accent-color: var(--vw-gold); }
   .clear { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; color: var(--vw-gold); font: 800 15px/1 var(--vw-font-ui); cursor: pointer; }
+  .clear.phone { display: none; }
+  .clear[hidden] { display: none; }
   .more { display: flex; flex-direction: column; gap: 24px; }
   .morebtn-toggle { display: none; }
   .more > :global(*) + :global(*) { margin-top: 24px; }
@@ -352,7 +355,8 @@
     .rar { flex-shrink: 0; }
     .mobile-bar { display: flex; justify-content: space-between; align-items: center; }
     .sortbtn { min-height: 44px; background: none; border: 0; color: var(--vw-text); font: 500 15px/1 var(--vw-font-ui); padding: 0; cursor: pointer; }
-    .morebtn-toggle { display: inline-flex; align-self: flex-start; min-height: 44px; cursor: pointer; }
+    .morebtn-toggle { display: inline-flex; min-height: 44px; cursor: pointer; }
+    .clear.phone { display: block; }
     .more:not(.is-open) { display: none; }
     .more .group > h2 { display: block; }
     .clear.desk { display: none; }
@@ -365,7 +369,7 @@
     .items td.type { grid-column: 2; grid-row: 2; font-size: 13px; color: var(--vw-text-muted); }
     .items td.lvcell { display: none; }
     .items td.stat { grid-column: 3; grid-row: 1 / 3; }
-    .items td.name .cls:not(.twin) { display: none; }
+    .items td.name .cls { display: none; }
     .items tr.tiprow { display: block; padding: 0; background: none; border: 0; }
     .items tr.tiprow td { display: block; }
   }

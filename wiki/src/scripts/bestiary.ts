@@ -158,7 +158,7 @@ function init(page: HTMLElement, cfg: Config) {
     if (state.region) chips.push([cfg.regions[state.region] ?? state.region, { region: null }]);
     if (state.lv) chips.push([`${state.lv[0]}–${state.lv[1]}`, { lv: null }]);
     for (const r of state.types) chips.push([cfg.ranks[r] ?? r, { types: state.types.filter((x) => x !== r) }]);
-    if (state.q.trim()) chips.push([`„${state.q.trim()}”`, { q: "" }]);
+    if (state.q.trim()) chips.push([document.documentElement.lang === "en" ? `“${state.q.trim()}”` : `„${state.q.trim()}”`, { q: "" }]);
     const box = $("[data-active-chips]")!;
     box.replaceChildren(
       ...chips.map(([label, patch]) => {

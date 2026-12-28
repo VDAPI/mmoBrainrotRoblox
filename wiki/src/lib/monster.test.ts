@@ -64,7 +64,10 @@ describe("monster page", () => {
           expect(row.chance).toBe(twice ? mat.measured : mat.chance);
         }
         const top = lootRarities(m.variants[v].loot).at(-1);
-        for (const g of rows.filter((r) => r.kind === "group")) expect(g.itemRarity).toBe(top);
+        for (const g of rows.filter((r) => r.kind === "group")) {
+          // chest armour never drops from Legendary up (Data/LootRules)
+          expect(g.itemRarity).toBe(g.key === "g-armor" && (top === "legendary" || top === "mythic") ? "heroic" : top);
+        }
       }
     }
   });
