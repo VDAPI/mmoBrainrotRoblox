@@ -10,8 +10,10 @@ interface Props {
   quests: AnyQuest[];
   place: { map: string; area?: string; cave?: string };
   limit?: number;
+  /** On a phone only this many until "show all". */
+  fold?: number;
 }
-const { lang, quests, place, limit = 8 } = Astro.props;
+const { lang, quests, place, limit = 8, fold } = Astro.props;
 const parts = [quests.slice(0, limit), quests.slice(limit)];
 const goalLine = (o: ReturnType<typeof objectiveAt>) => {
   if (!o) return "";
@@ -24,7 +26,7 @@ const goalLine = (o: ReturnType<typeof objectiveAt>) => {
 ) : (
   parts.map((part, i) => {
     const cards = (
-      <div class="stack">
+      <div class="stack" data-fold={i === 0 && fold && quests.length > fold ? fold : undefined} data-label={t(lang, "region.allQuests", { n: quests.length })}>
         {part.map((q) => {
           const o = objectiveAt(q, place);
           const title = name(q.title, lang);

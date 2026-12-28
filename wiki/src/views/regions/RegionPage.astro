@@ -79,7 +79,7 @@ const title = name(map.name, lang);
       {!isCity && (
         <section>
           <SectionTitle id="areas">{t(lang, "region.areas")}</SectionTitle>
-          <table class="vw-table list">
+          <table class="vw-table list" data-fold="5" data-label={t(lang, "region.showAll", { n: areaList.length })}>
             <caption class="vw-sr">{t(lang, "region.areas")}</caption>
             <thead><tr><th scope="col">{t(lang, "col.name")}</th><th scope="col">{t(lang, "col.levels")}</th><th scope="col">{t(lang, "col.monsters")}</th><th scope="col" class="hide-m">{t(lang, "col.groups")}</th><th scope="col">{t(lang, "col.profile")}</th></tr></thead>
             <tbody>
@@ -139,7 +139,7 @@ const title = name(map.name, lang);
       {caveList.length > 0 && (
         <section>
           <SectionTitle id="caves">{t(lang, "region.caves")}</SectionTitle>
-          <div class="cards">
+          <div class="cards" data-fold="3" data-label={t(lang, "region.showAll", { n: caveList.length })}>
             {caveList.map((c) => {
               const boss = bossOfCave(c.id);
               const elites = c.elites.map((k) => load("monsters").monsters.find((m) => m.id === k)?.variants.elite?.name).filter(Boolean).map((n) => name(n, lang));
@@ -162,7 +162,7 @@ const title = name(map.name, lang);
         <section>
           <SectionTitle id="lairs">{t(lang, "region.lairs")}</SectionTitle>
           <p class="soft small">{t(lang, "region.lairsText")}</p>
-          <div class="cards">
+          <div class="cards" data-fold="3" data-label={t(lang, "region.showAll", { n: lairList.length })}>
             {lairList.map((l) => {
               const boss = load("monsters").monsters.find((m) => m.id === l.elite2);
               const bossName = name(boss?.variants.elite2?.name, lang) || l.elite2;
@@ -190,11 +190,14 @@ const title = name(map.name, lang);
           const h = chapterHref(lang, c.n);
           return <p class="story">{h ? <a href={h}>{text}</a> : text}</p>;
         })}
-        <QuestCards lang={lang} quests={quests} place={{ map: id }} />
+        <QuestCards lang={lang} quests={quests} place={{ map: id }} fold={4} />
       </section>
     </div>
   </div>
 </Base>
+<script>
+  import "../../scripts/phonefold";
+</script>
 
 <style>
   .page { max-width: 1440px; margin: 0 auto; padding: 28px 48px 72px; }
@@ -255,9 +258,12 @@ const title = name(map.name, lang);
     .people .does { display: none; } /* the map's card names the services */
     .cards { grid-template-columns: minmax(0, 1fr); }
     .list :global(tr) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-    .list .kinds { grid-column: 1 / -1; font-size: 14px; }
+    /* the kind names stay on one line: the area page lists them */
+    .list .kinds { grid-column: 1 / -1; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .list :global(td:last-child) { grid-column: 1 / -1; font-size: 14px; }
     .list :global(.hide-m), .list .none { display: none; }
   }
+  :global([data-fold] [hidden]), :global(.fold-more[hidden]), :global(details[hidden]) { display: none !important; }
+  :global(.fold-more) { width: 100%; margin-top: 8px; }
   .bestiary-link { margin: -12px 0 12px; font-weight: 800; }
 </style>

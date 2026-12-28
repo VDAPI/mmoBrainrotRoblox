@@ -31,6 +31,7 @@
   let data = $state<MapData | null>(null);
   let mapId = $state<string | null>(null); // null = world
   let selected = $state<string | null>(null); // svg element id (area-…, node-…)
+  let layersOpen = $state(true); // desktop: the list of layers can be folded to see more of the map
   let layersOn = $state<Set<Layer>>(new Set(DEFAULT_ON));
   let counts = $state<Record<string, number>>({});
   let drawn = $state<Record<string, boolean>>({}); // which signs of the legend this map has
@@ -600,8 +601,8 @@
       {/if}
     </div>
     {#if !(mobile && searchOpen)}
-      <fieldset class="layers">
-        <legend class="vw-label">{L("map.layers")}</legend>
+      <fieldset class="layers" class:shut={!mobile && !layersOpen}>
+        <legend class="vw-label">{#if mobile}{L("map.layers")}{:else}<button type="button" class="fold" aria-expanded={layersOpen} onclick={() => (layersOpen = !layersOpen)}>{layersOpen ? "▾" : "▸"} {L("map.layers")}</button>{/if}</legend>
         <!-- the world shows only the layers that have signs on it; the PvP zones are marked on the world alone -->
         {#each LAYERS.filter((l) => (mapId && l !== "zones") || counts[l]) as l (l)}
           <button type="button" class="layer" aria-pressed={layersOn.has(l)} onclick={() => toggleLayer(l)}>
@@ -647,10 +648,10 @@
   {/snippet}
 
   {#if !mobile}
-    <div class="legend">
-      <p class="vw-label">{L("map.legend")}</p>
+    <details class="legend" open>
+      <summary class="vw-label">{L("map.legend")}</summary>
       {@render signs()}
-    </div>
+    </details>
   {/if}
 
   {#snippet dwellers(c: MapData["caves"][string])}
@@ -818,7 +819,10 @@
   .results .none { padding: 10px 12px; color: var(--vw-text-muted); }
   .layers { margin: 0; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); display: flex; flex-direction: column; gap: 2px; }
   .layers legend { float: left; width: 100%; margin-bottom: 8px; }
+  .layers.shut legend { margin-bottom: 0; }
+  .fold { width: 100%; min-height: 28px; padding: 0; text-align: left; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   .layer { display: grid; grid-template-columns: 18px 12px 1fr auto; align-items: center; gap: 10px; min-height: 40px; padding: 0; background: none; border: 0; color: var(--vw-text); font: 700 16px/1 var(--vw-font-ui); cursor: pointer; text-align: left; }
+  .shut .layer { display: none; }
   .layer .box { width: 18px; height: 18px; border: 1.5px solid var(--vw-border); background: var(--vw-bg); }
   .layer[aria-pressed="true"] .box { background: var(--vw-gold-bright); border-color: var(--vw-gold-bright); box-shadow: inset 0 0 0 3px var(--vw-panel); }
   .layer[aria-pressed="false"] .lname { color: var(--vw-text-muted); }
@@ -830,7 +834,8 @@
   .zoom button:hover { color: var(--vw-gold-bright); }
   .zoom .fit { font-size: 18px; }
   .legend { position: absolute; right: 90px; bottom: 24px; padding: 14px 16px; background: var(--vw-panel); border: 1px solid var(--vw-border); pointer-events: none; }
-  .legend .vw-label { margin: 0 0 8px; }
+  .legend summary { cursor: pointer; pointer-events: auto; }
+  .legend[open] summary { margin: 0 0 8px; }
   .signs { padding: 12px 14px; background: var(--vw-panel-raised); border: 1px solid var(--vw-border); }
   .signs .vw-label { margin: 0 0 8px; }
   .signs ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; font-size: 14px; color: var(--vw-text-soft); }

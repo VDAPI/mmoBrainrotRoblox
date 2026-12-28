@@ -12,6 +12,9 @@ local Binding = require("../../src/shared/Logic/Binding")
 local WorldBossData = require("../../src/shared/Data/WorldBoss")
 local WorldBossLogic = require("../../src/shared/Logic/WorldBoss")
 local BossData = require("../../src/shared/Data/Bosses")
+local BossTuning = require("../../src/shared/Data/BossTuning")
+local HazardPatterns = require("../../src/shared/Data/HazardPatterns")
+local Hazards = require("../../src/shared/Logic/Hazards")
 local BossScaling = require("../../src/shared/Logic/BossScaling")
 local Classes = require("../../src/shared/Data/Classes")
 local Clean = require("./Clean")
@@ -45,6 +48,41 @@ local PityLine = rec("PityLine", {
 	expectedKills = "number",
 })
 
+-- 2026-12-28: what a dodgeable pattern (Data/HazardPatterns) does, reduced to what a player sees: `mode` = lob (falls
+-- into circles), wave (runs along a strip), walls (with gaps), homing, fan, boomerang, whirl, spiral, bounce, ring, sweep.
+local BossHazard = rec("BossHazard", {
+	mode = "string",
+	["count?"] = "int", -- pieces for each target (or arms / walls round the boss)
+	["scattered?"] = "int", -- more circles all over the field
+	["radius?"] = "number", -- circle, ring reach or cone reach
+	["farRadius?"] = "number", -- the second ring
+	["length?"] = "number",
+	["width?"] = "number",
+	["range?"] = "number",
+	["seconds?"] = "number", -- how long it flies or turns
+	["cone?"] = "number",
+	["gaps?"] = "int",
+	["gap?"] = "number",
+})
+
+-- A pattern the boss casts outside its attack list (Data/BossTuning): `when` = shield (behind the helpers' shield),
+-- far (nobody near him), timer, after (follows the attack `attack`).
+local BossCastRec = rec("BossCast", {
+	id = "string",
+	name = "name",
+	when = "string",
+	["attack?"] = "string",
+	phases = arr("int"),
+	["every?"] = "number",
+	windup = "number",
+	["targets?"] = "int", -- random fighters aimed at (none = round the boss or the middle of the hall)
+	["element?"] = enum("ElementId"),
+	["damageKind?"] = "string",
+	dmgMin = "int",
+	dmgMax = "int",
+	hazard = BossHazard,
+})
+
 local BossAttack = rec("BossAttack", {
 	id = "string",
 	["name?"] = "name",
@@ -63,6 +101,8 @@ local BossAttack = rec("BossAttack", {
 	["element?"] = enum("ElementId"),
 	["damageKind?"] = "string",
 	["leap?"] = "bool",
+	["hazard?"] = BossHazard, -- 2026-12-28: it comes as this instead of the area (BossTuning.patterns.replace)
+	["grave?"] = "bool", -- it comes out of a sarcophagus by the wall (BossTuning.sarcophagi)
 	-- S134: a big blow to dodge and the party mechanics (text from Locale boss.mechanic.<kind>.about)
 	["avoid?"] = "bool",
 	["mechanic?"] = "string",
@@ -74,6 +114,7 @@ local BossAttack = rec("BossAttack", {
 		seconds = "number",
 		breakPct = "number",
 		stagger = "number",
+		need = arr("int"), -- damage that breaks it, by party size (a world boss: one number)
 		-- lochy-R01: broken in `phase` = a longer stagger with more damage taken (Morvane's name)
 		["finale?"] = rec("BossFinale", { phase = "int", stagger = "number", taken = "number", ["quest?"] = "string" }),
 	}),
@@ -133,6 +174,7 @@ S.file(
 			-- multiplier of a small party (stats.hp is the base neither fight shows)
 			party = arr(rec("BossParty", { players = "int", hp = "int", damage = "number" })),
 			attacks = arr(BossAttack),
+			casts = arr(BossCastRec),
 			summons = arr(BossSummon),
 			["haste?"] = map("number"),
 			enrageAfter = "number",
@@ -176,6 +218,7 @@ S.file(
 				{ hp = "int", armor = "number", mres = "number", dmgMin = "int", dmgMax = "int" }
 			),
 			attacks = arr(BossAttack),
+			casts = arr(BossCastRec),
 			summons = arr(BossSummon),
 			["haste?"] = map("number"),
 			enrageAfter = "number",
@@ -225,6 +268,7 @@ S.file(
 		split = rec("BossSplitRule", { inside = "number", empty = "number" }),
 		fury = rec("BossFury", { after = "number", every = "number", pct = "number", grow = "number" }),
 		still = rec("BossStill", { seconds = "number", radius = "number", damage = "number" }),
+		farRange = "number", -- "far" casts: nobody within this many studs
 		countdown = "number",
 		releaseAfter = "number",
 	})
@@ -293,18 +337,160 @@ local function addMaterialSources(ctx: any, bossId: string, materials: { any })
 	end
 end
 
--- The attacks of a boss with their names, the mechanic's rule and the damage range on a defender without armour.
+local function hazardOf(patternId: string): any
+	local pattern = HazardPatterns.get(patternId) :: any
+	local e = pattern.emitters[1]
+	local second = pattern.emitters[2]
+	local out: any = {}
+	if e.kind == "lob" then
+		out.mode, out.radius, out.count = "lob", e.radius, e.count or 1
+		out.scattered = if second and second.aim == "scatter" then second.count else nil
+	elseif e.kind == "wave" and e.gap then
+		out.mode, out.count, out.gaps, out.gap = "walls", e.arms or 1, e.gaps or 1, e.gap
+	elseif e.kind == "wave" then
+		out.mode, out.length, out.width = "wave", e.length, e.width
+	elseif e.kind == "ring" then
+		out.mode, out.radius = "ring", e.maxRadius
+		out.farRadius = if second then second.maxRadius else nil
+	elseif e.kind == "sweep" then
+		out.mode, out.radius, out.cone, out.seconds = "sweep", e.radius, e.cone, e.seconds
+	elseif e.homing then
+		out.mode, out.count, out.seconds = "homing", e.count or 1, e.life
+	elseif e.bounce then
+		out.mode, out.count, out.seconds = "bounce", e.arms or 1, e.life
+	elseif e.aim == "around" and (e.shots or 1) > 1 then
+		out.mode, out.count = "spiral", e.arms or 1
+	elseif e.aim == "around" then
+		out.mode, out.count, out.range = "whirl", e.arms or 1, e.range
+	else
+		out.mode, out.count, out.range = if e.returns then "boomerang" else "fan", e.count or 1, e.range
+	end
+	return out
+end
+
+local function warnOf(patternId: string, least: number?): number
+	local e = (HazardPatterns.get(patternId) :: any).emitters[1]
+	return math.max(least or 0, e.delay or Hazards.MIN_WARN)
+end
+
+-- The attacks of a boss with their names, the mechanic's rule and the damage range on a defender without armour, as the
+-- fight runs them (Entities/Boss.cast): one replaced by a dodgeable pattern carries that pattern and its name.
 local function attacksOf(def: BossData.BossDef, stats: any): { any }
 	local attacks = {}
+	local tuning = (BossTuning.patterns :: any)[def.id]
 	for _, a in def.attacks do
 		local entry = Clean.clean(a)
 		entry.name = Names.opt(`boss.{def.id}.attack.{a.id}`)
 		local kind = a.mechanic or (if a.avoid then "avoid" else nil)
 		entry.mechanicText = if kind then Names.opt(`boss.mechanic.{kind}.about`) else nil
 		entry.dmgMin, entry.dmgMax = Monsters.damageRange(stats, a.damage, a.element, a.damageKind or stats.damageKind)
+		local replaced = tuning and tuning.replace and tuning.replace[a.id]
+		if replaced and not a.mechanic then
+			entry.hazard = hazardOf(replaced)
+			entry.windup = warnOf(replaced, a.windup)
+			entry.name = Names.opt(`hazard.{replaced}.name`) or entry.name
+		end
+		if a.channel then
+			local need = {}
+			for players = 1, if def.world then 1 else #BossData.FEW do
+				local hp = stats.maxHp * BossScaling.fewMul(def, players) * BossScaling.channelShare(def, players)
+				table.insert(need, math.ceil(hp * a.channel.breakPct))
+			end
+			entry.channel.need = need
+		end
 		table.insert(attacks, entry)
+		-- Morvane's reap leaves the sarcophagus from phase `from` on, with its own shape
+		local graves = BossTuning.sarcophagi
+		if def.id == "morvane" and a.id == "soulReap" then
+			local grave = table.clone(entry)
+			grave.id, grave.grave, grave.radius, grave.angle = "soulReapGrave", true, graves.radius, graves.angle
+			entry.phases, grave.phases = {}, {}
+			for _, p in a.phases do
+				table.insert(if p >= graves.from then grave.phases else entry.phases, p)
+			end
+			table.insert(attacks, grave)
+		end
 	end
 	return attacks
+end
+
+-- The patterns outside the attack list (Data/BossTuning), with the phases they come in.
+local function castsOf(def: BossData.BossDef, stats: any): { any }
+	local out = {}
+	local tuning = (BossTuning.patterns :: any)[def.id] or {}
+	local extra = (BossTuning.extra :: any)[def.id] or {}
+	local function add(id: string, when: string, phases: { number }, spec: any, more: any)
+		local entry = {
+			id = id,
+			name = Names.of(`hazard.{id}.name`),
+			when = when,
+			phases = phases,
+			windup = warnOf(id, spec.windup),
+			element = more.element,
+			damageKind = more.kind,
+			every = spec.every or spec.cooldown,
+			attack = more.attack,
+			targets = more.targets,
+			hazard = hazardOf(id),
+		} :: any
+		entry.dmgMin, entry.dmgMax =
+			Monsters.damageRange(stats, spec.damage, more.element, more.kind or stats.damageKind)
+		table.insert(out, entry)
+	end
+	for _, a in def.attacks do
+		local follow = tuning.add and tuning.add[a.id]
+		if follow then
+			local spec = { damage = follow.damage, windup = a.windup }
+			add(follow.pattern, "after", Clean.clean(a.phases), spec, {
+				attack = a.id,
+				element = a.element,
+				kind = a.damageKind,
+			})
+		end
+	end
+	if extra.shield then
+		local phases = {}
+		for _, s in def.summons do
+			if s.shield and not table.find(phases, s.phase) then
+				table.insert(phases, s.phase)
+			end
+		end
+		local mode = hazardOf(extra.shield.pattern).mode
+		add(extra.shield.pattern, "shield", phases, extra.shield, { targets = if mode == "spiral" then nil else 1 })
+	end
+	if extra.far then
+		local phases = {}
+		for p = def.farFrom or 1, #def.phases + 1 do
+			table.insert(phases, p)
+		end
+		add(extra.far.pattern, "far", phases, extra.far, {})
+	end
+	-- an ambient pattern takes the element of the boss's first attack that has one (Entities/Boss.castAmbient)
+	local element = nil
+	for _, a in def.attacks do
+		element = element or a.element
+	end
+	for _, entry in tuning.ambient or {} do
+		add(entry.pattern, "timer", Clean.clean(entry.phases), entry, {
+			targets = if entry.centre then nil else entry.count,
+			element = element,
+			kind = def.damageKind,
+		})
+	end
+	return out
+end
+
+-- Numbers of the scripts' own rules that live in Data/BossTuning, for the notes ({RUNES_WINDOW} ...).
+local function noteConsts(def: BossData.BossDef, consts: { [string]: number }): { [string]: number }
+	if def.id == "azgor" then
+		local c = BossTuning.chains
+		consts.RUNES_EVERY, consts.RUNES_LIFE, consts.RUNES_WINDOW, consts.RUNES_BOUND = c.every, c.life, c.window, c.seconds
+		consts.RUNES_TAKEN = math.floor((c.damageTaken - 1) * 100 + 0.5)
+	elseif def.id == "vaelgrath" then
+		consts.FIRE_EVERY = BossTuning.braziers.every
+		consts.FINISH_PCT = math.floor((consts.FINISH_AT or 0) * 100 + 0.5)
+	end
+	return consts
 end
 
 -- What the boss has against each party size (Entities/Boss: the kind's HP multiplier x BossScaling.fewMul).
@@ -466,6 +652,7 @@ function Bosses.worldBoss(def: BossData.BossDef, ctx: any): any
 		enrageText = Names.opt(`boss.{def.id}.enrage`),
 		stats = { hp = stats.maxHp, armor = stats.armor, mres = stats.mres, dmgMin = low, dmgMax = high },
 		attacks = attacksOf(def, stats),
+		casts = castsOf(def, stats),
 		summons = summonsOf(def),
 		haste = if def.haste then Clean.clean(def.haste) else nil,
 		enrageAfter = def.enrageAfter,
@@ -610,13 +797,17 @@ function Bosses.build(ctx: any): any
 				},
 				party = partyOf(def),
 				attacks = attacks,
+				casts = castsOf(def, stats),
 				summons = summonsOf(def),
 				haste = if def.haste then Clean.clean(def.haste) else nil,
 				enrageAfter = def.enrageAfter,
 				enrageDamage = def.enrageDamage,
 				timeLimit = def.timeLimit,
-				scriptConsts = Bosses.scriptConsts(
-					if ctx.readText then ctx.readText(`src/server/Entities/BossScripts/{def.id}.luau`) else nil
+				scriptConsts = noteConsts(
+					def,
+					Bosses.scriptConsts(
+						if ctx.readText then ctx.readText(`src/server/Entities/BossScripts/{def.id}.luau`) else nil
+					)
 				),
 				exp = math.floor(Exp.monsterExp(def.level, "boss") + 0.5),
 				goldMin = MonsterStats.gold(def.level, "boss", 0),
@@ -670,6 +861,7 @@ function Bosses.build(ctx: any): any
 			grow = BossData.FURY.grow,
 		},
 		still = { seconds = BossData.STILL.seconds, radius = BossData.STILL.radius, damage = BossData.STILL.damage },
+		farRange = BossTuning.farRange,
 		countdown = BossData.COUNTDOWN,
 		releaseAfter = BossData.RELEASE_AFTER,
 	}

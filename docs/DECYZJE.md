@@ -9443,3 +9443,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   `ui-icons.mjs`: `KEEP_FIRST` zostawia pierwszy rysunek ikony, gdy późniejsza wersja jest ucięta (ślad Roztopy).
 - Wiki, runda 11 krytyka (przedmioty): strona przedmiotu zaczyna od działania, potem źródła; źródła obejmują też rozbijanie, zlecenia, skrzynie dnia i tygodnia, sklep Łowczego i plecaki startowe (`daily.set.noExp`, `sources.starting`).
 - **Wiki, runda 11 (mechaniki, poradniki, zadania):** zasady poprawione według kodu (pierwszy goblin na targu, wydarzenia tylko w czterech krainach, linia bossa świata od poziomu nagrody, darmowy reset poniżej 20. poziomu, bramy na Łąki, Wyspa z targiem). Cel eskorty wiki składa sama („Eskorta: X · cel: Y”), bo nazwy z gry nie mają odmiany.
+- 2026-12-28 Wiki, bossy: eksport pokazuje to, co gra naprawdę rzuca. `BossTuning.patterns.replace` daje atakowi `hazard`
+  (tryb: kula, fala, wachlarz…) i nazwę wzoru, a `add`, `ambient`, `extra` tworzą listę `casts`. Żniwo Morvane ma osobny wpis
+  od fazy 2 (z sarkofagu), przerwanie czaru to liczby obrażeń. Notatki tylko o mechanikach skryptu, nie o atakach z kart.
+- 2026-12-28 Wiki, krainy na telefonie: długie listy zwijane po `data-fold` (`wiki/src/scripts/phonefold.ts`); bez JS widać wszystko.
+  Łup bossów od najrzadszego, jak u potworów.
