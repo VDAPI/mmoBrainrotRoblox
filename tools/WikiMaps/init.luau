@@ -288,7 +288,6 @@ local function region(ctx: Ctx, mapId: string): string
 				{ "data-profile", a.profile },
 			})
 		)
-		local profile = a.profile and ctx.profiles[a.profile]
 		local lv = levels(a.lv[1], a.lv[2])
 		table.insert(
 			labels,
@@ -302,7 +301,7 @@ local function region(ctx: Ctx, mapId: string): string
 					Svg.el(
 						"text",
 						{ { "class", "m-alabel m-alv" }, { "y", "13" } },
-						(if profile then profile .. " " else "") .. lv
+						lv
 					),
 				}),
 			})

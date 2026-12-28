@@ -92,7 +92,7 @@ const route = [...(map.route ?? [])];
             <a class="card" href={placeHref(lang, o.id)}>
               <span class={`dia ${o.cave ? "red" : ""}`} aria-hidden="true"></span>
               <span class="strong">{name(o.name, lang)}</span>
-              <span class="muted small">{levels(lang, o.min, o.max)} · {o.cave ? t(lang, "map.kind.cave") : m ? name(m.name, lang) : ""}{p && <Fragment> · <ArtIcon kind="profile" id={o.profile} size={16}>{p.icon}</ArtIcon></Fragment>}</span>
+              <span class="muted small">{levels(lang, o.min, o.max)} · {o.cave ? t(lang, "map.kind.cave") : m ? name(m.name, lang) : ""}{p && <Fragment> · <ArtIcon kind="profile" id={o.profile} size={16}>{p.icon}</ArtIcon> {name(p.name, lang)}</Fragment>}</span>
             </a>
           );
         })}

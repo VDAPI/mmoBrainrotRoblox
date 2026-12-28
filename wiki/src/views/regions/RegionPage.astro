@@ -127,7 +127,7 @@ const title = name(map.name, lang);
                   <span class="glyph" aria-hidden="true"><ArtIcon kind="service" id={signOf(n)} size={28}>◆</ArtIcon></span>
                   <span class="strong">{name(n.name, lang)}</span>
                   {n.role && <span class="muted small">{name(n.role, lang)}</span>}
-                  {does && <span class="soft small">{does}</span>}
+                  {does && <span class="soft small does">{does}</span>}
                 </li>
               );
             })}
@@ -244,7 +244,9 @@ const title = name(map.name, lang);
     .page { padding: 16px 16px 32px; }
     .h1 { font-size: 46px; }
     .main { gap: 36px; margin-top: 32px; }
-    .people { grid-template-columns: minmax(0, 1fr); }
+    .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .people li { grid-template-columns: 24px minmax(0, 1fr); padding: 10px; }
+    .people .does { display: none; } /* the map's card names the services */
     .cards { grid-template-columns: minmax(0, 1fr); }
     .list :global(tr) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
     .list :global(td:last-child) { grid-column: 1 / -1; font-size: 14px; }

@@ -50,6 +50,28 @@ function init(root: HTMLElement) {
 
     const rows = [...section.querySelectorAll<HTMLElement>("tr[data-row]")];
     const tips = [...section.querySelectorAll<HTMLElement>("[data-tip]")];
+    // phones: no room beside the table, so a tapped row opens its preview right under itself; a second tap closes it
+    const phone = matchMedia("(max-width: 767px)");
+    const aside = section.querySelector<HTMLElement>("aside.preview");
+    const inline = document.createElement("tr");
+    inline.className = "inline-tip";
+    inline.append(document.createElement("td"));
+    const openUnder = (row: HTMLElement) => {
+      const again = row.nextElementSibling === inline;
+      aside?.append(...inline.cells[0].children);
+      inline.remove();
+      for (const r of rows) r.removeAttribute("data-open");
+      const tip = tips.find((t) => t.dataset.tip === row.dataset.row);
+      if (again || !tip) return;
+      inline.cells[0].append(tip);
+      row.after(inline);
+      row.setAttribute("data-open", "");
+    };
+    phone.addEventListener("change", () => {
+      aside?.append(...inline.cells[0].children);
+      inline.remove();
+      for (const r of rows) r.removeAttribute("data-open");
+    });
     let pinned = rows.find((r) => r.getAttribute("aria-selected") === "true") ?? null;
     const preview = (row: HTMLElement) => {
       for (const t of tips) t.hidden = t.dataset.tip !== row.dataset.row;
@@ -63,6 +85,7 @@ function init(root: HTMLElement) {
         if ((ev.target as Element).closest("a")) return;
         pinned = row;
         preview(row);
+        if (phone.matches) openUnder(row);
       });
       row.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") {

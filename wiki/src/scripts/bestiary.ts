@@ -172,6 +172,7 @@ function init(page: HTMLElement, cfg: Config) {
       }),
     );
     $("[data-active]")!.hidden = !isFiltered(state);
+    for (const b of $$("[data-when-active]")) b.hidden = !isFiltered(state);
   }
 
   for (const b of $$("[data-region]")) b.addEventListener("click", () => set({ region: b.dataset.region || null }));

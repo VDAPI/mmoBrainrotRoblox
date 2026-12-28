@@ -108,7 +108,7 @@ const placeText = (e: (typeof entries)[number]) => e.placeList[0]?.name ?? "";
             </label>
           ))}
         </fieldset>
-        <button type="button" class="clear" data-clear>{t(lang, "bestiary.clear")}</button>
+        <button type="button" class="clear" data-clear data-when-active hidden>{t(lang, "bestiary.clear")}</button>
       </aside>
 
       <div class="results">
@@ -125,7 +125,7 @@ const placeText = (e: (typeof entries)[number]) => e.placeList[0]?.name ?? "";
             <button type="button" data-view="cards" aria-pressed="true">{t(lang, "bestiary.view.cards")}</button>
             <button type="button" data-view="table" aria-pressed="false">{t(lang, "bestiary.view.table")}</button>
           </div>
-          <button type="button" class="clear mobile-clear" data-clear>{t(lang, "bestiary.clear")}</button>
+          <button type="button" class="clear mobile-clear" data-clear data-when-active hidden>{t(lang, "bestiary.clear")}</button>
           </div>
         </div>
         <div class="active js-only" data-active hidden>
@@ -236,6 +236,7 @@ const placeText = (e: (typeof entries)[number]) => e.placeList[0]?.name ?? "";
   .type:has(input:focus-visible) { box-shadow: var(--vw-focus); }
   .type:has(input:checked) { border-color: currentColor; }
   .clear { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; color: var(--vw-gold); font: 800 15px/1 var(--vw-font-ui); cursor: pointer; }
+  .clear[hidden] { display: none !important; }
   .clear:hover { color: var(--vw-gold-bright); text-decoration: underline; }
 
   .toolbar { display: flex; gap: 12px; margin-bottom: 16px; }

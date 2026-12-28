@@ -49,6 +49,8 @@ const kindText = (element?: string) => {
   return el ? `${kind} (${name(el.name, lang).toLowerCase()})` : kind;
 };
 const countText = (what: "groups" | "monsters", n: number) => t(lang, `monster.where.${what}.${pluralForm(n, lang)}`, { n });
+// the first places only: all of them stand under "where"
+const placeLine = (names: string[]) => (names.length > 3 ? t(lang, "monster.desc.more", { places: names.slice(0, 2).join(", ") }) : names.join(", "));
 const bindLabel = t(lang, "tooltip.bind");
 const [fMin, fMax] = finalLevels(m.variants[first]);
 
@@ -65,9 +67,7 @@ const views = variants.map((v) => {
   const preview = rows.find((r) => r.kind === "group" && r.item) ?? rows.find((r) => r.item) ?? rows[0];
   const desc = places.length > 0
     ? t(lang, "monster.desc", {
-        name: name(info.name, lang),
-        places: places.map((p) => (p.wide && places.length > 1 ? t(lang, "monster.whereWide", { name: p.name }) : p.name)).join(", "),
-        levels: min === max ? min : `${min}–${max}`,
+        places: placeLine(places.map((p) => (p.wide && places.length > 1 ? t(lang, "monster.whereWide", { name: p.name }) : p.name))),
         attack: t(lang, m.attack === "ranged" ? "monster.attack.ranged" : "monster.attack.melee"),
         kind: kindText(m.element),
       })
@@ -91,8 +91,8 @@ const statCols = [
   { key: "hp", label: t(lang, "monster.stat.hp"), align: "right" as const },
   { key: "dmg", label: t(lang, "monster.stat.dmg"), align: "right" as const },
   { key: "armor", label: t(lang, "monster.stat.armor"), align: "right" as const },
-  { key: "mres", label: t(lang, "monster.stat.mres"), align: "right" as const },
-  { key: "exp", label: t(lang, "monster.stat.exp"), align: "right" as const },
+  { key: "mres", label: t(lang, "monster.col.mres"), align: "right" as const },
+  { key: "exp", label: t(lang, "monster.col.exp"), align: "right" as const },
   { key: "gold", label: t(lang, "monster.stat.gold"), align: "right" as const },
 ];
 ---
@@ -473,7 +473,10 @@ const statCols = [
     .combat ul { grid-template-columns: 1fr; }
     .hide-m, .loottable thead { display: none; }
     .hint { display: none; }
-    .lower { margin-top: 36px; gap: 28px; }
+    .lower { margin-top: 36px; gap: 28px; grid-template-areas: "loot" "stack" "where"; }
+    .preview { display: none; } /* the preview opens under the tapped row (scripts/monster.ts) */
+    .loottable :global(tr.inline-tip) { display: block; padding: 0; margin: -6px 0 10px; border: 0; background: none; cursor: default; }
+    .loottable tbody tr[aria-selected="true"]:not([data-open]) { background: var(--vw-panel); }
     .loottable tr { grid-template-columns: 44px 1fr auto; align-items: center; min-height: 56px; }
     .loottable td.chance { grid-column: 3; grid-row: 1; }
     .skill { padding: 14px 0; background: none; border: 0; border-bottom: 1px solid var(--vw-border); }

@@ -3,4 +3,11 @@ boss: hrimvald
 phase: 1
 title: Gniew olbrzyma
 ---
-Większość ciosów Hrimvalda to rzeczy, przed którymi się ucieka. Głaz leci łukiem na jednego gracza. Lodowe kolce biegną po ziemi w trzech pasach. Tąpnięcie Lodowca wypuszcza dwa niskie pierścienie, które trzeba przeskoczyć; drugi dobiega aż do strzelców. Deszcz odłamków sypie małymi soplami na całe pole. Mroźny oddech obraca się stożkiem przed olbrzymem. Salwa oszczepów leci wachlarzem w trzech graczy.
+Większość ciosów Hrimvalda to rzeczy, przed którymi się ucieka.
+
+- **Głaz** leci łukiem na jednego gracza.
+- **Lodowe kolce** biegną po ziemi w trzech pasach.
+- **Tąpnięcie Lodowca** wypuszcza dwa niskie pierścienie: przeskocz oba, drugi dobiega aż do strzelców.
+- **Deszcz odłamków** sypie małymi soplami na całe pole.
+- **Mroźny oddech** obraca się stożkiem przed olbrzymem.
+- **Salwa oszczepów** leci wachlarzem w trzech graczy.

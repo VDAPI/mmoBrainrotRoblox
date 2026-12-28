@@ -13,11 +13,13 @@ export function fillConsts(text: string, consts: Record<string, number>, lang: L
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Plain paragraphs with **bold** as HTML (the notes are short; no other Markdown is used). */
+const inline = (s: string) => escape(s.replace(/\s*\n\s*/g, " ")).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+/** Plain paragraphs and "- " lists with **bold** as HTML (the notes are short; no other Markdown is used). */
 export function noteHtml(text: string): string {
   return text
     .trim()
     .split(/\n\s*\n/)
-    .map((p) => `<p>${escape(p.replace(/\s*\n\s*/g, " ")).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</p>`)
+    .map((p) => (p.startsWith("- ") ? `<ul>${p.slice(2).split(/\n- /).map((li) => `<li>${inline(li)}</li>`).join("")}</ul>` : `<p>${inline(p)}</p>`))
     .join("");
 }

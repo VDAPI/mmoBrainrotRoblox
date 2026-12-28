@@ -1887,6 +1887,12 @@ export interface QuestChapter {
   to: number;
 }
 
+export interface QuestItemIcon {
+  s: number;
+  x: number;
+  y: number;
+}
+
 export interface QuestObjective {
   anchor?: string;
   anchors?: string[];
@@ -1896,6 +1902,7 @@ export interface QuestObjective {
   chance?: number;
   hold?: number;
   item?: string;
+  itemIcon?: QuestItemIcon;
   itemName?: Name;
   label: Name;
   level?: number;

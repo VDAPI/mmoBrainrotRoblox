@@ -355,9 +355,9 @@
     .tabs button[aria-selected="true"] { background: var(--vw-gold-bright); color: var(--vw-text-on-gold); border-color: var(--vw-gold-bright); }
     .row { padding: 14px 0; gap: 12px; }
     .row :global(.vw-item-icon), .mark, .pic { width: 48px !important; height: 48px !important; }
-    .top { gap: 0; }
+    .top { flex-wrap: wrap; gap: 2px 8px; }
     .badge { border: 0; padding: 0; font-size: 11px; }
-    .top .meta { display: none; }
+    .meta { font-size: 14px; }
     .name { font-size: 18px; }
     .excerpt:not(.why) { display: none; }
     .excerpt { font-size: 14px; }

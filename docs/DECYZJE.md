@@ -9418,3 +9418,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   broń klasowa bossa jest na wiki tylko Legendarna, a strona przedmiotu otwiera się na najwyższej rzadkości, którą da się zdobyć.
 - WIKI (2026-12-28, runda 4, mechaniki i poradniki): tabele szersze niż artykuł (wędki, łowiska, błogosławieństwa, umiejętności gildii)
   są kartami `.vw-dcards`; lista aktualizacji pokazuje 5 najnowszych, reszta jest w „Starsze aktualizacje”; `calendar.json` podaje mikstury i esencje jako `[min, max]`.
+- WIKI (2026-12-28, runda 5, potwory i świat): ikony przedmiotów zadań idą z atlasu gry (`itemIcon` w `quests.json`); legenda i warstwy mapy
+  biorą wpisy ze znaków narysowanych w SVG, nazwy obszarów omijają znaki (`wiki/src/scripts/maplabels.ts`); na telefonie podgląd łupu otwiera się pod klikniętym wierszem.

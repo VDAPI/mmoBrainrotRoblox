@@ -19,6 +19,9 @@ export function iconManifest(): Manifest {
   return manifest;
 }
 
+/** Picture of a quest item from the game's item atlas, or null. */
+export const questItemIcon = (id: string) => iconFor(`quest:${id}`);
+
 /** Base URL of an item's icon (mage weapons per element), or null for the glyph. */
 export function iconFor(itemId: string, element?: string): string | null {
   const files = iconManifest().files;

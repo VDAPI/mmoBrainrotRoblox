@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { iconFileName, iconJobs, multiplyTint } from "../../scripts/lib/item-icons-core.mjs";
-import { items } from "./data";
+import { items, load } from "./data";
 import { iconManifest } from "./icons";
 
 describe("item icons", () => {
@@ -20,9 +20,12 @@ describe("item icons", () => {
   it("has one file per unique look and a manifest entry for every item with layers", () => {
     const jobs: Map<string, { file: string }> = iconJobs(items());
     const files = new Set([...jobs.values()].map((j) => j.file));
+    const quests = load("quests");
+    const goals = new Set([...quests.main, ...quests.side].flatMap((q) => q.objectives).flatMap((o) => (o.itemIcon ? [`quest:${o.item}`] : [])));
     const manifest = iconManifest();
     if (Object.keys(manifest.files).length === 0) return; // no S35 atlases: glyphs only
-    expect(new Set(Object.values(manifest.files)).size).toBe(files.size);
+    expect(new Set(Object.values(manifest.files)).size).toBe(files.size + goals.size);
+    for (const id of goals) expect(manifest.files[id]).toBeTruthy();
     for (const item of items()) if (item.layers?.length) expect(manifest.files[item.id]).toBeTruthy();
     for (const file of new Set(Object.values(manifest.files))) {
       expect(existsSync(join(process.cwd(), "public", "img", "items", `${file}-64.webp`))).toBe(true);

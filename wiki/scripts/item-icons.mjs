@@ -19,6 +19,11 @@ const BUDGET = 8 * 1024 * 1024;
 
 const icons = JSON.parse(readFileSync(join(WIKI, "src", "data", "icons.json"), "utf8"));
 const items = JSON.parse(readFileSync(join(WIKI, "src", "data", "items.json"), "utf8")).items;
+// quest items are no items of items.json: their cells come with the goals (key "quest:<id>")
+const quests = JSON.parse(readFileSync(join(WIKI, "src", "data", "quests.json"), "utf8"));
+for (const o of [...quests.main, ...quests.side].flatMap((q) => q.objectives)) {
+  if (o.itemIcon) items.push({ id: `quest:${o.item}`, iconKey: `quest/${o.item}`, layers: [{ image: o.itemIcon.s, x: o.itemIcon.x, y: o.itemIcon.y }] });
+}
 const sheets = (icons.sheets ?? []).map((p) => join(root, p));
 
 function writeManifest(manifest) {

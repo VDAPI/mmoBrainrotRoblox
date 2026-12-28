@@ -11,7 +11,7 @@ import { forgeOnly } from "./items";
 import { sectionHref } from "./sections";
 import { respawn, respawnWindow } from "./world";
 import { artFor } from "./art";
-import { iconFor } from "./icons";
+import { iconFor, questItemIcon } from "./icons";
 
 const range = (lang: Lang, min: number, max: number) =>
   min === max ? formatNumber(min, lang) : `${formatNumber(min, lang)}–${formatNumber(max, lang)}`;
@@ -192,9 +192,9 @@ export function lootRows(m: Monster, variant: MonsterRank, lang: Lang): LootRow[
         type: t(lang, "loot.questItem"),
         chance: o.chance,
         chanceText: formatChance(o.chance, lang),
-        glyph: "✉",
+        glyph: "◆",
         color: "#E8C25A",
-        icon: artFor("quest", o.item), // WIKI-GRAFIKA: owner's picture of the quest item (files -64 / -128)
+        icon: artFor("quest", o.item) ?? (o.item ? questItemIcon(o.item) : null), // WIKI-GRAFIKA: owner's picture of the quest item (files -64 / -128)
         href: null,
         questHref: sectionHref(lang, "quests", q.id),
       });

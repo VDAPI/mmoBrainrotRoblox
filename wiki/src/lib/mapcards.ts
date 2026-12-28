@@ -2,6 +2,7 @@
 import type { Lang } from "../i18n/routes";
 import { load } from "./data";
 import { name, t } from "./i18n";
+import { loadMapSvg } from "./mapsvg";
 import { areaRespawn, areasOf, cavesOf, getMapInfo, levels, npcs, placeHref, respawn } from "./world";
 
 export interface Card {
@@ -52,13 +53,16 @@ export function cardsFor(lang: Lang, mapId: string): Record<string, Card> {
   return out;
 }
 
-/** The signs drawn on a map, in the order of the legend: only the ranks that stand there. */
+/** The signs drawn on a map, in the order of the legend: only what is drawn there. */
 export function legendFor(lang: Lang, kind: string, mapId: string): { cls: string; label: string }[] {
+  const svg = loadMapSvg(mapId);
+  const passages = /class="mk m-(portal|gate)"/.test(svg)
+    ? [{ cls: "portal", label: t(lang, "map.legend.portal") }]
+    : /class="mk m-exit"/.test(svg)
+      ? [{ cls: "exit", label: t(lang, "map.legend.exit") }]
+      : [];
   if (kind === "city") {
-    return [
-      { cls: "npc", label: t(lang, "map.legend.npc") },
-      { cls: "portal", label: t(lang, "map.legend.portal") },
-    ];
+    return [{ cls: "npc", label: t(lang, "map.legend.npc") }, ...passages];
   }
   const ranks = new Set((load("areas").groups[mapId] ?? []).map((g) => g.variant));
   const elites = (["elite", "elite2"] as const)
@@ -68,14 +72,15 @@ export function legendFor(lang: Lang, kind: string, mapId: string): { cls: strin
     return [
       ...elites,
       ...(load("bosses").bosses.some((b) => b.gateCave === mapId) ? [{ cls: "boss", label: t(lang, "map.legend.boss") }] : []),
-      { cls: "portal", label: t(lang, "map.legend.portal") },
+      ...(/class="mk m-dungeon"/.test(svg) ? [{ cls: "cave", label: t(lang, "map.kind.dungeon") }] : []),
+      ...passages,
     ];
   }
   return [
     { cls: "area", label: t(lang, "region.areas") },
     ...(cavesOf(mapId).length > 0 ? [{ cls: "cave", label: t(lang, "map.legend.cave") }] : []),
     ...elites,
-    { cls: "portal", label: t(lang, "map.legend.portal") },
+    ...passages,
     { cls: "npc", label: t(lang, "map.legend.npc") },
   ];
 }

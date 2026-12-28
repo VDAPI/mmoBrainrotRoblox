@@ -3,6 +3,7 @@
   // adds pan / zoom (@panzoom/panzoom), loads a map's SVG on demand (/img/maps/<id>.svg, cached), selection with a
   // card (desktop: left panel, mobile: bottom sheet), layers, legend, search (MapSearch rules, src/lib/search.ts)
   // and the address ?m=&a=&x=&z=&s= (src/lib/deeplink.ts). Data: /<lang>/map-data.json.
+  import { placeNames } from "../scripts/maplabels";
   import type { PanzoomObject } from "@panzoom/panzoom";
   import { onMount, tick } from "svelte";
   import { parse, serialize, type MapLink } from "../lib/deeplink";
@@ -30,6 +31,8 @@
   let selected = $state<string | null>(null); // svg element id (area-…, node-…)
   let layersOn = $state<Set<Layer>>(new Set(DEFAULT_ON));
   let counts = $state<Record<string, number>>({});
+  let drawn = $state<Record<string, boolean>>({}); // which signs of the legend this map has
+  let passages = $state<"portal" | "exit" | null>(null); // the signs of ways out drawn on this map
   let query = $state("");
   let searchOpen = $state(false);
   let sheet = $state<"closed" | "peek" | "full">("closed");
@@ -109,20 +112,37 @@
     });
   }
 
-  // The names keep their size while the map shrinks: on the whole map those at its edges move in, not to be cut.
+  // The names keep their size while the map shrinks: the areas' names step off the signs and each other, and on the
+  // whole map those at its edges move in, not to be cut.
   function keepNames(k: number, scale: number) {
     const vb = viewBox();
-    for (const label of pan.querySelectorAll<SVGGElement>(".m-al .k, .mk .m-label, .m-node .m-node-name")) {
+    const at = (e: Element) => {
+      const m = /translate\((-?[\d.]+)[ ,]+(-?[\d.]+)/.exec(e.closest("[transform]")?.getAttribute("transform") ?? "");
+      return m ? { x: Number(m[1]) / k, y: Number(m[2]) / k } : null;
+    };
+    const boxOf = (e: SVGGraphicsElement) => {
+      const p = at(e);
+      const b = e.getBBox();
+      return p && b.width > 0 ? { l: p.x + b.x - 3, r: p.x + b.x + b.width + 3, t: p.y + b.y, b: p.y + b.y + b.height } : null;
+    };
+    const frame = { l: vb.x / k, r: (vb.x + vb.w) / k, t: vb.y / k, b: (vb.y + vb.h) / k };
+    for (const label of pan.querySelectorAll<SVGGElement>(".mk .m-label, .m-node .m-node-name")) {
       label.style.removeProperty("transform");
-      if (scale > 1.5) continue;
-      const at = /translate\((-?[\d.]+)/.exec(label.closest("[transform]")?.getAttribute("transform") ?? "");
-      const box = label.getBBox();
-      if (!at || box.width === 0) continue;
-      const left = Number(at[1]) + box.x * k - vb.x;
-      const right = vb.w - left - box.width * k;
-      const dx = left < 4 * k ? 4 * k - left : right < 4 * k ? right - 4 * k : 0;
-      if (dx) label.style.transform = `${label.classList.contains("k") ? "scale(var(--k)) " : ""}translate(${(dx / k).toFixed(1)}px)`;
+      const b = scale > 1.5 ? null : boxOf(label);
+      if (!b) continue;
+      const dx = b.l < frame.l + 1 ? frame.l + 1 - b.l : b.r > frame.r - 1 ? frame.r - 1 - b.r : 0;
+      if (dx) label.style.transform = `translate(${dx.toFixed(1)}px)`;
     }
+    const names = [...pan.querySelectorAll<SVGGElement>(".m-al .k")];
+    const boxes = names.map(boxOf);
+    const signs = [...pan.querySelectorAll<SVGGraphicsElement>(".m-cave .m-shape, .m-gate .m-shape, .m-portal .m-shape, .m-elite .m-shape, .m-elite2 .m-shape, .m-npc .m-shape")].map(boxOf).filter((b) => b !== null);
+    const shown = names.filter((_, i) => boxes[i]);
+    const moves = placeNames(boxes.filter((b) => b !== null), signs, frame);
+    shown.forEach((label, i) => {
+      const { dx, dy } = moves[i];
+      if (dx || dy) label.style.transform = `scale(var(--k)) translate(${dx.toFixed(1)}px, ${dy}px)`;
+      else label.style.removeProperty("transform");
+    });
   }
 
   function setupPanzoom() {
@@ -242,6 +262,8 @@
     const svg = svgEl();
     if (!svg) return;
     const n = (sel: string) => svg.querySelectorAll(sel).length;
+    drawn = Object.fromEntries(["dungeon", "group", "elite", "elite2"].map((k) => [k, n(`.m-${k}`) > 0]));
+    passages = n(".m-portal, .m-gate") > 0 ? "portal" : n(".m-exit") > 0 ? "exit" : null;
     counts = {
       zones: mapId === null ? n(".m-glow") : 1,
       bosses: n(".m-boss, .m-elite, .m-elite2"),
@@ -600,9 +622,10 @@
     {#if !(mobile && searchOpen)}
       <fieldset class="layers">
         <legend class="vw-label">{L("map.layers")}</legend>
-        {#each LAYERS as l (l)}
+        <!-- the world shows only the layers that have signs on it -->
+        {#each LAYERS.filter((l) => mapId || counts[l]) as l (l)}
           <button type="button" class="layer" aria-pressed={layersOn.has(l)} onclick={() => toggleLayer(l)}>
-            <span class="box" aria-hidden="true"></span><span class={LAYER_SIGN[l]} style={`--c:${LAYER_COLOR[l]}`} aria-hidden="true"></span>
+            <span class="box" aria-hidden="true"></span><span class={l === "portals" && mapId && !passages ? "dia" : LAYER_SIGN[l]} style={`--c:${l === "portals" && mapId && !passages ? "#e0503f" : LAYER_COLOR[l]}`} aria-hidden="true"></span>
             <span class="lname">{L(`map.layer.${l}`)}</span><span class="count">{counts[l] || ""}</span>
           </button>
         {/each}
@@ -633,11 +656,12 @@
             {#if listItems.some((i) => i.kind === "area")}<li><span class="sq dash"></span>{L("map.kind.area")}</li>{/if}
             {#if listItems.some((i) => i.kind === "cave")}<li><span class="dia" style="--c:#e0503f"></span>{L("map.legend.cave")}</li>{/if}
           {/if}
-          <li><span class="sq" style="--c:#4a8be8"></span>{L("map.legend.portal")}</li>
+          {#if drawn.dungeon}<li><span class="dia" style="--c:#e0503f"></span>{L("map.kind.dungeon")}</li>{/if}
+          {#if passages === "exit"}<li><span class="sq" style="--c:#9aa4b4"></span>{L("map.legend.exit")}</li>{:else if passages}<li><span class="sq" style="--c:#4a8be8"></span>{L("map.legend.portal")}</li>{/if}
           {#if listItems.some((i) => i.kind === "npc")}<li><span class="dot" style="--c:#e8c25a"></span>{L("map.legend.npc")}</li>{/if}
-          <li><span class="dot sm" style="--c:#f0ece2"></span>{L("map.legend.group")}</li>
-          <li><span class="dia" style="--c:#e8c25a"></span>{rankOf("elite")}</li>
-          <li><span class="dia" style="--c:#ff9f1c"></span>{rankOf("elite2")}</li>
+          {#if drawn.group}<li><span class="dot sm" style="--c:#f0ece2"></span>{L("map.legend.group")}</li>{/if}
+          {#if drawn.elite}<li><span class="dia" style="--c:#e8c25a"></span>{rankOf("elite")}</li>{/if}
+          {#if drawn.elite2}<li><span class="dia" style="--c:#ff9f1c"></span>{rankOf("elite2")}</li>{/if}
           {#if layersOn.has("quests")}<li><span class="sq ring" style="--c:#5fcf6b"></span>{L("map.legend.quest")}</li>{/if}
           {#if layersOn.has("gather")}<li><span class="dot" style="--c:#6fcf5a"></span>{L("map.legend.gather")}</li>{/if}
         {/if}

@@ -62,7 +62,7 @@ const html = inlineMap(svg, { label });
         return { l: r.left - pad, r: r.right + pad, t: r.top - pad, b: r.bottom + pad };
       };
       const f = box(frame);
-      const taken: Box[] = [...svg.querySelectorAll(small ? ".m-cave .m-shape, .m-gate .m-shape" : ".m-cave .k, .m-gate .m-shape, .m-portal .m-shape")].map((e) => box(e));
+      const taken: Box[] = [...svg.querySelectorAll(`${small ? ".m-cave .m-shape" : ".m-cave .k"}, .m-gate .m-shape, .m-portal .m-shape, .m-elite .m-shape, .m-elite2 .m-shape, .m-npc .m-shape`)].map((e) => box(e));
       const meets = (a: Box) => taken.reduce((n, b) => n + Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t)), 0);
       const widen = (b: Box): Box => ({ ...b, l: b.l - 5, r: b.r + 5 });
       const step = small ? 13 : 16;
@@ -71,7 +71,7 @@ const html = inlineMap(svg, { label });
         const side = b.l < f.l + 4 ? f.l + 4 - b.l : b.r > f.r - 4 ? f.r - 4 - b.r : 0;
         let best = { dy: 0, dx: side, cost: Infinity, at: b };
         for (const dy of [0, -1, 1, -2, 2, -3, 3])
-          for (const dx of [0, -24, 24, -48, 48]) {
+          for (const dx of [0, -24, 24, -48, 48, -72, 72]) {
             const at = { l: b.l + side + dx, r: b.r + side + dx, t: b.t + dy * step, b: b.b + dy * step };
             const out = at.l < f.l + 2 || at.r > f.r - 2 || at.t < f.t + 2 || at.b > f.b - 2;
             const cost = meets(at) * 10 + Math.abs(dy) * step + Math.abs(dx) + (out ? 1e4 : 0);
@@ -165,7 +165,9 @@ const html = inlineMap(svg, { label });
   }
   .legend li { display: inline-flex; align-items: center; gap: 6px; }
   .mark { width: 9px; height: 9px; transform: rotate(45deg); background: var(--c, #f0ece2); box-shadow: 0 0 0 1.5px #14161b; }
-  .mark.boss { --c: #e0503f; } .mark.elite { --c: #e8c25a; } .mark.elite2 { --c: #ff9f1c; width: 11px; height: 11px; } .mark.portal { --c: #4a8be8; transform: none; }
+  .mark.boss { --c: #e0503f; } .mark.elite { --c: #e8c25a; } .mark.elite2 { --c: #ff9f1c; width: 11px; height: 11px; } .mark.portal { --c: #4a8be8; transform: none; } .mark.exit { --c: #9aa4b4; transform: none; }
+  .mark.boss { position: relative; width: 14px; height: 14px; margin: 0 2px; }
+  .mark.boss::after { content: "☠"; position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-45deg); font-size: 11px; line-height: 1; color: #14161b; }
   .mark.cave { --c: #e0503f; } .mark.npc { --c: #e8c25a; border-radius: 50%; transform: none; } .mark.group { --c: #f0ece2; border-radius: 50%; transform: none; width: 7px; height: 7px; }
   .mark.area { --c: transparent; box-shadow: none; border: 1.5px dashed var(--vw-text-soft); transform: none; width: 12px; height: 9px; }
   .open { display: flex; width: fit-content; margin: 12px 0 0 auto; min-height: 40px; }

@@ -16,6 +16,7 @@ local Dialogue = require("../../src/shared/Logic/Dialogue")
 local HuntShopData = require("../../src/shared/Data/HuntShop")
 local Config = require("../../src/shared/Config")
 local GatherNodes = require("../../src/shared/Data/GatherNodes")
+local ItemIconAtlas = require("../../src/shared/Data/ItemIconAtlas")
 local Maps = require("../../src/shared/Data/Maps")
 local Monsters = require("../../src/shared/Data/Monsters")
 local Names = require("./Names")
@@ -58,6 +59,7 @@ local Objective = rec("QuestObjective", {
 	["region?"] = "int",
 	["item?"] = "string",
 	["itemName?"] = "name",
+	["itemIcon?"] = rec("QuestItemIcon", { s = "int", x = "int", y = "int" }), -- its cell in the item atlas
 	["chance?"] = "number",
 	["node?"] = "string",
 	["category?"] = "string",
@@ -372,6 +374,10 @@ local function objectives(list: { any }, turnIn: string?, level: number): { any 
 		end
 		if o.item then
 			entry.itemName = Names.opt(`quest.item.{o.item}`)
+			local icon = ItemIconAtlas.PNG[`quest/{o.item}`]
+			if icon then
+				entry.itemIcon = { s = icon.layers[1].s, x = icon.layers[1].x, y = icon.layers[1].y }
+			end
 		end
 		entry["where"] = Places.objectiveWhere(o, level, turnIn)
 		table.insert(out, entry)
