@@ -5,8 +5,8 @@
 import type { BossQuest, Contract, DailyTemplate, MainQuest, QuestChapter, QuestObjective, SideQuest, WeeklyTemplate } from "../data/types";
 import type { Lang } from "../i18n/routes";
 import { getItem, load } from "./data";
-import { formatNumber } from "./format";
-import { name } from "./i18n";
+import { formatNumber, pluralForm } from "./format";
+import { name, t } from "./i18n";
 import { npcHref } from "./links";
 import { sectionHref } from "./sections";
 import { caveOf, getMapInfo, placeHref } from "./world";
@@ -148,14 +148,21 @@ export function arcQuests(arc: string): SideQuest[] {
   return sideOrdered().filter((q) => q.arc === arc);
 }
 
-/** Link of the thing an objective is about (monster, boss, item, NPC, place), or null. */
-/** The game's goal line ends with the number ("Złów ryby 4"): the number apart ("×4"), so it does not read as a level. */
+/**
+ * The game's goal line ends with the number ("Złów ryby 4"): the number apart ("×4"), so it does not read as a level.
+ * A counter of the HUD ("Obejrzyj znak 0/2", "fala 1/3") becomes the count it leads to ("×2", "3 fale").
+ */
 export function goalText(label: string, n: number, lang: Lang): { text: string; n: string } {
+  const waves = /:? (?:fala|wave) \d+\/(\d+)$/.exec(label);
+  if (waves) return { text: label.slice(0, waves.index), n: t(lang, `quests.waves.${pluralForm(Number(waves[1]), lang)}`, { n: Number(waves[1]) }) };
+  const counter = / 0\/(\d+)$/.exec(label);
+  if (counter) return { text: label.slice(0, counter.index), n: Number(counter[1]) > 1 ? `×${formatNumber(Number(counter[1]), lang)}` : "" };
   const at = n > 1 ? label.lastIndexOf(` ${n}`) : -1;
   if (at < 0) return { text: n > 1 ? label : label.replace(/ 1$/, ""), n: "" };
   return { text: label.slice(0, at) + label.slice(at + ` ${n}`.length), n: `×${formatNumber(n, lang)}` };
 }
 
+/** Link of the thing an objective is about (monster, boss, item, NPC, place), or null. */
 export function objectiveHref(lang: Lang, o: QuestObjective): string | null {
   if (o.monster) return sectionHref(lang, "bestiary", o.monster);
   if (o.boss) return sectionHref(lang, "bosses", o.boss);

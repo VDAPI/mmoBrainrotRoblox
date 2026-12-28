@@ -94,7 +94,7 @@ const dataDate = formatDate(meta().dataDate, lang);
       <h1 class="title">Vaelthorn</h1>
       <p class="lead">{t(lang, "home.lead")}</p>
       <form class="search" action={href(lang, "search")} method="get" role="search">
-        <input type="search" name="q" placeholder={t(lang, "search.placeholderLong")} data-short={t(lang, "search.short")} aria-label={t(lang, "search.placeholder")} />
+        <input type="search" name="q" placeholder={t(lang, "search.placeholder")} aria-label={t(lang, "search.placeholder")} />
         <button class="vw-btn vw-btn--primary" type="submit">{t(lang, "search.button")}</button>
       </form>
       <div class="chips">
@@ -154,7 +154,7 @@ const dataDate = formatDate(meta().dataDate, lang);
             <div class="vw-only-desktop mw-bar"><Bar value={eliteLevel.hp} max={eliteLevel.hp} lang={lang} /></div>
             <dl class="vw-only-desktop mw-grid">
               <div><dt>{t(lang, "home.damage")}</dt><dd>{formatNumber(eliteLevel.dmgMin, lang)}–{formatNumber(eliteLevel.dmgMax, lang)}</dd></div>
-              {eliteSpawn ? (
+              {eliteSpawn && eliteSpawn.respawnMax > 0 ? (
                 <div><dt>{t(lang, "home.respawn")}</dt><dd>{durationRange(eliteSpawn.respawnMin, eliteSpawn.respawnMax, lang)}</dd></div>
               ) : (
                 <div><dt>{t(lang, "home.exp")}</dt><dd>{formatNumber(eliteLevel.exp, lang)}</dd></div>

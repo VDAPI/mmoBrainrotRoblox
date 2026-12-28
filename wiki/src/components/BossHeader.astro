@@ -90,8 +90,7 @@ function mechanics(phase: number): Mech[] {
   </div>
   <div class="body">
     <div class="badges">
-      <RankBadge rank="boss" lang={lang} />
-      {world && <span class="vw-rank">{t(lang, "worldboss.rank")}</span>}
+      {world ? <span class="vw-rank vw-rank--boss">{t(lang, "worldboss.rank")}</span> : <RankBadge rank="boss" lang={lang} />}
       <span class="vw-rank">{t(lang, "level", { level: boss.level })}</span>
       <ElementBadge element={null} damageKind={boss.damageKind} lang={lang} />
       <ZoneBadge zone={dungeon?.zone ?? "red"} lang={lang} />

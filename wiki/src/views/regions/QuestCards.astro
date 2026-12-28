@@ -28,7 +28,7 @@ const shown = quests.slice(0, limit);
         </a>
       );
     })}
-    {quests.length > limit && <a class="more" href={sectionHref(lang, "quests") ?? searchHref(lang, "")}>+{quests.length - limit}</a>}
+    {quests.length > limit && <a class="more" href={sectionHref(lang, "quests") ?? searchHref(lang, "")}>{t(lang, "region.allQuests", { n: quests.length })} →</a>}
   </div>
 )}
 <style>

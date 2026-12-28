@@ -5,7 +5,6 @@
 // preview tooltip, all levels, basic attack / Elite II ability / behaviour, where it lives with mini maps. Below:
 // quests, summoning bosses, other monsters of the same places. Behaviour: src/scripts/monster.ts.
 import Base from "../layouts/Base.astro";
-import Bar from "../components/Bar.astro";
 import Crumbs from "../components/Crumbs.astro";
 import DataTable from "../components/DataTable.astro";
 import ElementBadge from "../components/ElementBadge.astro";
@@ -18,14 +17,14 @@ import SectionTitle from "../components/SectionTitle.astro";
 import Telegraph from "../components/Telegraph.astro";
 import ZoneBadge from "../components/ZoneBadge.astro";
 import { href, type Lang } from "../i18n/routes";
-import { bossHref, familyName, finalLevels, monsterHref, placesOf, type MonsterRank } from "../lib/bestiary";
+import { bossHref, familyName, finalLevels, monsterHref, placesOf, spawnsInOrder, type MonsterRank } from "../lib/bestiary";
 import { getMonster, load } from "../lib/data";
 import { formatChance, formatNumber, pluralForm } from "../lib/format";
 import { name, t } from "../lib/i18n";
 import { abilityText, kitText, levelCells, lootRows, neighboursOf, pageVariants, questsFor, respawnText, shapeText, summonedBy } from "../lib/monster";
 import { sectionHref } from "../lib/sections";
 import { tooltipData } from "../lib/tooltip";
-import { placeHref, respawn } from "../lib/world";
+import { levels, placeHref, respawn } from "../lib/world";
 
 interface Props {
   lang: Lang;
@@ -67,22 +66,22 @@ const views = variants.map((v) => {
   const desc = places.length > 0
     ? t(lang, "monster.desc", {
         name: name(info.name, lang),
-        places: places.map((p) => p.name).join(", "),
-        min,
-        max,
+        places: places.map((p) => (p.wide && places.length > 1 ? t(lang, "monster.whereWide", { name: p.name }) : p.name)).join(", "),
+        levels: min === max ? min : `${min}–${max}`,
         attack: t(lang, m.attack === "ranged" ? "monster.attack.ranged" : "monster.attack.melee"),
         kind: kindText(m.element),
       })
     : t(lang, "monster.none", { bosses: summonerNames });
   const levelAdd = mech.variants[v]?.levelAdd ?? 0;
   // one map with every place of the kind on its first land; the list under it names them all
-  const at = info.spawns[0]?.map;
-  const here = info.spawns.filter((s) => s.map === at);
+  const spawns = spawnsInOrder(info.spawns);
+  const at = spawns[0]?.map;
+  const here = spawns.filter((s) => s.map === at);
   const lair = here.map((s) => load("areas").lairs?.find((l) => l.id === s.lair)).find(Boolean);
   const mini = at
     ? { map: at, highlight: { caves: here.flatMap((s) => (s.cave ? [s.cave] : [])), areas: here.flatMap((s) => (s.area && !s.cave ? [s.area] : [])), point: lair ? { x: lair.x, z: lair.z, label: name(lair.name, lang) } : undefined } }
     : undefined;
-  return { mini, v, info, cells, places, min, max, zone, rows, preview, desc, levelAdd };
+  return { mini, spawns, v, info, cells, places, min, max, zone, rows, preview, desc, levelAdd };
 });
 const abilityCells = m.variants.elite2?.levels[0] ? levelCells(m.variants.elite2.levels[0], lang) : undefined;
 const description = t(lang, "og.monster", { name: title, min: fMin, max: fMax, place: crumbPlace?.name ?? "" });
@@ -102,7 +101,7 @@ const statCols = [
   title={title}
   description={description}
   section="bestiary"
-  search={{ type: "monster", meta: { title, line: `${t(lang, "levelRangeCap", { min: fMin, max: fMax })} · ${crumbPlace?.name ?? summonerNames}` } }}
+  search={{ type: "monster", meta: { title, line: `${levels(lang, fMin, fMax)} · ${crumbPlace?.name ?? summonerNames}` } }}
   og={{ image: `/img/og/${lang}/monster/${id}.jpg`, alt: title }}
 >
   <div class="page" data-monster style={`--glow: var(--vw-zone-${views[0].zone})`}>
@@ -147,7 +146,6 @@ const statCols = [
                   {view.cells.map((c, i) => <button type="button" class="vw-chip" data-level={i} aria-pressed={i === 0 ? "true" : "false"}>{c.level}</button>)}
                 </div>
               )}
-              <div class="hpbar" data-cell="bar"><Bar value={cell.hp} max={cell.hp} lang={lang} /></div>
               <dl class="cells">
                 <div><dt>{t(lang, "monster.stat.hp")}</dt><dd data-cell="hpText">{cell.hpText}</dd></div>
                 <div><dt>{t(lang, "monster.stat.dmg")}<sup title={t(lang, "monster.dmgNote")}>*</sup></dt><dd data-cell="dmg">{cell.dmg}</dd></div>
@@ -310,16 +308,17 @@ const statCols = [
               <h3 class="vw-label" id={`where-${view.v}`}>{t(lang, "monster.where")}</h3>
               {view.places.length === 0 && <p class="muted">{t(lang, "monster.none", { bosses: summonerNames })}</p>}
               {view.mini && <MiniMap map={view.mini.map} lang={lang} size="md" highlight={view.mini.highlight} />}
-              {view.info.spawns.map((s) => {
+              {view.spawns.map((s) => {
                 const place = view.places.find((p) => p.id === (s.cave ?? s.lair ?? s.area ?? s.map));
+                const label = place?.wide && view.places.length > 1 ? t(lang, "monster.whereWide", { name: place.name }) : place?.name;
                 const profile = s.profile ? mech.areaProfiles?.[s.profile] : undefined;
                 const target = placeHref(lang, place?.id ?? s.map) ?? (s.lair ? placeHref(lang, s.map) : null);
                 return (
                   <article class="wcard">
                     <div class="wbody">
-                      {target ? <a class="wname" href={target}>{place?.name}</a> : <span class="wname">{place?.name}</span>}
-                      <span class="muted">{t(lang, "levelRangeCap", { min: s.levelMin + view.levelAdd, max: s.levelMax + view.levelAdd })} · {name(mech.zones[place?.zone ?? "yellow"]?.name, lang)}</span>
-                      <span class="muted">{countText("groups", s.groups)} · {countText("monsters", s.count)} · {t(lang, "monster.whereRespawn", { time: respawn(s.respawnMin, s.respawnMax) })}</span>
+                      {target ? <a class="wname" href={target}>{label}</a> : <span class="wname">{label}</span>}
+                      <span class="muted">{levels(lang, s.levelMin + view.levelAdd, s.levelMax + view.levelAdd)} · {name(mech.zones[place?.zone ?? "yellow"]?.name, lang)}</span>
+                      <span class="muted">{countText("groups", s.groups)} · {countText("monsters", s.count)} · {t(lang, "monster.whereRespawn", { time: s.respawnMax > 0 ? respawn(s.respawnMin, s.respawnMax) : t(lang, "respawn.cleared") })}</span>
                       {profile && <span class="profile" style={`--c: ${profile.color}`}>{name(profile.name, lang)}</span>}
                     </div>
                   </article>
@@ -385,8 +384,6 @@ const statCols = [
   .desc { margin: 0; max-width: 720px; font-size: 21px; font-style: italic; line-height: 1.5; color: var(--vw-text-soft); }
   .levels { display: flex; flex-wrap: wrap; gap: 6px; }
   .levels .vw-chip { min-width: 44px; min-height: 44px; justify-content: center; }
-  .hpbar { max-width: 760px; }
-  .hpbar :global(.vw-bar) { height: 28px; }
   .cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 760px; margin: 0; border: 1px solid var(--vw-border); background: var(--vw-panel); }
   .cells > div { padding: 14px; border-right: 1px solid var(--vw-border); }
   .cells > div:last-of-type { border-right: 0; }
@@ -407,7 +404,7 @@ const statCols = [
   .preview { grid-area: preview; display: flex; flex-direction: column; gap: 10px; }
   .stack { grid-area: stack; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
   .alllv { min-width: 0; overflow-x: auto; }
-  .alllv :global(td), .alllv :global(th) { white-space: nowrap; padding: 0 10px; }
+  .alllv :global(td), .alllv :global(th) { white-space: nowrap; padding: 0 8px; font-size: 14px; }
   .skills { min-width: 0; }
   .where { grid-area: where; display: flex; flex-direction: column; gap: 12px; }
   .lhead { display: flex; align-items: baseline; gap: 16px; }
@@ -469,7 +466,6 @@ const statCols = [
     .top { margin-top: 12px; gap: 16px; }
     .h1 { font-size: 48px; }
     .desc { font-size: 17px; }
-    .hpbar :global(.vw-bar) { height: 24px; }
     .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cells > div { border-right: 1px solid var(--vw-border); border-bottom: 1px solid var(--vw-border); }
     .cells > div:nth-child(2n) { border-right: 0; }

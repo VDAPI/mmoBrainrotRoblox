@@ -8,7 +8,7 @@ import { formatChance, formatDuration, formatNumber } from "./format";
 import { name, t, type Key } from "./i18n";
 import { occurringVariants, type MonsterRank } from "./bestiary";
 import { sectionHref } from "./sections";
-import { respawn } from "./world";
+import { respawn, respawnWindow } from "./world";
 import { artFor } from "./art";
 import { iconFor } from "./icons";
 
@@ -62,8 +62,9 @@ export function levelCells(row: MonsterLevel, lang: Lang): LevelCells {
 /** Respawn range of a variant over its spawns. */
 export function respawnText(v: MonsterVariant, lang: Lang): string {
   if (v.spawns.length === 0) return "—";
-  const min = Math.min(...v.spawns.map((s) => s.respawnMin));
-  const max = Math.max(...v.spawns.map((s) => s.respawnMax));
+  const window = respawnWindow(v.spawns);
+  if (!window) return t(lang, "respawn.cleared");
+  const [min, max] = window;
   return respawn(min, max) || durationRange(min, max, lang);
 }
 

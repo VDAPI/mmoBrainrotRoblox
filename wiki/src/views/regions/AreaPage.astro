@@ -14,7 +14,7 @@ import Route from "./Route.astro";
 import { href, type Lang } from "../../i18n/routes";
 import { load } from "../../lib/data";
 import { name, t } from "../../lib/i18n";
-import { areaOf, areas, caves, getMapInfo, levels, monstersOn, placeHref, questsAt, respawn } from "../../lib/world";
+import { areaOf, areaRespawn, areas, caves, getMapInfo, levels, monstersOn, placeHref, questsAt, respawn } from "../../lib/world";
 
 interface Props {
   lang: Lang;
@@ -25,7 +25,9 @@ const area = areaOf(id)!;
 const map = getMapInfo(area.map)!;
 const zones = load("mechanics").zones;
 const profile = area.profile ? load("mechanics").areaProfiles?.[area.profile] : undefined;
-const monsterList = monstersOn(area.map, { area: id });
+// like the cave page: normal monsters first, then the elites
+const RANK_ORDER = ["normal", "elite", "elite2"];
+const monsterList = monstersOn(area.map, { area: id }).sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank));
 const quests = questsAt({ map: area.map, area: id });
 const overlap = (min: number, max: number) => min <= area.levelMax && max >= area.levelMin;
 const others = [
@@ -35,6 +37,7 @@ const others = [
 const title = name(area.name, lang);
 const mapName = name(map.name, lang);
 const fmt = (v: number) => (Math.round(v * 100) / 100).toLocaleString(lang === "pl" ? "pl-PL" : "en-GB");
+const party = load("grounds").grounds.some((g) => g.area === id) ? load("grounds").party : undefined;
 const route = [...(map.route ?? [])];
 ---
 <Base lang={lang} title={`${title} · ${mapName}`} description={`${title}: ${levels(lang, area.levelMin, area.levelMax)}, ${mapName}.`} section="map" search={{ type: "region", meta: { title, line: `${levels(lang, area.levelMin, area.levelMax)} · ${mapName}`, type: "area" } }}>
@@ -56,7 +59,9 @@ const route = [...(map.route ?? [])];
         <div><dt>{t(lang, "area.region")}</dt><dd><a href={placeHref(lang, map.id)}>{mapName}</a></dd></div>
         <div><dt>{t(lang, "area.groups")}</dt><dd>{area.groups}</dd></div>
         <div><dt>{t(lang, "area.count")}</dt><dd>{area.monsters}</dd></div>
-        <div><dt>{t(lang, "area.respawn")}</dt><dd>{respawn(area.respawnMin, area.respawnMax)}</dd></div>
+        <div><dt>{t(lang, "area.respawn")}</dt><dd>{respawn(...areaRespawn(area))}</dd></div>
+        {party && <div><dt>{t(lang, "area.party")}</dt><dd>{t(lang, "area.partySize", { min: party.playersMin, max: party.playersMax })}</dd></div>}
+        {party && <div><dt>{name(load("mechanics").variants.elite?.name, lang)}</dt><dd>{t(lang, "area.partyElite", { time: respawn(party.window, party.window) })}</dd></div>}
         <div><dt>{name(zones[map.zone]?.name, lang)}</dt><dd>{name(zones[map.zone]?.rule, lang)}</dd></div>
       </dl>
     </div>

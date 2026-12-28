@@ -20,7 +20,9 @@
   type Layer = "zones" | "bosses" | "portals" | "quests" | "npcs" | "gather";
   const LAYERS: Layer[] = ["zones", "bosses", "portals", "quests", "npcs", "gather"];
   const DEFAULT_ON: Layer[] = ["zones", "bosses", "portals", "npcs"];
-  const LAYER_COLOR: Record<Layer, string> = { zones: "#e8c25a", bosses: "#e0503f", portals: "#4a8be8", quests: "#5fcf6b", npcs: "#e8c25a", gather: "#6fcf5a" };
+  const LAYER_COLOR: Record<Layer, string> = { zones: "var(--vw-zone-red)", bosses: "#e0503f", portals: "#4a8be8", quests: "#5fcf6b", npcs: "#e8c25a", gather: "#6fcf5a" };
+  // the sign of a layer = its shape on the map
+  const LAYER_SIGN: Record<Layer, string> = { zones: "dia", bosses: "dia skull", portals: "sq", quests: "sq ring", npcs: "dot", gather: "dot" };
   const KIND_RANK: Record<string, number> = { npc: 1, map: 2, cave: 3, area: 4, lair: 5, boss: 5, monster: 6, node: 7 };
 
   let data = $state<MapData | null>(null);
@@ -102,8 +104,25 @@
       // markers and labels a bit smaller on phones (the mock-up shows short labels there)
       const shrink = mobile ? (world ? 0.6 : 0.85) : 1;
       stage.style.setProperty("--k", String(shrink / (c.f * scale)));
+      keepNames(shrink / (c.f * scale), scale);
       stage.dataset.lod = world ? (scale < 1.6 ? "1" : "2") : scale < 1.8 ? "1" : scale < 3.5 ? "2" : "3";
     });
+  }
+
+  // The names keep their size while the map shrinks: on the whole map those at its edges move in, not to be cut.
+  function keepNames(k: number, scale: number) {
+    const vb = viewBox();
+    for (const label of pan.querySelectorAll<SVGGElement>(".m-al .k, .mk .m-label, .m-node .m-node-name")) {
+      label.style.removeProperty("transform");
+      if (scale > 1.5) continue;
+      const at = /translate\((-?[\d.]+)/.exec(label.closest("[transform]")?.getAttribute("transform") ?? "");
+      const box = label.getBBox();
+      if (!at || box.width === 0) continue;
+      const left = Number(at[1]) + box.x * k - vb.x;
+      const right = vb.w - left - box.width * k;
+      const dx = left < 4 * k ? 4 * k - left : right < 4 * k ? right - 4 * k : 0;
+      if (dx) label.style.transform = `${label.classList.contains("k") ? "scale(var(--k)) " : ""}translate(${(dx / k).toFixed(1)}px)`;
+    }
   }
 
   function setupPanzoom() {
@@ -547,6 +566,8 @@
     if (!data || !layersOn.has("quests")) return [];
     return data.quests.filter((q) => q.places.some((p) => (mapId ? p.map === mapId || (p.cave && data!.caves[p.cave]?.region === mapId) : true))).slice(0, 40);
   });
+  /** The cave that is open: its panel lists who lives there (it has no areas, caves or people of its own). */
+  const here = $derived(mapId ? data?.caves[mapId] : undefined);
   const rankOf = (r: string) => data?.ranks[r] ?? r;
   const rankIndex: Record<string, number> = { normal: 0, elite: 1, elite2: 2 };
 </script>
@@ -581,7 +602,7 @@
         <legend class="vw-label">{L("map.layers")}</legend>
         {#each LAYERS as l (l)}
           <button type="button" class="layer" aria-pressed={layersOn.has(l)} onclick={() => toggleLayer(l)}>
-            <span class="box" aria-hidden="true"></span><span class="dia" style={`--c:${LAYER_COLOR[l]}`} aria-hidden="true"></span>
+            <span class="box" aria-hidden="true"></span><span class={LAYER_SIGN[l]} style={`--c:${LAYER_COLOR[l]}`} aria-hidden="true"></span>
             <span class="lname">{L(`map.layer.${l}`)}</span><span class="count">{counts[l] || ""}</span>
           </button>
         {/each}
@@ -604,20 +625,31 @@
           <li><span class="dia" style="--c:var(--vw-zone-green)"></span>{data?.zones.green?.name}</li>
           <li><span class="dia" style="--c:var(--vw-zone-yellow)"></span>{data?.zones.yellow?.name}</li>
           <li><span class="dia" style="--c:var(--vw-zone-red)"></span>{data?.zones.red?.name}</li>
-          <li><span class="dia" style="--c:#e0503f"></span>{L("map.legend.boss")}</li>
+          <li><span class="dia skull" style="--c:#e0503f"></span>{L("map.legend.boss")}</li>
         {:else}
-          <li><span class="sq dash"></span>{L("map.kind.area")}</li>
-          <li><span class="dia" style="--c:#e0503f"></span>{L("map.legend.cave")}</li>
+          {#if here}
+            {#if here.boss}<li><span class="dia skull" style="--c:#e0503f"></span>{L("map.legend.boss")}</li>{/if}
+          {:else}
+            {#if listItems.some((i) => i.kind === "area")}<li><span class="sq dash"></span>{L("map.kind.area")}</li>{/if}
+            {#if listItems.some((i) => i.kind === "cave")}<li><span class="dia" style="--c:#e0503f"></span>{L("map.legend.cave")}</li>{/if}
+          {/if}
           <li><span class="sq" style="--c:#4a8be8"></span>{L("map.legend.portal")}</li>
-          <li><span class="dot" style="--c:#e8c25a"></span>{L("map.legend.npc")}</li>
+          {#if listItems.some((i) => i.kind === "npc")}<li><span class="dot" style="--c:#e8c25a"></span>{L("map.legend.npc")}</li>{/if}
           <li><span class="dot sm" style="--c:#f0ece2"></span>{L("map.legend.group")}</li>
-          <li><span class="dia" style="--c:#e8c25a"></span>{L("map.legend.elite")}</li>
-          {#if layersOn.has("quests")}<li><span class="sq" style="--c:transparent;border:2px solid #5fcf6b"></span>{L("map.legend.quest")}</li>{/if}
+          <li><span class="dia" style="--c:#e8c25a"></span>{rankOf("elite")}</li>
+          <li><span class="dia" style="--c:#ff9f1c"></span>{rankOf("elite2")}</li>
+          {#if layersOn.has("quests")}<li><span class="sq ring" style="--c:#5fcf6b"></span>{L("map.legend.quest")}</li>{/if}
           {#if layersOn.has("gather")}<li><span class="dot" style="--c:#6fcf5a"></span>{L("map.legend.gather")}</li>{/if}
         {/if}
       </ul>
     </div>
   {/if}
+
+  {#snippet dwellers(c: MapData["caves"][string])}
+    {#each c.elite2 as id (id)}<li class="r-elite2"><span class="dia"></span><span class="nm">{monsterName(id, 2)}</span><span class="lv">{L("map.elite2one")}</span><span class="rk">{rankOf("elite2")}</span></li>{/each}
+    {#each c.elites as id (id)}<li class="r-elite"><span class="dia"></span><span class="nm">{monsterName(id, 1)}</span><span class="lv"></span><span class="rk">{rankOf("elite")}</span></li>{/each}
+    {#each c.normal as id (id)}<li class="r-normal"><span class="dia"></span><span class="nm">{monsterName(id)}</span><span class="lv"></span><span class="rk">{rankOf("normal")}</span></li>{/each}
+  {/snippet}
 
   <!-- panel / bottom sheet -->
   <aside class="panel" class:sheet={mobile} data-state={mobile ? (card ? (sheet === "closed" ? "peek" : sheet) : sheet) : "open"}
@@ -625,7 +657,7 @@
     aria-label={card ? undefined : L("map.list")}>
     {#if mobile}
       <div class="handle" role="button" tabindex="0" aria-label={L("map.listShort")} onpointerdown={sheetDown} onpointerup={sheetUp}
-        onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") sheet = sheet === "full" ? "peek" : "full"; }}><span></span></div>
+        onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") sheet = sheet === "full" ? "peek" : "full"; }}><span class="grip"></span>{#if !card && sheet === "closed"}<span class="hname">{L(here ? "map.caveShort" : "map.listShort")}</span>{/if}</div>
     {/if}
     <div class="scroll">
       {#if loading}
@@ -681,9 +713,7 @@
           <p class="desc">{card.map?.desc} <strong>{data?.zones.red?.rule}</strong></p>
           <p class="vw-label">{L("map.monsters", { n: c.normal.length + c.elites.length + c.elite2.length })}</p>
           <ul class="rows">
-            {#each c.elite2 as id (id)}<li class="r-elite2"><span class="dia"></span><span class="nm">{monsterName(id, 2)}</span><span class="lv">{L("map.elite2one")}</span><span class="rk">{rankOf("elite2")}</span></li>{/each}
-            {#each c.elites as id (id)}<li class="r-elite"><span class="dia"></span><span class="nm">{monsterName(id, 1)}</span><span class="lv"></span><span class="rk">{rankOf("elite")}</span></li>{/each}
-            {#each c.normal as id (id)}<li class="r-normal"><span class="dia"></span><span class="nm">{monsterName(id)}</span><span class="lv"></span><span class="rk">{rankOf("normal")}</span></li>{/each}
+            {@render dwellers(c)}
           </ul>
           {#if c.ores.length}<p class="small"><span class="vw-label">{L("map.ores")}</span> {c.ores.join(", ")} · {c.oreCount}</p>{/if}
           {#if c.boss && data?.bosses[c.boss]}<p class="boss">☠ {data.bosses[c.boss].name} · {L("level", { level: data.bosses[c.boss].level })}</p>{/if}
@@ -727,6 +757,13 @@
         {#if questList.length}
           <p class="vw-label">{L("map.quests")}</p>
           <ul class="rows">{#each questList as q (q.id)}<li class="r-quest"><span class="dia"></span><a class="nm" href={q.href}>{q.title}</a><span class="lv">{L("level", { level: q.level })}</span></li>{/each}</ul>
+        {/if}
+        {#if here}
+          <p class="vw-label">{L("map.monsters", { n: here.normal.length + here.elites.length + here.elite2.length })}</p>
+          <ul class="rows">{@render dwellers(here)}</ul>
+          {#if here.ores.length}<p class="small"><span class="vw-label">{L("map.ores")}</span> {here.ores.join(", ")} · {here.oreCount}</p>{/if}
+          {#if here.boss && data?.bosses[here.boss]}<p class="boss">☠ {data.bosses[here.boss].name} · {L("level", { level: data.bosses[here.boss].level })}</p>{/if}
+          {#if here.href}<div class="actions"><a class="vw-btn vw-btn--primary wide" href={here.href}>{L("map.openCave")}</a></div>{/if}
         {/if}
         <ul class="list">
           {#each listItems as item (item.sel)}
@@ -787,6 +824,10 @@
   .legend .vw-label { margin: 0 0 8px; }
   .legend ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--vw-text-soft); }
   .legend li { display: flex; align-items: center; gap: 10px; }
+  .legend .dia, .legend .sq:not(.dash, .ring), .legend .dot, .layer .dia, .layer .sq:not(.ring), .layer .dot { box-shadow: 0 0 0 1.5px #14161b; }
+  .dia.skull { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; }
+  .dia.skull::before { content: "☠"; transform: rotate(-45deg); font: 800 11px/1 var(--vw-font-ui); color: #14161b; }
+  .sq.ring { background: none; border: 2px solid var(--c); }
   .sq { width: 10px; height: 10px; background: var(--c); }
   .sq.dash { background: none; border: 1.5px dashed var(--vw-text-soft); width: 12px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
@@ -813,8 +854,9 @@
   .rows .lv { font-size: 14px; color: var(--vw-text-muted); }
   .rows .rk { font: 800 14px/1 var(--vw-font-ui); color: var(--vw-text-soft); }
   .r-normal .dia { --c: #f0ece2; }
+  .rows .dia { box-shadow: 0 0 0 1.5px #14161b; }
   .r-elite .dia { --c: #e8c25a; } .r-elite .rk { color: var(--vw-gold-bright); }
-  .r-elite2 .dia { --c: #ff9f1c; } .r-elite2 .rk { color: #ff9f1c; }
+  .r-elite2 .dia { --c: #ff9f1c; } .r-elite2 .rk { color: var(--vw-r-legendary); }
   .r-quest .dia { --c: #5fcf6b; } .r-quest { grid-template-columns: 12px minmax(0, 1fr) auto !important; }
   .facts { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .facts div { padding: 8px 10px; background: var(--vw-bg); border: 1px solid var(--vw-border-subtle); }
@@ -859,8 +901,9 @@
   .panel.sheet[data-state="peek"] { transform: translateY(47%); }
   .panel.sheet[data-state="full"] { transform: translateY(0); }
   .panel.sheet[data-state="closed"] { transform: translateY(calc(100% - 44px)); }
-  .handle { display: flex; justify-content: center; align-items: center; height: 44px; flex: none; cursor: grab; touch-action: none; }
-  .handle span { width: 44px; height: 4px; background: var(--vw-border); }
+  .handle { display: flex; flex-direction: column; gap: 6px; justify-content: center; align-items: center; height: 44px; flex: none; cursor: grab; touch-action: none; }
+  .grip { width: 44px; height: 4px; background: var(--vw-border); }
+  .hname { font: 800 14px/1 var(--vw-font-ui); color: var(--vw-text); }
   .sheet .scroll { padding-top: 0; }
   .sheet .title { font-size: 36px; }
   .sheet .rows li { min-height: 44px; }

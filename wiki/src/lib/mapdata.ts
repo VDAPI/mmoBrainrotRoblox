@@ -7,7 +7,7 @@ import { name, t } from "./i18n";
 import type { MapData, MapRank } from "./mapdata.types";
 import { loadMapSvg, parseViewBox } from "./mapsvg";
 import { searchHref, sectionHref } from "./sections";
-import { allQuests, bossOfCave, caves, mapDescription, mapList, maps, monstersOn, npcs, placeHref, areas } from "./world";
+import { allQuests, areaRespawn, bossOfCave, caves, mapDescription, mapList, maps, monstersOn, npcs, placeHref, areas } from "./world";
 
 // A region's picture reaches past its square to the hunting grounds round it: twice the farther side, both ways.
 const reach = (v: { x: number; y: number; w: number; h: number } | null): [number, number] | null =>
@@ -58,7 +58,7 @@ export function mapData(lang: Lang): MapData {
       max: a.levelMax,
       groups: a.groups,
       count: a.monsters,
-      respawn: [a.respawnMin, a.respawnMax],
+      respawn: areaRespawn(a),
       profile: a.profile,
       mons: monstersOn(a.map, { area: a.id }).map((x): [string, number, number] => [x.monster.id, x.levelMin, x.levelMax]),
       href: placeHref(lang, a.id),
@@ -97,7 +97,7 @@ export function mapData(lang: Lang): MapData {
       name: name(n.name, lang),
       role: n.role ? name(n.role, lang) : "",
       map: n.map,
-      services: n.services.filter((s) => s !== "talk" && s !== "story").map((s) => name(services[s], lang)),
+      services: n.services.filter((s) => s !== "talk" && s !== "story").map((s) => name(services[s], lang).replace(/ ›$/, "")),
       quests: quests.filter((q) => q.giver === n.id).map((q) => q.id),
     };
   }

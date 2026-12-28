@@ -84,6 +84,8 @@ const html = inlineMap(svg, { label });
     // the names of caves, gates and bosses: inside the frame, above the marker when another name lies under it
     const names = () => {
       const f = frame.getBoundingClientRect();
+      // the markers of bosses, chambers and gates are drawn over the names: no name may lie under one
+      const signs = [...svg.querySelectorAll(".m-boss .m-shape, .m-dungeon .m-shape, .m-gate .m-shape, .m-cave .m-shape")].map((e) => e.getBoundingClientRect());
       const taken: DOMRect[] = [];
       for (const text of svg.querySelectorAll<SVGTextElement>(".mk .m-label")) {
         text.style.removeProperty("transform");
@@ -91,9 +93,9 @@ const html = inlineMap(svg, { label });
         if (r.width === 0) continue;
         const dx = r.left < f.left + 4 ? f.left + 4 - r.left : r.right > f.right - 4 ? f.right - 4 - r.right : 0;
         let at = new DOMRect(r.x + dx, r.y, r.width, r.height);
-        const meets = (a: DOMRect) => taken.some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom);
+        const meets = (a: DOMRect) => [...taken, ...signs].some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom);
         let dy = 0;
-        for (const step of [0, 18, -36, -52]) {
+        for (const step of [0, 14, -36, 30, -52, 46]) {
           dy = step;
           at = new DOMRect(r.x + dx, r.y + step, r.width, r.height);
           if (!meets(at)) break;
@@ -162,10 +164,10 @@ const html = inlineMap(svg, { label });
     background: color-mix(in srgb, var(--vw-panel) 90%, transparent); border: 1px solid var(--vw-border);
   }
   .legend li { display: inline-flex; align-items: center; gap: 6px; }
-  .mark { width: 9px; height: 9px; transform: rotate(45deg); background: var(--c, #f0ece2); }
-  .mark.boss { --c: #e0503f; } .mark.elite { --c: #e8c25a; } .mark.portal { --c: #4a8be8; transform: none; }
-  .mark.cave { --c: #e0503f; } .mark.npc { --c: #e8c25a; border-radius: 50%; transform: none; } .mark.group { --c: #f0ece2; border-radius: 50%; transform: none; width: 6px; height: 6px; }
-  .mark.area { --c: transparent; border: 1.5px dashed var(--vw-text-soft); transform: none; width: 12px; height: 9px; }
+  .mark { width: 9px; height: 9px; transform: rotate(45deg); background: var(--c, #f0ece2); box-shadow: 0 0 0 1.5px #14161b; }
+  .mark.boss { --c: #e0503f; } .mark.elite { --c: #e8c25a; } .mark.elite2 { --c: #ff9f1c; width: 11px; height: 11px; } .mark.portal { --c: #4a8be8; transform: none; }
+  .mark.cave { --c: #e0503f; } .mark.npc { --c: #e8c25a; border-radius: 50%; transform: none; } .mark.group { --c: #f0ece2; border-radius: 50%; transform: none; width: 7px; height: 7px; }
+  .mark.area { --c: transparent; box-shadow: none; border: 1.5px dashed var(--vw-text-soft); transform: none; width: 12px; height: 9px; }
   .open { display: flex; width: fit-content; margin: 12px 0 0 auto; min-height: 40px; }
   .card {
     position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center;

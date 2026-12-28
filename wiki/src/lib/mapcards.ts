@@ -2,7 +2,7 @@
 import type { Lang } from "../i18n/routes";
 import { load } from "./data";
 import { name, t } from "./i18n";
-import { areasOf, cavesOf, getMapInfo, levels, npcs, placeHref, respawn } from "./world";
+import { areaRespawn, areasOf, cavesOf, getMapInfo, levels, npcs, placeHref, respawn } from "./world";
 
 export interface Card {
   title: string;
@@ -15,7 +15,7 @@ export function cardsFor(lang: Lang, mapId: string): Record<string, Card> {
   for (const a of areasOf(mapId)) {
     out[`area-${a.id}`] = {
       title: name(a.name, lang),
-      line: [levels(lang, a.levelMin, a.levelMax), `${t(lang, "map.respawn").toLowerCase()} ${respawn(a.respawnMin, a.respawnMax)}`].join(" · "),
+      line: [levels(lang, a.levelMin, a.levelMax), `${t(lang, "map.respawn").toLowerCase()} ${respawn(...areaRespawn(a))}`].join(" · "),
       href: placeHref(lang, a.id),
     };
   }
@@ -40,36 +40,41 @@ export function cardsFor(lang: Lang, mapId: string): Record<string, Card> {
     const kinds = g.kinds.map((k) => name(monsterNames.get(k)?.variants[g.variant]?.name ?? monsterNames.get(k)?.name, lang));
     out[`group-${g.id}`] = {
       title: kinds.join(" / "),
-      line: [levels(lang, g.levelMin, g.levelMax), name(load("mechanics").variants[g.variant]?.name, lang), respawn(g.respawnMin, g.respawnMax)].filter(Boolean).join(" · "),
+      line: [levels(lang, g.levelMin, g.levelMax), name(load("mechanics").variants[g.variant]?.name, lang), g.respawnMax > 0 ? respawn(g.respawnMin, g.respawnMax) : t(lang, "respawn.cleared")].filter(Boolean).join(" · "),
     };
   }
   const services = load("npcs").services;
   for (const n of npcs().filter((x) => x.map === mapId && !x.decoration)) {
     const role = n.role ? name(n.role, lang) : "";
-    const list = n.services.filter((s) => s !== "talk" && s !== "story").map((s) => name(services[s], lang));
+    const list = n.services.filter((s) => s !== "talk" && s !== "story").map((s) => name(services[s], lang).replace(/ ›$/, ""));
     out[`npc-${n.id}`] = { title: name(n.name, lang), line: [role, list.join(", ")].filter(Boolean).join(" · ") };
   }
   return out;
 }
 
-export function legendFor(lang: Lang, kind: string): { cls: string; label: string }[] {
+/** The signs drawn on a map, in the order of the legend: only the ranks that stand there. */
+export function legendFor(lang: Lang, kind: string, mapId: string): { cls: string; label: string }[] {
   if (kind === "city") {
     return [
       { cls: "npc", label: t(lang, "map.legend.npc") },
       { cls: "portal", label: t(lang, "map.legend.portal") },
     ];
   }
+  const ranks = new Set((load("areas").groups[mapId] ?? []).map((g) => g.variant));
+  const elites = (["elite", "elite2"] as const)
+    .filter((v) => ranks.has(v))
+    .map((v) => ({ cls: v, label: name(load("mechanics").variants[v]?.name, lang) }));
   if (kind === "cave") {
     return [
-      { cls: "group", label: t(lang, "map.legend.group") },
-      { cls: "elite", label: t(lang, "map.legend.elite") },
-      { cls: "boss", label: t(lang, "map.legend.boss") },
+      ...elites,
+      ...(load("bosses").bosses.some((b) => b.gateCave === mapId) ? [{ cls: "boss", label: t(lang, "map.legend.boss") }] : []),
       { cls: "portal", label: t(lang, "map.legend.portal") },
     ];
   }
   return [
     { cls: "area", label: t(lang, "region.areas") },
-    { cls: "cave", label: t(lang, "map.legend.cave") },
+    ...(cavesOf(mapId).length > 0 ? [{ cls: "cave", label: t(lang, "map.legend.cave") }] : []),
+    ...elites,
     { cls: "portal", label: t(lang, "map.legend.portal") },
     { cls: "npc", label: t(lang, "map.legend.npc") },
   ];

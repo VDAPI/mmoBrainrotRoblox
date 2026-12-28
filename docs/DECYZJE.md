@@ -9410,3 +9410,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - WIKI (2026-12-28, runda 3, przedmioty i klasy): szansa przy potworze jest podpisana „w dowolnej rzadkości”, cena sklepu „(Zwykły)”;
   przedmiot bossa pokazuje szansę i pewne zabicie; `classlooks.json` podaje bossa stroju (`boss`); na telefonie ulepszanie pokazuje koszt.
 - 2026-12-28 (wiki, runda krytyka, działy poza bestiariuszem i przedmiotami): waluta premium po polsku to na wiki „Smocza Waluta" (EN Dragon Shards), jak w grze. Wyglądy nieopublikowanego wierzchowca nie wychodzą do eksportu, a ukryty szablon zlecenia „event" też nie. Ochrona w PvP i progi tygodnia idą z danych (`mechanics.pvpProtection`, `mechanics.weekRanking`).
+- WIKI (2026-12-28, runda 4, potwory i świat): legendy map pokazują tylko znaki, które na danej mapie stoją; elity są w wyszukiwarce
+  pod swoimi nazwami; panel mapy jaskini wymienia jej potwory; obszar drużyny podaje, dla ilu jest graczy i kiedy przychodzi Elita
+  (`respawn` 0 = bez własnego zegara, nie „0 s”). Reguły pilnuje `wiki/src/lib/critic.test.ts`.

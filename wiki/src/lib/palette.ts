@@ -2,12 +2,13 @@
 // file small. Links point at the entity pages of ready sections; otherwise null (the palette opens the search page).
 import type { Rarity } from "../data/types";
 import type { Lang } from "../i18n/routes";
-import { load } from "./data";
+import { load, monsters } from "./data";
 import { name, t } from "./i18n";
 import { isReady } from "./sections";
 import { href } from "../i18n/routes";
 import { contentEntries } from "./content";
 import { iconFor } from "./icons";
+import { finalLevels, monsterHref, occurringVariants } from "./bestiary";
 import { npcHref } from "./links";
 import { renderFiles } from "./renders";
 
@@ -74,7 +75,28 @@ function articleEntries(lang: Lang): PaletteEntry[] {
 
 export function paletteEntries(lang: Lang): PaletteEntry[] {
   const raritiesByKey = new Map<string, Rarity>(load("rarities").rarities.map((r) => [r.key, r]));
-  return [...articleEntries(lang), ...paletteData(lang, raritiesByKey)];
+  return [...articleEntries(lang), ...paletteData(lang, raritiesByKey), ...eliteEntries(lang)];
+}
+
+/** The elites and Elite IIs have names of their own ("Wilk Zamieci") and open the kind's page on their tab. */
+function eliteEntries(lang: Lang): PaletteEntry[] {
+  if (!isReady("bestiary")) return [];
+  return monsters().flatMap((m) =>
+    occurringVariants(m)
+      .filter((v) => v !== "normal")
+      .map((v) => {
+        const [min, max] = finalLevels(m.variants[v]);
+        const level = min === max ? t(lang, "level", { level: min }) : t(lang, "levelRangeCap", { min, max });
+        return {
+          t: "monster",
+          id: `${m.id}-${v}`,
+          n: name(m.variants[v].name, lang),
+          h: monsterHref(lang, m.id, v),
+          m: `${name(load("mechanics").variants[v]?.name, lang)} · ${level}`,
+          i: pictureOf({ type: "monster", id: m.id }),
+        };
+      }),
+  );
 }
 
 function paletteData(lang: Lang, raritiesByKey: Map<string, Rarity>): PaletteEntry[] {

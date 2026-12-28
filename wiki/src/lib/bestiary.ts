@@ -20,6 +20,7 @@ export interface Place {
   region: string; // region map id
   zone: string;
   name: string;
+  wide?: boolean; // the land itself: packs that roam outside its areas
 }
 
 export interface BestiaryEntry extends FilterEntry {
@@ -81,13 +82,21 @@ export function signatureDrop(m: Monster, variant: MonsterRank): string | undefi
   return best && best.kinds <= SIGNATURE_MAX_KINDS ? best.id : undefined;
 }
 
-/** Places of a variant from its spawns (areas and caves), unique, in spawn order. */
+type Spawn = MonsterVariant["spawns"][number];
+
+/** Spawns in the order a player meets them: areas and caves by level, then the open land, the Elite II lairs last. */
+export function spawnsInOrder(spawns: Spawn[]): Spawn[] {
+  const kind = (s: Spawn) => (s.lair ? 2 : s.cave || s.area ? 0 : 1);
+  return [...spawns].sort((a, b) => kind(a) - kind(b) || a.levelMin - b.levelMin || b.groups - a.groups);
+}
+
+/** Places of a variant from its spawns (areas and caves), unique, in the order of spawnsInOrder. */
 export function placesOf(m: Monster, variant: MonsterRank, lang: Lang): Place[] {
   const out: Place[] = [];
   const areas = load("areas").areas;
   const caves = load("caves").caves;
   const lairs = load("areas").lairs ?? [];
-  for (const s of m.variants[variant]?.spawns ?? []) {
+  for (const s of spawnsInOrder(m.variants[variant]?.spawns ?? [])) {
     const id = s.cave ?? s.lair ?? s.area ?? s.map;
     if (out.some((p) => p.id === id)) continue;
     if (s.cave) {
@@ -100,7 +109,7 @@ export function placesOf(m: Monster, variant: MonsterRank, lang: Lang): Place[] 
     } else {
       const area = areas.find((a) => a.id === s.area);
       const map = getMap(s.map);
-      out.push({ id, map: s.map, region: s.map, zone: map?.zone ?? "yellow", name: name(area?.name ?? map?.name, lang) || id });
+      out.push({ id, map: s.map, region: s.map, zone: map?.zone ?? "yellow", name: name(area?.name ?? map?.name, lang) || id, ...(area ? {} : { wide: true }) });
     }
   }
   return out;

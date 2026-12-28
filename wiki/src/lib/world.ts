@@ -4,6 +4,7 @@
 import type { Area, Boss, Cave, Lair, MainQuest, MapInfo, MapWay, Monster, Npc, SideQuest } from "../data/types";
 import { href, type Lang } from "../i18n/routes";
 import { load } from "./data";
+import { pluralForm } from "./format";
 import { serialize, type MapLink } from "./deeplink";
 import { name, t } from "./i18n";
 
@@ -214,6 +215,20 @@ export function levels(lang: Lang, min: number, max: number): string {
   return min === max ? t(lang, "level", { level: min }) : t(lang, "levelRangeCap", { min, max });
 }
 
+/**
+ * Respawn window of several spawns. The Elite of a party ground has none of its own (0: it comes once the ground's groups
+ * are down), so it never widens the window of the others; undefined = nothing here comes back by a clock.
+ */
+export function respawnWindow(spawns: { respawnMin: number; respawnMax: number }[]): [number, number] | undefined {
+  const timed = spawns.filter((s) => s.respawnMax > 0);
+  return timed.length > 0 ? [Math.min(...timed.map((s) => s.respawnMin)), Math.max(...timed.map((s) => s.respawnMax))] : undefined;
+}
+
+/** The respawn of an area's groups. */
+export function areaRespawn(area: { id: string; map: string; respawnMin: number; respawnMax: number }): [number, number] {
+  return respawnWindow((load("areas").groups[area.map] ?? []).filter((g) => g.area === area.id)) ?? [area.respawnMin, area.respawnMax];
+}
+
 /** Respawn time: "30–45 s", "10–20 min", "90 s – 3 min". */
 export function respawn(min: number, max: number): string {
   const minutes = (v: number) => v >= 120;
@@ -235,8 +250,11 @@ export function mapDescription(lang: Lang, map: MapInfo): string {
     const text = t(lang, boss ? "region.desc.region" : "region.desc.regionNoBoss", {
       min: map.minLevel,
       max: map.maxLevel,
-      areas: areasOf(map.id).length,
-      caves: cavesOf(map.id).length,
+      places: (["areas", "caves"] as const)
+        .map((k) => [k, (k === "areas" ? areasOf(map.id) : cavesOf(map.id)).length] as const)
+        .filter(([, n]) => n > 0)
+        .map(([k, n]) => t(lang, `region.${k}.${pluralForm(n, lang)}`, { n }))
+        .join(", "),
       boss: boss ? name(boss.name, lang) : "",
     });
     return world.length > 0 ? `${text} ${t(lang, "region.desc.worldBoss", { boss: world.join(", ") })}` : text;

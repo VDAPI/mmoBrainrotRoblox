@@ -74,7 +74,7 @@ const notes = Object.fromEntries(cave.elite2Loot.map((e) => [e.kind, t(lang, "ca
         )}
       </div>
       <div class="side">
-        <MapFrame map={id} lang={lang} zone="red" label={t(lang, "region.mapOf", { name: title })} cards={cardsFor(lang, id)} legend={legendFor(lang, "cave")} openHref={mapHref(lang, { m: cave.region, a: id })} />
+        <MapFrame map={id} lang={lang} zone="red" label={t(lang, "region.mapOf", { name: title })} cards={cardsFor(lang, id)} legend={legendFor(lang, "cave", id)} openHref={mapHref(lang, { m: cave.region, a: id })} />
       </div>
     </header>
     <div class="main">

@@ -41,15 +41,7 @@ function init(root: HTMLElement) {
         for (const b of chips) b.setAttribute("aria-pressed", String(b === chip));
         for (const el of section.querySelectorAll<HTMLElement>("[data-cell]")) {
           const key = el.dataset.cell ?? "";
-          if (key === "bar") {
-            const bar = el.querySelector<HTMLElement>(".vw-bar");
-            const label = `${c.hpText} / ${c.hpText}`;
-            bar?.setAttribute("aria-valuenow", String(c.hp));
-            bar?.setAttribute("aria-valuemax", String(c.hp));
-            bar?.setAttribute("aria-label", label);
-            const span = bar?.querySelector("span");
-            if (span) span.textContent = label;
-          } else if (c[key] !== undefined) {
+          if (c[key] !== undefined) {
             el.textContent = String(c[key]);
           }
         }
