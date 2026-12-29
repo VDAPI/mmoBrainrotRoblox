@@ -25,6 +25,7 @@ local State = require(script.Parent.State)
 local StatsJump = require(script.Parent.StatsJump)
 local Text = require(script.Parent.Text)
 local Theme = require(script.Parent.Theme)
+local NpcQuests = require(script.Parent.NpcQuests)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local Unlocks = require(ReplicatedStorage.Shared.Logic.Unlocks)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
@@ -490,8 +491,12 @@ function LevelUpCard.show(info: Info)
 	end
 	current = live
 	local line = lineOf(info.level)
+	-- owner 2026-12-29: the level of a hand-in lay over its reward in the conversation; it comes once that closes
+	local talking = Fusion.peek(NpcQuests.Talking)
 	live.handle = Notify.push({
 		class = "levelUp",
+		windowWaits = talking,
+		wait = if talking then math.huge else nil,
 		text = Text.now("levelup.title", { level = info.level }),
 		w = LevelUpCard.W,
 		height = function(phone: boolean): number

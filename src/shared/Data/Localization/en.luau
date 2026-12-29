@@ -16107,7 +16107,7 @@ return {
 	["quest.dialog.handIn"] = "Hand in: {npc}",
 	["quest.dialog.tone"] = "How do you say it?",
 	["quest.dialog.say"] = "Say",
-	["quest.dialog.handedIn"] = "✓ Handed in: {title}",
+	["quest.dialog.pick"] = "Pick a reward",
 	["quest.dialog.close"] = "Close",
 	-- Q-dialogi: the player's own line of every delivery step (no more "Mam dla ciebie: {item}.")
 	["quest.queensLegacy.ask2"] = "A branch from the Elder Tree, brother.",

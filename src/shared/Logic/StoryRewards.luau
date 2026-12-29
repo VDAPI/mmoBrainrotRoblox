@@ -29,6 +29,7 @@ export type Summary = {
 	items: { Stack },
 	item: any?, -- the chosen reward item (an ItemInstance), shown with its tooltip
 	cosmetic: string?, -- Data/Cosmetics id
+	mount: string?, -- Data/Mounts id
 	shards: number?, -- Dragon Shards (a daily / weekly chest)
 	-- handed in in the conversation window (story and side quests): the window shows it, no banner while it is open
 	window: boolean?,
@@ -71,6 +72,7 @@ function StoryRewards.summary(reward: any, level: number?, chosen: any?, window:
 		items = items,
 		item = chosen,
 		cosmetic = reward.cosmetic,
+		mount = reward.mount,
 		shards = if shards > 0 then shards else nil,
 		window = window,
 	}

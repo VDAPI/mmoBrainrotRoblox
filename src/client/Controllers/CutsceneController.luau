@@ -40,6 +40,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
+local NpcQuests = require(script.Parent.Parent.UI.NpcQuests)
 local Npcs = require(Shared.Data.Npcs)
 local Sounds = require(script.Parent.Parent.UI.Sounds)
 local State = require(script.Parent.Parent.UI.State)
@@ -128,6 +129,9 @@ local function idle(): boolean
 	end
 	if State.Get({ "questUse" }) ~= nil or WindowManager.HasModal() then
 		return false
+	end
+	if Fusion.peek(NpcQuests.Rewarding) then
+		return false -- the player looks at a hand-in's reward (NpcDialog)
 	end
 	return true
 end

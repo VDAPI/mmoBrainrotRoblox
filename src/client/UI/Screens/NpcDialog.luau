@@ -13,7 +13,7 @@
 --     amber footer button). A talk step (Logic/QuestTalk) is one line of the player, or a pick of the tone where the
 --     step has one: every line counts the step (remote QuestTalk), then the NPC's reply and "Dalej".
 --   * After an accept or a hand-in the next matter shows in the same window (no closing, no blinking): a hand-in shows
---     its reward for a moment over the next offer (instead of the "Quest ukończony" toast); an accept with nothing more
+--     its reward first (Components/RewardCard, owner 2026-12-29), until "Dalej" (or "Zamknij"); an accept with nothing more
 --     to say here closes the window. QuestController (NpcQuests.Hooks) tracks a new side quest and reopens the window
 --     after a cutscene that closed it.
 --   * The innkeeper's gossip names an NPC with a quest for the character; a talk step's NPC keeps its line after it.
@@ -24,9 +24,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Button = require(script.Parent.Parent.Components.Button)
 
 local CitySeasonState = require(script.Parent.Parent.CitySeasonState)
+local Cutscenes = require(ReplicatedStorage.Shared.Logic.Cutscenes)
 local Device = require(script.Parent.Parent.Device)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
-local Format = require(ReplicatedStorage.Shared.Util.Format)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local InfoTip = require(script.Parent.Parent.Components.InfoTip)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
@@ -41,11 +41,13 @@ local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestTalk = require(ReplicatedStorage.Shared.Logic.QuestTalk)
 local QuestText = require(script.Parent.Parent.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
+local RewardCard = require(script.Parent.Parent.Components.RewardCard)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local Scale = require(script.Parent.Parent.Scale)
 local Section = require(script.Parent.Parent.Components.Section)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
+local StoryRewards = require(ReplicatedStorage.Shared.Logic.StoryRewards)
 local TableUtil = require(ReplicatedStorage.Shared.Util.TableUtil)
 local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
@@ -76,7 +78,9 @@ export type Props = {
 }
 
 -- What the pane shows: a quest (a row of UI/NpcQuests) or a talk step (by its quest); nil = the NPC's line and list.
-type Matter = { kind: "quest" | "talk", row: NpcQuests.Row?, quest: string? }
+-- "reward": what the hand-in just gave (`paid`), until "Next".
+type Paid = { title: string, category: string, reward: StoryRewards.Summary, level: number }
+type Matter = { kind: "quest" | "talk" | "reward", row: NpcQuests.Row?, quest: string?, paid: Paid? }
 
 local GOSSIP_LINES = 3
 local SIDE_ROW = 56 -- a matter in the side column: its title on two lines
@@ -85,7 +89,8 @@ local ROLE_LINE = 18
 local LATER_ORDER = 300 -- "Później" stands under the services
 local SERVICE_ROW = 56 -- a service of the home on PC
 local HIDDEN_SERVICES: { [string]: boolean } = { story = true, talk = true }
-local FLASH_TIME = 1.6 -- seconds the reward of a hand-in stays over the next matter
+local REWARD_SLOT = 104 -- a reward's picture on PC
+local REWARD_SLOT_PHONE = 56
 local CONTINUE_WAIT = 1.5 -- seconds to wait for the state of an accept / hand-in before moving on anyway
 local SETTLE = 0.25 -- the state of one accept / hand-in may come in several changes
 
@@ -194,6 +199,8 @@ local function sameMatter(a: Matter?, b: Matter?): boolean
 	end
 	if a.kind == "talk" then
 		return a.quest == b.quest
+	elseif a.kind == "reward" then
+		return a.paid == b.paid
 	end
 	local ra, rb = a.row, b.row
 	return ra ~= nil and rb ~= nil and ra.kind == rb.kind and ra.id == rb.id
@@ -318,7 +325,6 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	type TalkReply = { quest: string, step: QuestTalk.Step, keys: { string } }
 	local talkReply = scope:Value(nil :: TalkReply?)
 	local talkBusy = scope:Value(false)
-	local flash = scope:Value(nil :: { title: string, reward: Quests.Reward }?)
 
 	-- The most important matter now (Logic/Dialogue.firstMatter); `accepted`: right after an accept.
 	local function pickMatter(accepted: boolean?): Matter?
@@ -373,8 +379,10 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	-- After an accept / hand-in: the next matter once its state has come (or after CONTINUE_WAIT).
 	local waiting: { handedIn: boolean, token: number }? = nil
 	local settling = scope:Value(false)
+	local levelBefore = 1 -- when the hand-in was sent
 	local acting = scope:Value(false) -- the accept / hand-in is on its way to the server
 	local arrived = false -- its state came before its answer
+	local goOn = false -- "Next" was pressed on the reward before the state came
 	local tokens = 0
 	local function advance(token: number)
 		local w = waiting
@@ -384,13 +392,48 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		waiting = nil
 		settling:set(false)
 		quests:set(TableUtil.deepCopy(Fusion.peek(liveQuests)))
+		local current = Fusion.peek(matter)
+		if current and current.kind == "reward" and not goOn then
+			return -- the reward stays until the player goes on
+		end
 		local next = pickMatter(not w.handedIn)
-		if next then
+		if next or w.handedIn then
 			show(next)
-		elseif w.handedIn then
-			show(nil)
 		else
 			close()
+		end
+	end
+	scope:Observer(matter):onChange(function()
+		local m = Fusion.peek(matter)
+		NpcQuests.Rewarding:set(m ~= nil and m.kind == "reward")
+	end)
+	NpcQuests.Talking:set(true)
+	table.insert(scope, function()
+		NpcQuests.Talking:set(false)
+		NpcQuests.Rewarding:set(false)
+	end)
+	-- The matter after the reward on show ("Next"); nil: nothing more here, the button closes the window.
+	local afterReward = scope:Computed(function(use): Matter?
+		local m = use(matter)
+		local _ = use(quests)
+		return if m and m.kind == "reward" then pickMatter(false) else nil
+	end)
+	local function leaveReward()
+		if waiting then
+			goOn = true
+			return
+		end
+		local next = pickMatter(false)
+		local npcId = Fusion.peek(props.NpcId)
+		if not next then
+			close()
+			return
+		end
+		show(next)
+		-- a scene of the hand-in waited for the reward: the conversation opens again after it
+		local scenes = Cutscenes.pending(State.Get({ "character", "quests", "scenes" }))
+		if npcId and #scenes > 0 and NpcQuests.Hooks.acted then
+			NpcQuests.Hooks.acted(npcId, true)
 		end
 	end
 	scope:Observer(liveQuests):onChange(function()
@@ -406,27 +449,35 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	scope:Observer(acting):onChange(function()
 		if Fusion.peek(acting) then
 			arrived = false
+			levelBefore = tonumber(Fusion.peek(level)) or 1
 		elseif not waiting then
 			quests:set(TableUtil.deepCopy(Fusion.peek(liveQuests))) -- refused: the page follows the state again
 		end
 	end)
-	local function onDone(row: NpcQuests.Row, handedIn: boolean, reward: Quests.Reward)
+	local function onDone(row: NpcQuests.Row, handedIn: boolean, reward: StoryRewards.Summary)
 		local npcId = Fusion.peek(props.NpcId)
 		if handedIn then
-			local shown = { title = Text.now(`quest.{row.id}.title`), reward = reward }
-			flash:set(shown)
-			task.delay(FLASH_TIME, function()
-				if Fusion.peek(flash) == shown then
-					flash:set(nil)
-				end
-			end)
+			-- a chapter's end has its own card over the screen (ChapterCardController)
+			if not (row.kind == "main" and Quests.Main.chapterEnd(row.id)) then
+				show({
+					kind = "reward",
+					paid = {
+						title = Text.now(`quest.{row.id}.title`),
+						category = row.category :: string,
+						reward = reward,
+						level = levelBefore,
+					},
+				})
+			end
 		elseif NpcQuests.Hooks.accepted then
 			NpcQuests.Hooks.accepted(row)
 		end
-		if npcId and NpcQuests.Hooks.acted then
+		local rewarded = Fusion.peek(matter)
+		if npcId and NpcQuests.Hooks.acted and not (rewarded and rewarded.kind == "reward") then
 			NpcQuests.Hooks.acted(npcId, handedIn)
 		end
 		tokens += 1
+		goOn = false
 		local token = tokens
 		waiting = { handedIn = handedIn, token = token }
 		settling:set(true)
@@ -797,33 +848,45 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		return list
 	end)
 
-	-- A hand-in's reward for a moment over the next matter (UI-ZASADY §1: one message in one place).
-	local flashRow = scope:Computed(function(use, s: Scope): { Instance }
-		local shown = use(flash)
-		if not shown then
+	-- A hand-in's reward, until "Next" (owner 2026-12-29: a green line of 1.6 s over the next offer was easy to miss).
+	local rewardRow = scope:Computed(function(use, s: Scope): { Instance }
+		local m = use(matter)
+		local paid = if m then m.paid else nil
+		if not paid then
 			return {}
 		end
-		local parts = { Text.get(use, "quest.dialog.handedIn", { title = shown.title }) }
-		if (shown.reward.exp or 0) > 0 then
-			table.insert(parts, `+{Text.get(use, "quest.reward.exp", { exp = Format.number(shown.reward.exp) })}`)
-		end
-		if (shown.reward.gold or 0) > 0 then
-			table.insert(parts, `+{Text.get(use, "quest.reward.gold", { gold = Format.number(shown.reward.gold) })}`)
-		end
+		local small = use(phone)
+		local now = tonumber(use(level)) or 1
+		local rows: { any } = RewardCard.rows(s, {
+			Key = "talk",
+			Title = if small then nil else paid.title, -- a phone names it in the head row
+			Summary = paid.reward,
+			Slot = if small then REWARD_SLOT_PHONE else REWARD_SLOT,
+			Big = not small,
+			Level = if now > paid.level then now else nil,
+		})
 		return {
-			s:New("TextLabel")({
-				Name = "Flash",
+			s:New("Frame")({
+				Name = "Reward",
 				LayoutOrder = 1,
-				Size = UDim2.new(1, 0, 0, 36),
+				Size = UDim2.fromScale(1, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundColor3 = Theme.Paper.Sunken,
-				Text = table.concat(parts, "   "),
-				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
-				TextColor3 = Theme.Mark.Ready,
-				TextTruncate = Enum.TextTruncate.AtEnd,
 				[Children] = {
-					s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					s:New("UIStroke")({ Color = Theme.Mark.Ready, Thickness = Theme.Stroke.Normal }),
+					s:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
+					s:New("UIStroke")({ Color = Theme.Mark.Story, Thickness = Theme.Stroke.Thick }),
+					s:New("UIPadding")({
+						PaddingTop = UDim.new(0, if small then 8 else Theme.Padding.Large),
+						PaddingBottom = UDim.new(0, if small then 8 else Theme.Padding.Large),
+						PaddingLeft = UDim.new(0, Theme.Padding.Medium),
+						PaddingRight = UDim.new(0, Theme.Padding.Medium),
+					}),
+					s:New("UIListLayout")({
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						HorizontalAlignment = Enum.HorizontalAlignment.Center,
+						Padding = UDim.new(0, if small then 4 else 10),
+					}),
+					rows :: any,
 				},
 			}),
 		}
@@ -876,7 +939,10 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			return nil
 		end
 		local row = m.row
-		if m.kind == "quest" and row then
+		local paid = m.paid
+		if paid then
+			return { title = paid.title, category = paid.category, level = nil :: number?, low = false }
+		elseif m.kind == "quest" and row then
 			return {
 				title = Text.get(use, `quest.{row.id}.title`),
 				category = row.category :: string,
@@ -1150,7 +1216,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
 					PaddingBottom = UDim.new(0, Theme.Stroke.Room),
 				}),
-				flashRow :: any,
+				rewardRow :: any,
 				homeRows :: any,
 				questPane.Rows :: any,
 				talkRows :: any,
@@ -1192,6 +1258,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		local m = use(matter)
 		if m == nil then
 			return nil
+		elseif m.kind == "reward" then
+			return Text.get(use, if use(afterReward) or use(settling) then "quest.next" else "quest.dialog.close")
 		elseif m.kind == "talk" then
 			return if use(talkSaid) then Text.get(use, "quest.next") else nil
 		end
@@ -1215,7 +1283,11 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				Size = FOOTER_BUTTON,
 				Variant = "secondary",
 				Visible = scope:Computed(function(use): boolean
-					return use(matter) ~= nil or not use(footerServices)
+					local m = use(matter)
+					if m and m.kind == "reward" then
+						return false -- one button goes on; the other matters are the next one, or in the list
+					end
+					return m ~= nil or not use(footerServices)
 				end),
 				Text = scope:Computed(function(use): string
 					local m = use(matter)
@@ -1261,7 +1333,9 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				end),
 				OnClick = function()
 					local m = Fusion.peek(matter)
-					if m and m.kind == "talk" then
+					if m and m.kind == "reward" then
+						leaveReward()
+					elseif m and m.kind == "talk" then
 						show(pickMatter(false))
 					elseif m then
 						questPane.Primary()

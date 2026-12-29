@@ -32,6 +32,11 @@ local scope = Fusion.scoped(Fusion)
 -- The quest row the conversation should show (and at which NPC); the conversation takes it and clears it.
 NpcQuests.Request = scope:Value(nil :: { npc: string, row: Row }?)
 
+-- The conversation shows the reward of a hand-in (until "Next"): a story scene waits for it (CutsceneController).
+NpcQuests.Rewarding = scope:Value(false)
+-- The conversation window is open (NpcDialog): a level-up card waits for it to close (UI/LevelUpCard).
+NpcQuests.Talking = scope:Value(false)
+
 -- Set by QuestController.Init: `accepted(row)` after a successful accept, `acted(npcId, handedIn)` after an accept or
 -- hand-in (it reopens the conversation once a cutscene that closed it has played).
 NpcQuests.Hooks = {

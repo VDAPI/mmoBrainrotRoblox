@@ -9,7 +9,9 @@
 --     progress line, or the thanks of the hand-in; the rest of the story folded under "Opowieść ›" in at most
 --     Dialogue.STORY_PAGES paragraphs;
 --   * the goal card (the `.goal` sentence through QuestText.goalLine, then the steps) beside the reward card
---     (Components/QuestRewards with the EXP as a share of the level; on an arc's last hand-in the 3 items to pick from);
+--     (Components/QuestRewards with the EXP as a share of the level). Owner 2026-12-29: at the hand-in the reward comes
+--     first, over the pane's width, as large tiles (Components/RewardCard); with items to pick from only those, and the
+--     button says "Wybierz nagrodę" until one is picked;
 --   * "Zapytaj (nie musisz)": the quest's answers as optional questions, each once, a badge for its effect (◎ map,
 --     ▶ first, + gift), the NPC's reply under it; nothing waits for them (QuestSay, Dialogue.canSay).
 -- The main action ("Przyjmij" / "Oddaj") is the window's amber footer button (Components/Button "primary");
@@ -19,6 +21,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ClassItems = require(ReplicatedStorage.Shared.Logic.ClassItems)
 local Details = require(script.Parent.Parent.Components.Details)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
@@ -34,10 +37,11 @@ local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
 local QuestRewards = require(script.Parent.Parent.Components.QuestRewards)
 local QuestText = require(script.Parent.Parent.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
-local SelectableSlot = require(script.Parent.Parent.Components.SelectableSlot)
+local RewardCard = require(script.Parent.Parent.Components.RewardCard)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
+local StoryRewards = require(ReplicatedStorage.Shared.Logic.StoryRewards)
 local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local Theme = require(script.Parent.Parent.Theme)
@@ -55,7 +59,7 @@ export type Props = {
 	Quests: Fusion.UsedAs<any>, -- the quests as the talk shows them (NpcDialog holds them still between two matters)
 	Busy: Fusion.Value<boolean>, -- an accept / hand-in is on its way
 	-- after a successful accept (handedIn false) or hand-in (true)
-	Done: (row: NpcQuests.Row, handedIn: boolean, reward: Quests.Reward) -> (),
+	Done: (row: NpcQuests.Row, handedIn: boolean, reward: StoryRewards.Summary) -> (),
 }
 
 export type Pane = {
@@ -605,6 +609,13 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 			local choice = Fusion.peek(picked)
 			args = if choice then { v.row.id, choice } else { v.row.id }
 		end
+		-- what the hand-in pays, with the level it is paid at (the server's QuestCompleted sums it the same way)
+		local at = if v.mode == "turnIn" and v.choice then Fusion.peek(picked) else nil
+		local reward = StoryRewards.summary(
+			ClassItems.reward(v.quest.reward, State.Get({ "character", "class" })),
+			tonumber(Fusion.peek(level)),
+			if at and v.choice then v.choice[at] else nil
+		)
 		busy:set(true)
 		task.spawn(function()
 			local ok, err = Net.Invoke(name, table.unpack(args))
@@ -621,7 +632,7 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 				end
 				Toast.push(Text.now("quest.accepted", { title = Text.now(`quest.{v.row.id}.title`) }), "success")
 			end
-			props.Done(v.row, v.mode == "turnIn", v.quest.reward)
+			props.Done(v.row, v.mode == "turnIn", reward)
 			busy:set(false)
 		end)
 	end
@@ -659,7 +670,8 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 			else ""
 		table.insert(list, QuestDialog.bubble(s, 11, line))
 		-- the goal and the reward, side by side when the pane is wide
-		local two = layout.cards == 2
+		local handIn = v.mode == "turnIn"
+		local two = layout.cards == 2 and not handIn
 		local cardSize = if two then UDim2.new(0.5, -4, 0, 0) else UDim2.fromScale(1, 0)
 		local goal = QuestText.goalLine(use, quest, v.progress, q, true)
 		local steps = QuestText.rows(use, quest.objectives, v.progress, quest.turnIn)
@@ -688,61 +700,42 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 				)
 			)
 		end
-		local rewardRows: { Instance } = {
-			QuestRewards(s, {
-				Id = id,
-				Reward = quest.reward,
-				SlotSize = 40,
-				LayoutOrder = 1,
-				Level = charLevel,
-			}),
-		}
-		-- an arc's last quest: pick 1 of the rolled items (their tooltips compare with the equipped one)
-		if use(hasChoice) and v.choice then
-			table.insert(
-				rewardRows,
-				textLine(
-					s,
-					2,
-					Text.get(use, "quest.choose"),
-					Theme.Fonts.BodyMedium,
-					Theme.TextSize.Small,
-					Theme.Paper.Heading
-				)
-			)
-			local slots: { any } = {
-				s:New("UIListLayout")({
-					FillDirection = Enum.FillDirection.Horizontal,
-					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 12),
-				}),
-			}
-			for i, item in v.choice do
-				table.insert(
-					slots,
-					SelectableSlot(s, {
-						Id = `sidechoice:{id}:{i}`,
-						Item = item,
-						Size = slotSize,
-						LayoutOrder = i,
-						Selected = s:Computed(function(use2): boolean
-							return use2(picked) == i
-						end),
-						OnToggle = function()
-							picked:set(if Fusion.peek(picked) == i then nil else i)
-						end,
-					})
-				)
+		local rewardRows: { Instance } = {}
+		local choice = if use(hasChoice) then v.choice else nil
+		local tiles = if handIn
+			then RewardCard.tiles(s, {
+				Key = `{id}:in`,
+				Summary = StoryRewards.summary(
+					ClassItems.reward(quest.reward, State.Get({ "character", "class" })),
+					charLevel
+				),
+				Slot = if layout.side > 0 then slotSize + 16 else slotSize,
+				LayoutOrder = 1, -- over the rest: a phone shows the names of the items to pick from without a scroll
+				Exp = true,
+				Choice = choice,
+				Picked = picked,
+			})
+			else nil
+		-- the hand-in: tiles; with items to pick from (their tooltips compare with the equipped one) the rest is a row
+		if not tiles or choice then
+			local rest = quest.reward
+			if choice then
+				rest = table.clone(quest.reward)
+				rest.choice = nil
 			end
 			table.insert(
 				rewardRows,
-				s:New("Frame")({
-					LayoutOrder = 3,
-					Size = UDim2.new(1, 0, 0, slotSize + Theme.Stroke.Room),
-					BackgroundTransparency = 1,
-					[Children] = slots,
+				QuestRewards(s, {
+					Id = id,
+					Reward = rest,
+					SlotSize = if handIn then 28 else 40,
+					LayoutOrder = 2,
+					Level = charLevel,
 				})
 			)
+		end
+		if tiles then
+			table.insert(rewardRows, tiles)
 		end
 		table.insert(
 			list,
@@ -762,7 +755,7 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 						SortOrder = Enum.SortOrder.LayoutOrder,
 						Padding = UDim.new(0, 8),
 					}),
-					card(s, 1, cardSize, Text.get(use, "quest.dialog.goal"), goalRows),
+					card(s, if handIn then 3 else 1, cardSize, Text.get(use, "quest.dialog.goal"), goalRows),
 					card(s, 2, cardSize, Text.get(use, "quest.dialog.reward"), rewardRows),
 				},
 			})
@@ -836,7 +829,10 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 			if v.mode == "offer" then
 				return Text.get(use, "quest.accept")
 			elseif v.mode == "turnIn" then
-				return Text.get(use, "quest.turnIn")
+				return Text.get(
+					use,
+					if use(hasChoice) and use(picked) == nil then "quest.dialog.pick" else "quest.turnIn"
+				)
 			end
 			return nil
 		end),

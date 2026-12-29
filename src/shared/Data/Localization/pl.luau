@@ -16105,7 +16105,7 @@ return {
 	["quest.dialog.handIn"] = "Oddaj: {npc}",
 	["quest.dialog.tone"] = "Jak to powiesz?",
 	["quest.dialog.say"] = "Powiedz",
-	["quest.dialog.handedIn"] = "✓ Oddane: {title}",
+	["quest.dialog.pick"] = "Wybierz nagrodę",
 	["quest.dialog.close"] = "Zamknij",
 	-- Q-dialogi: the player's own line of every delivery step (no more "Mam dla ciebie: {item}.")
 	["quest.queensLegacy.ask2"] = "Gałąź od Pradrzewa. Dla ciebie, bracie.",
