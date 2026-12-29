@@ -22,7 +22,7 @@ local saved = scope:Computed(function(use): QuestFocus.Saved
 end)
 
 -- S101b: `place` = locale key of a hinted place's name (shown under the star on the world map)
-export type Target = { map: string, x: number?, z: number?, npc: string?, place: string? }
+export type Target = { map: string, x: number?, z: number?, npc: string?, place: string?, live: boolean? }
 
 -- S27: the tracked quest; nil = the story quest. S99: { kind = "contract" } = the active hunting contract (no id);
 -- S134k: { kind = "contract", id = "contract_<level>" } one of the active ones (no id: the first the tracker shows).
@@ -46,6 +46,9 @@ local LISTED = { "main", "side", "contract", "focus" }
 
 return {
 	Tracked = scope:Value(true),
+	-- owner 2026-12-29: false = the player switched the way off at the led quest's own icon in the tracker
+	-- (QuestController.Unguide): no target, trail, diamond or zone until they lead to a quest again
+	Guiding = scope:Value(true),
 	Focus = focus,
 	Target = scope:Value(nil :: Target?),
 	Saved = saved,

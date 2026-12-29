@@ -59,6 +59,7 @@ local Combat = require(ReplicatedStorage.Shared.Data.Combat)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GroundWalk = require(ReplicatedStorage.Shared.Logic.GroundWalk)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local LevelLock = require(ReplicatedStorage.Shared.Logic.LevelLock)
 local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
@@ -126,6 +127,7 @@ local STALL: WalkStall.Params = { window = NAV.stallTime, gain = NAV.stallGain, 
 local walkPending = false -- the character may still have a MoveTo to finish
 local walkPoint: Vector3? = nil -- Humanoid.WalkToPoint seen last (every MoveTo changes it)
 local steering = false -- the movement keys / the joystick were held on the last frame
+local groundWalk = false -- owner 2026-12-29: ClickMoveController walks to a clicked spot
 local groundListeners: { (screenPosition: Vector2, touch: boolean) -> () } = {}
 local detour: { NavPath.Point }? = nil -- path round an obstacle to the enemy
 local detourIndex = 2
@@ -647,6 +649,22 @@ local function nearestAttacker(range: number): Model?
 	return best
 end
 
+-- Whether a monster near us is after this player (it may not have hit yet).
+function TargetController.IsHunted(): boolean
+	local root = myRoot()
+	if root then
+		for _, model in candidates(false) do
+			if
+				model:GetAttribute("AggroUserId") == player.UserId
+				and (model:GetPivot().Position - root.Position).Magnitude <= RETARGET_RANGE
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- walka-A (audit walka-cel P2, SPOJNE pkt 2): the shared list of targets: living enemies within TAB_RANGE in line of
 -- sight (players only where we may fight them, never over the level cap), those hitting us first, then the nearest.
 function TargetController.TargetList(): { Model }
@@ -1046,6 +1064,16 @@ local function steerStep(moving: boolean)
 	end
 end
 
+-- Whether the character runs to the selected enemy now.
+function TargetController.IsApproaching(): boolean
+	return approaching
+end
+
+-- Owner 2026-12-29: while the character walks to a clicked spot no enemy is picked by itself (Logic/GroundWalk).
+function TargetController.SetGroundWalk(on: boolean)
+	groundWalk = on
+end
+
 -- Owner 2026-12-07: `listener` runs on every click or tap on the ground (no enemy picked there), with the viewport
 -- point (GetMouseLocation coordinates) and whether it was a tap. Owner 2026-12-09: ClickMoveController walks there.
 function TargetController.OnGroundClick(listener: (screenPosition: Vector2, touch: boolean) -> ())
@@ -1055,6 +1083,10 @@ end
 -- Next target after the current one died: a monster fighting us, or (holding LMB) the one near the cursor.
 -- S134d: after a fight back the next attacker is fought back in place too; during Auto Hunt the server picks.
 local function retarget()
+	if groundWalk and not serverDriven then
+		TargetController.Clear() -- the walk goes on; who still attacks is fought back at its end
+		return
+	end
 	if serverDriven then
 		apply(nil, false, false, false)
 		return
@@ -1101,7 +1133,7 @@ local function retaliateStep()
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	if os.clock() - movedAt <= MANUAL_GRACE or moveInput().Magnitude > 0.1 then
+	if os.clock() - movedAt <= MANUAL_GRACE or not GroundWalk.mayPick(groundWalk, moveInput().Magnitude > 0.1) then
 		return
 	end
 	local found = nearestAttacker(RETALIATE_RANGE)

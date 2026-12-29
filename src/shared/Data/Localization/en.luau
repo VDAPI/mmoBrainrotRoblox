@@ -2404,6 +2404,7 @@ return {
 	["quest.ready"] = "Done: {title}. Return to: {npc}.",
 	["quest.readyShort"] = "Done, hand it in",
 	["quest.completed"] = "Quest completed: {title}!",
+	["quest.wrongArea"] = "These only count in: {area}",
 	["quest.collected"] = "{item} {have}/{n}",
 	["quest.claim"] = "Collect",
 	["quest.claimed"] = "collected",
@@ -3410,7 +3411,7 @@ return {
 	["town.sign.arena"] = "Arena", -- W28: the Ristalle gate signs
 	["town.sign.wieza"] = "Mages' Tower",
 	["town.sign.krag"] = "Training Circle",
-	["shop.requiresLevel"] = "Requires level {level}",
+	["shop.fromLevel"] = "Wearable from level {level}",
 	-- FIX 2026-10-14: groups of the Buy grid (Logic/ShopGroups) and the buy bar hint
 	["shop.group.weapon"] = "Weapons",
 	["shop.section.weapon2h"] = "Two-handed",
@@ -6060,6 +6061,7 @@ return {
 	["tracker.group.contracts"] = "Hunting contracts",
 	["tracker.group.daily"] = "Notices: today",
 	["tracker.group.weekly"] = "Notices: this week",
+	["tracker.pick.off"] = "Stop leading to this quest",
 	["tracker.pick.walk"] = "Lead to this quest",
 	["contract.whereTurnIn.short"] = "To the board, Huntmaster, scout",
 	["quest.bossContract.text.short"] = "Defeat {boss} {n} times this week",

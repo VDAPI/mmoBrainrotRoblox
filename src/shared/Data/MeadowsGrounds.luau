@@ -40,6 +40,14 @@ local GROUNDS: { [string]: Ground } = {
 		sizes = MID,
 		-- the rabbits at home on the glade before their hill (Data/WorldModels rabbit_glade: its plaza)
 		camp = { kind = "rabbit", sizes = MID, at = "rabbitHill", dx = 0, dz = -45.6 },
+		-- 2026-12-29 (owner: the first quest led where no rabbits are): more rabbits round the glade's gate, enough for
+		-- a few new players at once, and a group by Bartosz's farm (his side_rabbits)
+		posts = {
+			{ kind = "rabbit", sizes = MID, at = "rabbitHill", dx = -76, dz = -74 },
+			{ kind = "rabbit", sizes = MID, at = "rabbitHill", dx = 82, dz = -82 },
+			{ kind = "rabbit", sizes = MID, at = "rabbitHill", dx = 32, dz = -128 },
+			{ kind = "rabbit", sizes = MID, at = "farm", dx = 7, dz = 90 },
+		},
 		-- young wolves that broke the pasture fence, two packs (no Elite: the ground starts below packLeader.fromLevel)
 		packs = { kind = "wolf", sizes = { [4] = 60, [5] = 40 }, count = 2 },
 	},

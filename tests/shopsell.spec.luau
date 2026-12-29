@@ -1,11 +1,15 @@
 --!strict
 -- Shop audit 2026-12-15 (Logic/ShopSell): the buyback keeps valuable items, the junk preview, the 5-minute refund.
+local fs = require("@lune/fs")
+
 local ItemRoll = require("../src/shared/Logic/ItemRoll")
+local ItemValue = require("../src/shared/Logic/ItemValue")
 local Rarities = require("../src/shared/Data/Rarities")
 local Rng = require("../src/shared/Logic/Rng")
 local ShopSell = require("../src/shared/Logic/ShopSell")
 local Shops = require("../src/shared/Data/Shops")
 local T = require("./Test")
+local Tidy = require("../src/shared/Logic/Tidy")
 local TooltipModel = require("../src/shared/Logic/TooltipModel")
 
 local function gear(uid: string, rarity: number, up: number?, bound: boolean?): any
@@ -83,6 +87,21 @@ T.describe("ShopSell (shop audit 2026-12-15)", function()
 		T.expect(ShopSell.refundable(potions, inv)).toBe("9")
 		inv["9"].n = 6
 		T.expect(ShopSell.refundable(potions, inv)).toBeNil()
+	end)
+
+	T.it("gear for a later level is sold ahead and no quick sale takes it (owner 2026-12-29)", function()
+		local src = fs.readFile("src/server/Services/ShopService.luau")
+		local buy = assert(string.match(src, "local function buy%(.-\nend\n"))
+		T.expect(string.find(buy, "shop.error.level", 1, true)).toBe(nil)
+		T.expect(string.find(buy, "char.level <", 1, true)).toBe(nil)
+		local inv: any = { ["1"] = gear("later", Rarities.COMMON) }
+		T.expect(Tidy.sellPlan(inv, Rarities.COMMON, 3).count).toBe(0)
+		T.expect(Tidy.sellPlan(inv, Rarities.COMMON, 60).count).toBe(1)
+		T.expect(ShopSell.junk(inv, 3)[1].on).toBe(false)
+		-- a price per level never falls under the level the goods are meant for
+		local scroll: any = { item = "scroll_skillreset", pricePerLevel = 400, level = 20 }
+		T.expect(ItemValue.buyPrice(scroll, nil, 1)).toBe(8000)
+		T.expect(ItemValue.buyPrice(scroll, nil, 30)).toBe(12000)
 	end)
 end)
 

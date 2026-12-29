@@ -43,6 +43,7 @@
 -- (it replaced the four "→" / "Idź do" buttons). An unfolded entry shows "✓ Done: n", the current step and the next
 -- ones dimmed. A finished step flashes its entry gold with a ✓ and a short chime, paced by TrackerPlan.flashAt. On a
 -- phone the header line is the "Now" pill (one stack line); a tap opens the list under it.
+-- Owner 2026-12-29: every quest's line has its own "Prowadź" icon (`leadIcon`).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -57,6 +58,7 @@ local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
+local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Contracts = require(ReplicatedStorage.Shared.Logic.Contracts)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
@@ -125,6 +127,10 @@ local NOW_CHARS = 32 -- letters (with the count) that fit one line of it
 local COMPASS = 20
 -- the triangle that unfolds an entry (PC; touch: Theme.Size.MinTouch)
 local FOLD_PC = 20
+-- owner 2026-12-29: the "lead me there" icon every quest's line has (PC / touch), and its picture
+local LEAD_PC, LEAD_TOUCH = 24, 40
+local PLACE_LINE = 14 -- a second line under a name: the only place its kills count in
+local LEAD_ICON = 18
 -- the soft green of a finished objective (S29)
 local GLOW_TRANSPARENCY = 0.6
 -- the background of the led entry
@@ -162,6 +168,10 @@ export type Props = {
 	-- Owner 2026-12-08 (POPRAWKI1 #8) / Q-cele: a click on an entry's name leads to that quest (QuestController.Track;
 	-- nil = the story quest).
 	Track: ((focus: QuestTrack.Focus) -> ())?,
+	-- Owner 2026-12-29: the second click on the led quest's own icon switches its way off.
+	Unguide: (() -> ())?,
+	-- 2026-12-29: the journal, where the column has no room to open the list (a phone; its quests have "Prowadź" too).
+	OpenList: (() -> ())?,
 	-- S151b: a tracked achievement's row opens the achievements window on it.
 	OpenAchievement: ((id: string) -> ())?,
 }
@@ -246,6 +256,7 @@ end
 export type Entry = {
 	key: string, -- its id (flash and unfolded state)
 	text: string, -- its name
+	place: string?, -- a second, smaller line under it (a hunting contract's area)
 	art: string?, -- 2026-12-24: the kind's picture before it (a Logic/UiArt key) and its plain sign
 	glyph: string?,
 	progress: string?,
@@ -455,8 +466,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	-- PC / tablet: the first line of the body; phone: the header line itself (the pill).
 	local nowLong = scope:Computed(function(use): boolean
 		local n = use(now)
-		if not n then
-			return false
+		if not n or use(PhoneLayout.Compact) then
+			return false -- the phone's pill has one height: its goal stays on one line (the whole one in the tooltip)
 		end
 		local room = if use(arrow) ~= nil and use(QuestTrack.Tracked) then NOW_CHARS - 4 else NOW_CHARS
 		return (utf8.len(n.text) or #n.text) + (if n.progress then #n.progress + 1 else 0) > room
@@ -884,6 +895,59 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		-- folds / unfolds it (openRows, this session)
 		local level = use(levelValue) or 1
 		local leadKey = use(QuestTrack.Lead)
+		local guiding = use(QuestTrack.Guiding)
+		-- owner 2026-12-29 ("an icon at each quest, so I can lead to whichever I want"): leads to this quest and never
+		-- moves the character or unfolds the line; lit on the led one, where a second click switches the way off
+		local function leadIcon(e: Entry): Instance
+			local on = e.focused == true and guiding
+			return s:New("TextButton")({
+				Name = "Lead",
+				LayoutOrder = 3,
+				Size = UDim2.new(0, if touch then LEAD_TOUCH else LEAD_PC, 1, 0),
+				AutoButtonColor = false,
+				BackgroundTransparency = 1,
+				Text = "",
+				[OnEvent("Activated")] = function()
+					Sounds.play("click")
+					if on then
+						if props and props.Unguide then
+							props.Unguide()
+						end
+					elseif props and props.Track then
+						props.Track(e.focus)
+					end
+				end,
+				[Children] = {
+					s:New("Frame")({
+						Name = "Face",
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(LEAD_ICON + 4, LEAD_ICON + 4),
+						BackgroundColor3 = Theme.Brass.Bright,
+						BackgroundTransparency = if on then 0.62 else 1,
+						Interactable = false,
+						[Children] = {
+							s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							s:New("UIStroke")({
+								Color = Theme.Brass.Bright,
+								Thickness = Theme.Stroke.Thin,
+								Transparency = if on then 0 else 1,
+							}),
+							ArtIcon(s, {
+								Name = "Icon",
+								Key = UiArt.hudIcon("guide"),
+								Glyph = "▶",
+								GlyphColor = if on then Theme.Brass.Bright else Theme.Iron.TextMuted,
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = UDim2.fromScale(0.5, 0.5),
+								Size = UDim2.fromOffset(LEAD_ICON, LEAD_ICON),
+								Transparency = if on then 0 else 0.35,
+							}),
+						},
+					}),
+				},
+			})
+		end
 		local function entry(e: Entry)
 			order += 1
 			local key = e.key
@@ -899,7 +963,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local check = s:New("TextLabel")({
 				Name = "Check",
 				LayoutOrder = 0,
-				Size = UDim2.new(0, 14, 1, 0),
+				-- 2026-12-29: over the kind's picture where the line has one (its room went to the lead icon)
+				Size = UDim2.new(0, if e.art then 0 else 14, 1, 0),
 				BackgroundTransparency = 1,
 				Text = QuestRows.DONE_MARK,
 				TextTransparency = 1,
@@ -917,6 +982,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				AutoButtonColor = false,
 				BackgroundTransparency = 1,
 				Text = e.text,
+				TextYAlignment = if e.place then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center,
 				FontFace = if focused then Theme.Fonts.BodyBold else Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = e.color,
@@ -941,7 +1007,26 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				end,
 				[Children] = {
 					s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
-					s:New("UIPadding")({ PaddingLeft = UDim.new(0, if e.art then KIND + 4 else 0) }),
+					s:New("UIPadding")({
+						PaddingLeft = UDim.new(0, if e.art then KIND + 4 else 0),
+						PaddingTop = UDim.new(0, if e.place then 2 else 0),
+						PaddingBottom = UDim.new(0, if e.place then 2 else 0),
+					}),
+					if e.place
+						then s:New("TextLabel")({
+							Name = "Place",
+							AnchorPoint = Vector2.new(0, 1),
+							Position = UDim2.fromScale(0, 1),
+							Size = UDim2.new(1, 0, 0, PLACE_LINE + 2),
+							BackgroundTransparency = 1,
+							Text = e.place,
+							FontFace = Theme.Fonts.Body,
+							TextSize = Theme.TextSize.Caption,
+							TextColor3 = Theme.Iron.TextMuted,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+						}) :: any
+						else nil,
 					if e.art
 						then ArtIcon(s, {
 							Name = "Kind",
@@ -964,7 +1049,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local row = s:New("Frame")({
 				Name = key,
 				LayoutOrder = order,
-				Size = UDim2.new(1, 0, 0, rowHeight),
+				Size = UDim2.new(1, 0, 0, rowHeight + (if e.place then PLACE_LINE else 0)),
 				BackgroundColor3 = baseColor,
 				BackgroundTransparency = baseAlpha,
 				[Children] = {
@@ -994,10 +1079,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							TextStrokeTransparency = 0.5,
 						}) :: any
 						else nil,
+					(if e.focusable and props and props.Track then leadIcon(e) else nil) :: any,
 					if hasBody
 						then s:New("TextButton")({
 								Name = "Fold",
-								LayoutOrder = 3,
+								LayoutOrder = 4,
 								Size = UDim2.new(0, foldSide, 1, 0),
 								AutoButtonColor = false,
 								BackgroundTransparency = 1,
@@ -1023,6 +1109,14 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				runFlash(row, check, start, baseColor, baseAlpha)
 			elseif start then
 				flashStart[key] = nil
+			end
+			local lead = row:FindFirstChild("Lead")
+			if lead then
+				Tooltip.attach(
+					s,
+					lead :: GuiObject,
+					Text.get(use, if e.focused and guiding then "tracker.pick.off" else "tracker.pick.walk")
+				)
 			end
 			table.insert(list, row)
 			if isOpen and e.body then
@@ -1088,6 +1182,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			table.insert(tip, if back ~= "" then back else Text.get(use, "contract.whereTurnIn.short"))
 			local first = if leadKey == QuestFocus.CONTRACT then contractOf(use, q, leadKey) else nil
 			local isLed = leadKey == key or (first ~= nil and first.contract.id == t.contract.id)
+			-- owner 2026-12-29: the row names the place too (a second, smaller line), the kills count only there
+			local place = Areas.areaById(t.contract.area)
+			local name = QuestText.contractMonster(lookup, t.contract)
 			return {
 				key = key,
 				focus = { kind = "contract", id = t.contract.id },
@@ -1095,7 +1192,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				focused = isLed,
 				art = UiArt.hudIcon("target"),
 				glyph = "◈",
-				text = QuestText.contractMonster(lookup, t.contract),
+				text = name,
+				place = if place then Text.get(use, place.nameKey) else nil,
 				progress = QuestRows.compact(rowList),
 				color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Repeat,
 				tip = table.concat(tip, "\n"),
@@ -1371,6 +1469,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		if Fusion.peek(forced) and not Fusion.peek(collapsed) then
 			-- the column folded it: it stays open in the column before the others
 			HudSlots.bring("questTracker")
+			if Fusion.peek(forced) and props and props.OpenList then
+				props.OpenList() -- even the first of the column it has no room for the list
+			end
 			return
 		end
 		toggleFold("all")

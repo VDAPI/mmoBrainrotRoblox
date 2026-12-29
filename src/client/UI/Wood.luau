@@ -554,6 +554,7 @@ export type BoardProps = {
 	Color: Color3?, -- default Theme.Paper.Surface (the admin overlay's iron window passes its iron)
 	ZIndex: number?,
 	Name: string?,
+	Flat: boolean?, -- the window's one inner field: square, without its own dark line, rim and shadow
 	-- where it stands and its size instead of the insets above (a window with two boards)
 	At: UsedAs<UDim2>?,
 	Size: UsedAs<UDim2>?,
@@ -576,15 +577,19 @@ function Wood.board(scope: Scope, props: BoardProps): Instance
 		BorderSizePixel = 0,
 		ZIndex = props.ZIndex,
 		[Children] = {
-			scope:New("UICorner")({ CornerRadius = props.Corner or Theme.Corner.Small }),
-			scope:New("UIStroke")({
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Thickness = Theme.Stroke.Thin,
-				Color = T.Ink,
-			}),
 			props.Shade :: any,
-			Wood.rim(scope, props.ZIndex),
-			Wood.boardShadow(scope, props.ZIndex),
+			(if props.Flat
+				then {}
+				else {
+					scope:New("UICorner")({ CornerRadius = props.Corner or Theme.Corner.Small }),
+					scope:New("UIStroke")({
+						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+						Thickness = Theme.Stroke.Thin,
+						Color = T.Ink,
+					}),
+					Wood.rim(scope, props.ZIndex),
+					Wood.boardShadow(scope, props.ZIndex),
+				}) :: any,
 		},
 	})
 end

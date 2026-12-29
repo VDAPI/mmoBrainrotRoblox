@@ -2,7 +2,7 @@
 -- W28: the shared open / close motion of windows, dialogs and popups (Theme.Anim.Window*). Opening: a slightly
 -- bouncy spring from Theme.Anim.WindowFrom scale and WindowRise pixels lower; closing (when `closing` turns true):
 -- the same path backwards on a short accelerating tween (Theme.Anim.WindowClose), after which the owner removes it.
---   local p = Motion.progress(scope, closing?)   0 = hidden, 1 = in place (may overshoot 1 a little)
+--   local p = Motion.progress(scope, closing?, still?)   0 = hidden, 1 = in place (may overshoot 1 a little); `still`: 1 at once
 --   Motion.scale(scope, p, zoom?)                a UIScale child following p (times `zoom`, a window's own scale)
 --   Motion.rise(p)                               pixels to add to the Y offset (inside a Computed: rise(use(p)))
 --   Motion.popWhen(scope, shown)                 a UIScale child that springs open each time `shown` turns true
@@ -23,8 +23,8 @@ local SHEEN_PRESS = 0.82
 
 local Motion = {}
 
-function Motion.progress(scope: Scope, closing: Fusion.Value<boolean>?): Fusion.Computed<number>
-	local opening = scope:Value(0)
+function Motion.progress(scope: Scope, closing: Fusion.Value<boolean>?, still: boolean?): Fusion.Computed<number>
+	local opening = scope:Value(if still then 1 else 0)
 	local spring = scope:Spring(opening, Theme.Anim.WindowSpeed, Theme.Anim.WindowDamping)
 	-- the target flips after the first frame so the spring has a start to move from
 	task.defer(function()

@@ -166,6 +166,26 @@ function QuestLogic.amount(objective: Objective, kind: string, data: { [string]:
 	return 0
 end
 
+-- Owner 2026-12-29 ("I kill forest boars and nothing counts"): the area a kill would have to happen in, when the only
+-- thing an open objective refuses is the place; nil when the kill counted for any other one. `open`: the unfinished
+-- objectives of everything the character has taken.
+function QuestLogic.wrongArea(open: { Objective }, data: { [string]: any }): string?
+	local area: string? = nil
+	for _, objective in open do
+		if QuestLogic.amount(objective, "kill", data, 0) > 0 then
+			return nil
+		end
+		if not area and objective.area then
+			local there = table.clone(data)
+			there.areaId = objective.area
+			if QuestLogic.amount(objective, "kill", there, 0) > 0 then
+				area = objective.area
+			end
+		end
+	end
+	return area
+end
+
 -- S27: whether a `use` objective involves this anchor.
 -- S56: the "learn" objective counts a skill put on the bar. The first skill on slots 1..10 other than the
 -- starting one (nil for an empty bar or not a table).

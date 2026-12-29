@@ -129,9 +129,13 @@ end
 
 -- S27: track one quest (nil = the story) and show its arrow. Q-fundament (SPOJNE §4): this is "Prowadź", the one
 -- led quest; it applies at once and is kept in character.quests.focus.lead (QuestLead), so it survives a rejoin.
-function QuestController.Track(focus: QuestTrack.Focus)
+-- `auto`: the game leads there by itself (a quest just taken, the next contract), not a click of the player.
+local chosen: string? = nil -- owner 2026-12-29: the quest the player leads to by their own click, until it ends
+function QuestController.Track(focus: QuestTrack.Focus, auto: boolean?)
+	chosen = if auto then nil else QuestFocus.fromLegacy(focus)
 	QuestTrack.Focus:set(focus)
 	QuestTrack.Tracked:set(true)
+	QuestTrack.Guiding:set(true)
 	local key = QuestFocus.fromLegacy(focus)
 	if QuestFocus.lead(Fusion.peek(QuestTrack.Saved), State.Get({ "character", "quests" })) ~= key then
 		pendingLead = key
@@ -146,6 +150,11 @@ function QuestController.Track(focus: QuestTrack.Focus)
 			end
 		end)
 	end
+end
+
+-- Owner 2026-12-29: the way to the led quest off (the second click on its icon in the tracker).
+function QuestController.Unguide()
+	QuestTrack.Guiding:set(false)
 end
 
 -- Owner 2026-12-27: takes a quest off the tracker (`hide`; it stays under way, in the journal) or puts it back.
@@ -201,7 +210,8 @@ local function sameSpot(a: { map: string, x: number?, z: number?, npc: string? }
 end
 
 -- Sets where the led quest points and moves a running "Idź do" of it along.
-local function setTarget(target: QuestTrack.Target?)
+local function setTarget(to: QuestTrack.Target?)
+	local target = if Fusion.peek(QuestTrack.Guiding) then to else nil
 	local old = Fusion.peek(QuestTrack.Target)
 	if
 		old
@@ -251,6 +261,7 @@ local function refreshTarget()
 	-- S27: a tracked side quest that is no longer active (handed in, abandoned) gives the arrow back to the story.
 	local focus = Fusion.peek(QuestTrack.Focus)
 	if focus and focus.kind == "contract" then
+		aimMoves = true
 		-- S99: the active hunting contract; none active (handed in and waiting) gives the arrow back to the story.
 		-- S134k: the tracked one (focus.id) while it is active, else the first the tracker shows
 		local map = State.Get({ "character", "location", "map" })
@@ -266,7 +277,7 @@ local function refreshTarget()
 			if following then
 				openLead = following.contract.id
 				setTarget(QuestText.contractTarget(following.contract, following.entry, level, map))
-				QuestController.Track({ kind = "contract", id = following.contract.id })
+				QuestController.Track({ kind = "contract", id = following.contract.id }, true)
 				return
 			end
 			setTarget(QuestText.contractTarget(first.contract, first.entry, level, map))
@@ -392,9 +403,10 @@ function QuestController.Init(registry)
 	})
 	-- Q-dialogi: what the conversation (UI/Screens/NpcDialog) asks of the quests after an accept / hand-in
 	NpcQuests.Hooks.accepted = function(row: NpcQuests.Row)
-		-- A freshly taken side quest gets the arrow (one led quest at a time).
-		if row.kind == "side" then
-			QuestController.Track({ kind = "side", id = row.id })
+		-- A freshly taken side quest gets the arrow (one led quest at a time), unless the player leads to one of
+		-- their own choice that still goes on.
+		if row.kind == "side" and (chosen == nil or chosen ~= Fusion.peek(QuestTrack.Lead)) then
+			QuestController.Track({ kind = "side", id = row.id }, true)
 		end
 	end
 	NpcQuests.Hooks.acted = function(npcId: string, handedIn: boolean)
@@ -436,6 +448,10 @@ function QuestController.Init(registry)
 		GoTo = walkToQuest,
 		-- owner 2026-12-08 / Q-cele: a click on an entry's name leads to that quest
 		Track = QuestController.Track,
+		Unguide = QuestController.Unguide,
+		OpenList = function()
+			WindowManager.Open("quests")
+		end,
 		-- S151b: a tracked achievement opens the achievements window on it (from the registry: no Deps cycle)
 		OpenAchievement = function(id: string)
 			registry.Get("AchievementController").Open(id)
@@ -518,6 +534,7 @@ function QuestController.Start()
 		refreshTarget()
 	end)
 	scope:Observer(QuestTrack.Focus):onChange(refreshTarget)
+	scope:Observer(QuestTrack.Guiding):onChange(refreshTarget)
 	scope:Observer(QuestTrack.Saved):onChange(syncLead)
 	syncLead()
 	-- S99: a done hunting contract points at its scout on the scout's map, else at the board

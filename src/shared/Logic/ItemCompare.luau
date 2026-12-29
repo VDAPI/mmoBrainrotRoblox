@@ -68,6 +68,33 @@ function ItemCompare.targetSlot(def: Items.ItemDef, equipment: { [string]: any }
 	return if equipment.ring2 and equipment.ring2.uid == weaker.uid then "ring2" else "ring1"
 end
 
+-- The slot an item dropped on the character goes to (owner 2026-12-29: anywhere on the figure, not only on its slot):
+-- `over`, the slot it was let go on, when the item belongs there; else its own slot, a ring the free one first, then the
+-- weaker ring's. nil for what has no slot.
+function ItemCompare.dropSlot(
+	item: ItemInstance,
+	over: string?,
+	equipment: { [string]: any },
+	context: ItemScore.Context
+): string?
+	local def = Items.get(item.id)
+	if not def or not def.slot then
+		return nil
+	end
+	if over and (Items.slotGroup[over] or over) == def.slot then
+		return over
+	end
+	if def.slot ~= "ring" then
+		return def.slot
+	end
+	if not equipment.ring1 then
+		return "ring1"
+	elseif not equipment.ring2 then
+		return "ring2"
+	end
+	return ItemCompare.targetSlot(def, equipment, context) or "ring1"
+end
+
 -- What equipping `item` takes off (main slot first, a two-hander then the off-hand); nil when the item is not compared:
 -- another class, an off-hand under a two-hander, a worn item, or nothing it would replace is worn.
 function ItemCompare.replaced(

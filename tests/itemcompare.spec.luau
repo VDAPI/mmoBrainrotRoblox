@@ -104,6 +104,38 @@ T.describe("ItemCompare.replaced (owner 2026-10-31)", function()
 		end
 	)
 
+	T.it("an item dropped anywhere on the character finds its slot", function()
+		local sword = made("sword1h_30", "sword")
+		T.expect(ItemCompare.dropSlot(sword, nil, {}, WARRIOR)).toBe("weapon")
+		T.expect(ItemCompare.dropSlot(sword, "helmet", {}, WARRIOR)).toBe("weapon")
+		T.expect(ItemCompare.dropSlot(made("backpack_30", "bag"), nil, {}, WARRIOR)).toBe("backpack")
+		T.expect(ItemCompare.dropSlot(made("potion_hp_1", "potion"), nil, {}, WARRIOR)).toBeNil()
+		for id, def in Items.byId do
+			if def.slot == "ring" and def.classes == nil and def.tier ~= nil then
+				local ring, worn = made(id, "ring"), made(id, "worn")
+				-- the exact ring slot wins, then the free one
+				T.expect(ItemCompare.dropSlot(ring, "ring2", {}, WARRIOR)).toBe("ring2")
+				T.expect(ItemCompare.dropSlot(ring, nil, {}, WARRIOR)).toBe("ring1")
+				T.expect(ItemCompare.dropSlot(ring, nil, { ring1 = worn }, WARRIOR)).toBe("ring2")
+				T.expect(ItemCompare.dropSlot(ring, nil, { ring2 = worn }, WARRIOR)).toBe("ring1")
+				break
+			end
+		end
+	end)
+
+	T.it("both rings worn: a dropped ring replaces the weaker one", function()
+		local ring, weak, strong
+		for id, def in Items.byId do
+			if def.slot == "ring" and def.classes == nil and def.tier ~= nil then
+				ring, weak, strong = made(id, "ring"), made(id, "weak"), made(id, "strong")
+				strong.ilvl = (weak.ilvl or 1) + 40
+				break
+			end
+		end
+		T.expect(ItemCompare.dropSlot(ring, nil, { ring1 = strong, ring2 = weak }, WARRIOR)).toBe("ring2")
+		T.expect(ItemCompare.dropSlot(ring, nil, { ring1 = weak, ring2 = strong }, WARRIOR)).toBe("ring1")
+	end)
+
 	T.it("a two-hander also takes the off-hand; an off-hand under a two-hander is not compared", function()
 		local sword = made("sword1h_30", "sword")
 		local shield = made("shield_50", "shield")

@@ -2404,6 +2404,7 @@ return {
 	["quest.ready"] = "Wykonane: {title}. Wróć do: {npc}.",
 	["quest.readyShort"] = "Wykonane, oddaj",
 	["quest.completed"] = "Quest ukończony: {title}!",
+	["quest.wrongArea"] = "Liczą się tylko w: {area}",
 	["quest.collected"] = "{item} {have}/{n}",
 	["quest.claim"] = "Odbierz",
 	["quest.claimed"] = "odebrane",
@@ -3408,7 +3409,7 @@ return {
 	["town.sign.arena"] = "Arena", -- W28: the Ristalle gate signs
 	["town.sign.wieza"] = "Wieża Magów",
 	["town.sign.krag"] = "Krąg Ćwiczebny",
-	["shop.requiresLevel"] = "Wymaga poziomu {level}",
+	["shop.fromLevel"] = "Założysz od poz. {level}",
 	-- FIX 2026-10-14: groups of the Buy grid (Logic/ShopGroups) and the buy bar hint
 	["shop.group.weapon"] = "Broń",
 	["shop.section.weapon2h"] = "Dwuręczne",
@@ -6058,6 +6059,7 @@ return {
 	["tracker.group.contracts"] = "Zlecenia łowieckie",
 	["tracker.group.daily"] = "Ogłoszenia: dziś",
 	["tracker.group.weekly"] = "Ogłoszenia: tydzień",
+	["tracker.pick.off"] = "Wyłącz prowadzenie do questa",
 	["tracker.pick.walk"] = "Prowadź do tego questa",
 	["contract.whereTurnIn.short"] = "Do tablicy, Łowczego, zwiadowcy",
 	["quest.bossContract.text.short"] = "Pokonaj {boss}: {n} razy w tym tygodniu",

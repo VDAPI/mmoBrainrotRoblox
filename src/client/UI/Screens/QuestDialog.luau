@@ -52,6 +52,8 @@ export type Props = {
 	NpcId: Fusion.UsedAs<string?>,
 	Row: Fusion.UsedAs<NpcQuests.Row?>,
 	Layout: Fusion.UsedAs<WorldLayout.Conversation>,
+	Quests: Fusion.UsedAs<any>, -- the quests as the talk shows them (NpcDialog holds them still between two matters)
+	Busy: Fusion.Value<boolean>, -- an accept / hand-in is on its way
 	-- after a successful accept (handedIn false) or hand-in (true)
 	Done: (row: NpcQuests.Row, handedIn: boolean, reward: Quests.Reward) -> (),
 }
@@ -537,10 +539,10 @@ function QuestDialog.choiceRow(
 end
 
 function QuestDialog.pane(scope: Scope, props: Props): Pane
-	local quests = State.Value({ "character", "quests" })
+	local quests = props.Quests
 	local level = State.Value({ "character", "level" })
 	local picked = scope:Value(nil :: number?)
-	local busy = scope:Value(false)
+	local busy = props.Busy
 	local saying = scope:Value(nil :: string?) -- the question on its way
 	local storyOpen = scope:Value(false)
 
@@ -606,8 +608,8 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 		busy:set(true)
 		task.spawn(function()
 			local ok, err = Net.Invoke(name, table.unpack(args))
-			busy:set(false)
 			if not ok then
+				busy:set(false)
 				NetCall.fail(err)
 				return
 			end
@@ -620,6 +622,7 @@ function QuestDialog.pane(scope: Scope, props: Props): Pane
 				Toast.push(Text.now("quest.accepted", { title = Text.now(`quest.{v.row.id}.title`) }), "success")
 			end
 			props.Done(v.row, v.mode == "turnIn", v.quest.reward)
+			busy:set(false)
 		end)
 	end
 

@@ -2,7 +2,7 @@
 -- 2026-12-28 (test of levels 1-20): the places a quest step points at that no data names: the nearest free node of a
 -- herb, an ore or a fishing spot, the nearest group of an Elite inside its cave, and the pack leader that already came
 -- out (it walks off its place). UI/QuestText asks here; Controllers/QuestController looks again once a second while the
--- led step is one of these (QuestAim.moves).
+-- led step is one of these (QuestAim.moves). 2026-12-29: and every hunt: a living monster of the kind (Logic/HuntSpot).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +12,7 @@ local AreaAdvice = require(ReplicatedStorage.Shared.Logic.AreaAdvice)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local GatherNodes = require(ReplicatedStorage.Shared.Data.GatherNodes)
 local GatherSpot = require(ReplicatedStorage.Shared.Logic.GatherSpot)
+local HuntSpot = require(ReplicatedStorage.Shared.Logic.HuntSpot)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local QuestPlace = require(ReplicatedStorage.Shared.Logic.QuestPlace)
 local QuestSpawns = require(ReplicatedStorage.Shared.Logic.QuestSpawns)
@@ -20,7 +21,7 @@ local Spawns = require(ReplicatedStorage.Shared.Data.Spawns)
 local State = require(script.Parent.State)
 
 type Objective = Quests.Objective
-export type Spot = { map: string, x: number?, z: number?, npc: string?, place: string? } -- UI/QuestTrack.Target
+export type Spot = { map: string, x: number?, z: number?, npc: string?, place: string?, live: boolean? } -- UI/QuestTrack.Target
 
 local QuestAim = {}
 
@@ -115,6 +116,54 @@ local function spotOf(model: Model, mapId: string): Spot?
 	return if map then { map = map.id, x = at.X - map.offset.x, z = at.Z - map.offset.z } else nil
 end
 
+-- A hunt on the ground `area` of `mapId`: a living monster of the kind (any kind when nil) near enough to be streamed in,
+-- kept until another is much nearer; else where the kind is at home there, else the ground's middle.
+local hunted: { [string]: string } = {} -- per ground and kind: the monster led to
+local huntIds: { [Instance]: string } = setmetatable({}, { __mode = "k" }) :: any
+local huntCount = 0
+function QuestAim.hunt(area: Areas.Area, mapId: string, kind: string?): Spot
+	local key = `{area.id}|{kind or ""}`
+	local folder = Workspace:FindFirstChild("Monsters")
+	local character = Players.LocalPlayer.Character
+	if folder and character and State.Get({ "character", "location", "map" }) == mapId then
+		local from = character:GetPivot().Position
+		local candidates: { HuntSpot.Candidate } = {}
+		local byId: { [string]: Model } = {}
+		for _, model in folder:GetChildren() do
+			if
+				model:IsA("Model")
+				and model:GetAttribute("Dead") ~= true
+				and model:GetAttribute("AreaId") == area.id
+				and (kind == nil or model:GetAttribute("MonsterId") == kind)
+			then
+				local id = huntIds[model]
+				if not id then
+					huntCount += 1
+					id = tostring(huntCount)
+					huntIds[model] = id
+				end
+				byId[id] = model
+				table.insert(candidates, { id = id, distance = (model:GetPivot().Position - from).Magnitude })
+			end
+		end
+		local id = HuntSpot.pick(candidates, hunted[key])
+		hunted[key] = id :: string
+		local spot = if id then spotOf(byId[id], mapId) else nil
+		if spot then
+			spot.live = true
+			return spot
+		end
+	end
+	local x, z = nil :: number?, nil :: number?
+	if kind then
+		x, z = HuntSpot.seat(mapId, area.id, kind)
+	end
+	if not x or not z then
+		x, z = AreaAdvice.centre(area)
+	end
+	return { map = mapId, x = x, z = z }
+end
+
 -- A step to kill `objective.monster` in the cave `caveId`: its portal from outside, inside the nearest group of it.
 function QuestAim.cave(caveId: string, objective: Objective): Spot?
 	if State.Get({ "character", "location", "map" }) ~= caveId then
@@ -184,7 +233,7 @@ function QuestAim.moves(objectives: { Objective }): boolean
 		local t = o.type
 		if t == "gather" or t == "fish" or t == "packLeader" or t == "miniboss" then
 			return true
-		elseif (t == "kill" or t == "collect") and (o.variant ~= nil or Areas.caves.get(o.area or "") ~= nil) then
+		elseif (t == "kill" or t == "collect") and (o.variant ~= nil or o.monster ~= nil or o.area ~= nil) then
 			return true
 		end
 	end

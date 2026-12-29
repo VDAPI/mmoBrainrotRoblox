@@ -25,6 +25,7 @@ local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GearPower = require(ReplicatedStorage.Shared.Logic.GearPower)
 local GearPreview = require(script.Parent.GearPreview)
 local GearSlots = require(ReplicatedStorage.Shared.Logic.GearSlots)
+local ItemCompare = require(ReplicatedStorage.Shared.Logic.ItemCompare)
 local ItemIcon = require(script.Parent.Parent.Parent.Components.ItemIcon)
 local ItemRoll = require(ReplicatedStorage.Shared.Logic.ItemRoll)
 local ItemScore = require(ReplicatedStorage.Shared.Logic.ItemScore)
@@ -149,6 +150,20 @@ local function Equipment(scope: Scope, props: Props): Instance
 		return if ok then "ok" else "bad", reason, required
 	end
 
+	-- Owner 2026-12-29: a backpack item let go anywhere on the character goes on by itself: while one that has a slot is
+	-- carried the whole part lights up, and of the two rings only the one it would go to.
+	local goes = scope:Computed(function(use): string?
+		local item = use(moving)
+		local from = use(source)
+		local eq = use(equipment)
+		if not item or not from or string.sub(from, 1, 4) ~= "inv:" or type(eq) ~= "table" then
+			return nil
+		end
+		local context =
+			ItemScore.contextFor({ class = use(classId), level = use(level), path = use(path), equipment = eq })
+		return ItemCompare.dropSlot(item, nil, eq, context)
+	end)
+
 	-- P5: the two-hander that holds the off-hand slot (nil while the hand is free)
 	local holdingBoth = scope:Computed(function(use): ItemInstance?
 		local eq = use(equipment)
@@ -183,7 +198,9 @@ local function Equipment(scope: Scope, props: Props): Instance
 			end),
 			EmptyTooltip = emptyHint(slotId),
 			DropHint = scope:Computed(function(use): string?
-				return (fitFor(use, slotId))
+				local hint = fitFor(use, slotId)
+				local to = use(goes)
+				return if to and to ~= slotId then nil else hint
 			end),
 		})
 	end
@@ -385,12 +402,29 @@ local function Equipment(scope: Scope, props: Props): Instance
 	local unequipHeight = if props.Unequip and touch then Theme.Size.ButtonHeightSmall else 0
 	local height = powerTop + POWER_HEIGHT + (if touch then 2 + HINT_HEIGHT + unequipHeight else 0)
 
-	return scope:New("Frame")({
+	local part = scope:New("Frame")({
+		Name = "DropPart",
+		Position = UDim2.fromOffset(-4, -4),
+		Size = UDim2.new(1, 8, 0, gridHeight + 8),
+		BackgroundColor3 = Theme.Paper.Success,
+		BackgroundTransparency = 0.93,
+		ZIndex = 0,
+		Visible = scope:Computed(function(use): boolean
+			return use(goes) ~= nil
+		end),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({ Color = Theme.Paper.Success, Transparency = 0.45 }),
+		},
+	})
+
+	local root = scope:New("Frame")({
 		Name = "Equipment",
 		LayoutOrder = props.LayoutOrder,
 		Size = UDim2.new(1, 0, 0, height),
 		BackgroundTransparency = 1,
 		[Children] = {
+			part,
 			-- P1: the character between the slot columns, four rows high (the backpack stands under it)
 			GearPreview(scope, {
 				Position = UDim2.fromOffset(step, 0),
@@ -447,7 +481,9 @@ local function Equipment(scope: Scope, props: Props): Instance
 				})
 				else nil :: any,
 		},
-	})
+	}) :: Frame
+	DragDrop.registerArea(scope, root, "eq:*")
+	return root
 end
 
 return Equipment

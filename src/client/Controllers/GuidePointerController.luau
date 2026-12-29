@@ -22,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GuidePointer = require(ReplicatedStorage.Shared.Logic.GuidePointer)
+local HuntSpot = require(ReplicatedStorage.Shared.Logic.HuntSpot)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -49,6 +50,7 @@ export type Spec = {
 	z: number?,
 	npc: string?,
 	model: Model?,
+	live: boolean?, -- a living monster of the led hunt (UI/QuestAim)
 }
 
 local GOLD = Color3.fromHex("#FFB35C") -- the trail's warm lamp light (NavController)
@@ -335,7 +337,7 @@ local function questSpec(): Spec?
 	if not target or (target.x == nil and target.npc == nil) then
 		return nil
 	end
-	return { map = target.map, x = target.x, z = target.z, npc = target.npc }
+	return { map = target.map, x = target.x, z = target.z, npc = target.npc, live = target.live }
 end
 
 local RESOLVE_EVERY = 0.25 -- seconds between two resolutions of a place (raycasts); a streamed NPC follows every frame
@@ -356,8 +358,13 @@ local function questDiamond(root: BasePart, camera: Camera, now: number): boolea
 	if here then
 		x, z = root.Position.X - here.offset.x, root.Position.Z - here.offset.z
 	end
+	-- in the hunting zone the diamond rests (the minimap outlines the zone); 2026-12-29: once a monster of the hunt is near
 	if QuestZone.inside(Fusion.peek(QuestZoneState.Zone), if type(map) == "string" then map else nil, x, z) then
-		return false -- in the hunting zone the diamond rests (the minimap outlines the zone)
+		if not spec.live or not x or not z or not spec.x or not spec.z then
+			return false
+		elseif (spec.x - x) ^ 2 + (spec.z - z) ^ 2 < HuntSpot.REST ^ 2 then
+			return false
+		end
 	end
 	local key = `{spec.map}|{spec.npc}|{spec.x}|{spec.z}|{map}`
 	if key ~= resolvedKey or spec.npc ~= nil or now - resolvedAt >= RESOLVE_EVERY then

@@ -50,7 +50,11 @@ local function spec(): (any, StoryGuide.Pick?)
 	end
 	level = tonumber(State.Get({ "character", "level" })) or 1
 	local full = State.Get({ "account", "settings", "questGuideFull" }) == true
-	if not (full or StoryGuide.active(level)) or not Fusion.peek(QuestTrack.Tracked) then
+	if
+		not (full or StoryGuide.active(level))
+		or not Fusion.peek(QuestTrack.Tracked)
+		or not Fusion.peek(QuestTrack.Guiding)
+	then
 		return nil, nil
 	end
 	local raw = State.Get({ "character", "tutorial" })
