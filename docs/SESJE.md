@@ -19144,3 +19144,9 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 ## 2026-12-29: kontrola w grze, sterowanie
 - `Util/MoveControls` (nowe), `TargetController`, `CameraController`, `tests/groundwalk.spec.luau`.
 - Trasy: `Logic/NavPath`, `Util/PathAgent`, `NavController`, `Config.Nav.doorRadius`, `tests/navpath.spec.luau`.
+
+### Kontrola w Play 2026-12-29 (Studio w tle, tryb testowy), main 6e4af96af
+Działa: tablice miasta, 102-108, 110, 112, 114-117, Brat Anzelm, karczmarz, „Ekwipunek”, „Prowadź” (Jaskinia Mchów, zioła, Mira), śmierć w scence Grimroka (PC), Płaszcz Przynęty (strój startowy maga, strój z własną peleryną), Czempion (mag), Skraj Ostępów, Szlak Olbrzymów, miasto o zmierzchu i nocą, marsze 17, 36, 43, 56, 73, 85, 86, 87.
+Poprawione przy kontroli: d7578ef18, b22199501, d140b430a, ad24c1ea6, 79cf49125, e7fd0a5c1, 80fb72278, d83075c1c, b64c89b85, 7e11eb0a4, 140f515dd, 28d9e4e87, 05c654445 (kamera w ścianie), 32bb0e218 (kamera w scenkach przy graczu), 75a529812 i 6e4af96af (scenki bez kart, szlaku i marszu), e9b93d2a1 (chusta kowala).
+Niesprawdzone: telefon w grze, 111 myszą, klikanie ikonek 106, podpowiedź 113 w grze, Czempion łowcą, Płaszcz na wojowniku w biegu i na koniu, rudy, Rybak Wit, Most Królewski, scenki 95 i 15, portret Aldrica (2), kamera 76 i 77, płynność, pełny zestaw testów na ostatnich commitach.
+Odłożone: 90, postać w szarym płaszczu w scence końca rozdziału I jest z prostych brył; potrzebny model.
