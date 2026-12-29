@@ -97,6 +97,10 @@ describe("StoryRewards", function()
 		expect(StoryRewards.levelShare(need * 2, 30)).toBe(200)
 	end)
 
+	it("names the mount of a reward (the hand-in's card shows it)", function()
+		expect(StoryRewards.summary({ exp = 0, gold = 0, mount = "horse" }, 5).mount).toBe("horse")
+	end)
+
 	it("summarises a reward (no zero marks or shards, items copied, the window flag)", function()
 		local s = StoryRewards.summary(
 			{ exp = 100, gold = 50, items = { { id = "potion_hp_1", n = 2 } }, marks = 0, shards = 3 },
