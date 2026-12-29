@@ -1,7 +1,7 @@
 # Vaelthorn: przedmioty
 
 > Plik generowany: `lune run tools/wikidump.luau` (dane gry, te same co wiki). Nie edytuj ręcznie.
-> Odcisk danych 8412593a (`wiki/src/data/meta.json`).
+> Odcisk danych 5c5c3e5d (`wiki/src/data/meta.json`).
 
 ## Rzadkości
 
@@ -1360,7 +1360,7 @@ Cecha: **Iskra żywiołu**: 35%: atak budzi żywioł broni
 | Zwój Łowów | Zwój | 1 | Spisane ścieżki zwierzyny z leża bossa. Użyty dodaje czas Samodzielnych Łowów. Związany. | — | 1 |
 | Zwój Zapomnienia | Zwój | 1 | Resetuje punkty statystyk aktywnego zestawu. | 500 | 100 |
 | Zwój Ochrony | Zwój | 1 | Nieudane ulepszenie nie obniża przedmiotu. | — | 200 |
-| Zwój Odnowy Umiejętności | Zwój | 1 | Pełny reset rozwoju: zwraca rangi umiejętności wszystkich pul broni i węzły kierunków aktywnego zestawu. Wybrane przełomy zostają. Zużywa się tylko przy resecie od 20. poziomu, gdy nie masz darmowego. | 400 | 100 |
+| Zwój Odnowy Umiejętności | Zwój | 1 | Pełny reset rozwoju: zwraca rangi umiejętności wszystkich pul broni i węzły kierunków aktywnego zestawu. Wybrane przełomy zostają. Zużywa się tylko przy resecie od 20. poziomu, gdy nie masz darmowego. | 8000 | 100 |
 | Zwój Rozwiązania | Zwój | 1 | Odwiązuje jeden przedmiot. | — | 500 |
 | Kamień Podróży | Kamień teleportu | 1 | Teleportuje w wybrane miejsce na odwiedzonej mapie, także przed loch bossa. Zużywa się. | — | 50 |
 | Wieczny Kamień Podróży | Kamień teleportu | 1 | Przy pierwszym użyciu wybierasz miejsce na mapie (także przed lochem) albo to, w którym stoisz. Kamień zostaje tam ustawiony na zawsze. Nigdy się nie zużywa, odpoczywa 30 min po użyciu. | — | 1 |

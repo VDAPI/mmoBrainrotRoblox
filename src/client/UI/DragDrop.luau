@@ -116,6 +116,9 @@ local function ownerOf(slotId: string): Handlers?
 	return nil
 end
 local slots: { [GuiObject]: string } = {}
+-- Owner 2026-12-29: whole parts of a window that take a backpack item let go beside their slots (the character:
+-- "eq:*"; ItemController finds the slot).
+local areas: { [GuiObject]: string } = {}
 local pressed: { slotId: string, at: Vector2 }? = nil
 local lastClick: { slotId: string, time: number }? = nil
 
@@ -131,6 +134,28 @@ local function slotAt(position: Vector2): string?
 	end
 	for _, object in playerGui:GetGuiObjectsAtPosition(position.X, position.Y) do
 		local id = slots[object]
+		if id then
+			return id
+		end
+	end
+	return nil
+end
+
+function DragDrop.registerArea(ownerScope: Fusion.Scope<any>, object: GuiObject, areaId: string)
+	areas[object] = areaId
+	table.insert(ownerScope, function()
+		areas[object] = nil
+	end)
+end
+
+-- The area under `position` for what is dragged from (or selected in) backpack slot `from`.
+local function areaAt(position: Vector2, from: string): string?
+	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if not playerGui or string.sub(from, 1, 4) ~= "inv:" then
+		return nil
+	end
+	for _, object in playerGui:GetGuiObjectsAtPosition(position.X, position.Y) do
+		local id = areas[object]
 		if id then
 			return id
 		end
@@ -329,6 +354,21 @@ UserInputService.InputEnded:Connect(function(input)
 			and not blocked(position)
 		then
 			DragDrop.Selected:set(nil)
+		elseif
+			selected
+			and start
+			and (position - start).Magnitude <= LONG_PRESS_SLOP
+			and slotAt(position) == nil
+			and hasItem(selected)
+			and not blocked(start)
+			and not blocked(position)
+		then
+			-- a tap on the figure between the slots puts the picked backpack item on
+			local area = areaAt(position, selected)
+			if area then
+				DragDrop.Selected:set(nil)
+				drop(selected, area)
+			end
 		end
 		return
 	end
@@ -341,7 +381,7 @@ UserInputService.InputEnded:Connect(function(input)
 	pressed = nil
 	if dragging then
 		DragDrop.Dragging:set(nil)
-		local target = slotAt(position)
+		local target = slotAt(position) or areaAt(position, dragging)
 		if target then
 			drop(dragging, target)
 		else

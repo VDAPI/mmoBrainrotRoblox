@@ -46,17 +46,20 @@ local Scale = require(script.Parent.Parent.Scale)
 local Section = require(script.Parent.Parent.Components.Section)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
+local TableUtil = require(ReplicatedStorage.Shared.Util.TableUtil)
 local Text = require(script.Parent.Parent.Text)
 local TextCase = require(ReplicatedStorage.Shared.Logic.TextCase)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Theme = require(script.Parent.Parent.Theme)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local Toast = require(script.Parent.Parent.Components.Toast)
+local ViewSize = require(script.Parent.Parent.ViewSize)
 local Voyages = require(ReplicatedStorage.Shared.Data.Voyages)
 local Window = require(script.Parent.Parent.Components.Window)
+local WindowFrame = require(ReplicatedStorage.Shared.Logic.WindowFrame)
 local WorldLayout = require(ReplicatedStorage.Shared.Logic.WorldLayout)
 
-local Children, OnEvent, Out = Fusion.Children, Fusion.OnEvent, Fusion.Out
+local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
@@ -273,8 +276,21 @@ local function listRow(
 	})
 end
 
+-- The room inside the window above its footer (Components/Window's own sums), before it is on screen.
+local function bodyOf(touch: boolean, compact: boolean, screen: Vector2, bar: number): ViewSize.Size
+	local w = if touch then screen.X else WindowFrame.NPC.w
+	local h = if touch then screen.Y - bar else WindowFrame.NPC.h
+	local pad = if compact then WindowFrame.PADDING_COMPACT else WindowFrame.PADDING
+	local header = if compact then WindowFrame.HEADER_COMPACT else WindowFrame.HEADER
+	local drop = if compact then WindowFrame.FOOTER_DROP_COMPACT else WindowFrame.FOOTER_DROP
+	return { w = w - 2 * pad, h = h - header - 2 * pad - (WindowFrame.FOOTER + WindowFrame.FOOTER_GAP - drop) }
+end
+
 local function NpcDialog(scope: Scope, props: Props): Window.Parts
-	local quests = State.Value({ "character", "quests" })
+	-- owner 2026-12-29: the quests as the talk shows them. After an accept or a hand-in they stand still until the next
+	-- matter is up, so the pane goes from one matter to the next without the taken quest's own page in between.
+	local liveQuests = State.Value({ "character", "quests" })
+	local quests = scope:Value(TableUtil.deepCopy(Fusion.peek(liveQuests)))
 	local level = State.Value({ "character", "level" })
 	local class = State.Value({ "character", "class" })
 	local def = scope:Computed(function(use): Npcs.NpcDef?
@@ -283,11 +299,15 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	end)
 
 	-- Logic/WorldLayout over the measured body (above the footer)
-	local measured = scope:Value(Vector2.zero)
+	-- (owner 2026-12-29: ViewSize keeps the size through the window's motion, and until it is measured the window's own
+	-- size is known, so the first frame is already the final one)
+	local view = ViewSize.new(scope)
 	local layout = scope:Computed(function(use): WorldLayout.Conversation
-		local size = Scale.toVirtual(use(measured))
-		local device: WorldLayout.Device = WorldLayout.device(use(Device.Touch) == true, use(PhoneLayout.Compact))
-		return WorldLayout.conversation({ w = size.X, h = size.Y }, device)
+		local touch = use(Device.Touch) == true
+		local compact = use(PhoneLayout.Compact)
+		local size = use(view.size)
+			or bodyOf(touch, compact, use(Scale.VirtualSize), use(Scale.TopBar) / use(Scale.Value))
+		return WorldLayout.conversation(size, WorldLayout.device(touch, compact))
 	end)
 	local phone = scope:Computed(function(use): boolean
 		return use(layout).side == 0
@@ -352,6 +372,9 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 
 	-- After an accept / hand-in: the next matter once its state has come (or after CONTINUE_WAIT).
 	local waiting: { handedIn: boolean, token: number }? = nil
+	local settling = scope:Value(false)
+	local acting = scope:Value(false) -- the accept / hand-in is on its way to the server
+	local arrived = false -- its state came before its answer
 	local tokens = 0
 	local function advance(token: number)
 		local w = waiting
@@ -359,6 +382,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			return
 		end
 		waiting = nil
+		settling:set(false)
+		quests:set(TableUtil.deepCopy(Fusion.peek(liveQuests)))
 		local next = pickMatter(not w.handedIn)
 		if next then
 			show(next)
@@ -368,10 +393,21 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 			close()
 		end
 	end
-	scope:Observer(quests):onChange(function()
+	scope:Observer(liveQuests):onChange(function()
 		local w = waiting
 		if w then
 			task.delay(SETTLE, advance, w.token)
+		elseif Fusion.peek(acting) then
+			arrived = true
+		else
+			quests:set(TableUtil.deepCopy(Fusion.peek(liveQuests)))
+		end
+	end)
+	scope:Observer(acting):onChange(function()
+		if Fusion.peek(acting) then
+			arrived = false
+		elseif not waiting then
+			quests:set(TableUtil.deepCopy(Fusion.peek(liveQuests))) -- refused: the page follows the state again
 		end
 	end)
 	local function onDone(row: NpcQuests.Row, handedIn: boolean, reward: Quests.Reward)
@@ -393,7 +429,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		tokens += 1
 		local token = tokens
 		waiting = { handedIn = handedIn, token = token }
-		task.delay(CONTINUE_WAIT, advance, token)
+		settling:set(true)
+		task.delay(if arrived then SETTLE else CONTINUE_WAIT, advance, token)
 	end
 
 	local questRow = scope:Computed(function(use): NpcQuests.Row?
@@ -403,6 +440,8 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 	local questPane = QuestDialog.pane(scope, {
 		NpcId = props.NpcId,
 		Row = questRow,
+		Quests = quests,
+		Busy = acting,
 		Layout = layout,
 		Done = onDone,
 	})
@@ -920,13 +959,15 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 		return (if use(storySwitch) then STORY_BUTTON.X.Offset + 12 else 0) + (if shown and shown.low then 40 else 0)
 	end)
 
+	local measure = scope:New("Frame")({
+		Name = "Measure",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+	})
+	view.watch(measure)
 	local content = {
-		scope:New("Frame")({
-			Name = "Measure",
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			[Out("AbsoluteSize")] = measured,
-		}),
+		measure,
+		view.ruler,
 		-- the bust: an iron frame with an amber glow round it
 		scope:New("Frame")({
 			Name = "PortraitGlow",
@@ -1216,7 +1257,7 @@ local function NpcDialog(scope: Scope, props: Props): Window.Parts
 				end),
 				Disabled = scope:Computed(function(use): boolean
 					local m = use(matter)
-					return m ~= nil and m.kind == "quest" and use(questPane.PrimaryDisabled)
+					return m ~= nil and m.kind == "quest" and (use(questPane.PrimaryDisabled) or use(settling))
 				end),
 				OnClick = function()
 					local m = Fusion.peek(matter)

@@ -54,6 +54,18 @@ function Cutscenes.pending(scenes: any): { string }
 	return out
 end
 
+-- Owner 2026-12-29 ("a cutscene started while I fought the rabbits"): a story scene waits until the player has been
+-- out of a fight for Config.Cutscene.calm seconds. `lastFight`: when a fight was seen last (nil = never).
+function Cutscenes.calm(now: number, lastFight: number?): boolean
+	return lastFight == nil or now - lastFight >= Config.Cutscene.calm
+end
+
+-- Whether a scene that ended this way counts as watched. One cut by damage, death or a map change stays queued and
+-- plays again once it is calm; an error or a lost camera counts, so a broken scene never plays in a loop.
+function Cutscenes.watched(reason: string): boolean
+	return reason ~= "interrupted"
+end
+
 -- Whether a scene id exists in the data (admin /scene play).
 function Cutscenes.isKnown(sceneId: string): boolean
 	return Data.byId[sceneId] ~= nil

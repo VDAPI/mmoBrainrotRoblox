@@ -4,10 +4,9 @@
 -- Purely client side: reads `character.hp` and `derived.values.maxHp`, sends nothing. Off with the setting `lowHpWarn`,
 -- while dead (death screen), in the arena stands as a spectator and with the HUD (cutscenes hide the whole HUD root).
 -- Below windows and toasts (HUD ZIndex 1).
--- HUD R02 (hud.smierc P5): ONE oval mask instead of four edge bands (their corners overlapped twice and their red lay
--- over the minimap and the action bar): deep cherry going into navy at the screen's edges, the middle clear. The
--- hudfx atlas picture `vignette` once its sheet has an id; until then RINGS nested ovals (rounded frames whose wide
--- outer strokes stack towards the corners), drawn in code.
+-- Owner 2026-12-29 ("light the whole screen's edge up when I am low on HP"): four red edges drawn in code. The atlas
+-- picture used before is black, and a picture's tint multiplies its colours, so in the game it stayed a faint shadow.
+-- On and off fade; on the low graphics level (no motion) the edges stay lit without beating.
 -- walka-E (SPOJNE 9), merged: the one "pain" layer under 25 % HP: while it shows, the local player's client-side
 -- attribute "LowHpPain" is true and the short warm edges of a blow (CombatFxController) stay off; it is hidden while
 -- the player's "SpawnProtected" attribute is set (the protection after a respawn, DeathService).
@@ -19,12 +18,12 @@ local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local LowHp = require(ReplicatedStorage.Shared.Logic.LowHp)
 local Scale = require(script.Parent.Parent.Parent.Scale)
 local Sounds = require(script.Parent.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.Parent.State)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 
 local Children = Fusion.Children
 local peek = Fusion.peek
@@ -32,19 +31,18 @@ local peek = Fusion.peek
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local CFG = Config.LowHp
--- The code oval's rings: the share of the screen each rounded oval spans (smallest first, drawn first) and their
--- colours, deep cherry inside to navy outside; every ring darkens what lies outside it, so the corners get all of
--- them with the navy on top, the middle of each edge one or two cherry ones, the centre none.
-local RINGS = { 0.8, 0.92, 1.05, 1.2 }
-local CHERRY = Theme.mix(Theme.Resource.Hp, Theme.Shade, 0.6)
-local NAVY = Theme.mix(Theme.Iron.Sunken, Theme.Shade, 0.4)
-local RING_COLORS = {
-	CHERRY,
-	Theme.mix(CHERRY, NAVY, 0.35),
-	Theme.mix(CHERRY, NAVY, 0.7),
-	NAVY,
-}
-local OUTER = 4000 -- the stroke reaches past any screen
+local RED = Theme.mix(Theme.Resource.Hp, Theme.Shade, 0.12)
+-- How far an edge reaches into the screen (share of its height for the top and bottom, of its width for the sides).
+local DEPTH_Y = 0.24
+local DEPTH_X = 0.15
+-- Clear inside, soft at first, red at the very edge.
+local FALLOFF = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0),
+	NumberSequenceKeypoint.new(0.3, 0.5),
+	NumberSequenceKeypoint.new(0.65, 0.85),
+	NumberSequenceKeypoint.new(1, 1),
+})
+local FADE = 0.4 -- seconds the light takes to come up or go out
 
 -- Visible on screen: this frame and every GuiObject / ScreenGui above it is shown.
 local function onScreen(instance: Instance): boolean
@@ -60,55 +58,36 @@ local function onScreen(instance: Instance): boolean
 	return false
 end
 
--- One oval ring of the code mask: a clear oval `share` of the screen, everything outside it tinted.
-local function ring(scope: Scope, alpha: Fusion.Value<number>, share: number, color: Color3): Instance
+-- One red edge: `rotation` turns the falloff so its strong end lies on the screen's edge.
+local function edge(
+	scope: Scope,
+	alpha: Fusion.Value<number>,
+	name: string,
+	anchor: Vector2,
+	size: UDim2,
+	rotation: number
+): Instance
 	return scope:New("Frame")({
-		Name = "Ring",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(share, share),
-		BackgroundTransparency = 1,
+		Name = name,
+		AnchorPoint = anchor,
+		Position = UDim2.fromScale(anchor.X, anchor.Y),
+		Size = size,
+		BackgroundColor3 = RED,
+		BackgroundTransparency = alpha,
+		BorderSizePixel = 0,
 		Active = false,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-			scope:New("UIStroke")({
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Color = color,
-				Thickness = OUTER,
-				-- the beat's transparency spread over the rings (four stacked rings reach about its peak)
-				Transparency = scope:Computed(function(use): number
-					local a: number = use(alpha)
-					return 1 - (1 - a) * 0.45
-				end),
-			}),
-		},
+		[Children] = scope:New("UIGradient")({ Rotation = rotation, Transparency = FALLOFF }),
 	})
 end
 
--- The mask: the atlas oval stretched over the screen, or the code rings.
-local function mask(scope: Scope, alpha: Fusion.Value<number>): { Instance }
-	local id, r = UiArt.regionArt(UiArt.hudFx("vignette"))
-	if id and r then
-		return {
-			scope:New("ImageLabel")({
-				Name = "Oval",
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Active = false,
-				Image = id,
-				ImageRectOffset = Vector2.new(r.x, r.y),
-				ImageRectSize = Vector2.new(r.w, r.h),
-				ImageColor3 = CHERRY,
-				ImageTransparency = alpha,
-				ScaleType = Enum.ScaleType.Stretch,
-			}),
-		}
-	end
-	local out = {}
-	for i, share in RINGS do
-		table.insert(out, ring(scope, alpha, share, RING_COLORS[i]))
-	end
-	return out
+local function edges(scope: Scope, alpha: Fusion.Value<number>): { Instance }
+	local wide, tall = UDim2.fromScale(1, DEPTH_Y), UDim2.fromScale(DEPTH_X, 1)
+	return {
+		edge(scope, alpha, "Top", Vector2.new(0, 0), wide, 90),
+		edge(scope, alpha, "Bottom", Vector2.new(0, 1), wide, -90),
+		edge(scope, alpha, "Left", Vector2.new(0, 0), tall, 0),
+		edge(scope, alpha, "Right", Vector2.new(1, 0), tall, 180),
+	}
 end
 
 local function LowHpVignette(scope: Scope): Instance
@@ -156,8 +135,9 @@ local function LowHpVignette(scope: Scope): Instance
 		player:SetAttribute("LowHpPain", nil)
 	end)
 
-	-- The mask shares one transparency driven by the heartbeat tween.
+	-- The edges share one transparency driven by the heartbeat tween.
 	local alpha = scope:Value(1)
+	local lit = scope:Value(peek(shown)) -- stays true while the light fades out
 	local root = scope:New("Frame")({
 		Name = "LowHpVignette",
 		AnchorPoint = Vector2.new(0, 1),
@@ -166,9 +146,8 @@ local function LowHpVignette(scope: Scope): Instance
 		BackgroundTransparency = 1,
 		Active = false,
 		ZIndex = 1,
-		Visible = shown,
-		ClipsDescendants = true, -- the code rings' strokes reach far past the screen
-		[Children] = mask(scope, alpha) :: any,
+		Visible = lit,
+		[Children] = edges(scope, alpha) :: any,
 	})
 	local focused = true
 	table.insert(
@@ -194,34 +173,57 @@ local function LowHpVignette(scope: Scope): Instance
 	table.insert(scope, pulse)
 	table.insert(
 		scope,
-		pulse.Changed:Connect(function(value: number)
-			alpha:set(value)
+		pulse:GetPropertyChangedSignal("Value"):Connect(function()
+			alpha:set(pulse.Value)
 		end)
 	)
+	local tween: Tween? = nil
+	local function go(seconds: number, value: number, style: Enum.EasingStyle)
+		if tween then
+			tween:Cancel()
+		end
+		local new =
+			TweenService:Create(pulse, TweenInfo.new(seconds, style, Enum.EasingDirection.Out), { Value = value })
+		tween = new
+		new:Play()
+	end
+	local quality = State.Value({ "account", "settings", "quality" })
+	local function levels(): (number, number)
+		local strength = peek(intensity)
+		return 1 - CFG.maxAlpha * (0.3 + 0.3 * strength), 1 - CFG.maxAlpha * (0.55 + 0.45 * strength)
+	end
+	scope:Observer(shown):onChange(function()
+		if peek(shown) then
+			lit:set(true)
+			go(FADE, (levels()), Enum.EasingStyle.Sine)
+			return
+		end
+		go(FADE, 1, Enum.EasingStyle.Sine)
+		task.delay(FADE, function()
+			if alive and not peek(shown) then
+				lit:set(false)
+			end
+		end)
+	end)
 	task.spawn(function()
 		while alive do
 			local strength = peek(intensity)
 			local interval = LowHp.beatInterval(strength, CFG)
 			if peek(shown) and onScreen(root) then
-				local peak = 1 - CFG.maxAlpha * (0.45 + 0.55 * strength)
-				local rest = 1 - CFG.maxAlpha * (0.2 + 0.3 * strength)
-				pulse.Value = rest
-				TweenService:Create(pulse, TweenInfo.new(interval * 0.18, Enum.EasingStyle.Quad), { Value = peak })
-					:Play()
-				task.delay(interval * 0.18, function()
-					if alive then
-						TweenService:Create(
-							pulse,
-							TweenInfo.new(interval * 0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
-							{ Value = rest }
-						):Play()
-					end
-				end)
+				local rest, peak = levels()
+				if GraphicsLevel.get(peek(quality)).motion then
+					go(interval * 0.25, peak, Enum.EasingStyle.Quad)
+					task.delay(interval * 0.25, function()
+						if alive and peek(shown) then
+							go(interval * 0.7, rest, Enum.EasingStyle.Sine)
+						end
+					end)
+				else
+					go(FADE, (rest + peak) / 2, Enum.EasingStyle.Sine)
+				end
 				if focused then
 					Sounds.key("ui.lowHp", 0.6 + 0.4 * strength)
 				end
-			else
-				pulse.Value = 1
 			end
 			task.wait(interval)
 		end

@@ -1346,7 +1346,8 @@ function NavController.Start()
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
 		-- Manual movement takes over at once (every frame, cheap).
-		if Fusion.peek(NavTarget.Walking) and TargetController.MoveInput().Magnitude > 0.1 then
+		-- (also a walk that waits behind a portal to go on: it went on by itself after the keys, 2026-12-29)
+		if (Fusion.peek(NavTarget.Walking) or resumeOn ~= nil) and TargetController.MoveInput().Magnitude > 0.1 then
 			NavController.StopWalk()
 		end
 		elapsed += dt

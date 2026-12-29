@@ -19132,3 +19132,8 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 
 ## 2026-12-29: czytelne expowiska na mapie
 - `Logic/WorldAtlas` (`good`, `goodGround`, `pill`; expowisko bez `secret`), `WorldMap/Marks` (tabliczka), `WorldMap/World` (ramki expowisk na poziom), `WorldMap/Atlas`, `WorldMap/init` (`showMine`), legenda; testy w `worldatlas.spec`. Bez Studio.
+
+## 2026-12-29 Uwagi właściciela z gry na 974
+- Scenki `Logic/Cutscenes`, `CutsceneController`; marsz po kliknięciu `Logic/GroundWalk`, `ClickMoveController`, `NavController`, `TargetController`; okna `WindowManager`, `Components/Window`, `Wood`, `NpcDialog`.
+- Prowadzenie `Logic/HuntSpot`, `UI/QuestAim`, `MeadowsGrounds`; „Cele” `Hud/QuestTracker` (ikonki, obszar zlecenia w drugiej linii); `QuestService.hintArea`.
+- Sklep `ShopService`, `ShopWindow`, `VendorShop`, `Logic/{Tidy,ItemValue}`; upuszczenie `UI/DragDrop.registerArea`, `CharacterWindow/Equipment`; małe życie `Hud/LowHpVignette`.

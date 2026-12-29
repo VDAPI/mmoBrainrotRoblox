@@ -83,7 +83,8 @@ end
 -- shop price (potions, stones, tools, backpacks), otherwise value x buyMul (shop's own or the default).
 function ItemValue.buyPrice(entry: Shops.Entry, shop: Shops.ShopDef?, level: number?): number
 	if entry.pricePerLevel then
-		return entry.pricePerLevel * math.max(1, level or 1)
+		-- never under the level it is meant for (2026-12-29: bought ahead of it, it must not be cheaper)
+		return entry.pricePerLevel * math.max(1, level or 1, entry.level or 1)
 	end
 	if entry.price then
 		return entry.price

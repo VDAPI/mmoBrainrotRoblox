@@ -34,6 +34,7 @@ local Signal = require(ReplicatedStorage.Packages.Signal)
 local Clock = require(Shared.Util.Clock)
 local Config = require(Shared.Config)
 local ClassItems = require(Shared.Logic.ClassItems)
+local Areas = require(Shared.Data.Areas)
 local Contracts = require(Shared.Logic.Contracts)
 local Cutscenes = require(Shared.Logic.Cutscenes)
 local DayStreak = require(Shared.Logic.DayStreak)
@@ -303,6 +304,53 @@ local function ensureMainChoice(player: Player): { Types.ItemInstance }?
 	return options
 end
 
+-- Owner 2026-12-29: a kill refused only for its place says where it counts, once per area in this many seconds.
+local AREA_HINT = 180
+local areaHints: { [Player]: { [string]: number } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function hintArea(player: Player, char: any, data: { [string]: any })
+	local open: { any } = {}
+	local function add(objectives: { any }, progress: { number }?)
+		for index, objective in objectives do
+			if ((progress and progress[index]) or 0) < objective.n then
+				table.insert(open, objective)
+			end
+		end
+	end
+	local quest, entry = SideQuests.mainEntry(char.quests)
+	if quest and entry then
+		add(quest.objectives, entry.progress)
+	end
+	for id, side in (char.quests.side and char.quests.side.active) or {} do
+		local def = Quests.npcQuest(id)
+		if def then
+			add(def.objectives, side.progress)
+		end
+	end
+	for _, taken in Contracts.activeList(Contracts.stateOf(char.quests)) do
+		add(taken.contract.objectives, taken.entry.progress)
+	end
+	for _, set in { char.quests.daily, char.quests.weekly } :: { any } do
+		for _, item in (type(set) == "table" and set.list) or {} do
+			if not item.claimed then
+				add({ item.objective }, { item.progress })
+			end
+		end
+	end
+	local area = QuestLogic.wrongArea(open, data)
+	local def = if area then Areas.areaById(area) else nil
+	if not area or not def then
+		return
+	end
+	local told = areaHints[player] or {}
+	areaHints[player] = told
+	if told[area] and os.clock() - told[area] < AREA_HINT then
+		return
+	end
+	told[area] = os.clock()
+	Net.Fire(player, "Toast", "quest.wrongArea", { area = `@{def.nameKey}` }, "info")
+end
+
 -- Applies an event to the story quest and the daily contracts.
 local function handle(player: Player, kind: string, data: { [string]: any })
 	local char = character(player)
@@ -313,6 +361,9 @@ local function handle(player: Player, kind: string, data: { [string]: any })
 		-- S95: "talk to your class vendor" objectives (QuestLogic.npcFor) need the talker's class
 		data = table.clone(data)
 		data.classId = char.class
+	end
+	if kind == "kill" then
+		hintArea(player, char, data) -- before the kill is counted: a goal it finishes is still open here
 	end
 	-- S102: the story on the side-quest machinery (use anchors, deliver, places)
 	local quest, storyEntry = SideQuests.mainEntry(char.quests)

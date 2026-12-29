@@ -8,6 +8,7 @@
 --   depositPlan(inv)                 "put the materials away": the unprotected material stacks
 --   splitChoices(n)                  the split picker's quick amounts: 1, half and all but one
 
+local ItemRoll = require("./ItemRoll")
 local ItemValue = require("./ItemValue")
 local Items = require("../Data/Items")
 local Rarities = require("../Data/Rarities")
@@ -29,7 +30,8 @@ local function sorted(indices: { number }): { number }
 	return indices
 end
 
-function Tidy.sellPlan(inv: { [string]: ItemInstance }, maxRarity: number): Plan
+-- Gear the character of `level` cannot wear yet stays (2026-12-29: the traders sell it ahead of the level).
+function Tidy.sellPlan(inv: { [string]: ItemInstance }, maxRarity: number, level: number?): Plan
 	local limit = math.clamp(math.floor(maxRarity), Rarities.COMMON, Rarities.UNIQUE)
 	local indices: { number } = {}
 	local total = 0
@@ -43,6 +45,7 @@ function Tidy.sellPlan(inv: { [string]: ItemInstance }, maxRarity: number): Plan
 			and item.rarity <= limit
 			and Rarities.get(item.rarity).quickSell
 			and not Tidy.protected(item, def)
+			and not (level ~= nil and ItemRoll.requiredLevel(item) > level)
 			and ItemValue.canSell(item, def)
 		then
 			table.insert(indices, index)

@@ -101,6 +101,7 @@ export type Props = {
 	ZIndex: UsedAs<number>?,
 	Name: string?,
 	Surface: Theme.SurfaceName?, -- S136: "paper" (default) or "iron" (the admin overlay); Data/UiWindows
+	Still: boolean?, -- it stands at once (it takes the place of another window of the same talk)
 	Closing: Fusion.Value<boolean>?, -- W28: true plays the closing motion (WindowManager removes the window after it)
 	-- UI package C (optional, see the header):
 	Footer: Fusion.Child?,
@@ -203,7 +204,7 @@ local function Window(scope: Scope, props: Props): Instance
 	-- Offset from the screen centre, in virtual pixels (desktop only).
 	local offset: Fusion.Value<Vector2> = props.Place or scope:Value(props.Offset or Vector2.zero) :: any
 	-- W28: the opening motion (scale up and rise into place) and, once `Closing` is set, the same path backwards
-	local motion = Motion.progress(scope, props.Closing)
+	local motion = Motion.progress(scope, props.Closing, props.Still)
 	local dragging = false
 	local dragStart = Vector2.zero
 	local offsetStart = Vector2.zero
@@ -272,6 +273,13 @@ local function Window(scope: Scope, props: Props): Instance
 	-- Owner 2026-12-09: the wood round the board (inside the content's padding)
 	local inset = scope:Computed(function(use): number
 		return if use(compact) then Wood.INSET_COMPACT else Wood.INSET
+	end)
+	-- owner 2026-12-29 ("as if there were two windows in one"): a wooden window without a scene has ONE inner field,
+	-- from edge to edge of the frame's planks (WindowFrame.WOOD), under its title, its content and its footer. The board
+	-- lay over the planks on both sides with a rim of its own, wider than the title band and the footer's tray.
+	local whole = scene == nil and props.Surface ~= "iron"
+	local wood = scope:Computed(function(use): number
+		return if use(compact) then WindowFrame.WOOD_COMPACT else WindowFrame.WOOD
 	end)
 	-- the wood under the board: the footer's band (its buttons FOOTER_GAP under the body, as high over the frame's
 	-- bottom as WindowFrame puts them) or the plain inset
@@ -430,13 +438,36 @@ local function Window(scope: Scope, props: Props): Instance
 		table.insert(
 			boards,
 			Wood.board(scope, {
-				Top = boardTop,
+				Flat = whole,
+				Top = if whole then wood else boardTop,
 				Left = if scene then scene.Rail else nil,
 				Shade = if scene then sceneShade(scope) else nil,
-				Inset = inset,
-				Bottom = shelfHeight,
+				Inset = if whole then wood else inset,
+				Bottom = if whole then wood else shelfHeight,
 				Color = if scene then Theme.Paper.Raised else body,
 				ZIndex = 2,
+			})
+		)
+	end
+
+	if whole and footer then
+		-- the one thin line that parts the content from the buttons
+		table.insert(
+			boards,
+			scope:New("Frame")({
+				Name = "FooterLine",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.new(0, use(wood), 1, -use(shelfHeight))
+				end),
+				Size = scope:Computed(function(use): UDim2
+					return UDim2.new(1, -2 * use(wood), 0, Theme.Stroke.Thin)
+				end),
+				BackgroundColor3 = Wood.Tokens.BrassMid,
+				BackgroundTransparency = 0.45,
+				BorderSizePixel = 0,
+				ZIndex = 2,
+				Interactable = false,
 			})
 		)
 	end
@@ -477,7 +508,9 @@ local function Window(scope: Scope, props: Props): Instance
 		end,
 
 		[Children] = {
-			Motion.scale(scope, motion, zoom),
+			-- owner 2026-12-29 ("the windows jump as if they were only being made"): the window only rises into place.
+			-- A scale that grew from 0.93 wrapped every text and measured every list anew on each frame of the opening.
+			scope:New("UIScale")({ Scale = zoom }),
 			scope:New("UICorner")({
 				CornerRadius = scope:Computed(function(use): UDim
 					return if use(fullscreen) then UDim.new(0, 0) else corner
@@ -492,9 +525,9 @@ local function Window(scope: Scope, props: Props): Instance
 			(if props.Surface == "iron"
 				then {}
 				else Wood.frame(scope, {
-					Header = boardTop,
-					Bottom = shelfHeight,
-					Inset = inset,
+					Header = if whole then wood else boardTop,
+					Bottom = if whole then wood else shelfHeight,
+					Inset = if whole then wood else inset,
 					Compact = compact,
 					ZIndex = 1,
 					FittingZIndex = 4,

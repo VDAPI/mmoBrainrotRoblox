@@ -407,6 +407,30 @@ describe("S56 learn objective", function()
 end)
 
 -- S99: the hunting contracts' objective (kill with only an area)
+describe("QuestLogic.wrongArea (owner 2026-12-29)", function()
+	local boars = { type = "kill", n = 6, monster = "boar", area = "meadows_foothills" } :: any
+	local anyBoar = { type = "kill", n = 3, monster = "boar" } :: any
+	local kill = { monsterId = "boar", variant = "normal", level = 6, areaId = "meadows_rabbitfields" }
+
+	it("names the area when only the place is wrong", function()
+		expect(QuestLogic.wrongArea({ boars }, kill)).toBe("meadows_foothills")
+	end)
+
+	it("says nothing when the kill counts, for this goal or another one", function()
+		local there = table.clone(kill)
+		there.areaId = "meadows_foothills"
+		expect(QuestLogic.wrongArea({ boars }, there)).toBeNil()
+		expect(QuestLogic.wrongArea({ boars, anyBoar }, kill)).toBeNil()
+	end)
+
+	it("says nothing for another monster or without goals", function()
+		local rabbit = table.clone(kill)
+		rabbit.monsterId = "rabbit"
+		expect(QuestLogic.wrongArea({ boars }, rabbit)).toBeNil()
+		expect(QuestLogic.wrongArea({}, kill)).toBeNil()
+	end)
+end)
+
 describe("QuestLogic: kill in an area", function()
 	it("counts every kind and variant of the area, nothing from another area or without one", function()
 		local objective: any = { type = "kill", n = 3, area = "meadows_crowfield" }

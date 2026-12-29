@@ -224,7 +224,7 @@ function QuestText.richRows(use: any, list: QuestRows.List, withReturn: boolean?
 end
 
 -- S101b: `place` = locale key of a point's name (a dialogue hint), shown under the star on the world map.
-export type Target = { map: string, x: number?, z: number?, npc: string?, place: string? }
+export type Target = { map: string, x: number?, z: number?, npc: string?, place: string?, live: boolean? }
 
 -- S101b: the companion figure of the local player (Workspace.World.Companions) for quest `questId`, if streamed in
 -- (2026-12-08: another quest's companion may walk with them).
@@ -336,9 +336,9 @@ local function npcTarget(npcId: string?): Target?
 	return if npc then { map = npc.map, x = npc.position.x, z = npc.position.z, npc = npc.id } else nil
 end
 
--- An objective's area: a named area (its middle) or a cave id (review S102): inside that cave the cave itself (no
+-- An objective's area: a named area (its monsters of `kind`, QuestAim.hunt) or a cave id (review S102): inside that cave the cave itself (no
 -- point, the arrow rests), elsewhere the mouth on its region map like AreaAdvice.caveFor.
-local function areaTarget(areaId: string?): Target?
+local function areaTarget(areaId: string?, kind: string?): Target?
 	-- start-R02: the goblin raid of the arrival quest stands on the city's market (Data/Tutorial.RAID), no named area
 	local raid = TutorialData.RAID
 	if areaId == raid.area then
@@ -346,8 +346,7 @@ local function areaTarget(areaId: string?): Target?
 	end
 	local area, mapId = Areas.areaById(areaId or "")
 	if area and mapId then
-		local x, z = AreaAdvice.centre(area)
-		return { map = mapId, x = x, z = z }
+		return QuestAim.hunt(area, mapId, kind)
 	end
 	local cave = Areas.caves.get(areaId or "")
 	if cave then
@@ -394,7 +393,7 @@ local function objectiveTarget(objective: Objective, used: { string }, turnIn: s
 		if Areas.caves.get(objective.area) then
 			return QuestAim.cave(objective.area, objective)
 		end
-		return areaTarget(objective.area)
+		return areaTarget(objective.area, objective.monster)
 	elseif t == "gather" or t == "fish" then
 		return QuestAim.of(objective)
 	elseif t == "track" or t == "mechanic" then
@@ -470,8 +469,7 @@ function QuestText.target(
 				local at = math.min(level or 1, (quest :: any).level or math.huge)
 				local area, mapId = AreaAdvice.forKind(objective.monster, at)
 				if area and mapId then
-					local x, z = AreaAdvice.centre(area)
-					return { map = mapId, x = x, z = z }
+					return QuestAim.hunt(area, mapId, objective.monster)
 				end
 				local cave = AreaAdvice.caveFor(objective.monster)
 				if cave then
@@ -679,7 +677,7 @@ function QuestText.contractTarget(
 		end
 		return npcTarget(NpcMarks.BOARD)
 	end
-	return areaTarget(contract.area)
+	return areaTarget(contract.area, contract.objectives[1].monster)
 end
 
 export type Marker = NpcMarks.Mark?

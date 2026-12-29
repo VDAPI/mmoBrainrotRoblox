@@ -10,8 +10,8 @@
 --     spot, and without a path it keeps going straight. Stalls use Logic/WalkStall like the guide: jump, a new path,
 --     a step aside, a new path, then a short note and a stop.
 --   * A gold ring marks the spot (a short pulse on every click) and disappears on arrival or a stop.
---   * Stopped by the movement keys / joystick (TargetController.Halt, no walking on to the old spot), a new click, an
---     attack target, the guide's walk, a teleport, death and a new character. The guide's target is never touched.
+--   * Stopped by the movement keys / joystick (TargetController.Halt, no walking on to the old spot), a new click, a run
+--     to an enemy the player picked (Logic/GroundWalk: one that attacks us does not end it), the guide's walk, a teleport, death and a new character. The guide's target is never touched.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -23,6 +23,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local GroundWalk = require(ReplicatedStorage.Shared.Logic.GroundWalk)
 local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
@@ -189,6 +190,7 @@ local function stop(halt: boolean)
 		return
 	end
 	active = false
+	TargetController.SetGroundWalk(false)
 	token += 1
 	table.clear(points)
 	WalkStall.reset(stall)
@@ -230,6 +232,7 @@ local function start(spot: Vector3, normal: Vector3)
 		NavController.StopWalk(true)
 	end
 	active = true
+	TargetController.SetGroundWalk(true)
 	destination = spot
 	points = { { x = r.Position.X, y = r.Position.Y, z = r.Position.Z }, { x = spot.X, y = spot.Y, z = spot.Z } }
 	index = 2
@@ -307,9 +310,11 @@ local function step()
 			sidestepUntil = now + NAV.sidestepTime
 			h:MoveTo(aside)
 			issuedIndex = 0
+			token += 1
+			local mine = token
 			task.delay(NAV.sidestepTime, function()
 				local rr = root()
-				if active and rr then
+				if active and mine == token and rr then
 					compute(rr.Position)
 				end
 			end)
@@ -456,8 +461,12 @@ function ClickMoveController.Start()
 			return
 		end
 		-- The player's own movement takes over at once; Halt keeps the character from walking on after release.
-		if TargetController.MoveInput().Magnitude > 0.1 then
-			stop(true)
+		local ends = GroundWalk.ends({
+			moving = TargetController.MoveInput().Magnitude > 0.1,
+			approaching = TargetController.IsApproaching(),
+		})
+		if ends then
+			stop(ends == "halt")
 			return
 		end
 		elapsed += dt
@@ -471,12 +480,7 @@ function ClickMoveController.Start()
 			stop(false)
 		end
 	end)
-	-- An attack target or the guide's walk takes the character over (they give their own MoveTo).
-	scope:Observer(TargetController.Target):onChange(function()
-		if Fusion.peek(TargetController.Target) ~= nil then
-			stop(false)
-		end
-	end)
+	-- The guide's walk takes the character over (it gives its own MoveTo).
 	scope:Observer(NavTarget.Walking):onChange(function()
 		if Fusion.peek(NavTarget.Walking) then
 			stop(false)

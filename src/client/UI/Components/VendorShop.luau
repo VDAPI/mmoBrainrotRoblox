@@ -129,6 +129,7 @@ VendorShop.BAR = V.bar
 VendorShop.MIN_HEIGHT = V.header + 4 + V.card.h + 10 + V.gap + V.bar
 
 local RED = Theme.hex(Theme.Paper.Danger)
+local AMBER = Theme.hex(Theme.Paper.Warning)
 -- R02: the card's price plaque (height, how far it lies over the icon's lower edge, side padding, coin size)
 local PLAQUE_H = 22
 local PLAQUE_OVER = 0 -- under the icon: the slot's own strip ("Lv 45") and tier plaque stay readable
@@ -148,6 +149,11 @@ end
 -- "<font color=red>text</font>" for a bar line's reason
 function VendorShop.red(text: string): string
 	return `<font color="{RED}">{text}</font>`
+end
+
+-- The same for what may wait: goods bought ahead of their level (owner 2026-12-29).
+function VendorShop.later(text: string): string
+	return `<font color="{AMBER}">{text}</font>`
 end
 
 -- R02: true while `wallet` (the vendor's currencies) does not cover `amount` of `currency`; false without a wallet or

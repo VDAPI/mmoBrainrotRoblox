@@ -1,12 +1,12 @@
 --!strict
 -- Story cutscenes (S102, docs/FABULA.md §2.1; Data/Cutscenes, Logic/Cutscenes). The server queues a scene in
--- character.quests.scenes (false); this controller plays the first queued one once the player is idle (alive, no
+-- character.quests.scenes (false); this controller plays the first queued one once the player is idle (alive, calm, no
 -- loading screen, no boss reward card, no quest interaction held, no modal). Playing: comments muted
 -- (BarkController.SetQuiet), windows closed, HUD and hotkeys off, movement off, a fade, the shot (the city plan's
 -- camera, a point of a map, an NPC, a quest anchor or the player) with the camera moving along Logic/Cutscenes.frame,
 -- the map's lighting (WorldController.PreviewEnvironment), client-only figures and light; the lines in the overlay
 -- (UI/Screens/Cutscene). Skip: the button, Escape, pad B; next line: click, tap, Space, pad A. Damage taken, death or a
--- map change end it at once like a skip. When the shot cannot be set up (unknown NPC, no ground under the point after
+-- map change end it at once; it stays queued and plays again after Config.Cutscene.calm seconds without a fight. When the shot cannot be set up (unknown NPC, no ground under the point after
 -- streaming) the same texts show as a card over the dimmed view and the camera stays with the player. At the end the
 -- server hears CutsceneDone(id) (skipped counts as watched); Play(id) replays a watched scene from the journal without
 -- the server. S103: on a cave map (the Tomb of Morvane) the ground under the focus and the figures comes from
@@ -50,7 +50,14 @@ local log = Log.new("CutsceneController")
 
 local CutsceneController = {
 	Name = "CutsceneController",
-	Deps = { "UIController", "WindowManager", "WorldController", "DungeonController", "CameraController" },
+	Deps = {
+		"UIController",
+		"WindowManager",
+		"WorldController",
+		"DungeonController",
+		"CameraController",
+		"TargetController",
+	},
 }
 
 type Scene = CutsceneData.Scene
@@ -69,6 +76,7 @@ local WindowManager: any
 local WorldController: any
 local DungeonController: any
 local CameraController: any
+local TargetController: any
 local Registry: any
 
 local title = scope:Value(nil :: string?)
@@ -96,11 +104,23 @@ local function root(): BasePart?
 	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
+-- When a fight was seen last: the server's InCombat, our own attack, or a monster after us that has not hit yet.
+local lastFight: number? = nil
+local function watchFight()
+	if
+		Players.LocalPlayer:GetAttribute("InCombat") == true
+		or TargetController.IsAttacking()
+		or TargetController.IsHunted()
+	then
+		lastFight = os.clock()
+	end
+end
+
 local function idle(): boolean
 	if State.Get({ "session", "phase" }) ~= "playing" or State.Get({ "death" }) ~= nil then
 		return false
 	end
-	if not root() then
+	if not root() or not Cutscenes.calm(os.clock(), lastFight) then
 		return false
 	end
 	if WorldController.IsLoading() or DungeonController.RewardVisible() then
@@ -417,9 +437,9 @@ local function play(scene: Scene, replay: boolean)
 				fade(0, c.fade * 0.5)
 				Fusion.doCleanup(overlayScope)
 			end)
-			-- a scene cut by a character switch stays queued for its own character
+			-- a scene cut by a character switch stays queued for its own character, one cut by a fight for later
 			try("report", function()
-				if not replay and State.Get({ "character", "id" }) == characterId then
+				if not replay and Cutscenes.watched(reason) and State.Get({ "character", "id" }) == characterId then
 					report(scene.id)
 				end
 			end)
@@ -683,6 +703,7 @@ function CutsceneController.Current(): string?
 end
 
 local function poll()
+	watchFight()
 	if playing or held or not idle() then
 		return
 	end
@@ -718,6 +739,7 @@ function CutsceneController.Init(registry)
 	WorldController = registry.Get("WorldController")
 	DungeonController = registry.Get("DungeonController")
 	CameraController = registry.Get("CameraController")
+	TargetController = registry.Get("TargetController")
 end
 
 function CutsceneController.Start()

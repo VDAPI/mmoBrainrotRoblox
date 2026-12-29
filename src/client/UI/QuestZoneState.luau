@@ -20,7 +20,7 @@ local level = State.Value({ "character", "level" })
 local QuestZoneState = {}
 
 QuestZoneState.Zone = scope:Computed(function(use): QuestZone.Zone?
-	if use(QuestTrack.Tracked) ~= true then
+	if use(QuestTrack.Tracked) ~= true or not use(QuestTrack.Guiding) then
 		return nil
 	end
 	return QuestZone.of(use(quests), QuestFocus.fromLegacy(use(QuestTrack.Focus)), tonumber(use(level)) or 1)

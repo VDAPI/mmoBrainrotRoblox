@@ -23,7 +23,6 @@ local Log = require(Shared.Util.Log)
 local Net = require(Shared.Net)
 local Npcs = require(Shared.Data.Npcs)
 local PetProgress = require(Shared.Logic.PetProgress)
-local Potions = require(Shared.Logic.Potions)
 local Rarities = require(Shared.Data.Rarities)
 local Rng = require(Shared.Logic.Rng)
 local ShopPrice = require(Shared.Logic.ShopPrice)
@@ -121,11 +120,8 @@ local function buy(player: Player, npcId: string, itemId: string, n: number): (b
 	if not ShopPrice.usableBy(entry, char.class) then
 		return false, "shop.error.class"
 	end
-	-- S87: the entry's level or the potion's (Great 45, Mighty 70), the same expression as ShopWindow
-	local required = math.max(entry.level or 1, Potions.requiredLevel(def))
-	if char.level < required then
-		return false, "shop.error.level"
-	end
+	-- owner 2026-12-29: no level check, gear and potions for a later level can be bought ahead (wearing and drinking
+	-- keep theirs: EquipmentService, PotionService)
 	local count = math.clamp(n, 1, def.maxStack)
 	-- owner 2026-12-15: a daily limit per account (the Trainer's rusk), counted in account.pets.daily.bought
 	local daily: PetProgress.Daily? = nil
@@ -292,7 +288,7 @@ local function sellAll(player: Player, npcId: string, maxRarity: number): (boole
 	if not char then
 		return false, "error.badRequest"
 	end
-	local plan = Tidy.sellPlan(char.inventory, tonumber(maxRarity) or Rarities.COMMON)
+	local plan = Tidy.sellPlan(char.inventory, tonumber(maxRarity) or Rarities.COMMON, char.level)
 	if plan.count == 0 then
 		return false, "shop.error.nothing"
 	end

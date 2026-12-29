@@ -8,8 +8,8 @@
 -- pieces, jewellery, potions, ...) with a small header per group; hovering an icon (PC) or tapping it (touch) shows
 -- the item tooltip with its name and stats; a click / tap picks it for the buy bar under the grid (name, price,
 -- quantity with −/+/Max, "Buy"). S95: a class vendor (shop.class) lists every tier (5, 15 ... 95, ascending in each
--- group); items above the character's level show a red "Requires level N" in the bar and a disabled "Buy", gear
--- another class wears "Only for: ..." (the server refuses both too); the icons of both are red. Another class's
+-- group); items above the character's level show an amber "From level N" in the bar (owner 2026-12-29: bought ahead), gear
+-- another class wears "Only for: ..." (the server refuses it too); the icons of both are red. Another class's
 -- vendor and the dealer (no entries: no Buy tab) show who sells the player's gear, with "Guide me".
 -- 2026-10-21 (owner: too many detailed descriptions): short hints; the vendor bar names the vendor, where to find them
 -- is behind its "i" (shop.vendor.otherClass).
@@ -221,8 +221,8 @@ local showAllTiers = false
 -- One entry of the Buy tab as a card (Components/VendorShop): the item's slot (its tooltip with the name, the stats
 -- and the price on hover, PC, or on a tap, touch), the unit price under it (ShopPrice.unit -> ItemValue.buyPrice, S31:
 -- the tooltip shows the same price, ShopService charges it); dimmed, with the reason in red on the bar, when the
--- character cannot buy it: S95 gear another class wears ("Only for: ..."), a level above the character's ("Requires
--- level N"; the server refuses both too), or no gold for one.
+-- character cannot buy it: S95 gear another class wears ("Only for: ..."; the server refuses it too) or no gold for one.
+-- Owner 2026-12-29: gear for a later level can be bought; the bar says from which level it is worn.
 local function buyEntry(
 	use: Fusion.Use,
 	npcId: string,
@@ -250,12 +250,12 @@ local function buyEntry(
 			table.insert(names, Text.get(use, `class.{classId}.name`))
 		end
 		note = VendorShop.red(Text.get(use, "shop.onlyFor", { classes = table.concat(names, ", ") }))
-	elseif levelLocked then
-		note = VendorShop.red(Text.get(use, "shop.requiresLevel", { level = requiredLevel }))
 	elseif afford < 1 then
 		note = VendorShop.red(Text.get(use, "shop.error.gold"))
+	elseif levelLocked then
+		note = VendorShop.later(Text.get(use, "shop.fromLevel", { level = requiredLevel }))
 	end
-	local blocked = classLocked or levelLocked or afford < 1
+	local blocked = classLocked or afford < 1
 	return {
 		Key = key,
 		Group = group,

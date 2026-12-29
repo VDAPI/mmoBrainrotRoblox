@@ -225,15 +225,27 @@ end
 
 -- W28: plays the closing motion of a window or dialog that already left the bookkeeping (no clicks reach it),
 -- then cleans it up.
-local function closeLater(scope: Scope, closing: Fusion.Value<boolean>, root: GuiObject?)
+-- Returns what removes it at once.
+local function closeLater(scope: Scope, closing: Fusion.Value<boolean>, root: GuiObject?): () -> ()
 	if root then
 		root.Interactable = false
 	end
 	closing:set(true)
-	task.delay(Theme.Anim.WindowCloseTime, function()
-		Fusion.doCleanup(scope)
-	end)
+	local gone = false
+	local function remove()
+		if not gone then
+			gone = true
+			Fusion.doCleanup(scope)
+		end
+	end
+	task.delay(Theme.Anim.WindowCloseTime, remove)
+	return remove
 end
+
+-- Owner 2026-12-29 ("the windows jump while I talk to an NPC"): the NPC window that closed a moment ago. The next one
+-- of the same talk takes its place at once: the old one goes without its closing motion, the new one stands still.
+local SWAP_TIME = 0.15
+local npcLeft: { at: number, centred: boolean, remove: () -> () }? = nil
 
 -- Removes one window from the screen (no pairing rules). W28: with the closing motion unless `instant`.
 local dropModalsOf: (id: string) -> ()
@@ -251,7 +263,10 @@ local function destroyWindow(id: string, instant: boolean?)
 	if instant then
 		Fusion.doCleanup(window.scope)
 	else
-		closeLater(window.scope, window.closing, window.root)
+		local remove = closeLater(window.scope, window.closing, window.root)
+		if WindowRules.isNpc(id) then
+			npcLeft = { at = os.clock(), centred = not WindowRules.bringsBackpack(id), remove = remove }
+		end
 		Sounds.play("close") -- audit R01 P2 (ui.close; several at once play once, the repeat window)
 	end
 	openValue(id):set(false)
@@ -291,7 +306,7 @@ function WindowManager.CloseServices()
 	WindowManager.CloseMany(WindowRules.openServices(rules))
 end
 
-local openWindow: (id: string, offset: Vector2?) -> ()
+local openWindow: (id: string, offset: Vector2?, still: boolean?) -> ()
 
 -- The portrait's right edge and the line under it (its bars and level badge) in the windows' layer.
 local function portraitEdges(screen: Vector2): (number, number)
@@ -384,12 +399,16 @@ function WindowManager.Open(id: string)
 	local plan = WindowRules.onOpen(rules, id)
 	-- a centred NPC window (no backpack beside it) closing for the one opening now
 	local fromCentre = false
-	for _, closingId in plan.close do
-		if WindowRules.isNpc(closingId) and not WindowRules.bringsBackpack(closingId) and open[closingId] then
-			fromCentre = true
-		end
-	end
 	destroyAll(plan.close)
+	local left = npcLeft
+	npcLeft = nil
+	local swap = left ~= nil
+		and os.clock() - left.at < SWAP_TIME
+		and WindowRules.isNpc((WindowRules.resolve(rules, id)))
+	if left and swap then
+		left.remove()
+		fromCentre = left.centred
+	end
 	if #plan.open == 0 then
 		local target = WindowRules.resolve(rules, id)
 		bringToFront(target)
@@ -437,7 +456,7 @@ function WindowManager.Open(id: string)
 				offset = (pairOffsets(service))
 			end
 		end
-		openWindow(openId, offset)
+		openWindow(openId, offset, swap and WindowRules.isNpc(openId))
 		local entry = open[openId]
 		if glide and entry and offset then
 			slide(entry, Vector2.zero, offset)
@@ -500,7 +519,7 @@ local function headerAction(scope: Scope, id: string, own: Window.HeaderAction?)
 	}
 end
 
-openWindow = function(id: string, offset: Vector2?)
+openWindow = function(id: string, offset: Vector2?, still: boolean?)
 	local def = defs[id]
 	local scope = rootScope:innerScope()
 	local z = scope:Value(zCounter)
@@ -537,6 +556,7 @@ openWindow = function(id: string, offset: Vector2?)
 				Surface = UiWindows.surface(id), -- S135/S136: parchment and iron (Data/UiWindows)
 				ZIndex = z,
 				Closing = closing,
+				Still = still,
 				OnClose = close,
 				OnFocus = function()
 					bringToFront(id)

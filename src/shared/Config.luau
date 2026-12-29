@@ -1044,7 +1044,7 @@ local Config = {
 	-- Story cutscenes (S102, Data/Cutscenes + Logic/Cutscenes + CutsceneController; client timing, not balance):
 	-- fades last `fade` s, a chapter title stays `titleSeconds`, a line `lineMin`..`lineMax` s at `lineCharsPerSecond`
 	-- characters per second; a far shot waits at most `streamWait` s for streaming; the controller checks for a queued
-	-- scene every `idlePoll` s; default focus height `lift`, eye distance `dist` and height `height` (studs); the card
+	-- scene every `idlePoll` s and starts one only after `calm` s without a fight; default focus height `lift`, eye distance `dist` and height `height` (studs); the card
 	-- mode (no shot possible) dims the view by `cardDim`.
 	Cutscene = {
 		fade = 0.6,
@@ -1054,6 +1054,7 @@ local Config = {
 		lineMax = 8,
 		streamWait = 2,
 		idlePoll = 0.5,
+		calm = 3,
 		lift = 4,
 		dist = 22,
 		height = 8,
@@ -1323,13 +1324,14 @@ local Config = {
 	},
 	-- S134f: low health warning (Logic/LowHp, Hud/LowHpVignette): on below onPct, off above offPct (hysteresis),
 	-- full strength at fullPct; heartbeat interval from beatSlow to beatFast (s); vignette alpha cap. Not balance.
+	-- Owner 2026-12-29 ("light it up when I am low on HP"; he never noticed the old one): 25 -> 30 %, redder, stronger.
 	LowHp = {
-		onPct = 25,
-		offPct = 28,
-		fullPct = 5,
+		onPct = 30,
+		offPct = 35,
+		fullPct = 14,
 		beatSlow = 1.4,
 		beatFast = 0.7,
-		maxAlpha = 0.55,
+		maxAlpha = 0.75,
 	},
 	-- Boss personal loot (S30, DESIGN §16): a personal Legendary is usable by the winner's class with chance
 	-- `legendaryClassShare`; a personal Mythic is one of the boss's named items with chance `mythicNamedShare`

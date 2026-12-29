@@ -623,9 +623,22 @@ local function onDrop(from: string, to: string)
 	if fromKind == "inv" and toKind == "inv" then
 		invoke("MoveItem", tonumber(fromRest), tonumber(toRest))
 	elseif fromKind == "inv" and toKind == "eq" then
+		-- owner 2026-12-29: anywhere on the character ("eq:*", a slot of another kind) finds the item's own slot
 		local item = ItemController.ItemAt(from)
-		if item and fitsSlot(item, toRest) then
-			ItemController.Equip(tonumber(fromRest) :: number, toRest)
+		local def = item and Items.get(item.id)
+		local character = State.Get({ "character" })
+		if item and def and character then
+			local over = if toRest == "*" then nil else toRest
+			local slot = ItemCompare.dropSlot(item, over, character.equipment or {}, ItemScore.contextFor(character))
+			if slot then
+				if fitsSlot(item, slot) then
+					ItemController.Equip(tonumber(fromRest) :: number, slot)
+				end
+			elseif def.use and def.use.kind == "rod" then
+				ItemController.Equip(tonumber(fromRest) :: number, nil)
+			elseif over then
+				report(false, "equip.error.slot")
+			end
 		end
 	elseif fromKind == "eq" and toKind == "eq" then
 		if EquipFit.group(fromRest) == "ring" and EquipFit.group(toRest) == "ring" then
@@ -883,7 +896,7 @@ function ItemController.Tidy()
 		local npcId = Fusion.peek(NpcController.Current)
 		local done: { [number]: boolean } = {}
 		for _, rarity in { Rarities.COMMON, Rarities.UNIQUE } do
-			local plan = Tidy.sellPlan(inv, rarity)
+			local plan = Tidy.sellPlan(inv, rarity, State.Get({ "character", "level" }))
 			if plan.count > 0 and npcId and not done[plan.count] then
 				done[plan.count] = true
 				local label =
