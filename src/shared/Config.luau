@@ -611,7 +611,8 @@ local Config = {
 	TownDetailPartsPerFrame = 400,
 	-- 2026-12-24: the least a lantern's or a lamp's light (tag "lamp") gives, so it lights the ground under it and not
 	-- only its own glass (Util/BlueprintBuild).
-	LampLight = { range = 24, brightness = 2 },
+	-- 2026-12-29: `night` times that under the open sky: where a few lamps met, stone, wares and people were plain white.
+	LampLight = { range = 24, brightness = 2, night = 0.5 },
 	-- S46: lights of the region's lava (and later of the caves) on at once, nearest to the camera first, per
 	-- "World detail" setting (Controllers/RegionLightController).
 	RegionLights = { low = 4, mid = 8, high = 12 },
