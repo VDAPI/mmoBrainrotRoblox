@@ -1041,6 +1041,11 @@ local function steerStep(moving: boolean)
 	end
 end
 
+-- 2026-12-29: no fight back by itself for `seconds` (a walk away from a fight), as after moving by hand.
+function TargetController.HoldFire(seconds: number)
+	movedAt = math.max(movedAt, os.clock() + seconds - MANUAL_GRACE)
+end
+
 -- Whether the character runs to the selected enemy now.
 function TargetController.IsApproaching(): boolean
 	return approaching

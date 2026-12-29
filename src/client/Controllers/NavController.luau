@@ -502,6 +502,9 @@ function NavController.WalkToNpc(npcId: string): boolean
 	})
 end
 
+local WALK_OFF = 4 -- seconds after "Go" in which hits do not stop the walk (walking away from a fight)
+local walkOffUntil = -math.huge
+
 local function targetKey(target: NavTarget.Target): string
 	return `{target.map}:{math.floor(target.x)}:{math.floor(target.z)}:{target.npc or ""}`
 end
@@ -522,7 +525,10 @@ function NavController.Walk(target: NavTarget.Target): boolean
 	end
 	NavController.Guide(target)
 	-- Leave a fight's approach and auto-attack (like WASD would); the target stays selected.
+	-- 2026-12-29: also under attack: the fight back took the walk over at once, so "Go" did nothing beside a monster.
 	TargetController.Stop()
+	TargetController.HoldFire(WALK_OFF)
+	walkOffUntil = os.clock() + WALK_OFF
 	WalkStall.reset(stall)
 	sidestepUntil = -math.huge
 	NavTarget.Walking:set(true)
@@ -661,6 +667,12 @@ local function compute(from: Vector3, goal: Vector3)
 			if found then
 				raw = found
 				goalSpot = if to == goal then moved else nil
+				-- 2026-12-29: a path "found" to a goal inside a rock ends beside it, too far to count as reached: that
+				-- end is the spot (the walk hopped there until it gave up)
+				local last = found[#found]
+				if to == goal and not moved and last and flat(toVector(last), goal) > NAV.arrive then
+					goalSpot = toVector(last)
+				end
 			end
 			return found ~= nil
 		end
@@ -1431,7 +1443,12 @@ function NavController.Start()
 		local value = Fusion.peek(hp)
 		local hit = type(value) == "number" and lastHp ~= nil and value < lastHp
 		lastHp = if type(value) == "number" then value else nil
-		if hit and (Fusion.peek(NavTarget.Walking) or resumeOn ~= nil) and State.Get({ "death" }) == nil then
+		if
+			hit
+			and os.clock() >= walkOffUntil
+			and (Fusion.peek(NavTarget.Walking) or resumeOn ~= nil)
+			and State.Get({ "death" }) == nil
+		then
 			NavController.StopWalk()
 			Toast.push(Text.now("nav.attacked"), "warning", 3)
 		end
