@@ -364,9 +364,10 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		end
 	end)
 
-	-- owner 2026-12-09: the wood round the board
+	-- owner 2026-12-29 ("as if there were two windows in one"): one inner field from edge to edge of the planks, under
+	-- the title, the message and the buttons, as in Components/Window; the message had a rimmed board over the planks
 	local inset = scope:Computed(function(use): number
-		return if use(compact) then Wood.INSET_COMPACT else Wood.INSET
+		return if use(compact) then WindowFrame.WOOD_COMPACT else WindowFrame.WOOD
 	end)
 	local closeWidth = scope:Computed(function(use): number
 		return if use(compact) then WindowFrame.CLOSE_WIDE else WindowFrame.CLOSE
@@ -491,15 +492,14 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 						else {}) :: any,
 					-- HUD R02: the wooden frame (planks, stiles, brass fittings; the atlas picture once uploaded)
 					Wood.frame(scope, {
-						Header = headerHeight,
-						Bottom = scope:Computed(function(use): number
-							return WindowFrame.FOOTER_GAP + WindowFrame.FOOTER + use(pad)
-						end),
+						Header = inset,
+						Bottom = inset,
 						Inset = inset,
 						Compact = compact,
 						ZIndex = 1,
 						FittingZIndex = 3,
 					}) :: any,
+					Wood.board(scope, { Flat = true, Top = inset, Bottom = inset, Inset = inset, ZIndex = 1 }),
 					-- the title band, the board and the buttons, one under another (the studs stay out of the list)
 					scope:New("Frame")({
 						Name = "Stack",
@@ -569,7 +569,7 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 									}),
 								},
 							}),
-							-- the board the message lies on, sunk into the wood
+							-- the message, on the dialog's one field
 							scope:New("Frame")({
 								Name = "BoardHolder",
 								LayoutOrder = 2,
@@ -587,21 +587,10 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 									}),
 									scope:New("Frame")({
 										Name = "Board",
-										BackgroundColor3 = Theme.Paper.Surface,
-										BorderSizePixel = 0,
+										BackgroundTransparency = 1,
 										Size = UDim2.fromScale(1, 0),
 										AutomaticSize = Enum.AutomaticSize.Y,
-										[Children] = {
-											scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-											scope:New("UIStroke")({
-												ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-												Thickness = Theme.Stroke.Thin,
-												Color = Wood.Tokens.Ink,
-											}),
-											Wood.rim(scope, 1),
-											Wood.boardShadow(scope, 1),
-											body,
-										},
+										[Children] = { body },
 									}),
 								},
 							}),
