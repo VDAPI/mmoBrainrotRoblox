@@ -768,7 +768,8 @@ local function follow(target: NavTarget.Target): NavTarget.Target?
 	return if target.seek then target else nil
 end
 
--- The plan's bends (a path's waypoints: NavPath.reached): whether the character already passed `waypoint` on the way to `nextPoint` (it stands beyond it, nearer the next one).
+-- The plan's bends (a path's waypoints: NavPath.reached): whether the character already passed `waypoint`
+-- on the way to `nextPoint` (it stands beyond it, nearer the next one).
 local function passed(position: Vector3, waypoint: Point, nextPoint: Point?): boolean
 	if not nextPoint then
 		return false
