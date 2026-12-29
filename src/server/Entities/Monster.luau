@@ -13,6 +13,7 @@
 --            turns it back into the fight), then to its own spot and idle. Bosses keep the old return: their
 --            arena centre, full HP and invulnerable on the way. S162e evade (`evading`): the same walk home, but
 --            immune, at full HP, with its damage record cleared, and no aggro by sight for a while once home.
+--            2026-12-29: past the hard leash it goes home immune too (`evading`), but keeps its wounds and its damage record.
 --   dead   : waiting for MonsterService to remove the model
 -- Chasing and going home steer around obstacles (FIX 2026-10-09, Logic/Steer): two short rays (step and hip
 -- height) probe the way ahead; a blocked way takes the first clear angle to one side and keeps that side a while.
@@ -933,6 +934,20 @@ local function evade(self: Monster)
 	end
 end
 
+-- 2026-12-29 (owner: the Wandering Champion stood at the end of its zone and was shot from beyond it): a target past the
+-- hard leash was out of its reach, yet every hit turned the monster back to the edge, so it neither fought nor left. It
+-- now goes all the way home immune, like an evade, but with the HP and the damage record it has: nobody's share of the
+-- fight is lost, and pulling a monster to its edge does not heal it.
+local function breakOff(self: Monster)
+	local target = self.target
+	self.evading = true
+	self.invulnerable = true
+	self:StartReturn()
+	if self.ctx.evaded then
+		self.ctx.evaded(self, target)
+	end
+end
+
 local function finishReturn(self: Monster)
 	self.state = "idle"
 	if self.isBoss then
@@ -1434,11 +1449,12 @@ local function stepIdle(self: Monster, now: number)
 	end
 end
 
--- Leash check (S22). Bosses keep their single arena leash.
-local function leashed(self: Monster, now: number, hasTarget: boolean): boolean
+-- Leash check (S22): whether it goes home, and whether for good (past the hard leash, `breakOff`). Bosses keep their single
+-- arena leash.
+local function leashed(self: Monster, now: number, hasTarget: boolean): (boolean, boolean)
 	local distHome = distanceFlat(self.root.Position, homeOf(self))
 	if self.isBoss then
-		return not hasTarget or distHome > (self.leashRange or Combat.leashRange)
+		return not hasTarget or distHome > (self.leashRange or Combat.leashRange), false
 	end
 	local cfg = Combat :: any
 	if self.leashRange or self.leashHard then
@@ -1451,7 +1467,7 @@ local function leashed(self: Monster, now: number, hasTarget: boolean): boolean
 		sinceHit = sinceHit(self, now),
 		hasTarget = hasTarget,
 	}, cfg)
-	return back
+	return back, back and Leash.breaksOff(distHome, cfg)
 end
 
 -- S134c: extra abilities of a world event commander (Data/MonsterAbilities with the bosses 2.0 fields): tried in list
@@ -1730,7 +1746,11 @@ local function stepChase(self: Monster, now: number)
 		end
 		engage(self, target)
 	end
-	if leashed(self, now, target ~= nil) or not target then
+	local back, forGood = leashed(self, now, target ~= nil)
+	if forGood then
+		breakOff(self)
+		return
+	elseif back or not target then
 		self:StartReturn()
 		return
 	end

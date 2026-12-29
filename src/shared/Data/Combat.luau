@@ -206,7 +206,8 @@ return table.freeze({
 	aiTickRate = 5, -- per second
 	-- S6: sleepRadius (250) became Config.MonsterBudget.wakeRadius / keepRadius (Logic/MonsterBudget)
 	-- Leash (S22, Logic/Leash): past leashRange from the group centre a monster goes home once no player has hit
-	-- its group for leashGrace seconds; past leashMax it always goes home. Going home: no healing, no invulnerability,
+	-- its group for leashGrace seconds; past leashMax it always goes home. Going home: no healing, no invulnerability
+	-- (2026-12-29: from past leashMax it is immune until home, still without healing),
 	-- returnSpeedMultiplier x speed, teleported home after returnTimeout seconds. Back home (idle), it regains
 	-- idleRegenPct % of its max HP per second once idleRegenDelay seconds have passed since the last hit.
 	-- S162m: home at a trot (x1.25 -> x0.7: a calm trot instead of a sprint) and 12 -> 20 s before the teleport, so the
