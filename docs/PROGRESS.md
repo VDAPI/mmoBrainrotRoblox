@@ -58,6 +58,8 @@
 
 ## Niedokończone (kod)
 
+- Uwagi z gry na 974 (2026-12-29): widziane tylko w podglądzie okien i testach, nie w Studio.
+
 - UI-przeglad-2 (2026-12-27): zmiany oglądane tylko w `tools/uiview`, nie w Studio. Poniżej 4 u krytyka zostały: pasek bossa
   i kciuk na telefonie, umiejętności, handel, mapa, znajomi, alchemia (3,8). Rozmowy bez zadania mają na PC dużo pustego miejsca.
 
