@@ -178,11 +178,11 @@ local WorldWays: { Way } = {
 	},
 	{
 		-- S2: Ashen's north side -> Popielne Schody (ash stairs climbing to the snow) -> Frostpeak's south side (Ashen z
-		-- -3076..-1124, Frostpeak z -5244..-3260; lvl 70). Point 1 stands on Ashen's mine road, 2-3 lead to the canyon
+		-- -3076..-1124, Frostpeak z -5244..-3260; lvl 85: 2026-12-29, its road comes out among the 85-100). Point 1 stands on Ashen's mine road, 2-3 lead to the canyon
 		-- through its north rim, 4-12 the four switchbacks (hairpins 4-5, 6-7, 8-9, 10-11), 13-15 the stair down into
 		-- Frostpeak's south canyon, 16 its land by the Ice Watch's road.
 		id = "popielne_schody",
-		minLevel = 70,
+		minLevel = 85,
 		from = "ashen",
 		to = "frostpeak",
 		pts = {
@@ -239,14 +239,14 @@ local WorldWays: { Way } = {
 	},
 	{
 		-- S5: Duskwood's north side -> Szlak Olbrzymów (a narrow high path over giant cairns, past the Schronisko hut on
-		-- the top) -> Frostpeak's Harpy Rocks (lvl 75; PLAN §1 pass 7, §12). Point 1 stands on the Cultist Village road
+		-- the top) -> Frostpeak's Harpy Rocks (PLAN §1 pass 7, §12). 2026-12-29: the main way into the
+		-- Frost Peaks (lvl 70), it comes out in the Ice Wolves' Valley (70-76). Point 1 stands on the Cultist Village road
 		-- (the side road from the Witch Marsh's main road), 2-6 run north past the serpents' pond between the Black
 		-- Tooth and the village, 6-8 a canyon up through Duskwood's north rim, 8-11 a carved stair and a ledge over a
 		-- drop up to the hut (point 11, the top, in the gap between the squares), 12-15 down a canyon through
 		-- Frostpeak's south rim, 16-19 west of the Harpy Tarn to the end of the harpy trail.
 		id = "szlak_olbrzymow",
-		shortcut = true,
-		minLevel = 75,
+		minLevel = 70,
 		from = "duskwood",
 		to = "frostpeak",
 		pts = {
@@ -277,12 +277,12 @@ local WorldWays: { Way } = {
 	},
 	{
 		-- S5 (PLAN §1 pass 2, §12 shortcuts are harder): Ścieżka Przemytników, the smugglers' path from the Meadows' north-west
-		-- corner through the rim to Duskwood's Troll Swamp (lvl 20). Points 1-6 a beaten path off the merchant road
+		-- corner through the rim to Duskwood's Troll Swamp (lvl 32). Points 1-6 a beaten path off the merchant road
 		-- (Meadows local -560, 4) north past the farm to the cliff foot, 7 the mouth (Meadows local -716, -588), 7-18
 		-- the tunnel under the rims of both maps (the smugglers' den at 10-11), 18 the mouth in Duskwood's south cliff
 		-- (local 812, 862), 19-20 the swamp's dry east bank. The rock and its shape: Data/Terrain/Tunnels.
 		id = "sciezka_przemytnikow",
-		minLevel = 20,
+		minLevel = 32, -- 2026-12-29: 20 before; it comes out in the Troll Swamp (32-44)
 		from = "meadows",
 		to = "duskwood",
 		tunnel = true,

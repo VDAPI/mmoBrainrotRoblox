@@ -167,11 +167,15 @@ function QuestLogic.amount(objective: Objective, kind: string, data: { [string]:
 end
 
 -- Owner 2026-12-29 ("I kill forest boars and nothing counts"): the area a kill would have to happen in, when the only
--- thing an open objective refuses is the place; nil when the kill counted for any other one. `open`: the unfinished
--- objectives of everything the character has taken.
+-- thing an open objective refuses is the place; nil when the kill counted for another one that names this monster.
+-- Goals that take any monster neither hush the hint (the week's hunt counts every kill) nor give it. `open`: the
+-- unfinished objectives of everything the character has taken.
 function QuestLogic.wrongArea(open: { Objective }, data: { [string]: any }): string?
 	local area: string? = nil
 	for _, objective in open do
+		if objective.monster == nil then
+			continue
+		end
 		if QuestLogic.amount(objective, "kill", data, 0) > 0 then
 			return nil
 		end

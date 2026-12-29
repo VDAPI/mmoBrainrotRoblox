@@ -12,6 +12,7 @@ local Announcement = require(script.Parent.Parent.UI.Components.Announcement)
 local ArtIcon = require(script.Parent.Parent.UI.Components.ArtIcon)
 local DragDrop = require(script.Parent.Parent.UI.DragDrop)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudCover = require(script.Parent.Parent.UI.HudCover)
 local IconState = require(script.Parent.Parent.UI.IconState)
 local InfoTip = require(script.Parent.Parent.UI.Components.InfoTip)
 local ItemIcon = require(script.Parent.Parent.UI.Components.ItemIcon)
@@ -158,6 +159,7 @@ function UIController.SetHudHidden(hidden: boolean)
 			root.Visible = not hidden
 		end
 	end
+	HudCover.Scene:set(hidden)
 	-- 2026-12-28: no "Talk [E]" over a scene
 	ProximityPromptService.Enabled = not hidden
 end

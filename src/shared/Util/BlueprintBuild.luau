@@ -374,7 +374,8 @@ function BlueprintBuild.build(
 		point.Parent = holder
 		-- W29: every light holder is tagged (an untagged light is "light"), so the light budgets
 		-- (RegionLightController) see all of them
-		holder:SetAttribute("Fx", light.tag or "light")
+		-- (2026-12-29: "lampSoft" = a lamp without the least light above: the small lights at the Hall of Fame's statues)
+		holder:SetAttribute("Fx", if light.tag == "lampSoft" then "lamp" else light.tag or "light")
 		holder:SetAttribute("Build", build.name)
 		CollectionService:AddTag(holder, BlueprintBuild.FX_TAG)
 		holder.Parent = ensureModel()

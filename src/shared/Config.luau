@@ -611,7 +611,8 @@ local Config = {
 	TownDetailPartsPerFrame = 400,
 	-- 2026-12-24: the least a lantern's or a lamp's light (tag "lamp") gives, so it lights the ground under it and not
 	-- only its own glass (Util/BlueprintBuild).
-	LampLight = { range = 24, brightness = 2 },
+	-- 2026-12-29: `night` times that under the open sky: where a few lamps met, stone, wares and people were plain white.
+	LampLight = { range = 24, brightness = 2, night = 0.5 },
 	-- S46: lights of the region's lava (and later of the caves) on at once, nearest to the camera first, per
 	-- "World detail" setting (Controllers/RegionLightController).
 	RegionLights = { low = 4, mid = 8, high = 12 },
@@ -819,7 +820,7 @@ local Config = {
 	Nav = {
 		agentRadius = 2,
 		agentHeight = 5,
-		doorRadius = 1.2, -- the body itself: the second try, for doors narrower than the agent
+		doorRadius = 1, -- the body itself: the second try, for doors narrower than the agent
 		detourRatio = 5, -- a way on foot this many times the straight line (and detourMin studs) longer: try jumps
 		detourMin = 200,
 		waterCost = 20,
@@ -1584,8 +1585,8 @@ local Config = {
 	-- last member died.
 	Tunnels = table.freeze({
 		sciezka_przemytnikow = table.freeze({
-			level = { 22, 26 },
-			eliteLevel = { 25, 27 },
+			level = { 33, 36 }, -- 2026-12-29: 22-26 while the way opened at 20; its far end is the Troll Swamp (32-44)
+			eliteLevel = { 35, 36 },
 			size = 4,
 			respawn = { 60, 60 },
 			eliteRespawn = { 120, 120 },

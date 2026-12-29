@@ -329,12 +329,9 @@ local data: Types.MapAreas = {
 		{ x = 854, z = 858, r = 34 },
 		{ x = -744, z = 816, r = 16 },
 	},
-	-- 2026-12-25: beside the two roads where the next ground stands more than 8 levels higher: the tarn trail (wolves and
-	-- leopards to elementals and mammoths), the Bone Trail (the tundra to the wyrms)
+	-- 2026-12-25: beside the road where the next ground stands more than 8 levels higher: the Bone Trail (the tundra to
+	-- the wyrms); 2026-12-29: the tarn trail lies wholly in the valley now
 	peace = {
-		{ x = -560, z = 340, r = 60 },
-		{ x = -555, z = 400, r = 60 },
-		{ x = -550, z = 470, r = 60 },
 		{ x = 370, z = -548, r = 60 },
 		{ x = 420, z = -540, r = 60 },
 		{ x = 480, z = -531, r = 60 },
@@ -357,9 +354,11 @@ local data: Types.MapAreas = {
 			lv = { 70, 76 },
 			kinds = { "iceWolf", "snowLeopard" },
 			-- the whole west by the pass from the Duskwood, up to the Step and the benches' foot
-			rect = { -992, -992, -300, 400 },
+			-- 2026-12-29 (owner: the ranges oddly spread): and down to the way in from the Duskwood (Szlak Olbrzymów, the main
+			-- way since), where the lake's 82-92 stood
+			rect = { -992, -992, -300, 992 },
 			inward = true,
-			groups = 16,
+			groups = 23,
 			roll = 2, -- (2026-12-25: none on the free edge's foot)
 			arrive = { x = -682, z = 7 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.trapperCamp.x, z = SITES.trapperCamp.z },
@@ -385,12 +384,12 @@ local data: Types.MapAreas = {
 			nameKey = "area.frostpeak_lake",
 			lv = { 82, 92 },
 			kinds = { "iceElemental", "iceMammoth" },
-			-- the whole south: the lake's shores, the tarn and the spires the harpies left
-			rect = { -992, 400, 420, 992 },
+			-- the south: the lake's shores
+			rect = { -300, 400, 420, 992 },
 			inward = true,
-			groups = 13,
+			groups = 7,
 			profile = "loot", -- S33: things frozen in the ice
-			arrive = { x = -554, z = 416 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 405, z = 465 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.frozenBoat.x, z = SITES.frozenBoat.z },
 			decor = "icelake",
 		},

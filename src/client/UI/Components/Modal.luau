@@ -213,9 +213,6 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		return UDim.new(0, use(pad))
 	end)
 
-	local buttonsEdge = scope:Computed(function(use): UDim
-		return UDim.new(0, (WindowFrame.FOOTER_GAP + use(pad)) / 2)
-	end)
 	local body: ScrollingFrame
 	body = scope:New("ScrollingFrame")({
 		Name = "Body",
@@ -357,6 +354,15 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 				else nil,
 		},
 	}) :: ScrollingFrame
+	-- a body as high as its text must not show the bar over a sliver of a pixel
+	local function showBar()
+		local over = body.AbsoluteCanvasSize.Y - body.AbsoluteWindowSize.Y
+		body.ScrollBarImageTransparency = if over > 1 then 0 else 1
+	end
+	showBar()
+	body:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(showBar)
+	body:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(showBar)
+
 	-- an error shows at the end of a body that scrolls: scroll to it
 	scope:Observer(errorText):onChange(function()
 		if Fusion.peek(errorText) ~= nil then
@@ -364,9 +370,10 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 		end
 	end)
 
-	-- owner 2026-12-09: the wood round the board
+	-- owner 2026-12-29 ("as if there were two windows in one"): one inner field from edge to edge of the planks, under
+	-- the title, the message and the buttons, as in Components/Window; the message had a rimmed board over the planks
 	local inset = scope:Computed(function(use): number
-		return if use(compact) then Wood.INSET_COMPACT else Wood.INSET
+		return if use(compact) then WindowFrame.WOOD_COMPACT else WindowFrame.WOOD
 	end)
 	local closeWidth = scope:Computed(function(use): number
 		return if use(compact) then WindowFrame.CLOSE_WIDE else WindowFrame.CLOSE
@@ -491,15 +498,14 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 						else {}) :: any,
 					-- HUD R02: the wooden frame (planks, stiles, brass fittings; the atlas picture once uploaded)
 					Wood.frame(scope, {
-						Header = headerHeight,
-						Bottom = scope:Computed(function(use): number
-							return WindowFrame.FOOTER_GAP + WindowFrame.FOOTER + use(pad)
-						end),
+						Header = inset,
+						Bottom = inset,
 						Inset = inset,
 						Compact = compact,
 						ZIndex = 1,
 						FittingZIndex = 3,
 					}) :: any,
+					Wood.board(scope, { Flat = true, Top = inset, Bottom = inset, Inset = inset, ZIndex = 1 }),
 					-- the title band, the board and the buttons, one under another (the studs stay out of the list)
 					scope:New("Frame")({
 						Name = "Stack",
@@ -569,7 +575,7 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 									}),
 								},
 							}),
-							-- the board the message lies on, sunk into the wood
+							-- the message, on the dialog's one field
 							scope:New("Frame")({
 								Name = "BoardHolder",
 								LayoutOrder = 2,
@@ -587,21 +593,10 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 									}),
 									scope:New("Frame")({
 										Name = "Board",
-										BackgroundColor3 = Theme.Paper.Surface,
-										BorderSizePixel = 0,
+										BackgroundTransparency = 1,
 										Size = UDim2.fromScale(1, 0),
 										AutomaticSize = Enum.AutomaticSize.Y,
-										[Children] = {
-											scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-											scope:New("UIStroke")({
-												ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-												Thickness = Theme.Stroke.Thin,
-												Color = Wood.Tokens.Ink,
-											}),
-											Wood.rim(scope, 1),
-											Wood.boardShadow(scope, 1),
-											body,
-										},
+										[Children] = { body },
 									}),
 								},
 							}),
@@ -614,11 +609,10 @@ local function Modal(scope: Fusion.Scope<typeof(Fusion)>, props: Props): Instanc
 									return UDim2.new(1, 0, 0, WindowFrame.FOOTER_GAP + WindowFrame.FOOTER + use(pad))
 								end),
 								[Children] = {
-									-- owner 2026-12-09 (a window's footer hung low on its frame): the buttons in the
-									-- middle of the band, as much wood over them as under them
+									-- as in a window: FOOTER_GAP under the message and clear of the frame's plank
 									scope:New("UIPadding")({
-										PaddingTop = buttonsEdge,
-										PaddingBottom = buttonsEdge,
+										PaddingTop = UDim.new(0, WindowFrame.FOOTER_GAP),
+										PaddingBottom = padding,
 										PaddingLeft = padding,
 										PaddingRight = padding,
 									}),

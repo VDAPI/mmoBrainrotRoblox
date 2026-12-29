@@ -70,6 +70,11 @@ function DayCycle.duskClock(clock: number, night: number, from: number, to: numb
 	return from + (to - from) * (clock - DayCycle.DAWN) / DAY_HOURS
 end
 
+-- Whether the lamps and the windows are lit: from the sunset to dawn.
+function DayCycle.lampsLit(clock: number): boolean
+	return clock < DayCycle.DAWN or clock >= DayCycle.SUNSET
+end
+
 function DayCycle.isNight(clock: number): boolean
 	return clock < DayCycle.DAWN or clock >= DayCycle.DUSK
 end
@@ -79,12 +84,15 @@ local function smooth(t: number): number
 	return t * t * (3 - 2 * t)
 end
 
--- How dark it is: 0 in full day, 1 in full night, blending over 1.5 h around dusk (18:15-19:45) and dawn
+-- How dark it is: 0 in full day, 1 in full night, blending over 1.5 h around the sunset (17:00-18:30) and dawn
 -- (5:15-6:45). Drives the lighting blend between a map's day and night presets.
+-- 2026-12-29: round Roblox's sunset (its sun is gone by 18:00), not round DUSK: the city stood nearly black from 17:40
+-- to 18:50, with the day's grading and the lamps still off.
+DayCycle.SUNSET = 17.75
 function DayCycle.nightness(clock: number): number
 	local c = clock % 24
 	if c >= 12 then
-		return smooth((c - (DayCycle.DUSK - 0.75)) / 1.5)
+		return smooth((c - (DayCycle.SUNSET - 0.75)) / 1.5)
 	end
 	return smooth(((DayCycle.DAWN + 0.75) - c) / 1.5)
 end

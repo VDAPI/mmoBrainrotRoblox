@@ -443,7 +443,7 @@ local function questBoard(city: any, ground: Ground): Build
 	bp:box(0.2, 0.2, 1.6, 3.4, 6.8, -0.9, o(Palette.metal[1]))
 	bp:box(0.7, 0.9, 0.7, 3.4, 6, -1.6, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
 	bp:endKit()
-	bp:light(3.4, 6, -1.6, "#FFB860", 14, 0.7, "lamp")
+	bp:light(3.4, 6, -1.6, "#FFB860", 14, 0.7, "lampSoft")
 	return { name = "QuestBoard", bp = bp, at = { x = s.x, y = y0, z = s.z, rot = s.facing }, tag = "questboard" }
 end
 
@@ -501,7 +501,7 @@ local function fameHall(ground: Ground, spec: FameSpec): Build
 	for _, x in { -6.8, 6.8 } do
 		bp:box(0.2, 0.2, 1.6, x, 7.4, -0.9, o(Palette.metal[1]))
 		bp:box(0.7, 0.9, 0.7, x, 6.6, -1.6, { c = "#FFD08A", m = "Neon", lod = "detail", t = 0.2, tag = "lamp" })
-		bp:light(x, 6.6, -1.6, "#FFB860", 14, 0.7, "lamp")
+		bp:light(x, 6.6, -1.6, "#FFB860", 14, 0.7, "lampSoft")
 	end
 	-- the dais and the banners (the Champions' Square): one stone floor for the whole hall, a gilt edge at the front
 	local dais = spec.dais
@@ -546,7 +546,7 @@ local function fameHall(ground: Ground, spec: FameSpec): Build
 		-- S156: gilded trims on the steps and the cornice, and a warm light at the foot for the night
 		bp:box(4.5, 0.12, 4.5, 0, 0.52, 0, o(GILT, "fine", { col = false }))
 		bp:box(2.9, 0.16, 2.9, 0, 3.32, 0, o(GILT, "fine", { col = false }))
-		bp:light(0, 1.2, -3.2, "#FFD7A0", 11, 0.8, "lamp")
+		bp:light(0, 1.2, -3.2, "#FFD7A0", 11, 0.8, "lampSoft")
 		bp:pop()
 	end
 	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
@@ -626,10 +626,10 @@ local function pavilion(ground: Ground, spec: FameSpec): Build
 			at[2] - 1.46,
 			o(BRONZE, "shell", { tag = spec.plinthTag, col = false, q = false, jitter = 0 })
 		)
-		bp:light(at[1], 1.2, at[2] - 3.2, "#FFD7A0", 11, 0.8, "lamp")
+		bp:light(at[1], 1.2, at[2] - 3.2, "#FFD7A0", 11, 0.8, "lampSoft")
 	end
 	for _, x in { -7.45, 7.45 } do
-		bp:light(x, 6.3, -4.6, "#FFB860", 14, 0.7, "lamp")
+		bp:light(x, 6.3, -4.6, "#FFB860", 14, 0.7, "lampSoft")
 	end
 	return { name = spec.name, bp = bp, at = { x = b.x, y = y0, z = b.z, rot = b.facing }, tag = spec.tag }
 end

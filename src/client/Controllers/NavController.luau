@@ -67,6 +67,7 @@ local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudCover = require(script.Parent.Parent.UI.HudCover)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
@@ -339,6 +340,10 @@ end
 
 local function placeMarkers(rootPosition: Vector3)
 	ensurePool()
+	if Fusion.peek(HudCover.Scene) then
+		hideMarkers() -- 2026-12-29: no trail in a story scene's picture
+		return
+	end
 	local progress = NavPath.progress(points, toPoint(rootPosition), segment)
 	local shown = points
 	if #roadTail > 0 and not partial then
@@ -502,6 +507,9 @@ function NavController.WalkToNpc(npcId: string): boolean
 	})
 end
 
+local WALK_OFF = 4 -- seconds after "Go" in which hits do not stop the walk (walking away from a fight)
+local walkOffUntil = -math.huge
+
 local function targetKey(target: NavTarget.Target): string
 	return `{target.map}:{math.floor(target.x)}:{math.floor(target.z)}:{target.npc or ""}`
 end
@@ -522,7 +530,10 @@ function NavController.Walk(target: NavTarget.Target): boolean
 	end
 	NavController.Guide(target)
 	-- Leave a fight's approach and auto-attack (like WASD would); the target stays selected.
+	-- 2026-12-29: also under attack: the fight back took the walk over at once, so "Go" did nothing beside a monster.
 	TargetController.Stop()
+	TargetController.HoldFire(WALK_OFF)
+	walkOffUntil = os.clock() + WALK_OFF
 	WalkStall.reset(stall)
 	sidestepUntil = -math.huge
 	NavTarget.Walking:set(true)
@@ -661,6 +672,12 @@ local function compute(from: Vector3, goal: Vector3)
 			if found then
 				raw = found
 				goalSpot = if to == goal then moved else nil
+				-- 2026-12-29: a path "found" to a goal inside a rock ends beside it, too far to count as reached: that
+				-- end is the spot (the walk hopped there until it gave up)
+				local last = found[#found]
+				if to == goal and not moved and last and flat(toVector(last), goal) > NAV.arrive then
+					goalSpot = toVector(last)
+				end
 			end
 			return found ~= nil
 		end
@@ -768,7 +785,8 @@ local function follow(target: NavTarget.Target): NavTarget.Target?
 	return if target.seek then target else nil
 end
 
--- Whether the character already passed `waypoint` on the way to `nextPoint` (it stands beyond it, nearer the next one).
+-- The plan's bends (a path's waypoints: NavPath.reached): whether the character already passed `waypoint`
+-- on the way to `nextPoint` (it stands beyond it, nearer the next one).
 local function passed(position: Vector3, waypoint: Point, nextPoint: Point?): boolean
 	if not nextPoint then
 		return false
@@ -841,14 +859,8 @@ local function walkStep(r: BasePart, h: Humanoid, goal: Vector3)
 	end
 	walkIndex = math.max(walkIndex, segment + 1)
 	local waypoint = points[walkIndex]
-	while
-		waypoint
-		and walkIndex < #points
-		and (
-			flat(r.Position, toVector(waypoint)) < NAV.waypointReach
-			or passed(r.Position, waypoint, points[walkIndex + 1])
-		)
-	do
+	local feet = { x = r.Position.X, y = r.Position.Y - r.Size.Y / 2 - h.HipHeight, z = r.Position.Z }
+	while waypoint and walkIndex < #points and NavPath.reached(points, walkIndex, feet, NAV.waypointReach) do
 		walkIndex += 1
 		waypoint = points[walkIndex]
 	end
@@ -1403,6 +1415,14 @@ function NavController.Start()
 	TargetController.OnGroundClick(function()
 		NavController.StopWalk()
 	end)
+	scope:Observer(HudCover.Scene):onChange(function()
+		if Fusion.peek(HudCover.Scene) then
+			hideMarkers()
+			NavController.StopWalk() -- the character walked on out of the scene's picture
+		else
+			markersDirty = true
+		end
+	end)
 	-- Picking an attack target ends the walk.
 	scope:Observer(TargetController.Target):onChange(function()
 		if Fusion.peek(TargetController.Target) ~= nil then
@@ -1436,7 +1456,12 @@ function NavController.Start()
 		local value = Fusion.peek(hp)
 		local hit = type(value) == "number" and lastHp ~= nil and value < lastHp
 		lastHp = if type(value) == "number" then value else nil
-		if hit and (Fusion.peek(NavTarget.Walking) or resumeOn ~= nil) and State.Get({ "death" }) == nil then
+		if
+			hit
+			and os.clock() >= walkOffUntil
+			and (Fusion.peek(NavTarget.Walking) or resumeOn ~= nil)
+			and State.Get({ "death" }) == nil
+		then
 			NavController.StopWalk()
 			Toast.push(Text.now("nav.attacked"), "warning", 3)
 		end

@@ -95,6 +95,14 @@ T.describe("CameraClear", function()
 		T.expect(CameraClear.reach(0.6, 0.3, 1.5)).toBe(0.6)
 	end)
 
+	T.it("keeps the camera's body out of a wall it only brushes", function()
+		T.expect(CameraClear.bodyReach(12.5, nil)).toBe(12.5)
+		T.expect(CameraClear.bodyReach(12.5, 10.9)).toBe(10.9)
+		-- a post beside the middle of the line does not pull it in
+		T.expect(CameraClear.bodyReach(12.5, 4)).toBe(12.5)
+		T.expect(CameraClear.bodyReach(6, 8)).toBe(6)
+	end)
+
 	T.it("snaps in at once and eases back out", function()
 		local wanted = 12.5
 		-- a wall comes in: held at once

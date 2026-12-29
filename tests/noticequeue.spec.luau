@@ -605,6 +605,24 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 		T.expect(NoticeQueue.find(q2, duel.id)).toBeNil()
 	end)
 
+	T.it("2026-12-29: a story scene sends the quiet messages away and they come back with their time", function()
+		local q = NoticeQueue.new("pc")
+		local card = NoticeQueue.push(q, 0, { class = "unlock", text = "arena" }) :: Entry
+		NoticeQueue.update(q, 0.1)
+		T.expect(card.shown).toBe(true)
+		run(q, 1, 60, 1, { scene = true, paused = true })
+		T.expect(card.shown).toBe(false)
+		local q2 = NoticeQueue.new("pc")
+		local gift = NoticeQueue.push(q2, 0, { class = "welcome", text = "gift" }) :: Entry
+		NoticeQueue.update(q2, 0.1, { scene = true, paused = true })
+		T.expect(gift.shown).toBe(false)
+		NoticeQueue.update(q2, 0.2)
+		T.expect(gift.shown).toBe(true)
+		NoticeQueue.update(q, 61)
+		T.expect(NoticeQueue.find(q, card.id) ~= nil).toBe(true)
+		T.expect(card.shown).toBe(true)
+	end)
+
 	T.it("keeps one entry per place in the order of the ladder", function()
 		local q = NoticeQueue.new("pc")
 		local list = {
@@ -1065,7 +1083,7 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 			.toBe(true)
 		local notify = fs.readFile("src/client/UI/Notify.luau")
 		T.expect(string.find(notify, "for _, r in Fusion.peek(HudCover.Death) do", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(notify, "paused = Fusion.peek(HudCover.Dead),", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(notify, "paused = Fusion.peek(HudCover.Dead) or", 1, true) ~= nil).toBe(true)
 	end)
 
 	T.it("puts a message over a window where it fits there, else under its title bar", function()

@@ -66,6 +66,7 @@ local MonsterBox = require(script.Parent.Parent.Util.MonsterBox)
 local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
 local NavTarget = require(script.Parent.Parent.UI.NavTarget)
 local PathAgent = require(script.Parent.Parent.Util.PathAgent)
+local MoveControls = require(script.Parent.Parent.Util.MoveControls)
 local Net = require(ReplicatedStorage.Shared.Net)
 local PartyState = require(ReplicatedStorage.Shared.Logic.PartyState)
 local PvpRules = require(ReplicatedStorage.Shared.Logic.PvpRules)
@@ -116,7 +117,6 @@ local resumeFor: Model? = nil -- walka-A: the target whose attack stopped becaus
 local cycleList: { Model } = {} -- walka-A: the Tab order (Logic/TargetCycle)
 local cycleAt = -math.huge
 local visibleSeen: { [Model]: { at: number, ok: boolean } } = setmetatable({}, { __mode = "k" }) :: any
-local controls: any = nil
 local retaliating = false -- S134d: fighting back in place (no approach), also for the next attacker
 local serverDriven = false -- S134d: Auto Hunt picks the targets on the server
 local onManual: (() -> ())? = nil -- S134d: called when the player takes over during Auto Hunt
@@ -1001,32 +1001,9 @@ local function overInterface(screenPosition: Vector2): boolean
 	return false
 end
 
-local function moveInput(): Vector3
-	if controls == nil then
-		-- not there yet on a slow start: asked again on the next call (a miss kept for good left every walk unstoppable)
-		local scripts = player:FindFirstChild("PlayerScripts")
-		local playerModule = scripts and scripts:FindFirstChild("PlayerModule")
-		if playerModule then
-			local ok, module = pcall(function()
-				return (require :: any)(playerModule):GetControls()
-			end)
-			controls = if ok and module then module else nil
-		end
-	end
-	if controls then
-		local ok, vector = pcall(function()
-			return controls:GetMoveVector()
-		end)
-		if ok and typeof(vector) == "Vector3" then
-			return vector
-		end
-	end
-	return Vector3.zero
-end
-
 -- Movement input of the player (WASD / joystick), also read by the guide's walk (S25).
 function TargetController.MoveInput(): Vector3
-	return moveInput()
+	return MoveControls.vector()
 end
 
 -- Owner 2026-12-07: cancels the character's MoveTo (the end of the guide's walk or of the run to a target). While the
@@ -1062,6 +1039,11 @@ local function steerStep(moving: boolean)
 	if released and walkPending then
 		humanoid:MoveTo(root.Position)
 	end
+end
+
+-- 2026-12-29: no fight back by itself for `seconds` (a walk away from a fight), as after moving by hand.
+function TargetController.HoldFire(seconds: number)
+	movedAt = math.max(movedAt, os.clock() + seconds - MANUAL_GRACE)
 end
 
 -- Whether the character runs to the selected enemy now.
@@ -1133,7 +1115,10 @@ local function retaliateStep()
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	if os.clock() - movedAt <= MANUAL_GRACE or not GroundWalk.mayPick(groundWalk, moveInput().Magnitude > 0.1) then
+	if
+		os.clock() - movedAt <= MANUAL_GRACE
+		or not GroundWalk.mayPick(groundWalk, MoveControls.vector().Magnitude > 0.1)
+	then
 		return
 	end
 	local found = nearestAttacker(RETALIATE_RANGE)
@@ -1492,7 +1477,7 @@ function TargetController.Start()
 	local hoverElapsed = 0
 	RunService.RenderStepped:Connect(function(dt)
 		-- Manual movement takes over: stop walking to the target and stop the server auto-attack.
-		local moving = moveInput().Magnitude > 0.1
+		local moving = MoveControls.vector().Magnitude > 0.1
 		steerStep(moving)
 		if moving then
 			movedAt = os.clock()

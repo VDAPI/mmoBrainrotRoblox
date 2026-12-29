@@ -32,6 +32,9 @@ local data: Types.RegionPacks = {
 			{ kinds = { "iceWolf", "snowLeopard" }, size = { 4, 6 }, reach = 90, points = 4 },
 			{ kinds = { "iceWolf" }, size = { 5, 7 }, reach = 110, points = 5 }, -- 2026-12-25: the larger ground's
 			{ kinds = { "snowLeopard" }, size = { 4, 5 }, reach = 90, points = 4 },
+			-- 2026-12-29: round the tarn, down to the way in from the Duskwood
+			{ kinds = { "iceWolf" }, size = { 5, 7 }, reach = 110, points = 5 },
+			{ kinds = { "snowLeopard", "iceWolf" }, size = { 4, 6 }, reach = 90, points = 4 },
 		},
 		frostpeak_slopes = {
 			{ kinds = { "yeti" }, size = { 5, 7 }, reach = 50, points = 3 },
@@ -60,8 +63,6 @@ local data: Types.RegionPacks = {
 			{ kinds = { "iceElemental" }, size = { 4, 6 }, reach = 70, points = 4 },
 			{ kinds = { "iceMammoth" }, size = { 4, 6 }, reach = 120, points = 4 },
 			{ kinds = { "iceElemental", "iceMammoth" }, size = { 4, 5 }, reach = 60, points = 3 },
-			{ kinds = { "iceElemental" }, size = { 4, 6 }, reach = 70, points = 4 }, -- 2026-12-25
-			{ kinds = { "iceMammoth" }, size = { 4, 6 }, reach = 120, points = 4 }, -- 2026-12-25: the larger ground's
 		},
 		-- 2026-12-25: with the dragon temple's processions
 		frostpeak_icewatch = {

@@ -272,7 +272,7 @@ MapLooks.paintedSkies = {
 	}, -- folder szczyty: Frostpeak 07:36, cold clear morning
 } :: { [string]: PaintedSky }
 
--- The night of the cycle for `paintedNight`: from 18.5 to 6.5 (the lamps' hours, the sky swaps in the twilight).
+-- The night of the cycle for `paintedNight`: from 18 to 6.5 (the lamps' hours, the sky swaps in the twilight).
 -- The grading's contrast and brightness of a look at `t` of the night (0 day .. 1 night).
 function MapLooks.grade(look: Look, t: number): (number, number)
 	local g = look.nightGrade
@@ -282,7 +282,7 @@ function MapLooks.grade(look: Look, t: number): (number, number)
 	return look.contrast + (g.contrast - look.contrast) * t, look.brightness + (g.brightness - look.brightness) * t
 end
 
-MapLooks.NIGHT = { from = 18.5, to = 6.5 }
+MapLooks.NIGHT = { from = 18, to = 6.5 }
 
 local function uploaded(sky: PaintedSky?): boolean
 	if not sky then

@@ -189,6 +189,20 @@ local REAIM_DIST = 40 -- studs the target moves before the trail is laid again (
 -- the led contract that was unfinished at the last look (its finish passes the lead on)
 local openLead: string? = nil
 
+-- The led quest's name (the walk's bar and "you are there" said just "Quests" for every place).
+local function ledTitle(): string?
+	local quests = State.Get({ "character", "quests" })
+	local focus = Fusion.peek(QuestTrack.Focus)
+	if focus and focus.kind == "contract" then
+		local map = State.Get({ "character", "location", "map" })
+		local led = QuestText.contractLed(Contracts.stateOf(quests), focus.id, map)
+		return if led then QuestText.contractTitle(Text.now, led.contract) else nil
+	end
+	local main = if type(quests) == "table" then quests.main else nil
+	local id = if focus then focus.id elseif type(main) == "table" then main.id else nil
+	return if type(id) == "string" then Text.now(`quest.{id}.title`) else nil
+end
+
 local function navTargetOf(target: QuestText.Target): NavTarget.Target
 	local npc = if target.npc then Npcs.get(target.npc) else nil
 	return {
@@ -198,6 +212,7 @@ local function navTargetOf(target: QuestText.Target): NavTarget.Target
 		npc = target.npc,
 		kind = if npc then "npc" else nil,
 		id = target.npc,
+		label = if npc then nil else ledTitle(),
 		labelKey = if npc then npc.nameKey else "quest.tracker",
 	}
 end

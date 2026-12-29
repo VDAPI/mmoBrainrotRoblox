@@ -29,6 +29,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 
 local Areas = require(Shared.Data.Areas)
+local CameraClear = require(Shared.Logic.CameraClear)
 local CaveTerrain = require(Shared.Logic.CaveTerrain)
 local Config = require(Shared.Config)
 local CutsceneData = require(Shared.Data.Cutscenes)
@@ -117,11 +118,16 @@ local function watchFight()
 	end
 end
 
+-- Whether the player has not fought for Config.Cutscene.calm seconds; also for the scenes of IntroController.
+function CutsceneController.IsCalm(): boolean
+	return Cutscenes.calm(os.clock(), lastFight)
+end
+
 local function idle(): boolean
 	if State.Get({ "session", "phase" }) ~= "playing" or State.Get({ "death" }) ~= nil then
 		return false
 	end
-	if not root() or not Cutscenes.calm(os.clock(), lastFight) then
+	if not root() or not CutsceneController.IsCalm() then
 		return false
 	end
 	if WorldController.IsLoading() or DungeonController.RewardVisible() then
@@ -297,6 +303,52 @@ local function cameraAt(shot: Shot, focus: Vector3, facing: number?, t: number):
 	end
 	local eye, look = Cutscenes.frame(shot, { x = focus.X, y = focus.Y, z = focus.Z }, facing, t)
 	return CFrame.lookAt(vec(eye), vec(look))
+end
+
+-- 2026-12-29: a "self" shot stands wherever the player does, so its eye could be inside a rock or under the ground
+-- (Grimrok's last words). The turn round the player with the freest view is taken, and what still covers the player
+-- pulls the eye in front of it. The other shots are placed by hand.
+local SELF_TURNS = 8
+local SELF_SAMPLES = { 0, 0.5, 1 }
+
+local function mapRay(mapId: string?): RaycastParams
+	local world = Workspace:FindFirstChild("World")
+	local map = if world and mapId then world:FindFirstChild(mapId) else nil
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = if map then { Workspace.Terrain, map } else { Workspace.Terrain }
+	params.IgnoreWater = true
+	params.RespectCanCollide = true
+	return params
+end
+
+-- Free studs from the look point to the eye of `frame`, and the studs it wants.
+local function freeSight(frame: CFrame, focus: Vector3, params: RaycastParams): (number, number)
+	local offset = frame.Position - focus
+	local wanted = offset.Magnitude
+	if wanted < 1 then
+		return wanted, wanted
+	end
+	local hit = Workspace:Spherecast(focus, CameraClear.BODY, offset, params)
+	return if hit then math.max(hit.Distance, CameraClear.MIN_REACH) else wanted, wanted
+end
+
+local function clearFacing(shot: Shot, focus: Vector3, facing: number, params: RaycastParams): number
+	local best, bestFree = facing, -1
+	for _, yaw in CameraClear.yaws(facing, SELF_TURNS) do
+		local free = math.huge
+		for _, t in SELF_SAMPLES do
+			local reach, wanted = freeSight(cameraAt(shot, focus, yaw, t), focus, params)
+			free = math.min(free, reach / wanted)
+		end
+		if free > bestFree + 0.01 then
+			best, bestFree = yaw, free
+		end
+		if free >= 1 then
+			break
+		end
+	end
+	return best
 end
 
 -- Steps: the chapter title first ("chapter"), the lines, an end title ("scene" with a title).
@@ -614,9 +666,22 @@ local function play(scene: Scene, replay: boolean)
 					finish("lost")
 				end,
 			})
-			camera.CFrame = cameraAt(shot, finalFocus, facing, 0)
+			local sight = if shot.kind == "self" then mapRay(shotMap) else nil
+			local yaw = if sight then clearFacing(shot, finalFocus, facing or 0, sight) else facing
+			local reach: number? = nil
+			local function frameAt(t: number, dt: number): CFrame
+				local frame = cameraAt(shot, finalFocus, yaw, t)
+				if not sight then
+					return frame
+				end
+				local allowed, wanted = freeSight(frame, finalFocus, sight)
+				reach = CameraClear.ease(reach, allowed, wanted, dt)
+				local at = finalFocus + (frame.Position - finalFocus) * ((reach or wanted) / math.max(wanted, 0.01))
+				return frame.Rotation + at
+			end
+			camera.CFrame = frameAt(0, 0)
 			local writer: RBXScriptConnection? = nil
-			writer = RunService.RenderStepped:Connect(function()
+			writer = RunService.RenderStepped:Connect(function(dt: number)
 				if finished then
 					if writer then
 						writer:Disconnect()
@@ -627,7 +692,7 @@ local function play(scene: Scene, replay: boolean)
 				if cam and CameraController.Holder() == LEASE then
 					local t = (os.clock() - started) / math.max(total, 0.1)
 					cam.CameraType = Enum.CameraType.Scriptable
-					cam.CFrame = cameraAt(shot, finalFocus, facing, t)
+					cam.CFrame = frameAt(t, dt)
 				end
 			end)
 			table.insert(connections, writer :: RBXScriptConnection)

@@ -49,10 +49,10 @@ export type Tunnel = {
 }
 
 local T: { [string]: Tunnel } = {
-	-- Ścieżka Przemytników (lvl 20): the smugglers' path from the Meadows' north-west corner (mouth at Meadows local
+	-- Ścieżka Przemytników (lvl 32): the smugglers' path from the Meadows' north-west corner (mouth at Meadows local
 	-- -716, -588, the cliff foot past the farm) under both rims to Duskwood's Troll Swamp (local 812, 862). Half-way
 	-- the smugglers' den: hammocks, contraband, the stash and a hidden dock on a black pool; the gang is long gone,
-	-- werewolves and the drowned smugglers' wraiths hold it. Tripwires with deadfalls guard the passage.
+	-- ghouls and the bog's serpents hold it (2026-12-29: werewolves and wraiths while the way opened at 20). Tripwires with deadfalls guard the passage.
 	sciezka_przemytnikow = {
 		way = "sciezka_przemytnikow",
 		enter = 7,
@@ -74,13 +74,13 @@ local T: { [string]: Tunnel } = {
 		},
 		dock = { hall = 11, off = 31, along = 5, r = 22, depth = 5 },
 		groups = {
-			{ s = 96, side = 3, kinds = { "werewolf", "werewolf", "blackBear" }, map = "meadows" },
-			{ s = 196, side = -3, kinds = { "forestWraith" }, map = "meadows" },
-			{ s = 255, side = 6, kinds = { "werewolf" }, elite = true, radius = 4, map = "meadows" },
-			{ s = 262, side = -8, kinds = { "forestWraith", "werewolf" }, radius = 10, map = "meadows" },
-			{ s = 420, side = 2, kinds = { "werewolf", "forestWraith" }, map = "meadows" },
-			{ s = 545, side = -2, kinds = { "blackBear", "werewolf" }, map = "duskwood" },
-			{ s = 640, side = 3, kinds = { "forestWraith" }, elite = true, radius = 4, map = "duskwood" },
+			{ s = 96, side = 3, kinds = { "ghoul", "ghoul", "bogSerpent" }, map = "meadows" },
+			{ s = 196, side = -3, kinds = { "bogSerpent" }, map = "meadows" },
+			{ s = 255, side = 6, kinds = { "ghoul" }, elite = true, radius = 4, map = "meadows" },
+			{ s = 262, side = -8, kinds = { "bogSerpent", "ghoul" }, radius = 10, map = "meadows" },
+			{ s = 420, side = 2, kinds = { "ghoul", "bogSerpent" }, map = "meadows" },
+			{ s = 545, side = -2, kinds = { "bogSerpent", "ghoul" }, map = "duskwood" },
+			{ s = 640, side = 3, kinds = { "bogSerpent" }, elite = true, radius = 4, map = "duskwood" },
 		},
 		traps = {
 			{ s = 150, side = 0, r = 6, kind = "deadfall" },

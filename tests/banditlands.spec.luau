@@ -376,8 +376,8 @@ describe("Mokre Łęgi", function()
 	local S = data.sites.oldWillows
 	local gen = assert(LandGen.get("banditlands"))
 
-	it("fills the west of the land up to the canyon's ground, level 6-10, toads, boars and lynxes", function()
-		expect({ area.id, area.lv }).toEqual({ "meadows_wetmeads", { 6, 10 } })
+	it("fills the west of the land up to the canyon's ground, level 9-13, toads, boars and lynxes", function()
+		expect({ area.id, area.lv }).toEqual({ "meadows_wetmeads", { 9, 13 } })
 		expect(area.kinds).toEqual({ "swampToad", "boar", "lynx" })
 		expect(area.rect[1] <= -968 and area.rect[2] <= -584 and area.rect[4] >= 400).toBe(true)
 		local gap = data.areas.areas[1].rect[1] - area.rect[3]

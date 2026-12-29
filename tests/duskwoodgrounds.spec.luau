@@ -31,6 +31,7 @@ local GROUNDS = {
 	"duskwood_cultvillage",
 	"duskwood_swamp",
 	"duskwood_witchmarsh",
+	"duskwood_thicketedge",
 }
 
 local function ground(id: string): Areas.Area

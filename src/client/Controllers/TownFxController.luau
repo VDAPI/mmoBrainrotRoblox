@@ -37,6 +37,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local BlueprintBuild = require(ReplicatedStorage.Shared.Util.BlueprintBuild)
+local Config = require(ReplicatedStorage.Shared.Config)
 local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
 local GraphicsLevel = require(ReplicatedStorage.Shared.Logic.GraphicsLevel)
 local FrameProbe = require(script.Parent.Parent.Util.FrameProbe)
@@ -683,6 +684,12 @@ end
 local function setLampLight(holder: BasePart, night: boolean)
 	local light = holder:FindFirstChildOfClass("PointLight")
 	if light and not underground() then
+		local full = light:GetAttribute("Full")
+		if type(full) ~= "number" then
+			full = light.Brightness
+			light:SetAttribute("Full", full)
+		end
+		light.Brightness = (full :: number) * Config.LampLight.night
 		-- W29: through the light budget (RegionLightController keeps only the nearest wanted lights on)
 		LightBudget.SetWanted(light, night)
 	end
@@ -985,7 +992,7 @@ local function updateNight()
 		night = true
 	elseif WorldController.HasDayNight() then
 		local clock = WorldController.TimeOfDay()
-		night = DayCycle.isNight(clock)
+		night = DayCycle.lampsLit(clock)
 	end
 	if night ~= isNight then
 		isNight = night

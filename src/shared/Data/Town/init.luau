@@ -78,8 +78,21 @@ local function addFloors(name: string, collide: { any })
 		end
 	end
 end
+-- 2026-12-29: flights whose steps the navmesh does not join, so the automatic walks went round and hung on the terrace's
+-- bank (Blender units, as `collide`): the upper flight of the Cathedral of Dawn's front stairs, and the last 2.5 studs of
+-- its terrace's side rails (a gap over a step too high to climb, which the navmesh took for a way in)
+local walkways: { [string]: { any } } = {
+	city_cathedral_01 = {
+		{ kind = "ramp", x = { -7, 7 }, y = { -36.6, -24.6 }, z = { 4.5, 9.5 }, base = 4.5 },
+		{ kind = "box", x = { -31.5, -30.5 }, y = { -25, -22.5 }, z = { 7.25, 10.1 } },
+		{ kind = "box", x = { 30.5, 31.5 }, y = { -25, -22.5 }, z = { 7.25, 10.1 } },
+	},
+}
 for name, geo in GEO do
 	addFloors(name, geo.collide)
+	for _, piece in (walkways[name] or {}) :: { any } do
+		table.insert(geo.collide, piece)
+	end
 end
 for _, bridge in bridgeModels do
 	addFloors(bridge.model, bridge.collide)

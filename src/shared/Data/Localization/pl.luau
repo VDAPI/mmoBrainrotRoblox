@@ -3565,6 +3565,7 @@ return {
 	["area.duskwood_bearhollow"] = "Miodowy Jar",
 	["area.duskwood_ruins"] = "Nawiedzone Ruiny",
 	["area.duskwood_heart"] = "Serce Puszczy",
+	["area.duskwood_thicketedge"] = "Skraj Ostępów",
 	["area.duskwood_cultvillage"] = "Osada Kultystów",
 	["area.duskwood_crossroads"] = "Mglisty Rozstaj",
 	["area.duskwood_swamp"] = "Trolle Bagno",

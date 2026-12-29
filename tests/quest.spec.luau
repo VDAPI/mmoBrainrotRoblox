@@ -423,6 +423,13 @@ describe("QuestLogic.wrongArea (owner 2026-12-29)", function()
 		expect(QuestLogic.wrongArea({ boars, anyBoar }, kill)).toBeNil()
 	end)
 
+	it("a goal for any monster neither hushes the hint nor gives it", function()
+		local hunt = { type = "kill", n = 62, lvMin = 1 } :: any
+		local anyThere = { type = "kill", n = 20, area = "meadows_foothills" } :: any
+		expect(QuestLogic.wrongArea({ hunt, boars }, kill)).toBe("meadows_foothills")
+		expect(QuestLogic.wrongArea({ anyThere }, kill)).toBeNil()
+	end)
+
 	it("says nothing for another monster or without goals", function()
 		local rabbit = table.clone(kill)
 		rabbit.monsterId = "rabbit"

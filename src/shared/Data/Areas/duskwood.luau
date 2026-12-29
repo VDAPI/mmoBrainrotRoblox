@@ -124,7 +124,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	anchor("dw_grave_3", "cemetery", 8, -3.5, 1.5), -- grave n = 9
 	anchor("dw_grave_4", "cemetery", 16, 10.5, 1.5), -- grave n = 20
 	anchor("dw_ossuary", "cemetery", 0, 22, 1.5), -- behind the back fence: the servants' common grave
-	free("dw_burrow_1", -2.5, 363.5, 0), -- at the mouth of ghoul burrow 1 (Heart BURROWS[1])
+	free("dw_burrow_1", 63.5, 333.5, 0), -- at the mouth of ghoul burrow 1 (Heart BURROWS[1])
 	free("dw_burrow_2", 201, 520, 0), -- burrow 3
 	free("dw_burrow_3", 35, 230, 0), -- burrow 4
 	free("dw_waymark_1", 416, -202, 73), -- the road to the Cultist Village, east verge
@@ -475,11 +475,12 @@ local data: Types.MapAreas = {
 			lv = { 26, 33 },
 			kinds = { "rotEnt", "ghoul" },
 			-- 2026-12-25: the whole south between the thicket and the swamp, round the southern inlet
-			rect = { -300, 200, 340, 976 },
+			-- 2026-12-29: from x 30: the road from the city's pass runs through the strip west of it (duskwood_thicketedge)
+			rect = { 30, 200, 340, 976 },
 			inward = true,
-			groups = 10,
+			groups = 6,
 			profile = "exp", -- S33: ghouls swarm around the rotten heart
-			arrive = { x = -287, z = 271 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 46, z = 477 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.elderTree.x, z = SITES.elderTree.z },
 			decor = "rot",
 		},
@@ -532,6 +533,22 @@ local data: Types.MapAreas = {
 			arrive = { x = 328, z = 179 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.witchHut.x, z = SITES.witchHut.z },
 			decor = "witch",
+		},
+		{
+			-- 2026-12-29 (owner: "the ranges are oddly spread"): the first ground on the road from the city, the thicket's
+			-- wolves over the Heart's west (26-33 stood here before)
+			id = "duskwood_thicketedge",
+			nameKey = "area.duskwood_thicketedge",
+			lv = { 20, 25 },
+			kinds = { "werewolf", "blackBear", "spectralStag" },
+			mix = { werewolf = 0.5, blackBear = 0.25, spectralStag = 0.25 },
+			rect = { -300, 200, 30, 976 },
+			inward = true,
+			groups = 6,
+			profile = "exp",
+			arrive = { x = -287, z = 271 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			landmark = { x = -130, z = 690 }, -- the middle of its wood, west of the road
+			decor = "thicket",
 		},
 	},
 	-- S134i: Elite II hideouts, the rings of dead trees (Logic/WorldGen/Lairs "deadring"); places picked off roads, water,

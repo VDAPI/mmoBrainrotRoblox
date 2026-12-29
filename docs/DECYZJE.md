@@ -9493,3 +9493,24 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   wszystkich zwykłych potworów, Elit i Czempiona; bossy bez zmian (`Logic/Leash.breaksOff`, `Monster.breakOff`).
 - 2026-12-29 (właściciel: oddawanie misji i odbiór nagród są słabe): po „Oddaj” okno rozmowy pokazuje nagrodę dużymi kafelkami (`Components/RewardCard`), aż gracz kliknie „Dalej”; ten sam wygląd ma ramka bez okna. Koniec rozdziału ma dalej własną kartę. Scenka i karta awansu czekają, aż nagroda zniknie.
 - 2026-12-29: komentarze postaci (`BarkController`) nie pojawiają się przy otwartym oknie ani rozmowie; czekają do 15 s na zamknięcie (`Config.Barks.holdSeconds`), potem przepadają. Na telefonie zasłaniały nazwę misji.
+- **2026-12-29 Poziomy expowisk na Łąkach rosną wzdłuż drogi (właściciel: „dziwnie rozłożone przedziałami”).** Żabie Oczko 4–8
+  (było 5–8), Stary Las 6–10 (8–12), Podgórze (`meadows_foothills`) 5–9 (3–7), Mokre Łęgi 9–13 (6–10), Stare Wyrobisko 10–14 (11–15);
+  kryjówka w Starym Lesie 8–10 (9–11). Niedźwiedzi Jar (15–20) nie leży już na drodze do Zbójeckiego Kanionu (10–15). Zlecenie od 4
+  poziomu nie wybiera rzadkiego gatunku, na który czeka się dłużej niż 1,2 × zwykłe zlecenie (`ContractGen.MAX_WORK`).
+  Mroczny Bór i Lodowe Szczyty czekają na decyzję właściciela.
+- **2026-12-29 Poziomy wzdłuż drogi w Mrocznym Borze i Lodowych Szczytach (właściciel: „tak” na propozycję).** Bór: droga z miasta
+  wchodzi w nowe expowisko Skraj Ostępów (`duskwood_thicketedge`, 20–25, wilkołaki, niedźwiedzie, jelenie), a Serce Puszczy
+  (26–33) leży na wschód od niej, wokół Pradawnego Drzewa; Ścieżka Przemytników od 32 (było 20). Szczyty: głównym wejściem jest
+  Szlak Olbrzymów z Boru od 70 (był skrótem od 75; strażnicy po trzech, 70–74), wychodzi w Dolinie Lodowych Wilków (70–76), która
+  zajęła zachód Zamarzniętego Jeziora; Popielne Schody z Pustkowi od 85 (było 70). „Idź do” liczy przejście ponad poziom postaci
+  4 razy drożej (`MapRoute.waysFor`), więc postać na 70 idzie z Pustkowi przez Bór.
+- 2026-12-29 (przyczyna „teleportowania” przy „Idź do”): Roblox przeniósł `PlayerModule` z `PlayerScripts` do `StarterPlayer` i usunął `GetControls()`, więc gra czytała ruch gracza jako zero: klawisze nie przerywały marszu ani Auto Polowania, unik nie znał kierunku, scenki nie blokowały ruchu. Ruch i jego blokadę zna teraz tylko `Util/MoveControls` (nowy i stary układ).
+- 2026-12-29 (marsz „Idź do”): na ostrym zakręcie trasy punkt jest zaliczony dopiero z 1,5 studa, a „miniony” tylko obok następnego odcinka i na jego wysokości (`NavPath.reached`; schody świątyni, Brat Anzelm). `Config.Nav.doorRadius` = 1; cel w ladzie: trasa do wolnego miejsca w tym samym pokoju (`PathAgent`, karczmarz).
+- 2026-12-29 (scenka w walce, druga przyczyna): omen na polach królików (`IntroController`) patrzył tylko na otrzymane obrażenia; teraz czeka też na koniec walki (`CutsceneController.IsCalm`).
+- 2026-12-29 (Brat Anzelm): górny bieg schodów świątyni ma niewidzialną rampę, a boczne barierki tarasu domknięte rogi (`Data/Town/init` → `walkways`), bo siatka tras nie łączyła stopni i prowadziła przez lukę nad za wysokim progiem.
+- 2026-12-29 (światło miasta): zmierzch liczy się wokół zachodu słońca Robloxa (`DayCycle.SUNSET` 17:45, a nie `DUSK` 19:00), lampy i okna palą się od zachodu (`lampsLit`), a pod gołym niebem lampy świecą `Config.LampLight.night` = połową mocy (przy kilku lampach bruk i NPC były białe). Małe światła przy posągach: tag `lampSoft` (bez minimum `LampLight`).
+- 2026-12-29 („Idź” w walce): po „Idź” postać przez 4 s nie oddaje sama ciosów i trafienie nie kasuje marszu (`NavController.WALK_OFF`, `TargetController.HoldFire`), bo oddawanie ciosów przejmowało ruch od razu. Cel w skale kończy marsz na końcu znalezionej trasy (`spot`).
+- **Kamera w ścianie u alchemiczki (kontrola 2026-12-29)** Promień kamery przechodził tuż nad ścianą i kamera stawała w belce. Kamera ma teraz własne ciało 1 st. (`CameraClear.BODY`, jeden spherecast), liczone tylko na ostatnich 40% linii, żeby słupek obok niej nie przyciągał kamery.
+- **Scenki przy graczu (kontrola 2026-12-29)** Ujęcia `self` (m.in. ostatnie słowa Grimroka) stawiały kamerę w skale albo pod ziemią. Kamera bierze teraz najbliższy obrót z wolnym widokiem na postać i wsuwa się przed to, co ją zasłania (`CutsceneController.clearFacing`).
+- **Czysty obraz w scenkach (kontrola 2026-12-29)** Podczas scenki (`HudCover.Scene`, ustawia `UIController.SetHudHidden`) ciche powiadomienia i karty „Nowość” czekają z zachowanym czasem, karty (np. prezent) też, szlak „Idź do” jest schowany, a marsz staje.
+- **Chusta kowala Dorgana (kontrola 2026-12-29)** Model chusty jest otwarty na czubku i było widać głowę; `ClassKits.CAP` zamyka go płaską kopułką w kolorze chusty, bez nowego modelu.

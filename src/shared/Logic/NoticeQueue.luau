@@ -111,6 +111,7 @@ export type Context = {
 	window: boolean?,
 	room: { [string]: number }?,
 	paused: boolean?,
+	scene: boolean?, -- a story scene has the screen: the quiet messages wait for its end (2026-12-29)
 }
 
 NoticeQueue.ORDER = table.freeze({
@@ -443,6 +444,10 @@ end
 local function waits(e: Entry, ctx: Context): boolean
 	-- UI review 2: a message that waits for a window also steps off an opened one (it keeps the time it has left)
 	if ctx.window == true and e.windowWaits then
+		return true
+	end
+	-- 2026-12-29: a card lay over a scene's subtitles and its "Next"
+	if ctx.scene == true and (e.windowWaits or e.hold ~= nil or e.kind == "card") then
 		return true
 	end
 	-- UI review 2: a started fight puts the "Nowe!" card away with the time it has left; it comes back after the fight

@@ -155,7 +155,7 @@ local areas: AreaTypes.MapAreas = {
 		{
 			id = "meadows_foothills",
 			nameKey = "area.meadows_foothills",
-			lv = { 3, 7 },
+			lv = { 5, 9 },
 			kinds = { "lynx", "boar" },
 			mix = { lynx = 0.5, boar = 0.5 },
 			rect = { -580, -110, -125, 150 },

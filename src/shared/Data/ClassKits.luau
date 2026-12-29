@@ -307,6 +307,13 @@ ClassKits.HAT_LIFT = table.freeze({
 	npc_smith = 0.13,
 } :: { [string]: number })
 
+-- 2026-12-29 (the owner's screenshot of Dorgan): the smith's scarf is open on top and the scalp showed through. A flat
+-- dome in the piece's colour closes it: `size` and `up` (its centre over the piece's) as shares of the piece's size.
+export type Cap = { size: { number }, up: number }
+ClassKits.CAP = table.freeze({
+	nsm_scarf = { size = { 0.565, 0.36, 0.565 }, up = 0.3 },
+} :: { [string]: Cap })
+
 ClassKits.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd" })
 
 -- Studio review 2026-12-09 ("the collar covers the mouth and the face is drawn on it"): pieces worn lower than

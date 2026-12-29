@@ -36,6 +36,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local MoveControls = require(script.Parent.Parent.Util.MoveControls)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 
@@ -173,11 +174,14 @@ local function hideBody(model: Model?)
 	end
 end
 
--- How far from `focus` the camera may stand along `direction` (unit) when it wants `wanted` studs. One ray.
+-- How far from `focus` the camera may stand along `direction` (unit) when it wants `wanted` studs. One ray and one
+-- sphere (the camera's body).
 local function clearReach(focus: Vector3, direction: Vector3, wanted: number, dt: number): number
 	refreshFilter()
 	local hit = Workspace:Raycast(focus, direction * wanted, rayParams)
 	local allowed = CameraClear.reach(wanted, if hit then hit.Distance else nil, Config.Camera.wallMargin)
+	local touch = Workspace:Spherecast(focus, CameraClear.BODY, direction * allowed, rayParams)
+	allowed = CameraClear.bodyReach(allowed, if touch then touch.Distance else nil)
 	held = CameraClear.ease(held, allowed, wanted, dt)
 	return held or wanted
 end
@@ -211,15 +215,6 @@ local function checkReset(camera: Camera, root: BasePart)
 	end
 end
 
--- The PlayerModule's controls (movement input), nil when they cannot be had.
-local function controls(): any
-	local ok, result = pcall(function()
-		local module = player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5)
-		return (require :: any)(module):GetControls()
-	end)
-	return if ok then result else nil
-end
-
 -- The player's own camera: Custom on the character's humanoid.
 local function gameCamera()
 	local camera = Workspace.CurrentCamera
@@ -240,15 +235,12 @@ local function settle(regain: boolean)
 	if locked ~= controlsOff then
 		controlsOff = locked
 		task.spawn(function()
-			local c = controls()
-			if c then
-				pcall(function()
-					if controlsOff then
-						c:Disable()
-					else
-						c:Enable()
-					end
-				end)
+			-- on a slow start the controls may come later
+			for _ = 1, 10 do
+				if controlsOff ~= locked or MoveControls.setEnabled(not locked) then
+					return
+				end
+				task.wait(0.5)
 			end
 		end)
 	end

@@ -295,6 +295,16 @@ local DUSKWOOD_AREAS: { [string]: Mood } = {
 		brightness = 0.9,
 		sounds = { day = { OLD_TREES }, night = { DARK_FOREST_NIGHT, WEREWOLF_HOWL } },
 	},
+	-- 2026-12-29: the same wood, a little lighter by the road
+	duskwood_thicketedge = {
+		fogScale = 0.85,
+		fogColor = "#2E3240",
+		fogMix = 0.4,
+		tint = "#D0D4F0",
+		tintMix = 0.25,
+		brightness = 0.9,
+		sounds = { day = { OLD_TREES }, night = { DARK_FOREST_NIGHT, WEREWOLF_HOWL } },
+	},
 	-- cold and damp
 	duskwood_bearhollow = {
 		fogScale = 0.85,

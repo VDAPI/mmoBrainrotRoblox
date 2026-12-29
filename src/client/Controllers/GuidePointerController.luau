@@ -38,10 +38,11 @@ local Theme = require(script.Parent.Parent.UI.Theme)
 
 local GuidePointerController = {
 	Name = "GuidePointerController",
-	Deps = { "NavController" },
+	Deps = { "NavController", "CutsceneController" },
 }
 
 local NavController: any
+local CutsceneController: any
 
 -- What to point at: a map-relative place (an NPC follows its model when streamed) or a live model (a monster).
 export type Spec = {
@@ -398,7 +399,9 @@ end
 local function render()
 	local root = rootPart()
 	local camera = Workspace.CurrentCamera
-	if not root or not camera then
+	-- (nor over the death screen, whose layer it shone through)
+	-- 2026-12-29: nor over a scene (the first flight over the city)
+	if not root or not camera or State.Get({ "death" }) ~= nil or CutsceneController.IsPlaying() then
 		hideAll()
 		return
 	end
@@ -485,6 +488,7 @@ end
 
 function GuidePointerController.Init(registry)
 	NavController = registry.Get("NavController")
+	CutsceneController = registry.Get("CutsceneController")
 end
 
 function GuidePointerController.Start()
