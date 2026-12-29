@@ -9515,3 +9515,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - **Czysty obraz w scenkach (kontrola 2026-12-29)** Podczas scenki (`HudCover.Scene`, ustawia `UIController.SetHudHidden`) ciche powiadomienia i karty „Nowość” czekają z zachowanym czasem, karty (np. prezent) też, szlak „Idź do” jest schowany, a marsz staje.
 - **Chusta kowala Dorgana (kontrola 2026-12-29)** Model chusty jest otwarty na czubku i było widać głowę; `ClassKits.CAP` zamyka go płaską kopułką w kolorze chusty, bez nowego modelu.
 - **Elita na Szlaku Olbrzymów (kontrola 2026-12-29)** Szlak jest wejściem do Szczytów od 70, a Elita stała na środku drogi i zatrzymywała postać. Stoi teraz 32 study w bok, na placu przy posągach, poza zasięgiem wzroku z drogi (`WayDangers`, test w `przelecze_gorne`).
+- 2026-12-29 (118, właściciel: biały śnieg w początkowej scence): lot powitalny bez Szczytów i bez płatków: Łąki, potem miasto, cięcia przez czerń. Powiew zostaje jako wstrząs kamery.

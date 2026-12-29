@@ -1,6 +1,6 @@
 --!strict
--- Effects of the intro moments (start-R02, IntroController; data Data/Cutscenes.INTRO): the snow stream in front of the
--- flight's camera, the gust's flakes, the dragon's shadow (a dark winged silhouette flying high between the sky's light
+-- Effects of the intro moments (start-R02, IntroController; data Data/Cutscenes.INTRO):
+-- the dragon's shadow (a dark winged silhouette flying high between the sky's light
 -- and the city, so its real shadow crosses the roofs; the overlay's dark band carries it on any lighting), the town
 -- bell's glow, the frosted tracks of the omen, the first kill's flash with its coin and the first skill's light. No
 -- blood: gold, white and frost colours only. Everything anchored, no collisions, no queries, cleaned up by itself.
@@ -15,8 +15,6 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local AudioIds = require(ReplicatedStorage.Shared.Data.AudioIds)
-local TextureLoad = require(script.Parent.TextureLoad)
-local VfxTextures = require(ReplicatedStorage.Shared.Data.VfxTextures)
 
 local Library = require(script.Parent.Library)
 local SgKit = require(script.Parent.SgKit)
@@ -58,58 +56,6 @@ function IntroFx.sound(upload: string, volume: number, group: SoundGroup?)
 	sound.Parent = SoundService
 	sound:Play()
 	Debris:AddItem(sound, 12)
-end
-
-local function flakes(parent: Instance, rate: number, speed: number, spread: number): ParticleEmitter
-	local emitter = Instance.new("ParticleEmitter")
-	local image = VfxTextures.idOf("snowflake")
-	emitter.Texture = image or ""
-	TextureLoad.hold(emitter, image)
-	emitter.Color = ColorSequence.new(Color3.new(1, 1, 1), FROST)
-	emitter.LightEmission = 0.3
-	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 0.15) })
-	emitter.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.15, 0.2),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	emitter.Lifetime = NumberRange.new(1.2, 2)
-	emitter.Rate = rate
-	emitter.Speed = NumberRange.new(speed * 0.7, speed)
-	emitter.SpreadAngle = Vector2.new(spread, spread)
-	emitter.RotSpeed = NumberRange.new(-90, 90)
-	emitter.Parent = parent
-	return emitter
-end
-
-export type Stream = { place: (cframe: CFrame) -> (), gust: (seconds: number) -> (), stop: () -> () }
-
--- Snow drifting past the camera (the holder follows `place` each frame); `gust` blows it hard across for a moment.
-function IntroFx.snowStream(folder: Instance, low: boolean): Stream
-	local holder = part(folder, Vector3.new(30, 14, 1), CFrame.new(), FROST)
-	holder.Transparency = 1
-	local emitter = flakes(holder, if low then 25 else 70, 8, 25)
-	emitter.EmissionDirection = Enum.NormalId.Back -- towards the camera's side, across the view
-	emitter.Acceleration = Vector3.new(0, -2, 0)
-	local base = emitter.Rate
-	local stream: Stream = {
-		place = function(cframe: CFrame)
-			holder.CFrame = cframe * CFrame.new(0, 0, -16) * CFrame.Angles(0, math.rad(70), 0)
-		end,
-		gust = function(seconds: number)
-			emitter.Rate = base * 5
-			emitter.Speed = NumberRange.new(30, 46)
-			task.delay(seconds, function()
-				emitter.Rate = base
-				emitter.Speed = NumberRange.new(5.6, 8)
-			end)
-		end,
-		stop = function()
-			emitter.Enabled = false
-			Debris:AddItem(holder, 2.5)
-		end,
-	}
-	return stream
 end
 
 -- The direction to the light that casts the shadows now (the sun by day, the moon by night; straight up-ish when

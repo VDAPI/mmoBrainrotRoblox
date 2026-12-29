@@ -67,10 +67,10 @@ export type Scene = {
 -- start-R02 (audit "pierwsza godzina", P1 / P7 / godzina P3): the intro moments outside the quest queue (INTRO below,
 -- played by IntroController, saved by IntroService in quests.scenes under INTRO.flags). A flight is a few legs, each a
 -- Catmull-Rom path of keys on one map: the eye at (x, z) `h` studs over the terrain there, looking at (lx, lz) `lh`
--- over the terrain there; `t` is the key's moment in the leg (0..1). Legs on different maps are joined by a white
--- frost cut; the last leg may end behind the player's back (`toPlayer`). Events fire `at` seconds into their leg.
+-- over the terrain there; `t` is the key's moment in the leg (0..1). Legs on different maps are joined by a black
+-- cut; the last leg may end behind the player's back (`toPlayer`). Events fire `at` seconds into their leg.
 export type FlightKey = { t: number, x: number, z: number, h: number, lx: number, lz: number, lh: number }
-export type FlightEventKind = "title" | "gust" | "dragon" | "bell" | "snow"
+export type FlightEventKind = "title" | "gust" | "dragon" | "bell"
 export type FlightEvent = { at: number, kind: FlightEventKind }
 export type FlightLeg = {
 	map: string,
@@ -1069,8 +1069,7 @@ local list: { Scene } = {
 }
 
 -- start-R02: the intro moments. Every point comes from the world's data (the city's east gate, market hall and town
--- hall, the Meadows gate behind the city portal, the Frost Peaks' horn summit), so a rebuilt world moves the shots
--- with it; the offsets and heights below are the only hand-set numbers (looks, not balance).
+-- hall, the Meadows gate behind the city portal), so a rebuilt world moves the shots with it; the offsets and heights below are the only hand-set numbers (looks, not balance).
 local function cityGate(id: string): { x: number, z: number, out: { number } }
 	for _, gate in Town.city.gates do
 		if gate.id == id then
@@ -1098,7 +1097,6 @@ local EAST = cityGate("east") -- the gate the Meadows road leaves by (x, z, out 
 local HALL = citySpecial("hala") -- the market hall in the middle of the square
 local BELFRY = citySpecial("ratusz") -- the town hall and its bell tower
 local GATE = site("meadows", "gate") -- the timber gate over the road behind the Meadows' city portal
-local SUMMIT = site("frostpeak", "summit") -- the horn's summit with its snow plume
 local OUT_X, OUT_Z = EAST.out[1], EAST.out[2]
 
 local INTRO = {
@@ -1109,7 +1107,7 @@ local INTRO = {
 	-- seconds after entering with the arrival owed when the server sets the attribute anyway (a client that never
 	-- reports); the scene stays owed
 	serverWait = 180,
-	cut = 0.35, -- seconds of each half of the white cut between legs
+	cut = 0.35, -- seconds of each half of the black cut between legs
 	clearance = 9, -- the eye stays at least this far over roofs and rocks under it
 	-- sounds (Data/AudioIds upload names; a missing one is silence)
 	sounds = table.freeze({ roar = "vs_mob_dragon_aggro_1", bell = "vs_boss_phase_1" }),
@@ -1119,25 +1117,14 @@ local INTRO = {
 		music = "ch1_open", -- the story scene whose mood plays (Data/Music.SCENE_MOOD: epic)
 		legs = {
 			{
-				-- the snowy horn of the Frost Peaks in the evening light
-				map = "frostpeak",
-				seconds = 4.5,
-				clock = 17.6,
-				keys = {
-					key(0, SUMMIT.x - 330, SUMMIT.z + 160, 80, SUMMIT.x, SUMMIT.z, 40),
-					key(0.5, SUMMIT.x - 260, SUMMIT.z + 70, 66, SUMMIT.x + 10, SUMMIT.z - 10, 36),
-					key(1, SUMMIT.x - 200, SUMMIT.z - 20, 56, SUMMIT.x + 20, SUMMIT.z - 40, 30),
-				},
-				events = { event(0, "snow") },
-			},
-			{
-				-- low over the Meadows along the road to the gate of the city
+				-- low over the Meadows along the road to the gate of the city. 2026-12-29 (owner: white snow in the first
+				-- scene looks odd): the flight starts here; before, a leg over the snowy horn of the Frost Peaks
 				map = "meadows",
-				seconds = 4,
+				seconds = 5.5,
 				clock = 17.6,
 				keys = {
-					key(0, GATE.x + 330, GATE.z + 60, 50, GATE.x + 120, GATE.z, 8),
-					key(0.5, GATE.x + 200, GATE.z + 30, 38, GATE.x, GATE.z, 10),
+					key(0, GATE.x + 400, GATE.z + 75, 58, GATE.x + 150, GATE.z, 8),
+					key(0.5, GATE.x + 235, GATE.z + 36, 41, GATE.x + 20, GATE.z, 10),
 					key(1, GATE.x + 90, GATE.z + 12, 30, GATE.x - 60, GATE.z, 14),
 				},
 			},

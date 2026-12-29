@@ -2,10 +2,10 @@
 -- The intro moments of a new character (start-R02, audit "pierwsza godzina": wow P1 / P7, samouczek P5, godzina P3;
 -- data Data/Cutscenes.INTRO, rules Logic/Cutscenes, saving IntroService, effects Vfx/IntroFx).
 -- The arrival flight: when the server owes it (player attribute INTRO.attribute false, quests.scenes flag false) and
--- the player is idle in the world, the camera flies the INTRO.arrival legs (the snowy horn of the Frost Peaks, low over
--- the Meadows to the gate, over the fields, the east gate and the roofs to the square), the title "Vaelthorn" comes over
--- the walls, a frost gust and the dragon's shadow cross the city with a roar, the town hall's bell tolls and the camera
--- comes down behind the player's back. Legs on other maps are streamed in behind a white frost cut (a leg whose ground
+-- the player is idle in the world, the camera flies the INTRO.arrival legs (low over the Meadows to the gate, over
+-- the fields, the east gate and the roofs to the square), the title "Vaelthorn" comes over the walls, a gust shakes the
+-- view and the dragon's shadow crosses the city with a roar, the town hall's bell tolls and the camera
+-- comes down behind the player's back. Legs on other maps are streamed in behind a black cut (a leg whose ground
 -- never came is left out). Skip: the "Skip" button, Escape or pad B at once; a click, a tap, Space, Enter or pad A asks
 -- once more ("Click once more to skip"). At the end, skipped or not, the server hears IntroSeen("arrival") and sets the
 -- attribute true (the tutorial starts on it).
@@ -94,10 +94,6 @@ local function root(): BasePart?
 	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
-local function low(): boolean
-	return State.Get({ "account", "settings", "quality" }) == "low"
-end
-
 local function flag(name: string): any
 	local scenes = State.Get({ "character", "quests", "scenes" })
 	return if type(scenes) == "table" then scenes[name] else nil
@@ -168,7 +164,6 @@ type Moment = {
 	finished: boolean,
 	reason: string?,
 	black: any,
-	frost: any,
 	shadow: any,
 	speaker: any,
 	line: any,
@@ -190,7 +185,6 @@ local function open(name: string, music: string, seconds: number, ask: boolean, 
 		finished = false,
 		reason = nil,
 		black = scope:Value(0),
-		frost = scope:Value(0),
 		shadow = scope:Value(nil :: number?),
 		speaker = scope:Value(nil :: string?),
 		line = scope:Value(nil :: string?),
@@ -250,7 +244,6 @@ local function open(name: string, music: string, seconds: number, ask: boolean, 
 					moment.speaker:set(nil)
 					moment.line:set(nil)
 					moment.shadow:set(nil)
-					moment.frost:set(0)
 					local start = os.clock()
 					while os.clock() - start < 0.35 do
 						moment.black:set(1 - (os.clock() - start) / 0.35)
@@ -306,7 +299,6 @@ local function open(name: string, music: string, seconds: number, ask: boolean, 
 		Card = false,
 		CardDim = Config.Cutscene.cardDim,
 		Black = moment.black,
-		Frost = moment.frost,
 		Shadow = moment.shadow,
 		NextVisible = false,
 		OnSkip = skip,
@@ -416,14 +408,10 @@ local function playArrival()
 	end)
 	local camera = Workspace.CurrentCamera
 	local ownMap = State.Get({ "character", "location", "map" })
-	local stream: IntroFx.Stream? = nil
 	local writer: RBXScriptConnection? = nil
 	table.insert(moment.cleanups, function()
 		if writer then
 			writer:Disconnect()
-		end
-		if stream then
-			stream.stop()
 		end
 	end)
 	local group = SettingsController.SfxGroup()
@@ -483,7 +471,7 @@ local function playArrival()
 				return
 			end
 			local sameMap = leg.map == ownMap
-			-- the leg's light and its ground (behind the black or white screen)
+			-- the leg's light and its ground (behind the black screen)
 			if leg.clock or not sameMap then
 				WorldController.PreviewEnvironment(leg.map, leg.clock)
 			else
@@ -520,11 +508,6 @@ local function playArrival()
 						if moment.finished or os.clock() - legStart > leg.seconds + 0.5 then
 							return
 						end
-						if event.kind == "snow" or (event.kind == "gust" and not stream) then
-							if not stream then
-								stream = IntroFx.snowStream(moment.folder, low())
-							end
-						end
 						if event.kind == "title" then
 							Cinematic.title({
 								name = Text.now(flight.title),
@@ -535,15 +518,7 @@ local function playArrival()
 								big = true,
 							})
 						elseif event.kind == "gust" then
-							local s = stream
-							if s then
-								s.gust(1.4)
-							end
 							shakeAt, shakeAmp = os.clock(), 0.5
-							task.spawn(function()
-								tweenValue(moment, moment.frost, 0, 0.45, 0.35)
-								tweenValue(moment, moment.frost, 0.45, 0, 0.9)
-							end)
 						elseif event.kind == "dragon" then
 							local cam = Workspace.CurrentCamera
 							local right = if cam then cam.CFrame.RightVector else Vector3.xAxis
@@ -566,16 +541,10 @@ local function playArrival()
 						end
 					end)
 				end
-				-- out of the black (the first leg) or the white cut
-				if not shown then
-					shown = true
-					moment.frost:set(0)
-					task.spawn(tweenValue, moment, moment.black, 1, 0, 0.8)
-				else
-					moment.black:set(0)
-					task.spawn(tweenValue, moment, moment.frost, 1, 0, INTRO.cut)
-				end
-				-- the leg, then into the white cut (not after the last)
+				-- out of the black: slowly into the first leg, quickly after a cut
+				task.spawn(tweenValue, moment, moment.black, 1, 0, if shown then INTRO.cut else 0.8)
+				shown = true
+				-- the leg, then into the black cut (not after the last)
 				local last = i == #flight.legs
 				local hold = leg.seconds - (if last then 0 else INTRO.cut)
 				local untilTime = os.clock() + hold
@@ -586,7 +555,7 @@ local function playArrival()
 					return
 				end
 				if not last then
-					tweenValue(moment, moment.frost, 0, 1, INTRO.cut)
+					tweenValue(moment, moment.black, 0, 1, INTRO.cut)
 				elseif not toPlayer then
 					-- far from the player's map: a black cut back to the player
 					tweenValue(moment, moment.black, 0, 1, 0.4)

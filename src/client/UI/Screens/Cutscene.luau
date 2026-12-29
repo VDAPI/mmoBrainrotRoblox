@@ -29,10 +29,9 @@ export type Props = {
 	Black: Fusion.UsedAs<number>, -- 0 = clear .. 1 = black (fades)
 	OnSkip: () -> (),
 	OnNext: () -> (),
-	-- start-R02 (IntroController): the "Next ›" hint (default shown), a frost-white veil for the cuts and the gust
-	-- (0 clear .. 1 white) and a dark band sweeping across (the dragon's shadow: its centre in screen widths, nil = none)
+	-- start-R02 (IntroController): the "Next ›" hint (default shown) and a dark band sweeping across (the dragon's
+	-- shadow: its centre in screen widths, nil = none)
 	NextVisible: Fusion.UsedAs<boolean>?,
-	Frost: Fusion.UsedAs<number>?,
 	Shadow: Fusion.UsedAs<number?>?,
 }
 
@@ -252,17 +251,6 @@ local function Cutscene(scope: Scope, props: Props): Instance
 						}),
 					}),
 				},
-			}),
-			-- start-R02: the frost-white veil of the cuts between the flight's legs and of the gust
-			scope:New("Frame")({
-				Name = "Frost",
-				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Theme.Plain,
-				BackgroundTransparency = scope:Computed(function(use): number
-					return 1 - (if props.Frost then use(props.Frost) else 0)
-				end),
-				BorderSizePixel = 0,
-				ZIndex = 59,
 			}),
 			-- fades between cuts
 			scope:New("Frame")({

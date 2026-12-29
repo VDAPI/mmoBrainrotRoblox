@@ -44,6 +44,23 @@ describe("intro moments", function()
 		expect(held).toBe(flight.legs[#flight.legs].seconds)
 	end)
 
+	it("flies from the Meadows to the city, with no snow in summer", function()
+		-- 2026-12-29 (owner: white snow in the first scene looks odd)
+		local legs = CutsceneData.INTRO.arrival.legs
+		expect(#legs).toBe(2)
+		expect(legs[1].map).toBe("meadows")
+		expect(legs[2].map).toBe("city")
+		expect(legs[2].toPlayer).toBe(true)
+		local kinds = {}
+		for _, leg in legs do
+			for _, e in leg.events or {} do
+				expect(e.at < leg.seconds).toBe(true)
+				table.insert(kinds, e.kind)
+			end
+		end
+		expect(kinds).toEqual({ "title", "gust", "dragon", "bell" })
+	end)
+
 	it("puts the omen on the highest visible ground", function()
 		expect(Cutscenes.omenPick({
 			{ height = 9, distance = 40, angle = 30, visible = false },
