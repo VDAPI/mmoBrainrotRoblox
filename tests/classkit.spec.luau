@@ -114,6 +114,16 @@ describe("class kits", function()
 		end
 	end)
 
+	it("2026-12-29: closes the open top of head pieces only", function()
+		for name, cap in ClassKits.CAP do
+			local attach = nil
+			for _, pieces in ClassKitPieces do
+				attach = attach or (pieces[name] and pieces[name].attach)
+			end
+			expect(`{name} {attach} {#cap.size}`).toBe(`{name} Head 3`)
+		end
+	end)
+
 	it("Studio review 2026-12-09: recolours only kit pieces, into known roles", function()
 		for name, role in ClassKits.RECOLOR do
 			local found = false

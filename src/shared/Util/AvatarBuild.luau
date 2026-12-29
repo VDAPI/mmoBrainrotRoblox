@@ -2122,6 +2122,25 @@ local function wearKitPiece(
 		CollectionService:AddTag(joint, CLOTH_TAG)
 	else
 		weld(item, to, seat)
+		local cap = ClassKits.CAP[base]
+		if cap then
+			local dome = Instance.new("Part")
+			dome.Name = "HatCap"
+			dome.Size = item.Size * vec(cap.size)
+			dome.Color = item.Color
+			dome.Material = item.Material
+			dome.Anchored = false
+			dome.CanCollide = false
+			dome.CanQuery = false
+			dome.CanTouch = false
+			dome.Massless = true
+			dome.CastShadow = false
+			local shape = Instance.new("SpecialMesh")
+			shape.MeshType = Enum.MeshType.Sphere
+			shape.Parent = dome
+			dome.Parent = ctx.folder
+			weld(dome, to, seat * CFrame.new(0, item.Size.Y * cap.up, 0))
+		end
 		if string.find(piece.attach, "Leg", 1, true) then
 			noteReach(to, seat, item.Size)
 		end
