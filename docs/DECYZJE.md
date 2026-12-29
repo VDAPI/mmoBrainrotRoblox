@@ -9482,3 +9482,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-29: „Prowadź” ma każda misja w „Cele”, naraz prowadzi jedna. Sklepy NPC sprzedają rzeczy ponad poziom gracza (założenie dalej od poziomu); plecaki i „Kup ulepszenia” zostają przy poziomie, a „Sprzedaj śmieci” omija rzeczy na później.
 - 2026-12-29: rzecz z plecaka upuszczona gdziekolwiek na postaci zakłada się sama (`ItemCompare.dropSlot`: dokładne pole, potem wolne, potem słabszy pierścień).
 - 2026-12-29: małe życie świeci od 30% (gaśnie powyżej 35%, pełna siła od 14%) czerwonymi gradientami z kodu; obrazek `hudfx/vignette` jest czarny i nie dawał się zabarwić.
+- **2026-12-29 Potwór na końcu swojej smyczy (właściciel: „zbugował się wędrowny czempion i go biję z odległości, a jego strefa się skończyła”).**
+  Za twardą smyczą (150 studów od miejsca, w którym zaczęła się walka) potwór wracał, ale każdy strzał zawracał go do granicy, więc
+  stał tam i nie mógł dosięgnąć gracza stojącego za nią. Teraz za granicą odpuszcza na dobre: do domu wraca nietykalny
+  („Evade”), z tym samym życiem i zapisem obrażeń (nikt nie traci udziału, a wyciąganie na granicę nie leczy). Dotyczy
+  wszystkich zwykłych potworów, Elit i Czempiona; bossy bez zmian (`Logic/Leash.breaksOff`, `Monster.breakOff`).

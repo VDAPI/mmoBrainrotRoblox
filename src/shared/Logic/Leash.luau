@@ -38,6 +38,12 @@ function Leash.shouldReturn(s: Situation, cfg: Config): (boolean, Reason?)
 	return false, nil
 end
 
+-- 2026-12-29: whether it goes home for good: past leashMax no hit turns it back and none hurts it until it is home. A
+-- target standing just past the edge used to pull it back to the edge with every shot, out of its reach, for free.
+function Leash.breaksOff(distHome: number, cfg: Config): boolean
+	return distHome > cfg.leashMax
+end
+
 -- Whether a monster going home turns back to fight a player who hit it: only within leashMax.
 function Leash.canReengage(distHome: number, cfg: Config): boolean
 	return distHome <= cfg.leashMax
