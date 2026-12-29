@@ -9485,3 +9485,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2026-12-29 (właściciel, gra na 974): po śmierci gra zawsze czeka na wybór miejsca, bez wyboru nic nie wstaje samo (`Logic/Respawn.atCountdownEnd`); zastępuje „brak wyboru = miasto”. Wyjątek: śmierć w czasie Auto Polowania i serwer areny, miasto `Config.DeathChoiceTimeout` s po odliczaniu, dopóki gracz niczego nie kliknie. Pola `death.stays` i `DeathRecap.waitSeconds` usunięte.
 - 2026-12-29 (właściciel): pasek prowadzenia (`Hud/NavBar`) stoi nad paskiem umiejętności (`HudZones.guide`), z jednym przyciskiem „Stop” / „Idź” i ×; widoczny tylko dla celu wybranego przez gracza (`NavTarget.Shown`), nie dla podpowiedzi fabuły. `HudStack` nie zna już paska pod minimapą. `Hud/WalkPill` został tylko dla biegu do wroga.
 - 2026-12-29 (właściciel: „przerwać, a nie mnie teleportować”): marsz „Idź do” stoi 0,6 s przy portalu, zanim sam przejdzie; ruch gracza to odwołuje. Innej przyczyny przeskoku w kodzie nie znaleziono, więc `NavController.watchJump` loguje skok pozycji do 5 s po przejęciu sterowania.
+- **2026-12-29 Potwór na końcu swojej smyczy (właściciel: „zbugował się wędrowny czempion i go biję z odległości, a jego strefa się skończyła”).**
+  Za twardą smyczą (150 studów od miejsca, w którym zaczęła się walka) potwór wracał, ale każdy strzał zawracał go do granicy, więc
+  stał tam i nie mógł dosięgnąć gracza stojącego za nią. Teraz za granicą odpuszcza na dobre: do domu wraca nietykalny
+  („Evade”), z tym samym życiem i zapisem obrażeń (nikt nie traci udziału, a wyciąganie na granicę nie leczy). Dotyczy
+  wszystkich zwykłych potworów, Elit i Czempiona; bossy bez zmian (`Logic/Leash.breaksOff`, `Monster.breakOff`).

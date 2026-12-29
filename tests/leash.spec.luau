@@ -1,6 +1,8 @@
 --!strict
 -- S22: monster leash and out-of-combat regeneration (Logic/Leash).
 
+local fs = require("@lune/fs")
+
 local Combat = require("../src/shared/Data/Combat")
 local Leash = require("../src/shared/Logic/Leash")
 local Test = require("./Test")
@@ -47,6 +49,19 @@ describe("Leash", function()
 		expect(reason).toBe("target")
 		expect((Leash.shouldReturn(situation(5, 0, true), cfg))).toBe(false)
 		expect(cfg.stuckTime).toBeNil()
+	end)
+
+	-- 2026-12-29 (owner): the Wandering Champion was shot for free from just past the end of its zone
+	it("breaks off for good past the hard leash, so a shooter beyond it cannot hold it at the edge", function()
+		expect(Leash.breaksOff(cfg.leashMax, cfg)).toBe(false)
+		expect(Leash.breaksOff(cfg.leashMax + 1, cfg)).toBe(true)
+		local monster = fs.readFile("src/server/Entities/Monster.luau")
+		local body = monster:match("local function breakOff%(self: Monster%)(.-)\nend\n") or ""
+		expect(body:find("self.evading = true", 1, true) ~= nil).toBe(true)
+		expect(body:find("self.invulnerable = true", 1, true) ~= nil).toBe(true)
+		-- pulling it to the edge neither heals it nor wipes anybody's share
+		expect(body:find("setHp", 1, true)).toBeNil()
+		expect(body:find("damageBy", 1, true)).toBeNil()
 	end)
 
 	it("turns back only within the hard leash", function()
