@@ -31,6 +31,7 @@ local farFolder: Folder -- the far vistas, those on their way out too
 local shown: string? = nil -- "<map>|<low>" being shown
 local farShown: string? = nil -- the map whose far vistas stand
 local farModel: Folder? = nil
+local farReady = false -- the far vistas stand, faded in
 
 local CHECK_EVERY = 1
 local BUILD_BUDGET = 0.002
@@ -141,7 +142,7 @@ end
 
 -- The far vistas (Horizons `far`) come and go over FADE seconds: they stand in plain sight while the player crosses a
 -- border of the open world. `out` = away and destroyed.
-local function fade(vista: Instance, out: boolean)
+local function fade(vista: Instance, out: boolean, done: (() -> ())?)
 	task.spawn(function()
 		for i = 1, FADE_STEPS do
 			if vista.Parent == nil then
@@ -158,6 +159,9 @@ local function fade(vista: Instance, out: boolean)
 		if out then
 			vista:Destroy()
 		end
+		if done then
+			done()
+		end
 	end)
 end
 
@@ -171,6 +175,7 @@ local function clearFar()
 		fade(farModel, true)
 	end
 	farModel, farShown = nil, nil
+	farReady = false
 end
 
 -- True when every `far` landmark's model is in the kit (else the far arcs' plain massifs stand in for them).
@@ -288,7 +293,9 @@ local function buildFar(mapId: string)
 			end
 		end
 	end
-	fade(far, false)
+	fade(far, false, function()
+		farReady = farReady or farModel == far
+	end)
 	done()
 end
 
@@ -383,6 +390,11 @@ local function check()
 	clear()
 	shown = key
 	build(mapId, isLow, key)
+end
+
+-- True when the map's far vistas stand, faded in (the welcome flight waits for them behind the black).
+function HorizonController.FarReady(): boolean
+	return farReady
 end
 
 function HorizonController.Init(registry)

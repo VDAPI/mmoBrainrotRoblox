@@ -1117,15 +1117,16 @@ local INTRO = {
 		music = "ch1_open", -- the story scene whose mood plays (Data/Music.SCENE_MOOD: epic)
 		legs = {
 			{
-				-- low over the Meadows along the road to the gate of the city. 2026-12-29 (owner: white snow in the first
-				-- scene looks odd): the flight starts here; before, a leg over the snowy horn of the Frost Peaks
+				-- over the Meadows farm, past the timber gate, the city ahead. 2026-12-29 (owner: white snow in the first
+				-- scene looks odd): the flight starts here (before: a leg over the snowy horn of the Frost Peaks), north of
+				-- the road, so that the snow under the frosted wolf (frost_carcass) stays out of the picture
 				map = "meadows",
 				seconds = 5.5,
 				clock = 17.6,
 				keys = {
-					key(0, GATE.x + 400, GATE.z + 75, 58, GATE.x + 150, GATE.z, 8),
-					key(0.5, GATE.x + 235, GATE.z + 36, 41, GATE.x + 20, GATE.z, 10),
-					key(1, GATE.x + 90, GATE.z + 12, 30, GATE.x - 60, GATE.z, 14),
+					key(0, GATE.x + 168, GATE.z - 185, 51, GATE.x - 102, GATE.z - 130, 12),
+					key(0.5, GATE.x + 93, GATE.z - 140, 42, GATE.x - 127, GATE.z - 60, 12),
+					key(1, GATE.x + 28, GATE.z - 85, 36, GATE.x - 172, GATE.z, 12),
 				},
 			},
 			{

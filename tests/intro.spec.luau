@@ -2,6 +2,7 @@
 -- start-R02 sceny: the intro moments' rules (Logic/Cutscenes: fresh characters, the flight's path and legs, the omen's
 -- spot) and data (Data/Cutscenes.INTRO).
 
+local Areas = require("../src/shared/Data/Areas")
 local CutsceneData = require("../src/shared/Data/Cutscenes")
 local Cutscenes = require("../src/shared/Logic/Cutscenes")
 local Test = require("./Test")
@@ -59,6 +60,30 @@ describe("intro moments", function()
 			end
 		end
 		expect(kinds).toEqual({ "title", "gust", "dragon", "bell" })
+	end)
+
+	it("keeps the snow under the frosted wolf out of the first leg's picture", function()
+		local snow = nil
+		for _, a in (Areas.byMap :: any).meadows.questAnchors do
+			if a.id == "frost_carcass" then
+				snow = a
+			end
+		end
+		assert(snow, "frost_carcass")
+		local eyes, looks, times = {}, {}, {}
+		for _, k in CutsceneData.INTRO.arrival.legs[1].keys do
+			table.insert(eyes, { x = k.x, y = 0, z = k.z })
+			table.insert(looks, { x = k.lx, y = 0, z = k.lz })
+			table.insert(times, k.t)
+		end
+		for i = 0, 20 do
+			local eye = Cutscenes.path(eyes, times, i / 20)
+			local look = Cutscenes.path(looks, times, i / 20)
+			local ax, az, bx, bz = look.x - eye.x, look.z - eye.z, snow.x - eye.x, snow.z - eye.z
+			local cos = (ax * bx + az * bz) / (math.sqrt(ax * ax + az * az) * math.sqrt(bx * bx + bz * bz))
+			-- half of a wide screen's view is ~55 degrees
+			expect(math.deg(math.acos(math.clamp(cos, -1, 1))) > 58).toBe(true)
+		end
 	end)
 
 	it("puts the omen on the highest visible ground", function()

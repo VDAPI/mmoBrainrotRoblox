@@ -2,7 +2,7 @@
 -- The intro moments of a new character (start-R02, audit "pierwsza godzina": wow P1 / P7, samouczek P5, godzina P3;
 -- data Data/Cutscenes.INTRO, rules Logic/Cutscenes, saving IntroService, effects Vfx/IntroFx).
 -- The arrival flight: when the server owes it (player attribute INTRO.attribute false, quests.scenes flag false) and
--- the player is idle in the world, the camera flies the INTRO.arrival legs (low over the Meadows to the gate, over
+-- the player is idle in the world, the camera flies the INTRO.arrival legs (over the Meadows farm past the gate, over
 -- the fields, the east gate and the roofs to the square), the title "Vaelthorn" comes over the walls, a gust shakes the
 -- view and the dragon's shadow crosses the city with a roar, the town hall's bell tolls and the camera
 -- comes down behind the player's back. Legs on other maps are streamed in behind a black cut (a leg whose ground
@@ -57,6 +57,7 @@ local IntroController = {
 		"WorldController",
 		"SfxController",
 		"SettingsController",
+		"HorizonController",
 	},
 }
 
@@ -72,6 +73,7 @@ local ASK_ACTION = "VaelthornIntroAsk"
 local ASK_WINDOW = 2.5 -- seconds the "once more to skip" stays armed
 local POLL = 0.5
 local SAFETY = 30
+local VISTA_WAIT = 4 -- seconds at most behind the black for the mountains on the horizon
 local FROST_BLUE = Color3.fromRGB(150, 200, 240)
 
 local CutsceneController: any
@@ -81,6 +83,7 @@ local WindowManager: any
 local WorldController: any
 local SfxController: any
 local SettingsController: any
+local HorizonController: any
 local Registry: any
 
 local running = false
@@ -429,6 +432,14 @@ local function playArrival()
 			return
 		end
 		UIController.SetHudHidden(true)
+		-- the mountains on the horizon are built after the entry: they would come up in the middle of the first leg
+		local vistasBy = os.clock() + VISTA_WAIT
+		while not moment.finished and not HorizonController.FarReady() and os.clock() < vistasBy do
+			task.wait(0.1)
+		end
+		if moment.finished then
+			return
+		end
 		CameraController.Claim(LEASE, {
 			lockMovement = true,
 			ttl = total + SAFETY,
@@ -770,6 +781,7 @@ function IntroController.Init(registry)
 	WorldController = registry.Get("WorldController")
 	SfxController = registry.Get("SfxController")
 	SettingsController = registry.Get("SettingsController")
+	HorizonController = registry.Get("HorizonController")
 end
 
 function IntroController.Start()
