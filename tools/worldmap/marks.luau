@@ -7,7 +7,7 @@ local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
-local LevelBand = require("../../src/shared/Logic/LevelBand")
+local AreaAdvice = require("../../src/shared/Logic/AreaAdvice")
 local MapMarkers = require("../../src/shared/Logic/MapMarkers")
 local UiPalette = require("../../src/shared/Data/UiPalette")
 local WorldAtlas = require("../../src/shared/Logic/WorldAtlas")
@@ -85,7 +85,7 @@ for _, view in serde.decode("json", fs.readFile(process.args[1])) do
 			art = mark.art,
 			shape = category and category.shape,
 			color = category and (UiPalette.map :: any)[category.color],
-			band = if lv then LevelBand.of(math.clamp(view.level, lv[1], lv[2]), view.level) else nil,
+			band = if lv then AreaAdvice.bandOf({ lv = lv } :: any, view.level) else nil,
 			good = WorldAtlas.good(mark, view.level),
 			rect = mark.rect,
 		})

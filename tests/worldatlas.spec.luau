@@ -117,9 +117,10 @@ T.describe("WorldAtlas", function()
 			local held = 0
 			for key in good do
 				local g = byKey[key].rect :: { number }
-				held += if g[1] >= r[1] and g[2] >= r[2] and g[3] <= r[3] and g[4] <= r[4] then 0 else 1
+				held += if g[1] >= r[1] and g[2] >= r[2] and g[3] <= r[3] and g[4] <= r[4] then 1 else 0
 			end
-			T.expect(held).toBe(0)
+			T.expect(held > 0).toBe(true)
+			T.expect(WorldMapView.fit(r[3] - r[1], r[4] - r[2], 1120, 700) >= WorldAtlas.TIERS[2]).toBe(true)
 		end
 	end)
 

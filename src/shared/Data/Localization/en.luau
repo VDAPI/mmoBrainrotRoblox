@@ -3680,6 +3680,7 @@ return {
 	["worldmap.legend"] = "Legend",
 	["worldmap.legend.kind"] = "Sign = kind",
 	["worldmap.legend.level"] = "Colour = level",
+	["worldmap.legend.mine"] = "for your level",
 	["worldmap.legend.info"] = "Plate shape: a circle is people and places, a diamond a passage, a plate with numbers a hunting ground and its levels. A bright plate and a golden edge: a hunting ground for your level. The colour is its level against yours: from grey (easy, little experience) to red (dangerous).",
 	["worldmap.band.grey"] = "easy, little experience",
 	["worldmap.band.green"] = "easy",

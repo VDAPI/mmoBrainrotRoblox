@@ -10,16 +10,21 @@ local AreaAdvice = {}
 
 type Area = Areas.Area
 
--- Band of an area for a player: white when the level is inside the area's range, otherwise the band of the
--- nearest end of the range (so a level-1 player sees the 3-7 hills as fine and the 8-12 field as dangerous).
+-- Band of an area for a player: white when the area is made for the level (`fits`), otherwise the band of the nearest
+-- end of the range, green at most once outgrown and yellow at least while still to come (2026-12-29: the map called
+-- a ground "just right" that it did not recommend).
 function AreaAdvice.bandOf(area: Area, level: number): LevelBand.Band
 	local min, max = area.lv[1], area.lv[2]
-	if level < min then
-		return LevelBand.of(min, level)
-	elseif level > max then
-		return LevelBand.of(max, level)
+	if AreaAdvice.fits(area.lv, level) then
+		return "white"
 	end
-	return "white"
+	local band: LevelBand.Band = LevelBand.of(if level < min then min else max, level)
+	if band ~= "white" then
+		return band
+	elseif level < min then
+		return "yellow"
+	end
+	return "green"
 end
 
 -- Recommended: the player's level lies in [min - 1, max]. 2026-12-25: never a party ground (too hard alone).

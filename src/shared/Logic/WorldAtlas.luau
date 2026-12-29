@@ -110,21 +110,30 @@ function WorldAtlas.good(mark: Mark, level: number?): boolean
 end
 
 -- The ground to show for "where do I go now": every good hunting ground (world studs { x0, z0, x1, z1 }), with the
--- point (the character) when both fit a view of w x h pixels closely enough for the grounds' names. nil: none.
+-- point (the character) when both fit a view of w x h pixels closely enough for the grounds' names; when not even the
+-- grounds do, the one nearest to the point. nil: none.
 function WorldAtlas.goodGround(level: number, x: number?, z: number?, w: number, h: number): { number }?
-	local out: { number }? = nil
+	local out: { number }?, nearest: { number }? = nil, nil
+	local best = math.huge
 	for _, mark in WorldAtlas.marks() do
 		local r = mark.rect
 		if r and WorldAtlas.good(mark, level) then
+			local d = (mark.x - (x or 0)) ^ 2 + (mark.z - (z or 0)) ^ 2
+			if d < best then
+				nearest, best = r, d
+			end
 			local o: { number } = out or r
 			out = { math.min(o[1], r[1]), math.min(o[2], r[2]), math.max(o[3], r[3]), math.max(o[4], r[4]) }
 		end
 	end
-	if out and x and z then
+	local function fits(r: { number }): boolean
+		return WorldMapView.fit(r[3] - r[1], r[4] - r[2], w, h) >= WorldAtlas.TIERS[2] * 1.1
+	end
+	if not out or not fits(out) then
+		return nearest
+	elseif x and z then
 		local all = { math.min(out[1], x), math.min(out[2], z), math.max(out[3], x), math.max(out[4], z) }
-		if WorldMapView.fit(all[3] - all[1], all[4] - all[2], w, h) >= WorldAtlas.TIERS[2] * 1.1 then
-			return all
-		end
+		return if fits(all) then all else out
 	end
 	return out
 end
@@ -597,8 +606,9 @@ function WorldAtlas.layout(
 			return WEIGHT["pass" :: Kind] - 1
 		elseif mark.kind == "boss" or mark.kind == "worldboss" then
 			return mark.weight -- first of a land's places: its level shows nowhere else
-		elseif mark.kind == "area" and view.level and mark.lv and AreaAdvice.fits(mark.lv, view.level) then
-			return mark.weight + 5
+		elseif WorldAtlas.good(mark, view.level) then
+			-- before a group's ground; from afar before the lands' names, which have more places to go
+			return if tier == 1 then WEIGHT["land" :: Kind] + 5 else mark.weight + 7
 		elseif mark.kind == "area" and view.level and mark.lv and view.level > mark.lv[2] + 5 then
 			return WEIGHT["pass" :: Kind] -- long outgrown: named only where nothing else wants the room
 		end

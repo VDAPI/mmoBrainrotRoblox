@@ -151,7 +151,7 @@ function Atlas.list(ctx: Context): ({ Mark }, { [string]: number })
 		end
 		local lv = mark.lv
 		if mark.kind == "area" and ctx.onlyRecommended and lv and not isGoal then
-			if not AreaAdvice.fits(lv, ctx.level) then
+			if not WorldAtlas.good(mark, ctx.level) then
 				return
 			end
 		end
