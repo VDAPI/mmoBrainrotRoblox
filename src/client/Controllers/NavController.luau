@@ -67,6 +67,7 @@ local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudCover = require(script.Parent.Parent.UI.HudCover)
 local Keybinds = require(script.Parent.Parent.UI.Keybinds)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
@@ -339,6 +340,10 @@ end
 
 local function placeMarkers(rootPosition: Vector3)
 	ensurePool()
+	if Fusion.peek(HudCover.Scene) then
+		hideMarkers() -- 2026-12-29: no trail in a story scene's picture
+		return
+	end
 	local progress = NavPath.progress(points, toPoint(rootPosition), segment)
 	local shown = points
 	if #roadTail > 0 and not partial then
@@ -1409,6 +1414,13 @@ function NavController.Start()
 	-- Owner 2026-12-07: a click or a tap on the ground (no enemy there) stops the walk
 	TargetController.OnGroundClick(function()
 		NavController.StopWalk()
+	end)
+	scope:Observer(HudCover.Scene):onChange(function()
+		if Fusion.peek(HudCover.Scene) then
+			hideMarkers()
+		else
+			markersDirty = true
+		end
 	end)
 	-- Picking an attack target ends the walk.
 	scope:Observer(TargetController.Target):onChange(function()

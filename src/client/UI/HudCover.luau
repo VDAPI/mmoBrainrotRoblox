@@ -160,6 +160,9 @@ HudCover.Dead = scope:Computed(function(use): boolean
 	return content ~= nil and content.Parent ~= nil
 end)
 
+-- 2026-12-29: a scene has the screen (UIController.SetHudHidden): the quiet messages wait, the trail is out of sight.
+HudCover.Scene = scope:Value(false)
+
 -- The death screen's content in screen pixels (as AbsolutePosition); none while the player lives.
 HudCover.Death = scope:Computed(function(use): { HudStack.Rect }
 	use(moved)

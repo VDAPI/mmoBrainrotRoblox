@@ -474,7 +474,8 @@ local function context(now: number, room: { [string]: number }?): NoticeQueue.Co
 		window = Fusion.peek(HudCover.Open) or #Fusion.peek(HudCover.Modals) > 0 or Fusion.peek(HudCover.Dead),
 		room = room,
 		-- final UI review 2026-11-10: while the death screen shows, what waits keeps its time (Logic/NoticeQueue)
-		paused = Fusion.peek(HudCover.Dead),
+		paused = Fusion.peek(HudCover.Dead) or Fusion.peek(HudCover.Scene),
+		scene = Fusion.peek(HudCover.Scene),
 	}
 end
 
