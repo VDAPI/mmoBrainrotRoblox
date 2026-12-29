@@ -193,7 +193,7 @@ type CharacterData = {
   `CharacterService`, `MonsterService`, `ZoneService`, `ResourceService`; `Left`, `Step`, `Toggle`), `Logic/Lure`,
   pole `account.lure`, gałąź stanu `lure = { blocked?, pulled? }`, remote `LureToggle(boolean)` (rate 2), kupno przez
   `PremiumBuy` (`kind = "lure"`), `MonsterService.Near` / `GroupOf` / `CanTarget`, peleryna
-  `CosmeticLook.applyLure` (folder `VaelthornLureCape`, atrybut modelu `LureCape`, ukrywa części `OutfitCape`).
+  `CosmeticLook.applyLure` (folder `VaelthornLureCape`, atrybut modelu `LureCape`; warstwowa peleryna na strojach z `Logic/LureCape.fits`, na innych sam dym).
   Klient: `Hud/LureButton`, wiersz w `GameMenu`, karty w `PremiumShop/Items`, eliksir w `Hud/PotionBar`.
 - **Kosmetyki 2, oferta tygodnia, paczki startowe (S123, DESIGN-17 §4):** reguły w `Logic/CosmeticRules` (`owns` z
   darmowymi, `SLOT_KINDS`, `ownedEmotes`, `emoteByAlias`, `canEmote`, `dyed`, `levelUpStyle`, `chatDecor`, `bubble`,

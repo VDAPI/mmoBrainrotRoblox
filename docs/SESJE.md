@@ -19124,6 +19124,9 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 - Kamera ściśnięta przy ścianie chowa postać (`CameraController.hideBody`); w scenkach nie ma „Rozmawiaj [E]”.
 - Dokończone na gałęzi: ułamek obrażeń ulepszonej słabej broni (też kowal, dymek, wiki), słabszy przedmiot nie zalicza questa, podpis strefy cały w minimapie (`MinimapWorld.fitCaption`), tytuł krainy omija podpis strefy (`Canvas.zoneCaption`), ramka nagrody czeka na zamknięcie okna.
 
+## 2026-12-29 Płaszcz Przynęty: peleryna zamiast czerwonej deski
+- `CosmeticLook.applyLure` (peleryna przez `AvatarBuild.wearOver`, ciemnoczerwony dym), `Logic/LureCape` + `tests/lurecape.spec.luau`, `CosmeticService.applyLook` zakłada ją ponownie po zmianie stroju. Bez nowych modeli i obrazów.
+
 ## 2026-12-29: miasto, zasłonięte napisy
 - Przestawione tablice Kuźni i Ratusza (`docs/miasto/tools/plan.py` → `Data/Town/models.luau`), studnia przy Placu Próby odsunięta (`WELLS_MOVED` → `Data/Town/city.luau`), test zasłaniania w `tests/townsigns.spec.luau`. Bez importu modeli.
 

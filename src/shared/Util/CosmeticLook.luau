@@ -14,6 +14,7 @@ local CosmeticStyles = require("../Data/CosmeticStyles")
 local Cosmetics = require("../Data/Cosmetics")
 local LightLook = require("./LightLook")
 local LookBuild = require("./LookBuild")
+local LureCape = require("../Logic/LureCape")
 local PetMesh = require("../Logic/PetMesh")
 local PetModels = require("../Data/PetModels")
 local PetRigs = require("../Data/PetRigs")
@@ -37,14 +38,17 @@ local WEAPON_FX = "VaelthornWeaponFx"
 local LIGHT = "VaelthornLight" -- 2026-12-22: the worn light
 -- whose PointLight a named effect's is (Logic/WornLights)
 local LIGHT_SLOTS: { [string]: string } = { [LIGHT] = "light", [AURA] = "aura", [WEAPON_FX] = "weapon" }
--- S122: the Cloak of Luring cape (applyLure) and the outfit cape it covers. S132 (class looks) keeps this contract:
--- the outfit cape part is named OUTFIT_CAPE and the model attribute LureCape says the lure cape is on.
+-- S122: the Cloak of Luring (applyLure); the model attribute LureCape says it is on.
 local LURE_FOLDER = "VaelthornLureCape"
-local OUTFIT_CAPE = "OutfitCape"
 local LURE_ATTRIBUTE = "LureCape"
 
 local function torso(model: Model): BasePart?
 	return (model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")) :: BasePart?
+end
+
+-- The man's name of a rigid piece in the woman's cut (Util/BodyB.womanName the other way).
+local function manName(name: string): string
+	return (string.gsub(name, "^([lk]b)k_", "%1_", 1))
 end
 
 local function weld(part: BasePart, to: BasePart, offset: CFrame)
@@ -117,72 +121,71 @@ function CosmeticLook.applyOutfit(model: Model, id: string?, dyeId: string?)
 	AvatarBuild.applyProcedural(model, spec, true)
 end
 
--- The lure cape's smoke (the cosmetic effects have their own layers, Data/CosmeticStyles).
-local LURE_FX = { light = 1, life = { 1, 1.6 }, alpha = { 0, 1 } }
-
-local function emitter(color: Color3, rate: number, size: number, speed: number): ParticleEmitter
-	local fx = LURE_FX
+-- The cloak's smoke: dark red wisps rising from the shoulders.
+local function lureSmoke(): ParticleEmitter
+	local def = VfxTextures.get("smoke")
 	local e = Instance.new("ParticleEmitter")
-	e.Color = ColorSequence.new(color)
-	e.LightEmission = fx.light
-	e.Rate = rate
-	e.Lifetime = NumberRange.new(fx.life[1], fx.life[2])
-	e.Speed = NumberRange.new(speed * 0.5, speed)
-	e.SpreadAngle = Vector2.new(180, 180)
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size), NumberSequenceKeypoint.new(1, 0) })
+	e.Name = "LureSmoke"
+	if def and def.id ~= "" then
+		e.Texture = def.id
+		e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+		e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+	end
+	e.Color = ColorSequence.new(Color3.fromHex("#6A1A20"), Color3.fromHex("#2A1418"))
+	e.LightEmission = 0
+	e.LightInfluence = 1
+	e.Rate = 5
+	e.Lifetime = NumberRange.new(1.2, 1.9)
+	e.Speed = NumberRange.new(0.3, 0.7)
+	e.SpreadAngle = Vector2.new(25, 25)
+	e.EmissionDirection = Enum.NormalId.Top
+	e.Acceleration = Vector3.new(0, 0.8, 0)
+	e.Rotation = NumberRange.new(0, 360)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1.3) })
 	e.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, fx.alpha[1]),
-		NumberSequenceKeypoint.new(1, fx.alpha[2]),
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.55),
+		NumberSequenceKeypoint.new(1, 1),
 	})
-	e:SetAttribute("VaelthornBaseRate", rate)
+	e:SetAttribute("VaelthornBaseRate", e.Rate)
+	CollectionService:AddTag(e, VfxTextures.TAG)
 	return e
 end
 
--- S122 (DESIGN-17 §3): the Cloak of Luring, a dark red cape with a faint smoke, seen by everyone. Not a cosmetic
--- slot and nothing saved: LureService calls it while the cloak is on and has time. While on it hides the outfit cape
--- (OutfitCape parts), so the order of CosmeticService.applyLook and LureService does not matter.
+-- S122 (DESIGN-17 §3): the Cloak of Luring, seen by everyone. Not a cosmetic slot and nothing saved: LureService calls
+-- it while the cloak is on and has time, CosmeticService again after every new look. Owner 2026-12-29 (the cape was a
+-- flat board from parts): a torn dark red layered cape over the outfit where one fits (Logic/LureCape), and its smoke;
+-- any other look keeps its own back and only smokes.
 function CosmeticLook.applyLure(model: Model, on: boolean)
-	local old = model:FindFirstChild(LURE_FOLDER)
-	if old then
-		old:Destroy()
-	end
-	model:SetAttribute(LURE_ATTRIBUTE, on)
-	for _, part in model:GetDescendants() do
-		if part.Name == OUTFIT_CAPE and part:IsA("BasePart") then
-			part.Transparency = if on then 1 else 0
+	for _, child in model:GetChildren() do
+		if child.Name == LURE_FOLDER then
+			child:Destroy()
 		end
 	end
-	if not on then
-		return
+	model:SetAttribute(LURE_ATTRIBUTE, on)
+	local outfit = model:GetAttribute(AvatarBuild.OUTFIT_ATTRIBUTE) :: string?
+	local cape = if on and LureCape.fits(outfit) then AvatarBuild.wearOver(model, LureCape.LAYER) else nil
+	if cape then
+		cape.Name = LURE_FOLDER
+	end
+	for _, part in model:GetDescendants() do
+		local name = if part:IsA("BasePart") then part:GetAttribute(AvatarBuild.PIECE_ATTRIBUTE) else nil
+		if part:IsA("BasePart") and outfit and type(name) == "string" and LureCape.covers(outfit, manName(name)) then
+			part.Transparency = if cape then 1 else 0
+		end
 	end
 	local body = torso(model)
-	if not body then
+	if not on or not body then
 		return
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = LURE_FOLDER
 	folder.Parent = model
-	local offset = CFrame.new(0, -0.7, 0.66) * CFrame.Angles(0.14, 0, 0)
-	local cape =
-		piece(folder, body, Vector3.new(2.0, 2.9, 0.14), offset, Color3.fromHex("#5E1218"), nil, Enum.Material.Fabric)
-	-- a darker hem along the bottom edge
-	piece(
-		folder,
-		body,
-		Vector3.new(2.04, 0.18, 0.16),
-		offset * CFrame.new(0, -1.36, 0),
-		Color3.fromHex("#3B0A0F"),
-		nil,
-		Enum.Material.Fabric
-	)
-	if cape then
-		local smoke = emitter(Color3.fromHex("#3A2A2A"), 4, 0.35, 0.6)
-		smoke.Name = "LureSmoke"
-		smoke.LightEmission = 0
-		smoke.SpreadAngle = Vector2.new(25, 25)
-		smoke.EmissionDirection = Enum.NormalId.Top
-		smoke.Acceleration = Vector3.new(0, 0.8, 0)
-		smoke.Parent = cape
+	local host = piece(folder, body, Vector3.new(1.5, 0.3, 0.3), CFrame.new(0, 0.5, 0.6), Color3.new())
+	if host then
+		host.Name = "LureHost"
+		host.Transparency = 1
+		lureSmoke().Parent = host
 	end
 end
 

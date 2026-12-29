@@ -4,8 +4,7 @@
 -- (body colours, garments, hairstyle, face) from a Logic/CharacterLook.LookSpec. Used by the server (CosmeticService on
 -- the real character, the mannequin) and the client previews (creator, wardrobe, look window: a clone of the mannequin
 -- or of the own character). Every apply first removes what it added before, so it can be called again at any time.
--- Contract with S122 (Util/CosmeticLook.applyLure): every cape part of an outfit is named OutfitCape and is invisible
--- while the model's attribute LureCape is true.
+-- The Cloak of Luring (Util/CosmeticLook.applyLure) adds its cape over the outfit named by OUTFIT_ATTRIBUTE (wearOver).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
@@ -50,8 +49,11 @@ local COLOR_ATTRIBUTE = "VaelthornColor"
 local ALPHA_ATTRIBUTE = "VaelthornAlpha" -- the Head's own Transparency while a sculpted head (Data/HeadB) hides it
 local ASSET_ATTRIBUTE = "VaelthornClassLook" -- an owner's accessory put on through Humanoid:AddAccessory
 local OUTFIT_CAPE = "OutfitCape"
+local OVER = 20 -- WrapLayer order of a layer over a whole outfit (wearOver): past the outfit's own layers
 local CLOTH_TAG = ClothSway.TAG -- owner 2026-12-07: swinging kit pieces (Controllers/ClothController)
-local LURE_ATTRIBUTE = "LureCape"
+-- 2026-12-29: the body B outfit a model wears, and which of the outfit's rigid pieces a part is (CosmeticLook.applyLure)
+AvatarBuild.OUTFIT_ATTRIBUTE = "VaelthornOutfitB"
+AvatarBuild.PIECE_ATTRIBUTE = "OutfitPiece"
 local QUIVER_GARMENTS = { quiver_back = true, ember_arrows = true }
 -- W10: the face accessories of the dynamic heads by name (description: Eyebrows / Lashes, loaded asset: Brows / Lashes)
 local FACE_ACCESSORY: { [string]: string } = { Eyebrows = "brows", Brows = "brows", Lashes = "lashes" }
@@ -419,9 +421,6 @@ local function cape(ctx: Ctx)
 	)
 	if part then
 		part.Name = OUTFIT_CAPE
-		if ctx.model:GetAttribute(LURE_ATTRIBUTE) == true then
-			part.Transparency = 1
-		end
 	end
 end
 
@@ -1531,6 +1530,38 @@ local function wear(ctx: Ctx, accessory: Accessory, layered: string?): boolean
 	return ok
 end
 
+-- One more layer over the body B outfit `model` wears, in the cut of its body; nil when it is not in the place or was
+-- refused. It goes with the look (clearProcedural).
+function AvatarBuild.wearOver(model: Model, asset: string): Accessory?
+	local woman = BodyB.wornModel(model) == BodyB.WOMAN
+	local template = (if woman then BodyB.layer(BodyB.womanName(asset)) else nil) or BodyB.layer(asset)
+	if not template then
+		return nil
+	end
+	local clone = template:Clone()
+	LookBuild.stripScripts(clone)
+	local handle = clone:FindFirstChild("Handle")
+	local wrap = handle and handle:FindFirstChildOfClass("WrapLayer")
+	if wrap then
+		wrap.Order = LayeredLooks.ORDER + OVER
+		pcall(function()
+			(wrap :: any).AutoSkin = Enum.WrapLayerAutoSkin.Disabled
+		end)
+	end
+	local ctx: Ctx = {
+		model = model,
+		folder = nil :: any, -- `wear` draws no parts
+		color = Color3.new(1, 1, 1),
+		head = nil,
+		torso = nil,
+		lower = nil,
+		part = function()
+			return nil
+		end,
+	}
+	return if wear(ctx, clone) then clone else nil
+end
+
 -- Studio review 2026-10-31: Roblox now delivers every classic hair as a MeshPart handle with a TextureID and nothing
 -- that tints it (MeshPart.Color does not tint a TextureID). The texture moves to a SpecialMesh (its VertexColor tints)
 -- on a part welded to the handle, the handle hides. The server does it once on the loaded hair (CosmeticService,
@@ -2037,7 +2068,7 @@ local function wearKitPiece(
 		end
 	end
 	if string.find(item.Name, "cape", 1, true) then
-		item.Name = OUTFIT_CAPE -- S122: the lure's cape hides an outfit's cape
+		item.Name = OUTFIT_CAPE -- one name for every cape
 	end
 	item.Parent = ctx.folder
 	local seat = CFrame.new(offset.Position * grow) * offset.Rotation
@@ -2392,6 +2423,7 @@ local function placeOutfitB(ctx: Ctx, id: string, standIns: boolean, tint: strin
 		item.CanQuery = false
 		item.CanTouch = false
 		item.Massless = true
+		item:SetAttribute(AvatarBuild.PIECE_ATTRIBUTE, name)
 		item.Parent = ctx.folder
 		local seat = CFrame.new(offset.Position * grow) * offset.Rotation
 		if swing then
@@ -2557,6 +2589,7 @@ function AvatarBuild.applyProcedural(
 	if outfitB and not BodyB.worn(model) then
 		outfitB = nil -- Roblox refused the parts: the kit as before
 	end
+	model:SetAttribute(AvatarBuild.OUTFIT_ATTRIBUTE, outfitB)
 	if preview == true and spec.mode == "class" then
 		if spec.face and not blocky then
 			swapHead(model, spec.face.id)

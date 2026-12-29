@@ -287,6 +287,10 @@ local function applyLook(player: Player)
 		mounts.Ride(player, true)
 	end
 	CosmeticLook.applyEffects(model, data.cosmetics.equipped)
+	-- the Cloak of Luring follows the outfit (its cape went with the old look, its fit depends on the new one)
+	if model:GetAttribute("LureCape") == true then
+		CosmeticLook.applyLure(model, true)
+	end
 end
 
 -- One refresh: the description when the look key changed (or the avatar is still unknown), then the procedural look.

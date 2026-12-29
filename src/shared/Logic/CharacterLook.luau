@@ -13,6 +13,7 @@ local Config = require("../Config")
 local CosmeticRules = require("./CosmeticRules")
 local Cosmetics = require("../Data/Cosmetics")
 local HairTint = require("./HairTint")
+local LureCape = require("./LureCape")
 local OutfitDye = require("./OutfitDye")
 local OutfitDyes = require("../Data/OutfitDyes")
 
@@ -78,8 +79,8 @@ CharacterLook.GARMENTS = table.freeze({
 	hair_shaved = g("head", 1, "hair"),
 } :: { [string]: GarmentDef })
 
--- Parts of the S122 Cloak of Luring (CosmeticLook.applyLure: the cape and its hem), for the piece budget.
-CharacterLook.LURE_PIECES = 2
+-- Parts of the S122 Cloak of Luring (CosmeticLook.applyLure: the smoke's host), for the piece budget.
+CharacterLook.LURE_PIECES = LureCape.PIECES
 
 export type Look = ClassLooks.Look
 
