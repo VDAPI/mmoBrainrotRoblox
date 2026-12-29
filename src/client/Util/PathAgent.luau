@@ -61,9 +61,9 @@ local BODY = Vector3.new(0, 3, 0) -- from the feet to the middle of the body
 local START_RINGS = { 3, 5 }
 local GOAL_RINGS = { 4, 8, 12, 18 }
 
--- Whether the agent's body around `at` (its middle) touches something solid.
-local function crowded(at: Vector3): boolean
-	local width = NAV.agentRadius * 2
+-- Whether a body `radius` wide around `at` (its middle) touches something solid.
+local function crowded(at: Vector3, radius: number?): boolean
+	local width = (radius or NAV.agentRadius) * 2
 	return #Workspace:GetPartBoundsInBox(CFrame.new(at), Vector3.new(width, 3, width), overlap) > 0
 end
 
@@ -90,7 +90,47 @@ local function freeSpot(at: Vector3, rings: { number }): Vector3?
 	return nil
 end
 
-local function find(from: Vector3, to: Vector3, radius: number, jumps: boolean): { NavPath.Point }?
+local ROOM_RINGS = { 4, 8 }
+local ROOM_TRIES = 3
+local OVER_COUNTER = Vector3.new(0, 4.6, 0)
+local find: (from: Vector3, to: Vector3, radius: number, jumps: boolean) -> { NavPath.Point }?
+
+-- A way through narrow doors to a spot in the goal's own room (seen from above the goal, on its floor), for a goal that
+-- stands inside a counter: without it the way ended outside the wall of the inn, out of the keeper's reach.
+local function intoRoom(from: Vector3, to: Vector3): ({ NavPath.Point }?, Vector3?)
+	exclude(nil)
+	if not crowded(to + BODY, NAV.doorRadius) then
+		return nil, nil
+	end
+	local eye = to + OVER_COUNTER
+	local tries = 0
+	for _, radius in ROOM_RINGS do
+		for i = 0, 7 do
+			local angle = i * math.pi / 4
+			local side = to + BODY + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+			local hit = Workspace:Raycast(side + Vector3.new(0, 1, 0), Vector3.new(0, -8, 0), params)
+			if
+				hit
+				and math.abs(hit.Position.Y - to.Y) < 2.5
+				and not crowded(hit.Position + BODY, NAV.doorRadius)
+				and Workspace:Raycast(eye, Vector3.new(side.X - eye.X, 0, side.Z - eye.Z), params) == nil
+			then
+				local way = find(from, hit.Position, NAV.doorRadius, false)
+				if way then
+					return way, hit.Position + BODY
+				end
+				tries += 1
+				if tries >= ROOM_TRIES then
+					return nil, nil
+				end
+				exclude(nil) -- find yields
+			end
+		end
+	end
+	return nil, nil
+end
+
+function find(from: Vector3, to: Vector3, radius: number, jumps: boolean): { NavPath.Point }?
 	local path = PathfindingService:CreatePath({
 		AgentRadius = radius,
 		AgentHeight = NAV.agentHeight,
@@ -135,6 +175,10 @@ function PathAgent.compute(from: Vector3, to: Vector3): ({ NavPath.Point }?, Vec
 		end
 	end
 	if not foot then
+		local way, room = intoRoom(from, to)
+		if way then
+			return way, room
+		end
 		local start = freeSpot(from, START_RINGS)
 		local goal = freeSpot(to + BODY, GOAL_RINGS)
 		if start or goal then

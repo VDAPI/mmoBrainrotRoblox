@@ -768,7 +768,7 @@ local function follow(target: NavTarget.Target): NavTarget.Target?
 	return if target.seek then target else nil
 end
 
--- Whether the character already passed `waypoint` on the way to `nextPoint` (it stands beyond it, nearer the next one).
+-- The plan's bends (a path's waypoints: NavPath.reached): whether the character already passed `waypoint` on the way to `nextPoint` (it stands beyond it, nearer the next one).
 local function passed(position: Vector3, waypoint: Point, nextPoint: Point?): boolean
 	if not nextPoint then
 		return false
@@ -841,14 +841,8 @@ local function walkStep(r: BasePart, h: Humanoid, goal: Vector3)
 	end
 	walkIndex = math.max(walkIndex, segment + 1)
 	local waypoint = points[walkIndex]
-	while
-		waypoint
-		and walkIndex < #points
-		and (
-			flat(r.Position, toVector(waypoint)) < NAV.waypointReach
-			or passed(r.Position, waypoint, points[walkIndex + 1])
-		)
-	do
+	local feet = { x = r.Position.X, y = r.Position.Y - r.Size.Y / 2 - h.HipHeight, z = r.Position.Z }
+	while waypoint and walkIndex < #points and NavPath.reached(points, walkIndex, feet, NAV.waypointReach) do
 		walkIndex += 1
 		waypoint = points[walkIndex]
 	end

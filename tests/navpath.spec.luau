@@ -47,6 +47,20 @@ describe("NavPath", function()
 		expect(NavPath.simplify({})).toEqual({})
 	end)
 
+	-- 2026-12-29: the side stairs of the temple (east along z = 17, up from z 15 to 11, back west on the terrace)
+	it("a sharp turn is not cut short, a gentle one is passed early", function()
+		local stairs = { p(-111, 17, 18), p(-94, 15, 19), p(-94, 11, 21), p(-120, 10, 25) }
+		expect(NavPath.reached(stairs, 2, p(-97, 16, 19), 3.5)).toBe(false)
+		expect(NavPath.reached(stairs, 3, p(-99, 16, 18.5), 3.5)).toBe(false)
+		expect(NavPath.reached(stairs, 2, p(-94.5, 15.5, 19), 3.5)).toBe(true)
+		expect(NavPath.reached(stairs, 3, p(-94, 11.5, 21), 3.5)).toBe(true)
+		local straight = { p(0, 0), p(10, 0), p(20, 2) }
+		expect(NavPath.reached(straight, 2, p(7, 0), 3.5)).toBe(true)
+		expect(NavPath.reached(straight, 2, p(15, 1), 3.5)).toBe(true)
+		expect(NavPath.reached(straight, 2, p(4, 0), 3.5)).toBe(false)
+		expect(NavPath.reached(straight, 3, p(18, 2), 3.5)).toBe(true)
+	end)
+
 	it("length sums the segments", function()
 		expect(NavPath.length({ p(0, 0), p(3, 4), p(3, 10) })).toBeNear(11, 1e-6)
 		expect(NavPath.length({ p(0, 0) })).toBe(0)

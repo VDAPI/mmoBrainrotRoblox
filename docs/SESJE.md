@@ -19143,3 +19143,4 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 
 ## 2026-12-29: kontrola w grze, sterowanie
 - `Util/MoveControls` (nowe), `TargetController`, `CameraController`, `tests/groundwalk.spec.luau`.
+- Trasy: `Logic/NavPath`, `Util/PathAgent`, `NavController`, `Config.Nav.doorRadius`, `tests/navpath.spec.luau`.

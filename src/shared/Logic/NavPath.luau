@@ -101,6 +101,45 @@ function NavPath.progress(points: { Point }, position: Point, fromSegment: numbe
 	return { segment = best, t = bestT, distance = bestDistance, along = along, remaining = math.max(0, total - along) }
 end
 
+-- Whether a walker whose feet are at `feet` is done with the waypoint `points[index]` and heads for the next one: within
+-- `reach` studs of it, or already past it on the way to the next. 2026-12-29 (the temple's side stairs): where the way
+-- turns sharply the reach is only TURN_REACH, and "past it" counts only beside the next leg and at its height; the walk
+-- cut the corner at the foot of the stairs and pushed along the terrace's wall, back to where it came from.
+local TURN_REACH = 1.5
+local TURN_COS = 0.5
+local LEG_HEIGHT = 2.5
+function NavPath.reached(points: { Point }, index: number, feet: Point, reach: number): boolean
+	local at, before, after = points[index], points[index - 1], points[index + 1]
+	if not at then
+		return false
+	end
+	local distance = math.sqrt((feet.x - at.x) ^ 2 + (feet.z - at.z) ^ 2)
+	if not after then
+		return distance < reach
+	end
+	local nx, nz = after.x - at.x, after.z - at.z
+	local leg = math.sqrt(nx * nx + nz * nz)
+	local limit = reach
+	if before and leg > 0.1 then
+		local bx, bz = at.x - before.x, at.z - before.z
+		local length = math.sqrt(bx * bx + bz * bz)
+		if length > 0.1 and (bx * nx + bz * nz) / (length * leg) < TURN_COS then
+			limit = math.min(reach, TURN_REACH)
+		end
+	end
+	if distance < limit then
+		return true
+	end
+	if leg <= 0.1 then
+		return false
+	end
+	local off, t = flatDistanceToSegment(feet.x, feet.z, at, after)
+	return t > 0
+		and off < limit
+		and math.abs(feet.y - (at.y + (after.y - at.y) * t)) < LEG_HEIGHT
+		and math.sqrt((feet.x - after.x) ^ 2 + (feet.z - after.z) ^ 2) < leg
+end
+
 -- True when `position` is farther than `limit` studs (flat) from the path.
 function NavPath.deviated(points: { Point }, position: Point, limit: number, fromSegment: number?): boolean
 	if #points < 2 then
