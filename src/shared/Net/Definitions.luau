@@ -605,7 +605,7 @@ local Definitions: { [string]: Definition } = {
 	MarkAutoSkill = { kind = "function", dir = "c2s", rate = 4, args = { "string", "boolean" }, repeatable = true },
 	AutoGrindSummary = { kind = "event", dir = "s2c" }, -- (Logic/AutoGrind.summary table)
 
-	-- walka-F: dead, a party Cleric near: hold the return to the city (Config.DeathRecap.waitSeconds)
+	-- walka-F: dead, a party Cleric near: drop the picked place and wait
 	DeathWait = { kind = "function", dir = "c2s", rate = 1, args = {} },
 	-- przedmioty/plecak (audit 2026-12-15): the whole latest quick-sale batch back (npcId) -> (ok, err?, count);
 	-- part of a deposit stack into the backpack (deposit index, amount)

@@ -40,7 +40,6 @@ local SeasonState = require(script.Parent.Parent.Parent.SeasonState)
 local SeasonView = require(ReplicatedStorage.Shared.Logic.SeasonView)
 local Minimap = require(script.Parent.Minimap)
 local Net = require(ReplicatedStorage.Shared.Net)
-local NavBar = require(script.Parent.NavBar)
 local SeasonButton = require(script.Parent.SeasonButton) -- S152b
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
@@ -1093,7 +1092,7 @@ local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Ins
 	local root = scope:New("Frame")({
 		Name = "Menu",
 		AnchorPoint = Vector2.new(1, 0),
-		-- W29: on a phone in landscape only the scaled minimap's room and the guide bar (the buttons are in the drawer)
+		-- W29: on a phone in landscape only the scaled minimap's room (the buttons are in the drawer)
 		Position = PhoneLayout.Position(scope, "minimap", HudSlots.point(scope, "menuBar", 1, 0)),
 		Size = UDim2.fromOffset(0, 0),
 		AutomaticSize = Enum.AutomaticSize.XY,
@@ -1120,8 +1119,7 @@ local function menu(scope: Scope, props: Props, model: BarModel): (Instance, Ins
 				BackgroundTransparency = 1,
 				[Children] = PhoneLayout.UIScale(scope, "minimap"),
 			}),
-			NavBar(scope, { ShowWindow = props.ShowWindow, StopGuide = props.StopGuide }),
-			-- UI plan phase 2: "something waits" under the minimap (and the guide bar)
+			-- UI plan phase 2: "something waits" under the minimap
 			WaitingRow(scope, {
 				LayoutOrder = 4,
 				LoginStatus = props.LoginStatus,

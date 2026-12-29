@@ -1,13 +1,16 @@
 --!strict
--- Guide bar under the minimap (S25, DESIGN §23): "→ Blacksmith Dorgan · 84 m ×" while a guide target is set
+-- Owner 2026-12-29 ("a mini menu at the bottom centre over the skills, Go of the stop / start kind"): the guide bar
+-- stands over the cast line (Logic/HudZones `guide`) and has one button, "Stop" while the character walks there and "Go"
+-- when it does not (the keys, a hit or Stop ended the walk; the target stays). It shows for a target the player chose
+-- (NavTarget.Shown), not for the story's suggestion.
+-- Guide bar (S25, DESIGN §23): "→ Blacksmith Dorgan · 84 m [Stop] ×" while a guide target is set
 -- (UI/NavTarget, NavController keeps the distance: since 2026-12-15 to the target itself, also through the portals
 -- on the way, not to the next portal), "via: <map>" when the target is on another map, a walking
 -- arrow while the character walks there by itself. A click on the bar opens the world map on the target and
 -- its card; × ends the guide. Under it the /navdebug line for admins.
 -- Owner 2026-11-10 ("things covering each other"; UI plan package A): on a phone the bar left the minimap's column (it
--- reached the skill arc): a second bar (`Phone`) stands in the M zone under the cast line while the zone reaches down
--- far enough (Logic/PhoneHud `navBar`), else it takes a line of the stack ("guide", UI/HudSlots); the bar in the menu
--- under the minimap is PC's and a tablet's.
+-- reached the skill arc): it stands in the M zone under the cast line while the zone reaches down
+-- far enough (Logic/PhoneHud `navBar`), else it takes a line of the stack ("guide", UI/HudSlots).
 -- Owner 2026-11-10 ("too much text"; UI plan package A, a HUD line at most 32 characters): the bar says the target
 -- and the distance only; the map the way goes through sits in the bar's tooltip ("Dorgan, via Meadows"), which also
 -- shows a name the bar cut.
@@ -19,8 +22,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
+local Device = require(script.Parent.Parent.Parent.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
+local HudZones = require(ReplicatedStorage.Shared.Logic.HudZones)
 local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
@@ -39,14 +44,15 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 export type Props = {
 	ShowWindow: (id: string) -> (),
 	StopGuide: () -> (),
-	Phone: boolean?, -- the phone's bar (M zone or the stack); else the menu's (PC and a tablet)
+	ToggleWalk: () -> (),
 }
 
-local WIDTH = 264
 local ICON = 20 -- R02 ikony: the signpost / footprints before the text
 local LINE = 32 -- UI-ZASADY §2: a HUD line (the guide)
 local CHAR = 7.4 -- px of an average letter of the bar's text: what really fits (2026-12-28: the distance was cut off)
 local WAGON_W = 64 -- the "Wagon" button
+local GO_W = 60 -- the "Stop" / "Go" button
+local GO_PHONE = 52
 
 -- "84 m" under a kilometre, else "1,2 km" (the decimal mark is the language's: nav.km).
 local function distanceText(use: Fusion.Use, studs: number): string
@@ -71,31 +77,35 @@ end
 
 local function NavBar(scope: Scope, props: Props): Instance
 	local target = NavTarget.Target
-	local phone = props.Phone == true
 	local compact = PhoneLayout.Compact
 	local inM = PhoneLayout.Has(scope, "navBar")
 	-- a phone whose M zone is too short: one line of the stack
-	local slot = if phone
-		then HudSlots.join(
-			scope,
-			"guide",
-			scope:Computed(function(use): HudSlots.Box
-				local line = Theme.Size.MinTouch
-				return {
-					shown = use(compact) and use(target) ~= nil and not use(inM),
-					w = PhoneHud.PANEL_WIDTH,
-					h = line,
-					line = line,
-				}
-			end)
-		)
-		else nil
+	local slot = HudSlots.join(
+		scope,
+		"guide",
+		scope:Computed(function(use): HudSlots.Box
+			local line = Theme.Size.MinTouch
+			return {
+				shown = use(compact) and use(NavTarget.Shown) and not use(inM),
+				w = PhoneHud.PANEL_WIDTH,
+				h = line,
+				line = line,
+			}
+		end)
+	)
 	local barWidth = scope:Computed(function(use): number
-		if not phone then
-			return WIDTH
+		if not use(compact) then
+			return if use(Device.Touch) then HudZones.GUIDE.touchW else HudZones.GUIDE.w
 		end
 		local place = use(PhoneLayout.Places).navBar
 		return if place then place.w else PhoneHud.PANEL_WIDTH
+	end)
+	local goWidth = scope:Computed(function(use): number
+		return if use(compact) then GO_PHONE else GO_W
+	end)
+	-- what the buttons right of the text take: ×, Stop / Go and, when it is faster, the wagon
+	local buttons = scope:Computed(function(use): number
+		return Theme.Size.MinTouch + 4 + use(goWidth) + 2 + (if use(NavRoute.Wagon) then WAGON_W + 2 else 0)
 	end)
 	local function targetName(use: Fusion.Use, t: NavTarget.Target): string
 		return if t.label then t.label elseif t.labelKey then Text.get(use, t.labelKey) else ""
@@ -114,7 +124,7 @@ local function NavBar(scope: Scope, props: Props): Instance
 		local name = targetName(use, t)
 		local eta = use(NavRoute.Eta)
 		local wagon = use(NavRoute.Wagon) ~= nil
-		local px = use(barWidth) - Theme.Size.MinTouch - 4 - (if wagon then WAGON_W + 2 else 0) - ICON - 16
+		local px = use(barWidth) - use(buttons) - ICON - 16
 		local limit = math.min(LINE, math.floor(px / CHAR))
 		local line
 		if eta then
@@ -137,32 +147,30 @@ local function NavBar(scope: Scope, props: Props): Instance
 		return `{arrow} {line}`
 	end)
 
-	local stackAt = if slot then HudSlots.position(scope, slot) else nil
+	local stackAt = HudSlots.position(scope, slot)
+	local overCast = HudSlots.point(scope, "guide", 0.5, 1)
 	local frame = scope:New("Frame")({
 		Name = "NavBar",
-		LayoutOrder = 3,
-		Position = if phone
-			then scope:Computed(function(use): UDim2
-				local place = use(PhoneLayout.Places).navBar
-				if place then
-					return UDim2.fromOffset(place.x, place.y)
-				end
-				return if stackAt then use(stackAt) else UDim2.new()
-			end)
-			else nil,
+		AnchorPoint = scope:Computed(function(use): Vector2
+			return if use(compact) then Vector2.zero else Vector2.new(0.5, 1)
+		end),
+		Position = scope:Computed(function(use): UDim2
+			if not use(compact) then
+				return use(overCast)
+			end
+			local place = use(PhoneLayout.Places).navBar
+			return if place then UDim2.fromOffset(place.x, place.y) else use(stackAt)
+		end),
 		Size = scope:Computed(function(use): UDim2
 			return UDim2.fromOffset(use(barWidth), 0)
 		end),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Visible = scope:Computed(function(use): boolean
-			if not (use(target) ~= nil or use(NavTarget.Debug) ~= nil) then
+			if not (use(NavTarget.Shown) or use(NavTarget.Debug) ~= nil) then
 				return false
 			end
-			if not phone then
-				return not use(compact)
-			end
-			return use(compact) and (use(inM) or (slot ~= nil and use(slot) ~= nil))
+			return not use(compact) or use(inM) or use(slot) ~= nil
 		end),
 		[Children] = {
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }),
@@ -174,9 +182,7 @@ local function NavBar(scope: Scope, props: Props): Instance
 				end),
 				BackgroundColor3 = Theme.Iron.Surface,
 				BackgroundTransparency = Theme.HudAlpha,
-				Visible = scope:Computed(function(use): boolean
-					return use(target) ~= nil
-				end),
+				Visible = NavTarget.Shown,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 					scope:New("UIStroke")({
@@ -186,8 +192,7 @@ local function NavBar(scope: Scope, props: Props): Instance
 					scope:New("TextButton")({
 						Name = "Open",
 						Size = scope:Computed(function(use): UDim2
-							local wagon = if use(NavRoute.Wagon) then WAGON_W + 2 else 0
-							return UDim2.new(1, -Theme.Size.MinTouch - 4 - wagon, 1, 0)
+							return UDim2.new(1, -use(buttons), 1, 0)
 						end),
 						BackgroundTransparency = 1,
 						Text = text,
@@ -235,7 +240,9 @@ local function NavBar(scope: Scope, props: Props): Instance
 						-- S3: a faster wagon (UI/NavRoute): walks to the wagoner of this land's outpost
 						Name = "Wagon",
 						AnchorPoint = Vector2.new(1, 0.5),
-						Position = UDim2.new(1, -Theme.Size.MinTouch - 4, 0.5, 0),
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.new(1, -Theme.Size.MinTouch - 4 - use(goWidth) - 2, 0.5, 0)
+						end),
 						Size = UDim2.new(0, WAGON_W, 1, -8),
 						Visible = scope:Computed(function(use): boolean
 							return use(NavRoute.Wagon) ~= nil
@@ -248,6 +255,31 @@ local function NavBar(scope: Scope, props: Props): Instance
 						[OnEvent("Activated")] = function()
 							NavRoute.TakeWagon()
 						end,
+						[Children] = {
+							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+							scope:New("UIStroke")({
+								Color = Theme.Brass.Line,
+								ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							}),
+						},
+					}),
+					scope:New("TextButton")({
+						Name = "Walk",
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -Theme.Size.MinTouch - 4, 0.5, 0),
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(0, use(goWidth), 1, if use(compact) then 0 else -8)
+						end),
+						BackgroundColor3 = scope:Computed(function(use): Color3
+							return if use(NavTarget.Walking) then Theme.Iron.Raised else Theme.Accent.Deep
+						end),
+						Text = scope:Computed(function(use): string
+							return Text.get(use, if use(NavTarget.Walking) then "nav.halt" else "nav.go")
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Plain,
+						[OnEvent("Activated")] = props.ToggleWalk,
 						[Children] = {
 							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 							scope:New("UIStroke")({
@@ -272,7 +304,7 @@ local function NavBar(scope: Scope, props: Props): Instance
 			}),
 			scope:New("TextLabel")({
 				Name = "Debug",
-				LayoutOrder = 2,
+				LayoutOrder = 0,
 				Size = scope:Computed(function(use): UDim2
 					return UDim2.fromOffset(use(barWidth), 0)
 				end),

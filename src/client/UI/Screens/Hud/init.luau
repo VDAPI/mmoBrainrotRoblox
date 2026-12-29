@@ -44,6 +44,7 @@ local SprintButton = require(script.SprintButton)
 local LureTouchButton = require(script.LureTouchButton)
 local MountButton = require(script.MountButton)
 local NavBar = require(script.NavBar)
+local NavTarget = require(script.Parent.Parent.NavTarget)
 local CastBar = require(script.CastBar)
 local ChatDock = require(script.ChatDock)
 local ChatPanel = require(script.ChatPanel) -- HUD R02 czat
@@ -70,6 +71,7 @@ export type Props = {
 	OpenWindow: (id: string) -> (),
 	ShowWindow: (id: string) -> (), -- S25: opens (never toggles) a window
 	StopGuide: () -> (), -- S25: clears the guide target
+	ToggleWalk: () -> (), -- owner 2026-12-29: stops the walk to the guide's target, or starts it again
 	StopWalk: (() -> ())?, -- owner 2026-12-07: stops the automatic walk (the guide's walk, the run to an enemy)
 	IsOpen: (id: string) -> Fusion.Value<boolean>,
 	Target: Fusion.Value<Model?>,
@@ -222,7 +224,6 @@ local function Hud(scope: Scope, props: Props): Instance
 			casting:set(cast.Visible)
 		end)
 	)
-	local walkLabel = WalkPill.label(scope)
 	local phoneCastLine = scope:Computed(function(use): UDim2
 		local place = use(PhoneLayout.Places).castBar
 		return UDim2.fromOffset(place.x + place.w / 2, place.y + place.h)
@@ -286,7 +287,7 @@ local function Hud(scope: Scope, props: Props): Instance
 				scope,
 				PhoneLayout.Pick(scope, phoneCastLine, HudSlots.point(scope, "castLine", 0.5, 1)),
 				scope:Computed(function(use): boolean
-					return use(casting) or use(walkLabel) ~= nil
+					return use(casting) or use(NavTarget.Approach) ~= nil
 				end)
 			),
 			-- Hunter A: Focus / Momentum stacks over the cast line (draws nothing without them)
@@ -298,10 +299,10 @@ local function Hud(scope: Scope, props: Props): Instance
 						local place = use(PhoneLayout.Places).castBar
 						return UDim2.fromOffset(place.x + place.w / 2, place.y)
 					end),
-					HudSlots.point(scope, "castLine", 0.5, 0)
+					HudSlots.overCast(scope)
 				),
 			}),
-			-- owner 2026-12-07: "Idź: <target> ×" while the character walks by itself (the cast bar wins the line)
+			-- owner 2026-12-07: "Idź: <enemy> ×" while the character runs to a clicked enemy (the cast bar wins the line)
 			WalkPill.new(
 				scope,
 				PhoneLayout.Pick(scope, phoneCastLine, HudSlots.point(scope, "castLine", 0.5, 1)),
@@ -317,8 +318,12 @@ local function Hud(scope: Scope, props: Props): Instance
 			TargetFrame(scope, { Target = props.Target, OnPlayerMenu = props.OnPlayerMenu }),
 			-- package A: what the HUD column has no room for, behind '+N'
 			StackChip(scope),
-			-- package A: a phone's guide bar (the M zone or a line of the stack; the menu's bar is PC's)
-			NavBar(scope, { ShowWindow = props.ShowWindow, StopGuide = props.StopGuide, Phone = true }),
+			-- the guide bar: over the cast line, on a phone the M zone or a line of the stack
+			NavBar(scope, {
+				ShowWindow = props.ShowWindow,
+				StopGuide = props.StopGuide,
+				ToggleWalk = props.ToggleWalk,
+			}),
 			ZoneBanner(scope),
 			AreaBanner(scope),
 			Elite2Banner(scope), -- elites audit 2026-12-15 (P7): the first contact with an Elite II

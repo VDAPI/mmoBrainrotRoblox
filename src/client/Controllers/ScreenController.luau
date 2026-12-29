@@ -546,6 +546,7 @@ local function show(screen: "select" | "hud")
 			StopGuide = function()
 				NavController.Clear()
 			end,
+			ToggleWalk = NavController.ToggleWalk,
 			StopWalk = function()
 				NavController.StopWalk()
 				TargetController.Stop()

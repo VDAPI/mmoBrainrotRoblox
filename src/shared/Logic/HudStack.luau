@@ -6,7 +6,7 @@
 --   both, and on a touch screen the attack button, the skill arc around it, its page / target buttons and the sprint
 --   and mount buttons left of the page button (Hud/PvpToggle, MailButton, AttackButton, MobileSkills, SprintButton,
 --   MountButton read their places here).
--- * The column (`column`): PC the right side under the menu, the minimap (and the guide bar while it shows) down to
+-- * The column (`column`): PC the right side under the menu, the minimap down to
 --   the corner's buttons; a touch screen that is not a phone the left side under the portrait (and the party frames)
 --   down to GAP over the thumbstick zone; a phone in landscape the left stack of Logic/PhoneHud.
 -- * The stack (`place`, `layout`): the arena queue's pill, the event panels (world boss, world event, Blood Moon,
@@ -99,12 +99,10 @@ HudStack.PORTRAIT = table.freeze({ w = 340, h = 110 })
 HudStack.EFFECTS = 44
 -- PC: the column starts under the menu's one row of buttons and the minimap (UI plan phase 1: one row of six buttons
 -- instead of 14 in two, it was 460; phase 4: the area's line under the minimap joined the map's name inside its frame:
--- 22 + 52 + 8 + 266, then GAP), and under the guide bar while one shows (Hud/NavBar, 44 tall GAP under the minimap:
--- 22 + 52 + 8 + 266 + 8 + 44, then GAP).
+-- 22 + 52 + 8 + 266, then GAP). The guide bar (Hud/NavBar) stands over the action bar since 2026-12-29.
 HudStack.RIGHT_TOP = HudStack.MARGIN + HudStack.ICON + HudStack.GAP + 266 + HudStack.GAP
-HudStack.RIGHT_TOP_GUIDE = HudStack.MARGIN + HudStack.ICON + HudStack.GAP + 266 + HudStack.GAP + 44 + HudStack.GAP
 -- UI plan phase 2: the row of "something waits" buttons (Hud/WaitingRow: mail, login reward, season pass, Blood Moon
--- results), 44 tall, under the minimap (or under the guide bar), pushes the column down by its height and GAP while it
+-- results), 44 tall, under the minimap, pushes the column down by its height and GAP while it
 -- shows.
 HudStack.WAITING = 44
 -- A touch screen (not a phone): under the portrait and its effects row (22 + 110 + 8 + 44, then GAP); the party
@@ -310,8 +308,8 @@ function HudStack.elite(w: number, h: number, height: number, measured: { Rect }
 end
 
 -- The column of a w x h screen: PC (`touch` false), a touch screen that is not a phone, a phone (`compact`).
--- `others` = party members besides the player; `guide`: the guide bar shows under the minimap (PC); `waiting`: the
--- row of "something waits" buttons shows under them (PC). `menuBottom` (PC): where the menu over the minimap really
+-- `others` = party members besides the player; `waiting`: the
+-- row of "something waits" buttons shows under the minimap (PC). `menuBottom` (PC): where the menu over the minimap really
 -- ends, as measured on screen (UI/HudSlots.MenuBottom): the column never starts above it (Studio check 2026-10-31: the
 -- row stood in the tracker). `band`: the target band's bottom now (Logic/HudZones.targetBand): the message zone runs
 -- from GAP under it, so on a short tablet with the dungeon boss bar it ends lower than its usual share of the height.
@@ -321,7 +319,6 @@ function HudStack.column(
 	w: number,
 	h: number,
 	others: number,
-	guide: boolean?,
 	waiting: boolean?,
 	menuBottom: number?,
 	band: number?
@@ -356,8 +353,7 @@ function HudStack.column(
 		}
 	end
 	local top = math.max(
-		(if guide then HudStack.RIGHT_TOP_GUIDE else HudStack.RIGHT_TOP)
-			+ (if waiting then HudStack.WAITING + HudStack.GAP else 0),
+		HudStack.RIGHT_TOP + (if waiting then HudStack.WAITING + HudStack.GAP else 0),
 		if menuBottom and menuBottom > 0 then menuBottom + HudStack.GAP else 0
 	)
 	return {
@@ -735,8 +731,7 @@ end
 -- besides the player. Moved elements, the corner's buttons and the buttons right of the portrait (not on a phone:
 -- Logic/PhoneHud keeps the stack clear of them) and the PC Elite II timers are obstacles the others go round.
 -- `measured`: the corner's buttons as they really stand (`fromScreen`; not on a phone): obstacles too, and the column's
--- floor stays above them (`floorAbove`) when the computed one is lower (owner 2026-10-22). `guide`: the guide bar shows
--- under the minimap (PC: the column starts under it); `waiting`, `menuBottom` and `band`: HudStack.column. The whole
+-- floor stays above them (`floorAbove`) when the computed one is lower (owner 2026-10-22). `waiting`, `menuBottom` and `band`: HudStack.column. The whole
 -- result of `place`: the rectangles, the folded and the hidden ids and the '+N' chip.
 function HudStack.arrange(
 	touch: boolean,
@@ -746,12 +741,11 @@ function HudStack.arrange(
 	others: number,
 	boxes: { [string]: Box },
 	measured: { Rect }?,
-	guide: boolean?,
 	waiting: boolean?,
 	menuBottom: number?,
 	band: number?
 ): Placed
-	local column = HudStack.column(touch, compact, w, h, others, guide, waiting, menuBottom, band)
+	local column = HudStack.column(touch, compact, w, h, others, waiting, menuBottom, band)
 	local under: { Rect } = if compact then {} else measured or {}
 	if #under > 0 then
 		column.floor = HudStack.floorAbove(column, math.max(HudStack.TRACKER, HudStack.PANEL_PC), under)
@@ -802,11 +796,10 @@ function HudStack.layout(
 	others: number,
 	boxes: { [string]: Box },
 	measured: { Rect }?,
-	guide: boolean?,
 	waiting: boolean?,
 	menuBottom: number?
 ): { [string]: Rect }
-	return HudStack.arrange(touch, compact, w, h, others, boxes, measured, guide, waiting, menuBottom).rects
+	return HudStack.arrange(touch, compact, w, h, others, boxes, measured, waiting, menuBottom).rects
 end
 
 return HudStack

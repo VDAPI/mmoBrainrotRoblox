@@ -318,7 +318,7 @@ local function zoneState(use: Fusion.Use): HudZones.State
 		beltFolded = belt.folded,
 		touch = use(Device.Touch) == true,
 		party = use(PhoneLayout.Others),
-		guide = use(NavTarget.Target) ~= nil,
+		guide = use(NavTarget.Shown),
 		autoPopover = true,
 		target = "player",
 		bossBar = bossBar,
@@ -328,8 +328,7 @@ local function zoneState(use: Fusion.Use): HudZones.State
 end
 
 -- Where the column stands now (Logic/HudStack.arrange): every shown element without a place of its own, by id, its
--- folded and hidden ids and the '+N' chip. UI plan phase 1: on PC the column starts under the guide bar while one shows
--- (Hud/NavBar), else right under the minimap's area line; phase 2: under the row of "something waits" buttons while it
+-- folded and hidden ids and the '+N' chip. UI plan phase 1: on PC the column starts right under the minimap's area line; phase 2: under the row of "something waits" buttons while it
 -- shows.
 HudSlots.Arranged = scope:Computed(function(use): HudStack.Placed
 	local screen: Vector2 = use(Scale.HudSize)
@@ -349,7 +348,6 @@ HudSlots.Arranged = scope:Computed(function(use): HudStack.Placed
 		use(PhoneLayout.Others),
 		now,
 		use(measured),
-		use(NavTarget.Target) ~= nil,
 		use(HudSlots.Waiting),
 		use(HudSlots.MenuBottom),
 		HudZones.targetBand(screen.X, zoneState(use)).bottom
@@ -482,6 +480,16 @@ function HudSlots.point(s: Scope, name: string, ax: number, ay: number): Fusion.
 			return UDim2.new()
 		end
 		return UDim2.fromOffset(rect.left + (rect.right - rect.left) * ax, rect.top + (rect.bottom - rect.top) * ay)
+	end)
+end
+
+-- The top centre of what stands over the action bar (the guide bar while it shows, else the cast line), for what stands
+-- on it (Hud/RewardTicker, Hud/HunterMeter).
+function HudSlots.overCast(s: Scope): Fusion.Computed<UDim2>
+	return s:Computed(function(use): UDim2
+		local zones = use(HudSlots.Zones)
+		local rect = zones.guide or zones.castLine
+		return UDim2.fromOffset((rect.left + rect.right) / 2, rect.top)
 	end)
 end
 

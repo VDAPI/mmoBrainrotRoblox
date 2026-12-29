@@ -220,20 +220,14 @@ local KNOWN: { [string]: boolean } = {
 	["tablet arenaPanel/effects"] = true,
 	-- Tablets up to 800 tall: the touch corner's skill arc and target button (HudStack.fixed) reach up into the minimap,
 	-- the guide bar and the waiting row
-	["tablet corner.attack/guide"] = true,
 	["tablet corner.attack/waiting"] = true,
-	["tablet corner.skill2/guide"] = true,
 	["tablet corner.skill2/minimap"] = true,
-	["tablet corner.skill3/guide"] = true,
 	["tablet corner.skill3/minimap"] = true,
 	["tablet corner.skill3/waiting"] = true,
-	["tablet corner.skill4/guide"] = true,
 	["tablet corner.skill4/minimap"] = true,
 	["tablet corner.skill4/waiting"] = true,
-	["tablet corner.skill5/guide"] = true,
 	["tablet corner.skill5/minimap"] = true,
 	["tablet corner.skill5/waiting"] = true,
-	["tablet corner.target/guide"] = true,
 	["tablet corner.target/minimap"] = true,
 	["tablet corner.target/waiting"] = true,
 }
@@ -459,9 +453,10 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		-- the fixed cells (Hud/MenuBelt: 4 x 48 pins, the fold chevron, the ☰ and the gear, HudZones.beltWidth 342)
 		T.expect(busy.menuBar).toEqual(rect(1556, 22, 1898, 74))
 		T.expect(busy.minimap).toEqual(rect(1634, 82, 1898, 348))
-		T.expect(busy.guide).toEqual(rect(1634, 356, 1898, 400))
+		-- owner 2026-12-29: the guide bar over the cast line
+		T.expect(busy.guide).toEqual(rect(760, 856, 1160, 900))
 		-- uklad-2: the lane as wide as the panels and the tracker (286, UI review 2: the card too)
-		T.expect(busy.column).toEqual(rect(1612, 356 + 52 + 52, 1898, 830))
+		T.expect(busy.column).toEqual(rect(1612, 356 + 52, 1898, 830))
 		-- final UI review 2026-11-10: 12 px narrower than the plan's 1568, beside the centred backpack window
 		T.expect(busy.card).toEqual(rect(1612, 838, 1898, 990))
 		T.expect(busy.actionBar).toEqual(rect(479, h - 84, 1441, h - 28))
@@ -542,7 +537,7 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 		has(hud .. "Minimap.luau", "Size = UDim2.fromOffset(FRAME_W, FRAME_H)")
 		T.expect(HudZones.MINIMAP_W).toBe(220 + 44)
 		T.expect(HudStack.RIGHT_TOP - HudStack.MARGIN - HudStack.ICON - 2 * HudStack.GAP).toBe(220 + 46)
-		has(hud .. "NavBar.luau", `local WIDTH = {HudZones.GUIDE_W}`)
+		has(hud .. "NavBar.luau", "HudZones.GUIDE.touchW else HudZones.GUIDE.w")
 		has(hud .. "ArenaPanel.luau", 'local zoneSize = HudSlots.sizeOf(scope, "arenaPanel")')
 		-- the Auto popover (package A review): its three parts (a 48-px button, its time under it) PART_GAP apart in the
 		-- PC place and a phone's popover, which it takes as its size
@@ -674,8 +669,8 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 	end)
 
 	T.it("names elements of package A's files in Screens/Hud, each reading its place (L11)", function()
-		-- a short PC layer (1920 x 700) with a busy column: the '+N' chip shows too
-		local zones = HudZones.pc(1920, 700, {
+		-- a short PC layer (1920 x 640) with a busy column: the '+N' chip shows too
+		local zones = HudZones.pc(1920, 640, {
 			target = "player",
 			arena = "match",
 			party = 1,
@@ -779,7 +774,6 @@ T.describe("HUD zones (owner 2026-11-10)", function()
 							screen.w,
 							screen.h,
 							s.party or 0,
-							s.guide,
 							(s.waiting or 0) > 0,
 							nil,
 							HudZones.targetBand(screen.w, s).bottom

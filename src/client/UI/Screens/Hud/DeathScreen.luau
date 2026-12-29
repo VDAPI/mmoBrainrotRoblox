@@ -6,7 +6,7 @@
 -- `killerLv`, `mapId`; a death with no attacker names its cause), then an iron plate with four rivets: the cleric line
 -- (`death.reviver`, a living ally with a ready resurrection nearby), the two place tiles City / Here picked AT ONCE
 -- (P1: RespawnChoice during the countdown only picks, `death.pick`; the character rises at the pick when the countdown
--- ends, the city by default; after the countdown a tile rises at once), the paid skip "Rise now" with its Dragon
+-- ends; without a pick the screen waits, owner 2026-12-29; after the countdown a tile rises at once), the paid skip "Rise now" with its Dragon
 -- Shard price (W28; short: it opens the shop) or the free VIP respawn (S121) or the Blood Moon hint (S129), and the
 -- footer (1 HP and protection behind an "i", what the player owns). Keys 1 / 2 pick the tiles (local to this screen).
 -- The content is the HudZones.DEATH rectangle (scaled by HudZones.deathScale on a short layer), so the message band's
@@ -24,7 +24,7 @@
 -- Config.DeathRecap.screenDelay s after death (the body falls first) with the world greying and the low bell; the
 -- killer line is the recap's "who" (`death.recap`, Logic/DeathRecap: name, rank badge, level), the next line its
 -- finishing blow, the last blows and the tip behind an (i) in the footer. One step: a tile picked during the countdown
--- (`death.chosen`, the city by default) acts when it ends; "Here" says where you really stand up (`death.place`); a party
+-- (`death.chosen`) acts when it ends; "Here" says where you really stand up (`death.place`); a party
 -- Cleric near the body (`death.cleric`) shows in the cleric strip with "Wait" (DeathWait). Keys 1 / 2 only once the
 -- countdown is over (a skill key pressed a moment before death never picks a place).
 local Lighting = game:GetService("Lighting")
@@ -675,6 +675,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		local d = use(death)
 		return d ~= nil and use(now) < d.respawnAt
 	end)
+	-- the city by itself (only who may be away: `death.deadline`)
 	local untilCity = scope:Computed(function(use): number
 		local d = use(death)
 		return if d and d.deadline then math.max(0, d.deadline - use(now)) else 0
@@ -687,15 +688,15 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		local d = use(death)
 		return if d and type(d.hereCost) == "number" then d.hereCost else 0
 	end)
-	-- walka-F: the place picked during the countdown (nil: none yet, the city acts)
+	-- walka-F: the place picked during the countdown (nil: none yet)
 	local chosen = scope:Computed(function(use): string?
 		local d = use(death)
 		return if d and type(d.chosen) == "string" then d.chosen else nil
 	end)
-	-- the marked tile: the pick, or the city while it acts at the countdown's end (not where the choice stays open)
+	-- the marked tile: the pick, or the city where it acts by itself
 	local pick = scope:Computed(function(use): string?
 		local d = use(death)
-		return use(chosen) or (if d and d.stays ~= true then "city" else nil)
+		return use(chosen) or (if d and d.deadline then "city" else nil)
 	end)
 	-- walka-F: what "here" really is ("here" | "spawnPoint" | "entrance")
 	local place = scope:Computed(function(use): string
@@ -908,12 +909,16 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Size = UDim2.new(1, 0, 0, 24),
 				Text = scope:Computed(function(use): string
 					if use(waiting) then
-						return Text.get(use, "death.waiting", { time = Format.time(math.ceil(use(untilCity))) })
+						return Text.get(use, "death.waiting")
 					end
 					if use(counting) then
 						return Format.time(math.ceil(use(remaining)))
 					end
-					return Text.get(use, "death.autoCity", { time = Format.time(math.ceil(use(untilCity))) })
+					local d = use(death)
+					if d and d.deadline then
+						return Text.get(use, "death.autoCity", { time = Format.time(math.ceil(use(untilCity))) })
+					end
+					return Text.get(use, "death.choose")
 				end),
 				FontFace = Theme.Fonts.Display,
 				TextSize = scope:Computed(function(use): number
@@ -1087,6 +1092,22 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 		},
 	})
 
+	local hereTitle = scope:Computed(function(use): string
+		local where = use(place)
+		if where == "entrance" then
+			-- P1: the party's comebacks left (live while the fight runs)
+			local b = use(boss)
+			local left = if type(b) == "table" and type(b.returns) == "number" then b.returns else nil
+			if left and left > 0 then
+				return Text.get(use, "death.backToFight", { n = left })
+			end
+			return Text.get(use, "death.tile.entrance")
+		elseif where == "spawnPoint" then
+			return Text.get(use, "death.respawnNearest")
+		end
+		return Text.get(use, "death.tile.here")
+	end)
+
 	local tiles = scope:New("Frame")({
 		Name = "Tiles",
 		LayoutOrder = 3,
@@ -1125,21 +1146,7 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 				Name = "RespawnHere",
 				Key = 2,
 				LayoutOrder = 2,
-				Title = scope:Computed(function(use): string
-					local where = use(place)
-					if where == "entrance" then
-						-- P1: the party's comebacks left (live while the fight runs)
-						local b = use(boss)
-						local left = if type(b) == "table" and type(b.returns) == "number" then b.returns else nil
-						if left and left > 0 then
-							return Text.get(use, "death.backToFight", { n = left })
-						end
-						return Text.get(use, "death.tile.entrance")
-					elseif where == "spawnPoint" then
-						return Text.get(use, "death.respawnNearest")
-					end
-					return Text.get(use, "death.tile.here")
-				end),
+				Title = hereTitle,
 				Sub = scope:Computed(function(use): string
 					local price = use(hereCost)
 					local sub = if price > 0
@@ -1284,7 +1291,16 @@ local function DeathScreen(scope: Scope, props: Props?): Instance
 						Name = "Where",
 						LayoutOrder = 2,
 						Size = UDim2.new(1, 0, 0, WHERE_H),
-						Text = Text.T(scope, "death.where"),
+						-- owner 2026-12-29: a pick made during the countdown is said in words
+						Text = scope:Computed(function(use): string
+							local picked = use(chosen)
+							if not picked then
+								return Text.get(use, "death.where")
+							end
+							return Text.get(use, "death.riseAt", {
+								place = if picked == "city" then Text.get(use, "death.tile.city") else use(hereTitle),
+							})
+						end),
 						FontFace = Theme.Fonts.Display,
 						TextSize = Theme.TextSize.Small,
 						TextColor3 = Theme.Iron.Heading,

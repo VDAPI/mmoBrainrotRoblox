@@ -587,7 +587,10 @@ T.describe("Tutorial: pointers (UI plan package A)", function()
 		for _, layer in layers() do
 			local touch = layer.device ~= "pc"
 			local compact = layer.device == "phone"
-			local avoid = TutorialTile.avoid(layer.w, layer.h, touch, compact)
+			local avoid = table.clone(TutorialTile.avoid(layer.w, layer.h, touch, compact))
+			if not touch then
+				table.insert(avoid, HudZones.pc(layer.w, layer.h, { guide = true }).guide :: any)
+			end
 			local menu = if compact then nil else menuRect(layer.w, layer.h, touch)
 			local width = TutorialTile.width(touch, compact)
 			-- a short hint and the longest (80 characters in three or four lines, the skip button under them); a
@@ -650,8 +653,10 @@ T.describe("Tutorial: pointers (UI plan package A)", function()
 		-- the controller only measures and draws: the place is TutorialTile's
 		local controller = fs.readFile("src/client/Controllers/TutorialController.luau")
 		T.expect(string.find(controller, "TutorialTile.place(", 1, true) ~= nil).toBe(true)
-		T.expect(string.find(controller, "TutorialTile.avoid(size.X, size.Y, touch, compact),", 1, true) ~= nil)
+		T.expect(string.find(controller, "TutorialTile.avoid(size.X, size.Y, touch, compact)", 1, true) ~= nil)
 			.toBe(true)
+		-- owner 2026-12-29: off the Stop / Go bar over the skills too
+		T.expect(string.find(controller, "table.insert(avoid, guideBar)", 1, true) ~= nil).toBe(true)
 		T.expect(string.find(controller, "local function place(", 1, true)).toBeNil()
 		T.expect(string.find(controller, "Compact = PhoneLayout.Compact,", 1, true) ~= nil).toBe(true)
 		-- every phone text fits the phone's tile: at most PHONE_LINES lines of Small text in its width less the padding

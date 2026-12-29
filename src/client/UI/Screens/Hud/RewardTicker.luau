@@ -55,7 +55,7 @@ function RewardTicker.new(scope: Scope): Instance
 		local place = use(PhoneLayout.Places).castBar
 		return UDim2.fromOffset(place.x + place.w / 2, place.y - GAP)
 	end)
-	local castTop = HudSlots.point(scope, "castLine", 0.5, 0)
+	local castTop = HudSlots.overCast(scope)
 	local pcLine = scope:Computed(function(use): UDim2
 		return use(castTop) + UDim2.fromOffset(0, -GAP)
 	end)

@@ -456,13 +456,18 @@ local function tick()
 	local tall = hint.box.AbsoluteSize.Y / factor
 	local bh = math.max(tall, 120)
 	local rect = if finale then nil else HudAnchors.find(root, Tutorial.anchorOf(step, follow), touch, factor)
+	local avoid = table.clone(TutorialTile.avoid(size.X, size.Y, touch, compact))
+	local guideBar = if compact then nil else Fusion.peek(HudSlots.Zones).guide -- the Stop / Go bar over the skills
+	if guideBar then
+		table.insert(avoid, guideBar)
+	end
 	local x, y, pointer = TutorialTile.place(
 		rect,
 		{ w = bw, h = bh, tall = math.max(tall, 1) },
 		{ w = size.X, h = size.Y },
 		touch,
 		Fusion.peek(HudSlots.Menu),
-		TutorialTile.avoid(size.X, size.Y, touch, compact),
+		avoid,
 		compact
 	)
 	local a: TutorialHint.Arrow? = if pointer

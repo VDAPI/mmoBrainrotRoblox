@@ -197,21 +197,18 @@ local function scenario(name: string, touch: boolean, w: number): { [string]: Bo
 	error(name)
 end
 local SCENARIOS = { "tracker", "bossLine", "bossAndEvent", "busy", "movedTracker", "movedBoss" }
--- every scenario without and with the guide bar under the minimap (UI plan phase 1) and the row of "something
--- waits" buttons under them (phase 2)
-local SCENARIOS_GUIDE: { { name: string, guide: boolean, waiting: boolean } } = {}
+-- every scenario without and with the row of "something waits" buttons under the minimap (UI plan phase 2)
+local SCENARIOS_WAITING: { { name: string, waiting: boolean } } = {}
 for _, name in SCENARIOS do
-	for _, guide in { false, true } do
-		for _, waiting in { false, true } do
-			table.insert(SCENARIOS_GUIDE, { name = name, guide = guide, waiting = waiting })
-		end
+	for _, waiting in { false, true } do
+		table.insert(SCENARIOS_WAITING, { name = name, waiting = waiting })
 	end
 end
 
 -- UI plan phase 2: the row of "something waits" buttons on PC (Hud/WaitingRow): right-aligned under the minimap's area
--- line or under the guide bar, at most four buttons
-local function waitingRow(w: number, guide: boolean): Rect
-	local top = if guide then HudStack.RIGHT_TOP_GUIDE else HudStack.RIGHT_TOP
+-- line, at most four buttons
+local function waitingRow(w: number): Rect
+	local top = HudStack.RIGHT_TOP
 	local right = w - 22
 	local width = 4 * HudStack.WAITING + 3 * 8
 	return { left = right - width, top = top, right = right, bottom = top + HudStack.WAITING }
@@ -228,7 +225,6 @@ local function screen(
 	w: number,
 	h: number,
 	boxes: { [string]: Box },
-	guide: boolean?,
 	waiting: boolean?
 ): { [string]: Rect }
 	local all: { [string]: Rect } = table.clone(HudStack.fixed(touch, w, h))
@@ -239,7 +235,7 @@ local function screen(
 		moved = moved or b.custom ~= nil
 	end
 	if waiting and not touch and not moved then
-		all.waiting = waitingRow(w, guide == true)
+		all.waiting = waitingRow(w)
 	end
 	local e = HudStack.EXTRAS
 	all.extras = { left = e.x, top = e.y, right = e.x + e.w, bottom = e.y + e.h }
@@ -250,7 +246,7 @@ local function screen(
 			all.elite = HudStack.elite(w, h, b.h)
 		end
 	end
-	for id, r in HudStack.layout(touch, false, w, h, 0, boxes, nil, guide, waiting) do
+	for id, r in HudStack.layout(touch, false, w, h, 0, boxes, nil, waiting) do
 		all[id] = r
 	end
 	return all
@@ -504,14 +500,12 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 		local function check(touch: boolean, sizes: { { number } })
 			for _, size in sizes do
 				local w, h = size[1], size[2]
-				for _, check in SCENARIOS_GUIDE do
-					local name, guide, waiting = check.name, check.guide, check.waiting
+				for _, check in SCENARIOS_WAITING do
+					local name, waiting = check.name, check.waiting
 					local boxes = scenario(name, touch, w)
-					local all = screen(touch, w, h, boxes, guide, waiting)
+					local all = screen(touch, w, h, boxes, waiting)
 					local where =
-						`{if touch then "touch" else "PC"} {w} x {h} {name}{if guide then " (guide)" else ""}{if waiting
-							then " (waiting)"
-							else ""}`
+						`{if touch then "touch" else "PC"} {w} x {h} {name}{if waiting then " (waiting)" else ""}`
 					local bad = clashes(all)
 					if #bad > 0 then
 						error(`{where}: {table.concat(bad, "; ")}`)
@@ -525,7 +519,7 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 					-- thumbstick's zone) of its full height (the tracker: at least its header), its folded line, or stands behind the
 					-- '+N' chip (UI plan package A: nothing passes the floor)
 					local floor = HudStack.column(touch, false, w, h, 0).floor
-					local placed = HudStack.arrange(touch, false, w, h, 0, boxes, nil, guide, waiting)
+					local placed = HudStack.arrange(touch, false, w, h, 0, boxes, nil, waiting)
 					for id, b in boxes do
 						local r = all[id]
 						if table.find(placed.hidden, id) then
@@ -876,27 +870,20 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 		T.expect(HudStack.floorUnder(left, left + HudStack.TRACKER, top, screenFloor, { measuredPvp })).toBe(772)
 	end)
 
-	T.it("UI plan phase 1: one row of menu buttons, the column starts under the minimap or the guide bar", function()
+	T.it("UI plan phase 1: one row of menu buttons, the column starts under the minimap", function()
 		-- Hud menu: Theme.Padding.Large 22, one row of 52 px buttons, 8, the minimap frame (266; phase 4: its one caption
-		-- inside, the area line under it is gone); the guide bar (44) stands 8 under the minimap frame
+		-- inside, the area line under it is gone)
 		T.expect(HudStack.RIGHT_TOP).toBe(22 + 52 + 8 + 266 + HudStack.GAP)
-		T.expect(HudStack.RIGHT_TOP_GUIDE).toBe(22 + 52 + 8 + 266 + 8 + 44 + HudStack.GAP)
-		T.expect(HudStack.RIGHT_TOP_GUIDE > HudStack.RIGHT_TOP).toBe(true)
-		-- 104 px higher than the two rows of 14 buttons (460) without a guide, 52 with one
+		-- 104 px higher than the two rows of 14 buttons (460)
 		T.expect(460 - HudStack.RIGHT_TOP).toBe(104)
 		for _, size in PC do
 			local w, h = size[1], size[2]
 			local free = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w))
-			local guided = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, true)
 			T.expect(free.questTracker.top).toBe(HudStack.RIGHT_TOP)
-			T.expect(guided.questTracker.top).toBe(HudStack.RIGHT_TOP_GUIDE)
-			-- both reach down to the corner: the tracker is taller without the guide bar
-			T.expect(free.questTracker.bottom).toBe(guided.questTracker.bottom)
 		end
-		-- the guide bar is a PC thing: a tablet's and a phone's column start where they did
-		local tablet = HudStack.column(true, false, 1280, 720, 0, true)
+		local tablet = HudStack.column(true, false, 1280, 720, 0)
 		T.expect(tablet.top).toBe(HudStack.TOUCH_TOP)
-		local phone = HudStack.column(true, true, 886, 435, 0, true)
+		local phone = HudStack.column(true, true, 886, 435, 0)
 		T.expect(phone.top).toBe(PhoneHud.stackTop(0))
 		-- phase 2: right of the portrait only the "Auto" button (the login reward and the season pass moved under the
 		-- minimap)
@@ -904,21 +891,19 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 	end)
 
 	T.it('UI plan phase 2: the row of "something waits" buttons pushes the PC column down by its height', function()
-		-- Hud/WaitingRow: under the area line it starts where the column did (RIGHT_TOP), under the guide bar too
+		-- Hud/WaitingRow: under the area line it starts where the column did (RIGHT_TOP)
 		T.expect(HudStack.WAITING).toBe(44)
 		for _, size in PC do
 			local w, h = size[1], size[2]
-			for _, guide in { false, true } do
-				local without = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, guide)
-				local with = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, guide, true)
-				T.expect(with.questTracker.top - without.questTracker.top).toBe(HudStack.WAITING + HudStack.GAP)
-				T.expect(with.questTracker.top).toBe(waitingRow(w, guide).bottom + HudStack.GAP)
-				T.expect(with.questTracker.bottom).toBe(without.questTracker.bottom)
-			end
+			local without = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w))
+			local with = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, true)
+			T.expect(with.questTracker.top - without.questTracker.top).toBe(HudStack.WAITING + HudStack.GAP)
+			T.expect(with.questTracker.top).toBe(waitingRow(w).bottom + HudStack.GAP)
+			T.expect(with.questTracker.bottom).toBe(without.questTracker.bottom)
 		end
 		-- a tablet's and a phone's column do not move (the row is in the PC menu; a phone keeps its drawer)
-		T.expect(HudStack.column(true, false, 1280, 720, 0, false, true).top).toBe(HudStack.TOUCH_TOP)
-		T.expect(HudStack.column(true, true, 886, 435, 0, false, true).top).toBe(PhoneHud.stackTop(0))
+		T.expect(HudStack.column(true, false, 1280, 720, 0, true).top).toBe(HudStack.TOUCH_TOP)
+		T.expect(HudStack.column(true, true, 886, 435, 0, true).top).toBe(PhoneHud.stackTop(0))
 	end)
 
 	T.it("Studio check 2026-10-31: the PC column never starts above the menu's measured bottom", function()
@@ -926,26 +911,16 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 		-- over the minimap really ends (UI/HudSlots.MenuBottom), whatever the flags say
 		for _, size in PC do
 			local w, h = size[1], size[2]
-			local flagged = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, false, true)
-			local measured = HudStack.layout(
-				false,
-				false,
-				w,
-				h,
-				0,
-				scenario("tracker", false, w),
-				nil,
-				false,
-				false,
-				waitingRow(w, false).bottom
-			)
+			local flagged = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, true)
+			local measured =
+				HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, false, waitingRow(w).bottom)
 			T.expect(measured.questTracker.top).toBe(flagged.questTracker.top)
 			-- a menu that ends higher (nothing under the minimap) never lifts the column above its place
-			local high = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, false, false, 100)
+			local high = HudStack.layout(false, false, w, h, 0, scenario("tracker", false, w), nil, false, 100)
 			T.expect(high.questTracker.top).toBe(HudStack.RIGHT_TOP)
 		end
 		-- a phone's and a tablet's column do not follow it
-		T.expect(HudStack.column(true, false, 1280, 720, 0, false, false, 600).top).toBe(HudStack.TOUCH_TOP)
+		T.expect(HudStack.column(true, false, 1280, 720, 0, false, 600).top).toBe(HudStack.TOUCH_TOP)
 		-- the row says it shows per row (a rebuilt row's cleanup cannot switch the new one off), and it steps out of
 		-- sight with the menu's buttons above it
 		local row = fs.readFile("src/client/UI/Screens/Hud/WaitingRow.luau")
@@ -1047,7 +1022,7 @@ T.describe("HUD column and corner (owner 2026-10-21)", function()
 				for _, name in SCENARIOS do
 					for _, waiting in { false, true } do
 						local boxes = scenario(name, false, w)
-						for id, r in HudStack.layout(false, false, w, h, 0, boxes, nil, false, waiting) do
+						for id, r in HudStack.layout(false, false, w, h, 0, boxes, nil, waiting) do
 							if
 								boxes[id]
 								and boxes[id].custom == nil
@@ -1262,7 +1237,7 @@ T.describe("HUD column folds (UI plan package A, owner 2026-11-10)", function()
 		T.expect(Locale.T("hud.stack.tourney", nil, "en")).toBe("Tournament")
 	end)
 
-	T.it("1280 x 720 with every panel, the guide and the waiting row: panels fold, then '+N'; Z6 stays free", function()
+	T.it("1280 x 720 with every panel and the waiting row: panels fold, then '+N'; Z6 stays free", function()
 		local w, h = UiScale.hud(1280, 720, false, UiScale.TOP_BAR)
 		local panel = HudStack.PANEL_PC
 		local line = HudStack.LINE_PC
@@ -1275,8 +1250,8 @@ T.describe("HUD column folds (UI plan package A, owner 2026-11-10)", function()
 			elite = box(HudStack.ELITE, 32 + 3 * 44),
 			questTracker = box(HudStack.TRACKER, HudStack.TRACKER_MIN, nil, HudStack.TRACKER_LEAST),
 		}
-		local placed = HudStack.arrange(false, false, w, h, 0, boxes, nil, true, true)
-		local column = HudStack.column(false, false, w, h, 0, true, true)
+		local placed = HudStack.arrange(false, false, w, h, 0, boxes, nil, true)
+		local column = HudStack.column(false, false, w, h, 0, true)
 		T.expect(#placed.folded > 0).toBe(true)
 		local corner = HudStack.cornerTop(false, w, h)
 		for id, r in placed.rects do
