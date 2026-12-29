@@ -835,6 +835,15 @@ describe("Open world S5: the shortcuts' dangers (Data/WayDangers, Logic/PassDang
 		end
 	end)
 
+	it("keep the Elite off the main entry of the Frost Peaks", function()
+		-- the way opens at 70: a walker on its middle stays out of the Elite's sight (20 + the 4 it may stand off its point)
+		for _, guard in WayDangers.ways.szlak_olbrzymow.guards do
+			if guard.elite then
+				expect(math.abs(guard.off) >= 28).toBe(true)
+			end
+		end
+	end)
+
 	it("stand every guard group once on the floor of its map's part of the way", function()
 		local total = 0
 		for _, danger in WayDangers.ways do

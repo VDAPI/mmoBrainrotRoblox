@@ -64,8 +64,10 @@ local WayDangers = {
 				-- on the carved stair
 				{ at = { 8, 0.5 }, off = 0, kinds = { "yeti", "snowLeopard" }, count = 3 },
 				-- the Schronisko: the yetis round the hut and their Elite; R12: it stands in the middle of the Giants'
-				-- Statues' summit plaza (Data/WorldModels giant_statues), off the plinths between the statues
-				{ at = { 11, 0.45 }, off = 0, kinds = { "yeti" }, count = 1, elite = true },
+				-- Statues' summit plaza (Data/WorldModels giant_statues), off the plinths between the statues. 2026-12-29
+				-- (Play check: the way opens at 70, the Elite of 74+ barred it): on the plaza's side, past its sight of the
+				-- road (20), so only who wants it fights it
+				{ at = { 11, 0.6 }, off = 32, kinds = { "yeti" }, count = 1, elite = true },
 				{ at = { 11, 0.4 }, off = 0, kinds = { "yeti" }, count = 3 },
 				-- the canyon's foot in Frostpeak
 				{ at = { 15, 0.3 }, off = 0, kinds = { "snowLeopard" }, count = 3 },
