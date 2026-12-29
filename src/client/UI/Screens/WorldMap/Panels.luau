@@ -432,6 +432,48 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 		)
 	end
 	table.insert(rows, caption(20, "worldmap.legend.level"))
+	-- owner 2026-12-29: a hunting ground for the level, as the map draws it (WorldMap/Marks)
+	table.insert(
+		rows,
+		scope:New("Frame")({
+			LayoutOrder = 23,
+			Size = UDim2.new(1, 0, 0, 26),
+			BackgroundTransparency = 1,
+			ZIndex = 21,
+			[Children] = {
+				scope:New("TextLabel")({
+					Position = UDim2.fromOffset(2, 3),
+					Size = UDim2.fromOffset(40, 20),
+					BackgroundColor3 = Theme.tint((LevelBand.COLORS :: any).white),
+					Text = "5–8",
+					FontFace = Theme.Fonts.Display,
+					TextSize = Theme.TextSize.Caption,
+					TextColor3 = Theme.tint(UiPalette.map.plate),
+					ZIndex = 22,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }) :: any,
+						scope:New("UIStroke")({
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							Color = Theme.Brass.Bright,
+							Thickness = 2,
+						}) :: any,
+					} :: any,
+				}),
+				scope:New("TextLabel")({
+					Position = UDim2.fromOffset(50, 0),
+					Size = UDim2.new(1, -50, 1, 0),
+					BackgroundTransparency = 1,
+					Text = Text.T(scope, "worldmap.legend.mine"),
+					FontFace = Theme.Fonts.Body,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = Theme.Paper.Text,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 22,
+				}),
+			} :: any,
+		})
+	)
 	table.insert(
 		rows,
 		scope:New("Frame")({

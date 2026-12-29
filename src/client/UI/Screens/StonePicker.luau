@@ -105,14 +105,9 @@ local function kindsText(T: Translate, kinds: { string }): string
 	return table.concat(names, " · ")
 end
 
--- The level band of a range for a player (white inside it, else the band of its nearer end), as AreaAdvice.bandOf.
+-- The level band of a range for a player, as AreaAdvice says it for a hunting ground.
 local function bandOf(min: number, max: number, level: number): LevelBand.Band
-	if level < min then
-		return LevelBand.of(min, level)
-	elseif level > max then
-		return LevelBand.of(max, level)
-	end
-	return "white"
+	return AreaAdvice.bandOf({ lv = { min, max } } :: any, level)
 end
 
 -- "Poziomy 8–14" in the band colour, then the tag ("od poz. X" when locked).
