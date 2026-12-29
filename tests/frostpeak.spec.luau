@@ -37,9 +37,9 @@ local MAX_SLOPE = math.tan(math.rad(15))
 local BRIEF = {
 	-- 2026-12-25 (the Frost Peaks twice as large): five large grounds; the tundra joined the pass, the temple the watch
 	-- (Data/Areas/Absorbed), the slopes and the harpies' rocks moved to the land in the west (Data/Lands/rimewilds)
-	{ "frostpeak_valley", { 70, 76 }, { "iceWolf", "snowLeopard" }, 16, nil },
+	{ "frostpeak_valley", { 70, 76 }, { "iceWolf", "snowLeopard" }, 23, nil }, -- 2026-12-29: down to the way in from the Duskwood,
 	{ "frostpeak_pass", { 78, 89 }, { "frostGiant", "iceMammoth", "peakHarpy" }, 16, "exp" },
-	{ "frostpeak_lake", { 82, 92 }, { "iceElemental", "iceMammoth" }, 13, "loot" },
+	{ "frostpeak_lake", { 82, 92 }, { "iceElemental", "iceMammoth" }, 7, "loot" },
 	{ "frostpeak_icewatch", { 85, 100 }, { "frozenKnight", "dragonspawn", "iceWraith" }, 14, "exp" },
 	{ "frostpeak_wyrmspire", { 94, 100 }, { "frostWyrm", "dragonspawn" }, 9, nil },
 }
@@ -91,7 +91,7 @@ local function standingPlaces(): { { name: string, x: number, z: number } }
 end
 
 describe("Frost Peaks: data", function()
-	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles; 68 groups) without overlaps", function()
+	it("keeps the areas of the brief (ids, levels, kinds, groups, profiles; 69 groups) without overlaps", function()
 		expect(#DATA.areas).toBe(#BRIEF)
 		local total = 0
 		for i, b in BRIEF do
@@ -104,7 +104,7 @@ describe("Frost Peaks: data", function()
 			expect(a.profile).toBe(b[5])
 			total += a.groups
 		end
-		expect(total).toBe(68)
+		expect(total).toBe(69)
 		for i, a in DATA.areas do
 			for k, other in DATA.areas do
 				if k > i then
@@ -1009,7 +1009,7 @@ describe("Frost Peaks: story places (S105)", function()
 		end
 	)
 
-	it("F-T4: the monster groups and the gathering nodes of S47 are unchanged (68 groups, 50 nodes)", function()
+	it("F-T4: the monster groups and the gathering nodes of S47 are unchanged (69 groups, 50 nodes)", function()
 		-- before S105 (build/s105_before.json): 57 groups, 50 nodes; the sums of their coordinates
 		-- S149b: the one adamantite vein that grew in the world boss's barrow grows outside it now (-4923, 738 before)
 		-- (studio review 2026-10-21: one fishing spot moved 4 studs west and 2 south, Logic/FishingSpots: -4773 / 814)
@@ -1043,10 +1043,11 @@ describe("Frost Peaks: story places (S105)", function()
 		-- (nodes -4990 / 3746, groups 3372 / -1001 before)
 		-- 2026-12-25, the larger Frost Peaks: five grounds over the whole square, its west edge open onto Szronowa Dzicz
 		-- (nodes -6065 / 2919, groups 3216 / -1362 before); a group of the Watch moved to the Spire (-280 / 1378)
-		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4511, 2985, -522, 1056
+		-- 2026-12-29, the valley down to the way in from the Duskwood (nodes -4511 / 2985, groups -522 / 1056 before)
+		local NODE_SUM_X, NODE_SUM_Z, GROUP_SUM_X, GROUP_SUM_Z = -4711, 2251, 714, 3165
 
 		local groups = AreaSpawns.region(DATA, MAP.size)
-		expect(#groups).toBe(68)
+		expect(#groups).toBe(69)
 		-- S134i: without the Elite II hideouts' own nodes (every other node unchanged)
 		local nodes = {}
 		for _, n in FrostpeakGen.nodes() do

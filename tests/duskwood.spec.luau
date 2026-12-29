@@ -27,10 +27,11 @@ local MAP = assert(Maps.get("duskwood"))
 local BRIEF = {
 	{ "duskwood_werethicket", { 20, 27 }, { "werewolf", "blackBear", "spectralStag" }, 14, "exp" },
 	{ "duskwood_ruins", { 24, 31 }, { "forestWraith", "ghoul" }, 9, "gold" },
-	{ "duskwood_heart", { 26, 33 }, { "rotEnt", "ghoul" }, 10, "exp" },
+	{ "duskwood_heart", { 26, 33 }, { "rotEnt", "ghoul" }, 6, "exp" }, -- 2026-12-29: 10 before its west became the edge
 	{ "duskwood_cultvillage", { 29, 37 }, { "darkCultist", "bogSerpent", "forestWraith" }, 14, "gold" },
 	{ "duskwood_swamp", { 32, 44 }, { "swampTroll", "bogSerpent", "marshWitch" }, 14, "exp" },
 	{ "duskwood_witchmarsh", { 36, 44 }, { "marshWitch", "swampTroll" }, 6, "loot" }, -- S92: 42 -> 44
+	{ "duskwood_thicketedge", { 20, 25 }, { "werewolf", "blackBear", "spectralStag" }, 6, "exp" },
 }
 
 local function inRect(r: { number }, x: number, z: number): boolean
@@ -406,7 +407,7 @@ describe("Duskwood story places (S103)", function()
 		for _, g in groups do
 			gs += g.position.x + 3 * g.position.z
 		end
-		expect(#groups).toBe(67) -- (2026-12-25: without the bears and the bats, who live on Stary Bór)
+		expect(#groups).toBe(69) -- (2026-12-25: without the bears and the bats, who live on Stary Bór)
 		-- (2026-12-23: the bears' home enlarged, its circle 148 (15083 before))
 		-- (2026-12-17, one world: the open world's relief and passes moved the generated points: 7475 before;
 		-- R13: the Werewolf Thicket's rect north to the Wolf Den's cave cliff, its camp: 13548 before)
@@ -417,7 +418,8 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-24: the ruins enlarged, the crossroads' yard, the witches' island: 11282 before)
 		-- (2026-12-25: the square's grounds twice as large, 57 -> 79 groups, the crossroads joined the cultists' ground:
 		-- 10997 before)
-		expect(string.format("%.3f", gs)).toBe("17540.000")
+		-- (2026-12-29: the thicket's edge took the Heart's west: 17540 before)
+		expect(string.format("%.3f", gs)).toBe("17923.000")
 		local nodes = {}
 		for _, n in DuskwoodGen.nodes() do
 			if Lairs.at(DATA, n.x, n.z) == nil and math.abs(n.x) < MAP.size.x / 2 then -- (else on Stary Bór)
@@ -442,7 +444,8 @@ describe("Duskwood story places (S103)", function()
 		-- (2026-12-23: the haunted ruins enlarged, their clearing 92: 13060 before)
 		-- (2026-12-24: the ruins, the crossroads' yard, the witches' island: 13114 before)
 		-- (2026-12-25: more scenes in the larger grounds and two new roads: 13001 before)
-		expect(string.format("%.3f", ns)).toBe("14955.000")
+		-- (2026-12-29: the thicket's edge, a ghoul burrow moved: 14955 before)
+		expect(string.format("%.3f", ns)).toBe("17956.000")
 	end)
 end)
 

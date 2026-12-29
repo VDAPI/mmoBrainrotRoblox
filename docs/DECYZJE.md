@@ -9497,3 +9497,9 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   kryjówka w Starym Lesie 8–10 (9–11). Niedźwiedzi Jar (15–20) nie leży już na drodze do Zbójeckiego Kanionu (10–15). Zlecenie od 4
   poziomu nie wybiera rzadkiego gatunku, na który czeka się dłużej niż 1,2 × zwykłe zlecenie (`ContractGen.MAX_WORK`).
   Mroczny Bór i Lodowe Szczyty czekają na decyzję właściciela.
+- **2026-12-29 Poziomy wzdłuż drogi w Mrocznym Borze i Lodowych Szczytach (właściciel: „tak” na propozycję).** Bór: droga z miasta
+  wchodzi w nowe expowisko Skraj Ostępów (`duskwood_thicketedge`, 20–25, wilkołaki, niedźwiedzie, jelenie), a Serce Puszczy
+  (26–33) leży na wschód od niej, wokół Pradawnego Drzewa; Ścieżka Przemytników od 32 (było 20). Szczyty: głównym wejściem jest
+  Szlak Olbrzymów z Boru od 70 (był skrótem od 75; strażnicy po trzech, 70–74), wychodzi w Dolinie Lodowych Wilków (70–76), która
+  zajęła zachód Zamarzniętego Jeziora; Popielne Schody z Pustkowi od 85 (było 70). „Idź do” liczy przejście ponad poziom postaci
+  4 razy drożej (`MapRoute.waysFor`), więc postać na 70 idzie z Pustkowi przez Bór.

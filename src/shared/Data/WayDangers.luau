@@ -52,29 +52,26 @@ local WayDangers = {
 				{ from = { 9, 0.3 }, to = { 10, 0.6 } }, -- down Ashen's basalt canyon
 			},
 		},
-		-- lvl 75 high path: the grounds by its ends are 71-83 (Harpy Rocks 76-83); yetis and leopards in packs of 4-5,
-		-- a frost giant Elite by the Schronisko and a harpy Elite over the descent
+		-- the main way into the Frost Peaks from lvl 70 (2026-12-29; a lvl 75 shortcut before, with packs of 4-5 at 76-82,
+		-- a harpy Elite and rocks over the descent): yetis and leopards in threes, a yeti Elite by the Schronisko
 		szlak_olbrzymow = {
-			level = { 76, 82 },
+			level = { 70, 74 },
 			respawn = { 60, 60 },
 			eliteRespawn = { 120, 120 },
 			guards = {
 				-- the canyon's mouth in Duskwood's north rim
-				{ at = { 6, 0.45 }, off = 0, kinds = { "snowLeopard" }, count = 4 },
+				{ at = { 6, 0.45 }, off = 0, kinds = { "snowLeopard" }, count = 3 },
 				-- on the carved stair
-				{ at = { 8, 0.5 }, off = 0, kinds = { "yeti", "snowLeopard" }, count = 4 },
-				-- the Schronisko: its giant and the yetis round the hut; R12: the giant in the middle of the Giants'
+				{ at = { 8, 0.5 }, off = 0, kinds = { "yeti", "snowLeopard" }, count = 3 },
+				-- the Schronisko: the yetis round the hut and their Elite; R12: it stands in the middle of the Giants'
 				-- Statues' summit plaza (Data/WorldModels giant_statues), off the plinths between the statues
-				{ at = { 11, 0.45 }, off = 0, kinds = { "frostGiant" }, count = 1, elite = true },
-				{ at = { 11, 0.4 }, off = 0, kinds = { "yeti" }, count = 4 },
-				-- over the descent
-				{ at = { 13, 0.5 }, off = 0, kinds = { "peakHarpy" }, count = 1, elite = true },
+				{ at = { 11, 0.45 }, off = 0, kinds = { "yeti" }, count = 1, elite = true },
+				{ at = { 11, 0.4 }, off = 0, kinds = { "yeti" }, count = 3 },
 				-- the canyon's foot in Frostpeak
-				{ at = { 15, 0.3 }, off = 0, kinds = { "snowLeopard", "peakHarpy" }, count = 5 },
+				{ at = { 15, 0.3 }, off = 0, kinds = { "snowLeopard" }, count = 3 },
 			},
 			rockfalls = {
 				{ from = { 7, 0.15 }, to = { 8, 0.3 } }, -- under the north rim's wall on the stair
-				{ from = { 12, 0.2 }, to = { 14, 0.4 } }, -- the descent into Frostpeak
 			},
 		},
 	} :: { [string]: Way },

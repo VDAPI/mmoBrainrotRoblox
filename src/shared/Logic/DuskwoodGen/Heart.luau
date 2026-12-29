@@ -177,7 +177,7 @@ end
 
 -- Ent craters (torn-out roots, furrows, trees pushed aside) and ghoul burrows on the edge.
 local CRATERS = { { 52, 282 }, { 252, 452 }, { 92, 500 } }
-local BURROWS = { { -6, 360 }, { 300, 330 }, { 196, 520 }, { 40, 230 } }
+local BURROWS = { { 60, 330 }, { 300, 330 }, { 196, 520 }, { 40, 230 } }
 
 local function traces(env: Env.Env, out: { Build })
 	local ctx = env.ctx

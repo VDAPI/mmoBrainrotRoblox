@@ -215,16 +215,34 @@ describe("MapRoute in the open world (S3)", function()
 				table.insert(ways, exit.id)
 			end
 		end
-		-- S5: the main roads; Stara Sztolnia (Meadows -> Ashen) is a shortcut weighed SHORTCUT_COST times its walk
-		expect(ways).toEqual({ "wilczy_wawoz", "spalony_brod", "popielne_schody" })
-		expect(maps(route)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		-- 2026-12-29: Szlak Olbrzymów is the main way into the Frost Peaks (before: by the Ashen Wastes)
+		expect(ways).toEqual({ "wilczy_wawoz", "szlak_olbrzymow" })
+		expect(maps(route)).toEqual({ "city", "duskwood", "frostpeak" })
 		-- every way's bends are on the route: far more points than the map changes
 		expect(#route > 30).toBe(true)
-		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "frostpeak" })
 		local first = MapRoute.nextExit("city", "frostpeak")
 		assert(first, "first")
 		expect(first.id).toBe("wilczy_wawoz")
 	end)
+
+	it(
+		"keeps to the ways of the character's level: from the Wastes to the Peaks by the Popielne Schody from 85",
+		function()
+			local from = { map = "ashen", x = 0, z = -300 }
+			local function out(level: number): string
+				local route = assert(MapRoute.route(from, { map = "frostpeak", x = -640, z = 200 }, nil, level))
+				for _, point in route do
+					if point.exit then
+						return point.exit.id
+					end
+				end
+				return "none"
+			end
+			expect(out(70)).toBe("spalony_brod")
+			expect(out(90)).toBe("popielne_schody")
+		end
+	)
 
 	it("walks the streets to the way's first point from afar and joins it ahead from its corridor", function()
 		local geo = WorldRegions.way("wilczy_wawoz")

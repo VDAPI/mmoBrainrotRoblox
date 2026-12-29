@@ -433,7 +433,8 @@ local shape: Types.Shape = {
 		{ rect = { -800, -420, -420, 420 }, theme = "thicket" },
 		{ rect = { -800, 420, -290, 800 }, theme = "hollow" },
 		{ rect = { -420, -800, 70, -150 }, theme = "ruins" },
-		{ rect = { -260, 200, 300, 800 }, theme = "rot" },
+		{ rect = { 30, 200, 300, 800 }, theme = "rot" },
+		{ rect = { -290, 200, 30, 800 }, theme = "thicket" }, -- 2026-12-29: the thicket's edge (Data/Areas)
 		{ rect = { 300, -800, 800, -305 }, theme = "cult" },
 		{ rect = { 70, -305, 520, -10 }, theme = "mist" },
 		{ rect = { -260, -10, 300, 200 }, theme = "witch" },

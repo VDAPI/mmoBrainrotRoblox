@@ -51,7 +51,6 @@ Homes.LARGE_BUDGET = table.freeze({ pieces = 640, shell = 26 })
 Homes.LARGE = table.freeze({
 	duskwood_werethicket = true,
 	duskwood_ruins = true,
-	duskwood_heart = true,
 	duskwood_cultvillage = true,
 	duskwood_swamp = true,
 } :: { [string]: boolean })
@@ -117,10 +116,18 @@ Homes.RECIPES = table.freeze({
 		{ "uprooted", 1 },
 	},
 	duskwood_heart = {
-		{ "rotStump", 5 },
-		{ "sporeRing", 6 },
-		{ "uprooted", 4 },
-		{ "ghoulPit", 4 },
+		{ "rotStump", 3 },
+		{ "sporeRing", 4 },
+		{ "uprooted", 2 },
+		{ "ghoulPit", 2 },
+	},
+	duskwood_thicketedge = {
+		{ "wolfDen", 2 },
+		{ "howlRock", 1 },
+		{ "boneHeap", 2 },
+		{ "clawTrunk", 3 },
+		{ "bearBed", 1 },
+		{ "berryTorn", 1 },
 	},
 	duskwood_cultvillage = {
 		{ "cultAltar", 2 },
