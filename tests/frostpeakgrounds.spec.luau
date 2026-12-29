@@ -153,7 +153,7 @@ describe("The Frost Peaks' large grounds", function()
 				end
 			end
 		end
-		expect(checked >= 2).toBe(true)
+		expect(checked >= 1).toBe(true) -- 2026-12-29: the Bone Trail (the tarn trail lies wholly in the valley now)
 	end)
 
 	it("a pack keeps to its part of the ground and off the peace", function()

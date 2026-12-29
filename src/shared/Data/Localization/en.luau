@@ -3567,6 +3567,7 @@ return {
 	["area.duskwood_bearhollow"] = "Bear Hollow",
 	["area.duskwood_ruins"] = "Haunted Ruins",
 	["area.duskwood_heart"] = "Forest Heart",
+	["area.duskwood_thicketedge"] = "Thicket's Edge",
 	["area.duskwood_cultvillage"] = "Cultist Village",
 	["area.duskwood_crossroads"] = "Misty Crossroads",
 	["area.duskwood_swamp"] = "Troll Swamp",

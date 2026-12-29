@@ -66,7 +66,7 @@ end
 
 describe("TunnelWay: the shortcuts", function()
 	it("both ways exist in Data/WorldWays and the layout with a tunnel shape and their levels", function()
-		local levels = { sciezka_przemytnikow = 20, stara_sztolnia = 45 }
+		local levels = { sciezka_przemytnikow = 32, stara_sztolnia = 45 }
 		for _, id in IDS do
 			local found = nil
 			for _, way in WorldWays do

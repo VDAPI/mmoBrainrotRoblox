@@ -14376,6 +14376,18 @@ do
 			frost .. "moved to the new land in the west (Data/Lands/rimewilds)"
 		)
 	end
+	add(
+		"Areas/duskwood:areas[duskwood_thicketedge]*",
+		"new ground (owner 2026-12-29: the ranges were oddly spread; he said yes to the plan): the first one on the road from the city is 20-25 now, over the west half the Heart (26-33) had"
+	)
+	add(
+		"WayDangers:*",
+		"2026-12-29: Szlak Olbrzymów is the main way into the Frost Peaks from 70 (a shortcut at 75 before): threes at 70-74 and one Elite instead of fours and fives at 76-82, two Elites and a second rockfall"
+	)
+	add(
+		"Config:Tunnels*",
+		"2026-12-29: the smugglers' path opens at 32 (20 before), like the swamp it comes out in: ghouls and serpents 33-36, Elites 35-36"
+	)
 	add("Packs/frostpeak:*", frost .. "packs by the grounds' new room: the same monsters a stud as before")
 end
 

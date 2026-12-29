@@ -826,11 +826,11 @@ describe("Open world S5: the shortcuts' dangers (Data/WayDangers, Logic/PassDang
 					expect(guard.count).toBe(1)
 				else
 					groups += 1
-					-- stronger than the hunting grounds' groups of 1-4
-					expect(guard.count >= 4).toBe(true)
+					-- stronger than the hunting grounds' groups of 1-4; 2026-12-29: threes on the main way (Szlak Olbrzymów)
+					expect(guard.count >= (if way.shortcut then 4 else 3)).toBe(true)
 				end
 			end
-			expect(elites >= 2 and groups >= 3).toBe(true)
+			expect(elites >= (if way.shortcut then 2 else 1) and groups >= 3).toBe(true)
 			expect(#danger.rockfalls >= 1).toBe(true)
 		end
 	end)
@@ -867,7 +867,7 @@ describe("Open world S5: the shortcuts' dangers (Data/WayDangers, Logic/PassDang
 
 	it("finds the falling-rock zone a walker stands in and drops its rocks on the floor of it", function()
 		local zones = PassDangers.zones(true)
-		expect(#zones >= 3).toBe(true)
+		expect(#zones >= 2).toBe(true)
 		local Rng = require("../src/shared/Logic/Rng")
 		local rng = Rng.new(7)
 		for _, zone in zones do
@@ -902,7 +902,7 @@ describe("Open world S5: Go-to and the shortcuts (Logic/MapRoute)", function()
 	end
 
 	it("keeps to the main roads from spawn to spawn", function()
-		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "frostpeak" })
 		expect(MapRoute.path("duskwood", "ashen")).toEqual({ "duskwood", "ashen" })
 	end)
 
@@ -922,6 +922,6 @@ describe("Open world S5: Go-to and the shortcuts (Logic/MapRoute)", function()
 		MapRoute.SHORTCUT_COST = keep
 		assert(ok, err)
 		-- with the risk counted (the default) the guide keeps to the main road from spawn to spawn
-		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
+		expect(MapRoute.path("city", "frostpeak")).toEqual({ "city", "duskwood", "frostpeak" })
 	end)
 end)

@@ -67,7 +67,6 @@ Homes.LARGE_BUDGET = table.freeze({ shell = 54, total = 620, lights = 5 })
 Homes.LARGE = table.freeze({
 	frostpeak_valley = true,
 	frostpeak_pass = true,
-	frostpeak_lake = true,
 	frostpeak_icewatch = true,
 	frostpeak_slopes = true,
 	frostpeak_harpyrocks = true,
@@ -835,9 +834,9 @@ export type Entry = { kind: string, n: number, near: string?, d: { number }? }
 local PACK = "pack"
 local THEMES: { [string]: { Entry } } = {
 	frostpeak_valley = {
-		{ kind = "wolfDen", n = 5, near = PACK, d = { 14, 45 } },
-		{ kind = "leopardPerch", n = 4 },
-		{ kind = "gnawedBones", n = 8, near = PACK, d = { 10, 60 } },
+		{ kind = "wolfDen", n = 6, near = PACK, d = { 14, 45 } },
+		{ kind = "leopardPerch", n = 5 },
+		{ kind = "gnawedBones", n = 10, near = PACK, d = { 10, 60 } },
 		{ kind = "markingStone", n = 7 },
 	},
 	-- 2026-12-25: both on Szronowa Dzicz (Data/Lands/rimewilds), three times as large
@@ -866,9 +865,9 @@ local THEMES: { [string]: { Entry } } = {
 		{ kind = "giantClub", n = 3 },
 	},
 	frostpeak_lake = {
-		{ kind = "elementalRing", n = 4, near = PACK, d = { 12, 45 } },
-		{ kind = "crystalCluster", n = 7 },
-		{ kind = "tuskPile", n = 4 },
+		{ kind = "elementalRing", n = 2, near = PACK, d = { 12, 45 } },
+		{ kind = "crystalCluster", n = 4 },
+		{ kind = "tuskPile", n = 2 },
 	},
 	frostpeak_icewatch = {
 		{ kind = "ruinedWall", n = 3 },

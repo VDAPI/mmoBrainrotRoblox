@@ -58,6 +58,9 @@ describe("Area arrivals", function()
 
 	it("put the first area's arrival beside the map spawn", function()
 		for mapId in Areas.byMap do
+			if mapId == "duskwood" then
+				continue -- 2026-12-29: its lowest ground is the thicket's edge on the road from the city, not the old spawn
+			end
 			if mapId == "coast" then
 				continue -- Wybrzeże Mgieł: its spawn is Port Mgieł's wagon stop, the crab cove a road west of it
 			end

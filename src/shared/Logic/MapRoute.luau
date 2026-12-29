@@ -12,7 +12,7 @@
 -- Logic/RoadNet's, over the streets, roads, bridges and walked ways, from any place to any other; this module cuts it
 -- into waypoints (map-relative, with the way out where a walked way changes the map) and joins the caves, dungeons and
 -- the arena to it over their portals. `path` and `nextExit` follow the walk from the map's spawn.
--- S5: a shortcut way (`shortcut` in Data/WorldWays: the mountain shortcuts Wiszący Most and Szlak Olbrzymów, the tunnels
+-- S5: a shortcut way (`shortcut` in Data/WorldWays: the mountain shortcut Wiszący Most, the tunnels
 -- Ścieżka Przemytników and Stara Sztolnia; PLAN §12) counts SHORTCUT_COST times its walk: Go-to keeps to the main roads
 -- and takes a shortcut only where it saves that much.
 
@@ -187,20 +187,29 @@ end
 MapRoute.JOIN_REACH = 12 -- studs: a road bend this close to the start counts as reached (the walk heads for the next)
 
 -- How many times each walked way counts for `open`, and a name for these answers (Logic/RoadNet's cache).
-local function waysFor(open: IsOpen): ((id: string) -> number?, string)
+-- 2026-12-29: a way above the character's level counts SHORTCUT_COST times too (a level 70 going from the Ashen Wastes to
+-- the Frost Peaks keeps to Szlak Olbrzymów, not the Popielne Schody of 85); where every way is above it nothing changes.
+local function waysFor(open: IsOpen, level: number?): ((id: string) -> number?, string)
 	local weights: { [string]: number } = {}
 	local shut = {}
+	local above = {}
 	for _, way in WorldWays do
 		if not open(way.from) or not open(way.to) then
 			weights[way.id] = math.huge
 			table.insert(shut, way.id)
-		elseif SHORTCUT[way.id] then
-			weights[way.id] = MapRoute.SHORTCUT_COST
+		else
+			local weight = if SHORTCUT[way.id] then MapRoute.SHORTCUT_COST else 1
+			if level and way.minLevel and way.minLevel > level then
+				weight *= MapRoute.SHORTCUT_COST
+				table.insert(above, way.id)
+			end
+			weights[way.id] = weight
 		end
 	end
 	return function(id)
 		return weights[id]
-	end, `{MapRoute.SHORTCUT_COST}|{table.concat(shut, ",")}`
+	end,
+		`{MapRoute.SHORTCUT_COST}|{table.concat(shut, ",")}|{table.concat(above, ",")}`
 end
 
 -- The walk inside the one world, onto `points` (whose last one is the start); false when it is closed.
@@ -210,7 +219,7 @@ local function walkWorld(points: { Waypoint }, to: Place, open: IsOpen, level: n
 	if not a or not b or RoadNet.busy() then
 		return false
 	end
-	local skip, key = waysFor(open)
+	local skip, key = waysFor(open, level)
 	local walk = RoadNet.route(
 		from.x + a.x,
 		from.z + a.z,

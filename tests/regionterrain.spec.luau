@@ -321,6 +321,7 @@ describe("Duskwood terrain", function()
 			-- the lost camp's and the bat cliffs' places stood before they moved to Stary Bór, -602 / 624 and 696 / -32)
 			-- (2026-12-25: four on or beside the roads from Wolf Gorge and the smugglers' tunnel: -370 / 209, -42 / 701,
 			-- 368 / 214, 532 / 204)
+			-- (2026-12-29: the ground cover of four in the thicket's edge, forest instead of rot; heights unchanged)
 			if not C.inside(p[1], p[2], 70) then
 				continue
 			end

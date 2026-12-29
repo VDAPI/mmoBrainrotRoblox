@@ -237,8 +237,8 @@ describe("WorldRegions", function()
 	it("S2: Go-to crosses several ways between any two open maps, never through a portal", function()
 		-- S5: the tunnels are shortcuts (Data/WorldWays `shortcut`, weighed MapRoute.SHORTCUT_COST times their walk):
 		-- Go-to keeps to the main roads from spawn to spawn (tests/tunnelway.spec: at plain length a tunnel wins)
-		expect(MapRoute.path("city", "frostpeak", nil)).toEqual({ "city", "duskwood", "ashen", "frostpeak" })
-		expect(MapRoute.path("frostpeak", "city", nil)).toEqual({ "frostpeak", "ashen", "duskwood", "city" })
+		expect(MapRoute.path("city", "frostpeak", nil)).toEqual({ "city", "duskwood", "frostpeak" })
+		expect(MapRoute.path("frostpeak", "city", nil)).toEqual({ "frostpeak", "duskwood", "city" })
 		expect(MapRoute.path("meadows", "ashen", nil)).toEqual({ "meadows", "city", "duskwood", "ashen" })
 		expect(MapRoute.path("meadows", "duskwood", nil)).toEqual({ "meadows", "city", "duskwood" })
 		local open = { "city", "meadows", "duskwood", "ashen", "frostpeak" }

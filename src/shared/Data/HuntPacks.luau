@@ -27,7 +27,9 @@ local DUSKWOOD: { [string]: Pack } = {
 	-- wraith processions round the broken walls
 	duskwood_ruins = { packs = 4, size = { min = 4, max = 6 }, radius = 55, points = 5, pause = 5 },
 	-- ghoul swarms over the hollow's rim
-	duskwood_heart = { packs = 4, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 6 },
+	duskwood_heart = { packs = 2, size = { min = 6, max = 8 }, radius = 55, points = 4, pause = 6 },
+	-- 2026-12-29: werewolves by the road from the city, on the west half the Heart had
+	duskwood_thicketedge = { packs = 3, size = { min = 5, max = 7 }, radius = 55, points = 4, pause = 6 },
 	-- cult patrols between the altars and banners, the village and the crossroads (2026-12-25: their patrols too)
 	duskwood_cultvillage = { packs = 6, size = { min = 5, max = 8 }, radius = 65, points = 4, pause = 8 },
 	-- troll bands wading between the stilt huts
