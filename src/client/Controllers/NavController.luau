@@ -22,7 +22,7 @@
 --     gate is the button to tap (UI-ZASADY §3, seams 2026-11-11).
 -- /nav and /navdebug (admin) arrive through AdminClient.
 -- Owner 2026-12-07 ("let me switch off Go from the game view; un-clicking the run does not work; it blocks on trees"):
---   * The walk shows a pill over the cast line (Hud/WalkPill, "Idź: <target> ×"): a click stops it. So do Esc (before
+--   * The walk shows a pill over the cast line (Hud/NavBar, "Stop"): a click stops it. So do Esc (before
 --     the target and the menu, WindowManager.AddEscapeHandler), a click or a tap on the ground (TargetController
 --     .OnGroundClick) and every movement key; a stop also cancels the last MoveTo (TargetController.Halt), so the
 --     character never walks on to the old waypoint.
@@ -100,6 +100,7 @@ local NPC_STAND = 5 -- studs in front of an NPC where the guide ends
 local PORTAL_NEAR = 12 -- studs from a portal on the way that show the "Travel [E]" hint
 local MOVE_TO_REFRESH = 1 -- seconds between MoveTo calls to the same waypoint (MoveTo gives up after 8 s)
 local DEBUG_POOL = 80
+local PORTAL_PAUSE = 0.6 -- seconds a walk stands at a portal before it goes through by itself
 local PORTAL_REACH = 8 -- studs from a way out where a walk stops and goes through (inside Portals.PROMPT_RANGE)
 local DUST = Color3.fromHex("#FFB35C") -- the trail's warm lamp light (audit R01 P5, the cold-dusk look)
 local BEACON_HEIGHT = 60 -- studs of the column of light over the final target
@@ -172,7 +173,6 @@ local roadTail: { Point } = {}
 local legPoint: MapRoute.Waypoint? = nil -- the plan's point the path was computed to
 local warnedKey = ""
 -- The story's suggestion (Suggest): whether the target now is one, its key, and the one the player closed.
-local suggested = false
 local suggestKey = ""
 local mutedKey: string? = nil
 
@@ -436,10 +436,10 @@ end
 function NavController.Clear()
 	NavController.StopWalk()
 	-- a story suggestion the player closed (or reached) stays away until the story moves on
-	if suggested then
+	if Fusion.peek(NavTarget.Suggested) then
 		mutedKey = suggestKey
 	end
-	suggested = false
+	NavTarget.Suggested:set(false)
 	NavTarget.Target:set(nil)
 	NavTarget.Distance:set(nil)
 	NavTarget.Via:set(nil)
@@ -456,7 +456,7 @@ end
 -- Shows the path to `target` (map-relative, any map).
 function NavController.Guide(target: NavTarget.Target)
 	NavController.StopWalk()
-	suggested = false
+	NavTarget.Suggested:set(false)
 	NavTarget.Target:set(target)
 	NavRoute.clear()
 	dropPlan()
@@ -529,14 +529,24 @@ function NavController.Walk(target: NavTarget.Target): boolean
 	return true
 end
 
+-- The guide bar's button (Hud/NavBar): stops the walk and keeps the target, or walks there again.
+function NavController.ToggleWalk()
+	local target = Fusion.peek(NavTarget.Target)
+	if Fusion.peek(NavTarget.Walking) or resumeOn ~= nil then
+		NavController.StopWalk()
+	elseif target then
+		NavController.Walk(target)
+	end
+end
+
 -- Audit R01 P1 (one trail): the story and tutorial guide (GuidePointerController) suggests its target; it becomes the
 -- trail only while the player has no target of their own, and nil takes back the suggestion it made. Silent (no
 -- toast); never walks. Safe to call every tick.
 function NavController.Suggest(target: NavTarget.Target?)
 	if not target then
 		mutedKey = nil
-		if suggested then
-			suggested = false
+		if Fusion.peek(NavTarget.Suggested) then
+			NavTarget.Suggested:set(false)
 			NavController.Clear()
 			mutedKey = nil
 		end
@@ -550,6 +560,7 @@ function NavController.Suggest(target: NavTarget.Target?)
 		return
 	end
 	local current = Fusion.peek(NavTarget.Target)
+	local suggested = Fusion.peek(NavTarget.Suggested)
 	if current and not suggested then
 		return -- the player's own target leads
 	end
@@ -557,7 +568,7 @@ function NavController.Suggest(target: NavTarget.Target?)
 		return
 	end
 	NavController.Guide(target)
-	suggested = true
+	NavTarget.Suggested:set(true)
 	suggestKey = key
 end
 
@@ -787,7 +798,9 @@ local function asksNothing(exit: MapRoute.Exit): boolean
 end
 
 -- A walk reached the way out on its route: it stops there and goes on on the next map; through the portal by itself
--- when it asks nothing, else the "Travel [E]" hint (step) asks the player.
+-- when it asks nothing, else the "Travel [E]" hint (step) asks the player. Owner 2026-12-29 ("when I start to walk
+-- myself it should stop and not teleport me"): it stands there for PORTAL_PAUSE first, and the movement keys (or Stop)
+-- within it call the trip off; they were too late, the portal was asked for on the very step it came into reach.
 local function atPortal(exit: MapRoute.Exit)
 	if not Fusion.peek(NavTarget.Walking) then
 		return
@@ -800,7 +813,10 @@ local function atPortal(exit: MapRoute.Exit)
 	if asksNothing(exit) and travelling ~= exit.id then
 		travelling = exit.id
 		hinted = exit.id
-		task.spawn(function()
+		task.delay(PORTAL_PAUSE, function()
+			if travelling ~= exit.id then
+				return -- the player took over
+			end
 			local ok = Net.Invoke("UsePortal", exit.id)
 			if not ok and travelling == exit.id then
 				travelling = nil
@@ -1338,6 +1354,22 @@ function NavController.Init(registry)
 	end, true)
 end
 
+-- Owner 2026-12-29 ("teleports me" when they take over a walk): nothing on the client moves the character then, so
+-- where it still happens the console says from where to where, and how long after the keys (the server's own moves log
+-- there: Placement, CharacterService's fall rescue).
+local tookOverAt = -math.huge
+local lastSpot: Vector3? = nil
+local JUMP_STUDS = 12 -- in one frame; the fastest mount makes about 1
+
+local function watchJump()
+	local r = root()
+	local spot = if r then r.Position else nil
+	if spot and lastSpot and (spot - lastSpot).Magnitude > JUMP_STUDS and os.clock() - tookOverAt < 5 then
+		warn(`[Nav] moved from {lastSpot} to {spot} {string.format("%.1f", os.clock() - tookOverAt)} s after the keys`)
+	end
+	lastSpot = spot
+end
+
 function NavController.Start()
 	-- the roads' net, before the first walk or arrow asks for it
 	task.spawn(function()
@@ -1349,7 +1381,9 @@ function NavController.Start()
 		-- (also a walk that waits behind a portal to go on: it went on by itself after the keys, 2026-12-29)
 		if (Fusion.peek(NavTarget.Walking) or resumeOn ~= nil) and TargetController.MoveInput().Magnitude > 0.1 then
 			NavController.StopWalk()
+			tookOverAt = os.clock()
 		end
+		watchJump()
 		elapsed += dt
 		if elapsed < TICK then
 			return

@@ -163,7 +163,7 @@ PhoneHud.MONSTER_WIDTH = 296
 -- line under it (`target` tall), then its effect icons over the cast line.
 PhoneHud.BOSS = table.freeze({ y = 8, h = 40, gap = 8, target = 26 })
 PhoneHud.CASTBAR_WIDTH = 220
-PhoneHud.NAVBAR_WIDTH = 236
+PhoneHud.NAVBAR_WIDTH = 300 -- owner 2026-12-29: + the Stop / Go button
 -- Every item of the stack ends 6 px left of the '+N' chip, so it can stand beside the chip in the stack's last line:
 -- the panels, the arena's pill and the guide line (PANEL_WIDTH), the tracker, which grows down to the floor where the
 -- chip stands (TRACKER_WIDTH), and the party's strip (PARTY_WIDTH: PARTY_TILES tiles of one line, PARTY_GAP apart, and

@@ -19134,3 +19134,6 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 - Scenki `Logic/Cutscenes`, `CutsceneController`; marsz po kliknięciu `Logic/GroundWalk`, `ClickMoveController`, `NavController`, `TargetController`; okna `WindowManager`, `Components/Window`, `Wood`, `NpcDialog`.
 - Prowadzenie `Logic/HuntSpot`, `UI/QuestAim`, `MeadowsGrounds`; „Cele” `Hud/QuestTracker` (ikonki, obszar zlecenia w drugiej linii); `QuestService.hintArea`.
 - Sklep `ShopService`, `ShopWindow`, `VendorShop`, `Logic/{Tidy,ItemValue}`; upuszczenie `UI/DragDrop.registerArea`, `CharacterWindow/Equipment`; małe życie `Hud/LowHpVignette`.
+
+## 2026-12-29: uwagi z gry na 974, druga partia
+- Wybór miejsca po śmierci czeka na gracza (`Logic/Respawn`, `DeathService`, `Hud/DeathScreen`), pasek „Stop / Idź” nad umiejętnościami (`Hud/NavBar`, `Logic/HudZones`, `UI/NavTarget`, `NavController.ToggleWalk`), przerwa przed portalem i log przeskoku (`NavController`), kafelek samouczka omija pasek (`TutorialController`). Podgląd okien na PC i telefonie; w grze niesprawdzone.

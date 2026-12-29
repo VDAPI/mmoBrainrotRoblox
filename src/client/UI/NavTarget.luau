@@ -35,8 +35,17 @@ export type Focus = {
 	card: { kind: string, id: string }?,
 }
 
+local target = scope:Value(nil :: Target?)
+-- The target is only the story guide's suggestion (NavController.Suggest), not a place the player chose.
+local suggested = scope:Value(false)
+
 return {
-	Target = scope:Value(nil :: Target?),
+	Target = target,
+	Suggested = suggested,
+	-- Owner 2026-12-29: the guide bar (Hud/NavBar) shows for a target the player chose.
+	Shown = scope:Computed(function(use): boolean
+		return use(target) ~= nil and not use(suggested)
+	end),
 	Walking = scope:Value(false),
 	-- Studs to the target (or to the portal on the way) and the next map when the target is elsewhere.
 	Distance = scope:Value(nil :: number?),

@@ -42,7 +42,7 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local HudDrag = {}
 
 -- The top of the right column on PC (the quest tracker and the event panels): under the one row of menu buttons, the
--- minimap (UI plan phase 1 and 4; the guide bar pushes it to HudStack.RIGHT_TOP_GUIDE while it shows).
+-- minimap (UI plan phase 1 and 4).
 -- Owner 2026-10-21: the column itself is Logic/HudStack (UI/HudSlots).
 HudDrag.RIGHT_TOP = HudStack.RIGHT_TOP
 

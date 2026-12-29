@@ -35,7 +35,7 @@ You choose the place while the timer is still running. When it ends, you stand u
 - **City**: back to the city square, free and with full health.
 - **Here**: right where you died. It costs <Stat path="mechanics.config.RespawnHereGoldPerLevel" format="gold" /> for each of your levels, so <Stat path="mechanics.config.RespawnHereGoldPerLevel" mul={100} format="gold" /> at the top level, and you stand up with a single point of health.
 
-Without a choice you go to the city. The game waits longer, at most <Stat path="mechanics.config.DeathChoiceTimeout" format="s" />, when a party Cleric with Resurrection is nearby or when you can return to a boss fight.
+You can pick the place while the countdown runs and change it until it ends. Without a choice the game waits for you as long as it takes. Only after a death during Auto Hunt you go to the city unasked, <Stat path="mechanics.config.DeathChoiceTimeout" format="s" /> after the countdown.
 
 ### Exceptions to “here”
 

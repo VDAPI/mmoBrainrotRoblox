@@ -316,8 +316,8 @@ local Config = {
 		statusRefresh = 1800, -- seconds: safety re-check of the subscription status while in game
 		endWarnDays = 3, -- AUD-sklep (audit vip P5): a toast this many days before a non-renewing subscription ends
 	},
-	-- S22: where the choice stays open after the countdown (Logic/Respawn.staysOpen), no pick in this many seconds = the
-	-- city; elsewhere the city acts when the countdown ends.
+	-- Owner 2026-12-29: the death choice waits for the player. Only a death during Auto Hunt (or on an arena server) goes to
+	-- the city by itself, this many seconds after the countdown (Logic/Respawn.autoCityAfter).
 	DeathChoiceTimeout = 60,
 	-- S22: respawn protection (1 HP, no damage, monsters ignore, no PvP; ends early on any attack).
 	RespawnShieldSeconds = 10,
@@ -1566,7 +1566,7 @@ local Config = {
 	-- walka-F (audyt walka-smierc): the death screen's "Defeated by..." card and the moment of death. `hits` blows within
 	-- `window` s before death are kept (DeathService ring, Logic/DeathRecap); `levelGap` levels above = the "come back later"
 	-- tip; `crowd` distinct attackers = the "one at a time" tip. A party Cleric with Resurrection on the bar within
-	-- `clericRange` studs of the body shows "can resurrect you" + "Wait" (holds the return to the city `waitSeconds`).
+	-- `clericRange` studs of the body shows "can resurrect you" + "Wait".
 	-- The screen and the grey world come `screenDelay` s after death (the fall plays first, `fallSeconds`).
 	DeathRecap = table.freeze({
 		hits = 5,
@@ -1574,7 +1574,6 @@ local Config = {
 		levelGap = 5,
 		crowd = 3,
 		clericRange = 60,
-		waitSeconds = 120,
 		screenDelay = 0.8,
 		fallSeconds = 0.9,
 	}),

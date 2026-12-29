@@ -5,9 +5,9 @@
 --   Z1 the character (portrait, Auto button, effects row) top left; Z2 the party rows and the NPC bark under it;
 --   Z3 the target band top centre (target or dungeon boss bar, the add under the bar, the arena panel);
 --   Z8 the message zone under the band (the alert, banner, toasts and prompt of Logic/TopBand);
---   Z4 the menu, minimap, guide bar and "something waits" row top right; Z5 the column of panels under them;
---   Z6 the card slot of the PC corner (a tablet's touch buttons stand there); Z7 the action bar, cast line and EXP
---   bar at the bottom; and the Roblox chat window in the lower left (an estimate: it is Roblox's own CoreGui).
+--   Z4 the menu, minimap and "something waits" row top right; Z5 the column of panels under them;
+--   Z6 the card slot of the PC corner (a tablet's touch buttons stand there); Z7 the action bar, cast line, guide bar
+--   and EXP bar at the bottom; and the Roblox chat window in the lower left (an estimate: it is Roblox's own CoreGui).
 -- Numbers come from today's code, through Logic/HudStack where it already holds them (never copied here); the few
 -- that only client files hold are kept below with their file named. The plan's [proposed] places (the Auto popover,
 -- the effects cap, the bark slot, the add frame under the boss bar, the arena panel under the target, the card slot)
@@ -50,7 +50,7 @@ export type State = {
 	add: boolean?, -- with the boss bar: an add or a player is the target, its frame goes under the bar
 	arena: ArenaState?,
 	party: number?, -- party members besides the player, 0..4
-	guide: boolean?, -- the guide bar under the minimap (Hud/NavBar)
+	guide: boolean?, -- the guide bar over the cast line (Hud/NavBar)
 	waiting: number?, -- buttons in the "something waits" row (Hud/WaitingRow), 0..4
 	column: { number }?, -- heights of the column's shown elements, top down (Logic/HudStack.place lays them out; the
 	-- last one is the tracker, which grows)
@@ -167,10 +167,12 @@ HudZones.FRAME_PC = table.freeze({
 	actions = table.freeze({ w = 96, h = 34 }),
 })
 
--- Z4. Hud/Minimap's frame (SIZE 220 + 44; its height is counted in HudStack.RIGHT_TOP) and Hud/NavBar's WIDTH (the
--- guide bar), both right-aligned in the menu over the minimap (Hud/init).
+-- Z4. Hud/Minimap's frame (SIZE 220 + 44; its height is counted in HudStack.RIGHT_TOP),
+-- right-aligned in the menu (Hud/init).
 HudZones.MINIMAP_W = 264
-HudZones.GUIDE_W = 264
+-- Z7. The guide bar (Hud/NavBar), centred GAP over the cast line (owner 2026-12-29: "a mini menu at the bottom centre
+-- over the skills"); narrower on a tablet, beside its touch buttons.
+HudZones.GUIDE = table.freeze({ w = 400, touchW = 340, h = 44 })
 HudZones.WAITING_MAX = 4
 
 -- Z6. [proposed] The card slot of the PC corner (owner question 1 of the plan, on by default): one card at a time,
@@ -241,7 +243,7 @@ HudZones.DEATH_PHONE = table.freeze({ w = 720, h = 360, split = 0.45, gap = 16, 
 -- the file under Screens/Hud that builds them (a Name can repeat in another file: the bark's NPC portrait). Only A's
 -- files: the NPC bark (Hud/BarkToast) is package B's, which reads barkSlot there; the party rows
 -- (UI/Screens/PartyFrames) and the boss bar (DungeonController) live outside Screens/Hud. The menu's root holds the
--- minimap, the guide bar and the waiting row in its list; the target frame stands at addFrame under the boss bar.
+-- minimap and the waiting row in its list; the target frame stands at addFrame under the boss bar.
 export type Element = { place: string, file: string }
 local elements: { [string]: Element } = {
 	Portrait = { place = "portrait", file = "Portrait" },
@@ -659,13 +661,32 @@ function HudZones.stack(w: number, h: number, state: State, heights: { number })
 			names[ids[i]] = `panel{i}`
 		end
 	end
-	local placed =
-		HudStack.arrange(touch, false, w, h, n, boxes, nil, state.guide, waiting > 0, nil, band(w, state).rect.bottom)
+	local placed = HudStack.arrange(touch, false, w, h, n, boxes, nil, waiting > 0, nil, band(w, state).rect.bottom)
 	local out: { [string]: Rect } = {}
 	for id, rect in placed.rects do
 		out[names[id]] = rect
 	end
 	return out, placed.chip
+end
+
+-- The guide bar over the cast line `cast`, while the guide leads somewhere; on a tablet it moves left of the touch
+-- corner's buttons that reach as far down.
+local function guideBar(w: number, h: number, cast: Rect, state: State): Rect?
+	local g = HudZones.GUIDE
+	if not state.guide then
+		return nil
+	end
+	local width = if state.touch then g.touchW else g.w
+	local top = cast.top - GAP - g.h
+	local right = w / 2 + width / 2
+	if state.touch then
+		for _, r in HudStack.fixed(true, w, h) do
+			if r.top < top + g.h + GAP and r.bottom > top - GAP then
+				right = math.min(right, r.left - GAP)
+			end
+		end
+	end
+	return box(right - width, top, width, g.h)
 end
 
 -- Every place of `state` on a w x h layer (PC, or a tablet with `state.touch`).
@@ -689,23 +710,14 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 	local menuW = HudZones.beltWidth(n1)
 	local menu2W = HudBar.width(n2, HudZones.BELT.icon, HudZones.BELT.gap)
 	local minimap = minimapRect(w)
-	local guide = if state.guide
-		then {
-			left = w - MARGIN - HudZones.GUIDE_W,
-			top = HudStack.RIGHT_TOP,
-			right = w - MARGIN,
-			bottom = HudStack.RIGHT_TOP_GUIDE - GAP,
-		}
-		else nil
 	local waitingRect: Rect? = nil
 	if waiting > 0 then
-		local top = if state.guide then HudStack.RIGHT_TOP_GUIDE else HudStack.RIGHT_TOP
 		local width = waiting * HudStack.WAITING + (waiting - 1) * GAP
-		waitingRect = box(w - MARGIN - width, top, width, HudStack.WAITING)
+		waitingRect = box(w - MARGIN - width, HudStack.RIGHT_TOP, width, HudStack.WAITING)
 	end
 
 	-- Z5: the column's whole lane, as wide as its widest element (the tracker), from its top down to its floor
-	local col = HudStack.column(touch, false, w, h, n, state.guide, waiting > 0, nil, parts.rect.bottom)
+	local col = HudStack.column(touch, false, w, h, n, waiting > 0, nil, parts.rect.bottom)
 	local laneW = math.max(HudStack.TRACKER, if touch then HudStack.PANEL_TOUCH else HudStack.PANEL_PC)
 	local laneLeft = if col.right then col.x - laneW else col.x
 	local column = if col.floor > col.top
@@ -742,7 +754,7 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 			menuBar = box(w - MARGIN - menuW, MARGIN, menuW, HudStack.ICON),
 			menuBar2 = if menu2W > 0 then box(minimap.left - GAP - menu2W, minimap.top, menu2W, HudStack.ICON) else nil,
 			minimap = minimap,
-			guide = guide,
+			guide = guideBar(w, h, c.cast, state),
 			waiting = waitingRect,
 			column = column,
 			stack = stack,
@@ -758,6 +770,8 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 	end
 	local portrait = HudStack.PORTRAIT
 	local effectsTop = MARGIN + portrait.h + GAP
+	local line = HudZones.CAST_BAR
+	local cast = centred(w / 2, h - line.bottom - line.h, line.w, line.h)
 	return {
 		portrait = box(MARGIN, MARGIN, portrait.w, portrait.h),
 		auto = auto,
@@ -781,19 +795,14 @@ function HudZones.pc(w: number, h: number, state: State): Zones
 		menuBar = box(w - MARGIN - menuW, MARGIN, menuW, HudStack.ICON),
 		menuBar2 = if menu2W > 0 then box(minimap.left - GAP - menu2W, minimap.top, menu2W, HudStack.ICON) else nil,
 		minimap = minimap,
-		guide = guide,
+		guide = guideBar(w, h, cast, state),
 		waiting = waitingRect,
 		column = column,
 		stack = stack,
 		chip = chip,
 		card = if touch then nil else HudZones.cardSlot(w, h, nil),
 		corner = if touch then HudStack.fixed(true, w, h) else {},
-		castLine = centred(
-			w / 2,
-			h - HudZones.CAST_BAR.bottom - HudZones.CAST_BAR.h,
-			HudZones.CAST_BAR.w,
-			HudZones.CAST_BAR.h
-		),
+		castLine = cast,
 		actionBar = actionBar(w, h, touch),
 		expBar = expBar(w, h, true),
 		chatEstimate = if touch then nil else HudZones.chat(w, h, state.scale or 1, nil, state),
@@ -816,7 +825,7 @@ local ZONE = table.freeze({
 	menuBar = "Z4",
 	menuBar2 = "Z4",
 	minimap = "Z4",
-	guide = "Z4",
+	guide = "Z7",
 	waiting = "Z4",
 	column = "Z5",
 	chip = "Z5",

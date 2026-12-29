@@ -61,21 +61,17 @@ function Respawn.searchOffsets(radius: number): { { number } }
 	return out
 end
 
--- HUD R02 (hud.smierc P1, owner 2026-12-15): the place can be picked while the countdown runs; when it ends the
--- character rises at the pick (default the city), unless the choice stays open and the player has not picked yet: a
--- cleric of the group can resurrect it, or (boss test 2026-12-24) the party has comebacks left in the boss fight it fell
--- in. Then the city comes after Config.DeathChoiceTimeout.
-export type CountdownEnd = "rise" | "wait"
-
-function Respawn.staysOpen(reviverNear: boolean, returnsLeft: number?): boolean
-	return reviverNear or (returnsLeft or 0) > 0
+-- Owner 2026-12-29 ("there is no time to click and I rise in the city"): the place can be picked, and changed, while the
+-- countdown runs, and acts when it ends; without a pick nothing raises the character: the choice stays open until the
+-- player makes it (before, no pick was the city). nil = go on waiting. A pick that cannot be paid any more waits too.
+function Respawn.atCountdownEnd(picked: Choice?, canPay: boolean): Choice?
+	return if picked and canPay then picked else nil
 end
 
-function Respawn.atCountdownEnd(picked: boolean, staysOpen: boolean): CountdownEnd
-	if picked or not staysOpen then
-		return "rise"
-	end
-	return "wait"
+-- Who may be away from the keyboard still comes back alone, in the city, this many seconds after death (nil = never):
+-- somebody who died during Auto Hunt, and on a server without the world (an arena).
+function Respawn.autoCityAfter(countdown: number, away: boolean, timeout: number): number?
+	return if away then countdown + timeout else nil
 end
 
 -- HUD R02 (hud.smierc P2): the Locale key of a death with no attacker to name (damage over time, a fall into the
