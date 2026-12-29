@@ -36,6 +36,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MapLooks = require(ReplicatedStorage.Shared.Data.MapLooks)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
+local MoveControls = require(script.Parent.Parent.Util.MoveControls)
 local Net = require(ReplicatedStorage.Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 
@@ -211,15 +212,6 @@ local function checkReset(camera: Camera, root: BasePart)
 	end
 end
 
--- The PlayerModule's controls (movement input), nil when they cannot be had.
-local function controls(): any
-	local ok, result = pcall(function()
-		local module = player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5)
-		return (require :: any)(module):GetControls()
-	end)
-	return if ok then result else nil
-end
-
 -- The player's own camera: Custom on the character's humanoid.
 local function gameCamera()
 	local camera = Workspace.CurrentCamera
@@ -240,15 +232,12 @@ local function settle(regain: boolean)
 	if locked ~= controlsOff then
 		controlsOff = locked
 		task.spawn(function()
-			local c = controls()
-			if c then
-				pcall(function()
-					if controlsOff then
-						c:Disable()
-					else
-						c:Enable()
-					end
-				end)
+			-- on a slow start the controls may come later
+			for _ = 1, 10 do
+				if controlsOff ~= locked or MoveControls.setEnabled(not locked) then
+					return
+				end
+				task.wait(0.5)
 			end
 		end)
 	end

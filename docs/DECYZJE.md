@@ -9503,3 +9503,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   Szlak Olbrzymów z Boru od 70 (był skrótem od 75; strażnicy po trzech, 70–74), wychodzi w Dolinie Lodowych Wilków (70–76), która
   zajęła zachód Zamarzniętego Jeziora; Popielne Schody z Pustkowi od 85 (było 70). „Idź do” liczy przejście ponad poziom postaci
   4 razy drożej (`MapRoute.waysFor`), więc postać na 70 idzie z Pustkowi przez Bór.
+- 2026-12-29 (przyczyna „teleportowania” przy „Idź do”): Roblox przeniósł `PlayerModule` z `PlayerScripts` do `StarterPlayer` i usunął `GetControls()`, więc gra czytała ruch gracza jako zero: klawisze nie przerywały marszu ani Auto Polowania, unik nie znał kierunku, scenki nie blokowały ruchu. Ruch i jego blokadę zna teraz tylko `Util/MoveControls` (nowy i stary układ).

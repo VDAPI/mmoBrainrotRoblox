@@ -19140,3 +19140,6 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 
 ## 2026-12-29: uwagi z gry na 974, druga partia
 - Wybór miejsca po śmierci czeka na gracza (`Logic/Respawn`, `DeathService`, `Hud/DeathScreen`), pasek „Stop / Idź” nad umiejętnościami (`Hud/NavBar`, `Logic/HudZones`, `UI/NavTarget`, `NavController.ToggleWalk`), przerwa przed portalem i log przeskoku (`NavController`), kafelek samouczka omija pasek (`TutorialController`). Podgląd okien na PC i telefonie; w grze niesprawdzone.
+
+## 2026-12-29: kontrola w grze, sterowanie
+- `Util/MoveControls` (nowe), `TargetController`, `CameraController`, `tests/groundwalk.spec.luau`.
