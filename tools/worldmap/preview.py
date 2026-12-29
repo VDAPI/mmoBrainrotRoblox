@@ -120,7 +120,7 @@ def view(painting, scale_img, result, extra):
             r = m["rect"]
             (x0, y0), (x1, y1) = at(r[0], r[1]), at(r[2], r[3])
             veil = Image.new("RGBA", im.size)
-            ImageDraw.Draw(veil).rounded_rectangle((x0 * K, y0 * K, x1 * K, y1 * K), 70 * s * K, fill=hexa(BAND["white"], 20), outline=hexa("#FFD98A", 190), width=2 * K)
+            ImageDraw.Draw(veil).rounded_rectangle((x0 * K, y0 * K, x1 * K, y1 * K), 70 * s * K, fill=hexa("#FFD98A", 30), outline=hexa("#FFD98A", 255 if m.get("best") else 204), width=round((4 if m.get("best") else 2.5) * K))
             im.alpha_composite(veil)
     for m in reversed(result["shown"]):
         if m.get("pill"):

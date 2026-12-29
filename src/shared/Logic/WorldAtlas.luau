@@ -109,6 +109,21 @@ function WorldAtlas.good(mark: Mark, level: number?): boolean
 	return mark.kind == "area" and mark.party == nil and lv ~= nil and level ~= nil and AreaAdvice.fits(lv, level)
 end
 
+-- The one hunting ground to send the character to first: of the good ones the one whose middle level is the nearest.
+function WorldAtlas.best(level: number?): Mark?
+	local best: Mark?, score = nil, math.huge
+	for _, mark in WorldAtlas.marks() do
+		local lv = mark.lv
+		if level and lv and WorldAtlas.good(mark, level) then
+			local off = math.abs((lv[1] + lv[2]) / 2 - level)
+			if off < score then
+				best, score = mark, off
+			end
+		end
+	end
+	return best
+end
+
 -- The ground to show for "where do I go now": every good hunting ground (world studs { x0, z0, x1, z1 }), with the
 -- point (the character) when both fit a view of w x h pixels closely enough for the grounds' names; when not even the
 -- grounds do, the one nearest to the point. nil: none.
@@ -475,6 +490,7 @@ export type Shown = {
 	y: number,
 	icon: number?, -- the plate's size, nil: a name alone
 	pill: { w: number, text: string }?, -- a hunting ground's plate: its levels, this wide (`icon` is its height)
+	best: boolean?, -- the hunting ground to go to first (`best`)
 	label: Label?,
 	more: { Mark }?, -- marks folded into this one (a badge with their number)
 }
@@ -565,8 +581,9 @@ local GROUND_SPOTS = table.freeze({
 	{ 0.45, 0.6 },
 })
 
-local PILL, PILL_FAR, PILL_TEXT = 26, 22, 0.62 -- the height of a hunting ground's plate, and its text's share of it
+local PILL, PILL_FAR, PILL_TEXT = 26, 20, 0.62 -- the height of a hunting ground's plate, and its text's share of it
 WorldAtlas.PILL_TEXT = PILL_TEXT
+local PILL_BEST = 1.3 -- and how much larger the one to go to first is
 
 -- The icon's size of a mark at a tier.
 local function iconSize(mark: Mark, tier: number): number?
@@ -599,6 +616,7 @@ function WorldAtlas.layout(
 	taken: { Box }?
 ): { Shown }
 	local tier = WorldAtlas.tierAt(view.scale)
+	local best = WorldAtlas.best(view.level)
 	local widthOf = view.width or MapMarkers.textWidth
 	-- from the middle on a land's own name comes after the places in it
 	local function rank(mark: Mark): number
@@ -606,6 +624,8 @@ function WorldAtlas.layout(
 			return WEIGHT["pass" :: Kind] - 1
 		elseif mark.kind == "boss" or mark.kind == "worldboss" then
 			return mark.weight -- first of a land's places: its level shows nowhere else
+		elseif mark == best then
+			return WEIGHT["city" :: Kind] - 1
 		elseif WorldAtlas.good(mark, view.level) then
 			-- before a group's ground; from afar before the lands' names, which have more places to go
 			return if tier == 1 then WEIGHT["land" :: Kind] + 5 else mark.weight + 7
@@ -671,10 +691,13 @@ function WorldAtlas.layout(
 		local w, h = 0, 0
 		local pill: { w: number, text: string }? = nil
 		if size and mark.kind == "area" and not mark.party and mark.lv then
+			if mark == best then
+				size = math.floor(size * PILL_BEST)
+			end
 			local text = `{mark.lv[1]}–{mark.lv[2]}`
 			pill = { w = math.ceil(widthOf(text, math.floor(size * PILL_TEXT)) + size * 0.62), text = text }
 		end
-		if mark.named and (not size or names < most) and mark.tier <= tier then
+		if mark.named and (not size or names < most) and (mark.tier <= tier or mark == best) then
 			local name, sub = nameOf(mark)
 			if pill then
 				sub = nil -- its levels stand on the plate
@@ -769,7 +792,10 @@ function WorldAtlas.layout(
 					if not free(boxes, icon) then
 						continue
 					elseif not label then
-						placed = { mark = mark, x = ix, y = iy, icon = size, pill = pill }
+						if pill and not inside(icon) then
+							continue -- half a number says nothing
+						end
+						placed = { mark = mark, x = ix, y = iy, icon = size, pill = pill, best = mark == best }
 						table.insert(boxes, icon)
 						break
 					elseif not inside(icon) then
@@ -796,7 +822,15 @@ function WorldAtlas.layout(
 						local box = boxAt(nx, spot[2], w, h)
 						if inside(box) and free(boxes, box, from) and not astray(box) then
 							label.x, label.y = nx, spot[2]
-							placed = { mark = mark, x = ix, y = iy, icon = size, pill = pill, label = label }
+							placed = {
+								mark = mark,
+								x = ix,
+								y = iy,
+								icon = size,
+								pill = pill,
+								best = mark == best,
+								label = label,
+							}
 							table.insert(boxes, icon)
 							table.insert(boxes, box)
 							break

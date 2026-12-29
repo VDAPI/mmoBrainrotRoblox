@@ -112,7 +112,7 @@ describe("Area advice", function()
 	it("colours areas by the nearest end of their range", function()
 		local area = { lv = { 10, 15 } } :: any
 		expect(AreaAdvice.bandOf(area, 12)).toBe("white")
-		expect(AreaAdvice.bandOf(area, 9)).toBe("white")
+		expect(AreaAdvice.bandOf(area, 9)).toBe("yellow") -- 2026-12-29: still to come, not "just right"
 		expect(AreaAdvice.bandOf(area, 5)).toBe("yellow")
 		expect(AreaAdvice.bandOf(area, 1)).toBe("red")
 		expect(AreaAdvice.bandOf(area, 20)).toBe("green")

@@ -77,6 +77,7 @@ for _, view in serde.decode("json", fs.readFile(process.args[1])) do
 			y = entry.y,
 			icon = entry.icon,
 			pill = entry.pill,
+			best = entry.best,
 			label = entry.label,
 			name = (nameOf(mark)),
 			sub = select(2, nameOf(mark)),

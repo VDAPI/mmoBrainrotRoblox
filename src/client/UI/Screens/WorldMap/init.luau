@@ -1162,7 +1162,21 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		local middle = if world
 			then Canvas.worldPixel(cached, 0, 0) -- the city
 			else Vector2.new(size.X.Offset / 2, size.Y.Offset / 2)
-		jumpView(myPixel() or middle, if world then WorldMapView.OPEN else Canvas.step(1))
+		local me = myPixel()
+		local best = if world then WorldAtlas.best(Fusion.peek(level) or 1) else nil
+		local r = if best then best.rect else nil
+		local at, near = me or middle, if world then WorldMapView.OPEN else Canvas.step(1)
+		if r then
+			-- owner 2026-12-29: it opens with the character and the hunting ground to go to in one view, when they fit
+			local a, b = Canvas.worldPixel(cached, r[1], r[2]), Canvas.worldPixel(cached, r[3], r[4])
+			local from, to = at:Min(a), at:Max(b)
+			local screen = viewSize()
+			local fit = WorldMapView.fit((to.X - from.X) * 1.15, (to.Y - from.Y) * 1.15, screen.X, screen.Y)
+			if fit >= WorldAtlas.TIERS[2] then
+				at, near = (from + to) / 2, math.min(near, fit)
+			end
+		end
+		jumpView(at, near)
 		refreshMarks()
 		followRoute()
 		wire()

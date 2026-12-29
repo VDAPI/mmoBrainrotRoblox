@@ -28,7 +28,7 @@ export type World = {
 	route: (lines: { { { number } } }, color: Color3, view: Ground.View) -> (),
 }
 
-local TINT, TINT_GOOD = 0.8, 0.92 -- transparency of a picked hunting ground's tint, and of one for the level
+local TINT, TINT_GOOD = 0.8, 0.88 -- transparency of a picked hunting ground's tint, and of one for the level
 local DOT_STEP = 14 -- screen pixels between the dots of a route
 local DOT_SIZE = 6
 local DOTS = 160 -- the most dots at once
@@ -68,6 +68,7 @@ local function tints(
 	end
 	return function(marks, level, highlight, scale)
 		local used = 0
+		local best = WorldAtlas.best(level)
 		local list: { WorldAtlas.Mark } = if WorldAtlas.tierAt(scale) >= 2 then marks else {}
 		for _, mark in list do
 			local r, lv = mark.rect, mark.lv
@@ -78,11 +79,12 @@ local function tints(
 				pool[used] = slot
 				slot.frame.Position = UDim2.fromOffset(r[1] - b.x0, r[2] - b.z0)
 				slot.frame.Size = UDim2.fromOffset(r[3] - r[1], r[4] - r[2])
-				slot.frame.BackgroundColor3 = Atlas.bandColor(lv, level)
+				local strong = picked or mark == best
+				slot.frame.BackgroundColor3 = if picked then Atlas.bandColor(lv, level) else Theme.Brass.Bright
 				slot.frame.BackgroundTransparency = if picked then TINT else TINT_GOOD
 				-- (sized for this zoom, as the dots of a route)
-				slot.stroke.Thickness = (if picked then 3 else 2) / scale
-				slot.stroke.Transparency = if picked then 0.05 else 0.25
+				slot.stroke.Thickness = (if strong then 4 else 2.5) / scale
+				slot.stroke.Transparency = if strong then 0 else 0.2
 				slot.frame.Visible = true
 			end
 		end

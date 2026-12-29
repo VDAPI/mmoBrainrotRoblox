@@ -108,7 +108,7 @@ T.describe("WorldAtlas", function()
 					local lv = entry.mark.lv :: { number }
 					T.expect(entry.pill.text).toBe(`{lv[1]}–{lv[2]}`)
 					T.expect(good[entry.mark.key]).toBe(true) -- from afar only these
-					T.expect(entry.label).toBe(nil)
+					T.expect(entry.label ~= nil).toBe(entry.best == true) -- the one to go to first is named
 					seen += 1
 				end
 			end
