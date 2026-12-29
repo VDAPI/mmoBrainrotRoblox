@@ -9490,3 +9490,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   stał tam i nie mógł dosięgnąć gracza stojącego za nią. Teraz za granicą odpuszcza na dobre: do domu wraca nietykalny
   („Evade”), z tym samym życiem i zapisem obrażeń (nikt nie traci udziału, a wyciąganie na granicę nie leczy). Dotyczy
   wszystkich zwykłych potworów, Elit i Czempiona; bossy bez zmian (`Logic/Leash.breaksOff`, `Monster.breakOff`).
+- 2026-12-29: komentarze postaci (`BarkController`) nie pojawiają się przy otwartym oknie ani rozmowie; czekają do 15 s na zamknięcie (`Config.Barks.holdSeconds`), potem przepadają. Na telefonie zasłaniały nazwę misji.
