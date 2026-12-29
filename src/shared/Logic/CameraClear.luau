@@ -25,6 +25,10 @@ CameraClear.FRONT = 8
 -- at most EASE_OUT studs a second (in at once).
 CameraClear.MIN_REACH = 1
 CameraClear.EASE_OUT = 40
+-- 2026-12-29 (the alchemist's shop: the ray passed just over a wall, the camera stood in its beam): the camera has a
+-- body of BODY studs; it counts only over the last part of the line, so a post beside the line does not pull it in.
+CameraClear.BODY = 1
+CameraClear.BODY_FROM = 0.6
 
 -- Unit direction from the focus to the camera of a character facing `yaw`, the camera `pitch` degrees over the
 -- horizon behind it.
@@ -81,6 +85,14 @@ function CameraClear.reach(wanted: number, hit: number?, margin: number): number
 		return wanted
 	end
 	return math.clamp(hit - margin, math.min(CameraClear.MIN_REACH, wanted), wanted)
+end
+
+-- `reach` narrowed by the camera's body, which first touches the geometry `touch` studs out (nil: nowhere).
+function CameraClear.bodyReach(allowed: number, touch: number?): number
+	if touch == nil or touch >= allowed or touch < allowed * CameraClear.BODY_FROM then
+		return allowed
+	end
+	return touch
 end
 
 -- The distance the camera is held to this frame: `allowed` (from `reach`) and the hold of the last frame `previous`

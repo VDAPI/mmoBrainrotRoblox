@@ -174,11 +174,14 @@ local function hideBody(model: Model?)
 	end
 end
 
--- How far from `focus` the camera may stand along `direction` (unit) when it wants `wanted` studs. One ray.
+-- How far from `focus` the camera may stand along `direction` (unit) when it wants `wanted` studs. One ray and one
+-- sphere (the camera's body).
 local function clearReach(focus: Vector3, direction: Vector3, wanted: number, dt: number): number
 	refreshFilter()
 	local hit = Workspace:Raycast(focus, direction * wanted, rayParams)
 	local allowed = CameraClear.reach(wanted, if hit then hit.Distance else nil, Config.Camera.wallMargin)
+	local touch = Workspace:Spherecast(focus, CameraClear.BODY, direction * allowed, rayParams)
+	allowed = CameraClear.bodyReach(allowed, if touch then touch.Distance else nil)
 	held = CameraClear.ease(held, allowed, wanted, dt)
 	return held or wanted
 end
