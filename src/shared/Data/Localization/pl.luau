@@ -3680,7 +3680,7 @@ return {
 	["worldmap.legend.kind"] = "Znak = rodzaj",
 	["worldmap.legend.level"] = "Kolor = poziom",
 	["worldmap.legend.mine"] = "na twój poziom",
-	["worldmap.legend.info"] = "Kształt plakietki: koło to ludzie i miejsca, romb przejścia, tabliczka z liczbami to expowisko i jego poziomy. Jasna tabliczka i złota ramka: expowisko na twój poziom. Kolor to poziom względem twojego: od szarego (łatwe, mało doświadczenia) po czerwony (niebezpieczne).",
+	["worldmap.legend.info"] = "Koło: ludzie i miejsca. Romb: przejście. Tabliczka z liczbami: expowisko i jego poziomy; jasna ze złotą ramką jest na twój poziom, największa jest najlepsza. Kolor: od szarego (łatwe) po czerwony (niebezpieczne).",
 	["worldmap.band.grey"] = "łatwe, mało doświadczenia",
 	["worldmap.band.green"] = "łatwe",
 	["worldmap.band.white"] = "w sam raz",
