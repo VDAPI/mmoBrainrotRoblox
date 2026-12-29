@@ -19123,3 +19123,6 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 - Okna: podpowiedzi znikają z elementem (`Tooltip`, `ItemTooltip`), pasek nawigacji, śledzenie celów w dwóch liniach, ramka nagrody, minimapa, panel najazdu, pytanie sklepu (`Modal.Spec.Window`), sprzedaż śmieci bez rzeczy na później (`ShopSell`), pusta pula broni, pełny plecak (`Inventory.biggerInside`), samouczek ruchu (`LOOK_STUDS`).
 - Kamera ściśnięta przy ścianie chowa postać (`CameraController.hideBody`); w scenkach nie ma „Rozmawiaj [E]”.
 - Dokończone na gałęzi: ułamek obrażeń ulepszonej słabej broni (też kowal, dymek, wiki), słabszy przedmiot nie zalicza questa, podpis strefy cały w minimapie (`MinimapWorld.fitCaption`), tytuł krainy omija podpis strefy (`Canvas.zoneCaption`), ramka nagrody czeka na zamknięcie okna.
+
+## 2026-12-29: miasto, zasłonięte napisy
+- Przestawione tablice Kuźni i Ratusza (`docs/miasto/tools/plan.py` → `Data/Town/models.luau`), studnia przy Placu Próby odsunięta (`WELLS_MOVED` → `Data/Town/city.luau`), test zasłaniania w `tests/townsigns.spec.luau`. Bez importu modeli.
