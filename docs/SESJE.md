@@ -19129,3 +19129,6 @@ Nowe: `tools/postac/aury/kafelki.py`, `art/ui/ui_shop_16.png`. Zmienione: `Data/
 
 ## 2026-12-29: miasto, zasłonięte napisy
 - Przestawione tablice Kuźni i Ratusza (`docs/miasto/tools/plan.py` → `Data/Town/models.luau`), studnia przy Placu Próby odsunięta (`WELLS_MOVED` → `Data/Town/city.luau`), test zasłaniania w `tests/townsigns.spec.luau`. Bez importu modeli.
+
+## 2026-12-29: czytelne expowiska na mapie
+- `Logic/WorldAtlas` (`good`, `goodGround`, `pill`; expowisko bez `secret`), `WorldMap/Marks` (tabliczka), `WorldMap/World` (ramki expowisk na poziom), `WorldMap/Atlas`, `WorldMap/init` (`showMine`), legenda; testy w `worldatlas.spec`. Bez Studio.

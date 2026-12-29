@@ -286,7 +286,7 @@
   Zamieci, liczba części na telefonie (`arrowRain`, `snarefield`, `holyChains`, `netShot`), dobór dźwięków.
 - **Łup z Blendera (2026-12-09):** kod gotowy (`Vfx/LootModel`), `loot_pouch` i `loot_chest` zaimportowane do `Assets.Loot`
   (2026-12-09, razem z nowym `ClassLooks.kit_parts` i `FaceLooks.face_kit` z fryzurami). Pozy broni na ziemi, wejście i światła nieobejrzane w Play.
-- **Malowana mapa świata (2026-12-26):** w grze; niesprawdzone: przybliżanie dwoma palcami na telefonie, ikona jaskini po
+- **Malowana mapa świata (2026-12-26):** w grze; niesprawdzone: tabliczki i ramki expowisk z 2026-12-29 w Studio, przybliżanie dwoma palcami na telefonie, ikona jaskini po
   wejściu, krótkie przycięcie przy otwieraniu (laptop do 0,2–0,3 s). Obraz sprzed zmian terenu Łąk z 25.12 (gaje, kanion).
   Twierdze na obrazie wyglądają jak pomniejszone modele (krytyk 82/100).
 - **Rzeźba mapy w oknie M (2026-12-08):** `Logic/MapRelief` + `UI/MapReliefState` zastępują stare malowane mapy Łąk,

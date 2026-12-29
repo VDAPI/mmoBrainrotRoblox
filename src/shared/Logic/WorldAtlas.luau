@@ -10,8 +10,10 @@
 --   2 middle the lands round the city, villages and wagon posts, hunting grounds (their ground, name, levels, monsters),
 --            the bosses, the world boss, the passes
 --   3 near   the city's buildings, NPCs, caves, Elite II hideouts, gathering
--- Owner 2026-12-25: lands, their names and levels show from the start; exact places (`secret`: hunting grounds, caves,
--- hideouts, bosses) once the character has been there. Pure (Lune).
+-- Owner 2026-12-25: lands, their names and levels show from the start; exact places (`secret`: caves, hideouts, bosses)
+-- once the character has been there. Owner 2026-12-29 ("chujowo oznaczone expowiska, problem miałem coś znaleźć"): the
+-- hunting grounds show from the start too, as a plate with their levels; those made for the character's level (`good`)
+-- also from afar. Pure (Lune).
 
 local AreaAdvice = require("./AreaAdvice")
 local Areas = require("../Data/Areas")
@@ -99,6 +101,32 @@ function WorldAtlas.tierAt(scale: number): number
 		end
 	end
 	return tier
+end
+
+-- A hunting ground a lone character of the level should go to.
+function WorldAtlas.good(mark: Mark, level: number?): boolean
+	local lv = mark.lv
+	return mark.kind == "area" and mark.party == nil and lv ~= nil and level ~= nil and AreaAdvice.fits(lv, level)
+end
+
+-- The ground to show for "where do I go now": every good hunting ground (world studs { x0, z0, x1, z1 }), with the
+-- point (the character) when both fit a view of w x h pixels closely enough for the grounds' names. nil: none.
+function WorldAtlas.goodGround(level: number, x: number?, z: number?, w: number, h: number): { number }?
+	local out: { number }? = nil
+	for _, mark in WorldAtlas.marks() do
+		local r = mark.rect
+		if r and WorldAtlas.good(mark, level) then
+			local o: { number } = out or r
+			out = { math.min(o[1], r[1]), math.min(o[2], r[2]), math.max(o[3], r[3]), math.max(o[4], r[4]) }
+		end
+	end
+	if out and x and z then
+		local all = { math.min(out[1], x), math.min(out[2], z), math.max(out[3], x), math.max(out[4], z) }
+		if WorldMapView.fit(all[3] - all[1], all[4] - all[2], w, h) >= WorldAtlas.TIERS[2] * 1.1 then
+			return all
+		end
+	end
+	return out
 end
 
 local FAR_SEAT = 400 -- studs
@@ -192,7 +220,7 @@ local function collect(): { Mark }
 				if mark and a and b and c and d then
 					mark.lv, mark.kinds, mark.profile = area.lv, area.kinds, area.profile
 					mark.rect = { a, b, c, d }
-					mark.art, mark.category, mark.secret = "mapa/map_area", "exp", true
+					mark.art, mark.category = "mapa/map_area", "exp"
 					if area.party then
 						mark.party, mark.art, mark.category = area.party, "mapa/mark_skull", "dungeon"
 						mark.weight += 6
@@ -300,8 +328,8 @@ function WorldAtlas.marks(): { Mark }
 	return list
 end
 
--- Discovery (owner 2026-12-25): lands, their names and levels show from the start; a `secret` place (hunting ground,
--- boss, cave, hideout) once the character has been there. `found` = character.foundPlaces: mark keys, and
+-- Discovery (owner 2026-12-25): lands, hunting grounds and their levels show from the start; a `secret` place (boss,
+-- cave, hideout) once the character has been there. `found` = character.foundPlaces: mark keys, and
 -- `map:<id>` for a land visited before places were remembered (all of its places stay known).
 WorldAtlas.NEAR = 110 -- studs from a place's mark at which it is found (or anywhere on a hunting ground)
 
@@ -437,6 +465,7 @@ export type Shown = {
 	x: number, -- the icon's centre on screen (the true place)
 	y: number,
 	icon: number?, -- the plate's size, nil: a name alone
+	pill: { w: number, text: string }?, -- a hunting ground's plate: its levels, this wide (`icon` is its height)
 	label: Label?,
 	more: { Mark }?, -- marks folded into this one (a badge with their number)
 }
@@ -527,6 +556,9 @@ local GROUND_SPOTS = table.freeze({
 	{ 0.45, 0.6 },
 })
 
+local PILL, PILL_FAR, PILL_TEXT = 26, 22, 0.62 -- the height of a hunting ground's plate, and its text's share of it
+WorldAtlas.PILL_TEXT = PILL_TEXT
+
 -- The icon's size of a mark at a tier.
 local function iconSize(mark: Mark, tier: number): number?
 	if mark.kind == "land" or mark.kind == "sub" then
@@ -538,7 +570,7 @@ local function iconSize(mark: Mark, tier: number): number?
 	elseif mark.kind == "node" then
 		return 20
 	elseif mark.kind == "area" and not mark.party then
-		return 28
+		return if tier == 1 then PILL_FAR else PILL
 	end
 	return WorldAtlas.ICON[tier]
 end
@@ -546,7 +578,6 @@ end
 -- Where a place's icon may stand when its true point is taken: one step round it, then two (icon sizes).
 local STEPS = table.freeze({ 0, 0.5, 0.9 })
 local AROUND = 8
-local STAR = 9
 
 -- The marks a view shows, with their names placed: the heavier first, no icon or name over another. A place keeps its
 -- icon and its name together: when its point is taken it steps aside by up to STEPS[3] icons, and one that finds no
@@ -575,7 +606,11 @@ function WorldAtlas.layout(
 	end
 	local order: { Mark } = {}
 	for _, mark in marks do
-		if mark.tier <= tier and textSize(mark, tier) > 0 and not (mark.kind == "city" and tier == 3) then
+		if
+			(mark.tier <= tier or WorldAtlas.good(mark, view.level))
+			and textSize(mark, tier) > 0
+			and not (mark.kind == "city" and tier == 3)
+		then
 			table.insert(order, mark)
 		end
 	end
@@ -624,8 +659,16 @@ function WorldAtlas.layout(
 		local size = iconSize(mark, tier)
 		local label: Label? = nil
 		local w, h = 0, 0
-		if mark.named and (not size or names < most) then
+		local pill: { w: number, text: string }? = nil
+		if size and mark.kind == "area" and not mark.party and mark.lv then
+			local text = `{mark.lv[1]}–{mark.lv[2]}`
+			pill = { w = math.ceil(widthOf(text, math.floor(size * PILL_TEXT)) + size * 0.62), text = text }
+		end
+		if mark.named and (not size or names < most) and mark.tier <= tier then
 			local name, sub = nameOf(mark)
+			if pill then
+				sub = nil -- its levels stand on the plate
+			end
 			local text = textSize(mark, tier)
 			if mark.kind == "land" and tier == 1 and (view.scale < 0.09 or view.h < 400) then
 				text = math.floor(text * (if view.scale < 0.05 then 0.62 else 0.74)) -- the whole world in view: the lands are small, so are their names
@@ -711,30 +754,25 @@ function WorldAtlas.layout(
 					end
 					local a = turn * 2 * math.pi / AROUND
 					local ix, iy = x + math.cos(a) * size * step, y + math.sin(a) * size * step
-					local icon = boxAt(ix, iy, size, size)
+					local wide = if pill then pill.w else size
+					local icon = boxAt(ix, iy, wide, size)
 					if not free(boxes, icon) then
 						continue
 					elseif not label then
-						placed = { mark = mark, x = ix, y = iy, icon = size }
+						placed = { mark = mark, x = ix, y = iy, icon = size, pill = pill }
 						table.insert(boxes, icon)
 						break
 					elseif not inside(icon) then
 						continue -- cut by the view's edge: a name beside it would hang in the air
 					end
 					local r = size / 2 + WorldAtlas.GAP
-					-- the star of a ground made for the character's level sits on the icon's north-east corner
-					local star = if mark.kind == "area"
-							and view.level
-							and mark.lv
-							and AreaAdvice.fits(mark.lv, view.level)
-						then STAR
-						else 0
+					local side = wide / 2 + WorldAtlas.GAP + 10
 					for _, spot in
 						{
 							{ ix, iy + r + h / 2 },
-							{ ix, iy - r - star - h / 2 },
-							{ ix + r + math.max(star, 10) + w / 2, iy },
-							{ ix - r - 10 - w / 2, iy },
+							{ ix, iy - r - h / 2 },
+							{ ix + side + w / 2, iy },
+							{ ix - side - w / 2, iy },
 						}
 					do
 						-- by the view's side a name over or under its icon moves in from the edge, still touching the icon
@@ -748,7 +786,7 @@ function WorldAtlas.layout(
 						local box = boxAt(nx, spot[2], w, h)
 						if inside(box) and free(boxes, box, from) and not astray(box) then
 							label.x, label.y = nx, spot[2]
-							placed = { mark = mark, x = ix, y = iy, icon = size, label = label }
+							placed = { mark = mark, x = ix, y = iy, icon = size, pill = pill, label = label }
 							table.insert(boxes, icon)
 							table.insert(boxes, box)
 							break

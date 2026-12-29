@@ -451,6 +451,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		local x, z = Canvas.worldOf(current, center)
 		local bounds = { x = x or 0, z = z or 0, scale = zoom, w = size.X, h = size.Y }
 		local ctx = atlasContext()
+		local tier = WorldAtlas.tierAt(zoom)
 		local shown = WorldAtlas.layout(shownMarks, {
 			scale = zoom,
 			x = bounds.x,
@@ -470,11 +471,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			w = size.X,
 			h = size.Y,
 		}, function(mark, more)
-			return Atlas.look(mark, more, ctx)
+			return Atlas.look(mark, more, ctx, tier == 1)
 		end, Fusion.peek(touch) == true)
 		world.ground.update(bounds)
-		local tier = WorldAtlas.tierAt(zoom)
-		world.tint(shownMarks, ctx.level, Fusion.peek(highlight), tier)
+		world.tint(shownMarks, ctx.level, Fusion.peek(highlight), zoom)
 		local guided = Fusion.peek(NavTarget.Target) ~= nil
 		world.route(route.lines(), if guided then GUIDE_COLOR else Theme.Mark.Story, bounds)
 		tierNow:set(tier)
@@ -594,6 +594,20 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		if current then
 			local size = current.canvas.Size
 			jumpView(if phone then center else Vector2.new(size.X.Offset / 2, size.Y.Offset / 2), 0)
+		end
+	end
+	-- The hunting grounds for the character's level, with the character when it is near enough.
+	local function showMine()
+		showMap("city")
+		local me = if current then myPixel() else nil
+		local x, z = nil, nil
+		if current and me then
+			x, z = Canvas.worldOf(current, me)
+		end
+		local size = viewSize()
+		local r = WorldAtlas.goodGround(Fusion.peek(level) or 1, x, z, size.X, size.Y)
+		if r then
+			showGround(r[1], r[2], r[3], r[4])
 		end
 	end
 	local function showNearby()
@@ -1258,13 +1272,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		drawerOpen:set(false)
 		local map = Fusion.peek(listed)
 		local cx, cz = AreaAdvice.centre(area)
-		-- a ground still to be found: its card (name, levels, monsters), not its place
-		if WorldAtlas.shows("area", area.id, map, cx, cz, State.Get({ "character", "foundPlaces" }) or {}) then
-			centerOn(map, cx, cz, 3)
-			highlight:set(area.id)
-		else
-			jumpTo(map)
-		end
+		centerOn(map, cx, cz, 3)
+		highlight:set(area.id)
 		selectCard("area", area.id, { map = map })
 	end
 
@@ -1740,6 +1749,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				table.insert(buttons, levelButton(i, Text.T(scope, step.key), i, step.go))
 			end
 		end
+		-- owner 2026-12-29: one press to where the character should hunt now
+		table.insert(buttons, levelButton(#steps + 1, Text.T(scope, "worldmap.level.mine"), nil, showMine))
 		levels = scope:New("Frame")({
 			Name = "Levels",
 			LayoutOrder = 8,

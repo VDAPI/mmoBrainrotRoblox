@@ -2,7 +2,7 @@
 -- The one world's canvas (owner 2026-12-25: "mapa to takie powklejane lokacje"; "przy max oddaleniu nie widac all npc
 -- itp tylko jedna ikonke z oznaczeniem np MIASTO, po przyblizeniu widac co raz wiecej"): one canvas in world studs (a
 -- pixel a stud at zoom 1, so its zoom is the screen's pixels per stud) for every closeness. From the bottom: the
--- ground (WorldMap/Ground), the tint of the picked hunting ground, the route to the goal, the marks
+-- ground (WorldMap/Ground), the edges of the hunting grounds for the character's level, the route to the goal, the marks
 -- (WorldMap/Marks). Built once and kept between openings; the window lays the marks out (Logic/WorldAtlas).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,13 +22,13 @@ export type World = {
 	cached: Canvas.Cached,
 	ground: Ground.Api,
 	marks: Marks.Api,
-	-- The hunting grounds under their marks: the ones for the character's level, and the highlighted one outlined.
-	tint: (marks: { WorldAtlas.Mark }, level: number, highlight: string?, closeness: number) -> (),
+	-- The hunting grounds under their marks: the ones for the character's level and the highlighted one outlined.
+	tint: (marks: { WorldAtlas.Mark }, level: number, highlight: string?, scale: number) -> (),
 	-- The dots of a route: lines of world points, at the view's zoom.
 	route: (lines: { { { number } } }, color: Color3, view: Ground.View) -> (),
 }
 
-local TINT = 0.8 -- transparency of a hunting ground's tint
+local TINT, TINT_GOOD = 0.8, 0.92 -- transparency of a picked hunting ground's tint, and of one for the level
 local DOT_STEP = 14 -- screen pixels between the dots of a route
 local DOT_SIZE = 6
 local DOTS = 160 -- the most dots at once
@@ -45,40 +45,49 @@ local function layer(parent: Instance, name: string, z: number): Frame
 	return f
 end
 
--- The hunting ground picked on the map or in its card: its ground tinted in the colour of its levels, a brass edge.
--- (Studio 2026-12-26: a tint on every ground made for the character's level read as the edge of a picture's tile; their
--- marks carry a star.)
+-- The hunting grounds made for the character's level (owner 2026-12-29: "problem miałem coś znaleźć") and the one picked
+-- on the map or in its card: a brass edge round the ground, the picked one tinted in the colour of its levels. (Studio
+-- 2026-12-26: a tint without an edge read as the edge of a picture's tile.)
 local function tints(
 	parent: Frame
-): (marks: { WorldAtlas.Mark }, level: number, highlight: string?, closeness: number) -> ()
+): (marks: { WorldAtlas.Mark }, level: number, highlight: string?, scale: number) -> ()
 	local b = WorldMapView.bounds()
-	local ground = Instance.new("Frame")
-	ground.Name = "Picked"
-	ground.BackgroundTransparency = TINT
-	ground.BorderSizePixel = 0
-	ground.Visible = false
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0.22, 0)
-	corner.Parent = ground
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Theme.Brass.Bright
-	stroke.Thickness = 3
-	stroke.Transparency = 0.1
-	stroke.Parent = ground
-	ground.Parent = parent
-	return function(marks, level, highlight, closeness)
-		ground.Visible = false
-		if closeness < 2 or not highlight then
-			return
-		end
-		for _, mark in marks do
+	local pool: { { frame: Frame, stroke: UIStroke } } = {}
+	local function create(): { frame: Frame, stroke: UIStroke }
+		local frame = Instance.new("Frame")
+		frame.Name = "HuntingGround"
+		frame.BorderSizePixel = 0
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 70)
+		corner.Parent = frame
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Theme.Brass.Bright
+		stroke.Parent = frame
+		frame.Parent = parent
+		return { frame = frame, stroke = stroke }
+	end
+	return function(marks, level, highlight, scale)
+		local used = 0
+		local list: { WorldAtlas.Mark } = if WorldAtlas.tierAt(scale) >= 2 then marks else {}
+		for _, mark in list do
 			local r, lv = mark.rect, mark.lv
-			if mark.kind == "area" and mark.id == highlight and r and lv then
-				ground.Position = UDim2.fromOffset(r[1] - b.x0, r[2] - b.z0)
-				ground.Size = UDim2.fromOffset(r[3] - r[1], r[4] - r[2])
-				ground.BackgroundColor3 = Atlas.bandColor(lv, level)
-				ground.Visible = true
+			local picked = mark.kind == "area" and mark.id == highlight
+			if r and lv and (picked or WorldAtlas.good(mark, level)) then
+				used += 1
+				local slot = pool[used] or create()
+				pool[used] = slot
+				slot.frame.Position = UDim2.fromOffset(r[1] - b.x0, r[2] - b.z0)
+				slot.frame.Size = UDim2.fromOffset(r[3] - r[1], r[4] - r[2])
+				slot.frame.BackgroundColor3 = Atlas.bandColor(lv, level)
+				slot.frame.BackgroundTransparency = if picked then TINT else TINT_GOOD
+				-- (sized for this zoom, as the dots of a route)
+				slot.stroke.Thickness = (if picked then 3 else 2) / scale
+				slot.stroke.Transparency = if picked then 0.05 else 0.25
+				slot.frame.Visible = true
 			end
+		end
+		for i = used + 1, #pool do
+			pool[i].frame.Visible = false
 		end
 	end
 end
