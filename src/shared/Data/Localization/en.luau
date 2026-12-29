@@ -3682,7 +3682,7 @@ return {
 	["worldmap.legend.kind"] = "Sign = kind",
 	["worldmap.legend.level"] = "Colour = level",
 	["worldmap.legend.mine"] = "for your level",
-	["worldmap.legend.info"] = "Circle: people and places. Diamond: a passage. Plate with numbers: a hunting ground and its levels; a bright one with a golden edge fits your level, the largest is the best. Colour: from grey (easy) to red (dangerous).",
+	["worldmap.legend.info"] = "A circle is people and places, a diamond a passage, a plate with numbers a hunting ground and its levels. A bright plate with a golden edge fits your level, and the largest is the best. The colour goes from grey (easy) to red (dangerous).",
 	["worldmap.band.grey"] = "easy, little experience",
 	["worldmap.band.green"] = "easy",
 	["worldmap.band.white"] = "just right",
