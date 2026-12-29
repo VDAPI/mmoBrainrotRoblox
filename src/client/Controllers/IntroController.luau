@@ -10,7 +10,7 @@
 -- once more ("Click once more to skip"). At the end, skipped or not, the server hears IntroSeen("arrival") and sets the
 -- attribute true (the tutorial starts on it).
 -- The omen: after the server's IntroMoment "frostOmen" (enough kills on the Meadows), once the player is idle there
--- and has not been hurt for INTRO.omen.calm s: a figure in a grey cloak on the highest visible ground ahead, frosted
+-- and has not been hurt for INTRO.omen.calm s nor fought for Config.Cutscene.calm s: a figure in a grey cloak on the highest visible ground ahead, frosted
 -- tracks lead to it, Mira's line, the figure vanishes in frost (7 s, skippable); then IntroSeen("frostOmen").
 -- The first kill (a gold flash, a coin flying to the player, a chime) and the first skill (a small title card with the
 -- skill's name and a column of the class's light) play when the server sends them.
@@ -786,6 +786,7 @@ local function poll()
 		and flag(INTRO.flags.omen) == false
 		and State.Get({ "character", "location", "map" }) == INTRO.omen.map
 		and os.clock() - lastHurt >= INTRO.omen.calm
+		and CutsceneController.IsCalm() -- owner 2026-12-29: it started in the middle of a hunt (a rabbit rarely hits)
 	then
 		playOmen()
 	end

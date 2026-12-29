@@ -398,7 +398,8 @@ end
 local function render()
 	local root = rootPart()
 	local camera = Workspace.CurrentCamera
-	if not root or not camera then
+	-- (nor over the death screen, whose layer it shone through)
+	if not root or not camera or State.Get({ "death" }) ~= nil then
 		hideAll()
 		return
 	end

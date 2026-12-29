@@ -116,11 +116,16 @@ local function watchFight()
 	end
 end
 
+-- Whether the player has not fought for Config.Cutscene.calm seconds; also for the scenes of IntroController.
+function CutsceneController.IsCalm(): boolean
+	return Cutscenes.calm(os.clock(), lastFight)
+end
+
 local function idle(): boolean
 	if State.Get({ "session", "phase" }) ~= "playing" or State.Get({ "death" }) ~= nil then
 		return false
 	end
-	if not root() or not Cutscenes.calm(os.clock(), lastFight) then
+	if not root() or not CutsceneController.IsCalm() then
 		return false
 	end
 	if WorldController.IsLoading() or DungeonController.RewardVisible() then
