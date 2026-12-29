@@ -128,6 +128,13 @@ function PathAgent.compute(from: Vector3, to: Vector3): ({ NavPath.Point }?, Vec
 		return foot, nil
 	end
 	if not foot then
+		-- 2026-12-29: narrow doors before the free spot (the inn's keeper had one on the porch, outside the wall)
+		foot = find(from, to, NAV.doorRadius, false)
+		if foot and not NavPath.detour(foot, NAV.detourRatio, NAV.detourMin) then
+			return foot, nil
+		end
+	end
+	if not foot then
 		local start = freeSpot(from, START_RINGS)
 		local goal = freeSpot(to + BODY, GOAL_RINGS)
 		if start or goal then
@@ -138,10 +145,6 @@ function PathAgent.compute(from: Vector3, to: Vector3): ({ NavPath.Point }?, Vec
 				end
 				return beside, goal
 			end
-		end
-		foot = find(from, to, NAV.doorRadius, false)
-		if foot and not NavPath.detour(foot, NAV.detourRatio, NAV.detourMin) then
-			return foot
 		end
 	end
 	return find(from, to, NAV.agentRadius, true) or foot, nil
