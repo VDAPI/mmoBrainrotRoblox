@@ -447,7 +447,7 @@ local function waits(e: Entry, ctx: Context): boolean
 		return true
 	end
 	-- 2026-12-29: a card lay over a scene's subtitles and its "Next"
-	if ctx.scene == true and (e.windowWaits or e.hold ~= nil) then
+	if ctx.scene == true and (e.windowWaits or e.hold ~= nil or e.kind == "card") then
 		return true
 	end
 	-- UI review 2: a started fight puts the "Nowe!" card away with the time it has left; it comes back after the fight

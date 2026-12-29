@@ -1418,6 +1418,7 @@ function NavController.Start()
 	scope:Observer(HudCover.Scene):onChange(function()
 		if Fusion.peek(HudCover.Scene) then
 			hideMarkers()
+			NavController.StopWalk() -- the character walked on out of the scene's picture
 		else
 			markersDirty = true
 		end
