@@ -92,16 +92,52 @@ T.describe("WorldAtlas", function()
 		T.expect(lands).toBe(#WorldLayout.PROTO_OPEN - 1)
 	end)
 
+	T.it("shows every level where to hunt: plates with levels, also from afar", function()
+		for level = 1, 100 do
+			local good: { [string]: boolean } = {}
+			for _, mark in WorldAtlas.marks() do
+				if WorldAtlas.good(mark, level) then
+					good[mark.key] = true
+				end
+			end
+			T.expect(next(good) ~= nil).toBe(true)
+			local far = { scale = 0.076, x = 700, z = -960, w = 1120, h = 700, level = level }
+			local seen = 0
+			for _, entry in WorldAtlas.layout(WorldAtlas.marks(), far, name) do
+				if entry.pill then
+					local lv = entry.mark.lv :: { number }
+					T.expect(entry.pill.text).toBe(`{lv[1]}–{lv[2]}`)
+					T.expect(good[entry.mark.key]).toBe(true) -- from afar only these
+					T.expect(entry.label ~= nil).toBe(entry.best == true) -- the one to go to first is named
+					seen += 1
+				end
+			end
+			T.expect(seen > 0).toBe(true)
+			local r = WorldAtlas.goodGround(level, 0, 0, 1120, 700) :: { number }
+			local held = 0
+			for key in good do
+				local g = byKey[key].rect :: { number }
+				held += if g[1] >= r[1] and g[2] >= r[2] and g[3] <= r[3] and g[4] <= r[4] then 1 else 0
+			end
+			T.expect(held > 0).toBe(true)
+			T.expect(WorldMapView.fit(r[3] - r[1], r[4] - r[2], 1120, 700) >= WorldAtlas.TIERS[2]).toBe(true)
+		end
+	end)
+
 	T.it("lets no icon or name cover another, on a PC and a phone", function()
 		for _, screen in SCREENS do
 			for _, scale in { 0.09, 0.2, 0.34, 0.7, 1.2 } do
 				for _, region in WorldMapView.regions() do
-					local view = { scale = scale, x = region.cx, z = region.cz, w = screen[1], h = screen[2] }
+					local view =
+						{ scale = scale, x = region.cx, z = region.cz, w = screen[1], h = screen[2], level = 5 }
 					local boxes: { { number } } = {}
 					for _, entry in WorldAtlas.layout(WorldAtlas.marks(), view, name) do
 						local size, label = entry.icon, entry.label
 						if size then
-							table.insert(boxes, { entry.x, entry.y, size / 2, size / 2 })
+							table.insert(
+								boxes,
+								{ entry.x, entry.y, (if entry.pill then entry.pill.w else size) / 2, size / 2 }
+							)
 						end
 						if label then
 							table.insert(boxes, { label.x, label.y, label.w / 2, label.h / 2 })
@@ -152,16 +188,18 @@ T.describe("WorldAtlas", function()
 	T.it("lets the search show only places already found", function()
 		local area = Areas.byMap.meadows.areas[1]
 		local x, z = (area.rect[1] + area.rect[3]) / 2, (area.rect[2] + area.rect[4]) / 2
-		T.expect(WorldAtlas.shows("area", area.id, "meadows", x, z, {})).toBe(false)
-		T.expect(WorldAtlas.shows("monster", area.kinds[1], "meadows", x, z, {})).toBe(false)
-		T.expect(WorldAtlas.shows("monster", area.kinds[1], "meadows", x, z, { ["map:meadows"] = true })).toBe(true)
-		T.expect(WorldAtlas.shows("area", area.id, "meadows", x, z, { [`area:{area.id}`] = true })).toBe(true)
+		-- owner 2026-12-29: hunting grounds and their monsters are never hidden
+		T.expect(WorldAtlas.shows("area", area.id, "meadows", x, z, {})).toBe(true)
+		T.expect(WorldAtlas.shows("monster", area.kinds[1], "meadows", x, z, {})).toBe(true)
+		T.expect(WorldAtlas.shows("cave", "meadows_hideout", "meadows", 0, 0, {})).toBe(false)
+		T.expect(WorldAtlas.shows("cave", "meadows_hideout", "meadows", 0, 0, { ["map:meadows"] = true })).toBe(true)
 		T.expect(WorldAtlas.shows("npc", "any", "city", 0, 0, {})).toBe(true)
 	end)
 
 	T.it("hides exact places until they are found and keeps those of lands visited before", function()
-		local area = byKey["area:meadows_banditroad"] or byKey[`area:{Areas.byMap.meadows.areas[1].id}`]
+		local area = byKey["cave:meadows_hideout"]
 		T.expect(WorldAtlas.known(byKey["land:meadows"], {})).toBe(true)
+		T.expect(WorldAtlas.known(byKey["area:meadows_banditroad"], {})).toBe(true)
 		T.expect(WorldAtlas.known(area, {})).toBe(false)
 		T.expect(WorldAtlas.known(area, { [area.key] = true })).toBe(true)
 		T.expect(WorldAtlas.known(area, { ["map:meadows"] = true })).toBe(true)
@@ -172,7 +210,7 @@ T.describe("WorldAtlas", function()
 	end)
 
 	T.it("finds the same through the short list of places still to find", function()
-		local found: { [string]: boolean } = { ["map:duskwood"] = true, ["area:meadows_banditroad"] = true }
+		local found: { [string]: boolean } = { ["map:duskwood"] = true, ["cave:meadows_hideout"] = true }
 		local left = WorldAtlas.unfound(found)
 		T.expect(#left > 0 and #left < #WorldAtlas.unfound({})).toBe(true)
 		for _, mark in WorldAtlas.marks() do

@@ -42,6 +42,7 @@ export type Context = {
 local MAP = UiPalette.map
 local LOCKED_COLOR = Theme.tint(MAP.event) -- a pass over the character's level
 local BOSS_RING, BOSS_PLATE = Theme.tint(MAP.bossRing), Theme.tint(MAP.bossPlate)
+local GOOD_RING, GOOD_PLATE = Theme.Brass.Bright, Theme.tint((LevelBand.COLORS :: any).white) -- a hunting ground for the level
 local CITY_RING = Theme.tint(MAP.cityRing)
 local NODE_COLORS: { [string]: string } = { vein = MAP.vein, bush = MAP.bush, fishing = MAP.fishing }
 local NAME_COLORS: { [string]: Color3 } = {
@@ -150,7 +151,7 @@ function Atlas.list(ctx: Context): ({ Mark }, { [string]: number })
 		end
 		local lv = mark.lv
 		if mark.kind == "area" and ctx.onlyRecommended and lv and not isGoal then
-			if not AreaAdvice.fits(lv, ctx.level) then
+			if not WorldAtlas.good(mark, ctx.level) then
 				return
 			end
 		end
@@ -198,11 +199,11 @@ function Atlas.bandColor(lv: { number }, level: number): Color3
 	return Theme.tint(LevelBand.COLORS[AreaAdvice.bandOf({ lv = lv } :: any, level)])
 end
 
--- How a mark is drawn. `more`: how many NPCs are folded into it.
-function Atlas.look(mark: Mark, more: number, ctx: Context): Marks.Look
+-- How a mark is drawn. `more`: how many NPCs are folded into it. `far`: the farthest view (no small pictures).
+function Atlas.look(mark: Mark, more: number, ctx: Context, far: boolean): Marks.Look
 	local category = MapMarkers.byId[mark.category or "npc"] or MapMarkers.byId.npc
 	local color = MapSymbol.color(category.id)
-	local ground: Color3? = nil
+	local ground: Color3?, ink: Color3? = nil, nil
 	local shape: MapMarkers.Shape = category.shape :: any
 	local badge: Marks.Badge? = nil
 	local band = if mark.lv then Atlas.bandColor(mark.lv, ctx.level) else nil
@@ -210,10 +211,11 @@ function Atlas.look(mark: Mark, more: number, ctx: Context): Marks.Look
 		if not mark.party then
 			color = band or color -- a hunting ground in the colour of its level; a group's keeps its red skull
 		end
-		if ctx.profiles and mark.profile then
+		if WorldAtlas.good(mark, ctx.level) then
+			color, ground, ink = GOOD_RING, GOOD_PLATE, BADGE_INK -- a bright plate: go here
+		end
+		if ctx.profiles and mark.profile and not far then
 			badge = { text = "", art = UiArt.profile(mark.profile), ground = BADGE_INK, ink = Theme.Plain }
-		elseif mark.lv and not mark.party and AreaAdvice.fits(mark.lv, ctx.level) then
-			badge = { text = "★", art = UiArt.mapIcon("recommended"), ground = BADGE_COUNT, ink = BADGE_INK }
 		end
 	elseif mark.kind == "boss" or mark.kind == "worldboss" then
 		color, ground = BOSS_RING, BOSS_PLATE
@@ -241,6 +243,7 @@ function Atlas.look(mark: Mark, more: number, ctx: Context): Marks.Look
 		color = color,
 		ground = ground,
 		glyph = category.glyph,
+		ink = ink,
 		art = mark.art or MapSymbol.art(category.id),
 		badge = badge,
 		name = NAME_COLORS[mark.kind] or PLACE_NAME,

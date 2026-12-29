@@ -22,6 +22,7 @@ export type Look = {
 	color: Color3, -- the ring and a silhouette's tint
 	ground: Color3?, -- the plate (nil: the dark one)
 	glyph: string,
+	ink: Color3?, -- the text on a hunting ground's plate
 	art: string?,
 	badge: Badge?,
 	name: Color3,
@@ -187,18 +188,30 @@ function Marks.new(parent: Frame, corner: Vector2): Api
 		return slot
 	end
 
-	local function drawSymbol(slot: Slot, size: number, look: Look, touch: boolean)
+	local function drawSymbol(slot: Slot, size: number, pill: { w: number, text: string }?, look: Look, touch: boolean)
 		local hit = if touch then math.max(size + HIT_ROOM, Theme.Size.MinTouch) else size + HIT_ROOM
-		slot.button.Size = UDim2.fromOffset(hit, hit)
+		local wide = if pill then pill.w else size
+		slot.button.Size = UDim2.fromOffset(math.max(hit, wide + HIT_ROOM), hit)
 		MapSymbol.restyle(slot.plate, slot.stroke, look.shape, size, look.color, look.ground)
 		slot.glyph.Text = look.glyph
 		slot.glyph.TextColor3 = look.color
+		slot.glyph.FontFace = Theme.Fonts.BodyBold
+		slot.glyph.TextSize = Theme.TextSize.Small
 		slot.art.Size = UDim2.fromOffset(size * ART_SHARE, size * ART_SHARE)
-		UiArtState.retarget(slot.glyph, look.art, look.color)
+		if pill then
+			slot.plate.Size = UDim2.fromOffset(wide, size)
+			slot.glyph.Text = pill.text
+			slot.glyph.FontFace = Theme.Fonts.Display -- as WorldAtlas.layout measures it
+			slot.glyph.TextSize = math.floor(size * WorldAtlas.PILL_TEXT)
+			UiArtState.retarget(slot.glyph, nil, look.ink or look.color)
+			slot.glyph.TextColor3 = look.ink or look.color
+		else
+			UiArtState.retarget(slot.glyph, look.art, look.color)
+		end
 		local badge = look.badge
 		slot.badge.Visible = badge ~= nil
 		if badge then
-			slot.badge.Position = UDim2.new(0.5, size * 0.42, 0.5, -size * 0.42)
+			slot.badge.Position = UDim2.new(0.5, wide / 2 - size * 0.08, 0.5, -size * 0.42)
 			slot.badge.BackgroundColor3 = badge.ground
 			slot.badgeText.Text = badge.text
 			slot.badgeText.TextColor3 = badge.ink
@@ -266,7 +279,7 @@ function Marks.new(parent: Frame, corner: Vector2): Api
 				if entry.icon then
 					slot.at = Vector2.new(entry.x - sx, entry.y - sy)
 					slot.button.Position = UDim2.fromOffset(slot.at.X, slot.at.Y)
-					drawSymbol(slot, entry.icon, look, touch)
+					drawSymbol(slot, entry.icon, entry.pill, look, touch)
 				end
 				slot.label.Visible = label ~= nil
 				if label then

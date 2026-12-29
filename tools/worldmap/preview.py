@@ -115,8 +115,20 @@ def view(painting, scale_img, result, extra):
                 x, y = np.interp(t, far, [p[0] for p in pts]), np.interp(t, far, [p[1] for p in pts])
                 d.ellipse(((x - 3.4) * K, (y - 3.4) * K, (x + 3.4) * K, (y + 3.4) * K), fill=INK + (220,))
                 d.ellipse(((x - 2.2) * K, (y - 2.2) * K, (x + 2.2) * K, (y + 2.2) * K), fill=hexa("#FFD45A"))
+    for m in result["shown"]:  # the edges of the hunting grounds for the level
+        if m.get("good") and result["tier"] > 1:
+            r = m["rect"]
+            (x0, y0), (x1, y1) = at(r[0], r[1]), at(r[2], r[3])
+            veil = Image.new("RGBA", im.size)
+            ImageDraw.Draw(veil).rounded_rectangle((x0 * K, y0 * K, x1 * K, y1 * K), 70 * s * K, fill=hexa("#FFD98A", 30), outline=hexa("#FFD98A", 255 if m.get("best") else 204), width=round((4 if m.get("best") else 2.5) * K))
+            im.alpha_composite(veil)
     for m in reversed(result["shown"]):
-        if m.get("icon"):
+        if m.get("pill"):
+            colour = BAND[m["band"]]
+            w, h, x, y = m["pill"]["w"] * K / 2, m["icon"] * K / 2, m["x"] * K, m["y"] * K
+            d.rounded_rectangle((x - w, y - h, x + w, y + h), 4 * K, fill=hexa(BAND["white"]) if m["good"] else INK + (240,), outline=hexa("#FFD98A" if m["good"] else colour), width=round(2.5 * K))
+            d.text((x, y), m["pill"]["text"], font=font(int(m["icon"] * .62)), fill=INK + (255,) if m["good"] else hexa(colour), anchor="mm")
+        elif m.get("icon"):
             colour = BAND[m["band"]] if m["kind"] == "area" and m.get("band") and not m.get("party") else (m.get("color") or "#F2E8C9")
             ground = (26, 19, 14, 255)
             if m["kind"] == "npc" and colour != "#FFC83D":

@@ -12,6 +12,8 @@
 -- UI plan package B (owner 2026-11-10: "too much text, things covering each other, nothing folds"): the box goes
 -- through UI/Notify (a bark: PC at the left edge, a tablet in the band under the target, a phone in its M zone; in
 -- combat it waits up to 30 s, then drops).
+-- 2026-12-29: no comment comes while a window or a dialog is open (on a phone the box lay over the talk window's quest
+-- name); it waits up to `holdSeconds` for it to close, then drops.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +24,7 @@ local Barks = require(ReplicatedStorage.Shared.Logic.Barks)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.UI.Device)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudCover = require(script.Parent.Parent.UI.HudCover)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
@@ -37,7 +40,7 @@ local BarkController = {
 	Deps = { "UIController", "WindowManager", "NpcController" },
 }
 
-type Bark = { speaker: string, key: string, companion: boolean }
+type Bark = { speaker: string, key: string, companion: boolean, at: number }
 type Held = { questId: string, event: string, at: number }
 
 local B = Config.Barks
@@ -204,6 +207,7 @@ local function display(bark: Bark)
 		local size = if Fusion.peek(Device.Touch) then BarkToast.SIZE.touch else BarkToast.SIZE.pc
 		toast = Notify.push({
 			class = "bark",
+			windowWaits = true, -- a window opened over it puts it away for that time
 			text = line,
 			seconds = B.toastSeconds,
 			w = size.X,
@@ -229,6 +233,10 @@ local function talkingTo(npcId: string): boolean
 		return false
 	end
 	return Fusion.peek(WindowManager.IsOpen("npc"))
+end
+
+local function windowOpen(): boolean
+	return Fusion.peek(HudCover.Open) or #Fusion.peek(HudCover.Modals) > 0
 end
 
 -- The companion speaks for its own quest when its figure is near.
@@ -260,7 +268,7 @@ local function trigger(questId: string, event: string)
 	local key = Barks.pick(quest, event, counter)
 	counter += 1
 	if key then
-		enqueue({ speaker = speaker, key = key, companion = companion ~= nil })
+		enqueue({ speaker = speaker, key = key, companion = companion ~= nil, at = os.clock() })
 	end
 end
 
@@ -281,7 +289,7 @@ local function companionLine(questId: string, npcId: string, event: string)
 	end
 	counter += 1
 	lastComp = os.clock()
-	enqueue({ speaker = npcId, key = key, companion = true })
+	enqueue({ speaker = npcId, key = key, companion = true, at = os.clock() })
 end
 
 -- Active quests with comments: id -> { quest, progress, kind }.
@@ -511,9 +519,9 @@ function BarkController.Start()
 				last = now
 				pollAt = now
 			end
-			if now >= busyUntil and #queue > 0 then
+			if now >= busyUntil and #queue > 0 and not windowOpen() then
 				local bark = table.remove(queue, 1) :: Bark
-				if enabled() then
+				if enabled() and now - bark.at <= B.holdSeconds then
 					display(bark)
 				end
 			end
