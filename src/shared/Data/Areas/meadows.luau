@@ -472,7 +472,7 @@ local data: Types.MapAreas = {
 		{
 			id = "meadows_toadmire",
 			nameKey = "area.meadows_toadmire",
-			lv = { 5, 8 },
+			lv = { 4, 8 }, -- 2026-12-29 (owner: the ranges were oddly spread): they rise along the road from each gate
 			kinds = { "swampToad", "lynx" },
 			mix = { swampToad = 0.6, lynx = 0.4 },
 			-- 2026-12-25: all the south-west and the south up to the hideout's road
@@ -486,7 +486,7 @@ local data: Types.MapAreas = {
 		{
 			id = "meadows_oldforest",
 			nameKey = "area.meadows_oldforest",
-			lv = { 8, 12 },
+			lv = { 6, 10 },
 			kinds = { "boar", "carrionCrow", "bandit" },
 			mix = { boar = 0.45, carrionCrow = 0.35, bandit = 0.2 },
 			-- 2026-12-25: the north and the middle, over the old crow field, east to the Duskwood road; the merchant road's
@@ -502,7 +502,7 @@ local data: Types.MapAreas = {
 		{
 			id = "meadows_diggings",
 			nameKey = "area.meadows_diggings",
-			lv = { 11, 15 },
+			lv = { 10, 14 },
 			kinds = { "koboldMiner", "goblinScout" },
 			mix = { koboldMiner = 0.6, goblinScout = 0.4 },
 			-- 2026-12-25: a smaller ground round the Old Quarry, the goblins' land north of it
@@ -535,10 +535,11 @@ local data: Types.MapAreas = {
 			mix = { brownBear = 0.65, goblinScout = 0.35 },
 			-- 2026-12-25: the east and the south-east, over the old bandit road's room; the Bears' Dell (Data/Terrain/meadows
 			-- `gullies`) cuts through its highland
-			rect = { 200, 60, 960, 960 },
+			-- 2026-12-29: its west edge off the canyon's road, which a level 10 walks to Zbójecki Kanion
+			rect = { 327, 60, 960, 960 },
 			groups = 13,
 			profile = "loot", -- S33: bears guard the remains of hunters
-			arrive = { x = 214, z = 315 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
+			arrive = { x = 344, z = 354 }, -- S22: portal / map stone arrival (Logic/AreaArrival)
 			landmark = { x = SITES.waterfall.x, z = SITES.waterfall.z },
 			decor = "ravine",
 		},
@@ -570,7 +571,7 @@ local data: Types.MapAreas = {
 			nameKey = "lair.meadows_poacherspen.name",
 			area = "meadows_oldforest",
 			rot = 230,
-			lv = { 9, 11 },
+			lv = { 8, 10 },
 			elite2 = "boar",
 			guards = { "boar", "carrionCrow" },
 			guardGroups = 3,

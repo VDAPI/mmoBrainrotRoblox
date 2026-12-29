@@ -104,6 +104,9 @@ local function copyItems(list: { { id: string, n: number } }?): { { id: string, 
 	return out
 end
 
+-- From level 4 a contract's kills take at most this many times the S99 ones (tests/contracts.spec)
+ContractGen.MAX_WORK = 1.2
+
 -- The picks for levels 1..MAX_LEVEL with the rotation rule.
 function ContractGen.picks(rules: Rules): { Pick }
 	local out: { Pick } = {}
@@ -152,6 +155,12 @@ function ContractGen.picks(rules: Rules): { Pick }
 			local score = rules.penalty.kindPerUse * (kindUses[kind] or 0)
 			if prev and prev.kind == kind then
 				score += rules.penalty.kindPrevious
+			end
+			-- 2026-12-29: a rare kind whose fewest kills (minKindKills) already take longer than the level's contract
+			-- should goes last (a few boars among the wolves at level 4)
+			local share = shares[kind] or 1
+			if level >= 4 and rules.minKindKills / share > ContractGen.MAX_WORK * ContractGen.killsAt(rules, level) then
+				score += 1000
 			end
 			if score < bestScore or (score == bestScore and best and kind < best) then
 				best, bestScore = kind, score

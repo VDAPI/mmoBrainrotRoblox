@@ -14,7 +14,7 @@
 --   * The bandits' camp (Data/WorldModels bandit_camp) stands on the west shoulder between the trakt and the canyon's lip,
 --     its gate to the road; the merchant's wrecked wagon lies on the trakt before it. The settlement (no monsters) lies
 --     east of the canyon: a few houses, a campfire, a wagon stop.
---   * The west is Mokre Łęgi (meadows_wetmeads, 6-10): gentle flood meadows with reed ponds, a wadeable brook, the boars'
+--   * The west is Mokre Łęgi (meadows_wetmeads, 9-13): gentle flood meadows with reed ponds, a wadeable brook, the boars'
 --     wallows and fallen willows; its seat the Old Willows (`oldWillows`). A path (road 6) crosses it from the trakt to the
 --     Toads' Mire in the north, another (road 7) comes round its west side. The trakt's own strip stays free of its groups.
 -- Shape types: Data/Terrain/Types (Logic/RegionTerrain through Logic/LandTerrain); roads, streams, areas: Data/Areas/Types.
@@ -230,7 +230,7 @@ local AREA: AreaTypes.Area = {
 local WET_MEADS: AreaTypes.Area = {
 	id = "meadows_wetmeads",
 	nameKey = "area.meadows_wetmeads",
-	lv = { 6, 10 },
+	lv = { 9, 13 },
 	kinds = { "swampToad", "boar", "lynx" },
 	mix = { swampToad = 0.5, boar = 0.3, lynx = 0.2 },
 	rect = { -996, -584, -62, 420 },

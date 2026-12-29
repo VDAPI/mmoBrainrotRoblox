@@ -14297,12 +14297,16 @@ do
 	local bigger = "bigger Meadows (owner 2026-12-25: fewer and larger grounds round the whole city): "
 	add(
 		"Areas/meadows:areas[meadows_toadmire].lv[*",
-		bigger .. "4-8 -> 5-8, the toads' level; level 4 has three other grounds"
+		bigger .. "the toads' level, 4-8 (5-8 from 2026-12-25 to 12-29: the levels rise along the road from each gate)"
 	)
 	add(
 		"Areas/meadows:areas[meadows_oldforest].lv[*",
-		bigger .. "6-11 -> 8-12, with the old crow field's room and its bandits"
+		bigger .. "8-12, with the old crow field's room; 2026-12-29: 6-10, it lies before the diggings on the road"
 	)
+	local rising =
+		"the Meadows' levels rise along the road from each gate (owner 2026-12-29: the ranges were oddly spread): "
+	add("Areas/meadows:areas[meadows_diggings].lv[*", rising .. "11-15 -> 10-14, between the oakwood and the goblins")
+	add("Areas/meadows:lairs[meadows_poacherspen].lv[*", rising .. "9-11 -> 8-10, within the oakwood's 6-10")
 	add("Areas/meadows:areas[meadows_wolfhills]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 3-7 -> 4-8")
 	add("Areas/meadows:areas[meadows_crowfield]*", bigger .. "moved to Mill Vale (Data/Lands/millvale), 8-12 -> 7-11")
 	local dusk = "bigger Duskwood (owner 2026-12-25: fewer and larger grounds, docs/zespol/swiat/UKLAD-POTWOROW.md): "

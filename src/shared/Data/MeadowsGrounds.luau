@@ -108,7 +108,7 @@ local GROUNDS: { [string]: Ground } = {
 		packs = { kind = "goblinScout", sizes = { [4] = 50, [5] = 50 }, count = 2 }, -- thieves on their round
 	},
 	meadows_bearridge = {
-		groups = 21,
+		groups = 18, -- 2026-12-29: 21 before its west edge left the canyon's road (the same number per area)
 		sizes = SMALL,
 		-- the brown bears at home in the bowl (Data/WorldModels bear_ravine: its plaza)
 		camp = { kind = "brownBear", sizes = SMALL, at = "waterfall", dx = -38, dz = 34 },

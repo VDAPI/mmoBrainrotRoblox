@@ -29,16 +29,17 @@ local EXPECTED: { [string]: { number } } = {
 	meadows_rabbitfields = { 1, 4 },
 	-- 2026-12-25: moved to Mill Vale (Data/Lands/millvale), the owner's larger grounds and their levels
 	meadows_wolfhills = { 4, 8 },
-	meadows_toadmire = { 5, 8 },
-	meadows_oldforest = { 8, 12 },
+	-- 2026-12-29: toadmire, oldforest, foothills, wetmeads, diggings: the levels rise along the road from each gate
+	meadows_toadmire = { 4, 8 },
+	meadows_oldforest = { 6, 10 },
 	meadows_crowfield = { 7, 11 },
 	meadows_banditroad = { 10, 15 }, -- 2026-12-25: Zbójecki Kanion, on its own land (9-14 before)
-	meadows_diggings = { 11, 15 },
+	meadows_diggings = { 10, 14 },
 	meadows_goblincamp = { 13, 18 },
 	-- 2026-12-25: the grounds on the lands round the city (Data/Lands)
 	meadows_sheepdowns = { 2, 6 },
-	meadows_foothills = { 3, 7 },
-	meadows_wetmeads = { 6, 10 }, -- 2026-12-25: Mokre Łęgi, west of the canyon
+	meadows_foothills = { 5, 9 },
+	meadows_wetmeads = { 9, 13 }, -- 2026-12-25: Mokre Łęgi, west of the canyon
 	meadows_bearridge = { 15, 20 },
 }
 

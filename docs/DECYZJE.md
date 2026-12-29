@@ -9492,3 +9492,8 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
   („Evade”), z tym samym życiem i zapisem obrażeń (nikt nie traci udziału, a wyciąganie na granicę nie leczy). Dotyczy
   wszystkich zwykłych potworów, Elit i Czempiona; bossy bez zmian (`Logic/Leash.breaksOff`, `Monster.breakOff`).
 - 2026-12-29: komentarze postaci (`BarkController`) nie pojawiają się przy otwartym oknie ani rozmowie; czekają do 15 s na zamknięcie (`Config.Barks.holdSeconds`), potem przepadają. Na telefonie zasłaniały nazwę misji.
+- **2026-12-29 Poziomy expowisk na Łąkach rosną wzdłuż drogi (właściciel: „dziwnie rozłożone przedziałami”).** Żabie Oczko 4–8
+  (było 5–8), Stary Las 6–10 (8–12), Podgórze (`meadows_foothills`) 5–9 (3–7), Mokre Łęgi 9–13 (6–10), Stare Wyrobisko 10–14 (11–15);
+  kryjówka w Starym Lesie 8–10 (9–11). Niedźwiedzi Jar (15–20) nie leży już na drodze do Zbójeckiego Kanionu (10–15). Zlecenie od 4
+  poziomu nie wybiera rzadkiego gatunku, na który czeka się dłużej niż 1,2 × zwykłe zlecenie (`ContractGen.MAX_WORK`).
+  Mroczny Bór i Lodowe Szczyty czekają na decyzję właściciela.
