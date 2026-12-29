@@ -330,7 +330,11 @@ local function turnIn(player: Player, questId: string, choiceIndex: number?): (b
 	CosmeticService.GrantQuestOutfits(player, quest.id, char.class)
 	-- Q-nagrody (nagrody.md proposal 8): the region chronicle's account look once every arc of the region is done
 	grantRegionLooks(player)
-	Net.Fire(player, "CombatFx", { { k = "reward", exp = quest.reward.exp, gold = quest.reward.gold } })
+	Net.Fire(
+		player,
+		"CombatFx",
+		{ { k = "reward", exp = quest.reward.exp, gold = quest.reward.gold, quest = questId } }
+	)
 	Net.Fire(
 		player,
 		"QuestCompleted",

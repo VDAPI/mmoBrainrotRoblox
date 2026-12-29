@@ -2913,7 +2913,7 @@ local function handle(event: { [string]: any })
 			)
 			-- walka-C (P1): close kills add up into one line over the skill bar (Hud/RewardTicker), zero parts left out;
 			-- S134k: the Hunter's Marks of handed in hunting contracts count there too
-			RewardTicker.push(if frozen then 0 else event.exp, event.gold, event.marks)
+			RewardTicker.push(if frozen then 0 else event.exp, event.gold, event.marks, event.quest)
 		end
 		-- Boss kill (S30): the reward card with the personal roll and the grind progress.
 		if type(event.boss) == "string" then

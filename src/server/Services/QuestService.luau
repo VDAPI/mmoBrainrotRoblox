@@ -234,7 +234,8 @@ local function canFit(player: Player, items: { { id: string, n: number } }?): bo
 	return InventoryService.CanFit(player, stacks)
 end
 
-local function give(player: Player, reward: Quests.Reward)
+-- `questId`: a story hand-in in the conversation (the client leaves its line out under the reward card).
+local function give(player: Player, reward: Quests.Reward, questId: string?)
 	LevelService.GiveExp(player, reward.exp, "quest")
 	local balance = PlayerStateService.Update(player, { "character", "gold" }, function(gold: number)
 		return gold + reward.gold
@@ -254,11 +255,15 @@ local function give(player: Player, reward: Quests.Reward)
 	if marks > 0 then
 		ContractService.GrantMarks(player, marks)
 	end
-	Net.Fire(
-		player,
-		"CombatFx",
-		{ { k = "reward", exp = reward.exp, gold = reward.gold, marks = if marks > 0 then marks else nil } }
-	)
+	Net.Fire(player, "CombatFx", {
+		{
+			k = "reward",
+			exp = reward.exp,
+			gold = reward.gold,
+			marks = if marks > 0 then marks else nil,
+			quest = questId,
+		},
+	})
 end
 
 -- S102: queues the cutscenes a story event triggers (Logic/Cutscenes.triggered) that this character never had: once
@@ -628,7 +633,7 @@ local function turnIn(player: Player, npcId: string, choiceIndex: number?): (boo
 	if funnelStep then
 		Analytics.onboarding(player, funnelStep, quest.id)
 	end
-	give(player, reward)
+	give(player, reward, quest.id)
 	if chosen then
 		-- owner 2026-10-31: the chosen reward binds on equip (Data/Binding "quest"), Mythic on pickup
 		InventoryService.AddItem(player, Binding.apply(chosen, "quest"))

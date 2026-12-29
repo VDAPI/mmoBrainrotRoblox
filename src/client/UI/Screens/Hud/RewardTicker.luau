@@ -12,6 +12,7 @@ local Locale = require(ReplicatedStorage.Shared.Util.Locale)
 local RewardTally = require(ReplicatedStorage.Shared.Logic.RewardTally)
 local HudSlots = require(script.Parent.Parent.Parent.HudSlots)
 local PhoneLayout = require(script.Parent.Parent.Parent.PhoneLayout)
+local NpcQuests = require(script.Parent.Parent.Parent.NpcQuests)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 
 local Children = Fusion.Children
@@ -31,7 +32,11 @@ local bump = moduleScope:Value(0) -- counts the kills; the line's scale springs 
 local generation = 0
 
 -- One kill's reward (exp, gold, marks: anything, junk counts as 0).
-function RewardTicker.push(exp: any, gold: any, marks: any)
+-- `questId`: paid by a hand-in; nothing here when the conversation shows it on its reward card.
+function RewardTicker.push(exp: any, gold: any, marks: any, questId: any)
+	if NpcQuests.paysInWindow(questId) then
+		return
+	end
 	local now = os.clock()
 	RewardTally.add(tally, now, exp, gold, marks)
 	local line = RewardTally.text(tally, Locale.getLanguage())

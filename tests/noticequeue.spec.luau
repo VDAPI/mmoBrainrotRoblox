@@ -1140,6 +1140,18 @@ T.describe("TopBand.slots: where the messages stand (L3, L6)", function()
 		T.expect(free.rects.toast1.top < held.toast1).toBe(true)
 	end)
 
+	T.it("leaves the reward line out under the reward card of a hand-in, and only there", function()
+		local story = fs.readFile("src/server/Services/QuestService.luau")
+		local side = fs.readFile("src/server/Services/SideQuestService.luau")
+		local fx = fs.readFile("src/client/Controllers/CombatFxController.luau")
+		local ticker = fs.readFile("src/client/UI/Screens/Hud/RewardTicker.luau")
+		local _, tagged = string.gsub(story, "give%(player, reward, quest%.id%)", "")
+		T.expect(tagged).toBe(1) -- the notices and chests, paid outside the conversation, keep the line
+		T.expect(string.find(side, "quest = questId", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(fx, "event.marks, event.quest)", 1, true) ~= nil).toBe(true)
+		T.expect(string.find(ticker, "if NpcQuests.paysInWindow(questId) then", 1, true) ~= nil).toBe(true)
+	end)
+
 	T.it("fits the card summaries and the prompt on every screen (L6)", function()
 		for _, s in screens() do
 			if s.device == "pc" then

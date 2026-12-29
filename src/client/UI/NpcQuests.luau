@@ -44,6 +44,13 @@ NpcQuests.Hooks = {
 	acted = nil :: ((npcId: string, handedIn: boolean) -> ())?,
 }
 
+-- The hand-in of `questId` pays in the open conversation: its reward card (NpcDialog.onDone) says the EXP and the gold, so
+-- the line over the skill bar stays out (2026-12-30). The event comes before the hand-in's answer, hence not `Rewarding`.
+-- A chapter's end has no reward in the window (ChapterCardController).
+function NpcQuests.paysInWindow(questId: any): boolean
+	return type(questId) == "string" and Fusion.peek(NpcQuests.Talking) and not Quests.Main.chapterEnd(questId)
+end
+
 local ORDER: { [Mode]: number } = { turnIn = 1, offer = 2, active = 3, later = 4 }
 local KIND_ORDER: { [Kind]: number } = { main = 1, side = 2, contract = 3 }
 
