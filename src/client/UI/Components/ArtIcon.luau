@@ -49,7 +49,7 @@ export type Props = {
 	Disabled: UsedAs<boolean>?, -- R02
 	ImageScale: number?, -- picture side relative to the frame (default 1)
 	Transparency: UsedAs<number>?, -- glyph and picture
-	Size: UsedAs<UDim2>?,
+	Size: UsedAs<UDim2>?, -- default: the whole parent (2026-12-29: no size left the lure slot and the cast bar empty)
 	Position: UsedAs<UDim2>?,
 	AnchorPoint: UsedAs<Vector2>?,
 	ZIndex: UsedAs<number>?,
@@ -177,7 +177,7 @@ local function new(_: any, scope: Scope, props: Props): Frame
 	return scope:New("Frame")({
 		Name = props.Name or "ArtIcon",
 		BackgroundTransparency = 1,
-		Size = props.Size,
+		Size = props.Size or UDim2.fromScale(1, 1),
 		Position = props.Position,
 		AnchorPoint = props.AnchorPoint,
 		ZIndex = props.ZIndex,
