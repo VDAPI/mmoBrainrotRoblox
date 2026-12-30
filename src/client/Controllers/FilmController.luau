@@ -585,6 +585,39 @@ local BLOCK_CHECK = 0.5 -- seconds between two looks whether something stands be
 local selfHidden = false
 local selfOff: { [Instance]: boolean } = {}
 
+-- 2026-12-30: and so is everyone who does not belong to the scene: other players with their pets, the hunting ground's own
+-- monsters (a boss stays: the scene is about it).
+local hiddenModels: { [Instance]: boolean } = {}
+local STRANGERS = 260 -- studs from the camera
+
+local function strangers(into: { Instance })
+	local camera = Workspace.CurrentCamera
+	local from = if camera then camera.CFrame.Position else Vector3.zero
+	for _, other in Players:GetPlayers() do
+		if other ~= player and other.Character then
+			table.insert(into, other.Character)
+		end
+	end
+	local pets = Workspace:FindFirstChild("VaelthornPets")
+	for _, pet in if pets then pets:GetChildren() else {} do
+		local owner = pet:GetAttribute("OwnerId")
+		if owner ~= nil and owner ~= player.UserId then
+			table.insert(into, pet)
+		end
+	end
+	local monsters = Workspace:FindFirstChild("Monsters")
+	for _, model in if monsters then monsters:GetChildren() else {} do
+		if
+			model:IsA("Model")
+			and Bosses.get(tostring(model:GetAttribute("MonsterId"))) == nil
+			and model:GetAttribute(FilmScenes.TAG_PACK) == nil
+			and (model:GetPivot().Position - from).Magnitude < STRANGERS
+		then
+			table.insert(into, model)
+		end
+	end
+end
+
 local function hideSelf()
 	if selfHidden then
 		return
@@ -605,7 +638,9 @@ local function hideSelf()
 				table.insert(own, pet)
 			end
 		end
+		strangers(own)
 		for _, model in own do
+			hiddenModels[model] = true
 			for _, item in model:GetDescendants() do
 				if item:IsA("BasePart") or item:IsA("Decal") then
 					table.insert(parts, item)
@@ -649,18 +684,12 @@ local function showSelf()
 		end
 	end
 	table.clear(selfOff)
-	local own: { Instance } = {}
 	if player.Character then
 		player.Character:SetAttribute("FilmHidden", nil)
-		table.insert(own, player.Character)
 	end
-	local pets = Workspace:FindFirstChild("VaelthornPets")
-	for _, pet in if pets then pets:GetChildren() else {} do
-		if pet:GetAttribute("OwnerId") == player.UserId then
-			table.insert(own, pet)
-		end
-	end
-	for _, model in own do
+	local own = table.clone(hiddenModels)
+	table.clear(hiddenModels)
+	for model in own do
 		for _, item in model:GetDescendants() do
 			if item:IsA("BasePart") or item:IsA("Decal") then
 				(item :: any).LocalTransparencyModifier = 0

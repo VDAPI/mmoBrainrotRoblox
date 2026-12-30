@@ -4,6 +4,7 @@
 -- them; `at` says where a figure is at second t of the action. Nobody walks in step: every walker has its own lane
 -- offset, speed and starting point, every fighter its own rhythm. Randomness only from Logic/Rng.
 
+local Cosmetics = require("../Data/Cosmetics")
 local FilmScenes = require("../Data/FilmScenes")
 local Rng = require("./Rng")
 
@@ -110,21 +111,41 @@ local function dealer<T>(rng: Rng.Rng, list: { T }): () -> T
 	end
 end
 
+-- The same for outfits, asked for a sex ("f" / "m"): the next one cut for it (one without a sex fits both), all of
+-- them dealt before one comes again.
+local function tailor(rng: Rng.Rng, list: { string }): (string) -> string
+	local order: { string } = {}
+	return function(sex: string): string
+		for _ = 1, 2 do
+			for i = #order, 1, -1 do
+				local def = Cosmetics.get(order[i])
+				local body = if def then def.body else nil
+				if body == nil or body == sex then
+					return table.remove(order, i) :: string
+				end
+			end
+			order = rng:shuffle(table.clone(list))
+		end
+		return list[1]
+	end
+end
+
 local function kits(rng: Rng.Rng, count: number, pets: number, mounted: (number) -> boolean): { Kit }
 	local class = dealer(rng, FilmScenes.CLASSES)
-	local name = dealer(rng, FilmScenes.NAMES)
+	local names = { m = dealer(rng, FilmScenes.NAMES.m), f = dealer(rng, FilmScenes.NAMES.f) }
 	local pet = dealer(rng, FilmScenes.PETS)
 	local mount = dealer(rng, FilmScenes.MOUNTS)
-	local faces: { number } = {}
+	-- men and women by turns
+	local faces: { [string]: { number } } = { m = {}, f = {} }
 	for i = FilmScenes.HERO_LOOKS + 1, #FilmScenes.LOOKS do
-		table.insert(faces, i)
+		table.insert(faces[FilmScenes.sexOf(i)], i)
 	end
-	local face = dealer(rng, faces)
-	local outfits: { [string]: () -> string } = {}
+	local face = { m = dealer(rng, faces.m), f = dealer(rng, faces.f) }
+	local outfits: { [string]: (string) -> string } = {}
 	local arms: { [string]: () -> { string } } = {}
 	-- (by the list, not by the dictionary: its order must not change the crowd)
 	for _, id in FilmScenes.CLASSES do
-		outfits[id] = dealer(rng, FilmScenes.WARDROBE[id].outfits)
+		outfits[id] = tailor(rng, FilmScenes.WARDROBE[id].outfits)
 		arms[id] = dealer(rng, FilmScenes.WARDROBE[id].arms)
 	end
 	local out: { Kit } = {}
@@ -132,10 +153,12 @@ local function kits(rng: Rng.Rng, count: number, pets: number, mounted: (number)
 		local id = class()
 		local arm = arms[id]()
 		local ride = if mounted(i) then mount() else nil
+		local sex = if i % 2 == 0 then "m" else "f"
+		local who = if sex == "f" then face.f() else face.m()
 		table.insert(out, {
 			class = id,
-			name = name(),
-			outfit = outfits[id](),
+			name = if sex == "f" then names.f() else names.m(),
+			outfit = outfits[id](sex),
 			weapon = arm[1],
 			offhand = arm[2],
 			level = rng:pick(FilmScenes.LEVELS),
@@ -144,7 +167,7 @@ local function kits(rng: Rng.Rng, count: number, pets: number, mounted: (number)
 			mount = if ride then ride[1] else nil,
 			skin = if ride then ride[2] else nil,
 			pet = if not ride and rng:chance(pets) then pet() else nil,
-			face = face(),
+			face = who,
 		})
 	end
 	return out

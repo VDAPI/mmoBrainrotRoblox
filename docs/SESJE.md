@@ -19152,3 +19152,7 @@ Działa: tablice miasta, 102-108, 110, 112, 114-117, Brat Anzelm, karczmarz, „
 Poprawione przy kontroli: d7578ef18, b22199501, d140b430a, ad24c1ea6, 79cf49125, e7fd0a5c1, 80fb72278, d83075c1c, b64c89b85, 7e11eb0a4, 140f515dd, 28d9e4e87, 05c654445 (kamera w ścianie), 32bb0e218 (kamera w scenkach przy graczu), 75a529812 i 6e4af96af (scenki bez kart, szlaku i marszu), e9b93d2a1 (chusta kowala).
 Niesprawdzone: telefon w grze, 111 myszą, klikanie ikonek 106, podpowiedź 113 w grze, Czempion łowcą, Płaszcz na wojowniku w biegu i na koniu, rudy, Rybak Wit, Most Królewski, scenki 95 i 15, portret Aldrica (2), kamera 76 i 77, płynność, pełny zestaw testów na ostatnich commitach.
 Odłożone: 90, postać w szarym płaszczu w scence końca rozdziału I jest z prostych brył; potrzebny model.
+
+### Sceny do TikToków na aktualnej grze, 2026-12-30
+Zrobiono: sceny 4–12 przestawione, obsada kobiety i mężczyźni, ozdoby broni, aury w `Kit`, sceny 16–20, ukrywanie obcych w kadrze, podgląd kadrów bez Studio.
+Pliki: `Data/FilmScenes`, `Logic/FilmStage`, `Admin/FilmFigure`, `FilmController`, `tests/filmscenes.spec.luau`, `tools/maps/filmcams.luau`, `tools/maps/filmview.py`, `tools/maps/placeview.luau` (także Łąki). W Studio jeszcze nieoglądane.

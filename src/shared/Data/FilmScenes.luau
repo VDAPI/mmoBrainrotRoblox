@@ -28,6 +28,7 @@ export type Kit = {
 	level: number?, -- picks the weapon model's tier (default 100)
 	rarity: number?, -- Data/Rarities key of the weapon (nil: Mythic)
 	fx: string?, -- weapon effect
+	aura: string?, -- Data/Cosmetics "aura"
 	mount: string?,
 	skin: string?, -- mount look
 	pet: string?,
@@ -158,7 +159,7 @@ FilmScenes.HEROES = {
 	Mage = {
 		class = "Mage",
 		name = "Lyra",
-		outfit = "outfit_b_popielny_arcymag",
+		outfit = "outfit_mage_ashen",
 		weapon = "staff",
 		offhand = "orb",
 		fx = "weapon_flame",
@@ -167,7 +168,7 @@ FilmScenes.HEROES = {
 	Hunter = {
 		class = "Hunter",
 		name = "Ryn",
-		outfit = "outfit_b_lowca_nocy",
+		outfit = "outfit_hunter_frostpeak",
 		weapon = "longbow",
 		offhand = "quiver",
 		fx = "weapon_frost",
@@ -176,7 +177,7 @@ FilmScenes.HEROES = {
 	Cleric = {
 		class = "Cleric",
 		name = "Elden",
-		outfit = "outfit_b_kaplan_switu",
+		outfit = "outfit_cleric_dawnguard",
 		weapon = "scepter",
 		offhand = "relic",
 		fx = "weapon_holy",
@@ -184,54 +185,73 @@ FilmScenes.HEROES = {
 	},
 } :: { [string]: Kit }
 
--- The faces of the films, picked by hand (a rolled one can come out plain or odd): 1–4 the heroes, the rest dealt to
--- the crowd, none twice in a scene. face, skin, hair, hair colour, brows, beard, eyes, build (Data/ClassLooks).
+-- The faces of the films, picked by hand (a rolled one can come out plain or odd): 1–4 the heroes, 5–8 a second one of
+-- each class of the other sex, the rest dealt to the crowd, none twice in a scene. face, skin, hair, hair colour, brows,
+-- beard, eyes, build (Data/ClassLooks); a face k_... makes the whole figure a woman (2026-12-30: half of everybody).
 local LOOKS: { { string } } = {
 	{ "stern", "4", "warrior", "auburn", "3", "short", "green", "strong" }, -- Kael
-	{ "sharp", "1", "mane", "copper", "2", "none", "blue", "slim" }, -- Lyra
-	{ "calm", "7", "braid", "black", "4", "goatee", "hazel", "medium" }, -- Ryn
+	{ "k_vera", "1", "k_waves", "copper", "k2", "none", "blue", "medium" }, -- Lyra
+	{ "k_runa", "5", "k_sidebraid", "black", "k3", "none", "ice", "medium" }, -- Ryn
 	{ "weary", "3", "slicked", "white", "5", "full", "grey", "medium" }, -- Elden
-	{ "young", "2", "fringe", "blond", "1", "none", "blue", "medium" },
+	{ "k_sana", "3", "k_highpony", "black", "k1", "none", "amber", "medium" }, -- Warrior
+	{ "sharp", "2", "mane", "dark", "4", "goatee", "blue", "medium" }, -- Mage
+	{ "calm", "7", "braid", "black", "4", "goatee", "hazel", "medium" }, -- Hunter
+	{ "k_mila", "2", "k_crown", "paleblond", "k1", "none", "green", "medium" }, -- Cleric
+	{ "k_mila", "4", "k_twinbraids", "red", "k2", "none", "green", "medium" },
 	{ "scarred", "5", "slicked", "dark", "3", "stubble", "brown", "strong" },
-	{ "calm", "1", "long", "paleblond", "2", "none", "green", "slim" },
+	{ "k_vera", "8", "k_curls", "black", "k4", "none", "brown", "medium" },
 	{ "bearded", "4", "short", "chestnut", "5", "bushy", "brown", "strong" },
-	{ "sharp", "9", "curls", "black", "4", "none", "brown", "medium" },
-	{ "freckled", "1", "twinbraids", "red", "1", "none", "green", "slim" },
+	{ "k_runa", "1", "k_bob", "blond", "k1", "none", "grey", "medium" },
+	{ "young", "2", "fringe", "blond", "1", "none", "blue", "medium" },
+	{ "k_sana", "6", "k_waves", "dark", "k3", "none", "hazel", "medium" },
 	{ "stern", "11", "ponytail", "dark", "6", "vandyke", "hazel", "medium" },
+	{ "k_mila", "3", "k_halfup", "chestnut", "k1", "none", "blue", "medium" },
 	{ "weary", "2", "mane", "grey", "3", "long", "blue", "medium" },
-	{ "young", "6", "bun", "brown", "2", "none", "hazel", "slim" },
+	{ "k_vera", "2", "k_lowpony", "auburn", "k2", "none", "amber", "medium" },
 	{ "calm", "8", "curls", "dark", "3", "chinstrap", "brown", "strong" },
-	{ "sharp", "3", "straight", "black", "6", "none", "grey", "slim" },
+	{ "k_runa", "10", "k_pixie", "black", "k4", "none", "brown", "medium" },
 	{ "stern", "2", "braid", "blond", "5", "full", "blue", "strong" },
-	{ "young", "10", "sidetail", "black", "2", "none", "brown", "slim" },
+	{ "k_sana", "1", "k_fringe", "red", "k2", "none", "ice", "medium" },
 	{ "scarred", "3", "charmer", "auburn", "4", "short", "green", "medium" },
-	{ "calm", "5", "bob", "chestnut", "1", "none", "hazel", "slim" },
+	{ "k_mila", "7", "k_chignon", "dark", "k3", "none", "hazel", "medium" },
 	{ "stern", "4", "warrior", "darkblond", "3", "moustache", "grey", "strong" },
+	{ "k_vera", "4", "k_highpony", "white", "k1", "none", "blue", "medium" },
 	{ "freckled", "3", "charmer", "copper", "2", "stubble", "blue", "medium" },
+	{ "k_runa", "3", "k_curls", "copper", "k2", "none", "green", "medium" },
 	{ "sharp", "12", "ponytail", "black", "5", "goatee", "brown", "strong" },
+	{ "k_sana", "9", "k_twinbraids", "black", "k4", "none", "brown", "medium" },
 	{ "weary", "11", "short", "grey", "6", "short", "brown", "medium" },
-	{ "young", "1", "straight", "red", "4", "none", "green", "slim" },
+	{ "k_mila", "1", "k_bob", "paleblond", "k1", "none", "grey", "medium" },
 	{ "calm", "2", "bun", "auburn", "5", "full", "hazel", "medium" },
+	{ "k_vera", "5", "k_crown", "brown", "k3", "none", "hazel", "medium" },
 	{ "stern", "8", "warrior", "black", "3", "short", "amber", "strong" },
-	{ "sharp", "4", "bob", "blond", "1", "none", "blue", "slim" },
+	{ "k_runa", "2", "k_lowpony", "grey", "k1", "none", "ice", "medium" },
 	{ "bearded", "2", "long", "grey", "6", "long", "grey", "medium" },
-	{ "young", "7", "braid", "dark", "2", "none", "green", "slim" },
+	{ "k_sana", "4", "k_halfup", "auburn", "k2", "none", "green", "medium" },
 	{ "scarred", "1", "short", "darkblond", "4", "goatee", "ice", "strong" },
-	{ "freckled", "4", "sidetail", "chestnut", "3", "none", "amber", "medium" },
+	{ "k_mila", "11", "k_sidebraid", "blond", "k2", "none", "amber", "medium" },
 	{ "calm", "11", "slicked", "black", "2", "moustache", "darkbrown", "medium" },
+	{ "k_vera", "3", "k_pixie", "red", "k1", "none", "green", "medium" },
 	{ "weary", "1", "curls", "white", "5", "bushy", "blue", "strong" },
-	{ "sharp", "6", "long", "brown", "6", "none", "amber", "slim" },
+	{ "k_runa", "7", "k_waves", "black", "k3", "none", "amber", "medium" },
 	{ "young", "3", "fringe", "red", "3", "chinstrap", "green", "medium" },
+	{ "k_sana", "2", "k_chignon", "chestnut", "k1", "none", "blue", "medium" },
 	{ "stern", "9", "slicked", "black", "4", "full", "brown", "strong" },
-	{ "calm", "3", "twinbraids", "paleblond", "1", "none", "ice", "slim" },
 	{ "scarred", "7", "mane", "dark", "5", "vandyke", "hazel", "medium" },
 }
 FilmScenes.LOOKS = LOOKS
-FilmScenes.HERO_LOOKS = 4
+FilmScenes.HERO_LOOKS = 8
+
+-- The sex of a face of LOOKS: "f" or "m" (Data/Cosmetics `body` of an outfit cut for one of them).
+function FilmScenes.sexOf(face: number?): string
+	local row = LOOKS[face or 1] or LOOKS[1]
+	return if string.sub(row[1], 1, 2) == "k_" then "f" else "m"
+end
 
 function FilmScenes.look(face: number?): ClassLooks.Look
 	local row = LOOKS[face or 1] or LOOKS[1]
-	local out: any = table.clone(ClassLooks.DEFAULT_LOOK)
+	local woman = FilmScenes.sexOf(face) == "f"
+	local out: any = table.clone(if woman then ClassLooks.DEFAULT_LOOK_F else ClassLooks.DEFAULT_LOOK)
 	out.face = `face_{row[1]}`
 	out.skin = `skin_{row[2]}`
 	out.hair = `hair_{row[3]}`
@@ -244,17 +264,21 @@ function FilmScenes.look(face: number?): ClassLooks.Look
 end
 
 -- What the crowd is dressed from (the wardrobe's outfits of body B, no starting ones; Logic/FilmStage deals them
--- out so that no outfit repeats before all of a class were worn).
+-- out so that no outfit repeats before all of a class that fit the figure's sex were worn).
 FilmScenes.WARDROBE = {
 	Warrior = {
 		outfits = {
+			"outfit_warrior_frostpeak",
 			"outfit_b_straznik_bramy",
+			"outfit_b_zelazna_pani",
 			"outfit_b_rycerz_zmierzchu",
+			"outfit_warrior_ashen",
 			"outfit_b_najemnik_polnocy",
-			"outfit_b_zelazny_lord",
-			"outfit_b_wedrowiec",
+			"outfit_b_tarczowniczka",
+			"outfit_warrior_meadows",
 			"outfit_warrior_bannerlord",
 			"outfit_lc_nightlord_black",
+			"outfit_warrior_duskwood",
 		},
 		arms = {
 			{ "sword1h", "shield" },
@@ -268,77 +292,100 @@ FilmScenes.WARDROBE = {
 	},
 	Mage = {
 		outfits = {
+			"outfit_mage_frostpeak",
 			"outfit_b_astrolog",
+			"outfit_b_wiedzma_ksiezyca",
 			"outfit_b_mag_szronu",
-			"outfit_b_uczen_akademii",
-			"outfit_b_popielny_arcymag",
+			"outfit_mage_duskwood",
 			"outfit_b_szlachcic",
+			"outfit_b_dama_dworu",
 			"outfit_lc_wizard_star",
+			"outfit_mage_autumn",
+			"outfit_mage_warlock",
 			"outfit_lc_rose_starry",
 		},
 		arms = { { "staff", "tome" }, { "runestaff" }, { "wand", "orb" }, { "staff", "orb" } },
 	},
 	Hunter = {
 		outfits = {
+			"outfit_hunter_ashen",
 			"outfit_b_straznik_lasu",
+			"outfit_b_lowczyni_jelenia",
 			"outfit_b_tropiciel",
+			"outfit_hunter_meadows",
 			"outfit_b_wydmowy_biegacz",
 			"outfit_b_lowca_nocy",
 			"outfit_b_zimowe_swieto",
 			"outfit_hunter_wolfpelt",
 			"outfit_lc_wanderer_indigo",
+			"outfit_hunter_duskwood",
 		},
 		arms = { { "bow", "quiver" }, { "crossbow", "quiver" }, { "longbow", "quiver" }, { "heavycrossbow", "quiver" } },
 	},
 	Cleric = {
 		outfits = {
+			"outfit_cleric_frostpeak",
 			"outfit_b_zakon_lampy",
+			"outfit_b_strazniczka_plomienia",
 			"outfit_b_wyrocznia",
-			"outfit_b_pielgrzym",
 			"outfit_b_kaplan_switu",
+			"outfit_cleric_ashen",
+			"outfit_b_mieszczka",
 			"outfit_b_mieszczanin",
-			"outfit_cleric_dawnguard",
 			"outfit_cleric_inquisitor",
+			"outfit_cleric_meadows",
 		},
 		arms = { { "holystaff" }, { "mace1h", "shield" }, { "scepter", "relic" }, { "flail1h", "shield" } },
 	},
 } :: { [string]: { outfits: { string }, arms: { { string } } } }
 FilmScenes.CLASSES = { "Warrior", "Mage", "Hunter", "Cleric" }
 FilmScenes.NAMES = {
-	"Torvin",
-	"Mirabel",
-	"Aske",
-	"Juna",
-	"Corwin",
-	"Sable",
-	"Edda",
-	"Finnic",
-	"Rowena",
-	"Brannoc",
-	"Ysolde",
-	"Tamsin",
-	"Garrick",
-	"Nerys",
-	"Oswin",
-	"Vesna",
-	"Halric",
-	"Petra",
-	"Alden",
-	"Bryn",
-	"Cassia",
-	"Dorrik",
-	"Elara",
-	"Falk",
-	"Greta",
-	"Hale",
-	"Isolde",
-	"Joren",
-	"Kestrel",
-	"Linnea",
-	"Marek",
-	"Odette",
-	"Perrin",
-	"Runa",
+	m = {
+		"Torvin",
+		"Aske",
+		"Corwin",
+		"Finnic",
+		"Brannoc",
+		"Garrick",
+		"Oswin",
+		"Halric",
+		"Alden",
+		"Bryn",
+		"Dorrik",
+		"Falk",
+		"Hale",
+		"Joren",
+		"Marek",
+		"Perrin",
+		"Ulric",
+		"Cedric",
+		"Rurik",
+		"Leoric",
+		"Tobin",
+	},
+	f = {
+		"Mirabel",
+		"Juna",
+		"Sable",
+		"Edda",
+		"Rowena",
+		"Ysolde",
+		"Tamsin",
+		"Nerys",
+		"Vesna",
+		"Petra",
+		"Cassia",
+		"Elara",
+		"Greta",
+		"Isolde",
+		"Kestrel",
+		"Linnea",
+		"Odette",
+		"Runa",
+		"Sunniva",
+		"Thea",
+		"Wrenna",
+	},
 }
 FilmScenes.WEAPON_FX = { "weapon_flame", "weapon_frost", "weapon_holy", "weapon_thorn_whole" }
 FilmScenes.PETS = { "pet_fox", "pet_owl", "pet_dragon", "pet_cat", "pet_hound", "pet_s1_snowfox", "pet_s2_wolfpup" }
@@ -477,7 +524,8 @@ end
 
 -- The merchant road of the Meadows (owner 2026-12-25: the riders on a road, not through the grass): its long straight,
 -- 14 studs of bare earth, clear of trees and rocks 32 studs to both sides.
-local RIDE: { Point } = { { -800, 0 }, { -640, 0 }, { -520, 6 }, { -450, 13 } }
+-- (2026-12-30: from past the timber gate at x -736, whose posts stood in the cameras' way)
+local RIDE: { Point } = { { -712, 0 }, { -640, 0 }, { -520, 6 }, { -420, 16 }, { -300, 34 } }
 local RIDE_SPEED = 42
 
 -- One rider after another on the same strip: cut on the beat it is one rider whose mount changes.
@@ -507,24 +555,32 @@ local function rides(): { Figure }
 end
 
 local FIT: Point = { 178, 108 }
+-- A hero of `class` in another outfit, with one weapon and nothing in the other hand.
+local function dressed(class: string, outfit: string, weapon: string, face: number): Kit
+	local kit = with(HEROES[class], { outfit = outfit, weapon = weapon, face = face })
+	kit.offhand = nil
+	return kit
+end
+
 -- One pose, another outfit every beat pair (160 BPM: 0.75 s).
 local function outfits(): { Figure }
 	local out = {}
 	local each = 0.75
-	local list = {
-		{ "Warrior", "outfit_b_zelazny_lord", "sword2h" },
-		{ "Mage", "outfit_b_popielny_arcymag", "staff" },
-		{ "Hunter", "outfit_b_lowca_nocy", "longbow" },
-		{ "Cleric", "outfit_b_kaplan_switu", "scepter" },
-		{ "Warrior", "outfit_b_rycerz_zmierzchu", "axe2h" },
-		{ "Mage", "outfit_b_mag_szronu", "runestaff" },
-		{ "Hunter", "outfit_b_wydmowy_biegacz", "crossbow" },
-		{ "Cleric", "outfit_b_wyrocznia", "holystaff" },
+	-- class, outfit, weapon, face
+	local list: { { any } } = {
+		{ "Warrior", "outfit_warrior_frostpeak", "sword2h", 1 },
+		{ "Mage", "outfit_b_wiedzma_ksiezyca", "staff", 2 },
+		{ "Cleric", "outfit_cleric_dawnguard", "scepter", 4 },
+		{ "Hunter", "outfit_b_lowczyni_jelenia", "longbow", 3 },
+		{ "Warrior", "outfit_b_zelazna_pani", "axe2h", 5 },
+		{ "Mage", "outfit_mage_frostpeak", "runestaff", 6 },
+		{ "Hunter", "outfit_hunter_frostpeak", "longbow", 3 },
+		{ "Mage", "outfit_mage_ashen", "staff", 2 },
 	}
 	for i, row in list do
 		table.insert(
 			out,
-			figure(with(HEROES[row[1]], { outfit = row[2], weapon = row[3], offhand = nil }), { FIT }, {
+			figure(dressed(row[1], row[2], row[3], row[4]), { FIT }, {
 				hero = true,
 				face = { FIT[1], FIT[2] + 20 },
 				window = { (i - 1) * each, if i == #list then 99 else i * each },
@@ -556,6 +612,93 @@ local MARKET_SPOTS: { Point } = {
 	{ 168, 116 },
 	{ 169, 30 },
 }
+
+-- The market's lanes and corners without its east side, where the friends of scene 16 dance.
+local DANCE: Point = { 178, 106 }
+local DANCE_LANES: { Lane } = { MARKET_LANES[1], MARKET_LANES[2], MARKET_LANES[3], MARKET_LANES[7] }
+local DANCE_SPOTS: { Point } = { MARKET_SPOTS[1], MARKET_SPOTS[2], MARKET_SPOTS[4], MARKET_SPOTS[6] }
+
+-- Six friends in two rows, one dance after another, all in step.
+local function dancers(): { Figure }
+	local kits: { Kit } = {
+		dressed("Mage", "outfit_b_wiedzma_ksiezyca", "staff", 2),
+		dressed("Warrior", "outfit_b_zelazny_lord", "sword2h", 1),
+		dressed("Hunter", "outfit_hunter_frostpeak", "longbow", 3),
+		dressed("Cleric", "outfit_cleric_dawnguard", "scepter", 4),
+		dressed("Warrior", "outfit_b_zelazna_pani", "sword1h", 5),
+		dressed("Mage", "outfit_mage_ashen", "wand", 6),
+	}
+	local places: { Point } = { { 0, 5 }, { -5.5, 2 }, { 5.5, 2 }, { -10, -2.5 }, { 10, -2.5 }, { 0, -2.5 } }
+	local out = {}
+	for i, kit in kits do
+		local at = { DANCE[1] + places[i][1], DANCE[2] + places[i][2] }
+		table.insert(
+			out,
+			figure(kit, { at }, {
+				hero = true,
+				face = { at[1], at[2] + 20 },
+				emotes = { { at = 0.1, id = "dance" }, { at = 5, id = "dance2" }, { at = 10, id = "dance3" } },
+			})
+		)
+	end
+	return out
+end
+
+-- One dark warrior at night, another aura every other bar.
+local AURAS = {
+	"aura_arena_storm",
+	"aura_ember",
+	"aura_ancestorfrost",
+	"aura_shadow",
+	"aura_gold",
+	"aura_arena_moon",
+	"aura_frost",
+	"aura_vip_hearth",
+}
+local AURA_EACH = 1.5
+local function auras(): { Figure }
+	local out = {}
+	for i, id in AURAS do
+		table.insert(
+			out,
+			figure(with(HEROES.Warrior, { aura = id }), { FIT }, {
+				hero = true,
+				face = { FIT[1], FIT[2] + 20 },
+				window = { (i - 1) * AURA_EACH, if i == #AURAS then 99 else i * AURA_EACH },
+			})
+		)
+	end
+	return out
+end
+
+-- 18-20: the four heroes at each of the other three region bosses.
+local function lairs(n: number, boss: string): Scene
+	return {
+		n = n,
+		id = boss,
+		boss = boss,
+		heroes = party(),
+		takes = {
+			{
+				seconds = 5,
+				fov = { 76, 68 },
+				camera = {
+					focus = "boss",
+					orbit = { angle = { 170, 188 }, radius = { 17, 12 }, height = { 1.2, 1.6 }, lookUp = 4.5 },
+				},
+			},
+			{
+				seconds = 9,
+				ease = "linear",
+				fov = { 68 },
+				camera = {
+					focus = "boss",
+					orbit = { angle = { 135, 220 }, radius = { 21, 18 }, height = { 5, 4 }, lookUp = 2.5 },
+				},
+			},
+		},
+	}
+end
 
 local list: { Scene } = {
 	-- 1: four heroes against the dragon.
@@ -712,8 +855,8 @@ local list: { Scene } = {
 		n = 4,
 		id = "riders",
 		map = "meadows",
-		stand = { -625, -45 },
-		face = { -625, 0 },
+		stand = { -540, -45 },
+		face = { -540, 0 },
 		hour = 16.6,
 		heroes = {
 			figure(
@@ -751,25 +894,32 @@ local list: { Scene } = {
 			},
 		},
 	},
-	-- 5-8: one class, one pack, its biggest blow last.
+	-- 5-8: one class, one pack, its biggest blow last. 2026-12-30: each before one of the world's great places (the first
+	-- take from behind the hero, the place over the pack; the second its face), out in the open past the place's own groups.
 	duel(
 		5,
 		"warrior",
 		"Warrior",
-		"ashen",
-		17,
-		{ -104, -224 },
-		{ 0, -1 },
+		"ashen", -- the Scorpion Nests
+		17.4,
+		{ 404, 366 },
+		{ 0, 1 },
 		5,
-		{ monster = "fireImp", level = 80, count = 6 },
+		{ monster = "desertScorpion", level = 63, count = 6 },
 		{ { 0.5, "cleave" }, { 2.1, "bladeWhirl" }, { 4.1, "titansWrath" } },
 		{
 			{
 				seconds = 6,
 				ease = "linear",
-				fov = { 68, 62 },
+				fov = { 72, 66 },
 				camera = {
-					orbit = { angle = { 60, 120 }, radius = { 15, 12 }, height = { 5, 4 }, lookUp = 1, lookAhead = 2 },
+					orbit = {
+						angle = { -34, 22 },
+						radius = { 15, 12 },
+						height = { 3.5, 3 },
+						lookUp = 3.5,
+						lookAhead = 7,
+					},
 				},
 			},
 			{
@@ -783,14 +933,28 @@ local list: { Scene } = {
 		6,
 		"mage",
 		"Mage",
-		"frostpeak",
-		16,
-		{ -8, 454 },
-		{ 0, -1 },
+		"frostpeak", -- the gate of the Giants' Hold
+		16.4,
+		{ 262, -112 },
+		{ 0, 1 },
 		20,
 		{ monster = "iceWolf", level = 90, count = 7 },
 		{ { 0.4, "fireball" }, { 2.0, "meteor" }, { 4.3, "meteorStorm" } },
 		{
+			{
+				seconds = 7.5,
+				ease = "linear",
+				fov = { 72, 68 },
+				camera = {
+					orbit = {
+						angle = { 24, -14 },
+						radius = { 15, 12 },
+						height = { 3, 3.5 },
+						lookUp = 6,
+						lookAhead = 14,
+					},
+				},
+			},
 			-- the meteor comes down between the camera and the mage
 			{
 				seconds = 7.5,
@@ -799,39 +963,31 @@ local list: { Scene } = {
 					orbit = { angle = { 208, 196 }, radius = { 37, 33 }, height = { 9, 8 }, lookUp = 3, lookAhead = 8 },
 				},
 			},
-			{
-				seconds = 7.5,
-				ease = "linear",
-				fov = { 68 },
-				camera = {
-					orbit = { angle = { 28, 50 }, radius = { 11, 14 }, height = { 4, 5 }, lookUp = 2, lookAhead = 12 },
-				},
-			},
 		}
 	),
 	duel(
 		7,
 		"hunter",
 		"Hunter",
-		"meadows",
+		"meadows", -- the Old Oakwood
 		17,
-		{ 392, -28 },
-		{ 0, -1 },
+		{ -98, -471 },
+		{ -0.77, -0.64 },
 		18,
-		{ monster = "goblinScout", level = 20, count = 7 },
+		{ monster = "boar", level = 20, count = 7 },
 		{ { 0.4, "volley" }, { 2.0, "arrowRain" }, { 4.4, "stormArrow" } },
 		{
 			{
 				seconds = 6.5,
 				ease = "linear",
-				fov = { 66 },
+				fov = { 70, 66 },
 				camera = {
 					orbit = {
-						angle = { -30, -65 },
-						radius = { 13, 15 },
-						height = { 4.5, 5.5 },
-						lookUp = 1,
-						lookAhead = 9,
+						angle = { 30, 6 },
+						radius = { 14, 12 },
+						height = { 3.5, 4 },
+						lookUp = 4,
+						lookAhead = 12,
 					},
 				},
 			},
@@ -854,26 +1010,25 @@ local list: { Scene } = {
 		8,
 		"cleric",
 		"Cleric",
-		"duskwood",
-		17.4,
-		{ -178, 14 },
-		{ -0.93, 0.37 },
+		"duskwood", -- the witch's house in the dead willow
+		18.6,
+		{ -83, 42 },
+		{ 0, 1 },
 		9,
 		{ monster = "wolf", level = 50, count = 6 },
 		{ { 0.5, "holyStrike" }, { 2.0, "judgement" }, { 4.0, "hammerOfHeaven" } },
 		{
-			-- the heart tree behind the pack
 			{
 				seconds = 6.5,
 				ease = "linear",
-				fov = { 68, 62 },
+				fov = { 72, 66 },
 				camera = {
 					orbit = {
-						angle = { 25, -20 },
+						angle = { 30, -18 },
 						radius = { 15, 13 },
-						height = { 5.5, 5 },
-						lookUp = 3,
-						lookAhead = 5,
+						height = { 3.5, 4 },
+						lookUp = 4.5,
+						lookAhead = 8,
 					},
 				},
 			},
@@ -892,18 +1047,18 @@ local list: { Scene } = {
 			},
 		}
 	),
-	-- 9: several parties hunting side by side.
+	-- 9: several parties hunting side by side before the Crystal Heart.
 	{
 		n = 9,
 		id = "hunt",
-		map = "duskwood",
-		stand = { 392, -240 },
-		face = { 392, -280 },
+		map = "frostpeak",
+		stand = { 306, 468 },
+		face = { 306, 508 },
 		hour = 17.2,
 		heroes = {
-			figure(HEROES.Warrior, { { 392, -258 } }, {
+			figure(HEROES.Warrior, { { 306, 486 } }, {
 				hero = true,
-				face = { 392, -266 },
+				face = { 306, 494 },
 				casts = {
 					{ at = 0.6, skill = "cleave", pack = 1 },
 					{ at = 2.6, skill = "bladeWhirl", pack = 1 },
@@ -913,17 +1068,17 @@ local list: { Scene } = {
 		},
 		crowd = { plan = "hunt", count = 9, seed = 92, packs = { 1, 2, 3 }, pets = 0.3 },
 		packs = {
-			{ at = { 392, -264 }, monster = "wolf", level = 48, count = 5, spread = 5 },
-			{ at = { 366, -288 }, monster = "wolf", level = 48, count = 4, spread = 5 },
-			{ at = { 420, -286 }, monster = "wolf", level = 48, count = 4, spread = 5 },
+			{ at = { 306, 492 }, monster = "iceWolf", level = 78, count = 5, spread = 5 },
+			{ at = { 282, 508 }, monster = "iceWolf", level = 78, count = 4, spread = 5 },
+			{ at = { 330, 508 }, monster = "iceWolf", level = 78, count = 4, spread = 5 },
 		},
 		takes = {
 			{
 				seconds = 8,
 				ease = "linear",
-				fov = { 68 },
+				fov = { 72 },
 				camera = {
-					orbit = { angle = { -30, 30 }, radius = { 22, 19 }, height = { 8, 6.5 }, lookUp = 1, lookAhead = 8 },
+					orbit = { angle = { -30, 30 }, radius = { 22, 19 }, height = { 6, 5 }, lookUp = 5, lookAhead = 14 },
 				},
 			},
 			{
@@ -936,38 +1091,45 @@ local list: { Scene } = {
 			},
 		},
 	},
-	-- 10: a mythic drop at dusk.
+	-- 10: a mythic drop at dusk before the Salamander Springs.
 	{
 		n = 10,
 		id = "mythic",
 		map = "ashen",
-		stand = { 392, -106 },
-		face = { 392, -136 },
-		hour = 19.4,
+		stand = { -646, 30 },
+		face = { -640, 58 },
+		hour = 18.9,
 		heroes = {
-			figure(HEROES.Hunter, { { 392, -108 }, { 392, -129 } }, {
+			figure(HEROES.Hunter, { { -646, 34 }, { -642, 55 } }, {
 				hero = true,
 				speed = 9,
 				wait = 0.8,
 				emotes = { { at = 4.4, id = "cheer" } },
 			}),
 		},
-		loot = { { 392, -136 } },
+		loot = { { -641, 62 } },
 		takes = {
 			-- from beside the drop at the hero walking up to it: its pillar of light stands next to the hero, not before it
 			{
 				seconds = 7,
 				fov = { 70, 60 },
 				camera = {
-					pos = { v(406, 2.4, -154), v(403, 2.8, -150) },
-					look = { v(392, 5, -131), v(392, 3.6, -132) },
+					pos = { v(-624, 2.4, 78), v(-628, 2.8, 74) },
+					look = { v(-643, 5, 56), v(-642, 3.6, 57) },
 				},
 			},
+			-- from behind, the springs' fires past the light
 			{
 				seconds = 7,
-				fov = { 66 },
+				fov = { 68 },
 				camera = {
-					orbit = { angle = { 20, 50 }, radius = { 10, 13 }, height = { 2, 3 }, lookUp = 3, lookAhead = 7 },
+					orbit = {
+						angle = { 34, 14 },
+						radius = { 11, 13 },
+						height = { 1.5, 2.5 },
+						lookUp = 4.5,
+						lookAhead = 8,
+					},
 				},
 			},
 		},
@@ -977,8 +1139,8 @@ local list: { Scene } = {
 		n = 11,
 		id = "mounts",
 		map = "meadows",
-		stand = { -625, -45 },
-		face = { -625, 0 },
+		stand = { -540, -45 },
+		face = { -540, 0 },
 		hour = 16.6,
 		heroes = rides(),
 		takes = {
@@ -995,7 +1157,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 66 },
 				camera = {
-					follow = { side = { 14, 14 }, up = { 4.5, 4.5 }, ahead = { 1, 1 }, lookUp = -0.5, lookAhead = 0 },
+					follow = { side = { -14, -14 }, up = { 4.5, 4.5 }, ahead = { 1, 1 }, lookUp = -0.5, lookAhead = 0 },
 				},
 			},
 		},
@@ -1080,6 +1242,75 @@ local list: { Scene } = {
 		},
 		takes = {},
 	},
+	-- 16: the whole party dances in the Market.
+	{
+		n = 16,
+		id = "dance",
+		map = "city",
+		stand = { 246, 104 },
+		face = { 200, 60 },
+		hour = 17.6,
+		heroes = dancers(),
+		crowd = {
+			plan = "stroll",
+			count = 14,
+			seed = 160,
+			lanes = DANCE_LANES,
+			spots = DANCE_SPOTS,
+			idle = 0.5,
+			mounts = 0.15,
+			pets = 0.35,
+		},
+		takes = {
+			{
+				seconds = 14,
+				ease = "linear",
+				fov = { 62, 58 },
+				camera = {
+					pos = { v(178, 4.5, 137), v(178, 4, 132) },
+					look = { v(178, 4.2, 106), v(178, 3.8, 106) },
+				},
+			},
+			{
+				seconds = 14,
+				ease = "linear",
+				fov = { 66 },
+				camera = {
+					pos = { v(160, 2, 126), v(178, 2.5, 131), v(195, 2, 126) },
+					look = { v(177, 4.5, 107), v(178, 4.5, 106), v(179, 4.5, 107) },
+				},
+			},
+		},
+	},
+	-- 17: one warrior, eight auras.
+	{
+		n = 17,
+		id = "auras",
+		map = "city",
+		stand = { 246, 104 },
+		face = { 200, 60 },
+		hour = 21,
+		heroes = auras(),
+		takes = {
+			{
+				seconds = AURA_EACH * #AURAS - 0.5,
+				ease = "linear",
+				fov = { 54 },
+				camera = { orbit = { angle = { 180, 180 }, radius = { 11, 11 }, height = { 0.6, 0.6 }, lookUp = 0.8 } },
+			},
+			{
+				seconds = AURA_EACH * #AURAS - 0.5,
+				ease = "linear",
+				fov = { 60 },
+				camera = {
+					orbit = { angle = { 205, 155 }, radius = { 9, 9 }, height = { -1.4, -1.4 }, lookUp = 1.4 },
+				},
+			},
+		},
+	},
+	lairs(18, "grimrok"),
+	lairs(19, "morvane"),
+	lairs(20, "azgor"),
 }
 
 FilmScenes.list = list

@@ -67,7 +67,7 @@ function FilmFigure.build(kit: FilmScenes.Kit): Model?
 	local level = kit.level or Config.MaxLevel
 	local rarity = kit.rarity or Rarities.MYTHIC
 	local accent = Color3.fromHex(Rarities.get(rarity).hex)
-	local held = WeaponBuild.attach(model, kit.weapon, accent, "VaelthornWeapon", weaponDef(kit.weapon, level))
+	local held = WeaponBuild.attach(model, kit.weapon, accent, "VaelthornWeapon", weaponDef(kit.weapon, level), rarity)
 	if held and rarity >= Rarities.HEROIC then
 		local light = Instance.new("PointLight")
 		light.Color = accent
@@ -76,10 +76,11 @@ function FilmFigure.build(kit: FilmScenes.Kit): Model?
 		light.Parent = held
 	end
 	if kit.offhand then
-		WeaponBuild.attach(model, kit.offhand, accent, "VaelthornOffhand", weaponDef(kit.offhand, level))
+		WeaponBuild.attach(model, kit.offhand, accent, "VaelthornOffhand", weaponDef(kit.offhand, level), rarity)
 	end
 	AvatarBuild.solveJoints(model) -- the weapons into the hands, then the effect on them
 	CosmeticLook.applyWeapon(model, kit.fx)
+	CosmeticLook.applyAura(model, kit.aura)
 	LookBuild.stripScripts(model)
 	RigJoints.freeze(model, Instance.new)
 	local humanoid = model:FindFirstChildOfClass("Humanoid")

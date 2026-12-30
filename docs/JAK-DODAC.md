@@ -595,7 +595,8 @@
 - **Scena do filmu** (2026-12-25, `/film <numer>`): wpis na końcu `Data/FilmScenes.list` (`n` po kolei; `map`, `stand`, `face` i ścieżki
   we współrzędnych mapy albo `boss`; `heroes`, `crowd` z planem `stroll` / `column` / `ring` / `hunt`, `packs`, `takes` z kamerą `orbit` /
   `follow` / `pos` + `look`; `hud = true` = gra właściciel, bez ujęć, raz po polsku i raz po angielsku; dopisek `solo` odgrywa scenę bez tłumu) i nazwa `film.scene.<n>` w obu językach. `filmscenes.spec` sprawdza
-  nazwy, sprzęt klas, przejścia między budynkami i czy tłum się nie powtarza.
+  nazwy, sprzęt klas, przejścia między budynkami i czy tłum się nie powtarza. Kadr bez Studio: `tools/maps/filmcams.luau`, potem
+  `tools/maps/filmview.py` (miejsce z modelami, pudełka zamiast postaci). Twarz `k_...` w `LOOKS` = kobieta; strój musi mieć jej krój.
 - **Ujęcie do filmu promocyjnego** (2026-12-10, `/film`): wpis w `Data/FilmShots.list` (`map`, `stand` i `face` we
   współrzędnych mapy, `hour`, `seconds`, kamera: `pos` + `look` (klucze, y bezwzględne) albo `follow` (jazda / marsz do
   `to`, `ride` = id wierzchowca) albo `orbit` (dookoła postaci, kąt 0 = za plecami); `moveAt`, `walkSpeed`, `attack`,

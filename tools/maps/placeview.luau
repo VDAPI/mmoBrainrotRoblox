@@ -20,7 +20,9 @@ local x2, z2 = tonumber(args[5]) or 100, tonumber(args[6]) or 100
 local plain = args[7] == "plain"
 local STEP = 4
 
-local terrain: any = assert(RegionTerrain.get(mapId), mapId)
+local terrain: any = if mapId == "meadows"
+	then require("../../src/shared/Logic/MeadowsTerrain")
+	else assert(RegionTerrain.get(mapId), mapId)
 local gen = assert(WorldGen.get(mapId), mapId)
 local offset = assert(WorldLayout.offset(mapId), mapId)
 

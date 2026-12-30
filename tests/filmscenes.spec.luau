@@ -37,7 +37,11 @@ local function kitProblem(kit: FilmScenes.Kit): string?
 	if kit.outfit and not CharacterLook.allowed(Cosmetics.get(kit.outfit) :: any, kit.class) then
 		return `{kit.class} wears {kit.outfit}`
 	end
-	for kind, id in { weapon = kit.fx, pet = kit.pet, mountskin = kit.skin } :: { [string]: string } do
+	local cut = if kit.outfit then (Cosmetics.get(kit.outfit) :: any).body else nil
+	if cut and cut ~= FilmScenes.sexOf(kit.face or FilmScenes.HEROES[kit.class].face) then
+		return `{kit.outfit} is cut for {cut}`
+	end
+	for kind, id in { weapon = kit.fx, pet = kit.pet, mountskin = kit.skin, aura = kit.aura } :: { [string]: string } do
 		local def = Cosmetics.get(id)
 		if not def or def.kind ~= kind then
 			return `{kind} {id}`
@@ -76,13 +80,14 @@ T.describe("FilmScenes", function()
 	T.it("plays a hud scene in Polish, then in English, a camera scene once", function()
 		local played = {}
 		local n, lang = 0, nil :: string?
-		for _ = 1, 18 do
+		for _ = 1, 23 do
 			local scene, l = FilmScenes.after(n, lang)
 			n, lang = scene.n, l
 			table.insert(played, `{n}{l or ""}`)
 		end
-		T.expect(table.concat(played, " ")).toBe("1 2 3 4 5 6 7 8 9 10 11 12 13pl 13en 14pl 14en 15pl 15en")
-		T.expect((FilmScenes.after(15, "en")).n).toBe(1)
+		T.expect(table.concat(played, " "))
+			.toBe("1 2 3 4 5 6 7 8 9 10 11 12 13pl 13en 14pl 14en 15pl 15en 16 17 18 19 20")
+		T.expect((FilmScenes.after(20)).n).toBe(1)
 	end)
 
 	T.it("plays every crowd scene also without its crowd", function()
@@ -193,6 +198,21 @@ T.describe("FilmStage", function()
 		end
 	end)
 
+	T.it("fills a crowd with men and women", function()
+		for _, scene in FilmScenes.list do
+			local women, all = 0, 0
+			for i, figure in FilmStage.figures(scene) do
+				if i > #scene.heroes then
+					all += 1
+					women += if FilmScenes.sexOf(figure.kit.face) == "f" then 1 else 0
+				end
+			end
+			if all >= 8 then
+				T.expect(women >= all * 0.25 and women <= all * 0.75).toBe(true)
+			end
+		end
+	end)
+
 	T.it("moves without jumps and not in step", function()
 		for _, scene in FilmScenes.list do
 			local speeds: { [number]: number } = {}
@@ -268,7 +288,7 @@ T.describe("FilmStage", function()
 	end)
 
 	T.it("shows one figure at a time where a scene swaps them", function()
-		for _, n in { 11, 12 } do
+		for _, n in { 11, 12, 17 } do
 			local scene = FilmScenes.get(n) :: FilmScenes.Scene
 			local figures = FilmStage.figures(scene)
 			for t = 0, FilmScenes.length(scene), 0.05 do
