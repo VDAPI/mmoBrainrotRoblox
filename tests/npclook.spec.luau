@@ -94,6 +94,20 @@ T.describe("NPC looks (W31)", function()
 		end
 	end)
 
+	T.it("2026-12-30: no NPC is bald under an open hat unless the data says so", function()
+		local bald: { string } = {}
+		for id, entry in NpcLooks.npcs do
+			local look = NpcLook.look({ id = id, colors = { body = "#808080", accent = "#808080" } })
+			local kit = NpcLook.kit(id)
+			if look and look.hair == "hair_shaved" and ClassKit.hairUnder(kit, "hair_short") then
+				if not (entry.look and entry.look.hair) then
+					table.insert(bald, id)
+				end
+			end
+		end
+		T.expect(bald).toEqual({})
+	end)
+
 	T.it("picks the same look for an id every time, and different looks for the guards", function()
 		local a = assert(NpcLook.look(assert(Npcs.get("fishwife"))))
 		local b = assert(NpcLook.look(assert(Npcs.get("fishwife"))))

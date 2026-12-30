@@ -2750,14 +2750,21 @@ function AvatarBuild.applyProcedural(
 	end
 	-- (f) hairstyle (owner 2026-12-07: not under a kit's hat or hood, ClassKit.coversHair); on the block head the face
 	-- kit's own (owner 2026-12-08 night), else the Roblox hair; on a sculpted head the hair made on it (Data/HeadB)
-	local bare = if sculpted then hairMode == "none" else hatted
+	-- 2026-12-30: under a kit's open hat the sculpted head keeps its hair (ClassKit.hairUnder)
+	local underId = if sculpted
+			and lookHair
+			and kitWorn
+			and not outfitB
+		then ClassKit.hairUnder(spec.kit, lookHair.id)
+		else nil
+	local bare = if sculpted then hairMode == "none" and not underId else hatted
 	local hair = if bare or (lookHair and lookHair.hooded and not kitWorn) then nil else lookHair
 	if hair and (hair.catalog == 0 or preview == true) then
 		ctx.color = Color3.fromHex(hair.color)
 		local draw = DRAW[`hair_{hair.style}`]
 		local placed = hair.asset ~= nil and placeAsset(ctx, hair.asset, ctx.color)
 		if not placed and sculpted then
-			headHair(ctx, sculpted, hair.id, hairMode)
+			headHair(ctx, sculpted, underId or hair.id, if underId then "all" else hairMode)
 			placed = true
 		end
 		-- owner 2026-12-25: the women's hairstyles are made for the sculpted head only

@@ -114,6 +114,22 @@ describe("class kits", function()
 		end
 	end)
 
+	it("2026-12-30: an open hat keeps the hair of a sculpted head, a hood and a mail coif hide it", function()
+		for kit in ClassKits.HAIR_UNDER do
+			expect(`{kit} {ClassKit.coversHair(kit)}`).toBe(`{kit} true`)
+		end
+		for from, to in ClassKits.HAIR_UNDER_SWAP do
+			expect(`{from} {ClassLooks.hairById[from] ~= nil} {ClassLooks.hairById[to] ~= nil}`).toBe(
+				`{from} true true`
+			)
+		end
+		expect(ClassKit.hairUnder("npc_worker", "hair_short")).toBe("hair_short")
+		expect(ClassKit.hairUnder("npc_dress", "hair_bun")).toBe("hair_bob")
+		expect(ClassKit.hairUnder("npc_monk", "hair_short")).toBeNil()
+		expect(ClassKit.hairUnder("npc_guard", "hair_short")).toBeNil()
+		expect(ClassKit.hairUnder(nil, "hair_short")).toBeNil()
+	end)
+
 	it("2026-12-29: closes the open top of head pieces only", function()
 		for name, cap in ClassKits.CAP do
 			local attach = nil

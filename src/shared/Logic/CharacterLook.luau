@@ -1106,7 +1106,7 @@ function CharacterLook.resolve(input: LookInput): LookSpec
 		and spec
 		and not bare
 		and ClassKit.known(spec.kit)
-		and (spec.bodyB ~= nil or not ClassKit.coversHair(spec.kit))
+		and (spec.bodyB ~= nil or not ClassKit.coversHair(spec.kit) or ClassKit.hairUnder(spec.kit, "") ~= nil)
 	then
 		hidesHair = false
 		hooded = true

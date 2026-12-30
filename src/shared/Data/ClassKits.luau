@@ -314,6 +314,23 @@ ClassKits.CAP = table.freeze({
 	nsm_scarf = { size = { 0.565, 0.36, 0.565 }, up = 0.3 },
 } :: { [string]: Cap })
 
+-- 2026-12-30 (Farmer Bartosz bald at the back under his straw hat): the kits whose headwear is a hat, a beret, a coif or
+-- a scarf over an open nape. The sculpted head keeps its hairstyle under them (every one but the bun fits inside the
+-- crown, measured in Studio); a helmet with a mail coif and a hood still hide it.
+ClassKits.HAIR_UNDER = table.freeze({
+	npc_worker = true,
+	npc_merchant = true,
+	npc_noble = true,
+	npc_dress = true,
+	npc_smith = true,
+} :: { [string]: boolean })
+-- The hairstyles worn as another one under those: they would stick out of the crown.
+ClassKits.HAIR_UNDER_SWAP = table.freeze({
+	hair_bun = "hair_bob",
+	hair_k_chignon = "hair_k_bob",
+	hair_k_highpony = "hair_k_lowpony",
+} :: { [string]: string })
+
 ClassKits.MARKERS = table.freeze({ ref = "__ref", up = "__up", fwd = "__fwd" })
 
 -- Studio review 2026-12-09 ("the collar covers the mouth and the face is drawn on it"): pieces worn lower than

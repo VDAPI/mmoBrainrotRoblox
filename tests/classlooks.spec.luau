@@ -287,9 +287,11 @@ T.describe("Class looks: resolve (S132)", function()
 
 	T.it("5a2. owner 2026-12-08 night: a kit with a piece on the head covers the hair, one without keeps it", function()
 		local look = { face = "face_calm", skin = "skin_3", hair = "hair_long" }
-		local hatted: string?, open: string? = nil, nil
+		local hatted: string?, open: string?, brimmed: string? = nil, nil, nil
 		for kit in ClassKitPieces do
-			if ClassKit.coversHair(kit) then
+			if ClassKit.hairUnder(kit, "hair_long") then
+				brimmed = brimmed or kit
+			elseif ClassKit.coversHair(kit) then
 				hatted = hatted or kit
 			else
 				open = open or kit
@@ -302,6 +304,10 @@ T.describe("Class looks: resolve (S132)", function()
 		hooded.kit = assert(hatted, "a kit with a head piece")
 		hooded.bodyB = nil
 		T.expect(CharacterLook.resolve(input("Hunter", { look = look, spec = hooded })).hair).toBeNil()
+		-- 2026-12-30: a hat over an open nape (Data/ClassKits.HAIR_UNDER) keeps it too
+		hooded.kit = assert(brimmed, "a kit with an open hat")
+		local brim = CharacterLook.resolve(input("Hunter", { look = look, spec = hooded })).hair
+		T.expect(brim ~= nil and brim.hooded == true).toBe(true)
 		-- 2026-12-24: the new Shadow was bald in the look window without its hood: a body B outfit keeps the hair
 		hooded.bodyB = "cien"
 		local under = CharacterLook.resolve(input("Hunter", { look = look, spec = hooded })).hair

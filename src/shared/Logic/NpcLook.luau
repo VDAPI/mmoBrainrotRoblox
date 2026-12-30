@@ -5,10 +5,13 @@
 -- Owner 2026-12-07: the new beards and a head detail for some (premium choices too: an NPC buys nothing).
 
 local CharacterLook = require("./CharacterLook")
+local ClassKit = require("./ClassKit")
 local ClassLooks = require("../Data/ClassLooks")
 local NpcLooks = require("../Data/NpcLooks")
 
 local NpcLook = {}
+
+local BALD = "hair_shaved"
 
 -- What NpcLook reads of an NPC (Data/Npcs.NpcDef).
 export type Def = { id: string, colors: { body: string, accent: string } }
@@ -88,6 +91,10 @@ function NpcLook.look(def: Def): ClassLooks.Look?
 		end
 	end
 	local hair = fixed.hair or pick(if #hairs > 0 then hairs else all, NpcLook.roll(id, "hair"))
+	-- 2026-12-30: a bald head under a hat reads as missing hair; bald there only where the data says so (the smiths)
+	if hair == BALD and not fixed.hair and ClassKit.hairUnder(entry.kit or NpcLooks.KITS[entry.role], hair) then
+		hair = "hair_short"
+	end
 	-- owner 2026-12-07 (body editor): townsfolk differ in height and frame a little (normalize folds the build in)
 	-- (owner 2026-12-08: notches of the finer editor, about the same spread as before)
 	local body = CharacterLook.bodyCode({

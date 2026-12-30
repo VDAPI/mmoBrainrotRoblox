@@ -47,6 +47,15 @@ function ClassKit.coversHair(kit: string?): boolean
 	return kit ~= nil and headKits[kit] == true
 end
 
+-- The hairstyle a sculpted head wears under the headwear of `kit` (Data/ClassKits.HAIR_UNDER) for the choice `hairId`;
+-- nil = none is seen under it. Only for kits that cover the hair.
+function ClassKit.hairUnder(kit: string?, hairId: string): string?
+	if not kit or not ClassKits.HAIR_UNDER[kit] then
+		return nil
+	end
+	return ClassKits.HAIR_UNDER_SWAP[hairId] or hairId
+end
+
 -- Role -> hex for an outfit's colours (missing outfit colours fall back to grey).
 function ClassKit.colors(colors: { [string]: string? }): { [string]: string }
 	local out: { [string]: string } = {}
