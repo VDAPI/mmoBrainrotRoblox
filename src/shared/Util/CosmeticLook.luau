@@ -33,6 +33,7 @@ local CosmeticLook = {}
 
 local OUTFIT_FOLDER = "VaelthornOutfit"
 local AURA = "VaelthornAura"
+CosmeticLook.AURA_NAME = AURA -- its emitters (client/Film/Stage)
 local TRAIL = "VaelthornTrail"
 local WEAPON_FX = "VaelthornWeaponFx"
 local LIGHT = "VaelthornLight" -- 2026-12-22: the worn light

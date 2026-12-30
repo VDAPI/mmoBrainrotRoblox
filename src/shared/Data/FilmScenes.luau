@@ -103,6 +103,7 @@ export type Take = {
 	from: number?, -- the action's second this take starts at (default 0)
 	fov: Pair?,
 	ease: FilmPath.Ease?,
+	win: boolean?, -- a boss scene's last take: the boss gone, the heroes abreast at WIN, cheering, nothing cast
 	camera: Camera,
 }
 
@@ -114,6 +115,7 @@ export type Scene = {
 	stand: Point?, -- where the owner's character stands (hidden, or played in a `hud` scene)
 	face: Point?,
 	hour: number?,
+	key: boolean?, -- a dark land: a soft light goes with the heroes
 	hud: boolean?, -- the owner plays, the interface stays, no camera; ends with /film stop
 	zoom: number?, -- a hud scene: studs the owner's camera opens at (the owner zooms on)
 	seconds: number?, -- a hud scene's length of the crowd's action
@@ -125,6 +127,9 @@ export type Scene = {
 }
 
 local FilmScenes = {}
+
+-- Where the four heroes stand in a `win` take: { studs to the side, studs off the body }, no face behind another.
+FilmScenes.WIN = { { -1.3, 8 }, { 2.6, 10.2 }, { -3.8, 11 }, { 0.9, 13 } } :: { Pair }
 
 FilmScenes.SLATE = 1.6 -- seconds of the black card (scene and take) before a take
 -- The takes are framed for an upright picture (TikTok). A wide window (the video of the game's Roblox page, 16:9) shows the
@@ -483,7 +488,8 @@ local function party(): { Figure }
 end
 
 -- (The angles and distances keep all four inside a 9:16 picture for bosses 4-8 studs wide, none hidden by another.)
--- Behind the heroes, the boss over them; and before them, their faces while they strike (camera at the boss's shoulder).
+-- Behind the heroes, the boss over them; and their faces as they cheer over it. (Trial 2 of 2026-12-30: faces during the
+-- fight never worked, the boss walked into the lens and its blows lay over them.)
 local function partyTakes(lookUp: number, back: number): { Take }
 	return {
 		{
@@ -502,13 +508,19 @@ local function partyTakes(lookUp: number, back: number): { Take }
 			},
 		},
 		{
-			seconds = 8,
-			from = 3,
+			seconds = 6,
+			win = true,
 			ease = "linear",
 			fov = { 64 },
 			camera = {
 				focus = "party",
-				orbit = { angle = { 154, 146 }, radius = { 13, 13 }, height = { 2, 3.5 }, lookUp = 0.8, lookAhead = 0 },
+				orbit = {
+					angle = { 190, 176 },
+					radius = { 16, 13.5 },
+					height = { 0.8, 1.8 },
+					lookUp = 0.8,
+					lookAhead = 0,
+				},
 			},
 		},
 	}
@@ -539,6 +551,7 @@ local function duel(
 	-- standing before the hero (2026-12-25; since the trial of 2026-12-30 the fighter's too)
 	local back = OUT_OF_SIGHT
 	return {
+		key = if map == "duskwood" then true else nil,
 		n = n,
 		id = id,
 		map = map,
@@ -603,13 +616,13 @@ local function outfits(): { Figure }
 	-- class, outfit, weapon, face
 	local list: { { any } } = {
 		{ "Warrior", "outfit_warrior_frostpeak", "sword2h", 1 },
-		{ "Mage", "outfit_b_wiedzma_ksiezyca", "staff", 2 },
+		{ "Mage", "outfit_b_wiedzma_ksiezyca", "wand", 2 }, -- a staff's head hid the face
 		{ "Cleric", "outfit_cleric_dawnguard", "scepter", 4 },
 		{ "Hunter", "outfit_b_lowczyni_jelenia", "longbow", 3 },
 		{ "Warrior", "outfit_b_zelazna_pani", "axe2h", 5 },
-		{ "Mage", "outfit_mage_frostpeak", "runestaff", 6 },
+		{ "Mage", "outfit_mage_frostpeak", "wand", 6 },
 		{ "Hunter", "outfit_hunter_frostpeak", "longbow", 3 },
-		{ "Mage", "outfit_mage_ashen", "staff", 2 },
+		{ "Mage", "outfit_mage_ashen", "wand", 2 },
 	}
 	for i, row in list do
 		table.insert(
@@ -655,14 +668,14 @@ local DANCE_SPOTS: { Point } = { MARKET_SPOTS[1], MARKET_SPOTS[2], MARKET_SPOTS[
 -- Six friends in two rows, one dance after another, all in step.
 local function dancers(): { Figure }
 	local kits: { Kit } = {
-		dressed("Mage", "outfit_b_wiedzma_ksiezyca", "staff", 2),
+		dressed("Mage", "outfit_b_wiedzma_ksiezyca", "wand", 2),
 		dressed("Warrior", "outfit_b_zelazny_lord", "sword2h", 1),
 		dressed("Hunter", "outfit_hunter_frostpeak", "longbow", 3),
 		dressed("Cleric", "outfit_cleric_dawnguard", "scepter", 4),
 		dressed("Warrior", "outfit_b_zelazna_pani", "sword1h", 5),
 		dressed("Mage", "outfit_mage_ashen", "wand", 6),
 	}
-	local places: { Point } = { { 0, 4.5 }, { -3.6, 1 }, { 3.6, 1 }, { -6.4, -3.5 }, { 6.4, -3.5 }, { 0, -3.5 } }
+	local places: { Point } = { { 0, 4.5 }, { -3, 1.2 }, { 3, 1.2 }, { -4.7, -3 }, { 4.7, -3 }, { 0, -3 } }
 	local out = {}
 	for i, kit in kits do
 		local at = { DANCE[1] + places[i][1], DANCE[2] + places[i][2] }
@@ -689,7 +702,7 @@ local AURAS = {
 	"aura_frost",
 	"aura_vip_hearth",
 }
-local AURA_EACH = 1.5
+local AURA_EACH = 2.25 -- six beats at 160 BPM
 -- Without the weapon's own fire, which outshone the auras.
 local function plain(kit: Kit): Kit
 	kit.fx = nil
@@ -763,11 +776,11 @@ local list: { Scene } = {
 				camera = {
 					focus = "party",
 					orbit = {
-						angle = { 14, -8 },
-						radius = { 17, 13 },
-						height = { 0.5, 1.5 },
-						lookUp = 11,
-						lookAhead = 12,
+						angle = { -10, 6 },
+						radius = { 30, 25 },
+						height = { 0.8, 2 },
+						lookUp = 13,
+						lookAhead = 14,
 					},
 				},
 			},
@@ -932,7 +945,7 @@ local list: { Scene } = {
 				},
 			},
 			{
-				seconds = 6.5,
+				seconds = 4.6,
 				ease = "linear",
 				fov = { 60 },
 				camera = {
@@ -974,12 +987,12 @@ local list: { Scene } = {
 				},
 			},
 			{
-				seconds = 6.5,
+				seconds = 3.8,
 				ease = "linear",
 				fov = { 60 },
 				camera = {
 					orbit = {
-						angle = { 138, 122 },
+						angle = { -138, -122 },
 						radius = { 11, 9.5 },
 						height = { 1.5, 2.5 },
 						lookUp = 1,
@@ -1058,7 +1071,7 @@ local list: { Scene } = {
 				},
 			},
 			{
-				seconds = 6.5,
+				seconds = 3.4,
 				ease = "linear",
 				fov = { 60 },
 				camera = {

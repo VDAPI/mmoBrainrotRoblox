@@ -133,6 +133,26 @@ T.describe("FilmScenes", function()
 		end
 	end)
 
+	T.it("ends a boss scene with its heroes abreast, nobody hidden behind another", function()
+		for _, scene in FilmScenes.list do
+			for i, take in scene.takes do
+				if take.win then
+					T.expect(scene.boss ~= nil and i == #scene.takes).toBe(true)
+					T.expect(#scene.heroes).toBe(#FilmScenes.WIN)
+				end
+			end
+		end
+		for _, radius in { 3, 8, 16 } do
+			for i, spot in FilmScenes.WIN do
+				local x, z = FilmStage.abreast(spot, radius, 0, 1)
+				T.expect(math.abs(x) - math.abs(spot[1]) < 0.01 and math.abs(z - radius - spot[2]) < 0.01).toBe(true)
+				for k = 1, i - 1 do
+					T.expect(math.abs(spot[1] - FilmScenes.WIN[k][1]) >= 1.7).toBe(true)
+				end
+			end
+		end
+	end)
+
 	T.it("gives every camera scene takes with a camera and every played scene none", function()
 		for _, scene in FilmScenes.list do
 			if scene.hud then

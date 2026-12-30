@@ -40,6 +40,7 @@ local CHASE_FROM = 6 -- studs a boss may leave a figure's place before it follow
 local CHASE_SPEED = 17
 local BODY_SHARE = 0.3 -- of a boss's height: how far its body reaches from its middle
 local FEET_RATE = 14 -- per second: how fast the feet follow the ground (no steps in the picture)
+local KEY_COLOR = Color3.fromRGB(255, 232, 205) -- of the light over a hero in a dark land
 local TURN_RATE = 9 -- and the body its new way
 
 type Clips = { idle: AnimationTrack?, walk: AnimationTrack?, run: AnimationTrack? }
@@ -57,6 +58,7 @@ type Runtime = {
 	spot: Vector3?, -- a boss scene: where it stands
 	stepping: boolean, -- and whether it runs after the boss to its place
 	shown: boolean,
+	burst: boolean, -- its aura is due to come up at once
 	turns: boolean,
 }
 
@@ -74,6 +76,8 @@ export type Stage = typeof(setmetatable(
 		params: RaycastParams,
 		ownerFeet: number,
 		bossRadius: number,
+		win: boolean, -- a `win` take, from the action's second `began`
+		began: number,
 		bossWay: Vector3, -- from the boss to the owner's character as the take began
 	},
 	Stage
@@ -154,6 +158,8 @@ function Stage.new(scene: FilmScenes.Scene, deps: Deps): Stage
 		params = params,
 		ownerFeet = 0,
 		bossRadius = 3,
+		win = false,
+		began = 0,
 		bossWay = Vector3.zAxis,
 	}, Stage)
 end
@@ -206,6 +212,18 @@ function Stage.Load(self: Stage, alive: () -> boolean)
 					clips.idle:Play(0)
 					clips.idle.TimePosition = i * 0.37 % math.max(clips.idle.Length, 0.1) -- nobody breathes in step
 				end
+				if self.scene.key and figure.hero then
+					local at = Instance.new("Attachment")
+					at.Name = "FilmKey"
+					at.Position = Vector3.new(0, 6, 0)
+					local light = Instance.new("PointLight")
+					light.Color = KEY_COLOR
+					light.Range = 26
+					light.Brightness = 1.6
+					light.Shadows = false
+					light.Parent = at
+					at.Parent = root
+				end
 				local pet: Model? = nil
 				if figure.kit.pet and pets then
 					pet = CosmeticLook.buildPet(figure.kit.pet)
@@ -233,6 +251,7 @@ function Stage.Load(self: Stage, alive: () -> boolean)
 					spot = nil,
 					stepping = false,
 					shown = false,
+					burst = false,
 					turns = StageLogic.turns(self.scene, figure),
 				}
 			else
@@ -275,12 +294,18 @@ local function roundBoss(self: Stage, one: Runtime, centre: Vector3): Vector3?
 		return nil
 	end
 	local x, z = StageLogic.round(polar, self.bossRadius, self.bossWay.X, self.bossWay.Z)
+	local abreast = if self.win and one.figure.hero then FilmScenes.WIN[table.find(self.figures, one) or 0] else nil
+	if abreast then
+		x, z = StageLogic.abreast(abreast, self.bossRadius, self.bossWay.X, self.bossWay.Z)
+	end
 	return Vector3.new(centre.X + x, self.ownerFeet, centre.Z + z)
 end
 
 -- Before a take: the action goes to second `time`; a boss scene puts everyone round the boss as it stands now.
 -- `owner` = the feet of the owner's character (hidden there).
-function Stage.Place(self: Stage, time: number, owner: Vector3, boss: Model?)
+function Stage.Place(self: Stage, time: number, owner: Vector3, boss: Model?, win: boolean?)
+	self.win = win == true
+	self.began = time
 	self.time = time
 	self.boss = boss
 	self.ownerFeet = owner.Y
@@ -360,12 +385,22 @@ local function cast(self: Stage, one: Runtime, c: FilmScenes.Cast)
 	self.deps.VfxController.Preview(one.model, c.skill, target, ally)
 end
 
+-- An aura switched on far away has emitted nothing yet, and its great sign comes once in four seconds: all of it at once.
+local function burst(model: Model)
+	for _, item in model:GetDescendants() do
+		if item:IsA("ParticleEmitter") and item.Name == CosmeticLook.AURA_NAME then
+			local life = (item.Lifetime.Min + item.Lifetime.Max) / 2
+			item:Emit(math.clamp(math.floor(item.Rate * life * 0.6), 1, 30))
+		end
+	end
+end
+
 -- The next frame: the action runs `dt` further (or jumps to `time`), everyone moves, casts and emotes come due.
 function Stage.Step(self: Stage, dt: number, time: number?)
 	local before = self.time
 	local now = time or before + dt
 	self.time = now
-	for _, one in self.figures do
+	for i, one in self.figures do
 		local figure = one.figure
 		local shown = StageLogic.visible(figure, now)
 		if not shown then
@@ -382,7 +417,7 @@ function Stage.Step(self: Stage, dt: number, time: number?)
 		if one.spot then
 			local boss = self.boss
 			local centre = if boss and boss.Parent then boss:GetPivot().Position else nil
-			local goal = if centre then roundBoss(self, one, centre) else nil
+			local goal = if centre and not self.win then roundBoss(self, one, centre) else nil
 			local left = if goal then flat(goal - one.spot) else Vector3.zero
 			-- the boss walked away: the figure runs after it to its place, then stands and strikes again
 			if left.Magnitude > CHASE_FROM then
@@ -391,7 +426,7 @@ function Stage.Step(self: Stage, dt: number, time: number?)
 				one.stepping = false
 			end
 			speed = 0
-			local to = if centre then flat(centre - one.spot) else Vector3.zero
+			local to = if self.win then -self.bossWay elseif centre then flat(centre - one.spot) else Vector3.zero
 			if one.stepping and dt > 0 then
 				speed = CHASE_SPEED
 				one.spot += left.Unit * math.min(left.Magnitude, CHASE_SPEED * dt)
@@ -424,6 +459,7 @@ function Stage.Step(self: Stage, dt: number, time: number?)
 			way = if mixed.Magnitude > 0.05 then mixed.Unit else way
 		end
 		one.yaw = way
+		local first = not one.shown
 		one.shown = true
 		local at = Vector3.new(x, feet :: number + one.half, z)
 		one.root.CFrame = CFrame.lookAt(at, at + way)
@@ -433,7 +469,18 @@ function Stage.Step(self: Stage, dt: number, time: number?)
 		local running = walking and speed >= (Locomotion.blend.walkUntil + Locomotion.blend.runFrom) / 2
 		play(one.clips.walk, if walking and not running then speed / Locomotion.stride.walk else nil)
 		play(one.clips.run, if running then speed / Locomotion.stride.run else nil)
-		if not time then
+		if one.burst then
+			one.burst = false
+			burst(one.model)
+		elseif first and figure.kit.aura then
+			one.burst = true -- on the next frame: what it emits starts where it stands now
+		end
+		if not time and self.win then
+			local at = StageLogic.cheers(self.began, i)
+			if figure.hero and at > before and at <= now then
+				self.deps.AnimationController.Emote(one.model, "cheer")
+			end
+		elseif not time then
 			for _, c in StageLogic.due(figure, before, now) do
 				cast(self, one, c)
 			end

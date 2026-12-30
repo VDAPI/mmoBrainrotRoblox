@@ -38,6 +38,7 @@ local Net = require(Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
 local HudCover = require(script.Parent.Parent.UI.HudCover)
 local CameraShake = require(script.Parent.Parent.Vfx.CameraShake)
+local Pool = require(script.Parent.Parent.Vfx.Pool)
 local Stage = require(script.Parent.Parent.Film.Stage)
 local Text = require(script.Parent.Parent.UI.Text)
 
@@ -588,6 +589,7 @@ local selfOff: { [Instance]: boolean } = {}
 
 -- 2026-12-30: and so is everyone who does not belong to the scene: other players with their pets, the hunting ground's own
 -- monsters (a boss stays: the scene is about it).
+local bossGone: Model? = nil -- the fallen boss of a `win` take, and with it its warnings on the ground
 local hiddenModels: { [Instance]: boolean } = {}
 local STRANGERS = 260 -- studs from the camera
 
@@ -640,6 +642,9 @@ local function hideSelf()
 			end
 		end
 		strangers(own)
+		if bossGone then
+			table.insert(own, bossGone)
+		end
 		for _, model in own do
 			hiddenModels[model] = true
 			for _, item in model:GetDescendants() do
@@ -670,6 +675,14 @@ local function hideSelf()
 		for _, part in parts do
 			part.LocalTransparencyModifier = 1
 		end
+		local warnings: { Instance } = if bossGone then Pool.folder():GetChildren() else {}
+		for _, item in warnings do
+			local gui = item:FindFirstChildOfClass("SurfaceGui")
+			if gui and gui.Enabled then
+				selfOff[gui] = true
+				gui.Enabled = false
+			end
+		end
 	end)
 end
 
@@ -678,6 +691,7 @@ local function showSelf()
 		return
 	end
 	selfHidden = false
+	bossGone = nil
 	RunService:UnbindFromRenderStep(SELF_STEP)
 	for item in selfOff do
 		if item.Parent then
@@ -726,7 +740,8 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 	local boss = if scene.boss then nearestBoss(ownFeet()) else nil
 	local from = take.from or 0
 	local owner = ownFeet()
-	set:Place(from, owner, boss)
+	bossGone = if take.win then boss else nil
+	set:Place(from, owner, boss, take.win)
 	local shot = take.camera
 	local orbit = shot.orbit
 	local bossFocus = shot.focus == "boss" and boss ~= nil

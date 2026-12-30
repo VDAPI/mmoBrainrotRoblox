@@ -98,6 +98,17 @@ function FilmStage.round(polar: { number }, radius: number, fx: number, fz: numb
 	return (fx * math.cos(a) - fz * math.sin(a)) * r, (fx * math.sin(a) + fz * math.cos(a)) * r
 end
 
+-- The same for a hero of a `win` take (Data/FilmScenes.WIN): `spot` = studs to the side, studs off the body.
+function FilmStage.abreast(spot: { number }, radius: number, fx: number, fz: number): (number, number)
+	local r = radius + spot[2]
+	return fx * r - fz * spot[1], fz * r + fx * spot[1]
+end
+
+-- The second hero `i` cheers at in a `win` take that began at `from`: one after another.
+function FilmStage.cheers(from: number, i: number): number
+	return from + 0.7 + (i - 1) * 0.25
+end
+
 -- The crowd ---------------------------------------------------------------------------------------------------------
 
 -- Deals `list` out in a shuffled order and starts over only when all of it went.

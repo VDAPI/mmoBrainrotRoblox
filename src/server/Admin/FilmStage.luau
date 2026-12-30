@@ -273,7 +273,8 @@ end
 
 -- A played boss scene (2026-12-30: the owner's character died behind the slate): blows count and the bar moves, but
 -- none takes more than BLOW of the life and the last KEEP stays.
-local BLOW, KEEP = 0.15, 0.2
+-- (over Config.LowHp: under it the whole picture glows red)
+local BLOW, KEEP = 0.1, 0.5
 local guarded = false
 local function guard()
 	if guarded then
