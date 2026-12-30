@@ -38,6 +38,7 @@ local RAY_UP = 7 -- studs over the feet the ground ray starts from (a stair, a k
 local RAY_LENGTH = 40
 local CHASE_FROM = 6 -- studs a boss may leave a figure's place before it follows
 local CHASE_SPEED = 17
+local BODY_SHARE = 0.3 -- of a boss's height: how far its body reaches from its middle
 local FEET_RATE = 14 -- per second: how fast the feet follow the ground (no steps in the picture)
 local TURN_RATE = 9 -- and the body its new way
 
@@ -298,7 +299,10 @@ function Stage.Place(self: Stage, time: number, owner: Vector3, boss: Model?)
 	self.params.FilterDescendantsInstances = ignore
 	local centre: Vector3? = if boss then boss:GetPivot().Position else nil
 	local bossRoot = if boss then boss:FindFirstChild("HumanoidRootPart") :: BasePart? else nil
-	self.bossRadius = if bossRoot then math.max(bossRoot.Size.X, bossRoot.Size.Z) / 2 else 3
+	-- its hitbox is slimmer than its body: a hero at the hitbox's edge stood under the dragon
+	self.bossRadius = if boss and bossRoot
+		then math.max(bossRoot.Size.X / 2, bossRoot.Size.Z / 2, boss:GetExtentsSize().Y * BODY_SHARE)
+		else 3
 	local way = if centre then flat(owner - centre) else Vector3.zAxis
 	self.bossWay = if way.Magnitude > 0.5 then way.Unit else Vector3.zAxis
 	for _, one in self.figures do
@@ -451,6 +455,19 @@ function Stage.Focus(self: Stage): (Vector3?, Vector3)
 		end
 	end
 	return nil, -Vector3.zAxis
+end
+
+-- The middle of the heroes in the picture and their way to the boss (a boss scene's "party" cameras).
+function Stage.Party(self: Stage): (Vector3?, Vector3)
+	local sum, n = Vector3.zero, 0
+	for i = 1, #self.scene.heroes do
+		local one = self.figures[i]
+		if one and one.shown then
+			sum += one.root.Position
+			n += 1
+		end
+	end
+	return if n > 0 then sum / n else nil, -self.bossWay
 end
 
 function Stage.Destroy(self: Stage)

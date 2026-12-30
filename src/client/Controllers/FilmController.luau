@@ -36,6 +36,7 @@ local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
 local State = require(script.Parent.Parent.UI.State)
+local HudCover = require(script.Parent.Parent.UI.HudCover)
 local CameraShake = require(script.Parent.Parent.Vfx.CameraShake)
 local Stage = require(script.Parent.Parent.Film.Stage)
 local Text = require(script.Parent.Parent.UI.Text)
@@ -699,6 +700,7 @@ local function showSelf()
 end
 
 local function dropStage()
+	HudCover.Film:set(false)
 	showSelf()
 	if stage then
 		stage:Destroy()
@@ -757,6 +759,9 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 			pos, look = FilmPath.sample(posKeys, u), FilmPath.sample(lookKeys, u)
 		else
 			local at: Vector3?, way = set:Focus()
+			if shot.focus == "party" then
+				at, way = set:Party()
+			end
 			if bossFocus then
 				at = if (boss :: Model).Parent then (boss :: Model):GetPivot().Position else nil
 				way = if bossDir then toVector(bossDir) else way
@@ -767,7 +772,7 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 			local target = if at then vecOf(at) else smooth :: Vec
 			local s = smooth or target
 			local ky = 1 - math.exp(-dt * LOOK_RATE)
-			local k = if bossFocus then 1 - math.exp(-dt * ORBIT_RATE) else 1
+			local k = if bossFocus or shot.focus == "party" then 1 - math.exp(-dt * ORBIT_RATE) else 1
 			s = {
 				x = s.x + (target.x - s.x) * k,
 				y = s.y + (target.y - s.y) * ky,
@@ -789,7 +794,9 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 		end
 		local fov = FilmPath.blend(take.fov, u, FilmShots.DEFAULT_FOV)
 		local size = camera.ViewportSize
-		camera.FieldOfView = if size.X > size.Y and not bossFocus then FilmPath.lens(fov, FilmScenes.WIDE_LENS) else fov
+		camera.FieldOfView = if size.X > size.Y and not scene.boss
+			then FilmPath.lens(fov, FilmScenes.WIDE_LENS)
+			else fov
 		return CFrame.lookAt(toVector(pos), toVector(look))
 	end
 
@@ -868,6 +875,7 @@ local function playHud(run: Run, scene: FilmScenes.Scene, set: Stage.Stage)
 	if scene.zoom then
 		CameraController.SetZoom(scene.zoom)
 	end
+	HudCover.Film:set(true) -- no reward cards and no DEV button in the picture
 	removeOverlay()
 	local length = FilmScenes.length(scene)
 	local strolling = scene.crowd ~= nil and scene.crowd.plan == "stroll" -- walkers just walk on

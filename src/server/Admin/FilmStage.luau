@@ -267,7 +267,29 @@ local function showLoot(player: Player, session: Session)
 		expiresIn = Config.LootLifetime,
 		reservedIn = 0,
 		chest = false,
+		film = true,
 	})
+end
+
+-- A played boss scene (2026-12-30: the owner's character died behind the slate): blows count and the bar moves, but
+-- none takes more than BLOW of the life and the last KEEP stays.
+local BLOW, KEEP = 0.15, 0.2
+local guarded = false
+local function guard()
+	if guarded then
+		return
+	end
+	guarded = true
+	local ResourceService = Context.services.ResourceService
+	ResourceService.SetDamageFilter(function(player: Player, amount: number): number
+		local session = sessions[player]
+		if not session or session.scene.hud ~= true then
+			return amount
+		end
+		local hp = ResourceService.Get(player)
+		local most = ResourceService.Max(player, "hp")
+		return math.clamp(hp - most * KEEP, 0, math.min(amount, most * BLOW))
+	end, ResourceService.FilterPriority.arena + 1)
 end
 
 -- Steps of a scene ------------------------------------------------------------------------------------------------------
@@ -381,6 +403,7 @@ function FilmStage.Set(player: Player, key: string?): (boolean, string?)
 	local services = Context.services
 	buildCast(scene)
 	session.run += 1
+	guard()
 	clearPacks(session)
 	local bossScene = scene.boss
 	services.ResourceService.SetGod(player, session.saved.god or scene.hud ~= true)

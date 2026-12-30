@@ -90,7 +90,8 @@ export type Pack = {
 }
 
 export type Camera = {
-	focus: ("hero" | "boss")?, -- what an orbit / follow is about (default hero = the first figure)
+	focus: ("hero" | "boss" | "party")?, -- what an orbit / follow is about (default hero = the first figure;
+	-- party = the middle of the heroes of a boss scene, facing the boss: angle 0 is behind them)
 	orbit: FilmPath.Orbit?,
 	follow: FilmPath.Follow?,
 	pos: { FilmPath.Vec }?, -- map-local x, z; y over the ground
@@ -161,8 +162,7 @@ FilmScenes.HEROES = {
 		name = "Lyra",
 		outfit = "outfit_mage_ashen",
 		weapon = "staff",
-		offhand = "orb",
-		fx = "weapon_flame",
+		offhand = "orb", -- no weapon effect: at a staff's head it burns before the face (trial 2026-12-30)
 		face = 2,
 	},
 	Hunter = {
@@ -180,7 +180,6 @@ FilmScenes.HEROES = {
 		outfit = "outfit_cleric_dawnguard",
 		weapon = "scepter",
 		offhand = "relic",
-		fx = "weapon_holy",
 		face = 4,
 	},
 } :: { [string]: Kit }
@@ -192,7 +191,7 @@ local LOOKS: { { string } } = {
 	{ "stern", "4", "warrior", "auburn", "3", "short", "green", "strong" }, -- Kael
 	{ "k_vera", "1", "k_waves", "copper", "k2", "none", "blue", "medium" }, -- Lyra
 	{ "k_runa", "5", "k_sidebraid", "black", "k3", "none", "ice", "medium" }, -- Ryn
-	{ "weary", "3", "slicked", "white", "5", "full", "grey", "medium" }, -- Elden
+	{ "weary", "3", "slicked", "chestnut", "5", "full", "grey", "medium" }, -- Elden (white hair burns out in holy light)
 	{ "k_sana", "3", "k_highpony", "black", "k1", "none", "amber", "medium" }, -- Warrior
 	{ "sharp", "2", "mane", "dark", "4", "goatee", "blue", "medium" }, -- Mage
 	{ "calm", "7", "braid", "black", "4", "goatee", "hazel", "medium" }, -- Hunter
@@ -435,12 +434,13 @@ local function with(kit: Kit, over: { [string]: any }): Kit
 	return out
 end
 
--- The four heroes round a boss: the warrior in its face, the mage and the hunter off to the sides, the cleric behind.
+-- The four heroes before a boss, close enough together for one upright picture (trial 2026-12-30: far apart they were
+-- specks): the warrior in its face, the mage and the hunter at his shoulders, the cleric behind.
 local function party(): { Figure }
 	return {
 		figure(HEROES.Warrior, {}, {
 			hero = true,
-			polar = { 0, 3 },
+			polar = { 4, 6 },
 			casts = {
 				{ at = 0.6, skill = "brutalStrike", boss = true },
 				{ at = 2.6, skill = "cleave", boss = true },
@@ -451,17 +451,17 @@ local function party(): { Figure }
 		}),
 		figure(HEROES.Mage, {}, {
 			hero = true,
-			polar = { 52, 24 },
+			polar = { 9, 11 },
 			casts = {
 				{ at = 0.9, skill = "fireball", boss = true },
 				{ at = 3.1, skill = "meteor", boss = true },
 				{ at = 6.0, skill = "fireball", boss = true },
-				{ at = 8.4, skill = "meteorStorm", boss = true },
+				{ at = 8.4, skill = "meteor", boss = true },
 			},
 		}),
 		figure(HEROES.Hunter, {}, {
 			hero = true,
-			polar = { -48, 22 },
+			polar = { -9, 12 },
 			casts = {
 				{ at = 0.3, skill = "volley", boss = true },
 				{ at = 2.2, skill = "stormArrow", boss = true },
@@ -471,7 +471,7 @@ local function party(): { Figure }
 		}),
 		figure(HEROES.Cleric, {}, {
 			hero = true,
-			polar = { 16, 26 },
+			polar = { -3, 15.5 },
 			casts = {
 				{ at = 1.6, skill = "heal", ally = 1 } :: Cast,
 				{ at = 4.2, skill = "hammerOfHeaven", boss = true },
@@ -482,8 +482,39 @@ local function party(): { Figure }
 	}
 end
 
-local CASTER = 15 -- studs to its pack: a hero that casts from afar
-local OUT_OF_SIGHT = 60 -- studs behind such a hero the owner's character waits
+-- (The angles and distances keep all four inside a 9:16 picture for bosses 4-8 studs wide, none hidden by another.)
+-- Behind the heroes, the boss over them; and before them, their faces while they strike (camera at the boss's shoulder).
+local function partyTakes(lookUp: number, back: number): { Take }
+	return {
+		{
+			seconds = 9,
+			ease = "linear",
+			fov = { 70, 66 },
+			camera = {
+				focus = "party",
+				orbit = {
+					angle = { -6, 6 },
+					radius = { back, back - 1 },
+					height = { 3, 5 },
+					lookUp = lookUp,
+					lookAhead = 10,
+				},
+			},
+		},
+		{
+			seconds = 8,
+			from = 3,
+			ease = "linear",
+			fov = { 64 },
+			camera = {
+				focus = "party",
+				orbit = { angle = { 154, 146 }, radius = { 13, 13 }, height = { 2, 3.5 }, lookUp = 0.8, lookAhead = 0 },
+			},
+		},
+	}
+end
+
+local OUT_OF_SIGHT = 60 -- studs behind the hero of a class scene the owner's character waits
 
 -- One hero and one pack in front of it: the class scenes. `z` studs from the hero to the pack along `dir` (unit).
 local function duel(
@@ -504,9 +535,9 @@ local function duel(
 	for i, c in casts do
 		table.insert(list, { at = c[1], skill = c[2], pack = 1, kill = if i == #casts then true else nil })
 	end
-	-- monsters run up to the owner's (hidden) character: a fighter's pack closes in on it, a caster's stays under the
-	-- spells instead of standing before the hero (2026-12-25)
-	local back = if reach >= CASTER then OUT_OF_SIGHT else 0
+	-- monsters run up to the owner's (hidden) character: it waits far behind, so the pack stays under the blows instead of
+	-- standing before the hero (2026-12-25; since the trial of 2026-12-30 the fighter's too)
+	local back = OUT_OF_SIGHT
 	return {
 		n = n,
 		id = id,
@@ -559,6 +590,9 @@ local FIT: Point = { 178, 108 }
 local function dressed(class: string, outfit: string, weapon: string, face: number): Kit
 	local kit = with(HEROES[class], { outfit = outfit, weapon = weapon, face = face })
 	kit.offhand = nil
+	if class ~= "Warrior" then
+		kit.fx = nil -- the outfit is the picture, not the weapon's light
+	end
 	return kit
 end
 
@@ -614,7 +648,7 @@ local MARKET_SPOTS: { Point } = {
 }
 
 -- The market's lanes and corners without its east side, where the friends of scene 16 dance.
-local DANCE: Point = { 178, 106 }
+local DANCE: Point = { 178, 94 } -- open paving; at z 110-130 carts and a house corner stood before the lens
 local DANCE_LANES: { Lane } = { MARKET_LANES[1], MARKET_LANES[2], MARKET_LANES[3], MARKET_LANES[7] }
 local DANCE_SPOTS: { Point } = { MARKET_SPOTS[1], MARKET_SPOTS[2], MARKET_SPOTS[4], MARKET_SPOTS[6] }
 
@@ -628,7 +662,7 @@ local function dancers(): { Figure }
 		dressed("Warrior", "outfit_b_zelazna_pani", "sword1h", 5),
 		dressed("Mage", "outfit_mage_ashen", "wand", 6),
 	}
-	local places: { Point } = { { 0, 5 }, { -5.5, 2 }, { 5.5, 2 }, { -10, -2.5 }, { 10, -2.5 }, { 0, -2.5 } }
+	local places: { Point } = { { 0, 4.5 }, { -3.6, 1 }, { 3.6, 1 }, { -6.4, -3.5 }, { 6.4, -3.5 }, { 0, -3.5 } }
 	local out = {}
 	for i, kit in kits do
 		local at = { DANCE[1] + places[i][1], DANCE[2] + places[i][2] }
@@ -656,12 +690,17 @@ local AURAS = {
 	"aura_vip_hearth",
 }
 local AURA_EACH = 1.5
+-- Without the weapon's own fire, which outshone the auras.
+local function plain(kit: Kit): Kit
+	kit.fx = nil
+	return kit
+end
 local function auras(): { Figure }
 	local out = {}
 	for i, id in AURAS do
 		table.insert(
 			out,
-			figure(with(HEROES.Warrior, { aura = id }), { FIT }, {
+			figure(plain(with(HEROES.Warrior, { aura = id })), { FIT }, {
 				hero = true,
 				face = { FIT[1], FIT[2] + 20 },
 				window = { (i - 1) * AURA_EACH, if i == #AURAS then 99 else i * AURA_EACH },
@@ -671,33 +710,20 @@ local function auras(): { Figure }
 	return out
 end
 
--- 18-20: the four heroes at each of the other three region bosses.
+-- 18-20: the four heroes at each of the other three region bosses: its face, the party before it, their faces.
 local function lairs(n: number, boss: string): Scene
-	return {
-		n = n,
-		id = boss,
-		boss = boss,
-		heroes = party(),
-		takes = {
-			{
-				seconds = 5,
-				fov = { 76, 68 },
-				camera = {
-					focus = "boss",
-					orbit = { angle = { 170, 188 }, radius = { 17, 12 }, height = { 1.2, 1.6 }, lookUp = 4.5 },
-				},
-			},
-			{
-				seconds = 9,
-				ease = "linear",
-				fov = { 68 },
-				camera = {
-					focus = "boss",
-					orbit = { angle = { 135, 220 }, radius = { 21, 18 }, height = { 5, 4 }, lookUp = 2.5 },
-				},
-			},
+	local takes = partyTakes(5, 15)
+	local face: Take = {
+		seconds = 5,
+		fov = { 70, 60 },
+		camera = {
+			focus = "boss",
+			orbit = { angle = { 166, 184 }, radius = { 12, 8.5 }, height = { 1.5, 3 }, lookUp = 4 },
 		},
 	}
+	table.insert(takes, 1, face)
+
+	return { n = n, id = boss, boss = boss, heroes = party(), takes = takes }
 end
 
 local list: { Scene } = {
@@ -708,33 +734,17 @@ local list: { Scene } = {
 		boss = "vaelgrath",
 		heroes = party(),
 		takes = {
-			-- its face over the party, the camera on the ground among them
+			-- its face fills the picture
 			{
 				seconds = 5,
-				fov = { 74, 66 },
+				fov = { 72, 58 },
 				camera = {
 					focus = "boss",
-					orbit = { angle = { 172, 186 }, radius = { 17, 13 }, height = { 1.2, 2 }, lookUp = 6 },
+					orbit = { angle = { 168, 186 }, radius = { 13, 9 }, height = { 1.2, 2.5 }, lookUp = 4.5 },
 				},
 			},
-			{
-				seconds = 10,
-				ease = "linear",
-				fov = { 66 },
-				camera = {
-					focus = "boss",
-					orbit = { angle = { 140, 218 }, radius = { 19, 17 }, height = { 4, 3.5 }, lookUp = 3 },
-				},
-			},
-			{
-				seconds = 8,
-				from = 3,
-				fov = { 62 },
-				camera = {
-					focus = "boss",
-					orbit = { angle = { 205, 165 }, radius = { 15, 21 }, height = { 8, 5 }, lookUp = 1.5 },
-				},
-			},
+			partyTakes(5, 15)[1],
+			partyTakes(5, 15)[2],
 		},
 	},
 	-- 2: a raid on the giant of the peaks.
@@ -746,12 +756,19 @@ local list: { Scene } = {
 		heroes = party(),
 		crowd = { plan = "ring", count = 11, seed = 21, pets = 0.2 },
 		takes = {
+			-- the giant over the raid, from the ground behind the heroes
 			{
 				seconds = 6,
-				fov = { 78, 70 },
+				fov = { 78, 72 },
 				camera = {
-					focus = "boss",
-					orbit = { angle = { 188, 170 }, radius = { 16, 12 }, height = { 0.6, 1 }, lookUp = 5.5 },
+					focus = "party",
+					orbit = {
+						angle = { 14, -8 },
+						radius = { 17, 13 },
+						height = { 0.5, 1.5 },
+						lookUp = 11,
+						lookAhead = 12,
+					},
 				},
 			},
 			{
@@ -760,18 +777,10 @@ local list: { Scene } = {
 				fov = { 68 },
 				camera = {
 					focus = "boss",
-					orbit = { angle = { 120, 235 }, radius = { 25, 22 }, height = { 6, 9 }, lookUp = 2.5 },
+					orbit = { angle = { 150, 215 }, radius = { 17, 15 }, height = { 4, 6 }, lookUp = 0.5 },
 				},
 			},
-			{
-				seconds = 8,
-				from = 2,
-				fov = { 64, 70 },
-				camera = {
-					focus = "boss",
-					orbit = { angle = { 180, 195 }, radius = { 15, 22 }, height = { 3, 9 }, lookUp = 1.5 },
-				},
-			},
+			partyTakes(8, 15)[2],
 		},
 	},
 	-- 3: the Market at golden hour, full of players.
@@ -820,12 +829,12 @@ local list: { Scene } = {
 					look = { v(196, 6, 56), v(196, 8, 56), v(196, 11, 56) },
 				},
 			},
-			-- beside the rider
+			-- before the rider, on the way the ride goes itself (beside it the plane trees passed the lens)
 			{
 				seconds = 7,
 				fov = { 66 },
 				camera = {
-					follow = { side = { 12, 9 }, up = { 1, 2.5 }, ahead = { 12, 5 }, lookUp = 1.5, lookAhead = 0 },
+					follow = { side = { 4, 2 }, up = { 1.5, 2 }, ahead = { 17, 11 }, lookUp = 1, lookAhead = 0 },
 				},
 			},
 			-- up and away over the whole square
@@ -834,7 +843,7 @@ local list: { Scene } = {
 				from = 2,
 				fov = { 64, 72 },
 				camera = {
-					pos = { v(200, 6, 96), v(204, 22, 118), v(212, 46, 150) },
+					pos = { v(198, 11, 90), v(203, 25, 116), v(212, 46, 150) },
 					look = { v(196, 8, 56), v(196, 8, 54), v(194, 6, 50) },
 				},
 			},
@@ -904,28 +913,37 @@ local list: { Scene } = {
 		17.4,
 		{ 404, 366 },
 		{ 0, 1 },
-		5,
+		11,
 		{ monster = "desertScorpion", level = 63, count = 6 },
-		{ { 0.5, "cleave" }, { 2.1, "bladeWhirl" }, { 4.1, "titansWrath" } },
+		{ { 0.9, "cleave" }, { 2.5, "bladeWhirl" }, { 4.4, "titansWrath" } },
 		{
 			{
-				seconds = 6,
+				seconds = 6.5,
 				ease = "linear",
-				fov = { 72, 66 },
+				fov = { 70, 66 },
 				camera = {
 					orbit = {
-						angle = { -34, 22 },
-						radius = { 15, 12 },
-						height = { 3.5, 3 },
-						lookUp = 3.5,
-						lookAhead = 7,
+						angle = { -34, 20 },
+						radius = { 14, 12 },
+						height = { 5, 6 },
+						lookUp = 3,
+						lookAhead = 9,
 					},
 				},
 			},
 			{
-				seconds = 6,
-				fov = { 66 },
-				camera = { orbit = { angle = { 215, 160 }, radius = { 17, 14 }, height = { 7, 6 }, lookUp = 0.5 } },
+				seconds = 6.5,
+				ease = "linear",
+				fov = { 60 },
+				camera = {
+					orbit = {
+						angle = { 122, 102 },
+						radius = { 12, 10.5 },
+						height = { 1.5, 2.5 },
+						lookUp = 1,
+						lookAhead = 2,
+					},
+				},
 			},
 		}
 	),
@@ -939,28 +957,34 @@ local list: { Scene } = {
 		{ 0, 1 },
 		20,
 		{ monster = "iceWolf", level = 90, count = 7 },
-		{ { 0.4, "fireball" }, { 2.0, "meteor" }, { 4.3, "meteorStorm" } },
+		{ { 0.6, "fireball" }, { 2.2, "meteor" }, { 4.7, "meteor" } },
 		{
 			{
 				seconds = 7.5,
 				ease = "linear",
-				fov = { 72, 68 },
+				fov = { 70, 66 },
 				camera = {
 					orbit = {
 						angle = { 24, -14 },
-						radius = { 15, 12 },
+						radius = { 14, 12 },
 						height = { 3, 3.5 },
 						lookUp = 6,
 						lookAhead = 14,
 					},
 				},
 			},
-			-- the meteor comes down between the camera and the mage
 			{
-				seconds = 7.5,
-				fov = { 72, 66 },
+				seconds = 6.5,
+				ease = "linear",
+				fov = { 60 },
 				camera = {
-					orbit = { angle = { 208, 196 }, radius = { 37, 33 }, height = { 9, 8 }, lookUp = 3, lookAhead = 8 },
+					orbit = {
+						angle = { 138, 122 },
+						radius = { 11, 9.5 },
+						height = { 1.5, 2.5 },
+						lookUp = 1,
+						lookAhead = 1.5,
+					},
 				},
 			},
 		}
@@ -993,14 +1017,15 @@ local list: { Scene } = {
 			},
 			{
 				seconds = 6.5,
-				fov = { 70, 62 },
+				ease = "linear",
+				fov = { 60 },
 				camera = {
 					orbit = {
-						angle = { 158, 170 },
-						radius = { 33, 30 },
-						height = { 9, 8 },
-						lookUp = 1.5,
-						lookAhead = 8,
+						angle = { 138, 122 },
+						radius = { 11, 9.5 },
+						height = { 1.5, 2.5 },
+						lookUp = 1,
+						lookAhead = 1.5,
 					},
 				},
 			},
@@ -1011,35 +1036,36 @@ local list: { Scene } = {
 		"cleric",
 		"Cleric",
 		"duskwood", -- the witch's house in the dead willow
-		18.6,
+		14,
 		{ -83, 42 },
 		{ 0, 1 },
-		9,
+		11,
 		{ monster = "wolf", level = 50, count = 6 },
-		{ { 0.5, "holyStrike" }, { 2.0, "judgement" }, { 4.0, "hammerOfHeaven" } },
+		{ { 0.9, "holyStrike" }, { 2.4, "judgement" }, { 4.3, "hammerOfHeaven" } },
 		{
 			{
 				seconds = 6.5,
 				ease = "linear",
-				fov = { 72, 66 },
+				fov = { 70, 66 },
 				camera = {
 					orbit = {
 						angle = { 30, -18 },
-						radius = { 15, 13 },
-						height = { 3.5, 4 },
-						lookUp = 4.5,
-						lookAhead = 8,
+						radius = { 14, 12 },
+						height = { 5, 5.5 },
+						lookUp = 4,
+						lookAhead = 9,
 					},
 				},
 			},
 			{
 				seconds = 6.5,
-				fov = { 66 },
+				ease = "linear",
+				fov = { 60 },
 				camera = {
 					orbit = {
-						angle = { 135, 160 },
-						radius = { 18, 16 },
-						height = { 8, 7.5 },
+						angle = { 122, 102 },
+						radius = { 12, 10.5 },
+						height = { 1.5, 2.5 },
 						lookUp = 1,
 						lookAhead = 2,
 					},
@@ -1107,15 +1133,15 @@ local list: { Scene } = {
 				emotes = { { at = 4.4, id = "cheer" } },
 			}),
 		},
-		loot = { { -641, 62 } },
+		loot = { { -645.5, 58.5 } },
 		takes = {
 			-- from beside the drop at the hero walking up to it: its pillar of light stands next to the hero, not before it
 			{
 				seconds = 7,
 				fov = { 70, 60 },
 				camera = {
-					pos = { v(-624, 2.4, 78), v(-628, 2.8, 74) },
-					look = { v(-643, 5, 56), v(-642, 3.6, 57) },
+					pos = { v(-626, 2.6, 75), v(-632, 2.6, 68) },
+					look = { v(-644, 4.5, 56), v(-643.5, 3, 56.5) },
 				},
 			},
 			-- from behind, the springs' fires past the light
@@ -1212,9 +1238,9 @@ local list: { Scene } = {
 		n = 14,
 		id = "play-boss",
 		hud = true,
-		zoom = 34,
+		zoom = 30,
 		seconds = 120,
-		boss = "azgor",
+		boss = "grimrok", -- the first region boss: a young character's blows show on its bar
 		heroes = {},
 		crowd = { plan = "ring", count = 3, seed = 141, pets = 0 },
 		takes = {},
@@ -1267,17 +1293,17 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 62, 58 },
 				camera = {
-					pos = { v(178, 4.5, 137), v(178, 4, 132) },
-					look = { v(178, 4.2, 106), v(178, 3.8, 106) },
+					pos = { v(178, 4.5, 118), v(178, 4, 115) },
+					look = { v(178, 3.4, 94), v(178, 3.2, 94) },
 				},
 			},
 			{
 				seconds = 14,
 				ease = "linear",
-				fov = { 66 },
+				fov = { 64 },
 				camera = {
-					pos = { v(160, 2, 126), v(178, 2.5, 131), v(195, 2, 126) },
-					look = { v(177, 4.5, 107), v(178, 4.5, 106), v(179, 4.5, 107) },
+					pos = { v(169, 1.8, 109), v(178, 2.2, 112), v(187, 1.8, 109) },
+					look = { v(177.5, 3.8, 95), v(178, 3.8, 95), v(178.5, 3.8, 95) },
 				},
 			},
 		},

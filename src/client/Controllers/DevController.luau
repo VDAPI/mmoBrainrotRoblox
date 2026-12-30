@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DevWindow = require(script.Parent.Parent.UI.Screens.DevWindow)
 local Dev = require(script.Parent.Parent.UI.Screens.DevWindow.Dev)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local HudCover = require(script.Parent.Parent.UI.HudCover)
 local PhoneLayout = require(script.Parent.Parent.UI.PhoneLayout)
 local State = require(script.Parent.Parent.UI.State)
 local Theme = require(script.Parent.Parent.UI.Theme)
@@ -64,7 +65,7 @@ function DevController.Init(registry)
 		Size = UDim2.fromOffset(Theme.Size.MinTouch + 16, Theme.Size.MinTouch),
 		Visible = scope:Computed(function(use): boolean
 			-- not on the death screen (on a phone it covered the second choice)
-			return use(isAdmin) and use(phase) == "playing" and use(death) == nil
+			return use(isAdmin) and use(phase) == "playing" and use(death) == nil and not use(HudCover.Film)
 		end),
 		AutoButtonColor = true,
 		BackgroundColor3 = Theme.Iron.Rule,

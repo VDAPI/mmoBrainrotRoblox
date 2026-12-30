@@ -130,6 +130,13 @@ local function tailor(rng: Rng.Rng, list: { string }): (string) -> string
 	end
 end
 
+-- A weapon effect for three in ten; not at the head of a staff, where it hides the face (trial 2026-12-30). The dice fall
+-- the same for every class, so the rest of the crowd stays as it was.
+local function glow(rng: Rng.Rng, class: string): string?
+	local fx = if rng:chance(0.3) then rng:pick(FilmScenes.WEAPON_FX) else nil
+	return if class == "Warrior" or class == "Hunter" then fx else nil
+end
+
 local function kits(rng: Rng.Rng, count: number, pets: number, mounted: (number) -> boolean): { Kit }
 	local class = dealer(rng, FilmScenes.CLASSES)
 	local names = { m = dealer(rng, FilmScenes.NAMES.m), f = dealer(rng, FilmScenes.NAMES.f) }
@@ -163,7 +170,7 @@ local function kits(rng: Rng.Rng, count: number, pets: number, mounted: (number)
 			offhand = arm[2],
 			level = rng:pick(FilmScenes.LEVELS),
 			rarity = rng:pick(FilmScenes.RARITIES),
-			fx = if rng:chance(0.3) then rng:pick(FilmScenes.WEAPON_FX) else nil,
+			fx = glow(rng, id),
 			mount = if ride then ride[1] else nil,
 			skin = if ride then ride[2] else nil,
 			pet = if not ride and rng:chance(pets) then pet() else nil,

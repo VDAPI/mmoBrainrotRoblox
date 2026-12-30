@@ -203,9 +203,11 @@ end
 
 -- Pillar of light over a bag with a legendary (orange) or mythic (audit lochy-R01 P5: gold with a white core, violet
 -- sparks and a second spiralling ring of violet and white embers; wider, faster pulse) item.
-local function pillar(model: Model, at: Vector3, rarity: Rarities.RarityDef)
+-- `film` (2026-12-30, a drop of /film): thin and from over the item, so the picture shows the item too.
+local function pillar(model: Model, at: Vector3, rarity: Rarities.RarityDef, film: boolean)
 	local mythic = rarity.id >= Rarities.MYTHIC
-	local width = if mythic then 3 else 2.2
+	local width = if film then 0.9 elseif mythic then 3 else 2.2
+	local base = if film then 5 else 0
 	local colors = if mythic
 		then { MYTHIC_GOLD, MYTHIC_VIOLET }
 		else rarity.frame.gradient or { rarity.color, rarity.color }
@@ -223,7 +225,7 @@ local function pillar(model: Model, at: Vector3, rarity: Rarities.RarityDef)
 	beam.Shape = Enum.PartType.Cylinder
 	local height = if mythic then PILLAR_HEIGHT * 1.4 else PILLAR_HEIGHT
 	beam.Size = Vector3.new(height, width, width)
-	beam.CFrame = CFrame.new(at + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	beam.CFrame = CFrame.new(at + Vector3.new(0, base + height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
 	beam.Parent = model
 	TweenService:Create(
 		beam,
@@ -718,7 +720,7 @@ local function spawnBag(data: { [string]: any })
 	if not chest and (shine or data.legendary) then
 		local rarity =
 			Rarities.get(if shine then shine.rarity elseif data.mythic then Rarities.MYTHIC else Rarities.LEGENDARY)
-		pillar(model, ground.Position, rarity)
+		pillar(model, ground.Position, rarity, data.film == true)
 		if mine then
 			-- S111: ui.loot.legendary, the old placeholder while it has no sound (P5: a Mythic its own)
 			revealSound(rarity.id >= Rarities.MYTHIC)
@@ -837,7 +839,7 @@ local function openScene(view: BagView)
 	end
 	if best and revealable(best) then
 		local rarity = Rarities.get(best.rarity)
-		pillar(model, at, rarity)
+		pillar(model, at, rarity, false)
 		revealSound(rarity.id >= Rarities.MYTHIC)
 		flashScreen(rarity.id >= Rarities.MYTHIC)
 	else

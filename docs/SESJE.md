@@ -19156,3 +19156,4 @@ Odłożone: 90, postać w szarym płaszczu w scence końca rozdziału I jest z p
 ### Sceny do TikToków na aktualnej grze, 2026-12-30
 Zrobiono: sceny 4–12 przestawione, obsada kobiety i mężczyźni, ozdoby broni, aury w `Kit`, sceny 16–20, ukrywanie obcych w kadrze, podgląd kadrów bez Studio.
 Pliki: `Data/FilmScenes`, `Logic/FilmStage`, `Admin/FilmFigure`, `FilmController`, `tests/filmscenes.spec.luau`, `tools/maps/filmcams.luau`, `tools/maps/filmview.py`, `tools/maps/placeview.luau` (także Łąki). W Studio jeszcze nieoglądane.
+Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 poprawione; `Film/Stage.Party`, filtr ciosów w `Admin/FilmStage`, `HudCover.Film`, cienki słup światła nad łupem ze sceny (`LootController`).
