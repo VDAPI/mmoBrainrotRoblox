@@ -1015,6 +1015,7 @@ local Config = {
 		resumeDist = 16,
 		leadWait = 25,
 		leadResume = 18,
+		lostDist = 60, -- 2026-12-31: the marker leads to a waiting leader only when the player is this far from them
 		leadGap = 15,
 		leadLeap = 30,
 		leadPull = 1.5,

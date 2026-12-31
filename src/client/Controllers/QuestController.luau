@@ -210,6 +210,7 @@ local function navTargetOf(target: QuestText.Target): NavTarget.Target
 		x = target.x or 0,
 		z = target.z or 0,
 		npc = target.npc,
+		via = target.via,
 		kind = if npc then "npc" else nil,
 		id = target.npc,
 		label = if npc then nil else ledTitle(),
@@ -217,8 +218,9 @@ local function navTargetOf(target: QuestText.Target): NavTarget.Target
 	}
 end
 
-local function sameSpot(a: { map: string, x: number?, z: number?, npc: string? }, b: NavTarget.Target): boolean
+local function sameSpot(a: QuestText.Target, b: NavTarget.Target): boolean
 	return a.map == b.map
+		and a.via == b.via
 		and a.npc == b.npc
 		and math.abs((a.x or 0) - b.x) < REAIM_DIST
 		and math.abs((a.z or 0) - b.z) < REAIM_DIST
@@ -234,6 +236,7 @@ local function setTarget(to: QuestTrack.Target?)
 		and old.map == target.map
 		and old.npc == target.npc
 		and old.place == target.place
+		and old.via == target.via
 		and old.x
 		and old.z
 		and target.x

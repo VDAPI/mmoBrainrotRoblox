@@ -108,9 +108,11 @@ local BEACON_HEIGHT = 60 -- studs of the column of light over the final target
 local BEACON_ALPHA = 0.55
 local BEACON_RANGE = 600 -- studs within which the column shows (about what the client streams)
 local SLICE = 0.003 -- seconds of a frame the plan's making takes at most
+local SLICE_FIRST = 0.006 -- ... while there is no plan to walk yet
 local PLAN_OFF = 60 -- studs off the plan that ask for a new one
 local PLAN_MOVED = 12 -- studs a target moves before a new plan
 local PLAN_AGAIN = 3 -- seconds between two plans at least
+local VIA_REACH = 120 -- studs from a target's own way (`via`) within which the plan goes along it
 local LEG_MAX = 160 -- studs: straight stretches of road are walked in legs up to this long
 local TAIL_STEP = 20 -- studs between the ground heights of the dust past the leg
 local SKIPS = 3 -- bends in a row the walk may skip when stuck before it plans anew
@@ -511,7 +513,9 @@ local WALK_OFF = 4 -- seconds after "Go" in which hits do not stop the walk (wal
 local walkOffUntil = -math.huge
 
 local function targetKey(target: NavTarget.Target): string
-	return `{target.map}:{math.floor(target.x)}:{math.floor(target.z)}:{target.npc or ""}`
+	return `{target.map}:{math.floor(target.x)}:{math.floor(target.z)}:{target.npc or ""}{if target.via
+		then ":via"
+		else ""}`
 end
 
 -- "Idź do" (audit R01 P2): walks to `target` along the whole route, also on another map (through the ways out);
@@ -994,10 +998,10 @@ local function legs(list: { MapRoute.Waypoint }): { MapRoute.Waypoint }
 end
 
 -- Lets a frame go by once SLICE seconds of it are used.
-local function slicer(): () -> ()
+local function slicer(slice: number?): () -> ()
 	local since = os.clock()
 	return function()
-		if os.clock() - since > SLICE then
+		if os.clock() - since > (slice or SLICE) then
 			task.wait()
 			since = os.clock()
 		end
@@ -1010,13 +1014,25 @@ local function makePlan(key: string, from: MapRoute.Place, target: NavTarget.Tar
 	planToken += 1
 	local mine = planToken
 	routeAt = os.clock()
+	-- 2026-12-31: a leading companion's way, not another one by the road
+	local along = if target.via then MapRoute.along(from, target.map, target.via, VIA_REACH) else nil
+	if along then
+		planning = false
+		route = legs(along)
+		routeKey = key
+		routeGoal = goal
+		barAt = -math.huge
+		markersDirty = true
+		return
+	end
+	local slice = if route then SLICE else SLICE_FIRST
 	task.spawn(function()
 		while RoadNet.busy() do
 			task.wait(0.1)
 		end
 		local level = tonumber(State.Get({ "character", "level" })) or 1
 		local ok, list =
-			pcall(MapRoute.route, from, { map = target.map, x = target.x, z = target.z }, isOpen, level, slicer())
+			pcall(MapRoute.route, from, { map = target.map, x = target.x, z = target.z }, isOpen, level, slicer(slice))
 		if mine ~= planToken then
 			return
 		end
@@ -1066,7 +1082,9 @@ local function followPlan(mapId: string, r: BasePart, h: Humanoid, target: NavTa
 	local position = r.Position
 	local open = WorldLayout.isOpen(mapId)
 	-- (over the passes the plan stays the same: the one world is one place)
-	local key = `{if open then "world" else mapId}>{target.map}:{target.npc or target.follow or ""}`
+	local key = `{if open then "world" else mapId}>{target.map}:{target.npc or target.follow or ""}{if target.via
+		then ":via"
+		else ""}`
 	local goal = offsetOf(target.map) + Vector3.new(target.x, 0, target.z)
 	local now = os.clock()
 	local list = route

@@ -223,6 +223,21 @@ describe("RoadNet", function()
 		expect(length < 1000).toBe(true)
 	end)
 
+	it("a road far longer than the way across the meadow is not taken (2026-12-31)", function()
+		-- Mira's post to the old tower: 640 studs across the slope, 1224 by the roads
+		local MapRoute = require("../src/shared/Logic/MapRoute")
+		local route = assert(
+			MapRoute.route(
+				{ map = "meadows", x = -690, z = -36 },
+				{ map = "meadows", x = -150, z = -380 },
+				nil,
+				7,
+				noPause
+			)
+		)
+		expect(MapRoute.length(route) < 800).toBe(true)
+	end)
+
 	it("monsters above the character's level make the path the better way", function()
 		-- the same pairs: never more shortcuts for a novice than for a veteran
 		local list = places()

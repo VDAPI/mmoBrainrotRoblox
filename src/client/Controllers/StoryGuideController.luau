@@ -41,7 +41,7 @@ local level = 1
 -- QuestText.sideTarget for the guide (the same place the tracker leads a tracked side quest to)
 local function sideTarget(quest: any, entry: any): StoryGuide.Target?
 	local t = QuestText.sideTarget(quest, entry, level, State.Get({ "character", "quests" }))
-	return if t then { map = t.map, x = t.x, z = t.z, npc = t.npc } else nil
+	return if t then { map = t.map, x = t.x, z = t.z, npc = t.npc, via = t.via } else nil
 end
 
 local function spec(): (any, StoryGuide.Pick?)
@@ -86,7 +86,7 @@ local function spec(): (any, StoryGuide.Pick?)
 		return nil, nil
 	end
 	local t = pick.target
-	return { map = t.map, x = t.x, z = t.z, npc = t.npc }, pick
+	return { map = t.map, x = t.x, z = t.z, npc = t.npc, via = t.via }, pick
 end
 
 -- Publishes what the guide leads to (only on a change: the tracker rebuilds on every set).

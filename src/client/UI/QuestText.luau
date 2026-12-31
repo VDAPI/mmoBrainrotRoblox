@@ -224,7 +224,16 @@ function QuestText.richRows(use: any, list: QuestRows.List, withReturn: boolean?
 end
 
 -- S101b: `place` = locale key of a point's name (a dialogue hint), shown under the star on the world map.
-export type Target = { map: string, x: number?, z: number?, npc: string?, place: string?, live: boolean? }
+-- `via` (2026-12-31): the way the leading companion walks there (map-relative, the goal last): the trail is that way.
+export type Target = {
+	map: string,
+	x: number?,
+	z: number?,
+	npc: string?,
+	place: string?,
+	live: boolean?,
+	via: { { x: number, z: number } }?,
+}
 
 -- S101b: the companion figure of the local player (Workspace.World.Companions) for quest `questId`, if streamed in
 -- (2026-12-08: another quest's companion may walk with them).
@@ -245,8 +254,26 @@ local function companionFigure(questId: string): BasePart?
 	return nil
 end
 
--- S101b: an escort objective points at the companion while it waits for the player farther than
--- Config.Companion.leadResume from them (2026-12-08: not while it hurries after a player ahead of it), else at the goal;
+-- The way of a quest's leading companion (one table per quest: the same way is the same target), nil without one.
+local ways: { [string]: { { x: number, z: number } } } = {}
+local function wayOf(quest: any, objective: Objective): { { x: number, z: number } }?
+	local def = quest.companion
+	local from = if def and def.mode == "lead" then Companion.fromOf(def) else nil
+	if not def or not from then
+		return nil
+	end
+	local way: any = ways[quest.id] or Companion.route(def, objective, from)
+	ways[quest.id] = way
+	return if #way >= 2 then way else nil
+end
+
+-- 2026-12-31: the quest whose waiting companion the player went far from (until it walks again).
+local lost: string? = nil
+
+-- S101b: an escort objective points at the goal, along the companion's own way (2026-12-31, owner: "arrows behind her
+-- and others on the path": the target jumped between her and the goal at every wait, and the trail to the goal took the
+-- road while she cut across the meadow). At the companion only while it waits for a player who went farther than
+-- Config.Companion.lostDist from it (2026-12-08: not while it hurries after a player ahead of it);
 -- when the companion went back or walks with another quest, at its start.
 local function escortTarget(quest: any, objective: Objective): Target?
 	-- Q-otwarty-swiat: the goal from its named place (`at`, Logic/QuestPlace) when it has one
@@ -260,7 +287,12 @@ local function escortTarget(quest: any, objective: Objective): Target?
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if figure and root then
 		local gap = Vector3.new(figure.Position.X - root.Position.X, 0, figure.Position.Z - root.Position.Z)
-		if gap.Magnitude > Config.Companion.leadResume and State.Get({ "companion", "phase" }) == "wait" then
+		if State.Get({ "companion", "phase" }) ~= "wait" then
+			lost = nil
+		elseif gap.Magnitude > Config.Companion.lostDist then
+			lost = quest.id
+		end
+		if lost == quest.id then
 			return {
 				map = map.id,
 				x = figure.Position.X - map.offset.x,
@@ -268,8 +300,9 @@ local function escortTarget(quest: any, objective: Objective): Target?
 				-- (no `npc`: the guide went to the NPC's own place in the world, not to the waiting companion)
 			}
 		end
-		return { map = map.id, x = goalX, z = goalZ, place = objective.place }
+		return { map = map.id, x = goalX, z = goalZ, place = objective.place, via = wayOf(quest, objective) }
 	end
+	lost = nil
 	local def = quest.companion
 	local mine = State.Get({ "companion", "quest" }) == quest.id
 	-- Q-zasadzki: after a lost ambush it waits at its last checkpoint, not its start

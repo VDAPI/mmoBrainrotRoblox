@@ -29,10 +29,12 @@ local WorldRegions = require("./WorldRegions")
 
 local RoadNet = {}
 
-RoadNet.OFF_ROAD = 2.2 -- a stud off the roads counts this many (how much longer a path may be than the shortcut)
+-- a stud off the roads counts this many (how much longer a path may be than the shortcut). 2.2 before 2026-12-31 (owner:
+-- "it does not have to keep to the path and goes all the way round"): 1224 studs of road were taken for 640 of meadow
+RoadNet.OFF_ROAD = 1.6
 RoadNet.BLOCKED = 12 -- ... through water, a cliff or a building this many times more
 RoadNet.REACH = 450 -- studs: farther than this no road is walked onto
-RoadNet.SHORTCUT = 700 -- studs: the farthest target a shortcut across country is looked for
+RoadNet.SHORTCUT = 1000 -- studs: the farthest target a shortcut across country is looked for
 RoadNet.DANGER = 2 -- ... among monsters that threaten the character this many times more
 RoadNet.ROUND = 6 -- a road this many times longer than the straight line: the ground the goal lies in is no danger
 RoadNet.NEAR = 45 -- a goal this near with nothing in the way: straight to it
@@ -342,6 +344,7 @@ local function newHeap(): Heap
 	}
 end
 
+local HASTE = 1.15 -- the search for a shortcut heads for the goal a little more than for the very shortest way
 local SEARCH = 6000 -- grid cells a shortcut is looked for in at most
 
 -- The cheapest walk a - b off the roads round water, cliffs and buildings (A* on the grid): its bends and what it
@@ -416,7 +419,7 @@ local function across(
 				if total < (cost[other] or math.huge) then
 					cost[other] = total
 					from[other] = key
-					heap.push(other, total + dist(ox, oz, bx, bz))
+					heap.push(other, total + HASTE * dist(ox, oz, bx, bz))
 				end
 			end
 		end

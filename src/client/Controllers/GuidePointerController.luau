@@ -52,6 +52,7 @@ export type Spec = {
 	npc: string?,
 	model: Model?,
 	live: boolean?, -- a living monster of the led hunt (UI/QuestAim)
+	via: { { x: number, z: number } }?, -- the way to walk there (a leading companion's)
 }
 
 local GOLD = Color3.fromHex("#FFB35C") -- the trail's warm lamp light (NavController)
@@ -471,7 +472,7 @@ local function trailTarget(spec: Spec?): any
 		}
 	end
 	if spec.x and spec.z then
-		return { map = spec.map, x = spec.x, z = spec.z, labelKey = "quest.tracker" }
+		return { map = spec.map, x = spec.x, z = spec.z, labelKey = "quest.tracker", via = spec.via }
 	end
 	return nil
 end

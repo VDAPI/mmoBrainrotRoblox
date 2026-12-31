@@ -23,6 +23,7 @@ export type Target = {
 	label: string?,
 	follow: number?, -- userId of a party member (S133: or any player streamed in on this map)
 	keep: boolean?, -- S133: reaching the target does not end the guide ("Follow player" keeps following)
+	via: { { x: number, z: number } }?, -- 2026-12-31: walk along this line (a leading companion's way), not the roads
 	seek: boolean?, -- 2026-12-15 (friends "Go to"): a `follow` player not streamed in yet keeps x / z as the goal
 }
 

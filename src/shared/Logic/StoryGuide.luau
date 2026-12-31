@@ -28,7 +28,7 @@ local QuestLogic = require("./QuestLogic")
 local Quests = require("../Data/Quests")
 local SideQuests = require("./SideQuests")
 
-export type Target = { map: string, x: number?, z: number?, npc: string? }
+export type Target = { map: string, x: number?, z: number?, npc: string?, via: { { x: number, z: number } }? }
 -- "side": a side quest in progress, "arc": the next quest of a started arc, "arcNew": the first quest of a new arc,
 -- "offer": the nearest other gold "!" (contracts last)
 export type Why = "track" | "giver" | "turnIn" | "side" | "arc" | "arcNew" | "offer"

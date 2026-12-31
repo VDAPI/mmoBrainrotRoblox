@@ -133,6 +133,23 @@ describe("MapRoute", function()
 		expect(MapRoute.length(route, 2)).toBe(10)
 	end)
 
+	it("along a companion's way: joined where the player stands, on to its end (2026-12-31)", function()
+		local via = { { x = 0, z = 0 }, { x = 100, z = 0 }, { x = 100, z = 100 } }
+		local function along(x: number, z: number, map: string?): any
+			return MapRoute.along({ map = map or "meadows", x = x, z = z }, "meadows", via, 60)
+		end
+		local on = along(40, 5)
+		expect(#on).toBe(3) -- the bend and the end; what lies behind the player is left out
+		expect(on[2]).toEqual({ map = "meadows", x = 100, z = 0 })
+		expect(on[3]).toEqual({ map = "meadows", x = 100, z = 100 })
+		local beside = along(40, -30)
+		expect(beside[2]).toEqual({ map = "meadows", x = 40, z = 0 })
+		expect(#beside).toBe(4)
+		expect(#along(100, 60)).toBe(2)
+		expect(along(40, -90)).toBeNil()
+		expect(along(40, 5, "duskwood")).toBeNil()
+	end)
+
 	it("unknown maps have no route", function()
 		expect(MapRoute.path("city", "nowhere")).toBeNil()
 		expect(MapRoute.path("nowhere", "city")).toBeNil()

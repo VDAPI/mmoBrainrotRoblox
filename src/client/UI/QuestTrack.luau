@@ -22,7 +22,15 @@ local saved = scope:Computed(function(use): QuestFocus.Saved
 end)
 
 -- S101b: `place` = locale key of a hinted place's name (shown under the star on the world map)
-export type Target = { map: string, x: number?, z: number?, npc: string?, place: string?, live: boolean? }
+export type Target = {
+	map: string,
+	x: number?,
+	z: number?,
+	npc: string?,
+	place: string?,
+	via: { { x: number, z: number } }?,
+	live: boolean?,
+}
 
 -- S27: the tracked quest; nil = the story quest. S99: { kind = "contract" } = the active hunting contract (no id);
 -- S134k: { kind = "contract", id = "contract_<level>" } one of the active ones (no id: the first the tracker shows).

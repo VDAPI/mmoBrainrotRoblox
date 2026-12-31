@@ -184,6 +184,37 @@ function MapRoute.route(from: Place, to: Place, isOpen: IsOpen?, level: number?,
 	return worldRoute(from, to, isOpen or defaultOpen, level, pause)
 end
 
+-- 2026-12-31: the way along a given line (`via`, map-relative to `map`: the way a leading companion walks) from where
+-- `from` stands: onto the line at its nearest point and on along it to its end. Nil on another map, or farther than
+-- `reach` from the line (the usual route leads then).
+function MapRoute.along(from: Place, map: string, via: { { x: number, z: number } }, reach: number): { Waypoint }?
+	if from.map ~= map or #via < 2 then
+		return nil
+	end
+	local best, at, px, pz = math.huge, 1, 0, 0
+	for i = 1, #via - 1 do
+		local a, b = via[i], via[i + 1]
+		local dx, dz = b.x - a.x, b.z - a.z
+		local t = math.clamp(((from.x - a.x) * dx + (from.z - a.z) * dz) / math.max(dx * dx + dz * dz, 1e-6), 0, 1)
+		local x, z = a.x + dx * t, a.z + dz * t
+		local d = math.sqrt((from.x - x) ^ 2 + (from.z - z) ^ 2)
+		if d < best then
+			best, at, px, pz = d, i, x, z
+		end
+	end
+	if best > reach then
+		return nil
+	end
+	local out: { Waypoint } = { { map = map, x = from.x, z = from.z } }
+	if best > MapRoute.JOIN_REACH then
+		table.insert(out, { map = map, x = px, z = pz })
+	end
+	for i = at + 1, #via do
+		table.insert(out, { map = map, x = via[i].x, z = via[i].z })
+	end
+	return out
+end
+
 MapRoute.JOIN_REACH = 12 -- studs: a road bend this close to the start counts as reached (the walk heads for the next)
 
 -- How many times each walked way counts for `open`, and a name for these answers (Logic/RoadNet's cache).

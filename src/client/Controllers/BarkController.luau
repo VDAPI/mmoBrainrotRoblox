@@ -147,6 +147,13 @@ local function headNear(speaker: string, companion: boolean): BasePart?
 	return if gap.Magnitude <= B.bubbleRange then head else nil
 end
 
+-- 2026-12-31 (owner: "after an NPC said something, the bubble over it, its nickname, everything" got covered): the
+-- bubble stands over the name plate and the quest mark at every distance. They hang 2.6 studs over the head and are
+-- sized in pixels, so the bubble's lower edge is lifted in pixels too (in studs alone it slid onto them from afar).
+local BUBBLE_STUDS = 3.7 -- over the head: the plate's 2.6 and the quest mark's part in studs
+local BUBBLE_LIFT = 50 -- pixels over that point: the quest mark's pixel part
+local BUBBLE_H = 110
+
 local function bubble(head: BasePart, line: string)
 	local old = head.Parent and head.Parent:FindFirstChild("VaelthornBark")
 	if old then
@@ -155,14 +162,16 @@ local function bubble(head: BasePart, line: string)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "VaelthornBark"
 	gui.Adornee = head
-	gui.Size = UDim2.fromOffset(300, 110)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 4.4, 0)
+	gui.Size = UDim2.fromOffset(300, BUBBLE_H + BUBBLE_LIFT)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, BUBBLE_STUDS, 0)
+	gui.SizeOffset = Vector2.new(0, 0.5) -- the lower edge on that point
+	gui.ClipsDescendants = false -- a long line grows upwards
 	gui.MaxDistance = B.bubbleRange
 	gui.LightInfluence = 0
-	gui.AlwaysOnTop = false
+	gui.AlwaysOnTop = true -- like the plate: a wall or a tree does not cut the line
 	local box = Instance.new("Frame")
 	box.AnchorPoint = Vector2.new(0.5, 1)
-	box.Position = UDim2.fromScale(0.5, 1)
+	box.Position = UDim2.new(0.5, 0, 1, -BUBBLE_LIFT)
 	box.Size = UDim2.fromOffset(300, 0)
 	box.AutomaticSize = Enum.AutomaticSize.Y
 	box.BackgroundColor3 = Theme.Paper.Raised
