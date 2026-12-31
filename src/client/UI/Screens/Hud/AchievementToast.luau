@@ -37,6 +37,7 @@ local AchievementToast = {}
 
 AchievementToast.W = TopBand.NOTE.w
 AchievementToast.H = TopBand.NOTE.h
+AchievementToast.LINE_H = TopBand.NOTE.line -- one without a second line
 
 -- the measures of a toast's sign (Components/Toast), so the column reads as one kind of card
 local ICON = 26
@@ -103,7 +104,7 @@ function AchievementToast.build(view: Fusion.Value<View>, onView: (id: string) -
 						Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Body },
 					})
 				end) :: any,
-				line("Name", -22, 22, Theme.Fonts.BodyBold, Theme.TextSize.Body, Theme.Iron.Text),
+				line("Name", -20, 21, Theme.Fonts.BodyBold, Theme.TextSize.Small, Theme.Iron.Text),
 				line("Meta", 1, 19, Theme.Fonts.Body, Theme.TextSize.Small, Theme.Iron.TextMuted),
 			},
 		})

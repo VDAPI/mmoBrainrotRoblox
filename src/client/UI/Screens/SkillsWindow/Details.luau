@@ -570,6 +570,7 @@ function Details.lines(
 		if #costRows > 0 then
 			add(Section.new(s, {
 				Id = "skillCost",
+				Inline = true,
 				Name = "CostSection",
 				Title = Text.get(use, if hasCost then "skills.section.cost" else "skills.section.values"),
 				Summary = if hasCost then SkillInfo.costSummary(use, skill, shown) else nil,
@@ -581,6 +582,7 @@ function Details.lines(
 		if #bp.rows > 0 then
 			add(Section.new(s, {
 				Id = "skillBreakpoints",
+				Inline = true,
 				Name = "BreakpointsSection",
 				Title = Text.get(use, "skills.breakpoints"),
 				Summary = bp.summary,

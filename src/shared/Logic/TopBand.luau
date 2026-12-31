@@ -223,8 +223,8 @@ TopBand.BANNER_BIG = table.freeze({ w = 840, h = 72 })
 TopBand.LEVEL_UP = table.freeze({ w = 380, h = 140, phone = 44 })
 TopBand.ENTRY = table.freeze({ w = 520, h = 66, chip = 34 })
 -- Owner 2026-12-31: a small news (`note`) of PC's left column: this wide, so the column has one edge; an achievement's or a bestiary entry's
--- is this tall.
-TopBand.NOTE = table.freeze({ w = 300, h = 52 })
+-- is `h` tall, one line `line`.
+TopBand.NOTE = table.freeze({ w = 320, h = 52, line = 38 })
 TopBand.PROMPT = table.freeze({ w = 520, h = 64 })
 -- A phone's M zone (UI plan zone map; Logic/PhoneHud.mZone): `gap` under the target frame (the boss strip's place, M
 -- under the strip). `line`: a message there is never taller than M (review 2026-11-10: the first one reached 30 px past

@@ -186,7 +186,7 @@ local function show(view: AchievementToast.View, group: Group)
 		hold = math.huge, -- a tablet's and a phone's wait for the fight's end; PC's side column never waits
 		wait = math.huge,
 		w = AchievementToast.W,
-		h = AchievementToast.H,
+		h = if view.meta == "" then AchievementToast.LINE_H else AchievementToast.H,
 		build = AchievementToast.build(state, function(id: string)
 			AchievementController.Open(if id ~= "" then id else nil)
 		end),

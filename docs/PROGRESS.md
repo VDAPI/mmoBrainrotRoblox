@@ -60,8 +60,8 @@
 
 - Uwagi z gry na 974 (2026-12-29): widziane tylko w podglądzie okien i testach, nie w Studio.
 
-- UI-przeglad-2 (2026-12-27): zmiany oglądane tylko w `tools/uiview`, nie w Studio. Poniżej 4 u krytyka zostały: pasek bossa
-  i kciuk na telefonie, umiejętności, handel, mapa, znajomi, alchemia (3,8). Rozmowy bez zadania mają na PC dużo pustego miejsca.
+- UI-przeglad-3 (2026-12-31): zmiany oglądane tylko w `tools/uiview`, nie w Studio. Krytyk: średnio 4,1; najniżej umiejętności i mapa
+  (3,8 przed ostatnimi poprawkami), kciuk na telefonie, powiadomienia i alchemia (4,0). Rozmowy bez zadania mają na PC dużo pustego miejsca.
 
 - **Łowiska dla drużyny (2026-12-25):** mechanika gotowa (pole `party` w `Data/Areas`), żadne żywe łowisko jej nie używa: Twierdza Kultu w Borze
   (35–40) czeka na teren świata, wpis według `docs/JAK-DODAC.md`. Nieobejrzane w Studio.

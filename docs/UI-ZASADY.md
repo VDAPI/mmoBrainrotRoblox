@@ -181,9 +181,10 @@ Liczbę zdań sprawdza tylko w (i); „jedno zdanie” przy toaście i powitaniu
   (`UI/Notify`, `Logic/NoticeQueue`) i ma jedno miejsce. `Toast.push` i `Announcement.push` zostają, ale prowadzą do
   tej kolejki.
 - Kolejność: alarm > gotowość > zaproszenie do grupy > oferta areny > inne zaproszenia > nagroda bossa > przedmiot
-  legendarny > wynik walki > lepszy przedmiot > baner > toast > kwestia NPC.
+  legendarny > wynik walki > lepszy przedmiot > baner > toast > drobna wiadomość > kwestia NPC.
 - Naraz:
-  - PC: alarm, baner, 2 toasty, 1 karta i 1 zaproszenie;
+  - PC: alarm, baner, 2 toasty, 1 karta i 1 zaproszenie; drobne wiadomości (bestiariusz, osiągnięcia, informacje,
+    sukcesy) do 3 naraz w kolumnie przy lewej krawędzi, jeden rodzaj = jeden wpis z licznikiem (właściciel 2026-12-31);
   - telefon: 1 komunikat oraz 1 karta albo zaproszenie.
 - Czas:
   - toast 3,5 s (błąd 4,5 s);

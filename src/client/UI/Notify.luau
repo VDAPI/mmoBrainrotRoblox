@@ -78,6 +78,8 @@ local Notify = {}
 
 -- Combat lasts this long after the last hit taken or blow struck.
 Notify.COMBAT_SECONDS = 6
+-- A small news' paddings left and right (Components/Toast's pill).
+Notify.NOTE_PAD = 10 + Theme.Padding.Medium
 -- The combat signal is inferred (the client has no combat flag). If it holds too much, set this false: then only the
 -- other servers' banners and the better-item card wait in combat (UI plan package B).
 Notify.HOLD_ALL = true
@@ -214,6 +216,12 @@ local function sizeOf(e: NoticeQueue.Entry, phone: boolean, zoneWidth: number): 
 		return w or HudZones.BARK.w, h or HudZones.BARK.h
 	end
 	local width = w or TopBand.TOAST_WIDTH
+	if e.kind == "note" and h == nil then
+		-- the small news say it in Small, so most of them are one line; two at most
+		local size = Theme.TextSize.Small
+		local many = math.min(lines(text, size, math.min(width, zoneWidth) - inset - Notify.NOTE_PAD), 2)
+		return width, if many == 1 then TopBand.NOTE.line else TopBand.NOTE.h
+	end
 	return width, h or Notify.textHeight(text, math.min(width, zoneWidth) - inset, false)
 end
 

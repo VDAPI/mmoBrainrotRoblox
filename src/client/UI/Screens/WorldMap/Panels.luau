@@ -950,12 +950,17 @@ function Panels.bar(scope: Scope, props: BarProps): Instance
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				Padding = UDim.new(0, 6),
 			}),
-			smallButton(6, "+", function()
-				props.ZoomBy(1)
-			end),
-			smallButton(7, "−", function()
-				props.ZoomBy(-1)
-			end),
+			-- a tablet's zoom; a mouse has its wheel (one zoom control less beside the levels)
+			(if Fusion.peek(Device.Touch)
+				then {
+					smallButton(6, "+", function()
+						props.ZoomBy(1)
+					end),
+					smallButton(7, "−", function()
+						props.ZoomBy(-1)
+					end),
+				}
+				else {}) :: any,
 			props.Levels, -- LayoutOrder 8
 			centre,
 			props.Mark, -- LayoutOrder 10

@@ -199,8 +199,10 @@ end
 
 -- HUD R02 P1: the pill's width for `text` (Logic/TextCaps' generous model of the drawn line, the sign, the "i" and
 -- UI/Notify's padding), between TopBand.TOAST_MIN and TopBand.TOAST_WIDTH: a short line gets a short pill.
-function Toast.widthOf(text: string, info: boolean?): number
-	local line = TextCaps.width(TextCaps.plain(text), Theme.TextSize.Body)
+-- A small news (`note`) is said in Small.
+function Toast.widthOf(text: string, info: boolean?, note: boolean?): number
+	local size = if note then Theme.TextSize.Small else Theme.TextSize.Body
+	local line = TextCaps.width(TextCaps.plain(text), size)
 	local inset = SIGN + SIGN_GAP + (if info then ICON + ICON_GAP else 0)
 	local width = math.ceil(line + inset + 2 * Theme.Padding.Large)
 	return math.clamp(width, TopBand.TOAST_MIN, TopBand.TOAST_WIDTH)
@@ -208,7 +210,7 @@ end
 
 -- The toast's look in the place UI/Notify gives it: the kind's sign, the text, "×N" when it came again, the "i" when
 -- it has `info`.
-local function view(text: string, kind: Kind, info: string?): (Scope, Live) -> Instance
+local function view(text: string, kind: Kind, info: string?, note: boolean?): (Scope, Live) -> Instance
 	return function(s: Scope, live: Live): Instance
 		local padL = if live.phone then Theme.Padding.Small else PILL_PAD
 		local padR = if live.phone then Theme.Padding.Small else Theme.Padding.Medium
@@ -237,7 +239,7 @@ local function view(text: string, kind: Kind, info: string?): (Scope, Live) -> I
 				end),
 				RichText = true,
 				FontFace = Theme.Fonts.BodyMedium,
-				TextSize = if live.phone then Theme.TextSize.Small else Theme.TextSize.Body,
+				TextSize = if live.phone or note then Theme.TextSize.Small else Theme.TextSize.Body,
 				TextColor3 = Theme.Iron.Text,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
@@ -294,15 +296,16 @@ function Toast.push(text: string, kind: Kind?, duration: number?, info: string?)
 		return
 	end
 	local tone: Kind = kind or "info"
+	local note = tone == "info" or tone == "success"
 	local handle = Notify.push({
 		-- owner 2026-12-31: what only informs stands at the side on PC; a warning and an error at the top
-		class = if tone == "info" or tone == "success" then "note" else "toast",
+		class = if note then "note" else "toast",
 		text = text,
 		tone = tone,
 		seconds = duration or (if info then INFO_SECONDS else nil),
-		w = Toast.widthOf(text, info ~= nil),
+		w = Toast.widthOf(text, info ~= nil, note),
 		inset = SIGN + SIGN_GAP + (if info then ICON + ICON_GAP else 0),
-		build = view(text, tone, info),
+		build = view(text, tone, info, note),
 	})
 	if handle and tone == "error" then
 		Sounds.play("error")

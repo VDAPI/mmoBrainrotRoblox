@@ -48,6 +48,7 @@ export type Props = {
 	Id: string, -- Data/Folds id (Logic/SectionFold): where the open state is kept and its default per device
 	Title: UsedAs<string>,
 	Summary: UsedAs<string?>?, -- the one short line under the folded header (nil or "": the bare title)
+	Inline: boolean?, -- the plain summary beside the title instead of under it (a wide panel, a short line)
 	Accent: UsedAs<boolean>?, -- the summary as a badge: something waits there (free stat points)
 	Info: UsedAs<string>?, -- the details behind an "i" next to the title (InfoTip; rich text allowed)
 	Children: { Instance }?, -- the content (built at once, shown while open)
@@ -162,6 +163,9 @@ function Section.new(scope: Scope, props: Props): Instance
 	end)
 	local accent = scope:Computed(function(use): boolean
 		return accentProp ~= nil and use(accentProp) == true
+	end)
+	local inline = scope:Computed(function(use): boolean
+		return props.Inline == true and not use(accent) and use(summary) ~= ""
 	end)
 	-- the "i" next to the title (nothing without `Info`)
 	local info: any = if infoProp
@@ -295,10 +299,29 @@ function Section.new(scope: Scope, props: Props): Instance
 								[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
 							}),
 							info,
+							scope:New("TextLabel")({
+								Name = "Inline",
+								LayoutOrder = 4,
+								Size = scope:Computed(function(use): UDim2
+									local width =
+										TextMeasure.width(use, use(summary), Theme.Fonts.Body, Theme.TextSize.Small)
+									return UDim2.new(0, width + 2, 1, 0)
+								end),
+								Visible = inline,
+								BackgroundTransparency = 1,
+								Text = summary,
+								FontFace = Theme.Fonts.Body,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = roles.TextMuted,
+								TextXAlignment = Enum.TextXAlignment.Left,
+								TextTruncate = Enum.TextTruncate.AtEnd,
+								ZIndex = 2,
+								[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Shrink }),
+							}),
 							-- the brass line to the right end, fading out
 							scope:New("Frame")({
 								Name = "Line",
-								LayoutOrder = 4,
+								LayoutOrder = 5,
 								Size = UDim2.fromOffset(0, Theme.Stroke.Thin),
 								BackgroundColor3 = Wood.Tokens.BrassMid,
 								BorderSizePixel = 0,
@@ -320,7 +343,7 @@ function Section.new(scope: Scope, props: Props): Instance
 					return UDim2.new(1, 0, 0, if use(Device.Touch) then Theme.Size.MinTouch else SUMMARY_PC)
 				end),
 				Visible = scope:Computed(function(use): boolean
-					return use(summary) ~= ""
+					return use(summary) ~= "" and not use(inline)
 				end),
 				AutoButtonColor = false,
 				BackgroundTransparency = 1,
