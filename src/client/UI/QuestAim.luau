@@ -21,7 +21,15 @@ local Spawns = require(ReplicatedStorage.Shared.Data.Spawns)
 local State = require(script.Parent.State)
 
 type Objective = Quests.Objective
-export type Spot = { map: string, x: number?, z: number?, npc: string?, place: string?, live: boolean? } -- UI/QuestTrack.Target
+export type Spot = {
+	map: string,
+	x: number?,
+	z: number?,
+	npc: string?,
+	place: string?,
+	live: boolean?,
+	via: { { x: number, z: number } }?,
+} -- UI/QuestTrack.Target
 
 local QuestAim = {}
 
