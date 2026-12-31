@@ -9,7 +9,8 @@
 --   aggroAt   { level, range }: from this monster level the aggro grows to `range` (animals: 16 from level 10)
 --   calmUntil a normal monster of this level or lower never attacks first (the first meadows are gentle)
 --   help      studs: its first shout in a fight pulls the nearest other group whose centre is this close (humanoids)
---   flee      runs from its target once per fight at low HP (humanoids, timid animals; undead / elementals never)
+--   flee      runs from its target once per fight at low HP (timid animals). 2026-12-31 (owner: "the bandits
+--             run oddly away from me"): humanoids no longer do, they fight to the end
 --   approach  "surround": melee members take free places around the target (RULES.slotStep apart);
 --             "direct": straight at the target (the old way)
 
@@ -25,7 +26,7 @@ export type Temperament = {
 
 local FAMILIES: { [string]: Temperament } = {
 	animal = { aggro = 12, aggroAt = { level = 10, range = 16 }, calmUntil = 5, approach = "surround" },
-	humanoid = { aggro = 12, help = 20, flee = true, approach = "surround" },
+	humanoid = { aggro = 12, help = 20, approach = "surround" },
 	undead = { aggro = 12, approach = "direct" },
 	beast = { aggro = 14, approach = "surround" },
 	elemental = { aggro = 8, approach = "direct" }, -- guards its ground: rushes only from close by

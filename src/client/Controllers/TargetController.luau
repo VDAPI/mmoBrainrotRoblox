@@ -34,7 +34,7 @@
 -- stalled run gets out of it (Logic/WalkStall: jump, new path, step aside, new path, give up with a short note).
 -- walka-A (audits walka-cel and walka-autoatak, SPOJNE pkt 1-3; owner 2026-12-15):
 --   * the target's outline is bright and shows through trees and rocks (AlwaysOnTop, a faint fill), never red; the
---     ground ring is TargetRingController's (solid and pulsing while `Engaged`, dashed while only selected);
+--     ground ring is TargetRingController's (red under an enemy, pulsing while `Engaged`);
 --   * Tab / Shift+Tab walk one list (Logic/TargetCycle: those hitting us first, then the nearest; only visible enemies,
 --     players only where we may fight them); `CycleTarget` is the same for the phone's "Target" button. Roblox's player
 --     list is switched off, so Tab no longer folds it;

@@ -19161,3 +19161,7 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 ## 2026-12-31 Jeden szlak przy prowadzącym towarzyszu, krótsze „Idź do”
 - `UI/QuestText` (`wayOf`, `escortTarget`), `Logic/MapRoute.along`, `NavController.makePlan`, `Logic/RoadNet` (`OFF_ROAD`, `SHORTCUT`, `HASTE`), `GuidePointerController`, `StoryGuideController`, `QuestController`. Testy `maproute`, `roadnet`. Bez Studio.
 - Dymek NPC: `BarkController.bubble` (`BUBBLE_STUDS`, `BUBBLE_LIFT`).
+
+## 2026-12-31 Stary trakt: zasadzka, Mira w walce, koń, bandyci
+- `Data/AmbushRules`, `Logic/Ambush.levelFor`, `AmbushService` (`levelOf`, `stepAllies`), `CompanionService` (`takeBow`, licznik, `rollWagon`), `World/QuestWagon` (`buildHorse`), `AnimationController.stepMounts`, `CompanionController` (strzały), `BarkController.onFight`, `MonsterMind.bearing`, `Data/Temperaments`, `Lands/banditlands` (wolne miejsce wokół zasadzki). Testy `ambush`, `monstermind`. Bez Studio.
+- Kółko celu: `TargetRingController`.

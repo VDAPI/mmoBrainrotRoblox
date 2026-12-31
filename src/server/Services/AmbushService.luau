@@ -26,9 +26,10 @@ local log = Log.new("AmbushService")
 
 local AmbushService = {
 	Name = "AmbushService",
-	Deps = { "QuestSpawnService", "CombatService", "ResourceService" },
+	Deps = { "PlayerStateService", "QuestSpawnService", "CombatService", "ResourceService" },
 }
 
+local PlayerStateService: any
 local QuestSpawnService: any
 local CombatService: any
 local ResourceService: any
@@ -39,12 +40,14 @@ local LEASH = 90
 local CRY_RANGE = 110
 local STAGGER = 0.18 -- seconds between two foes of a wave jumping out
 local DECOY_HOLD = 1 -- seconds a raider's decoy lasts (refreshed every tick)
+local SHOT_LANDS = 0.6 -- seconds from an ally's shot (the draw and the flight on the clients) to its damage
 local LINGER = 10 -- seconds a won fight waits for its players to poll it
 
 -- The escorted body of a player in a fight.
 export type Body = {
 	position: () -> Vector3?, -- nil = gone for now
 	radius: number, -- raiders stand this far from its centre
+	ally: (() -> Model?)?, -- 2026-12-31: the companion that fights beside it (R.ally)
 }
 
 export type Spec = {
@@ -57,11 +60,12 @@ export type Spec = {
 	covers: { Vector3 }, -- world ground points of its cover pieces
 }
 
-export type Status = { fight: Ambush.Fight, blows: number }
+-- `left` = foes of the wave still up, `aim` = where the player's ally shot last
+export type Status = { fight: Ambush.Fight, blows: number, left: number, aim: Vector3? }
 
-type Foe = { monster: any, raider: boolean, nextBlow: number, slot: number }
+type Foe = { monster: any, raider: boolean, nextBlow: number, slot: number, byAlly: number }
 
-type Member = { body: Body, blows: number }
+type Member = { body: Body, blows: number, nextShot: number, aim: Vector3? }
 
 type Fight = {
 	key: string,
@@ -135,6 +139,18 @@ local function targetsOf(f: Fight): { Player }
 	return out
 end
 
+-- The lowest level among the fight's players (nil = none known): the foes are theirs to beat.
+local function levelOf(f: Fight): number?
+	local low: number? = nil
+	for player in f.members do
+		local char = PlayerStateService.HasState(player) and PlayerStateService.GetCharacter(player)
+		if char then
+			low = math.min(low or char.level, char.level)
+		end
+	end
+	return low
+end
+
 -- One foe jumps out from behind cover piece `i`.
 local function spawnFoe(f: Fight, i: number, raider: boolean, size: number, shout: boolean)
 	local spec = f.spec
@@ -148,7 +164,7 @@ local function spawnFoe(f: Fight, i: number, raider: boolean, size: number, shou
 	local monster = QuestSpawnService.Spawn({
 		kind = spec.def.monster,
 		variant = "normal",
-		level = Ambush.levelFor(spec.level, rng:next()),
+		level = Ambush.levelFor(spec.level, rng:next(), levelOf(f)),
 		at = Vector3.new(at.x, y + 3, at.z),
 		attributes = { GroupSize = math.min(4, size), AmbushFoe = true },
 	})
@@ -157,7 +173,7 @@ local function spawnFoe(f: Fight, i: number, raider: boolean, size: number, shou
 	end
 	monster.home = spec.centre
 	monster.leashRange = LEASH
-	table.insert(f.foes, { monster = monster, raider = raider, nextBlow = 0, slot = i })
+	table.insert(f.foes, { monster = monster, raider = raider, nextBlow = 0, slot = i, byAlly = 0 })
 	local cover = coverModel(f, i)
 	if cover then
 		QuestWagon.burst(cover)
@@ -293,7 +309,11 @@ local function stepRaiders(f: Fight, now: number)
 		if not foe.raider or not monster:IsAlive() then
 			continue
 		end
-		if next(monster.damageBy) ~= nil then
+		local hurt = 0
+		for _, dealt in monster.damageBy do
+			hurt += dealt
+		end
+		if hurt > foe.byAlly + 0.5 then -- (an ally's arrows do not pull it off the body)
 			foe.raider = false
 			monster.decoyAt, monster.decoyUntil = nil, nil
 			continue
@@ -322,6 +342,52 @@ local function stepRaiders(f: Fight, now: number)
 			-- the regular blow's draw (the clients pose it: CombatFxController "aw")
 			pcall(CombatService.MonsterWindup, monster, owner, 0.35)
 		end
+	end
+end
+
+-- 2026-12-31 (owner: "maybe Mira could help me beat them"): the companion beside the body shoots at the foes, the
+-- raiders first, then the nearest. The damage is its player's (credit, EXP and loot, like a pet's).
+local function stepAllies(f: Fight, now: number)
+	for player, member in f.members do
+		local figure = if member.body.ally then member.body.ally() else nil
+		local root = figure and figure:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not figure or not root or now < member.nextShot then
+			continue
+		end
+		local best: Foe?, bestRank = nil, math.huge
+		for _, foe in f.foes do
+			if foe.monster:IsAlive() then
+				local d = flat(foe.monster:Position(), root.Position)
+				local rank = if foe.raider then d - R.ally.range else d
+				if d <= R.ally.range and rank < bestRank then
+					best, bestRank = foe, rank
+				end
+			end
+		end
+		if not best then
+			continue
+		end
+		local foe = best :: Foe
+		local monster = foe.monster
+		member.nextShot = now + R.ally.every
+		member.aim = monster:Position()
+		for _, near in playersNear(root.Position, CRY_RANGE) do
+			Net.Fire(near, "CompanionShot", figure, monster.model)
+		end
+		task.delay(SHOT_LANDS, function()
+			if not monster:IsAlive() or player.Parent == nil then
+				return
+			end
+			-- booked first: the blow may kill it and end the wave
+			local amount = math.max(1, math.floor(monster.stats.maxHp * R.ally.share + 0.5))
+			foe.byAlly += amount
+			local at = monster:Position()
+			local entity = monster.entity
+			local dealt = monster:TakeDamage(amount, player)
+			if dealt > 0 and entity then
+				CombatService.QueueFx(at, { k = "dmg", e = entity.id, a = dealt, dot = true })
+			end
+		end)
 	end
 end
 
@@ -356,6 +422,7 @@ local function step()
 			sendScout(f)
 		end
 		stepRaiders(f, now)
+		stepAllies(f, now)
 	end
 end
 
@@ -382,7 +449,7 @@ function AmbushService.Join(key: string, player: Player, spec: Spec, body: Body)
 		}
 		fights[key] = f
 	end
-	(f :: Fight).members[player] = { body = body, blows = 0 }
+	(f :: Fight).members[player] = { body = body, blows = 0, nextShot = os.clock() + R.ally.every }
 	return true
 end
 
@@ -399,7 +466,12 @@ function AmbushService.Poll(key: string, player: Player): Status?
 	if f.wonAt then
 		f.members[player] = nil
 	end
-	return { fight = f.state, blows = blows }
+	return {
+		fight = f.state,
+		blows = blows,
+		left = if f.wonAt then 0 else living(f) + f.pending,
+		aim = member.aim,
+	}
 end
 
 -- The state of the fight of `key` (nil = none running).
@@ -467,6 +539,7 @@ function AmbushService.List(): { { key: string, wave: number, waves: number, foe
 end
 
 function AmbushService.Init(registry)
+	PlayerStateService = registry.Get("PlayerStateService")
 	QuestSpawnService = registry.Get("QuestSpawnService")
 	CombatService = registry.Get("CombatService")
 	ResourceService = registry.Get("ResourceService")

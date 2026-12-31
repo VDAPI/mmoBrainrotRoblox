@@ -18,7 +18,7 @@
 --                destination's `land`, facing its wagoner. No party rule: like the stones, every member rides alone.
 --   Client today UI/Screens/WagonWindow (a VendorShop list, opened by the NPC service "wagon") and the 3 s fade
 --                (WagonController, keyed on the `travel` state's label); the map thread may replace both.
--- World: a covered wagon with a mule (World/QuestWagon) at every outpost's `wagon` spot, in Workspace.World.Wagons, with
+-- World: a covered wagon with a horse (World/QuestWagon) at every outpost's `wagon` spot, in Workspace.World.Wagons, with
 -- the attribute OutpostId (map icons may find it there); the city stable has none (its building is the station).
 -- R05: where the outpost set (Data/WorldModels world_outpost_set_01) is imported its wagon with two horses stands on
 -- the same spot, so the procedural wagon gives way to an invisible marker of the same name (one wagon per outpost).

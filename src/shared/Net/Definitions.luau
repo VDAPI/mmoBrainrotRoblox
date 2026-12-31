@@ -621,6 +621,7 @@ local Definitions: { [string]: Definition } = {
 	-- Q-zasadzki (AmbushService): a foe of an escort's ambush shouts (monster model, locale key); CompanionController
 	-- says it in a bubble over its head
 	AmbushCry = { kind = "event", dir = "s2c" },
+	CompanionShot = { kind = "event", dir = "s2c" }, -- 2026-12-31: a companion's arrow at an ambush foe
 }
 
 return table.freeze(Definitions)

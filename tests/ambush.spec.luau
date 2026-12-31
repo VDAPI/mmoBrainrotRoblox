@@ -74,14 +74,19 @@ describe("Ambush: numbers (Data/AmbushRules)", function()
 		expect(Ambush.raiders(1)).toBe(1)
 	end)
 
-	it("foes stand at the quest's level +1..+2, never below it", function()
-		expect(Ambush.levelFor(10, 0)).toBe(11)
-		expect(Ambush.levelFor(10, 0.49)).toBe(11)
-		expect(Ambush.levelFor(10, 0.5)).toBe(12)
-		expect(Ambush.levelFor(10, 1)).toBe(12)
+	it("foes stand at the player's level +0..+1, between the quest's less 2 and the quest's (2026-12-31)", function()
+		expect(Ambush.levelFor(10, 0)).toBe(10)
+		expect(Ambush.levelFor(10, 0.49)).toBe(10)
+		expect(Ambush.levelFor(10, 0.5)).toBe(11)
+		expect(Ambush.levelFor(10, 1)).toBe(11)
+		expect(Ambush.levelFor(10, 0, 8)).toBe(8) -- the story lets it be taken 2 levels early
+		expect(Ambush.levelFor(10, 1, 8)).toBe(9)
+		expect(Ambush.levelFor(10, 0, 3)).toBe(8)
+		expect(Ambush.levelFor(10, 0, 30)).toBe(10)
+		expect(AmbushRules.level.below).toBe(Quests.Main.LEVEL_SLACK)
 		for i = 0, 20 do
 			local level = Ambush.levelFor(64, i / 20)
-			expect(level).toBeBetween(65, 66)
+			expect(level).toBeBetween(64, 65)
 		end
 	end)
 
@@ -375,6 +380,11 @@ describe("Ambush: quest data", function()
 			{
 				"companion.line.ambush",
 				"companion.line.cleared",
+				"companion.line.wave",
+				"companion.line.wagonLow",
+				"companion.line.last",
+				"quest.obj.ambushWagonLeft",
+				"quest.obj.ambushNpcLeft",
 				"companion.line.retreat",
 				"quest.obj.ambushWagon",
 				"quest.obj.ambushNpc",

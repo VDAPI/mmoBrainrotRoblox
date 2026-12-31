@@ -89,6 +89,13 @@ function MonsterMind.slot(own: number, taken: { number }, step: number): number
 	return own
 end
 
+-- 2026-12-31 (owner: "the bandits run oddly away from me"): the bearing a monster asks `slot` for. It keeps its place
+-- (`kept`) while it stands within `step` of it; once the target has moved so that the place lies farther round, it takes
+-- the side it is on (`own`) instead of running all the way round the target.
+function MonsterMind.bearing(kept: number?, own: number, step: number): number
+	return if kept and math.abs(delta(kept, own)) <= step then kept else own
+end
+
 -- P2: a ranged monster's stand: the distance it keeps (standShare x reach) and whether a target this close
 -- (`distance`) makes it step back (backShare x reach; `ready` = its back step gap has passed).
 function MonsterMind.rangedStand(reach: number, distance: number, ready: boolean): (number, boolean)

@@ -31,6 +31,7 @@ local BodyLooks = require(Shared.Data.BodyLooks)
 local Combat = require(Shared.Data.Combat)
 local Companion = require(Shared.Logic.Companion)
 local Config = require(Shared.Config)
+local Items = require(Shared.Data.Items)
 local Log = require(Shared.Util.Log)
 local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
@@ -42,6 +43,7 @@ local Quests = require(Shared.Data.Quests)
 local SideQuests = require(Shared.Logic.SideQuests)
 local Steer = require(Shared.Logic.Steer)
 local Types = require(Shared.Types)
+local WeaponBuild = require(Shared.Util.WeaponBuild)
 
 local log = Log.new("CompanionService")
 
@@ -112,6 +114,9 @@ type Entry = {
 	fightKey: string?,
 	guard: Ambush.Guard?,
 	bar: QuestWagon.Bar?,
+	left: number, -- 2026-12-31: foes of the running wave still up (the tracker)
+	aim: Vector3?, -- where the figure shot last (it turns there)
+	bow: Instance?,
 	covers: { string },
 	signature: string?,
 	lastTick: number?,
@@ -177,8 +182,8 @@ local function toWorld(point: { x: number, z: number }, mapId: string): Vector3
 	return WorldService.FloorAt(mapId, point.x, point.z)
 end
 
--- Q-zasadzki: the fight shown in the tracker ({ wave, waves, hp, wagon }), nil without one.
-local function ambushView(entry: Entry): { wave: number, waves: number, hp: number, wagon: boolean }?
+-- Q-zasadzki: the fight shown in the tracker ({ wave, waves, hp, wagon, left }), nil without one.
+local function ambushView(entry: Entry): { wave: number, waves: number, hp: number, wagon: boolean, left: number }?
 	local guard = entry.guard
 	local key = entry.fightKey
 	if not key or not guard then
@@ -190,12 +195,13 @@ local function ambushView(entry: Entry): { wave: number, waves: number, hp: numb
 		waves = if fight then fight.waves else 1,
 		hp = Ambush.percent(guard),
 		wagon = entry.wagon ~= nil,
+		left = entry.left,
 	}
 end
 
 -- What the published state shows (republished when it changes).
 local function signatureOf(entry: Entry, phase: string, ambush: any): string
-	local a = if ambush then `{ambush.wave}/{ambush.waves}/{ambush.hp}` else "-"
+	local a = if ambush then `{ambush.wave}/{ambush.waves}/{ambush.hp}/{ambush.left}` else "-"
 	return `{phase}|{a}|{math.floor(entry.state.from.x)},{math.floor(entry.state.from.z)}`
 end
 
@@ -705,12 +711,43 @@ local function endFight(player: Player, entry: Entry, won: boolean)
 		entry.bar.gui:Destroy()
 		entry.bar = nil
 	end
+	if entry.bow then
+		entry.bow:Destroy()
+		entry.bow = nil
+	end
+	entry.left, entry.aim = 0, nil
 	if won then
 		entry.won += 1
 	end
 	if entry.wagon then
 		QuestWagon.tip(entry.wagon, false)
 	end
+end
+
+-- 2026-12-31: the companion beside its wagon takes a bow for the fight (AmbushService.stepAllies shoots it).
+local BOW = "bow_1"
+local function takeBow(entry: Entry)
+	local model = entry.model
+	local def = Items.get(BOW)
+	if not model or not def or entry.bow then
+		return
+	end
+	local ok, held = pcall(WeaponBuild.attach, model, def.type, Color3.fromHex("#C9A45C"), "CompanionBow", def)
+	if not ok or typeof(held) ~= "Instance" then
+		return -- it shoots without one: never a stuck fight
+	end
+	local parts = held:GetDescendants()
+	table.insert(parts, held)
+	for _, part in parts do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+			part.CanCollide = false
+			part.CanTouch = false
+			part.CanQuery = false
+			part.Massless = true
+		end
+	end
+	entry.bow = held
 end
 
 -- The body reached its next ambush point: the wagon overturns and the player joins the fight there.
@@ -736,6 +773,12 @@ local function startFight(player: Player, entry: Entry)
 			return bodyPosition(entry)
 		end,
 		radius = if entry.wagon then 4.5 else 2,
+		-- (an escorted companion is the body itself: it does not fight)
+		ally = if entry.wagon
+			then function(): Model?
+				return entry.model
+			end
+			else nil,
 	})
 	if not joined then
 		entry.won += 1 -- it cannot run here: never a stuck escort
@@ -751,6 +794,7 @@ local function startFight(player: Player, entry: Entry)
 	end
 	if entry.wagon then
 		QuestWagon.tip(entry.wagon, true)
+		takeBow(entry)
 	end
 	Net.Fire(player, "Toast", if entry.wagon then "quest.ambush.startWagon" else "quest.ambush.start", {
 		npc = `@npc.{entry.def.npc}.name`,
@@ -771,6 +815,7 @@ local function stepFight(player: Player, entry: Entry, playerAt: Vector3?, dt: n
 		Net.Fire(player, "Toast", "quest.ambush.won", nil, "success")
 		return false
 	end
+	entry.left, entry.aim = status.left, status.aim
 	local body = bodyPosition(entry)
 	local far = playerAt == nil or body == nil or flatDistance(playerAt, body) > AR.fail.far
 	local nextGuard, failed = Ambush.stepGuard(guard, { dt = dt, blows = status.blows, far = far })
@@ -835,13 +880,24 @@ local function rollWagon(entry: Entry, moved: number)
 	local ground = groundAt(mapId, toFlat(target :: Vector3, mapId), here.Y)
 	local front = groundAt(mapId, toFlat(ahead :: Vector3, mapId), here.Y)
 	local face = front - ground
+	-- 2026-12-31: the horse goes on the trail itself, on its own ground, between the figure and the wagon
+	local horse: CFrame? = nil
+	local hoof = trailPoint(trail, back - QuestWagon.HORSE_AHEAD)
+	local nose = trailPoint(trail, back - QuestWagon.HORSE_AHEAD - WAGON_LOOK)
+	if hoof and nose then
+		local under = groundAt(mapId, toFlat(hoof, mapId), here.Y)
+		local look = groundAt(mapId, toFlat(nose, mapId), here.Y) - under
+		if Vector3.new(look.X, 0, look.Z).Magnitude > 0.2 then
+			horse = CFrame.lookAt(under, under + look)
+		end
+	end
 	local at = if Vector3.new(face.X, 0, face.Z).Magnitude > 0.2
 		then CFrame.lookAt(ground, ground + face)
 		else CFrame.new(ground) * wagon.at.Rotation
 	if flatDistance(wagon.at.Position, ground) > 25 then
 		QuestWagon.snap(wagon, at)
 	else
-		QuestWagon.moveTo(wagon, at, C.tick, moved > 0.2)
+		QuestWagon.moveTo(wagon, at, C.tick, moved > 0.2, horse)
 	end
 end
 
@@ -884,6 +940,7 @@ local function create(player: Player, char: Types.CharacterData, want: Companion
 		objective = objective,
 		trail = {},
 		won = 0,
+		left = 0,
 		covers = {},
 	}
 	entries[player] = entry
@@ -1089,9 +1146,16 @@ local function tick(player: Player, entry: Entry, now: number)
 		entry.humanoid.WalkSpeed = if state.mode == "lead" then C.speedLead else C.speedFollow
 	end
 	-- without a figure (none could be built) movement does nothing; the quest goes on
+	if entry.fightKey and entry.aim and action.kind ~= "ambush" then
+		-- it turns to the foe it shoots at, not to the player
+		action = table.clone(action)
+		action.face = toFlat(entry.aim, entry.map) :: any
+	end
 	apply(player, entry, action)
 	if entry.state.mode == "lead" then
 		rollWagon(entry, moved)
+	elseif entry.wagon then
+		QuestWagon.halt(entry.wagon)
 	end
 	if entries[player] == entry then
 		local phase = if entry.fightKey then "ambush" else entry.state.phase

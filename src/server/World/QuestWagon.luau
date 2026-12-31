@@ -3,7 +3,7 @@
 --   * the covered wagon of an escort `wagon` (ReplicatedStorage.Assets.Npcs.quest_wagon replaces the procedural one when
 --     the owner adds a model: its pivot at the bottom centre, its front towards -Z). It never collides and is never hit by
 --     rays; CompanionService rolls it along the companion's trail (moveTo: a short linear tween per tick with a little
---     sway), the mule in front keeps upright when the wagon is overturned at an ambush (tip: the same model on its side,
+--     sway), the horse in front keeps upright when the wagon is overturned at an ambush (tip: the same model on its side,
 --     with a cloud of dust)
 --   * the health bar over the escorted body during a fight (newBar / setBar; a number, no words: one bar for every
 --     language)
@@ -12,24 +12,27 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local MountLook = require(ReplicatedStorage.Shared.Util.MountLook)
+
 local QuestWagon = {}
 
 local WOOD = Color3.fromHex("#6B4A2B")
 local DARK = Color3.fromHex("#3A2A1A")
 local CANVAS = Color3.fromHex("#D8CBA8")
-local MULE = Color3.fromHex("#6E5A48")
 local HALF_WIDTH = 2.6 -- the wagon tips over its left edge
-local MULE_AHEAD = 8.5
+QuestWagon.HORSE_AHEAD = 8.5 -- studs from the wagon's centre to the horse's
+local OVERLAP = 1.25 -- a step's tween runs on past the next step's start: no halt between two steps
 local TIP_ANGLE = math.rad(78)
 local TIP_SECONDS = 0.55
 
 export type Wagon = {
 	model: Model,
 	root: BasePart, -- the wagon (rotates when tipped)
-	mule: BasePart?, -- the mule's root (always upright)
+	horse: BasePart?, -- the horse's root "HorseRoot" (always upright)
 	at: CFrame, -- the upright ground pivot it stands on / rolls to
 	tipped: boolean,
 	sway: number,
+	horseAt: CFrame?, -- where the horse stepped last
 }
 
 export type Bar = { gui: BillboardGui, fill: Frame, label: TextLabel }
@@ -81,9 +84,9 @@ local function piece(
 	return p
 end
 
--- The procedural covered wagon around `root` (its ground pivot) and the mule around `mule`.
-local function buildWagon(model: Model, root: BasePart, mule: BasePart)
-	local Wood, Fabric, Plastic = Enum.Material.WoodPlanks, Enum.Material.Fabric, Enum.Material.SmoothPlastic
+-- The procedural covered wagon around `root` (its ground pivot) .
+local function buildWagon(model: Model, root: BasePart)
+	local Wood, Fabric = Enum.Material.WoodPlanks, Enum.Material.Fabric
 	piece(model, root, "Bed", Vector3.new(5, 0.6, 9), CFrame.new(0, 2.3, 0), WOOD, Wood)
 	piece(model, root, "SideL", Vector3.new(0.3, 1.2, 9), CFrame.new(-2.4, 3.1, 0), WOOD, Wood)
 	piece(model, root, "SideR", Vector3.new(0.3, 1.2, 9), CFrame.new(2.4, 3.1, 0), WOOD, Wood)
@@ -132,32 +135,38 @@ local function buildWagon(model: Model, root: BasePart, mule: BasePart)
 	end
 	piece(model, root, "Crate", Vector3.new(1.6, 1.6, 1.6), CFrame.new(-1.1, 3.4, 3.2), WOOD, Wood)
 	piece(model, root, "Sack", Vector3.new(1.4, 1.1, 1.6), CFrame.new(1.2, 3.2, 3.3), CANVAS, Fabric)
-	piece(model, root, "ShaftL", Vector3.new(0.2, 0.2, 4.6), CFrame.new(-0.8, 2, -6.6), WOOD, Enum.Material.Wood)
-	piece(model, root, "ShaftR", Vector3.new(0.2, 0.2, 4.6), CFrame.new(0.8, 2, -6.6), WOOD, Enum.Material.Wood)
-	-- the mule: its own upright root MULE_AHEAD in front of the wagon
-	piece(model, mule, "MuleBody", Vector3.new(1.4, 1.6, 3.4), CFrame.new(0, 2.7, 0), MULE, Plastic)
-	piece(
-		model,
-		mule,
-		"MuleNeck",
-		Vector3.new(0.7, 1.6, 0.8),
-		CFrame.new(0, 3.6, -1.7) * CFrame.Angles(math.rad(30), 0, 0),
-		MULE,
-		Plastic
-	)
-	piece(model, mule, "MuleHead", Vector3.new(0.7, 0.8, 1.5), CFrame.new(0, 4.3, -2.5), MULE, Plastic)
-	piece(model, mule, "MuleEarL", Vector3.new(0.2, 0.7, 0.2), CFrame.new(-0.2, 5, -2.1), MULE, Plastic)
-	piece(model, mule, "MuleEarR", Vector3.new(0.2, 0.7, 0.2), CFrame.new(0.2, 5, -2.1), MULE, Plastic)
-	for i, p in
-		{
-			Vector3.new(-0.45, 0.95, -1.2),
-			Vector3.new(0.45, 0.95, -1.2),
-			Vector3.new(-0.45, 0.95, 1.2),
-			Vector3.new(0.45, 0.95, 1.2),
-		}
-	do
-		piece(model, mule, `MuleLeg{i}`, Vector3.new(0.4, 1.9, 0.4), CFrame.new(p), DARK, Plastic)
+	piece(model, root, "ShaftL", Vector3.new(0.2, 0.2, 5.4), CFrame.new(-1.3, 2.4, -7), WOOD, Enum.Material.Wood)
+	piece(model, root, "ShaftR", Vector3.new(0.2, 0.2, 5.4), CFrame.new(1.3, 2.4, -7), WOOD, Enum.Material.Wood)
+end
+
+-- 2026-12-31 (owner: "the horse that pulls the wagon has funny animations"): it was a mule of blocks that slid along on
+-- stiff legs. Now the game's own bay horse (Util/MountLook), welded to the horse's root; its legs and head move on the
+-- clients (AnimationController.stepMounts) at the speed in the root's attribute `Speed`.
+local function buildHorse(model: Model, root: BasePart)
+	local horse, seat = MountLook.build("mount_horse", 1)
+	if not horse or not seat or not horse.PrimaryPart then
+		return
 	end
+	-- a rider's root 1 + hipHeight over the ground puts the hooves on it (Logic/Mounts.seat)
+	horse:PivotTo(
+		root.CFrame * CFrame.new(0, 1 + seat.hipHeight, 0) * CFrame.new(seat.offset[1], seat.offset[2], seat.offset[3])
+	)
+	local primary = horse.PrimaryPart
+	if horse:GetAttribute("MountRig") == "static" then
+		for _, part in horse:GetDescendants() do
+			if part:IsA("BasePart") and part ~= primary then
+				local hold = Instance.new("WeldConstraint")
+				hold.Part0, hold.Part1 = primary, part
+				hold.Parent = part
+			end
+		end
+	end
+	local weld = Instance.new("Weld")
+	weld.Name = "HorseWeld"
+	weld.Part0, weld.Part1 = root, primary
+	weld.C0 = root.CFrame:ToObjectSpace(primary.CFrame)
+	weld.Parent = horse
+	horse.Parent = model
 end
 
 -- The owner's model (Assets.Npcs.quest_wagon): welded to the root at its pivot.
@@ -212,16 +221,18 @@ function QuestWagon.new(parent: Instance, at: CFrame, name: string?): Wagon
 	model.Name = name or "QuestWagon"
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	local root = rootPart(model, "WagonRoot", at)
-	local mule: BasePart? = nil
+	local horse: BasePart? = nil
 	if not customWagon(model, root) then
-		local m = rootPart(model, "MuleRoot", at * CFrame.new(0, 0, -MULE_AHEAD))
-		buildWagon(model, root, m)
-		mule = m
+		local h = rootPart(model, "HorseRoot", at * CFrame.new(0, 0, -QuestWagon.HORSE_AHEAD))
+		h:SetAttribute("Speed", 0)
+		buildWagon(model, root)
+		buildHorse(model, h)
+		horse = h
 	end
 	dustEmitter(root, Color3.fromHex("#B8A37E"))
 	model.PrimaryPart = root
 	model.Parent = parent
-	return { model = model, root = root, mule = mule, at = at, tipped = false, sway = 0 }
+	return { model = model, root = root, horse = horse, at = at, tipped = false, sway = 0 }
 end
 
 local function placed(wagon: Wagon, at: CFrame): CFrame
@@ -239,18 +250,36 @@ local function tween(part: BasePart, cf: CFrame, seconds: number, style: Enum.Ea
 	TweenService:Create(part, TweenInfo.new(seconds, style or Enum.EasingStyle.Linear), { CFrame = cf }):Play()
 end
 
--- Rolls to the upright ground pivot `at` over `seconds` (a linear tween; `moving` adds a little side to side sway).
-function QuestWagon.moveTo(wagon: Wagon, at: CFrame, seconds: number, moving: boolean)
+-- The horse's speed for the clients' walk (half studs per second: no write for every small change).
+local function setSpeed(horse: BasePart, speed: number)
+	horse:SetAttribute("Speed", math.floor(math.min(speed, 24) * 2 + 0.5) / 2)
+end
+
+-- Rolls to the upright ground pivot `at` over `seconds` (a linear tween; `moving` adds a little side to side sway);
+-- `horseAt` = where its horse steps to (nil = straight before the wagon).
+function QuestWagon.moveTo(wagon: Wagon, at: CFrame, seconds: number, moving: boolean, horseAt: CFrame?)
 	wagon.at = at
 	local swayed = at
 	if moving and not wagon.tipped then
 		wagon.sway += 1
 		swayed = at * CFrame.Angles(0, 0, math.rad(0.9) * math.sin(wagon.sway * 1.7))
 	end
-	tween(wagon.root, placed(wagon, swayed), seconds)
-	local mule = wagon.mule
-	if mule then
-		tween(mule, at * CFrame.new(0, 0, -MULE_AHEAD), seconds)
+	tween(wagon.root, placed(wagon, swayed), seconds * OVERLAP)
+	local horse = wagon.horse
+	if horse then
+		local to = horseAt or at * CFrame.new(0, 0, -QuestWagon.HORSE_AHEAD)
+		local last = wagon.horseAt or to
+		wagon.horseAt = to
+		local speed = if moving and seconds > 0 then (to.Position - last.Position).Magnitude / seconds else 0
+		setSpeed(horse, speed)
+		tween(horse, to, seconds * OVERLAP)
+	end
+end
+
+-- The horse stands (the wagon no longer rolls).
+function QuestWagon.halt(wagon: Wagon)
+	if wagon.horse then
+		setSpeed(wagon.horse, 0)
 	end
 end
 
@@ -265,6 +294,7 @@ function QuestWagon.tip(wagon: Wagon, on: boolean)
 		return
 	end
 	wagon.tipped = on
+	QuestWagon.halt(wagon)
 	tween(
 		wagon.root,
 		placed(wagon, wagon.at),

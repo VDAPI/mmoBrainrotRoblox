@@ -10773,6 +10773,10 @@ local M = {
 		-- Q-typy-zadan (2026-12-15): quest monsters by rule, new encounter objective types (docs/zespol/questy/R01/zabij.md)
 		["AmbushRules:*"] = {
 			{
+				session = "2026-12-31",
+				why = "owner (level 8, story quests are taken 2 levels early): foes at the player's level +0..+1 (was the quest's +1..+2); the companion beside a wagon shoots: 9 % of a foe's health every 2 s",
+			},
+			{
 				session = "2026-12-16",
 				why = "zasadzki: escort ambushes: foes at quest level +1..+2, waves of 4 + 2 per extra player (max 12), half of them raid the escorted body (100 hp, 1.5 per blow every 2 s), a lost fight = back to the last checkpoint",
 			},
@@ -13884,6 +13888,7 @@ local M = {
 		},
 		-- walka-D
 		["Temperaments:*"] = {
+			{ session = "2026-12-31", why = "owner: bandits ran oddly away: humanoids no longer flee at 25 % health" },
 			{
 				session = "2026-12-15",
 				why = "walka-ai/telegrafy/statusy (owner accepted): family temperaments, light abilities of normal monsters and Elites, Elite statuses",

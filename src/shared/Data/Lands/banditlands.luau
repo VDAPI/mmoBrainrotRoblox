@@ -289,6 +289,9 @@ local areas: AreaTypes.MapAreas = {
 			{ x = SITES.settlement.x, z = SITES.settlement.z, r = 96 },
 			{ x = NPC_SPOTS.merchant.x, z = NPC_SPOTS.merchant.z, r = 22 },
 			{ x = SITES.oldWillows.x, z = SITES.oldWillows.z, r = 74 },
+			-- 2026-12-31: the ambush on the merchants' wagon (Data/QuestPlaces mapStoneToCanyon, point 5): the ground's own
+			-- groups (up to level 15) keep out of a fight met from level 8
+			{ x = 46, z = -80, r = 58 },
 			-- the mountains' tops inside the rectangle's north-west and south-west corners
 			{ x = -950, z = -560, r = 90 },
 			{ x = -960, z = 410, r = 84 },

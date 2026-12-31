@@ -5,6 +5,8 @@
 -- Animate script on the server). The comments of its phases are said by BarkController.
 -- Q-zasadzki (2026-12-16): the shout of an ambush foe (AmbushCry from AmbushService) in a short bubble over its head,
 -- in the player's language.
+-- 2026-12-31: the arrows of a companion fighting beside its wagon (CompanionShot from AmbushService): the bow motion of
+-- the characters (Logic/AttackPose) over its idle clip and an arrow at the foe.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +14,10 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local AttackPose = require(ReplicatedStorage.Shared.Logic.AttackPose)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local JointPose = require(script.Parent.Parent.Anim.JointPose)
+local Library = require(script.Parent.Parent.Vfx.Library)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Nameplate = require(ReplicatedStorage.Shared.Logic.Nameplate)
 local PlateStyle = require(script.Parent.Parent.UI.PlateStyle)
@@ -213,6 +218,58 @@ local function cry(model: Instance, key: string)
 	end)
 end
 
+-- The running shots: when each began and the figure's joints ({ joint = JointPose.NAMES key }).
+type Shot = { start: number, joints: { { joint: string, motor: any, rot: CFrame } } }
+local shots: { [Model]: Shot } = {}
+local ARROW = Color3.fromHex("#E8D9A8")
+
+local function jointsOf(model: Model): { { joint: string, motor: any, rot: CFrame } }
+	local out = {}
+	for joint, names in JointPose.NAMES do
+		for _, name in names do
+			local motor = model:FindFirstChild(name, true) :: any
+			if motor and motor:IsA("Motor6D") then
+				table.insert(out, { joint = joint, motor = motor, rot = motor.C0.Rotation })
+			elseif motor and motor:IsA("AnimationConstraint") and motor.Attachment0 then
+				table.insert(out, { joint = joint, motor = motor, rot = motor.Attachment0.CFrame.Rotation })
+			end
+		end
+	end
+	return out
+end
+
+local function shoot(model: Model, foe: Model)
+	local old = shots[model]
+	local shot: Shot = { start = os.clock(), joints = if old then old.joints else jointsOf(model) }
+	shots[model] = shot
+	task.delay(AttackPose.timing("bow").hitAt, function()
+		local hand = (model:FindFirstChild("LeftHand") or model:FindFirstChild("Head")) :: BasePart?
+		if shots[model] == shot and hand and foe.Parent then
+			Library.projectile(hand.Position, foe, "arrow", ARROW, { speed = 120 })
+		end
+	end)
+end
+
+-- After the Animator (PreSimulation, as Controllers/AnimationController poses the characters).
+local function stepShots()
+	local now = os.clock()
+	for model, shot in shots do
+		local t = now - shot.start
+		if not model.Parent or t >= AttackPose.timing("bow").total then
+			shots[model] = nil
+			continue
+		end
+		local pose, _, weight = AttackPose.sample("bow", t)
+		for _, j in shot.joints do
+			local angles = (pose :: any)[j.joint]
+			if angles then
+				local to = JointPose.transform(j.joint, angles, j.rot, false)
+				j.motor.Transform = j.motor.Transform:Lerp(to, weight)
+			end
+		end
+	end
+end
+
 function CompanionController.Init(_registry) end
 
 function CompanionController.Start()
@@ -221,6 +278,12 @@ function CompanionController.Start()
 			cry(model, key)
 		end
 	end)
+	Net.On("CompanionShot", function(model: any, foe: any)
+		if typeof(model) == "Instance" and typeof(foe) == "Instance" and model:IsA("Model") and foe:IsA("Model") then
+			shoot(model, foe)
+		end
+	end)
+	RunService.PreSimulation:Connect(stepShots)
 	local world = Workspace:WaitForChild("World")
 	local folder = world:WaitForChild("Companions", 120)
 	if not folder then

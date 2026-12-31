@@ -77,12 +77,14 @@ function Ambush.raiders(size: number): number
 	return math.min(size, math.ceil(size * AmbushRules.raiders))
 end
 
--- A foe's level for a quest of `questLevel`; `roll` in 0..1 picks inside the rule's range.
-function Ambush.levelFor(questLevel: number, roll: number): number
+-- A foe's level for a quest of `questLevel` met by a player of `playerLevel` (nil = the quest's); `roll` in 0..1 picks
+-- inside the rule's range.
+function Ambush.levelFor(questLevel: number, roll: number, playerLevel: number?): number
 	local range = AmbushRules.level
+	local base = math.clamp(playerLevel or questLevel, questLevel - range.below, questLevel)
 	local span = range.max - range.min + 1
 	local step = math.clamp(math.floor(math.clamp(roll, 0, 1) * span), 0, span - 1)
-	return math.max(1, questLevel + range.min + step)
+	return math.max(1, base + range.min + step)
 end
 
 local function unit(x: number, z: number): Flat

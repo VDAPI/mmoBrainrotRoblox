@@ -167,7 +167,11 @@ function QuestText.objective(use: any, objective: Objective, have: number, turnI
 		local companion = if objective.ambush then use(State.Value({ "companion" })) else nil
 		local ambush = if type(companion) == "table" and companion.npc == objective.npc then companion.ambush else nil
 		if type(ambush) == "table" then
-			return Text.get(use, if ambush.wagon then "quest.obj.ambushWagon" else "quest.obj.ambushNpc", {
+			local left = tonumber(ambush.left) or 0
+			local key = if ambush.wagon then "quest.obj.ambushWagon" else "quest.obj.ambushNpc"
+			-- 2026-12-31 (owner: "somewhere how many monsters are left"); none between two waves
+			return Text.get(use, if left > 0 then `{key}Left` else key, {
+				left = left,
 				npc = if npc then Text.get(use, npc.nameKey) else "?",
 				wave = tonumber(ambush.wave) or 1,
 				waves = tonumber(ambush.waves) or 1,

@@ -1406,6 +1406,7 @@ type MountState = {
 	quadModel: string?,
 	quadRetry: number,
 	lastYaw: number?,
+	pulled: number?, -- a horse before a wagon: its smoothed speed
 	rider: MountData.Rider, -- the rider's fit on this model (Logic/RiderPose.rider)
 	saddle: { number }?, -- rig "quad": the saddle's rise, pitch and roll this frame (Logic/QuadMotion.saddle)
 }
@@ -1497,11 +1498,23 @@ local function stepMounts(dt: number)
 			continue
 		end
 		local root = riderRoot(model)
+		-- 2026-12-31: a horse before a wagon (server/World/QuestWagon) has no rider: its root and the speed on it
+		local drawn: number? = nil
+		if not root then
+			local pull = model.Parent:FindFirstChild("HorseRoot")
+			if pull and pull:IsA("BasePart") then
+				root = pull
+				local wanted = tonumber(pull:GetAttribute("Speed")) or 0
+				local before = m.pulled or 0
+				drawn = before + (wanted - before) * math.min(1, dt * 6)
+				m.pulled = drawn
+			end
+		end
 		if not root or (root.Position - eye).Magnitude > Config.EffectRadius then
 			continue
 		end
 		local velocity = root.AssemblyLinearVelocity
-		local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+		local speed = drawn or Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 		local target = math.clamp(speed / 3, 0, 1)
 		m.move += (target - m.move) * math.min(1, dt * 8)
 		m.cycle = Gait.advance(m.cycle, dt, speed, m.scale * MountData.RIDER.stride)

@@ -283,7 +283,9 @@ end
 
 -- Companion lines (join, wait, arrive, back), at most every Config.Companion.lineGap seconds. Q-zasadzki: ambush,
 -- cleared and retreat fall back to a line of any companion (companion.line.<event>) and are never held back by the gap.
-local GENERIC_LINES = { ambush = true, cleared = true, retreat = true }
+-- 2026-12-31 (owner: "too little interaction with her"): also while the fight runs: the next wave, the wagon half broken,
+-- the last foe.
+local GENERIC_LINES = { ambush = true, cleared = true, retreat = true, wave = true, wagonLow = true, last = true }
 local function companionLine(questId: string, npcId: string, event: string)
 	if not enabled() or (os.clock() - lastComp < Config.Companion.lineGap and not GENERIC_LINES[event]) then
 		return
@@ -400,14 +402,31 @@ local function onDeath()
 end
 
 local lastPhase: string? = nil
+local lastFight: any = nil -- the ambush view of the last change ({ wave, waves, hp, left })
+local function onFight(state: any)
+	local before, now = lastFight, state.ambush
+	lastFight = if type(now) == "table" then table.clone(now) else nil
+	if type(before) ~= "table" or type(now) ~= "table" or not now.wagon then
+		return
+	end
+	if now.wave > before.wave then
+		companionLine(state.quest, state.npc, "wave")
+	elseif now.hp <= 50 and before.hp > 50 then
+		companionLine(state.quest, state.npc, "wagonLow")
+	elseif now.left == 1 and before.left > 1 and now.wave >= now.waves then
+		companionLine(state.quest, state.npc, "last")
+	end
+end
+
 local lastCompanionQuest: string? = nil
 
 local function onCompanion()
 	local state = State.Get({ "companion" })
 	if type(state) ~= "table" then
-		lastPhase, lastCompanionQuest = nil, nil
+		lastPhase, lastCompanionQuest, lastFight = nil, nil, nil
 		return
 	end
+	onFight(state)
 	local phase = state.phase
 	if state.quest ~= lastCompanionQuest then
 		lastCompanionQuest = state.quest

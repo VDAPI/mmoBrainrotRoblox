@@ -1041,7 +1041,7 @@ local Config = {
 		turnAngle = 75,
 		turnLook = 10,
 		nodeReach = 8,
-		wagonBack = 9,
+		wagonBack = 16, -- 2026-12-31 (was 9): the horse walks between them, the leader before its head
 	},
 	-- Story cutscenes (S102, Data/Cutscenes + Logic/Cutscenes + CutsceneController; client timing, not balance):
 	-- fades last `fade` s, a chapter title stays `titleSeconds`, a line `lineMin`..`lineMax` s at `lineCharsPerSecond`
