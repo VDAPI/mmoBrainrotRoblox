@@ -51,6 +51,7 @@ export type Props = Context.Props
 -- size at the registered 920 x 640 on PC (326 x 414): GearLayout's numbers, which tests/gearlayout.spec checks
 local DETAILS_X = GearLayout.SKILL.tree + GearLayout.SKILL.gutter
 local GAP = 6
+local LINES_GAP = 4 -- PC details: the breakpoints' line in sight without scrolling
 local LIST_ROOM = 10 -- PC: between the tree and the bar under it (the fifth row ends there, the sixth stays out of sight)
 local PANEL_PAD = GearLayout.SKILL.pad
 local BUTTON_GAP = GearLayout.SKILL.buttonGap
@@ -189,7 +190,7 @@ local function detailsPanel(scope: Scope, ctx: Context.Ctx, actions: Actions.Act
 	local linesScroll = scroller(scope, "Lines", linesAt :: any, linesSize, {
 		scope:New("UIListLayout")({
 			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, GAP),
+			Padding = UDim.new(0, LINES_GAP),
 		}),
 		scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),
 		lines :: any,
@@ -526,7 +527,9 @@ local function touchLayout(scope: Scope, ctx: Context.Ctx, actions: Actions.Acti
 				"List",
 				UDim2.fromOffset(0, top),
 				scope:Computed(function(use): UDim2
-					return if use(ctx.onPools) then UDim2.new(0, left, 1, -top) else UDim2.new(1, 0, 1, -top)
+					return if use(ctx.onPools)
+						then UDim2.new(0, PoolTree.WIDTH_TOUCH + 14, 1, -top) -- its scroll bar beside the tree
+						else UDim2.new(1, 0, 1, -top)
 				end),
 				list(scope, ctx, actions, true)
 			),
@@ -540,12 +543,12 @@ local function touchLayout(scope: Scope, ctx: Context.Ctx, actions: Actions.Acti
 					-- audit R01 P3: the shown pool's bar
 					scope:New("Frame")({
 						Name = "Bar",
-						Position = UDim2.fromOffset(0, Header.HEIGHT_WRAPPED + GAP),
+						Position = UDim2.fromOffset(0, Header.HEIGHT_WRAPPED),
 						Size = UDim2.new(1, 0, 0, BarStrip.HEIGHT_TOUCH),
 						BackgroundTransparency = 1,
 						[Children] = BarStrip.new(scope, ctx, actions, true),
 					}),
-					pickCard(scope, ctx, actions, Header.HEIGHT_WRAPPED + GAP + BarStrip.HEIGHT_TOUCH + GAP),
+					pickCard(scope, ctx, actions, Header.HEIGHT_WRAPPED + BarStrip.HEIGHT_TOUCH + 4),
 					reserveBar(scope, ctx, actions),
 				},
 			}),

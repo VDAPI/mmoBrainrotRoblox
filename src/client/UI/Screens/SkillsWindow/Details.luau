@@ -457,7 +457,12 @@ function Details.lines(
 		if not d.passive and d.delivery then
 			table.insert(parts, Text.get(use, `skills.delivery.{d.delivery}`))
 		end
-		line(table.concat(parts, " · "), Theme.Paper.Text, Theme.TextSize.Body, Theme.Fonts.BodyBold)
+		local rankText = Text.get(use, "skills.points.rank", { rank = d.rank, max = d.max })
+		if d.reserved > 0 then
+			rankText ..= ` {Text.get(use, "skills.points.reserved", { n = d.reserved })}`
+		end
+		table.insert(parts, rankText)
+		line(table.concat(parts, " · "), Theme.Paper.Text, nil, Theme.Fonts.BodyBold)
 		local fromPath = if d.path then PathData.get(d.path) else nil
 		if fromPath then
 			line(Text.get(use, "skills.detail.direction", { path = Text.get(use, fromPath.nameKey) }), Theme.Paper.Text)
@@ -471,13 +476,8 @@ function Details.lines(
 		-- "What it does"
 		sub(Text.get(use, "skills.section.what"))
 		line(Details.boldNumbers(SkillInfo.short(use, skill, shown)), Theme.Paper.Text, Theme.TextSize.Body)
-		-- the rank, its limit and what holds the next one back (owner 2026-11-10: one line, no "Rank N → N+1" label
-		-- over it; the values of the next rank are in the table under "Koszt i odnowienie")
-		local rankText = Text.get(use, "skills.points.rank", { rank = d.rank, max = d.max })
-		if d.reserved > 0 then
-			rankText ..= ` {Text.get(use, "skills.points.reserved", { n = d.reserved })}`
-		end
-		line(rankText, Theme.Paper.Text, nil, Theme.Fonts.BodyBold)
+		-- what holds the next rank back (the rank itself stands on the type line; the values of the next one are in the
+		-- table under "Koszt i odnowienie")
 		if d.rank <= 0 then
 			line(Text.get(use, "skills.detail.notLearned"), Theme.Paper.TextMuted)
 		end

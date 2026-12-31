@@ -913,6 +913,17 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				-- Ysolde's tiles, pills, effect and row fit the recipes' height
 				local bless = GearLayout.alchemyBless({ w = a.recipes.right - a.recipes.left, h = case.area.h })
 				T.expect({ case.name, bless.row.bottom <= case.area.h }).toEqual({ case.name, true })
+				T.expect(bless.pills.bottom - bless.pills.top >= 44).toBe(true)
+				-- review 8: PC has the higher row, its 44-px icons clear of the order sizes
+				if not case.touch then
+					T.expect(bless.tall).toBe(true)
+				end
+				if bless.tall then
+					local x = (A.tallRow - A.tallIcon) / 2 + A.tallIcon + 10
+					local room = row.chips - (x - row.x) - A.sizeSeg - A.edge
+					T.expect({ case.name, 3 * A.tallChip + 2 * A.tallGap + (A.count - A.tallChip) / 2 <= room })
+						.toEqual({ case.name, true })
+				end
 				-- the order sizes and "Tylko gotowe" stand left of "Odbierz wszystko" in the footer row
 				footerRow(case, { sizes = a.sizes, filter = a.filter, collect = a.collect }, { "sizes", "filter" })
 			end
@@ -948,7 +959,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					"Inset = ICON + 4,",
 					"local R = GearLayout.alchemyRow(ctx.width)",
 					"width = recipes.right - recipes.left - GearLayout.ALCHEMY.inset - Theme.Stroke.Room,",
-					"Size = UDim2.fromOffset(R.chips, A.row - 36 - pad),",
+					"if away then R.chips + A.order else R.chips - shift,",
+					"if tall then A.tallChip + 21 else A.row - 36 - pad",
 					'scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),',
 					"PaddingRight = UDim.new(0, GearLayout.ALCHEMY.inset),",
 				}

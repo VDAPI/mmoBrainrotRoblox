@@ -30,7 +30,7 @@ BarStrip.HEIGHT = 50 -- PC
 -- phone (UI review 2): two rows of five in the column right of the tree, low enough for two lines of the pick's text
 BarStrip.CELL_TOUCH = 50
 BarStrip.HEIGHT_TOUCH = 112 -- the cells, the gap and the 6 + 2 padding
-local GAP_X_TOUCH = 14
+local GAP_X_TOUCH = 17
 local GAP = 4
 local CLEAR = 22
 

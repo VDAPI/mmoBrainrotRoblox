@@ -56,6 +56,7 @@ local TOUCH: Geometry = {
 	row = Tile.SIZE_TOUCH + Tile.CAPTION + 12, -- three whole rows on a phone
 	empty = 26,
 }
+PoolTree.WIDTH_TOUCH = TOUCH.level + #PathView.COLUMNS * TOUCH.column
 local THREAD = 3
 
 local SUCCESS_HEX = Theme.hex(Theme.Paper.Success)

@@ -349,8 +349,9 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 		[Children] = {
 			scope:New("Frame")({
 				Name = "Cauldron",
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.fromScale(0, 0.5),
+				-- over the middle: the free height is split 1 : 3 (a phone has none)
+				AnchorPoint = Vector2.new(0, 0.25),
+				Position = UDim2.fromScale(0, 0.25),
 				Size = UDim2.new(0.5, -14, 1, 0),
 				BackgroundTransparency = 1,
 				[Children] = {

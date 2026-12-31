@@ -47,9 +47,9 @@ local CANCEL_W = 100
 local SUGGEST_W = 172 -- "Spend as suggested"
 local RESET_W = 150
 -- UI review 2: on a phone the header is the top of the column right of the tree: two rows
-Header.HEIGHT_WRAPPED = 2 * Theme.Size.MinTouch + 8
--- the phone's second row
-local SUGGEST_TOUCH, RESET_TOUCH = 172, 148
+Header.HEIGHT_WRAPPED = 2 * Theme.Size.MinTouch + 6
+-- the phone's two rows are equally wide: three buttons over two
+local SET_TOUCH, SUGGEST_TOUCH, RESET_TOUCH = 104, 172, 150
 local SET_W = 88 -- the set switch's buttons here ("Zestaw 1", "Kopiuj"), 96 elsewhere
 
 function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): Instance
@@ -121,7 +121,7 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 				Button(s, {
 					LayoutOrder = if touch then 3 else 7,
 					Size = UDim2.fromOffset(if touch then RESET_TOUCH else RESET_W, buttonHeight),
-					Variant = "ghost",
+					Variant = if touch then "secondary" else "ghost",
 					TextSize = Theme.TextSize.Small,
 					Text = Text.get(use, if free then "skills.points.resetFree" else "skills.points.resetScroll"),
 					Disabled = not free and scrolls < 1,
@@ -212,12 +212,12 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 				VerticalAlignment = if touch then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Center,
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Wraps = touch,
-				Padding = UDim.new(0, if touch then 8 else 14),
+				Padding = UDim.new(0, if touch then 6 else 14),
 			}),
 			BuildSetSwitch(scope, {
 				ShowModal = ctx.props.ShowModal,
 				Height = if touch then Theme.Size.MinTouch else 32,
-				ButtonWidth = SET_W,
+				ButtonWidth = if touch then SET_TOUCH else SET_W,
 				LayoutOrder = 1,
 			}),
 			items :: any,

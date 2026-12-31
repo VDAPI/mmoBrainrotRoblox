@@ -30,6 +30,7 @@ local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
+local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
@@ -355,6 +356,7 @@ end
 Panels.LEGEND_WIDTH = 196 -- the band legend's width (the map view keeps a column this wide free while it is open)
 
 export type BandProps = {
+	Below: number, -- how much of the window's height the open legend leaves free
 	Position: UDim2,
 	Visible: Fusion.UsedAs<boolean>, -- the one world's map (a cave has no hunting grounds)
 	Level: Fusion.UsedAs<number?>,
@@ -559,15 +561,19 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 	return scope:New("Frame")({
 		Name = "Bands",
 		Position = props.Position,
-		-- folded: as wide as its title and the "i" (Section's header: the diamond 18, two gaps of 6, 4 on both sides)
+		-- open: down to `Below`, scrolling what does not fit; folded: as wide as its title and the "i" (Section's header:
+		-- the diamond 18, two gaps of 6, 4 on both sides)
 		Size = scope:Computed(function(use): UDim2
 			if use(open) then
-				return UDim2.fromOffset(Panels.LEGEND_WIDTH, 0)
+				return UDim2.new(0, Panels.LEGEND_WIDTH, 1, -props.Below)
 			end
+			local onTouch = use(Device.Touch)
 			local text = TextMeasure.width(use, use(title), Theme.Fonts.Display, Theme.TextSize.Small)
-			return UDim2.fromOffset(2 * 8 + 2 * 4 + 18 + 2 * 6 + text + (if use(Device.Touch) then 26 else 20), 0)
+			return UDim2.fromOffset(
+				2 * 8 + 2 * 4 + 18 + 2 * 6 + text + (if onTouch then 26 else 20),
+				2 * 6 + (if onTouch then Theme.Size.MinTouch else Theme.Size.SectionHeader)
+			)
 		end),
-		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Theme.Paper.Surface,
 		BackgroundTransparency = 0.12,
 		ZIndex = 20,
@@ -581,27 +587,49 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 				PaddingLeft = UDim.new(0, 8),
 				PaddingRight = UDim.new(0, 8),
 			}),
-			Section.new(scope, {
-				Id = "mapLegendPanel",
-				Title = title,
-				Info = Text.T(scope, "worldmap.legend.info"),
-				Padding = 3,
-				Children = {
-					scope:New("TextLabel")({
-						LayoutOrder = 0,
-						Size = UDim2.new(1, 0, 0, 20),
-						BackgroundTransparency = 1,
-						Text = scope:Computed(function(use): string
-							return Text.get(use, "worldmap.yourLevel", { level = use(props.Level) or 1 })
+			scope:New("ScrollingFrame")({
+				Name = "Scroll",
+				Size = UDim2.fromScale(1, 1),
+				CanvasSize = UDim2.new(),
+				AutomaticCanvasSize = Enum.AutomaticSize.Y,
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				ScrollingEnabled = open,
+				ScrollBarThickness = scope:Computed(function(use): number
+					return if use(open) then 4 else 0
+				end),
+				ScrollBarImageColor3 = Theme.Brass.Frame,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ZIndex = 20,
+				[Children] = {
+					scope:New("UIPadding")({
+						PaddingRight = scope:Computed(function(use): UDim
+							return UDim.new(0, if use(open) then 8 else 0)
 						end),
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Heading,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						ZIndex = 21,
-					}),
-					rows :: any,
-				},
+					}) :: any,
+					Section.new(scope, {
+						Id = "mapLegendPanel",
+						Title = title,
+						Info = Text.T(scope, "worldmap.legend.info"),
+						Padding = 3,
+						Children = {
+							scope:New("TextLabel")({
+								LayoutOrder = 0,
+								Size = UDim2.new(1, 0, 0, 20),
+								BackgroundTransparency = 1,
+								Text = scope:Computed(function(use): string
+									return Text.get(use, "worldmap.yourLevel", { level = use(props.Level) or 1 })
+								end),
+								FontFace = Theme.Fonts.BodyBold,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = Theme.Paper.Heading,
+								TextXAlignment = Enum.TextXAlignment.Left,
+								ZIndex = 21,
+							}),
+							rows :: any,
+						},
+					}) :: any,
+				} :: any,
 			}),
 		},
 	})
@@ -871,14 +899,12 @@ export type BarProps = {
 	Mark: Instance,
 }
 
-Panels.CENTRE_W = 164 -- "Wyśrodkuj na mnie" in BodyBold Small with room on both sides
-
 -- Bottom bar: zoom buttons, "Centre on me" (the layer toggles became the filter panel's chips).
 function Panels.bar(scope: Scope, props: BarProps): Instance
-	local function smallButton(order: number, text: Fusion.UsedAs<string>, onClick: () -> ()): Instance
+	local function smallButton(order: number, text: string, onClick: () -> (), icon: Instance?): Instance
 		return scope:New("TextButton")({
 			LayoutOrder = order,
-			Size = UDim2.fromOffset(if type(text) == "string" and #text <= 3 then 34 else Panels.CENTRE_W, 34),
+			Size = UDim2.fromOffset(34, 34),
 			BackgroundColor3 = Theme.Paper.Raised,
 			Text = text,
 			FontFace = Theme.Fonts.BodyBold,
@@ -892,9 +918,25 @@ function Panels.bar(scope: Scope, props: BarProps): Instance
 					Thickness = Theme.Stroke.Thin,
 					Color = Theme.Brass.Line,
 				}),
+				icon :: any,
 			},
 		})
 	end
+	local centre = smallButton(
+		9,
+		"",
+		props.CentreOnMe,
+		ArtIcon(scope, {
+			Key = UiArt.hudIcon("target"),
+			Glyph = "◎",
+			GlyphColor = Theme.Paper.Text,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.66, 0.66),
+			ZIndex = 2,
+		})
+	)
+	Tooltip.attach(scope, centre :: GuiObject, Text.T(scope, "worldmap.center"))
 	return scope:New("Frame")({
 		Name = "Legend",
 		AnchorPoint = Vector2.new(0, 1),
@@ -915,7 +957,7 @@ function Panels.bar(scope: Scope, props: BarProps): Instance
 				props.ZoomBy(-1)
 			end),
 			props.Levels, -- LayoutOrder 8
-			smallButton(9, Text.T(scope, "worldmap.center"), props.CentreOnMe),
+			centre,
 			props.Mark, -- LayoutOrder 10
 		},
 	})

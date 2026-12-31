@@ -424,8 +424,14 @@ GearLayout.ALCHEMY = table.freeze({
 	chipGap = 8,
 	-- ALCH-1 (audit P1): Ysolde's blessings: the five lines' tiles, the tier pills (I..V), the effect line and the row
 	tile = 56,
-	pill = 36,
+	pill = 44,
 	effect = 28,
+	-- review 8 (2026-12-31): the one blessing's row where there is room under it (PC): the counts stand under the icons
+	tallRow = 110,
+	tallIcon = 78,
+	tallChip = 44,
+	tallGap = 18,
+	count = 62, -- a count's room under its icon ("250/250")
 	-- the footer's order size pills and the "Tylko gotowe" switch
 	sizePill = 52,
 	sizeSeg = 144, -- Ysolde's, left of "Zleć" where the chips keep `chipRoom` beside it (a phone: in the footer)
@@ -468,7 +474,8 @@ end
 
 -- ALCH-1 (audit P1): Ysolde's view in the recipes' rect `area` (its own coordinates): the lines' tiles, the tier pills,
 -- the effect line with its (i) and the chosen blessing's row, one under the other.
-export type AlchemyBless = { tiles: Rect, pills: Rect, effect: Rect, row: Rect }
+-- Review 8: `tall`: the row is the higher one, its order sizes and "Zleć" inside it.
+export type AlchemyBless = { tiles: Rect, pills: Rect, effect: Rect, row: Rect, tall: boolean }
 
 function GearLayout.alchemyBless(area: Size): AlchemyBless
 	local A = GearLayout.ALCHEMY
@@ -476,8 +483,10 @@ function GearLayout.alchemyBless(area: Size): AlchemyBless
 	local tiles = rect(0, 0, area.w, A.tile)
 	local pills = rect(0, tiles.bottom + gap, area.w, tiles.bottom + gap + A.pill)
 	local effect = rect(0, pills.bottom + gap, area.w, pills.bottom + gap + A.effect)
-	local row = rect(0, effect.bottom + gap, area.w, effect.bottom + gap + A.row)
-	return { tiles = tiles, pills = pills, effect = effect, row = row }
+	local top = effect.bottom + gap
+	local tall = top + A.tallRow <= area.h and GearLayout.alchemyRow(area.w - A.inset).sizes
+	local row = rect(0, top, area.w, top + (if tall then A.tallRow else A.row))
+	return { tiles = tiles, pills = pills, effect = effect, row = row, tall = tall }
 end
 
 -- The wardrobe (UI/Screens/Wardrobe; mock-up R03, docs/zespol/postac/OKNO.md). `area` is the window under its title

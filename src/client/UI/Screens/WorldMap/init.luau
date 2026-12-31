@@ -69,6 +69,7 @@ local TouchPad = require(script.Parent.Parent.Components.TouchPad)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local UiArtState = require(script.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local World = require(script.World)
@@ -101,7 +102,7 @@ local ROW = 44 -- S3, PC: the row of region buttons over the map
 local PANELS = { Levels = true, TopIcons = true, SideButtons = true, Bands = true, Filters = true, Card = true } -- over the view
 local GUIDE_COLOR = Theme.tint(UiPalette.map.guide)
 local SEA = Theme.tint(UiPalette.map.sea)
-local JUMPS = { "city", "meadows", "duskwood", "ashen", "frostpeak", "coast" } -- S3: the region buttons
+local JUMPS = { "city", "meadows", "coast", "duskwood", "ashen", "frostpeak" } -- S3: the region buttons, by level
 
 -- Services handed in by WorldController.
 export type Services = {
@@ -1695,7 +1696,8 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			text: Fusion.UsedAs<string>,
 			which: number?, -- lit at this closeness of the world (Logic/WorldAtlas.tierAt)
 			onClick: () -> (),
-			room: number? -- wider by this much
+			room: number?, -- wider by this much
+			segment: boolean? -- a part of the switch: only the lit one has its own frame
 		)
 			local active = scope:Computed(function(use): boolean
 				return which ~= nil and use(selected) == WORLD and use(tierNow) == which
@@ -1709,7 +1711,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(active) then Theme.Iron.Raised else Theme.Iron.Surface
 				end),
-				BackgroundTransparency = 0.08,
+				BackgroundTransparency = scope:Computed(function(use): number
+					return if segment and not use(active) then 1 else 0.08
+				end),
 				Text = text,
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
@@ -1731,6 +1735,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 						end),
 						Thickness = scope:Computed(function(use): number
 							return if use(active) then Theme.Stroke.Normal else Theme.Stroke.Thin
+						end),
+						Enabled = scope:Computed(function(use): boolean
+							return not segment or use(active)
 						end),
 					}),
 					scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }) :: any,
@@ -1767,9 +1774,35 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				)
 			)
 		else
+			-- one gapless switch of the three closenesses
+			local segments: { Instance } = {}
 			for i, step in steps do
-				table.insert(buttons, levelButton(i, Text.T(scope, step.key), i, step.go))
+				table.insert(segments, levelButton(i, Text.T(scope, step.key), i, step.go, nil, true))
 			end
+			table.insert(
+				buttons,
+				scope:New("Frame")({
+					Name = "Switch",
+					LayoutOrder = 1,
+					Size = UDim2.fromOffset(#steps * 88, 34),
+					BackgroundColor3 = Theme.Iron.Surface,
+					BackgroundTransparency = 0.08,
+					ZIndex = 25,
+					[Children] = {
+						scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
+						scope:New("UIStroke")({
+							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+							Color = Theme.Brass.Line,
+							Thickness = Theme.Stroke.Thin,
+						}) :: any,
+						scope:New("UIListLayout")({
+							FillDirection = Enum.FillDirection.Horizontal,
+							SortOrder = Enum.SortOrder.LayoutOrder,
+						}) :: any,
+						segments :: any,
+					} :: any,
+				})
+			)
 		end
 		-- owner 2026-12-29: one press to where the character should hunt now
 		table.insert(buttons, levelButton(#steps + 1, Text.T(scope, "worldmap.level.mine"), nil, showMine, 16))
@@ -1799,8 +1832,10 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				scope:New("UIListLayout")({
 					FillDirection = Enum.FillDirection.Horizontal,
 					SortOrder = Enum.SortOrder.LayoutOrder,
-					Padding = UDim.new(0, 6),
+					Padding = UDim.new(0, if phone then 6 else 18),
 				}),
+				-- PC: apart from + and −
+				scope:New("UIPadding")({ PaddingLeft = UDim.new(0, if phone then 0 else 12) }),
 				buttons :: any,
 			},
 		})
@@ -1912,29 +1947,35 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		return use(selected) == WORLD
 	end)
 	if not phone then
-		-- P8: the Mark button; as wide as its flag and its word, so they stand in its middle
+		-- P8: the Mark button: its flag, the word in the tooltip (as on the phone)
 		local markButton = scope:New("TextButton")({
 			Name = "MarkButton",
 			LayoutOrder = 10,
-			Size = UDim2.fromOffset(0, 34),
-			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(34, 34),
 			BackgroundColor3 = markOnColor,
-			Text = Text.T(scope, "worldmap.mark.button"),
-			FontFace = Theme.Fonts.BodyBold,
-			TextSize = Theme.TextSize.Small,
-			TextColor3 = Theme.Paper.Text,
+			Text = "",
 			[OnEvent("Activated")] = toggleMarkMode,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
 				markStroke :: any,
-				signedPadding(scope, 14, { key = UiArt.mark("flag"), glyph = "▲" }, Theme.Paper.Text) :: any,
+				ArtIcon(scope, {
+					Key = UiArt.mark("flag"),
+					Glyph = "▲",
+					GlyphColor = Theme.Paper.Text,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromScale(0.66, 0.66),
+					ZIndex = 2,
+				}) :: any,
 			} :: any,
 		})
+		Tooltip.attach(scope, markButton :: GuiObject, Text.T(scope, "worldmap.mark.button"))
 		local out: { any } = {
 			left :: Instance,
 			view,
 			Panels.bands(scope, {
 				Position = UDim2.fromOffset(listWidth + 10, 10 + rowHeight),
+				Below = 10 + rowHeight + 54, -- the bar under the map stays free
 				Visible = onWorld,
 				Level = level,
 				OnlyRecommended = onlyRecommended,
@@ -2138,6 +2179,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		left,
 		Panels.bands(scope, {
 			Position = UDim2.fromOffset(8, 8),
+			Below = 16,
 			Visible = onWorld,
 			Level = level,
 			OnlyRecommended = onlyRecommended,

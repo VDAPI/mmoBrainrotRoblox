@@ -708,12 +708,19 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		return n
 	end
 
-	-- "In the game n / max" (and that it is still being read): PC over the switches, a phone beside the tabs
+	-- "Friends n / max · in the game m" (and that it is still being read): PC over the switches, a phone beside the tabs
 	local statusText = scope:Computed(function(use): string
 		local payload = use(branch)
 		local parts = {}
 		local online = if type(payload) == "table" and type(payload.online) == "number" then payload.online else 0
-		table.insert(parts, Text.get(use, "friends.online", { n = online, max = Config.Social.maxFriends }))
+		table.insert(
+			parts,
+			Text.get(
+				use,
+				"friends.online",
+				{ n = count(use, "friends"), max = Config.Social.maxFriends, online = online }
+			)
+		)
 		if type(payload) ~= "table" or type(payload.at) ~= "number" then
 			table.insert(parts, Text.get(use, "friends.refreshing"))
 		end
@@ -890,7 +897,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		scope:New("TextLabel")({
 			Name = "Status",
 			Position = UDim2.fromOffset(PHONE_TABS + 8, 0),
-			Size = UDim2.new(1, -(PHONE_TABS + 8), 0, Theme.Size.TabHeight),
+			Size = UDim2.new(1, -(PHONE_TABS + 8 + EDGE), 0, Theme.Size.TabHeight),
 			BackgroundTransparency = 1,
 			Visible = scope:Computed(function(use): boolean
 				return use(phone) and use(tab) == "friends"
@@ -900,7 +907,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			FontFace = Theme.Fonts.Body,
 			TextSize = Theme.TextSize.Small,
 			TextColor3 = Theme.Paper.TextMuted,
-			TextXAlignment = Enum.TextXAlignment.Left,
+			TextXAlignment = Enum.TextXAlignment.Right,
 		}),
 		header,
 		InfoLine.new(scope, {
@@ -957,7 +964,10 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 					end),
 				}),
 				scope:New("UIPadding")({
-					PaddingRight = UDim.new(0, 8),
+					-- both sides alike while there are no friends: the centred lines stand on the window's middle
+					PaddingRight = scope:Computed(function(use): UDim
+						return UDim.new(0, if use(tab) == "friends" and count(use, "friends") == 0 then EDGE else 8)
+					end),
 					PaddingLeft = UDim.new(0, EDGE),
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 				}),

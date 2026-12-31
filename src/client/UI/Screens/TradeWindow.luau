@@ -81,6 +81,7 @@ local SET = 72 -- "Ustaw"
 local SIDE_GAP = 16
 -- the room of a side's state right of its name ("✓✓ potwierdzono"): it is never cut
 local STATE = 156
+local STEP = 30 -- the step line over the sides (PC), and the changed offer's band in its place
 -- the quick gold amounts (P2) and their labels
 local QUICK: { { add: number?, key: string } } = {
 	{ add = 100, key = "trade.gold.add100" },
@@ -142,13 +143,13 @@ local function tag(scope: Scope, key: string, color: Color3, visible: Fusion.Use
 		Name = "Tag",
 		-- at the slot's top: at the bottom it hid the stack's count
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0),
-		Size = UDim2.new(1, 8, 0, 17),
+		Position = UDim2.new(0.5, 0, 0, 1),
+		Size = UDim2.new(1, 0, 0, 13),
 		BackgroundColor3 = color,
 		Visible = visible,
 		Text = Text.T(scope, key),
 		FontFace = Theme.Fonts.BodyBold,
-		TextSize = Theme.TextSize.Caption,
+		TextSize = Theme.TextSize.Tiny,
 		TextColor3 = Theme.Paper.Sunken, -- dark on the light tag
 		ZIndex = 8,
 		[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
@@ -368,8 +369,12 @@ local function column(
 			scope:New("TextLabel")({
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.fromScale(1, 0),
-				Size = UDim2.fromOffset(STATE, rows.grid - 2),
-				BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(STATE, rows.grid - 4),
+				-- a changed offer is a filled plate, not one more coloured word
+				BackgroundColor3 = CHANGED,
+				BackgroundTransparency = scope:Computed(function(use): number
+					return if use(changed) and not use(accepted) then 0 else 1
+				end),
 				Text = scope:Computed(function(use): string
 					local s = use(side)
 					if s and s.confirmed then
@@ -385,9 +390,12 @@ local function column(
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = scope:Computed(function(use): Color3
-					return if use(accepted) then Theme.Paper.Success else CHANGED
+					return if use(accepted) then Theme.Paper.Success else Theme.Paper.Sunken
 				end),
-				TextXAlignment = Enum.TextXAlignment.Right,
+				TextXAlignment = scope:Computed(function(use): Enum.TextXAlignment
+					return if use(accepted) then Enum.TextXAlignment.Right else Enum.TextXAlignment.Center
+				end),
+				[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 			}),
 			grid(scope, sideKey, editable, rows),
 			-- what I have (the field under it holds the gold on the table), the partner's gold blinking after a change
@@ -506,6 +514,10 @@ local function TradeWindow(scope: Scope): Window.Parts
 		local side = sideOf(use(trade), "theirs")
 		return side ~= nil and side.changed == true
 	end)
+	local changedText = scope:Computed(function(use): string
+		local t = use(trade)
+		return Text.get(use, "trade.changedBanner", { name = if type(t) == "table" then t.partner else "" })
+	end)
 	local historyOpen = scope:Value(false)
 
 	local touch = Device.Touch
@@ -577,17 +589,17 @@ local function TradeWindow(scope: Scope): Window.Parts
 			HorizontalAlignment = Enum.HorizontalAlignment.Center, -- a phone's window is wider than the two sides
 			Padding = UDim.new(0, 6),
 		}),
-		-- P1: the partner changed the offer since my last acceptance
+		-- P1: the partner changed the offer since my last acceptance. Review 8: it takes the step line's place, as high,
+		-- so nothing moves under the pointer; a phone says it in the footer and in the partner's header
 		scope:New("TextLabel")({
 			Name = "Changed",
-			LayoutOrder = 1,
-			Size = UDim2.new(1, -2 * STROKE, 0, 34),
+			LayoutOrder = 0,
+			Size = UDim2.new(1, -2 * STROKE, 0, STEP),
 			BackgroundColor3 = Theme.mix(Theme.Paper.Raised, CHANGED, 0.25),
-			Visible = theirsChanged,
-			Text = scope:Computed(function(use): string
-				local t = use(trade)
-				return Text.get(use, "trade.changedBanner", { name = if type(t) == "table" then t.partner else "" })
+			Visible = scope:Computed(function(use): boolean
+				return use(theirsChanged) and not use(touch)
 			end),
+			Text = changedText,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = Theme.TextSize.Small,
@@ -607,9 +619,9 @@ local function TradeWindow(scope: Scope): Window.Parts
 		scope:New("TextLabel")({
 			Name = "Step",
 			LayoutOrder = 0,
-			Size = UDim2.new(1, 0, 0, 30),
+			Size = UDim2.new(1, 0, 0, STEP),
 			Visible = scope:Computed(function(use): boolean
-				return not use(touch)
+				return not use(touch) and not use(theirsChanged)
 			end),
 			BackgroundTransparency = 1,
 			Text = step,
@@ -767,7 +779,7 @@ local function TradeWindow(scope: Scope): Window.Parts
 										dealLine(
 											3,
 											scope:Computed(function(use): Color3
-												return if use(warning) ~= ""
+												return if use(warning) ~= "" or use(theirsChanged)
 													then Theme.Paper.Warning
 													else Theme.Paper.Heading
 											end),
@@ -775,7 +787,10 @@ local function TradeWindow(scope: Scope): Window.Parts
 												if not use(touch) then
 													return "" -- PC: the step and the warning stand by the sides
 												end
-												return if use(warning) ~= "" then use(warning) else use(step)
+												if use(warning) ~= "" then
+													return use(warning)
+												end
+												return if use(theirsChanged) then use(changedText) else use(step)
 											end)
 										),
 									},

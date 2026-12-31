@@ -12018,7 +12018,7 @@ return {
 	["friends.roblox.title"] = "Znajomi z Roblox w grze",
 	["friends.roblox.add"] = "Dodaj do znajomych",
 	["friends.roblox.empty"] = "Żaden znajomy z Roblox nie gra teraz w Vaelthorn.",
-	["friends.online"] = "W grze {n} / {max}",
+	["friends.online"] = "Znajomi {n} / {max} · w grze {online}",
 	["friends.refreshing"] = "odświeżanie…",
 	["friends.appearOffline"] = "Niewidoczny",
 	["friends.joinRule.friends"] = "Dołączają znajomi",

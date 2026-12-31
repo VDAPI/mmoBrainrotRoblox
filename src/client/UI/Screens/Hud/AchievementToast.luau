@@ -38,18 +38,14 @@ local AchievementToast = {}
 AchievementToast.W = TopBand.NOTE.w
 AchievementToast.H = TopBand.NOTE.h
 
-local MEDAL = 34
-local MEDAL_ART = 26 -- the picture inside it
-local TEXT_LEFT = MEDAL + 16
+-- the measures of a toast's sign (Components/Toast), so the column reads as one kind of card
+local ICON = 26
+local ICON_LEFT = 10
+local TEXT_LEFT = ICON_LEFT + ICON + 10
 
 -- The look of the entry in the place UI/Notify gives it; `onView(id)`: a click ("" = the book's first page).
 function AchievementToast.build(view: Fusion.Value<View>, onView: (id: string) -> ()): (Scope, Notify.Live) -> Instance
 	return function(scope: Scope, live: Notify.Live): Instance
-		local function edge(fallback: Color3): any
-			return scope:Computed(function(use): Color3
-				return use(view).edge or fallback
-			end)
-		end
 		local function line(name: string, y: number, h: number, font: Font, size: number, color: Color3): Instance
 			return scope:New("TextLabel")({
 				Name = name,
@@ -78,45 +74,36 @@ function AchievementToast.build(view: Fusion.Value<View>, onView: (id: string) -
 			AutoButtonColor = false,
 			Text = "",
 			BackgroundColor3 = Theme.Iron.Surface,
-			BackgroundTransparency = Theme.HudAlpha,
+			BackgroundTransparency = 0,
 			[OnEvent("Activated")] = function()
 				local id = Fusion.peek(view).id
 				live.close()
 				onView(id or "")
 			end,
 			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+				scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
 				scope:New("UIStroke")({
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-					Color = edge(Theme.Brass.Line),
+					Color = scope:Computed(function(use): Color3
+						return use(view).edge or Theme.Brass.Line
+					end),
 					Thickness = Theme.Stroke.Thin,
 					Transparency = 0.35,
 				}),
-				scope:New("Frame")({
-					Name = "Medal",
-					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0, 7, 0.5, 0),
-					Size = UDim2.fromOffset(MEDAL, MEDAL),
-					BackgroundColor3 = Theme.Iron.Sunken,
-					[Children] = {
-						scope:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-						scope:New("UIStroke")({ Color = edge(Theme.Brass.Light), Thickness = Theme.Stroke.Thin }),
-						scope:Computed(function(use, inner: any): Instance
-							local v = use(view)
-							return ArtIcon(inner, {
-								Name = "Icon",
-								Key = v.art,
-								Glyph = v.glyph or "❖",
-								GlyphColor = v.edge or Theme.Brass.Bright,
-								AnchorPoint = Vector2.new(0.5, 0.5),
-								Position = UDim2.fromScale(0.5, 0.5),
-								Size = UDim2.fromOffset(MEDAL_ART, MEDAL_ART),
-								Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Body },
-							})
-						end) :: any,
-					},
-				}),
-				line("Name", -22, 22, Theme.Fonts.BodyBold, Theme.TextSize.Body, Theme.Iron.Heading),
+				scope:Computed(function(use, inner: any): Instance
+					local v = use(view)
+					return ArtIcon(inner, {
+						Name = "Icon",
+						Key = v.art,
+						Glyph = v.glyph or "❖",
+						GlyphColor = v.edge or Theme.Brass.Bright,
+						AnchorPoint = Vector2.new(0, 0.5),
+						Position = UDim2.new(0, ICON_LEFT, 0.5, 0),
+						Size = UDim2.fromOffset(ICON, ICON),
+						Label = { FontFace = Theme.Fonts.Display, TextSize = Theme.TextSize.Body },
+					})
+				end) :: any,
+				line("Name", -22, 22, Theme.Fonts.BodyBold, Theme.TextSize.Body, Theme.Iron.Text),
 				line("Meta", 1, 19, Theme.Fonts.Body, Theme.TextSize.Small, Theme.Iron.TextMuted),
 			},
 		})

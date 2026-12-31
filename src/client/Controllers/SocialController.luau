@@ -558,6 +558,7 @@ function SocialController.Init(registry)
 	WindowManager.Register({
 		id = "trade",
 		titleKey = "window.trade.title",
+		centred = true,
 		size = Vector2.new(780, 656), -- Logic/WindowFrame.TRADE, as high as the backpack beside it
 		build = TradeWindow,
 	})

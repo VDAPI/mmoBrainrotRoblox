@@ -12020,7 +12020,7 @@ return {
 	["friends.roblox.title"] = "Roblox friends in the game",
 	["friends.roblox.add"] = "Add friend",
 	["friends.roblox.empty"] = "None of your Roblox friends plays Vaelthorn right now.",
-	["friends.online"] = "In the game {n} / {max}",
+	["friends.online"] = "Friends {n} / {max} · in the game {online}",
 	["friends.refreshing"] = "refreshing…",
 	["friends.appearOffline"] = "Invisible",
 	["friends.joinRule.friends"] = "Friends may join",
