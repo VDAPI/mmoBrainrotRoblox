@@ -16,6 +16,7 @@
 --      once the countdown runs),
 --   P2 my gold: "Dajesz: X · masz Y" from the server, the field snaps back to the gold on the table after a refusal,
 --      +100 / +1 tys. / +10 tys. / Wyczyść (no keyboard needed on a phone),
+--      (review 7, 2026-12-31: "Masz: Y" over the field, which holds the gold on the table; "Dajesz: X" in the footer),
 --   P5 "Historia" folded under the sides: the character's last trades (character.trades),
 --   P7 my side's slots are ordinary slots: a tap shows the description, a second tap (double-click, drag off, the
 --      held / right-click menu "Zdejmij ze stołu") takes the item back (ItemController, kind "trade").
@@ -39,6 +40,7 @@ local State = require(script.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Text)
 local TextInput = require(script.Parent.Parent.Components.TextInput)
 local Theme = require(script.Parent.Parent.Theme)
+local ViewSize = require(script.Parent.Parent.ViewSize)
 local Window = require(script.Parent.Parent.Components.Window)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -50,30 +52,35 @@ local SLOTS = 12
 local SLOT = 50 -- PC; a phone's side above the footer has room for SLOT_PHONE
 local SLOT_PHONE = 46
 local PER_ROW = 6
--- one side: title, 2 rows of slots (34..146), the gold line (148), my gold field (172) and quick amounts (218), the
--- value line (262). UI review 2: a phone shows a whole side above the footer (PHONE): its rows closer, the value in the
--- footer's lines
+-- one side: title, 2 rows of slots, the gold line with the side's value at its right, my gold field and quick amounts
+-- (review 7: the value stood under them, on a phone below the fold; so the whole offer shows without a scroll)
 type Rows = {
 	slot: number,
 	height: number,
+	pad: number,
 	grid: number,
 	gold: number,
 	field: number,
 	quick: number,
-	value: number?,
 }
-local COLUMN = 302
-local PC: Rows = { slot = SLOT, height = COLUMN, grid = 34, gold = 148, field = 172, quick = 218, value = 262 }
-local PHONE: Rows = { slot = SLOT_PHONE, height = 250, grid = 26, gold = 129, field = 153, quick = 198 }
+local COLUMN = 284
+local PC: Rows = { slot = SLOT, height = COLUMN, pad = 8, grid = 34, gold = 148, field = 176, quick = 226 }
+local PHONE: Rows = { slot = SLOT_PHONE, height = 250, pad = 4, grid = 24, gold = 125, field = 150, quick = 200 }
 local ROW = Theme.Size.ButtonHeightSmall -- the field and the quick buttons (40; a finger on a phone)
--- a side's frame line: drawn outside the side, so the sides stand this far in from the scroll's edge, which clips
+-- a side's frame line once it is accepted or changed (a thin one otherwise): drawn outside the side, so the sides stand
+-- this far in from the scroll's edge, which clips
 local STROKE = 3
+local EDGE = STROKE - Theme.Stroke.Thin -- the thin line's outer edge: the history row and the footer end on it
 -- the footer's buttons ("1. Akceptuj", "2. Potwierdź"); on touch what I get and give and the warning take the row's room
 -- left of them
-local ACCEPT, CONFIRM = 180, 200
-local QUICK_GAP = 8
+local ACCEPT, CONFIRM = 160, 180 -- "Dostajesz: 12 przedm. + 123 456 789 ◉" stays whole beside them (DEAL_LONG)
+local DEAL_LONG = 30 -- characters: a longer line of the two makes both Small on PC, so an amount is never cut
+local QUICK_GAP = 12 -- 8 between the drawn buttons, whose edges stand outside them
+local SET = 72 -- "Ustaw"
 -- UI review 2: the two sides share the window's whole width, SIDE_GAP apart, on one grid with the lines under them
 local SIDE_GAP = 16
+-- the room of a side's state right of its name ("✓✓ potwierdzono"): it is never cut
+local STATE = 156
 -- the quick gold amounts (P2) and their labels
 local QUICK: { { add: number?, key: string } } = {
 	{ add = 100, key = "trade.gold.add100" },
@@ -119,10 +126,11 @@ local function offerText(use: Fusion.Use, side: any): string
 	return if #parts > 0 then table.concat(parts, " + ") else Text.get(use, "trade.summary.nothing")
 end
 
--- The same with the side's worth when it holds items ("2 przedm. (wartość 1 200)"): a phone's footer.
+-- The same with the side's worth when it holds items ("2 przedm. · Wartość: 1 200"): a phone's footer. PC has the
+-- larger text and the values in sight over it: there the amounts themselves keep the line's room.
 local function withValue(use: Fusion.Use, side: any): string
 	local text = offerText(use, side)
-	if type(side) ~= "table" or #(side.items or {}) == 0 then
+	if not use(Device.Touch) or type(side) ~= "table" or #(side.items or {}) == 0 then
 		return text
 	end
 	return `{text} · {Text.get(use, "trade.value", { value = Format.number(value(side)) })}`
@@ -132,15 +140,16 @@ end
 local function tag(scope: Scope, key: string, color: Color3, visible: Fusion.UsedAs<boolean>): Instance
 	return scope:New("TextLabel")({
 		Name = "Tag",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, 4),
+		-- at the slot's top: at the bottom it hid the stack's count
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0),
 		Size = UDim2.new(1, 8, 0, 17),
 		BackgroundColor3 = color,
 		Visible = visible,
 		Text = Text.T(scope, key),
 		FontFace = Theme.Fonts.BodyBold,
 		TextSize = Theme.TextSize.Caption,
-		TextColor3 = Theme.Iron.Text,
+		TextColor3 = Theme.Paper.Sunken, -- dark on the light tag
 		ZIndex = 8,
 		[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
 	})
@@ -272,7 +281,7 @@ local function goldControls(scope: Scope, rows: Rows): { Instance }
 	return {
 		TextInput(scope, {
 			Position = UDim2.fromOffset(0, rows.field),
-			Size = UDim2.new(1, -78, 0, ROW),
+			Size = UDim2.new(1, -(SET + QUICK_GAP), 0, ROW),
 			Text = field,
 			MaxLength = 10,
 			Placeholder = Text.T(scope, "trade.gold"),
@@ -281,8 +290,8 @@ local function goldControls(scope: Scope, rows: Rows): { Instance }
 			end,
 		}),
 		Button(scope, {
-			Position = UDim2.new(1, -72, 0, rows.field),
-			Size = UDim2.fromOffset(72, ROW),
+			Position = UDim2.new(1, -SET, 0, rows.field),
+			Size = UDim2.fromOffset(SET, ROW),
 			TextSize = Theme.TextSize.Small,
 			Text = Text.T(scope, "trade.setGold"),
 			OnClick = submit,
@@ -326,7 +335,9 @@ local function column(
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
 			scope:New("UIStroke")({
-				Thickness = STROKE,
+				Thickness = scope:Computed(function(use): number
+					return if use(accepted) or use(changed) then STROKE else Theme.Stroke.Thin
+				end),
 				Color = scope:Computed(function(use): Color3
 					if use(accepted) then
 						return Theme.Paper.Success
@@ -335,17 +346,21 @@ local function column(
 				end),
 			}),
 			scope:New("UIPadding")({
-				PaddingTop = UDim.new(0, if rows.value then 8 else 4),
+				PaddingTop = UDim.new(0, rows.pad),
 				PaddingLeft = UDim.new(0, 8),
 				PaddingRight = UDim.new(0, 8),
 			}),
 			scope:New("TextLabel")({
-				Size = UDim2.new(0.6, 0, 0, rows.grid - 2),
+				-- the whole row, less the state's room while there is one
+				Size = scope:Computed(function(use): UDim2
+					local room = if use(accepted) or use(changed) then STATE else 0
+					return UDim2.new(1, -room, 0, rows.grid - 2)
+				end),
 				BackgroundTransparency = 1,
 				Text = title,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				FontFace = Theme.Fonts.Display,
-				TextSize = Theme.TextSize.Large,
+				TextSize = if rows == PHONE then Theme.TextSize.Body else Theme.TextSize.Large,
 				TextColor3 = Theme.Paper.Heading,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
@@ -353,7 +368,7 @@ local function column(
 			scope:New("TextLabel")({
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.fromScale(1, 0),
-				Size = UDim2.new(0.4, 0, 0, rows.grid - 2),
+				Size = UDim2.fromOffset(STATE, rows.grid - 2),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
 					local s = use(side)
@@ -375,28 +390,24 @@ local function column(
 				TextXAlignment = Enum.TextXAlignment.Right,
 			}),
 			grid(scope, sideKey, editable, rows),
-			-- the gold on the table (the server's); mine with what I have, the partner's blinking after a change
+			-- what I have (the field under it holds the gold on the table), the partner's gold blinking after a change
 			LeadIcon(
 				scope,
 				scope:New("TextLabel")({
 					Position = UDim2.fromOffset(0, rows.gold),
-					Size = UDim2.new(1, 0, 0, 24),
+					Size = UDim2.new(0.52, 0, 0, 24),
 					BackgroundTransparency = 1,
 					Text = scope:Computed(function(use): string
-						local s = use(side)
-						local onTable = if s then s.gold or 0 else 0
 						if editable then
 							local h = use(have)
 							return Text.get(use, "trade.goldMine", {
-								gold = Format.number(onTable),
 								have = Format.number(if type(h) == "number" then h else 0),
 							})
 						end
-						local line = Text.get(use, "trade.goldTheirs", { gold = Format.number(onTable) })
-						local was = use(goldWas)
-						return if was
-							then `{line}  {Text.get(use, "trade.goldWas", { gold = Format.number(was) })}`
-							else line
+						local s = use(side)
+						return Text.get(use, "trade.goldTheirs", {
+							gold = Format.number(if s then s.gold or 0 else 0),
+						})
 					end),
 					TextTruncate = Enum.TextTruncate.AtEnd,
 					FontFace = Theme.Fonts.BodyBold,
@@ -411,20 +422,39 @@ local function column(
 				}),
 				{ Currency = "gold" }
 			),
-			if editable then goldControls(scope, rows) :: any else nil :: any,
 			scope:New("TextLabel")({
-				Visible = rows.value ~= nil,
-				Position = UDim2.fromOffset(0, rows.value or 0),
-				Size = UDim2.new(1, 0, 0, 24),
+				Name = "Value",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, 0, 0, rows.gold),
+				Size = UDim2.new(0.48, 0, 0, 24),
 				BackgroundTransparency = 1,
 				Text = scope:Computed(function(use): string
 					return Text.get(use, "trade.value", { value = Format.number(value(use(side))) })
 				end),
-				FontFace = Theme.Fonts.BodyMedium,
+				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Paper.Text,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				TextXAlignment = Enum.TextXAlignment.Right,
 			}),
+			-- mine: the gold field; the partner's: the gold before the change, on a line of its own (never cut)
+			if editable
+				then goldControls(scope, rows) :: any
+				else scope:New("TextLabel")({
+					Name = "GoldWas",
+					Position = UDim2.fromOffset(0, rows.field),
+					Size = UDim2.new(1, 0, 0, 24),
+					BackgroundTransparency = 1,
+					Visible = scope:Computed(function(use): boolean
+						return use(goldWas) ~= nil
+					end),
+					Text = scope:Computed(function(use): string
+						return Text.get(use, "trade.goldWas", { gold = Format.number(use(goldWas) or 0) })
+					end),
+					FontFace = Theme.Fonts.BodyBold,
+					TextSize = Theme.TextSize.Small,
+					TextColor3 = CHANGED,
+					TextXAlignment = Enum.TextXAlignment.Left,
+				}),
 		},
 	})
 end
@@ -516,6 +546,31 @@ local function TradeWindow(scope: Scope): Window.Parts
 		end
 		return Text.get(use, "trade.step.accept")
 	end)
+	-- review 7: the footer ends where the sides end (the scroll keeps room for its bar only while it has one, so both
+	-- are measured)
+	local sidesView, footerView = ViewSize.new(scope), ViewSize.new(scope)
+	local sides = scope:New("Frame")({
+		Name = "Sides",
+		LayoutOrder = 2,
+		Size = UDim2.new(1, 0, 0, (if Fusion.peek(PhoneLayout.Compact) then PHONE else PC).height + 2 * STROKE),
+		BackgroundTransparency = 1,
+		[Children] = {
+			sidesView.ruler,
+			column(scope, "mine", Text.T(scope, "trade.you"), UDim2.fromOffset(STROKE, STROKE), true, now),
+			column(
+				scope,
+				"theirs",
+				scope:Computed(function(use): string
+					local t = use(trade)
+					return if type(t) == "table" then t.partner else ""
+				end),
+				UDim2.new(0.5, SIDE_GAP / 2, 0, STROKE),
+				false,
+				now
+			),
+		},
+	})
+	sidesView.watch(sides)
 	local content = {
 		scope:New("UIListLayout")({
 			SortOrder = Enum.SortOrder.LayoutOrder,
@@ -539,30 +594,15 @@ local function TradeWindow(scope: Scope): Window.Parts
 			TextColor3 = Theme.Paper.Heading,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-				scope:New("UIStroke")({ Color = CHANGED, Thickness = Theme.Stroke.Normal }),
+				scope:New("UIStroke")({
+					Color = CHANGED,
+					Thickness = Theme.Stroke.Normal,
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border, -- round the band, not its letters
+				}),
 			},
 		}),
 		-- the two sides with room for their frame lines all round
-		scope:New("Frame")({
-			Name = "Sides",
-			LayoutOrder = 2,
-			Size = UDim2.new(1, 0, 0, (if Fusion.peek(PhoneLayout.Compact) then PHONE else PC).height + 2 * STROKE),
-			BackgroundTransparency = 1,
-			[Children] = {
-				column(scope, "mine", Text.T(scope, "trade.you"), UDim2.fromOffset(STROKE, STROKE), true, now),
-				column(
-					scope,
-					"theirs",
-					scope:Computed(function(use): string
-						local t = use(trade)
-						return if type(t) == "table" then t.partner else ""
-					end),
-					UDim2.new(0.5, SIDE_GAP / 2, 0, STROKE),
-					false,
-					now
-				),
-			},
-		}),
+		sides,
 		-- the step the trade is at, over the sides (a phone has it in the footer)
 		scope:New("TextLabel")({
 			Name = "Step",
@@ -596,49 +636,71 @@ local function TradeWindow(scope: Scope): Window.Parts
 			TextColor3 = Theme.Paper.Warning,
 		}),
 		-- P5: the last trades of this character, folded
-		FoldRow.new(scope, {
-			Name = "History",
+		scope:New("Frame")({
+			Name = "HistoryRow",
 			LayoutOrder = 5,
-			Title = Text.now("trade.history"),
-			Open = historyOpen,
-			OnToggle = function()
-				historyOpen:set(not Fusion.peek(historyOpen))
-			end,
-			Build = function(s: Scope): { Instance }
-				local list = State.Value({ "character", "trades" })
-				return {
-					s:New("TextLabel")({
-						Name = "Lines",
-						LayoutOrder = 2,
-						Size = UDim2.fromScale(1, 0),
-						AutomaticSize = Enum.AutomaticSize.Y,
-						BackgroundTransparency = 1,
-						RichText = true,
-						TextWrapped = true,
-						Text = s:Computed(function(use): string
-							return historyLines(use, use(list))
-						end),
-						FontFace = Theme.Fonts.BodyMedium,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Text,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextYAlignment = Enum.TextYAlignment.Top,
-						[Children] = scope:New("UIPadding")({
-							PaddingLeft = UDim.new(0, FoldRow.INDENT),
-							PaddingRight = UDim.new(0, 8),
-							PaddingBottom = UDim.new(0, FoldRow.BOTTOM),
-						}),
-					}),
-				}
-			end,
+			Size = UDim2.fromScale(1, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			[Children] = {
+				scope:New("UIPadding")({
+					PaddingLeft = UDim.new(0, EDGE),
+					PaddingRight = UDim.new(0, EDGE),
+				}),
+				FoldRow.new(scope, {
+					Name = "History",
+					LayoutOrder = 5,
+					Title = Text.now("trade.history"),
+					Open = historyOpen,
+					OnToggle = function()
+						historyOpen:set(not Fusion.peek(historyOpen))
+					end,
+					Build = function(s: Scope): { Instance }
+						local list = State.Value({ "character", "trades" })
+						return {
+							s:New("TextLabel")({
+								Name = "Lines",
+								LayoutOrder = 2,
+								Size = UDim2.fromScale(1, 0),
+								AutomaticSize = Enum.AutomaticSize.Y,
+								BackgroundTransparency = 1,
+								RichText = true,
+								TextWrapped = true,
+								Text = s:Computed(function(use): string
+									return historyLines(use, use(list))
+								end),
+								FontFace = Theme.Fonts.BodyMedium,
+								TextSize = Theme.TextSize.Small,
+								TextColor3 = Theme.Paper.Text,
+								TextXAlignment = Enum.TextXAlignment.Left,
+								TextYAlignment = Enum.TextYAlignment.Top,
+								[Children] = scope:New("UIPadding")({
+									PaddingLeft = UDim.new(0, FoldRow.INDENT),
+									PaddingRight = UDim.new(0, 8),
+									PaddingBottom = UDim.new(0, FoldRow.BOTTOM),
+								}),
+							}),
+						}
+					end,
+				}),
+			},
 		}),
 	}
-	-- the footer's lines beside the buttons: two of Body on PC, three of Caption on a phone
-	local function dealLine(order: number, color: Fusion.UsedAs<Color3>, text: (use: Fusion.Use) -> string): Instance
-		local shown = scope:Computed(text)
-		local size = scope:Computed(function(use): number
-			return if use(touch) then Theme.TextSize.Caption else Theme.TextSize.Body
-		end)
+	-- the footer's lines beside the buttons: two of Body on PC (Small when one is long), three of Caption on a phone
+	local got = scope:Computed(function(use): string
+		return Text.get(use, "trade.summary.got", { got = withValue(use, sideOf(use(trade), "theirs")) })
+	end)
+	local gave = scope:Computed(function(use): string
+		return Text.get(use, "trade.summary.gave", { gave = withValue(use, sideOf(use(trade), "mine")) })
+	end)
+	local size = scope:Computed(function(use): number
+		if use(touch) then
+			return Theme.TextSize.Caption
+		end
+		local longest = math.max(utf8.len(use(got)) or 0, utf8.len(use(gave)) or 0)
+		return if longest > DEAL_LONG then Theme.TextSize.Small else Theme.TextSize.Body
+	end)
+	local function dealLine(order: number, color: Fusion.UsedAs<Color3>, shown: Fusion.StateObject<string>): Instance
 		return scope:New("TextLabel")({
 			Name = `Line{order}`,
 			LayoutOrder = order,
@@ -667,86 +729,114 @@ local function TradeWindow(scope: Scope): Window.Parts
 		-- the footer's row: what I get and what I give (a phone: the warning or the step too), accept, then confirm
 		-- after the countdown
 		Footer = {
-			scope:New("Frame")({
-				Name = "Deal",
-				LayoutOrder = 0,
-				Size = UDim2.new(1, -(ACCEPT + CONFIRM + 2 * Theme.Padding.Small), 1, 0),
-				BackgroundTransparency = 1,
-				[Children] = {
-					scope:New("UIListLayout")({
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						VerticalAlignment = Enum.VerticalAlignment.Center,
-					}),
-					dealLine(1, dealColor, function(use)
-						return Text.get(
-							use,
-							"trade.summary.got",
-							{ got = withValue(use, sideOf(use(trade), "theirs")) }
-						)
-					end),
-					dealLine(2, dealColor, function(use)
-						return Text.get(
-							use,
-							"trade.summary.gave",
-							{ gave = withValue(use, sideOf(use(trade), "mine")) }
-						)
-					end),
-					dealLine(
-						3,
-						scope:Computed(function(use): Color3
-							return if use(warning) ~= "" then Theme.Paper.Warning else Theme.Paper.Heading
-						end),
-						function(use)
-							if not use(touch) then
-								return "" -- PC: the step and the warning stand by the sides
-							end
-							return if use(warning) ~= "" then use(warning) else use(step)
-						end
-					),
-				},
-			}),
-			Button(scope, {
-				LayoutOrder = 1,
-				Size = UDim2.new(0, ACCEPT, 1, 0),
-				Variant = scope:Computed(function(use): any
-					return if use(myAccepted) then "secondary" else "primary"
-				end),
-				Text = scope:Computed(function(use): string
-					return Text.get(use, if use(myAccepted) then "trade.unaccept" else "trade.accept")
-				end),
-				-- nothing on the table yet: nothing to accept
-				Disabled = scope:Computed(function(use): boolean
-					local t = use(trade)
-					if use(myAccepted) then
-						return false
-					end
-					local function empty(side: any): boolean
-						return type(side) ~= "table" or (#(side.items or {}) == 0 and (side.gold or 0) == 0)
-					end
-					return empty(sideOf(t, "mine")) and empty(sideOf(t, "theirs"))
-				end),
-				OnClick = function()
-					task.spawn(invoke, "TradeAccept", not Fusion.peek(myAccepted))
-				end,
-			}),
-			Button(scope, {
-				LayoutOrder = 2,
-				Size = UDim2.new(0, CONFIRM, 1, 0),
-				Variant = "primary",
-				Text = scope:Computed(function(use): string
-					local t = use(trade)
-					if use(phase) == "countdown" and type(t) == "table" and t.confirmAt then
-						return Text.get(use, "trade.wait", { n = math.max(0, math.ceil(t.confirmAt - use(now))) })
-					end
-					return Text.get(use, "trade.confirm")
-				end),
-				Disabled = scope:Computed(function(use): boolean
-					return use(phase) ~= "confirm"
-				end),
-				OnClick = function()
-					task.spawn(invoke, "TradeConfirm")
-				end,
-			}),
+			(function(): Instance
+				local row = scope:New("Frame")({
+					Name = "Row",
+					Size = UDim2.fromScale(1, 1),
+					BackgroundTransparency = 1,
+					[Children] = {
+						footerView.ruler,
+						scope:New("Frame")({
+							Name = "Parts",
+							Position = UDim2.fromOffset(Theme.Stroke.Room + EDGE, 0),
+							Size = scope:Computed(function(use): UDim2
+								local all, mine = use(footerView.size), use(sidesView.size)
+								local over = if all and mine then all.w - mine.w else 2 * Theme.Padding.Small
+								return UDim2.new(1, -(over + 2 * EDGE), 1, 0)
+							end),
+							BackgroundTransparency = 1,
+							[Children] = {
+								scope:New("UIListLayout")({
+									FillDirection = Enum.FillDirection.Horizontal,
+									VerticalAlignment = Enum.VerticalAlignment.Center,
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									Padding = UDim.new(0, QUICK_GAP),
+								}),
+								scope:New("Frame")({
+									Name = "Deal",
+									LayoutOrder = 0,
+									Size = UDim2.new(1, -(ACCEPT + CONFIRM + 2 * QUICK_GAP), 1, 0),
+									BackgroundTransparency = 1,
+									[Children] = {
+										scope:New("UIListLayout")({
+											SortOrder = Enum.SortOrder.LayoutOrder,
+											VerticalAlignment = Enum.VerticalAlignment.Center,
+										}),
+										dealLine(1, dealColor, got),
+										dealLine(2, dealColor, gave),
+										dealLine(
+											3,
+											scope:Computed(function(use): Color3
+												return if use(warning) ~= ""
+													then Theme.Paper.Warning
+													else Theme.Paper.Heading
+											end),
+											scope:Computed(function(use): string
+												if not use(touch) then
+													return "" -- PC: the step and the warning stand by the sides
+												end
+												return if use(warning) ~= "" then use(warning) else use(step)
+											end)
+										),
+									},
+								}),
+								Button(scope, {
+									LayoutOrder = 1,
+									Size = UDim2.new(0, ACCEPT, 1, 0),
+									Variant = scope:Computed(function(use): any
+										return if use(myAccepted) then "secondary" else "primary"
+									end),
+									Text = scope:Computed(function(use): string
+										return Text.get(
+											use,
+											if use(myAccepted) then "trade.unaccept" else "trade.accept"
+										)
+									end),
+									-- nothing on the table yet: nothing to accept
+									Disabled = scope:Computed(function(use): boolean
+										local t = use(trade)
+										if use(myAccepted) then
+											return false
+										end
+										local function empty(side: any): boolean
+											return type(side) ~= "table"
+												or (#(side.items or {}) == 0 and (side.gold or 0) == 0)
+										end
+										return empty(sideOf(t, "mine")) and empty(sideOf(t, "theirs"))
+									end),
+									OnClick = function()
+										task.spawn(invoke, "TradeAccept", not Fusion.peek(myAccepted))
+									end,
+								}),
+								Button(scope, {
+									LayoutOrder = 2,
+									Size = UDim2.new(0, CONFIRM, 1, 0),
+									Variant = "primary",
+									Text = scope:Computed(function(use): string
+										local t = use(trade)
+										if use(phase) == "countdown" and type(t) == "table" and t.confirmAt then
+											return Text.get(
+												use,
+												"trade.wait",
+												{ n = math.max(0, math.ceil(t.confirmAt - use(now))) }
+											)
+										end
+										return Text.get(use, "trade.confirm")
+									end),
+									Disabled = scope:Computed(function(use): boolean
+										return use(phase) ~= "confirm"
+									end),
+									OnClick = function()
+										task.spawn(invoke, "TradeConfirm")
+									end,
+								}),
+							},
+						}),
+					},
+				})
+				footerView.watch(row)
+				return row
+			end)(),
 		},
 	}
 end

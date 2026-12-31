@@ -122,18 +122,36 @@ local function descOpts(use: any, skill: SkillData.SkillDef): Skills.DescOpts
 	}
 end
 
+-- A number as the player reads it: 148.8 -> "148,8" in Polish (format.decimal); a whole number as it is.
+function SkillInfo.decimal(use: any, value: number): string
+	return (string.gsub(tostring(value), "%.", Text.get(use, "format.decimal")))
+end
+
+-- The arguments of a description with its numbers in the language's decimal mark.
+function SkillInfo.localArgs(use: any, args: { [string]: any }): { [string]: any }
+	local out: { [string]: any } = {}
+	for name, value in args do
+		out[name] = if type(value) == "number" then SkillInfo.decimal(use, value) else value
+	end
+	return out
+end
+
 -- S139: the one sentence of the skill (`skill.<id>.short`) with the numbers of `rank` (at least 1).
 function SkillInfo.short(use: any, skill: SkillData.SkillDef, rank: number): string
 	return Text.get(
 		use,
 		`skill.{skill.id}.short`,
-		Skills.descriptionArgs(skill, math.max(1, rank), descOpts(use, skill))
+		SkillInfo.localArgs(use, Skills.descriptionArgs(skill, math.max(1, rank), descOpts(use, skill)))
 	)
 end
 
 -- S139: the full description at `rank` (at least 1), as the window's "Full description" shows it.
 function SkillInfo.full(use: any, skill: SkillData.SkillDef, rank: number): string
-	return Skills.formatDescription(skill, math.max(1, rank), use(Text.Lang), descOpts(use, skill))
+	return Text.get(
+		use,
+		skill.descKey,
+		SkillInfo.localArgs(use, Skills.descriptionArgs(skill, math.max(1, rank), descOpts(use, skill)))
+	)
 end
 
 local function levelOf(use: any): number
@@ -220,7 +238,7 @@ local function costAndCooldown(use: any, skill: SkillData.SkillDef, rank: number
 		local drain = if type(maxMana) == "number" and maxMana > 0
 			then Skills.drain(def, rank, maxMana, mods, levelOf(use)) / maxMana * 100
 			else Skills.valueAt(def, "drain", rank)
-		text = Text.get(use, "skills.cost.drain", { drain = math.floor(drain * 10 + 0.5) / 10 })
+		text = Text.get(use, "skills.cost.drain", { drain = SkillInfo.decimal(use, math.floor(drain * 10 + 0.5) / 10) })
 	elseif cost > 0 and skill.resource then
 		-- The bar needs the full amount, so a fractional cost (Mage above level 20) shows rounded up.
 		local shownCost = math.ceil(cost - 1e-6)
@@ -244,7 +262,7 @@ function SkillInfo.costSummary(use: any, skill: SkillData.SkillDef, shownRank: n
 	end
 	local cooldown = math.floor(reduced * 10 + 0.5) / 10
 	if cooldown > 0 then
-		table.insert(parts, Text.get(use, "skills.cooldown.short", { cooldown = cooldown }))
+		table.insert(parts, Text.get(use, "skills.cooldown.short", { cooldown = SkillInfo.decimal(use, cooldown) }))
 	end
 	return if #parts > 0 then table.concat(parts, " · ") else nil
 end
@@ -262,7 +280,7 @@ function SkillInfo.costLine(use: any, skill: SkillData.SkillDef, shownRank: numb
 	if cost then
 		insert(cost)
 	end
-	local cooldown = math.floor(reduced * 10 + 0.5) / 10
+	local cooldown = SkillInfo.decimal(use, math.floor(reduced * 10 + 0.5) / 10)
 	if base > 0 and reduced < base - 1e-6 then
 		local pct = math.floor((1 - reduced / base) * 100 + 1e-6)
 		insert(Text.get(use, "skills.cooldownReduced", { cooldown = cooldown, pct = pct }))
@@ -271,7 +289,14 @@ function SkillInfo.costLine(use: any, skill: SkillData.SkillDef, shownRank: numb
 	end
 	-- S76: aiming before the shot
 	if (def.castTime or 0) > 0 then
-		insert(Text.get(use, "skills.castTime", { castTime = Skills.roundArg(def.castTime :: number) }), true)
+		insert(
+			Text.get(
+				use,
+				"skills.castTime",
+				{ castTime = SkillInfo.decimal(use, Skills.roundArg(def.castTime :: number)) }
+			),
+			true
+		)
 	end
 
 	-- S64: the kind of blow only where it means something (the skill deals damage, Skills.deliveryRule)
@@ -287,7 +312,7 @@ function SkillInfo.costLine(use: any, skill: SkillData.SkillDef, shownRank: numb
 		local factor = Skills.speedFactor(speed)
 		if math.abs(factor - 1) > 0.005 then
 			local mul = math.floor(factor * 100 + 0.5) / 100
-			insert(Text.get(use, "skills.weaponSpeed", { mul = mul }), true)
+			insert(Text.get(use, "skills.weaponSpeed", { mul = SkillInfo.decimal(use, mul) }), true)
 		end
 	end
 	local kept: { string } = {}

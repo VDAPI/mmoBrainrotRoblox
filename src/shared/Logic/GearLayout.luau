@@ -194,8 +194,16 @@ export type SkillPanel = { preview: Rect?, lines: Rect, reason: Rect, buttons: R
 
 -- `tree` and `gutter`: the tree's column left of the panel (SkillsWindow/PathTab.LIST_WIDTH) and the gap after it;
 -- `top`: the header and the tabs over both (SkillsWindow/Header.HEIGHT, TabBar.HEIGHT and a 6-px gap after each);
--- `pad`: the panel's padding (Theme.Padding.Medium). tests/gearlayout.spec checks them against the window's source.
-GearLayout.SKILL = table.freeze({ preview = 150, reason = 20, tree = 510, gutter = 12, top = 102, pad = 14 })
+-- `pad`: the panel's padding (Theme.Padding.Medium); `buttonGap`: between the buttons (their rims take a few px of it). tests/gearlayout.spec checks them against the window's source.
+GearLayout.SKILL = table.freeze({
+	preview = 146,
+	reason = 20,
+	tree = 510,
+	gutter = 12,
+	top = 102,
+	pad = 14,
+	buttonGap = 10,
+})
 
 -- The PC details panel's inner size (inside its padding) in a skills window whose content is `area`: the window lays
 -- the panel out from this until the panel is measured, and the spec checks the panel at this size.
@@ -207,7 +215,7 @@ end
 -- `quiet`: no inactive button has a reason to show, so the lines take its row (UI review 2).
 function GearLayout.skillPanel(area: Size, rows: number, preview: boolean?, quiet: boolean?): SkillPanel
 	local n = math.max(1, rows)
-	local buttonsH = n * GearLayout.BUTTON_SMALL + (n - 1) * GearLayout.GAP
+	local buttonsH = n * GearLayout.BUTTON_SMALL + (n - 1) * GearLayout.SKILL.buttonGap
 	local buttons = rect(0, area.h - buttonsH, area.w, area.h)
 	local reason = rect(0, buttons.top - 4 - GearLayout.SKILL.reason, area.w, buttons.top - 4)
 	local top = if preview then GearLayout.SKILL.preview + 8 else 0
@@ -402,14 +410,17 @@ GearLayout.ALCHEMY = table.freeze({
 	gap = 6,
 	-- ALCH-1: a recipe row (audit P8: the ingredients as chips with their icon, like the forge's GearLayout.CRAFT): the
 	-- item, then the name and the time on its first line and the chips on the second; the gold over "Zleć" on the right
-	row = 78,
+	-- review 7 (2026-12-31): the chips 32 high (dark ingredients could not be told apart at 22), the row 6 higher for them
+	row = 84,
 	icon = 56,
 	order = 112, -- "Zleć" and the gold over it, `edge` in from the row's right end
 	orderButton = 44, -- "Zleć": a touch target on every screen
 	edge = 8,
 	inset = 10, -- the list's right padding, clear of its scroll bar
 	time = 92, -- the brewing time at the end of the name's line (Small: "⌛ 6:00:00")
-	chipIcon = 22,
+	chipIcon = 32,
+	chipSmall = 22, -- where three chips of 32 do not fit (a 667-px phone)
+	chipRoom = 266, -- three chips of 32 at the largest order (tests/gearlayout.spec)
 	chipGap = 8,
 	-- ALCH-1 (audit P1): Ysolde's blessings: the five lines' tiles, the tier pills (I..V), the effect line and the row
 	tile = 56,
@@ -417,6 +428,7 @@ GearLayout.ALCHEMY = table.freeze({
 	effect = 28,
 	-- the footer's order size pills and the "Tylko gotowe" switch
 	sizePill = 52,
+	sizeSeg = 144, -- Ysolde's, left of "Zleć" where the chips keep `chipRoom` beside it (a phone: in the footer)
 	filter = 200,
 })
 
@@ -438,13 +450,20 @@ end
 
 -- ALCH-1: a recipe row `width` wide (the list's width less its `inset`): where the name and the chips start (`x`), the
 -- chips' room (`chips`) and the name's (`name`, the time after it on the same line).
-export type AlchemyRow = { x: number, chips: number, name: number }
+-- Review 7: `chip`: the chips' icon there; `sizes`: whether the order sizes fit in the row beside the chips.
+export type AlchemyRow = { x: number, chips: number, name: number, chip: number, sizes: boolean }
 
 function GearLayout.alchemyRow(width: number): AlchemyRow
 	local A = GearLayout.ALCHEMY
 	local x = (A.row - A.icon) / 2 + A.icon + 10
 	local chips = width - x - (A.order + 2 * A.edge)
-	return { x = x, chips = chips, name = chips - A.time }
+	return {
+		x = x,
+		chips = chips,
+		name = chips - A.time,
+		chip = if chips >= A.chipRoom then A.chipIcon else A.chipSmall,
+		sizes = chips - A.sizeSeg - A.edge >= A.chipRoom,
+	}
 end
 
 -- ALCH-1 (audit P1): Ysolde's view in the recipes' rect `area` (its own coordinates): the lines' tiles, the tier pills,

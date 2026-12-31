@@ -64,6 +64,7 @@ export type Spec = {
 	penalty: boolean?, -- a prompt whose silence costs something (the arena's offer): first among the prompts
 	w: number?, -- its width in virtual pixels, else its kind's
 	h: number?, -- its height, else its kind's
+	group: string?, -- one entry for all its pushes while it lives (Logic/NoticeQueue)
 	inset: number?, -- a toast: the text's line is this much narrower than the toast (its drawn "i")
 	height: ((phone: boolean) -> number)?, -- its height by device (a prompt that opens 'Więcej ›')
 	build: (scope: Scope, live: Live) -> Instance, -- its look, filling the place Notify gives it
@@ -185,12 +186,12 @@ local function sizeOf(e: NoticeQueue.Entry, phone: boolean, zoneWidth: number): 
 	local said = if e.count > 1 then `{text}  ×{e.count}` else text
 	if phone then
 		-- round 4: a toast is as wide as its line here too, the rest take M's width
-		local own = if e.kind == "toast" and w then math.min(w, zoneWidth) else zoneWidth
+		local own = if (e.kind == "toast" or e.kind == "note") and w then math.min(w, zoneWidth) else zoneWidth
 		w = own
 		if h == nil then
 			if e.kind == "banner" then
 				h = bannerHeight(said, e.tone, zoneWidth, true, 0)
-			elseif e.kind == "toast" or e.kind == "bark" then
+			elseif e.kind == "toast" or e.kind == "note" or e.kind == "bark" then
 				h = Notify.textHeight(text, own - inset, true)
 			else
 				h = Theme.Size.HudLine
@@ -234,6 +235,11 @@ local function toLayer(r: { left: number, top: number, right: number, bottom: nu
 		right = (r.right - at.X) / k,
 		bottom = (r.bottom - at.Y) / k,
 	}
+end
+
+-- A window, a dialog or the death screen is open.
+local function windowOpen(): boolean
+	return Fusion.peek(HudCover.Open) or #Fusion.peek(HudCover.Modals) > 0 or Fusion.peek(HudCover.Dead)
 end
 
 -- Where each shown entry stands now (by id), and how many of each place got room.
@@ -290,8 +296,11 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 	-- the band top down: the alert, the banner, the toasts (a tablet's barks too, older first), the prompt and a
 	-- tablet's card; a phone: its line, then its card or prompt
 	local ORDER: { [string]: number } = if phone
-		then { alert = 1, banner = 1, toast = 1, bark = 1, prompt = 2, card = 2 }
-		else { alert = 1, banner = 2, toast = 3, bark = 3, prompt = 4, card = 5 }
+		then { alert = 1, banner = 1, toast = 1, note = 1, bark = 1, prompt = 2, card = 2 }
+		else { alert = 1, banner = 2, toast = 3, note = 3, bark = 3, prompt = 4, card = 5 }
+	-- PC's small news stand in their own column at the left; over an open window they are toasts of the band
+	local covered = windowOpen()
+	local notes: { NoticeQueue.Entry } = {}
 	local band: { NoticeQueue.Entry } = {}
 	local cardEntry: NoticeQueue.Entry? = nil
 	local barkEntry: NoticeQueue.Entry? = nil
@@ -300,6 +309,8 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 			cardEntry = e
 		elseif dev == "pc" and e.kind == "bark" then
 			barkEntry = e
+		elseif NoticeQueue.place(dev, e.kind, covered) == "note" then
+			table.insert(notes, e)
 		else
 			table.insert(band, e)
 		end
@@ -322,6 +333,15 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 		ctx.cardH = h
 	end
 	ctx.bark = barkEntry ~= nil
+	table.sort(notes, function(a, b)
+		return a.order < b.order
+	end)
+	local column: { TopBand.Item } = {}
+	for _, e in notes do
+		local _, h = sizeOf(e, false, TopBand.NOTE.w)
+		table.insert(column, { id = tostring(e.id), w = TopBand.NOTE.w, h = h })
+	end
+	ctx.notes = column
 	-- where the band is too short for all of them, the lowest of them waits (a prompt never waits for a toast)
 	local placed: TopBand.Placed
 	while true do
@@ -333,7 +353,7 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 				id = tostring(e.id),
 				w = w,
 				h = h,
-				toast = e.kind == "toast",
+				toast = e.kind == "toast" or e.kind == "note",
 				clear = spec ~= nil and spec.clear == true,
 			})
 		end
@@ -360,8 +380,15 @@ local function layout(shown: { NoticeQueue.Entry }): ({ [number]: Rect }, { [str
 		local r = placed.rects[tostring(e.id)]
 		if r then
 			out[e.id] = r
-			local place = NoticeQueue.place(dev, e.kind)
+			local place = NoticeQueue.place(dev, e.kind, covered)
 			room[place] = (room[place] or 0) + 1
+		end
+	end
+	for _, e in notes do
+		local r = placed.rects[tostring(e.id)]
+		if r then
+			out[e.id] = r
+			room.note = (room.note or 0) + 1
 		end
 	end
 	if cardEntry then
@@ -471,7 +498,7 @@ end
 local function context(now: number, room: { [string]: number }?): NoticeQueue.Context
 	return {
 		combat = now < combatUntil,
-		window = Fusion.peek(HudCover.Open) or #Fusion.peek(HudCover.Modals) > 0 or Fusion.peek(HudCover.Dead),
+		window = windowOpen(),
 		room = room,
 		-- final UI review 2026-11-10: while the death screen shows, what waits keeps its time (Logic/NoticeQueue)
 		paused = Fusion.peek(HudCover.Dead) or Fusion.peek(HudCover.Scene),
@@ -561,7 +588,11 @@ Notify.bannerTone = NoticeQueue.bannerTone
 -- Puts a message in the queue. Returns its handle, or nil when it dropped (the same error within 10 s).
 function Notify.push(spec: Spec): Handle?
 	local hold = spec.hold
-	if hold == nil and not Notify.HOLD_ALL and (spec.class == "toast" or spec.class == "bark") then
+	if
+		hold == nil
+		and not Notify.HOLD_ALL
+		and (spec.class == "toast" or spec.class == "note" or spec.class == "bark")
+	then
 		hold = false
 	end
 	local entry = NoticeQueue.push(queue, os.clock(), {
@@ -576,6 +607,7 @@ function Notify.push(spec: Spec): Handle?
 		wait = spec.wait,
 		hold = hold,
 		penalty = spec.penalty,
+		group = spec.group,
 	})
 	if not entry then
 		return nil

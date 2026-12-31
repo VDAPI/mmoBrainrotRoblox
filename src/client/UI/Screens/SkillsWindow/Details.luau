@@ -258,15 +258,15 @@ function Details.fieldLabel(use: Fusion.Use, field: string): string
 	return Text.get(use, `skills.field.{field}`)
 end
 
-local function number(value: number?): string
-	return if value == nil then "—" else tostring(value)
+local function number(use: Fusion.Use, value: number?): string
+	return if value == nil then "—" else SkillInfo.decimal(use, value)
 end
 
-local function signed(value: number?): string
+local function signed(use: Fusion.Use, value: number?): string
 	if value == nil or value == 0 then
 		return if value == 0 then "0" else ""
 	end
-	return if value > 0 then `+{value}` else `−{-value}`
+	return if value > 0 then `+{SkillInfo.decimal(use, value)}` else `−{SkillInfo.decimal(use, -value)}`
 end
 
 -- The detail lines of the selection (instances in the inner scope `s`).
@@ -550,11 +550,12 @@ function Details.lines(
 			}, true)
 			for _, entry in d.rows do
 				local diff = entry.diff
-				tableRow(
-					{ Details.fieldLabel(use, entry.field), number(entry.now), number(entry.after), signed(diff) },
-					false,
-					if diff and diff ~= 0 then Theme.Paper.Success else Theme.Paper.TextMuted
-				)
+				tableRow({
+					Details.fieldLabel(use, entry.field),
+					number(use, entry.now),
+					number(use, entry.after),
+					signed(use, diff),
+				}, false, if diff and diff ~= 0 then Theme.Paper.Success else Theme.Paper.TextMuted)
 			end
 		end
 		local heal = SkillInfo.healLine(use, skill, shown) -- S69
@@ -752,7 +753,7 @@ function Details.lines(
 						else Text.get(use, "paths.node.atRank", { rank = plan.rank })
 				)
 			end
-			local args = Paths.nodeArgs(node, plan.rank, view.scale)
+			local args = SkillInfo.localArgs(use, Paths.nodeArgs(node, plan.rank, view.scale))
 			local color = if rank <= 0
 				then Theme.Paper.TextMuted
 				elseif plan.now or node.maxRank <= 1 then Theme.Paper.Success
@@ -779,7 +780,9 @@ function Details.lines(
 						Theme.Fonts.BodyBold
 					)
 				)
-				keep(label(Text.get(use, descKey, Paths.nodeArgs(node, plan.now, view.scale))))
+				keep(
+					label(Text.get(use, descKey, SkillInfo.localArgs(use, Paths.nodeArgs(node, plan.now, view.scale))))
+				)
 			end
 			if #more > 0 then
 				add(More.new(s, { Name = "NodeMore", Key = "SkillsWindow/nodeMore", Children = more }))

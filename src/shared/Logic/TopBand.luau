@@ -154,6 +154,8 @@ export type Context = {
 	card: HudZones.CardKind?,
 	cardH: number?, -- the card's own height (its content's), at most its kind's
 	bark: boolean?,
+	notes: { Item }?, -- PC: the small news of the left column, top down (owner 2026-12-31)
+	scale: number?, -- the UI scale (the chat's real pixels under the notes)
 	noTarget: boolean?, -- a phone: the target's place at the top is free
 }
 
@@ -186,6 +188,7 @@ function TopBand.context(f: Facts): Context
 		device = f.device,
 		hud = { bossBar = f.boss == true, arena = f.arena, party = f.party },
 		items = {},
+		scale = k,
 		noTarget = f.target == false,
 	}
 end
@@ -216,10 +219,12 @@ TopBand.BANNER = table.freeze({ w = 760, h = 56 })
 TopBand.BANNER_BIG = table.freeze({ w = 840, h = 72 })
 -- HUD R02 komunikaty, the band's own looks (virtual pixels, about 85% of the mock-ups): the level-up fanfare (P2: the
 -- medal 80, the ribbon, the reward chips; a phone: one line), the entry banner (P4: the name without a box, the levels
--- and the zone's chip; a zone without a new area: the chip alone) and the achievement ribbon (P6).
+-- and the zone's chip; a zone without a new area: the chip alone).
 TopBand.LEVEL_UP = table.freeze({ w = 380, h = 140, phone = 44 })
 TopBand.ENTRY = table.freeze({ w = 520, h = 66, chip = 34 })
-TopBand.RIBBON = table.freeze({ w = 360, h = 64 })
+-- Owner 2026-12-31: a small news (`note`) of PC's left column: this wide, so the column has one edge; an achievement's or a bestiary entry's
+-- is this tall.
+TopBand.NOTE = table.freeze({ w = 300, h = 52 })
 TopBand.PROMPT = table.freeze({ w = 520, h = 64 })
 -- A phone's M zone (UI plan zone map; Logic/PhoneHud.mZone): `gap` under the target frame (the boss strip's place, M
 -- under the strip). `line`: a message there is never taller than M (review 2026-11-10: the first one reached 30 px past
@@ -520,6 +525,26 @@ function TopBand.slots(ctx: Context): Placed
 			local slot = HudZones.barkSlot(hudState(ctx))
 			local bark = if slot then down(slot, ctx.bar) else nil
 			out.bark = if bark and free(bark) then bark else nil
+		end
+		-- the notes: a column at the left edge from the bark's place (under a bark) down to the chat's
+		local slot = HudZones.barkSlot(hudState(ctx))
+		if ctx.notes and slot then
+			local column = down(slot, ctx.bar)
+			local top = if out.bark then out.bark.bottom + TopBand.GAP else column.top
+			local floor = ctx.bar + HudZones.chat(ctx.w, hh, ctx.scale or 1, nil, hudState(ctx)).top
+			for _, item in ctx.notes do
+				local rect = {
+					left = column.left,
+					top = top,
+					right = column.left + TopBand.NOTE.w,
+					bottom = top + item.h,
+				}
+				if rect.bottom > floor or not free(rect) then
+					break
+				end
+				rects[item.id] = rect
+				top = rect.bottom + TopBand.GAP
+			end
 		end
 	end
 	return out

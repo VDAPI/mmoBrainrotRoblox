@@ -87,6 +87,14 @@ T.describe("TargetHud", function()
 			inside(f.name, w, h)
 			inside(f.bar, w, h)
 			T.expect(f.name.x + f.name.w <= f.bar.x).toBe(true)
+			local level = assert(f.level)
+			inside(level, w, h)
+			apart(f.medal, level)
+			apart(level, f.name)
+			if f.share then
+				inside(f.share, w, h)
+				apart(f.share, f.bar)
+			end
 		end
 	end)
 

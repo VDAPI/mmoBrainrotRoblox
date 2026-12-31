@@ -295,7 +295,8 @@ function Toast.push(text: string, kind: Kind?, duration: number?, info: string?)
 	end
 	local tone: Kind = kind or "info"
 	local handle = Notify.push({
-		class = "toast",
+		-- owner 2026-12-31: what only informs stands at the side on PC; a warning and an error at the top
+		class = if tone == "info" or tone == "success" then "note" else "toast",
 		text = text,
 		tone = tone,
 		seconds = duration or (if info then INFO_SECONDS else nil),

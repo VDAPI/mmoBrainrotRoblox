@@ -27,9 +27,10 @@ type Scope = Fusion.Scope<typeof(Fusion)>
 local BarStrip = {}
 
 BarStrip.HEIGHT = 50 -- PC
--- phone (UI review 2): two rows of five in the column right of the tree
-BarStrip.CELL_TOUCH = 58
-BarStrip.HEIGHT_TOUCH = 128 -- the cells, the gap and the 6 + 2 padding
+-- phone (UI review 2): two rows of five in the column right of the tree, low enough for two lines of the pick's text
+BarStrip.CELL_TOUCH = 50
+BarStrip.HEIGHT_TOUCH = 112 -- the cells, the gap and the 6 + 2 padding
+local GAP_X_TOUCH = 14
 local GAP = 4
 local CLEAR = 22
 
@@ -207,7 +208,7 @@ function BarStrip.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 			if touch
 				then scope:New("UIGridLayout")({
 					CellSize = UDim2.fromOffset(BarStrip.CELL_TOUCH, BarStrip.CELL_TOUCH),
-					CellPadding = UDim2.fromOffset(GAP, GAP),
+					CellPadding = UDim2.fromOffset(GAP_X_TOUCH, GAP),
 					FillDirectionMaxCells = 5,
 					SortOrder = Enum.SortOrder.LayoutOrder,
 				})

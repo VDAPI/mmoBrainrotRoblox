@@ -25,6 +25,9 @@
 --     offline friend shows the level and when last seen; the "..." sheet has the profile (this server);
 --   * P7: a third tab "Recent": players met in a party, a trade or a duel (account.social.recent) with Add and "...";
 --   * P8: Invisible and who may join sit behind ⚙ (the add row turns into the two switches).
+-- Review 7 (2026-12-31): the header is the online count alone (the refresh time said nothing to a player), the rows
+-- under the tabs start and end on the tabs' edges, a rule parts the friends from the Roblox friends, and while both are
+-- empty both are centred.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -81,6 +84,10 @@ export type Props = {
 -- A row's buttons: Join 128, the others 112, "⋯" 52, 6 apart.
 local BUTTON_GAP = 6
 local MORE = "⋯"
+-- The tab strip keeps this much for the chosen tab's frame: the rows under it stand on the tabs' own edges.
+local EDGE = Theme.Stroke.Room
+-- No friends yet: the empty state's room; with nothing under it but the Roblox line, a taller one off a phone.
+local EMPTY, EMPTY_TALL = 100, 220
 
 local STATUS_COLOR: { [string]: Color3 } = {
 	here = Theme.Paper.Success,
@@ -253,14 +260,14 @@ local function buttonsWidth(labels: { { text: string, primary: boolean? } }): nu
 	return width
 end
 
-local function emptyLine(s: Scope, order: number, icon: string, text: string, hint: string?): Instance
+local function emptyLine(s: Scope, order: number, icon: string, text: string, hint: string?, height: number?): Instance
 	return EmptyState(s, {
 		LayoutOrder = order,
 		Key = UiArt.hudIcon(icon),
 		Text = text,
 		Hint = hint,
 		Small = true,
-		Size = UDim2.new(1, 0, 0, if hint then 100 else 72),
+		Size = UDim2.new(1, 0, 0, height or (if hint then EMPTY else 72)),
 	})
 end
 
@@ -329,7 +336,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		end
 	end
 
-	local function sectionTitle(s: Scope, order: number, text: string): Instance
+	local function sectionTitle(s: Scope, order: number, text: string, centred: boolean?): Instance
 		return s:New("TextLabel")({
 			LayoutOrder = order,
 			Size = UDim2.new(1, 0, 0, 40),
@@ -338,7 +345,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			FontFace = Theme.Fonts.Display,
 			TextSize = Theme.TextSize.Large,
 			TextColor3 = Theme.Paper.Heading,
-			TextXAlignment = Enum.TextXAlignment.Left,
+			TextXAlignment = if centred then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
 		})
 	end
 
@@ -488,18 +495,6 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			)
 			table.insert(out, row(s, #out + 1, lines, buttons, height, buttonsWidth(labels)))
 		end
-		if #list == 0 then
-			table.insert(
-				out,
-				emptyLine(
-					s,
-					#out + 1,
-					"friends",
-					Text.get(use, "social.friends.empty"),
-					Text.get(use, "social.friends.empty.hint")
-				)
-			)
-		end
 		-- Roblox friends who play Vaelthorn (not on the list, not ignored)
 		local roblox = if type(payload) == "table" and type(payload.roblox) == "table" then payload.roblox else {}
 		local extra = {}
@@ -508,6 +503,20 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 				table.insert(extra, { key = key, row = r })
 			end
 		end
+		local alone = #out == 0 and #extra == 0 -- nothing to list at all
+		if #list == 0 then
+			table.insert(
+				out,
+				emptyLine(
+					s,
+					#out + 1,
+					"friends",
+					Text.get(use, "social.friends.empty"),
+					Text.get(use, "social.friends.empty.hint"),
+					if alone and use(layout).status > 0 then EMPTY_TALL else nil
+				)
+			)
+		end
 		table.sort(extra, function(a, b)
 			local sa, sb = Presence.ORDER[a.row.s] or 5, Presence.ORDER[b.row.s] or 5
 			if sa ~= sb then
@@ -515,7 +524,23 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 			end
 			return string.lower(a.row.name) < string.lower(b.row.name)
 		end)
-		table.insert(out, sectionTitle(s, #out + 1, Text.get(use, "friends.roblox.title")))
+		table.insert(
+			out,
+			s:New("Frame")({
+				Name = "Parting",
+				LayoutOrder = #out + 1,
+				Size = UDim2.new(1, 0, 0, 20), -- 28 with the list's gaps
+				BackgroundTransparency = 1,
+				[Children] = s:New("Frame")({
+					AnchorPoint = Vector2.new(0, 0.5),
+					Position = UDim2.fromScale(0, 0.5),
+					Size = UDim2.new(1, 0, 0, Theme.Stroke.Thin),
+					BackgroundColor3 = Theme.Paper.Rule,
+					BorderSizePixel = 0,
+				}),
+			})
+		)
+		table.insert(out, sectionTitle(s, #out + 1, Text.get(use, "friends.roblox.title"), alone))
 		for _, e in extra do
 			local userId = tonumber(e.key) :: number
 			local view = viewOf(e.row, payload, true, own)
@@ -554,7 +579,9 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		end
 		if #extra == 0 then
 			-- one grey line: the friends' own empty state over it already has a picture
-			table.insert(out, textLine(s, #out + 1, Text.get(use, "friends.roblox.empty"), Theme.Paper.TextMuted))
+			local line = textLine(s, #out + 1, Text.get(use, "friends.roblox.empty"), Theme.Paper.TextMuted);
+			(line :: TextLabel).TextXAlignment = if alone then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left
+			table.insert(out, line)
 		end
 		return out
 	end)
@@ -681,15 +708,13 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		return n
 	end
 
-	-- "In the game n / max · refreshed HH:MM": PC over the switches, a phone beside the tabs
+	-- "In the game n / max" (and that it is still being read): PC over the switches, a phone beside the tabs
 	local statusText = scope:Computed(function(use): string
 		local payload = use(branch)
 		local parts = {}
 		local online = if type(payload) == "table" and type(payload.online) == "number" then payload.online else 0
 		table.insert(parts, Text.get(use, "friends.online", { n = online, max = Config.Social.maxFriends }))
-		if type(payload) == "table" and type(payload.at) == "number" then
-			table.insert(parts, Text.get(use, "friends.updated", { time = os.date("%H:%M", payload.at) }))
-		else
+		if type(payload) ~= "table" or type(payload.at) ~= "number" then
 			table.insert(parts, Text.get(use, "friends.refreshing"))
 		end
 		return table.concat(parts, " · ")
@@ -701,10 +726,10 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 	local header = scope:New("Frame")({
 		Name = "FriendsHeader",
 		Position = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(0, use(layout).tabs)
+			return UDim2.fromOffset(EDGE, use(layout).tabs)
 		end),
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(1, 0, 0, use(layout).header)
+			return UDim2.new(1, -2 * EDGE, 0, use(layout).header)
 		end),
 		BackgroundTransparency = 1,
 		Visible = scope:Computed(function(use): boolean
@@ -712,8 +737,8 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		end),
 		[Children] = {
 			scope:New("TextLabel")({
-				Position = UDim2.fromOffset(2, 4),
-				Size = UDim2.new(1, -2, 0, 22),
+				Position = UDim2.fromOffset(0, 4),
+				Size = UDim2.new(1, 0, 0, 22),
 				BackgroundTransparency = 1,
 				Visible = scope:Computed(function(use): boolean
 					return not use(phone)
@@ -933,7 +958,7 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 				}),
 				scope:New("UIPadding")({
 					PaddingRight = UDim.new(0, 8),
-					PaddingLeft = UDim.new(0, Theme.Stroke.Room),
+					PaddingLeft = UDim.new(0, EDGE),
 					PaddingTop = UDim.new(0, Theme.Stroke.Room),
 				}),
 				scope:Computed(function(use): any
@@ -947,8 +972,8 @@ local function FriendsWindow(scope: Scope, props: Props): Fusion.Child
 		}),
 		scope:New("Frame")({
 			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.fromScale(0, 1),
-			Size = UDim2.new(1, 0, 0, 50),
+			Position = UDim2.new(0, EDGE, 1, 0),
+			Size = UDim2.new(1, -2 * EDGE, 0, 50),
 			BackgroundTransparency = 1,
 			Visible = scope:Computed(function(use): boolean
 				return use(tab) == "ignored"

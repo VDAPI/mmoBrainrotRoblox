@@ -9,7 +9,7 @@
 -- the capstone ran past the window's edge and the points lost their number. Now the labels share what the set switch
 -- leaves (each shrinks, UIFlexItem, instead of a fixed maximum), the texts are short ("Punkty kierunków: 3",
 -- "Prowadzi: <name>" or "Prowadzi: brak" with the rule behind its "i"), the capstone shows only once there is one,
--- and the set switch is narrower here (80-px buttons).
+-- and the set switch is narrower here (88-px buttons).
 -- Review 2026-11-11: with "Zwieńczenie: <name>" the PC row still needed up to 1005 px of 876 (mostly the leading
 -- direction's name twice) and the points shrank to "Punkty kierunk…". The capstone now stands under the directions
 -- switch on PC too (PathTab), and the points never shrink; tests/gearlayout.spec measures the row for every direction.
@@ -44,12 +44,13 @@ Header.HEIGHT = 44
 
 local CONFIRM_W = 150
 local CANCEL_W = 100
-local SUGGEST_W = 150
+local SUGGEST_W = 172 -- "Spend as suggested"
 local RESET_W = 150
 -- UI review 2: on a phone the header is the top of the column right of the tree: two rows
 Header.HEIGHT_WRAPPED = 2 * Theme.Size.MinTouch + 8
-local HALF_TOUCH = 160
-local SET_W = 80 -- the set switch's buttons here ("Zestaw 1", "Kopiuj"), 96 elsewhere
+-- the phone's second row
+local SUGGEST_TOUCH, RESET_TOUCH = 172, 148
+local SET_W = 88 -- the set switch's buttons here ("Zestaw 1", "Kopiuj"), 96 elsewhere
 
 function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): Instance
 	local buttonHeight = if touch then Theme.Size.MinTouch else 32
@@ -94,7 +95,7 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 				out,
 				Button(s, {
 					LayoutOrder = 2,
-					Size = UDim2.fromOffset(if touch then HALF_TOUCH else SUGGEST_W, buttonHeight),
+					Size = UDim2.fromOffset(if touch then SUGGEST_TOUCH else SUGGEST_W, buttonHeight),
 					Variant = "secondary",
 					TextSize = Theme.TextSize.Small,
 					Text = Text.get(use, "skills.points.suggest"),
@@ -119,7 +120,7 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 				out,
 				Button(s, {
 					LayoutOrder = if touch then 3 else 7,
-					Size = UDim2.fromOffset(if touch then HALF_TOUCH else RESET_W, buttonHeight),
+					Size = UDim2.fromOffset(if touch then RESET_TOUCH else RESET_W, buttonHeight),
 					Variant = "ghost",
 					TextSize = Theme.TextSize.Small,
 					Text = Text.get(use, if free then "skills.points.resetFree" else "skills.points.resetScroll"),

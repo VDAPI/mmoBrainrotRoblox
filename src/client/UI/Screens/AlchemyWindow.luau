@@ -140,9 +140,9 @@ local function chip(
 	order: number,
 	itemId: string,
 	have: number,
-	need: number
+	need: number,
+	icon: number
 ): Instance
-	local A = GearLayout.ALCHEMY
 	return s:New("Frame")({
 		Name = itemId,
 		LayoutOrder = order,
@@ -153,11 +153,11 @@ local function chip(
 			ItemSlot(s, {
 				SlotId = `view:alchemymat:{recipe.id}:{itemId}`,
 				Item = ItemRoll.makeStack(itemId, 1, `alchemymat:{itemId}`),
-				Size = A.chipIcon,
-				Position = UDim2.new(0, 0, 0.5, -A.chipIcon / 2),
+				Size = icon,
+				Position = UDim2.new(0, 0, 0.5, -icon / 2),
 			}),
 			s:New("TextLabel")({
-				Position = UDim2.fromOffset(A.chipIcon + 3, 0),
+				Position = UDim2.fromOffset(icon + 3, 0),
 				Size = UDim2.fromScale(0, 1),
 				AutomaticSize = Enum.AutomaticSize.X,
 				BackgroundTransparency = 1,
@@ -173,7 +173,7 @@ end
 
 -- One recipe row (ALCH-1, GearLayout.alchemyRow): the result, its name and the brewing time, the ingredient chips
 -- under them (the required level instead while locked), the gold over "Zleć" on the right; everything x the order size.
--- `sizes`: a one-row view's order size, left of "Zleć" (a list's stands in the window's footer).
+-- `sizes`: a one-row view's order size, left of "Zleć" where it fits (else, and a list's, in the window's footer).
 local function recipeRow(
 	s: Scope,
 	props: Props,
@@ -219,7 +219,8 @@ local function recipeRow(
 								then math.min(count(ctx.inventory, ingredient.alt), (ingredient.altMax or 0) * n)
 								else 0
 						),
-					ingredient.n * n
+					ingredient.n * n,
+					R.chip
 				)
 			)
 		end
@@ -281,7 +282,7 @@ local function recipeRow(
 					chips :: any,
 				},
 			}),
-			sizes :: any,
+			(if R.sizes then sizes else nil) :: any,
 			LeadIcon(
 				s,
 				s:New("TextLabel")({
@@ -441,8 +442,9 @@ local function blessView(
 					end,
 					[Children] = {
 						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						-- gold for the choice, like the tier pills under them (the line's own red read as an error)
 						s:New("UIStroke")({
-							Color = color,
+							Color = if chosen then Theme.Brass.Bright else color,
 							Thickness = if chosen then 2 else 1,
 							Transparency = if chosen then 0 else 0.5,
 							ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
@@ -493,7 +495,11 @@ local function blessView(
 					),
 				FontFace = Theme.Fonts.BodyBold,
 				TextSize = Theme.TextSize.Small,
-				TextColor3 = if chosen then Theme.Paper.Heading elseif open then look.nightColor else Theme.Paper.Text,
+				-- the tier's colour is on the pill; a grey "I" read as locked
+				TextColor3 = if chosen
+					then Theme.Paper.Heading
+					elseif open then Theme.Paper.Text
+					else Theme.Paper.TextMuted,
 				[Fusion.OnEvent("Activated")] = function()
 					Sounds.play("click")
 					tier:set(t)
@@ -516,7 +522,7 @@ local function blessView(
 					else LeadIcon(
 						s,
 						pill,
-						{ Key = UiArt.hud("lock"), Glyph = "■", Color = Theme.Paper.Text, Side = 14 }
+						{ Key = UiArt.hud("lock"), Glyph = "■", Color = Theme.Paper.TextMuted, Side = 14 }
 					)
 			)
 		end
@@ -571,7 +577,7 @@ local function blessView(
 							Name = "Sizes",
 							AnchorPoint = Vector2.new(1, 1),
 							Position = UDim2.new(1, -(GearLayout.ALCHEMY.order + 2 * GearLayout.ALCHEMY.edge), 1, -4),
-							Size = UDim2.fromOffset(144, GearLayout.ALCHEMY.orderButton),
+							Size = UDim2.fromOffset(GearLayout.ALCHEMY.sizeSeg, GearLayout.ALCHEMY.orderButton),
 							Options = options,
 							Selected = s:Computed(function(use2): string
 								return tostring(use2(size))
@@ -956,9 +962,11 @@ local function AlchemyWindow(scope: Scope, props: Props): Window.Parts
 				Position = sizesAt,
 				Size = sizesSize,
 				BackgroundTransparency = 1,
-				-- Ysolde's one row has them beside "Zleć"
+				-- Ysolde's one row has them beside "Zleć" where they fit
 				Visible = scope:Computed(function(use): boolean
-					return not use(blessing)
+					local recipes = use(layout).recipes
+					local width = recipes.right - recipes.left - GearLayout.ALCHEMY.inset - Theme.Stroke.Room
+					return not use(blessing) or not GearLayout.alchemyRow(width).sizes
 				end),
 				[Children] = {
 					scope:New("UIListLayout")({

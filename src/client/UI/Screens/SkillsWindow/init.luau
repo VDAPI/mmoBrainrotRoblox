@@ -51,7 +51,9 @@ export type Props = Context.Props
 -- size at the registered 920 x 640 on PC (326 x 414): GearLayout's numbers, which tests/gearlayout.spec checks
 local DETAILS_X = GearLayout.SKILL.tree + GearLayout.SKILL.gutter
 local GAP = 6
+local LIST_ROOM = 10 -- PC: between the tree and the bar under it (the fifth row ends there, the sixth stays out of sight)
 local PANEL_PAD = GearLayout.SKILL.pad
+local BUTTON_GAP = GearLayout.SKILL.buttonGap
 local PANEL_PC = GearLayout.skillPanelArea(GearLayout.area({ w = 1920, h = 1080 }, { w = 920, h = 640 }, false))
 
 local function list(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): { any }
@@ -234,8 +236,8 @@ local function detailsPanel(scope: Scope, ctx: Context.Ctx, actions: Actions.Act
 				BackgroundTransparency = 1,
 				[Children] = {
 					scope:New("UIGridLayout")({
-						CellSize = UDim2.new(0.5, -GAP / 2, 0, Theme.Size.ButtonHeightSmall),
-						CellPadding = UDim2.fromOffset(GAP, GAP),
+						CellSize = UDim2.new(0.5, -BUTTON_GAP / 2, 0, Theme.Size.ButtonHeightSmall),
+						CellPadding = UDim2.fromOffset(BUTTON_GAP, BUTTON_GAP),
 						FillDirectionMaxCells = 2,
 						SortOrder = Enum.SortOrder.LayoutOrder,
 					}),
@@ -316,7 +318,7 @@ local function desktop(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions)
 						scope,
 						"List",
 						UDim2.new(),
-						UDim2.new(0, PathTab.LIST_WIDTH, 1, -BarStrip.HEIGHT),
+						UDim2.new(0, PathTab.LIST_WIDTH, 1, -(BarStrip.HEIGHT + LIST_ROOM)),
 						list(scope, ctx, actions, false)
 					),
 					-- audit R01 P3: the shown pool's bar under the tree

@@ -700,6 +700,7 @@ local function registerWindows()
 		id = "alchemy",
 		titleKey = "window.alchemy.title",
 		size = NpcWindow.SIZE, -- owner 2026-12-07: one size for every NPC window
+		centred = true,
 		build = function(s)
 			return AlchemyWindow(s, { NpcId = NpcController.Current })
 		end,

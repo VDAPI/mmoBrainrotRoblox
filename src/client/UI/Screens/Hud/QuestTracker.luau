@@ -113,7 +113,7 @@ local HEADER = 28
 local GAP = 3
 local SCROLL_BAR = 4
 local PAD_TOP, PAD_BOTTOM = 6, 8
-local GRIP, GRIP_TOUCH = 22, 30
+local GRIP, GRIP_TOUCH, GRIP_PHONE = 22, 30, 26
 local GUIDE_W, GUIDE_H = 76, 26 -- Q-cele: the one "Prowadź" button of the header
 local ELEMENT = "questTracker"
 -- Q-cele: one line per entry (PC / touch: UI-ZASADY §5, a 44-px target), the indent of an unfolded entry's lines
@@ -500,8 +500,19 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return 1
 		end
 		local way = use(hasWay)
-		local letters = (utf8.len(n.text) or #n.text) + (if n.progress then #n.progress + 1 else 0)
-		local need = math.ceil(letters / (if way then CARD_CHARS_WAY else CARD_CHARS))
+		-- the count stands beside the text, so it takes its letters from every line
+		local room = (if way then CARD_CHARS_WAY else CARD_CHARS) - (if n.progress then #n.progress + 1 else 0)
+		-- whole words go to the next line, as the label wraps them
+		local need, filled = 1, 0
+		for word in string.gmatch(n.text, "%S+") do
+			local letters = utf8.len(word) or #word
+			if filled > 0 and filled + 1 + letters > room then
+				need += 1
+				filled = letters
+			else
+				filled += (if filled > 0 then 1 else 0) + letters
+			end
+		end
 		return math.clamp(need, if way then 2 else 1, 3)
 	end)
 	local function goalHeight(use: Fusion.Use): number
@@ -830,7 +841,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		},
 	}) :: Frame
 
-	-- the phone's pill: the led quest's name and metres over what to do now, the compass on the right
+	-- the phone's pill: the led quest's name and metres and the compass over what to do now
 	local function nowContent(s: Scope): { Instance }
 		local caption = s:Computed(function(use): string
 			local m = use(metres)
@@ -848,14 +859,15 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local compassShown = s:Computed(function(use): boolean
 			return use(arrow) ~= nil and use(QuestTrack.Tracked)
 		end)
-		-- UI review 2: the text takes the compass's room while none shows
+		-- UI review 2: the name takes the compass's room while none shows (round 7: the compass stands by the metres, the
+		-- goal under them has the whole line)
 		local textInset = s:Computed(function(use): number
-			return if use(compassShown) then 9 + COMPASS + 6 else 9
+			return if use(compassShown) then 9 + COMPASS + 4 else 9
 		end)
 		return {
 			s:New("Frame")({
 				Name = "Caption",
-				Position = UDim2.fromOffset(9, 3),
+				Position = UDim2.fromOffset(7, 3),
 				Size = s:Computed(function(use): UDim2
 					return UDim2.new(1, -use(textInset), 0, 18)
 				end),
@@ -899,10 +911,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			s:New("Frame")({
 				Name = "Line",
 				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 9, 1, -3),
-				Size = s:Computed(function(use): UDim2
-					return UDim2.new(1, -use(textInset), 0, 22)
-				end),
+				Position = UDim2.new(0, 7, 1, -3),
+				Size = UDim2.new(1, -8, 0, 22),
 				BackgroundTransparency = 1,
 				[Children] = {
 					s:New("UIListLayout")({
@@ -921,7 +931,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							return if n then n.text else ""
 						end),
 						FontFace = Theme.Fonts.BodyMedium,
-						TextSize = Theme.TextSize.Small,
+						TextSize = Theme.TextSize.Caption,
 						TextColor3 = actionColor,
 						TextStrokeTransparency = 0.4,
 						TextXAlignment = Enum.TextXAlignment.Left,
@@ -939,7 +949,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							return if n and n.progress then n.progress else ""
 						end),
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Small,
+						TextSize = Theme.TextSize.Caption,
 						TextColor3 = actionColor,
 						TextStrokeTransparency = 0.4,
 					}),
@@ -947,8 +957,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			}),
 			s:New("TextLabel")({
 				Name = "Arrow",
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.fromScale(1, 0.5),
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(1, -2, 0, 3),
 				Size = UDim2.fromOffset(COMPASS, COMPASS),
 				BackgroundTransparency = 1,
 				Text = "▲", -- W28: the glyph the tutorial hint draws too ("⬆" is not in Builder Sans)
@@ -1852,7 +1862,11 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		return use(touch) == true or use(pointed)
 	end)
 	local function gripW(use: Fusion.Use): number
-		return if use(touch) then GRIP_TOUCH elseif use(pointed) then GRIP else 0
+		return if use(PhoneLayout.Compact)
+			then GRIP_PHONE
+			elseif use(touch) then GRIP_TOUCH
+			elseif use(pointed) then GRIP
+			else 0
 	end
 	local frame = scope:New("Frame")({
 		Name = "QuestTracker",
@@ -1888,7 +1902,14 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				BackgroundTransparency = 1,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-					PanelHeader.trim(scope, "quests") :: any,
+					-- one gold thing at a time: the strip goes plain while the led quest's gold card shows
+					PanelHeader.trim(
+						scope,
+						"quests",
+						scope:Computed(function(use): boolean
+							return not use(PhoneLayout.Compact) and use(now) ~= nil and not use(shut)
+						end)
+					) :: any,
 				},
 			}),
 			scope:New("UIPadding")({
@@ -1915,10 +1936,13 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							return use(tools) and not use(HudSlots.Editing)
 						end),
 						Size = scope:Computed(function(use): UDim2
-							return UDim2.fromOffset(if use(touch) then GRIP_TOUCH else GRIP, use(header))
+							return UDim2.fromOffset(if use(tools) then gripW(use) else GRIP, use(header))
 						end),
 						BackgroundTransparency = 1,
-						Text = "≡",
+						-- a phone's grip is the medallion of the "Cele" header (three bars read as the menu button)
+						Text = scope:Computed(function(use): string
+							return if use(PhoneLayout.Compact) then "" else "≡"
+						end),
 						FontFace = Theme.Fonts.BodyBold,
 						TextSize = Theme.TextSize.Body,
 						TextColor3 = Theme.Iron.TextMuted,
@@ -1926,6 +1950,12 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						[OnEvent("InputBegan")] = function(input: InputObject)
 							handle.begin("move", input)
 						end,
+						[Children] = PanelHeader.medallion(scope, "quests", 22, {
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(0.5, 0.5),
+							Interactable = false,
+							Visible = PhoneLayout.Compact,
+						}),
 					}),
 					-- package A: the tracker's header line (Hud/PanelHeader at the header's own height); Q-cele: on a
 					-- phone the "Now" pill stands there instead while there is something to do

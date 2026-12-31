@@ -113,7 +113,6 @@ T.describe("Bestiary data (S151c)", function()
 		local keys = {
 			"best.toast.new",
 			"best.toast.tier",
-			"best.toast.next",
 			"best.showOnMap",
 			"best.drag",
 			"best.known",

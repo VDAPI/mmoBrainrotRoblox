@@ -403,13 +403,12 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 						local b = CONTROLS[j]
 						if rects[a] and rects[b] then
 							local g = gap(rects[a], rects[b])
-							-- a short layer's arc keeps its skills 6.7 apart (no room under the minimap) and its jump 6.5
-							-- off skills 2 and 3 (uklad-2: package telefon's place, 8 off the attack)
+							-- a short layer's arc keeps its skills 6.2 apart (round 7: 56 wide, no room under the minimap)
 							local function arcy(n: string): boolean
 								return string.sub(n, 1, 5) == "skill" or n == "jump"
 							end
 							local short = h < (PhoneHud.ARCS.tall.from :: number) and arcy(a) and arcy(b)
-							if g < (if short then 6.4 else PhoneHud.GAP_TOUCH) - 1e-6 then
+							if g < (if short then 6 else PhoneHud.GAP_TOUCH) - 1e-6 then
 								error(string.format("%s: %s / %s %.1f apart", where, a, b, g))
 							end
 						end
@@ -449,7 +448,7 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 						local jump = PhoneHud.rect(assert(places.jump, where), w, h)
 						local off = gap(jump, PhoneHud.rect(places.attack, w, h))
 						T.expect({ where, math.abs(off - PhoneHud.JUMP.gap) < 1e-6 }).toEqual({ where, true })
-						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 76, 52 })
+						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 76, 56 })
 					end
 				end
 			end

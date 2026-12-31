@@ -213,6 +213,8 @@ function Atlas.look(mark: Mark, more: number, ctx: Context, far: boolean): Marks
 		end
 		if WorldAtlas.good(mark, ctx.level) then
 			color, ground, ink = GOOD_RING, GOOD_PLATE, BADGE_INK -- a bright plate: go here
+		elseif not mark.party and mark.lv and AreaAdvice.bandOf({ lv = mark.lv } :: any, ctx.level) == "grey" then
+			ink = PLACE_NAME -- an easy ground: the ring stays grey, its levels are read on the dark plate
 		end
 		if ctx.profiles and mark.profile and not far then
 			badge = { text = "", art = UiArt.profile(mark.profile), ground = BADGE_INK, ink = Theme.Plain }

@@ -28,10 +28,14 @@
 -- never waits for the end of a fight (a level up is the moment) and waits up to WAIT_LEVELUP for its place; the
 -- "Nowe!" card of an unlock (`unlock`) is a card that waits for the fight's end (HOLD.unlock) and up to ten minutes for
 -- its place, so a fight never takes it away unseen.
+-- Owner 2026-12-31 ("they all pop up in the middle and at the start nobody knows what is going on"): the small news
+-- (bestiary, achievements, info and success toasts) are `note`s: on PC a column of up to three at the left edge under the
+-- party, clear of the fight, so they need not wait for its end; while a window is open they take a toast's place over
+-- it. A tablet and a phone keep them in the toasts' place. `group`: one entry for all its pushes while it lives.
 
 local NoticeQueue = {}
 
-export type Kind = "alert" | "prompt" | "card" | "banner" | "toast" | "bark"
+export type Kind = "alert" | "prompt" | "card" | "banner" | "toast" | "note" | "bark"
 export type Class =
 	"alert"
 	| "readyCheck"
@@ -47,6 +51,7 @@ export type Class =
 	| "levelUp"
 	| "banner"
 	| "toast"
+	| "note" -- small news at the side (2026-12-31)
 	| "bark"
 export type Device = "pc" | "tablet" | "phone"
 
@@ -64,6 +69,7 @@ export type Spec = {
 	wait: number?, -- the longest wait for a place, else the class's (math.huge: never drops)
 	hold: (number | boolean)?, -- the combat wait: false none, a number its own, nil the class's (HOLD)
 	penalty: boolean?, -- a prompt whose silence costs something: first among the prompts
+	group: string?, -- pushes of one group are one entry (its count grows) for as long as it lives
 	data: any?, -- the caller's own payload (the view to build)
 }
 
@@ -78,6 +84,7 @@ export type Entry = {
 	text: string?,
 	key: string?,
 	tone: string?,
+	group: string?,
 	data: any?,
 	count: number, -- ×N
 	added: number,
@@ -129,6 +136,7 @@ NoticeQueue.ORDER = table.freeze({
 	"levelUp",
 	"banner",
 	"toast",
+	"note",
 	"bark",
 } :: { Class })
 
@@ -152,21 +160,46 @@ local KIND: { [string]: Kind } = {
 	levelUp = "banner" :: Kind,
 	banner = "banner" :: Kind,
 	toast = "toast" :: Kind,
+	note = "note" :: Kind,
 	bark = "bark" :: Kind,
 }
 
 -- The places of each device and how many entries each holds. A tablet has no bark slot (its column stands there,
 -- Logic/HudZones.barkSlot): its barks take a toast's place. A phone's M zone shows one line, plus a card or a prompt.
 NoticeQueue.CAPACITY = table.freeze({
-	pc = table.freeze({ alert = 1, banner = 1, toast = 2, card = 1, prompt = 1, bark = 1 }),
+	pc = table.freeze({ alert = 1, banner = 1, toast = 2, card = 1, prompt = 1, bark = 1, note = 3 }),
 	tablet = table.freeze({ alert = 1, banner = 1, toast = 2, card = 1, prompt = 1 }),
 	phone = table.freeze({ line = 1, pane = 1 }),
 } :: { [string]: { [string]: number } })
 
 local PLACE: { [string]: { [string]: string } } = {
-	pc = { alert = "alert", banner = "banner", toast = "toast", card = "card", prompt = "prompt", bark = "bark" },
-	tablet = { alert = "alert", banner = "banner", toast = "toast", card = "card", prompt = "prompt", bark = "toast" },
-	phone = { alert = "line", banner = "line", toast = "line", bark = "line", card = "pane", prompt = "pane" },
+	pc = {
+		alert = "alert",
+		banner = "banner",
+		toast = "toast",
+		card = "card",
+		prompt = "prompt",
+		bark = "bark",
+		note = "note",
+	},
+	tablet = {
+		alert = "alert",
+		banner = "banner",
+		toast = "toast",
+		card = "card",
+		prompt = "prompt",
+		bark = "toast",
+		note = "toast",
+	},
+	phone = {
+		alert = "line",
+		banner = "line",
+		toast = "line",
+		bark = "line",
+		card = "pane",
+		prompt = "pane",
+		note = "line",
+	},
 }
 
 -- Seconds on the screen (UI-ZASADY §6). The banners' own: a mythic drop 8, a world boss 15 (owner, in red), the
@@ -174,6 +207,7 @@ local PLACE: { [string]: { [string]: string } } = {
 NoticeQueue.SECONDS = table.freeze({
 	toast = 3.5,
 	error = 4.5,
+	note = 4.5, -- at the side, out of the eye's middle: a little longer than a toast
 	banner = 5,
 	mythic = 8,
 	worldboss = 15,
@@ -197,7 +231,7 @@ NoticeQueue.HOLD = table.freeze({ toast = 10, crossServer = 30, bark = 30, bette
 
 -- The longest wait for a place (seconds since the push) before an entry drops: a backlog never outlives its news.
 -- Alerts and prompts have none (a prompt has its deadline, an alert takes its place at once).
-NoticeQueue.WAIT = table.freeze({ toast = 20, banner = 60, bark = 10, card = 30 } :: { [string]: number })
+NoticeQueue.WAIT = table.freeze({ toast = 20, note = 30, banner = 60, bark = 10, card = 30 } :: { [string]: number })
 -- start-R02: the longest waits of the level-up card (behind a zone banner) and the "Nowe!" card.
 NoticeQueue.WAIT_LEVELUP = 120
 NoticeQueue.WAIT_UNLOCK = 600
@@ -209,8 +243,11 @@ NoticeQueue.WAIT_UNLOCK = 600
 -- clears the queue on a character switch.
 NoticeQueue.LEGENDARY = table.freeze({ seconds = 20, wait = 600 })
 
--- Where a kind stands on a device.
-function NoticeQueue.place(device: Device, kind: Kind): string
+-- Where a kind stands on a device; `window`: a window or a dialog is open (it covers the notes' column on PC).
+function NoticeQueue.place(device: Device, kind: Kind, window: boolean?): string
+	if kind == "note" and window == true then
+		return PLACE[device].toast
+	end
 	return PLACE[device][kind]
 end
 
@@ -281,6 +318,8 @@ local function secondsOf(spec: Spec, kind: Kind): number?
 	local s = NoticeQueue.SECONDS
 	if kind == "toast" then
 		return if spec.tone == "error" then s.error else s.toast
+	elseif kind == "note" then
+		return s.note
 	elseif spec.class == "levelUp" then
 		return s.levelUp
 	elseif spec.class == "unlock" then
@@ -301,7 +340,9 @@ end
 
 local function holdOf(spec: Spec, kind: Kind): number?
 	local h = NoticeQueue.HOLD
-	if kind == "toast" then
+	if kind == "note" then
+		return h.toast
+	elseif kind == "toast" then
 		local tone = spec.tone or "info"
 		return if tone == "info" or tone == "success" then h.toast else nil
 	elseif kind == "banner" then
@@ -345,14 +386,12 @@ function NoticeQueue.push(q: Queue, now: number, spec: Spec): Entry?
 	advance(q, now)
 	local isError = kind == "toast" and spec.tone == "error"
 	local errorId = if isError then identity(spec) else nil
-	if spec.text ~= nil then
+	if spec.text ~= nil or spec.group ~= nil then
 		for _, e in q.entries do
-			if
-				e.class == spec.class
-				and e.text == spec.text
-				and e.tone == spec.tone
-				and now - e.last <= NoticeQueue.MERGE
-			then
+			local same = if spec.group ~= nil
+				then e.group == spec.group
+				else e.text == spec.text and e.tone == spec.tone and now - e.last <= NoticeQueue.MERGE
+			if e.class == spec.class and same then
 				e.count += 1
 				e.last = now
 				-- a merged entry shows its whole time again, except an error: it showed, and shows once per ERROR_GAP
@@ -387,6 +426,7 @@ function NoticeQueue.push(q: Queue, now: number, spec: Spec): Entry?
 		text = spec.text,
 		key = spec.key,
 		tone = tone,
+		group = spec.group,
 		data = spec.data,
 		count = 1,
 		added = now,
@@ -441,7 +481,14 @@ function NoticeQueue.setDevice(q: Queue, device: Device): boolean
 	return true
 end
 
-local function waits(e: Entry, ctx: Context): boolean
+-- Whether a fight keeps `e` waiting: not a note in its own column (PC, no window over it).
+local function heldInCombat(e: Entry, device: Device, ctx: Context): boolean
+	return ctx.combat == true
+		and e.hold ~= nil
+		and not (e.kind == "note" and NoticeQueue.place(device, "note", ctx.window) == "note")
+end
+
+local function waits(e: Entry, device: Device, ctx: Context): boolean
 	-- UI review 2: a message that waits for a window also steps off an opened one (it keeps the time it has left)
 	if ctx.window == true and e.windowWaits then
 		return true
@@ -457,7 +504,7 @@ local function waits(e: Entry, ctx: Context): boolean
 	if e.shown then
 		return false -- what else shows keeps showing: combat takes no other message off the screen
 	end
-	return ctx.combat == true and e.hold ~= nil
+	return heldInCombat(e, device, ctx)
 end
 
 -- Moves the clock to `now`: the shown entries spend their time, the expired and the dropped ones go, and each place
@@ -471,7 +518,7 @@ function NoticeQueue.update(q: Queue, now: number, ctx: Context?): ({ Entry }, {
 	for _, e in q.entries do
 		local over = (e.shown and e.left ~= nil and (e.left :: number) <= 0)
 			or (e.ends ~= nil and now >= (e.ends :: number))
-			or (not e.shown and context.combat == true and e.hold ~= nil and now - e.added >= (e.hold :: number))
+			or (not e.shown and heldInCombat(e, q.device, context) and now - e.added >= (e.hold :: number))
 			or (not e.shown and now - e.added >= e.wait)
 		if over then
 			e.shown = false
@@ -485,8 +532,8 @@ function NoticeQueue.update(q: Queue, now: number, ctx: Context?): ({ Entry }, {
 	local capacity = NoticeQueue.CAPACITY[q.device]
 	local byPlace: { [string]: { Entry } } = {}
 	for _, e in kept do
-		local place = PLACE[q.device][e.kind]
-		if place == nil or waits(e, context) then
+		local place = NoticeQueue.place(q.device, e.kind, context.window)
+		if waits(e, q.device, context) then
 			e.shown = false
 		else
 			local list = byPlace[place]

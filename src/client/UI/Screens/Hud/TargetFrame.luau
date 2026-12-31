@@ -84,8 +84,6 @@ local TAG_H = 16
 local MARK = 15 -- the rank's picture before the name
 local AGGRO_ICON = 16
 local AGGRO_LOW = 14 -- the swords of a low frame, at the end of its name row
-local STRIP_TARGET = 316 -- a phone's target line under the boss strip: at most this wide, this much in from its ends
-local STRIP_INSET = 12
 local TAG_PAD = 5
 local GAP = 6
 
@@ -425,10 +423,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		if i == nil or not i.isPlayer then
 			local hud: Vector2 = use(Scale.HudSize)
 			local left, _, right = PhoneHud.mZone(hud.X, hud.Y)
-			-- round 4: under the boss strip it is narrower than the strip (centred under it, below)
-			w = if use(strip)
-				then math.min(STRIP_TARGET, right - left - 2 * STRIP_INSET)
-				else math.clamp(right - left, w, PhoneHud.MONSTER_WIDTH)
+			-- round 7: under the boss strip it is as wide as the strip
+			w = if use(strip) then right - left else math.clamp(right - left, w, PhoneHud.MONSTER_WIDTH)
 		end
 		return UDim2.fromOffset(w, if use(strip) then PhoneHud.BOSS.target else own.Y.Offset)
 	end)
@@ -529,10 +525,11 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 		local t = use(farText)
 		return if t == "" then 0 else TextMeasure.width(use, t, Theme.Fonts.BodyBold, Theme.TextSize.Tiny) + 4
 	end)
-	-- round 4: a low frame has no cast row, so the swords of a monster that fights us stand on its name row
+	-- round 4: a low frame has no cast row, so the swords of a monster that fights us stand on its name row (round 7:
+	-- not in the one row under a phone's boss strip, where the name needs the room)
 	local aggroLowW = scope:Computed(function(use): number
 		local i = use(info)
-		return if use(plain).low and i ~= nil and i.aggro == "" then AGGRO_LOW + GAP else 0
+		return if use(plain).low and not use(strip) and i ~= nil and i.aggro == "" then AGGRO_LOW + GAP else 0
 	end)
 	local nameSize = scope:Computed(function(use): number
 		return if use(plain).low then Theme.TextSize.Caption else Theme.TextSize.Small
@@ -649,10 +646,7 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 			if not use(strip) then
 				return own
 			end
-			local hud: Vector2 = use(Scale.HudSize)
-			local left, _, right = PhoneHud.mZone(hud.X, hud.Y)
-			local inset = math.max(0, math.floor((right - left - use(size).X.Offset) / 2))
-			return own + UDim2.fromOffset(inset, PhoneHud.BOSS.h + PhoneHud.BOSS.gap)
+			return own + UDim2.fromOffset(0, PhoneHud.BOSS.h + PhoneHud.BOSS.gap)
 		end),
 		Size = size,
 		BackgroundColor3 = Theme.Iron.Surface,
@@ -725,7 +719,8 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 				end),
 				Level = scope:Computed(function(use): string?
 					local i = use(info)
-					return if i and (use(layout).plaque or use(layout).low) then tostring(i.level) else nil
+					local l = use(layout)
+					return if i and (l.plaque or l.low) and l.level == nil then tostring(i.level) else nil
 				end),
 				Gem = scope:Computed(function(use): Color3?
 					return if use(rank) == "elite2" then Theme.Plate.Elite2 else nil
@@ -789,6 +784,30 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 						ZIndex = 2,
 					}),
 				},
+			}),
+			-- a phone's line under the boss strip: the level inside the row (the medallion's plaque hung under it)
+			scope:New("TextLabel")({
+				Name = "LineLevel",
+				Position = scope:Computed(function(use): UDim2
+					local b = use(layout).level
+					return if b then UDim2.fromOffset(b.x, b.y) else UDim2.new()
+				end),
+				Size = scope:Computed(function(use): UDim2
+					local b = use(layout).level
+					return if b then UDim2.fromOffset(b.w, b.h) else UDim2.new()
+				end),
+				Visible = scope:Computed(function(use): boolean
+					return use(layout).level ~= nil
+				end),
+				BackgroundTransparency = 1,
+				Text = scope:Computed(function(use): string
+					local i = use(info)
+					return if i then tostring(i.level) else ""
+				end),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Tiny,
+				TextColor3 = Theme.Iron.Text,
+				ZIndex = 2,
 			}),
 			-- the rank's plaque (or "max Lv N" muted), right on the name row
 			scope:New("TextLabel")({
@@ -911,7 +930,11 @@ local function TargetFrame(scope: Scope, props: Props): Instance
 						s:New("TextLabel")({
 							Name = "Percent",
 							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.new(1, -6, 0, 0),
+							-- on the bar, or after it (a phone's line under the boss strip)
+							Position = s:Computed(function(use2): UDim2
+								local after = use2(layout).share
+								return UDim2.new(1, if after then after.w else -6, 0, 0)
+							end),
 							Size = UDim2.new(0, 50, 1, 0),
 							BackgroundTransparency = 1,
 							Text = s:Computed(function(use2): string

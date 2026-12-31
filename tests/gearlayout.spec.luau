@@ -240,7 +240,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			-- bottom line; the warning stands under that
 			for _, needle in
 				{
-					"Thickness = STROKE,",
+					"then STROKE else Theme.Stroke.Thin", -- thick once accepted or changed
 					'Text.T(scope, "trade.you"), UDim2.fromOffset(STROKE, STROKE), true, now)',
 					-- UI review 4 (2026-12-27): each side half of the body, the next step in one line over them
 					"UDim2.new(0.5, SIDE_GAP / 2, 0, STROKE),",
@@ -266,11 +266,24 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 			local at = assert(string.find(source, "\t\tFooter = {", 1, true))
 			local footer = string.sub(source, at)
 			-- UI review 2: with what the player gets and gives, a line of Caption 14 each
-			for _, needle in { 'Name = "Deal"', '"trade.summary.got"', "use(warning)" } do
+			for _, needle in { 'Name = "Deal"', "dealColor, got)", "dealColor, gave)", "use(warning)" } do
 				T.expect({ needle, string.find(footer, needle, 1, true) ~= nil }).toEqual({ needle, true })
 			end
 			local accept, confirm = string.match(source, "local ACCEPT, CONFIRM = (%d+), (%d+)")
-			local buttons = assert(tonumber(accept)) + assert(tonumber(confirm)) + 2 * theme("Theme.Padding").Small
+			local gap = assert(tonumber(string.match(source, "local QUICK_GAP = (%d+)")), "QUICK_GAP")
+			-- review 7: the row ends on the sides' edges (the scroll's 4 + 8 px, its 6-px bar and the lines' 2 + 2)
+			local buttons = assert(tonumber(accept)) + assert(tonumber(confirm)) + 2 * gap + 22
+			for _, lang in { "pl", "en" } do
+				local offer = `{Locale.T("trade.summary.items", { n = 12 }, lang)} + 123 456 789 ◉`
+				local line = Locale.T("trade.summary.got", { got = offer }, lang)
+				T.expect({ lang, TextCaps.width(line, 17) <= pc.w - buttons }).toEqual({ lang, true })
+				local long = assert(tonumber(string.match(source, "local DEAL_LONG = (%d+)")), "DEAL_LONG")
+				T.expect({ lang, long * 20 * 0.55 <= pc.w - buttons }).toEqual({ lang, true })
+				for _, key in { "trade.acceptedMark", "trade.confirmedMark", "trade.status.changed" } do
+					local room = assert(tonumber(string.match(source, "local STATE = (%d+)")), "STATE")
+					T.expect({ key, TextCaps.width(Locale.T(key, nil, lang), 17) <= room }).toEqual({ key, true })
+				end
+			end
 			for _, case in cases("trade", nil, true) do
 				if case.touch then
 					for _, lang in { "pl", "en" } do
@@ -845,15 +858,15 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				end
 				return out .. "…"
 			end
-			-- ALCH-1 (audit P8): a recipe row's ingredient chips (the item's 22-px slot, 3 px, "have/need" with have at most
+			-- ALCH-1 (audit P8): a recipe row's ingredient chips (the item's slot, `icon` wide, 3 px, "have/need" with have at most
 			-- need, Small 17, chipGap apart) for the largest order the recipe takes
-			local function chipsWidth(recipe: Recipes.Recipe): number
+			local function chipsWidth(recipe: Recipes.Recipe, icon: number): number
 				local C = GearLayout.ALCHEMY
 				local n = Recipes.orderSize(recipe, Recipes.ORDER_SIZES[#Recipes.ORDER_SIZES])
 				local width = 0
 				for i, ingredient in recipe.ingredients do
 					local need = Format.number(ingredient.n * n)
-					width += C.chipIcon + 3 + TextCaps.width(`{need}/{need}`, 17) + (if i > 1 then C.chipGap else 0)
+					width += icon + 3 + TextCaps.width(`{need}/{need}`, 17) + (if i > 1 then C.chipGap else 0)
 				end
 				return width
 			end
@@ -893,7 +906,8 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 				T.expect({ case.name, row.name > 0 }).toEqual({ case.name, true })
 				T.expect({ case.name, TextCaps.width("⌛ 6:00:00", 17) <= A.time }).toEqual({ case.name, true })
 				for _, recipe in Recipes.list do
-					T.expect({ case.name, recipe.id, chipsWidth(recipe) <= row.chips })
+					T.expect(chipsWidth(recipe, A.chipIcon) <= A.chipRoom).toBe(true)
+					T.expect({ case.name, recipe.id, chipsWidth(recipe, row.chip) <= row.chips })
 						.toEqual({ case.name, recipe.id, true })
 				end
 				-- Ysolde's tiles, pills, effect and row fit the recipes' height

@@ -36,9 +36,14 @@ TargetHud.GAP = 3
 -- The low frame: the name row and the HP bar.
 TargetHud.LOW_NAME_H = 16
 TargetHud.LOW_BAR_H = 15
--- Lower still (a phone's line under the boss strip, Logic/PhoneHud.BOSS.target): one row, the name's share of it.
+-- Lower still (a phone's line under the boss strip, Logic/PhoneHud.BOSS.target): one row: the medallion, the level, the
+-- name, the HP bar (LINE_BAR of the width between the two limits) and, in a wide one, the share after the bar.
 TargetHud.LINE_H = 36
-TargetHud.LINE_NAME = 0.72
+TargetHud.LINE_LEVEL = 20
+TargetHud.LINE_BAR = 0.26
+TargetHud.LINE_BAR_MIN, TargetHud.LINE_BAR_MAX = 80, 108
+TargetHud.LINE_SHARE = 32
+TargetHud.LINE_WIDE = 350
 -- The boss bar: the medallions' sides, the plate's inset from the bar's top, the rows on it.
 TargetHud.BOSS_MEDAL = 72
 TargetHud.BOSS_CLOCK = 56
@@ -65,6 +70,8 @@ export type FrameLayout = {
 	name: Box,
 	bar: Box,
 	cast: Box,
+	level: Box?, -- one row: the level after the medallion
+	share: Box?, -- one wide row: the HP share after the bar (on the bar otherwise)
 }
 
 -- `longName`: the name needs a second line; only a tall frame (a phone's) has the room, a lower one keeps one line.
@@ -74,16 +81,22 @@ function TargetHud.frame(w: number, h: number, longName: boolean?): FrameLayout
 		local x = 2 + side + 6
 		local cw = w - x - 6
 		if h < TargetHud.LINE_H then
-			local nameW = math.floor(cw * TargetHud.LINE_NAME)
-			local barX = x + nameW + 6
-			local name = box(x, math.floor((h - TargetHud.NAME_H) / 2), nameW, TargetHud.NAME_H)
+			local levelX = 2 + side + 4
+			local nameX = levelX + TargetHud.LINE_LEVEL + 2
+			local barW = math.clamp(math.floor(w * TargetHud.LINE_BAR), TargetHud.LINE_BAR_MIN, TargetHud.LINE_BAR_MAX)
+			local shareW = if w >= TargetHud.LINE_WIDE then TargetHud.LINE_SHARE else 0
+			local barX = x + cw - shareW - barW
+			local rowY = math.floor((h - TargetHud.NAME_H) / 2)
+			local name = box(nameX, rowY, barX - 6 - nameX, TargetHud.NAME_H)
 			return {
 				low = true,
 				medal = box(2, 2, side, side),
 				plaque = false,
 				name = name,
-				bar = box(barX, math.floor((h - TargetHud.BAR_H) / 2), x + cw - barX, TargetHud.BAR_H),
+				bar = box(barX, math.floor((h - TargetHud.BAR_H) / 2), barW, TargetHud.BAR_H),
 				cast = name,
+				level = box(levelX, rowY, TargetHud.LINE_LEVEL, TargetHud.NAME_H),
+				share = if shareW > 0 then box(barX + barW, rowY, shareW, TargetHud.NAME_H) else nil,
 			}
 		end
 		return {

@@ -67,6 +67,9 @@ export type WindowDef = {
 	build: (scope: Scope, close: () -> ()) -> Fusion.Child | Window.Parts,
 	overlay: boolean?, -- S23: stays open next to other windows
 	enabled: (() -> boolean)?, -- S23: hotkey only while this returns true
+	-- review 7 (2026-12-31): its pair with the backpack stands in the middle of the screen, not left of the minimap's
+	-- column (a covered minimap hides whole, UI/HudCover)
+	centred: boolean?,
 	-- HUD R02 modal: builds the window's own root instead of Components/Window (the NPC talk band, UI/NpcWindow.frame);
 	-- it places itself, the rules, Esc and HudCover treat it as any window
 	frame: ((scope: Scope, props: FrameProps) -> GuiObject)?,
@@ -328,7 +331,7 @@ local function pairOffsets(serviceId: string): (Vector2, Vector2)
 	local left, right = WindowFrame.pair(
 		{ w = other.X, h = other.Y },
 		{ w = bag.X, h = bag.Y },
-		screen.X,
+		if service and service.centred then nil else screen.X,
 		screen.Y,
 		under
 	)

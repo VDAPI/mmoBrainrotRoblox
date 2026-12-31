@@ -107,6 +107,50 @@ T.describe("NoticeQueue: HUD R02 komunikaty (the level-up fanfare, the entry ban
 	end)
 end)
 
+T.describe("NoticeQueue: the small news at the side (owner 2026-12-31)", function()
+	local function note(q: Queue, now: number, text: string, group: string?): Entry
+		return NoticeQueue.push(q, now, { class = "note", text = text, group = group }) :: Entry
+	end
+
+	T.it("three at once on PC beside a banner, also in a fight; the fourth waits its turn", function()
+		local q = NoticeQueue.new("pc")
+		NoticeQueue.push(q, 0, { class = "banner", text = "level" })
+		local list = {}
+		for i = 1, 4 do
+			table.insert(list, note(q, 0, `n{i}`))
+		end
+		T.expect(#NoticeQueue.update(q, 0, { combat = true })).toBe(4)
+		T.expect({ list[3].shown, list[4].shown }).toEqual({ true, false })
+		run(q, 0.1, NoticeQueue.SECONDS.note + 0.1, 0.1, { combat = true })
+		T.expect(list[4].shown).toBe(true)
+	end)
+
+	T.it("one group is one entry for as long as it lives, then a new one", function()
+		local q = NoticeQueue.new("pc")
+		local first = note(q, 0, "wolf", "best")
+		NoticeQueue.update(q, 0)
+		T.expect(note(q, 2, "boar", "best").id).toBe(first.id)
+		T.expect(first.count).toBe(2)
+		T.expect(note(q, 2, "deed", "deed").id ~= first.id).toBe(true)
+		run(q, 2, 2 + NoticeQueue.SECONDS.note + 0.1, 0.1)
+		T.expect(note(q, 8, "rat", "best").id ~= first.id).toBe(true)
+	end)
+
+	T.it(
+		"stands in the toasts' place over a window, on a tablet and on a phone's line, and waits there in a fight",
+		function()
+			T.expect(NoticeQueue.place("pc", "note")).toBe("note")
+			T.expect(NoticeQueue.place("pc", "note", true)).toBe("toast")
+			T.expect(NoticeQueue.place("tablet", "note")).toBe("toast")
+			T.expect(NoticeQueue.place("phone", "note")).toBe("line")
+			local q = NoticeQueue.new("phone")
+			note(q, 0, "wolf")
+			T.expect(#NoticeQueue.update(q, 0, { combat = true })).toBe(0)
+			T.expect(#NoticeQueue.update(q, 1)).toBe(1)
+		end
+	)
+end)
+
 T.describe("NoticeQueue: the policy (fake clock)", function()
 	T.it("keeps the plan's priority order", function()
 		T.expect(NoticeQueue.ORDER).toEqual({
@@ -124,6 +168,7 @@ T.describe("NoticeQueue: the policy (fake clock)", function()
 			"levelUp",
 			"banner",
 			"toast",
+			"note",
 			"bark",
 		})
 		local q = NoticeQueue.new("phone")

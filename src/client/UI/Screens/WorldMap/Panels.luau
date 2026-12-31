@@ -19,6 +19,7 @@ local Areas = require(ReplicatedStorage.Shared.Data.Areas)
 local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Canvas = require(script.Parent.Canvas)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Device = require(script.Parent.Parent.Parent.Device)
 local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
@@ -28,6 +29,7 @@ local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
+local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
@@ -552,10 +554,19 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 	end
 	table.insert(rows, switch(25, onlyRecommended, "worldmap.onlyRecommended"))
 	table.insert(rows, switch(30, showProfiles, "worldmap.showProfiles"))
+	local open = Section.Open("mapLegendPanel")
+	local title = Text.T(scope, "worldmap.legend")
 	return scope:New("Frame")({
 		Name = "Bands",
 		Position = props.Position,
-		Size = UDim2.fromOffset(Panels.LEGEND_WIDTH, 0),
+		-- folded: as wide as its title and the "i" (Section's header: the diamond 18, two gaps of 6, 4 on both sides)
+		Size = scope:Computed(function(use): UDim2
+			if use(open) then
+				return UDim2.fromOffset(Panels.LEGEND_WIDTH, 0)
+			end
+			local text = TextMeasure.width(use, use(title), Theme.Fonts.Display, Theme.TextSize.Small)
+			return UDim2.fromOffset(2 * 8 + 2 * 4 + 18 + 2 * 6 + text + (if use(Device.Touch) then 26 else 20), 0)
+		end),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Theme.Paper.Surface,
 		BackgroundTransparency = 0.12,
@@ -572,7 +583,7 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 			}),
 			Section.new(scope, {
 				Id = "mapLegendPanel",
-				Title = Text.T(scope, "worldmap.legend"),
+				Title = title,
 				Info = Text.T(scope, "worldmap.legend.info"),
 				Padding = 3,
 				Children = {
@@ -733,6 +744,10 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 			})
 		)
 	end
+	-- folded: the button's left edge under the legend's
+	local pad = scope:Computed(function(use): UDim
+		return UDim.new(0, if use(props.Open) then 6 else 2)
+	end)
 	return scope:New("Frame")({
 		Name = "Filters",
 		AnchorPoint = Vector2.new(0, 1),
@@ -747,16 +762,19 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 			return if use(props.Open) then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
 		end),
 		BackgroundColor3 = Theme.Paper.Surface,
-		BackgroundTransparency = 0.12,
+		-- folded only the button shows, in its own frame
+		BackgroundTransparency = scope:Computed(function(use): number
+			return if use(props.Open) then 0.12 else 1
+		end),
 		ZIndex = 20,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = Theme.Paper.Rule }),
+			scope:New("UIStroke")({ Color = Theme.Paper.Rule, Enabled = props.Open }),
 			scope:New("UIPadding")({
-				PaddingTop = UDim.new(0, 6),
-				PaddingBottom = UDim.new(0, 6),
-				PaddingLeft = UDim.new(0, 6),
-				PaddingRight = UDim.new(0, 6),
+				PaddingTop = pad,
+				PaddingBottom = pad,
+				PaddingLeft = pad,
+				PaddingRight = pad,
 			}),
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 			scope:New("Frame")({

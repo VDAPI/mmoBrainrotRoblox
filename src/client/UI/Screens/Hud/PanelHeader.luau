@@ -375,7 +375,8 @@ end
 
 -- The plate's trim on a frame of its own (the quest tracker, UI review 2): the outer line, the lit top edge, the kind's
 -- strip and the rivets.
-function PanelHeader.trim(scope: Scope, kind: Kind?): { Instance }
+-- `quiet`: the strip in plain iron while true (the quest tracker's gold card says it already).
+function PanelHeader.trim(scope: Scope, kind: Kind?, quiet: UsedAs<boolean>?): { Instance }
 	local kindLook = look(kind)
 	local function rivet(x: number, y: number): Instance
 		return scope:New("Frame")({
@@ -406,7 +407,9 @@ function PanelHeader.trim(scope: Scope, kind: Kind?): { Instance }
 			then scope:New("Frame")({
 				Name = "KindStrip",
 				Size = UDim2.new(0, PanelHeader.STRIP, 1, 0),
-				BackgroundColor3 = kindLook.strip,
+				BackgroundColor3 = scope:Computed(function(use): Color3
+					return if quiet ~= nil and use(quiet) then Theme.Iron.Rule else kindLook.strip
+				end),
 				BorderSizePixel = 0,
 				ZIndex = 2,
 				[Children] = round(scope, UDim.new(0, 2)),

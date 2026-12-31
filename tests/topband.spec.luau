@@ -546,7 +546,6 @@ T.describe("HUD R02 komunikaty: smaller looks and the loot chronicle", function(
 	T.it("the band's new looks are smaller than the old ones and fit every PC and tablet zone", function()
 		T.expect(TopBand.TOAST_WIDTH <= 440 and TopBand.TOAST_MIN < TopBand.TOAST_WIDTH).toBe(true)
 		T.expect(TopBand.BANNER.w < 900 and TopBand.BANNER_BIG.w < 980).toBe(true)
-		T.expect(TopBand.BANNERS.achievement.bottom - TopBand.BANNERS.achievement.top).toBe(TopBand.RIBBON.h)
 		for _, s in screens() do
 			if s.device ~= "phone" then
 				local zone = TopBand.zone(TopBand.context({
@@ -558,13 +557,55 @@ T.describe("HUD R02 komunikaty: smaller looks and the loot chronicle", function(
 				}))
 				local width = zone.right - zone.left
 				-- (the entry banner's name may be narrowed to the zone: it is a line without a box)
-				for name, size in { levelUp = TopBand.LEVEL_UP, ribbon = TopBand.RIBBON } do
+				for name, size in { levelUp = TopBand.LEVEL_UP, note = TopBand.NOTE } do
 					T.expect({ s.name, name, size.w <= width }).toEqual({ s.name, name, true })
 				end
 			end
 		end
 		-- a phone's fanfare is one line, never taller than M's least line
 		T.expect(TopBand.LEVEL_UP.phone <= TopBand.PHONE_M.line).toBe(true)
+	end)
+
+	-- owner 2026-12-31: the small news left the middle of the screen
+	T.it("PC's small news stand at the left edge between the party and the chat, off the band and the bark", function()
+		for _, s in screens() do
+			if s.device == "pc" then
+				for party = 0, 4 do
+					for _, bark in { false, true } do
+						local ctx = TopBand.context({
+							layerW = s.w,
+							layerH = s.h,
+							scale = 1,
+							topBar = s.bar,
+							device = s.device,
+							party = party,
+						})
+						ctx.bark = bark
+						ctx.notes = {}
+						for i = 1, 3 do
+							table.insert(ctx.notes :: any, { id = `n{i}`, w = 420, h = TopBand.NOTE.h })
+						end
+						local placed = TopBand.slots(ctx)
+						local case = `{s.name} party {party} bark {bark}`
+						local count = 0
+						for i = 1, 3 do
+							local r = placed.rects[`n{i}`]
+							if r then
+								count += 1
+								local off = r.right - r.left <= TopBand.NOTE.w
+									and r.right < s.w * 0.4
+									and not TopBand.meets(r, placed.zone)
+									and not (placed.bark and TopBand.meets(r, placed.bark))
+								T.expect({ case, off }).toEqual({ case, true })
+							end
+						end
+						if not bark then
+							T.expect({ case, count >= 1 }).toEqual({ case, true })
+						end
+					end
+				end
+			end
+		end
 	end)
 
 	T.it("the loot chronicle stands over the tallest card, inside the PC corner, and only on PC", function()

@@ -97,8 +97,10 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 				s:New("UIStroke")({
 					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 					Thickness = Theme.Stroke.Normal,
-					Color = Theme.Brass.Frame,
-					Enabled = selected,
+					-- a quiet line on the others: every card is as tall as the selected one
+					Color = s:Computed(function(use): Color3
+						return if use(selected) then Theme.Brass.Frame else Theme.Paper.Rule
+					end),
 				}),
 				s:New("UISizeConstraint")({ MinSize = Vector2.new(if touch then 0 else 150, height) }),
 				s:New("Frame")({
@@ -302,7 +304,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 			scope:New("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
 				SortOrder = Enum.SortOrder.LayoutOrder,
-				Padding = UDim.new(0, 6),
+				Padding = UDim.new(0, 10),
 			}),
 			scope:New("UIPadding")({
 				PaddingTop = UDim.new(0, Theme.Stroke.Normal),

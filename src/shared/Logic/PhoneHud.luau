@@ -90,7 +90,7 @@ PhoneHud.MINIMAP = table.freeze({ w = 264, h = 266 })
 -- and resource potions right behind the arc (the potion next to it ~190 pt from the attack's centre, was ~290), the
 -- page button "1/2" and the target button beside it, the further ring (sprint, mount, cloak) over the potions. A
 -- shorter layer (Roblox's top bar on an 844 x 390 or 667 x 375 phone) has no room for that arc under the minimap:
--- its `short` arc keeps 76 / 52 on radius 130 (gaps 7.6, were 2) and its jump button between the second and third
+-- its `short` arc keeps 76 / 56 on radius 141 (gaps 6.2) and its jump button between the second and third
 -- skill, GAP_TOUCH from the attack's rim (package telefon's PhoneControls.jumpPlace, moved here by uklad-2). The constants
 -- below are the short arc, which fits every layer: Hud/MobileSkills draws them until package telefon reads
 -- PhoneHud.arc(h) (the places of a layer, `places`, already do).
@@ -103,7 +103,8 @@ PhoneHud.ARCS = table.freeze({
 		angles = { 184, 159.25, 134.5, 109.75, 85 },
 		from = 400,
 	}),
-	short = table.freeze({ attack = 76, skill = 52, radius = 130, angles = { 188, 161.5, 135, 108.5, 82 } }),
+	-- UI review 2, round 7: 56 on 141 (was 52 on 130), the gaps >= 6 to each other and to the minimap
+	short = table.freeze({ attack = 76, skill = 56, radius = 141, angles = { 185, 159.5, 134, 108.5, 83 } }),
 } :: { tall: Arc, short: Arc })
 PhoneHud.ATTACK = PhoneHud.ARCS.short.attack
 PhoneHud.SKILL = PhoneHud.ARCS.short.skill
@@ -116,8 +117,8 @@ PhoneHud.MIN_TOUCH_PT = 44
 PhoneHud.GAP_TOUCH = 8
 -- The game's own jump button (package telefon, Roblox's is hidden): 52, inside the tall arc at `angle`, `radius` from
 -- the attack's centre; inside the short arc halfway between its second and third skill, GAP_TOUCH off the attack.
--- UI review 2: it stands 8 real pixels off them (`gap` virtual ones on the short arc, was 8 virtual).
-PhoneHud.JUMP = table.freeze({ size = 52, angle = 146, radius = 78, gap = 9 })
+-- On the short arc `gap` virtual pixels off the attack, about as far as off the skills.
+PhoneHud.JUMP = table.freeze({ size = 52, angle = 146, radius = 78, gap = 12 })
 -- walka-G: drag aiming from a skill button (SkillController.AimMove, Hud/MobileSkills), in points of the screen: the
 -- drag starts aiming at `start` (releasing closer cancels), the full range at `full` (it was 150: a thumb by the
 -- screen's edge reached 20-50 % of it).
@@ -227,7 +228,8 @@ end
 local THUMB_X = 244
 local POTIONS = table.freeze({ x = THUMB_X, y = 24, w = 180, h = 56 })
 local PAGE = table.freeze({ x = THUMB_X + 180 + 8, y = 24, w = 52, h = 52 })
-local TARGET_BUTTON = table.freeze({ x = PAGE.x + 52 + 8, y = 24, w = 52, h = 52 })
+-- round 7: 14 (12 real pixels) between the two, so a thumb does not turn the page instead of taking a target
+local TARGET_BUTTON = table.freeze({ x = PAGE.x + 52 + 14, y = 24, w = 52, h = 52 })
 local RING = table.freeze({ x = THUMB_X, y = 92, size = 64, step = 72 })
 local MAIL = table.freeze({ x = RING.x + 3 * RING.step, y = RING.y, w = 52, h = 52 })
 -- The top of the right thumb's cluster left of the arc, from the layer's bottom (the M zone ends 8 over it).

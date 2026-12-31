@@ -1553,6 +1553,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		scope:Observer(filterOpen):onBind(function()
 			filters.Visible = Fusion.peek(filterOpen) == true
 		end)
+	else
+		-- right of an open legend, as the map itself
+		scope:Observer(viewLeft):onBind(function()
+			filters.Position = UDim2.new(0, listWidth + 8 + Fusion.peek(viewLeft), 1, -56)
+		end)
 	end
 
 	local function centreOnMe()
@@ -1682,14 +1687,15 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 
 	-- S3: the level buttons (World / Region / Nearby) on the view's side; the active level is lit.
-	-- UI review 2: they stand with + and −: in the bar under the map on PC, left of the side buttons on a phone.
+	-- UI review 2: they stand with + and −: in the bar under the map on PC, at the map's bottom left on a phone.
 	local levels: Instance
 	do
 		local function levelButton(
 			order: number,
 			text: Fusion.UsedAs<string>,
 			which: number?, -- lit at this closeness of the world (Logic/WorldAtlas.tierAt)
-			onClick: () -> ()
+			onClick: () -> (),
+			room: number? -- wider by this much
 		)
 			local active = scope:Computed(function(use): boolean
 				return which ~= nil and use(selected) == WORLD and use(tierNow) == which
@@ -1697,7 +1703,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			return scope:New("TextButton")({
 				Name = `Level{order}`,
 				LayoutOrder = order,
-				Size = if phone then UDim2.fromOffset(100, Theme.Size.MinTouch) else UDim2.fromOffset(88, 34),
+				Size = if phone
+					then UDim2.fromOffset(100 + (room or 0), Theme.Size.MinTouch)
+					else UDim2.fromOffset(88 + (room or 0), 34),
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(active) then Theme.Iron.Raised else Theme.Iron.Surface
 				end),
@@ -1764,23 +1772,32 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			end
 		end
 		-- owner 2026-12-29: one press to where the character should hunt now
-		table.insert(buttons, levelButton(#steps + 1, Text.T(scope, "worldmap.level.mine"), nil, showMine))
+		table.insert(buttons, levelButton(#steps + 1, Text.T(scope, "worldmap.level.mine"), nil, showMine, 16))
 		levels = scope:New("Frame")({
 			Name = "Levels",
 			LayoutOrder = 8,
 			Parent = if phone then view else nil,
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -(8 + SIDE + 6), 0.5, 0),
+			-- a phone: the map's bottom left in one row (over the side buttons' column they covered marks), right of an
+			-- open legend and gone under the open filters, which stand there
+			AnchorPoint = if phone then Vector2.new(0, 1) else Vector2.zero,
+			Position = if phone
+				then scope:Computed(function(use): UDim2
+					local shift = if use(selected) == WORLD and use(legendOpen) then LEGEND_WIDTH + 8 else 0
+					return UDim2.new(0, 8 + shift, 1, -8)
+				end)
+				else UDim2.new(),
+			Visible = if phone
+				then scope:Computed(function(use): boolean
+					return not use(filterOpen)
+				end)
+				else true,
 			Size = UDim2.new(),
 			AutomaticSize = Enum.AutomaticSize.XY,
 			BackgroundTransparency = 1,
 			ZIndex = 26,
 			[Children] = {
 				scope:New("UIListLayout")({
-					FillDirection = if phone then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal,
-					HorizontalAlignment = if phone
-						then Enum.HorizontalAlignment.Right
-						else Enum.HorizontalAlignment.Left,
+					FillDirection = Enum.FillDirection.Horizontal,
 					SortOrder = Enum.SortOrder.LayoutOrder,
 					Padding = UDim.new(0, 6),
 				}),

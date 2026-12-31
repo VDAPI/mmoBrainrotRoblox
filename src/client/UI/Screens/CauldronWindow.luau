@@ -30,6 +30,7 @@ local Text = require(script.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Theme)
 local Time = require(ReplicatedStorage.Shared.Logic.Time)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
+local ViewSize = require(script.Parent.Parent.ViewSize)
 local Window = require(script.Parent.Parent.Components.Window)
 
 local Children, OnEvent = Fusion.Children, Fusion.OnEvent
@@ -43,6 +44,7 @@ export type Props = {
 
 local SLOT = 96 -- an ingredient slot of the cauldron
 local PICK = 64 -- an ingredient of the backpack
+local PICK_GAP = 8
 local ROW = 72 -- a page of the book
 
 local function count(inv: any, itemId: string): number
@@ -80,6 +82,10 @@ local function ingredientSlot(scope: Scope, index: number): Instance
 	local picked = scope:Computed(function(use): string?
 		return use(CauldronState.Picked)[index]
 	end)
+	-- the third ingredient is optional: its empty slot stands back
+	local optional = scope:Computed(function(use): boolean
+		return index > Experiments.MIN_INGREDIENTS and use(picked) == nil
+	end)
 	return scope:New("Frame")({
 		Name = `Slot{index}`,
 		LayoutOrder = index,
@@ -87,12 +93,23 @@ local function ingredientSlot(scope: Scope, index: number): Instance
 		BackgroundColor3 = Theme.Paper.Sunken,
 		[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
-			scope:New("UIStroke")({ Color = Theme.Brass.Frame, Thickness = 2 }),
+			scope:New("UIStroke")({
+				Color = scope:Computed(function(use): Color3
+					return if use(optional) then Theme.Paper.Border else Theme.Brass.Frame
+				end),
+				Thickness = scope:Computed(function(use): number
+					return if use(optional) then Theme.Stroke.Thin else Theme.Stroke.Normal
+				end),
+				Transparency = scope:Computed(function(use): number
+					return if use(optional) then 0.4 else 0
+				end),
+			}),
 			label(scope, {
 				Size = UDim2.fromScale(1, 1),
 				Text = "+",
 				TextSize = Theme.TextSize.Title,
 				TextColor3 = Theme.Paper.TextMuted,
+				TextTransparency = if index > Experiments.MIN_INGREDIENTS then 0.4 else 0,
 				TextXAlignment = Enum.TextXAlignment.Center,
 				Visible = scope:Computed(function(use): boolean
 					return use(picked) == nil
@@ -222,7 +239,16 @@ local function pickList(scope: Scope): Instance
 		end
 		return out
 	end)
-	return scope:New("Frame")({
+	-- the grid stands in the middle of the panel: as many whole columns as fit, the rest shared by both sides (a
+	-- UIGridLayout alone would centre a short last row on its own)
+	local view = ViewSize.new(scope)
+	local side = scope:Computed(function(use): UDim
+		local size = use(view.size)
+		local w = if size then size.w else 0
+		local columns = math.max(1, math.floor((w - 2 * Theme.Padding.Medium + PICK_GAP) / (PICK + PICK_GAP)))
+		return UDim.new(0, math.max(Theme.Stroke.Room, math.floor((w - columns * (PICK + PICK_GAP) + PICK_GAP) / 2)))
+	end)
+	local panel = scope:New("Frame")({
 		Name = "Backpack",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
@@ -230,16 +256,22 @@ local function pickList(scope: Scope): Instance
 		BackgroundColor3 = Theme.Paper.Raised,
 		BackgroundTransparency = 0.3,
 		[Children] = {
+			view.ruler,
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Medium }),
 			label(scope, {
-				Position = UDim2.fromOffset(14, 8),
-				Size = UDim2.new(1, -28, 0, 28),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.new(use(side), UDim.new(0, 6))
+				end),
+				Size = UDim2.new(1, -28, 0, 32),
 				Text = Text.T(scope, "cauldron.backpack"),
-				FontFace = Theme.Fonts.BodyBold,
-				TextColor3 = Theme.Paper.Label,
+				FontFace = Theme.Fonts.Display,
+				TextSize = Theme.TextSize.Large,
+				TextColor3 = Theme.Paper.Heading,
 			}),
 			label(scope, {
-				Position = UDim2.fromOffset(14, 44),
+				Position = scope:Computed(function(use): UDim2
+					return UDim2.new(use(side), UDim.new(0, 44))
+				end),
 				Size = UDim2.new(1, -28, 0, 28),
 				Text = Text.T(scope, "cauldron.noIngredients"),
 				TextColor3 = Theme.Paper.TextMuted,
@@ -248,8 +280,8 @@ local function pickList(scope: Scope): Instance
 				end),
 			}),
 			scope:New("ScrollingFrame")({
-				Position = UDim2.fromOffset(Theme.Stroke.Room + 10, 44),
-				Size = UDim2.new(1, -(Theme.Stroke.Room + 14), 1, -52),
+				Position = UDim2.fromOffset(0, 44),
+				Size = UDim2.new(1, 0, 1, -52),
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
@@ -259,15 +291,17 @@ local function pickList(scope: Scope): Instance
 				[Children] = {
 					scope:New("UIGridLayout")({
 						CellSize = UDim2.fromOffset(PICK, PICK),
-						CellPadding = UDim2.fromOffset(8, 8),
+						CellPadding = UDim2.fromOffset(PICK_GAP, PICK_GAP),
 						SortOrder = Enum.SortOrder.LayoutOrder,
 					}),
-					scope:New("UIPadding")({ PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4) }),
+					scope:New("UIPadding")({ PaddingTop = UDim.new(0, 4), PaddingLeft = side }),
 					tiles :: any,
 				},
 			}),
 		},
 	})
+	view.watch(panel)
+	return panel
 end
 
 local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolean>): Instance

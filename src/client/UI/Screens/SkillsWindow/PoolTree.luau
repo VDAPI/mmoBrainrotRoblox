@@ -46,7 +46,7 @@ local PC: Geometry = {
 	tile = Tile.SIZE,
 	column = 64,
 	level = 36,
-	row = Tile.SIZE + Tile.CAPTION + 11, -- five whole rows over the bar
+	row = Tile.SIZE + Tile.CAPTION + 9, -- five whole rows over the bar and init's LIST_ROOM
 	empty = 24,
 }
 local TOUCH: Geometry = {
