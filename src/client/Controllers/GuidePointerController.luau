@@ -239,6 +239,7 @@ end
 -- arrow's layer: the arrow never stands on one (GuidePointer.clear). Measured a few times a second.
 local BLOCKS_EVERY = 0.25
 local EDGE_GAP = 6
+local HOLDERS = 4 -- how deep empty frames are looked through
 -- places of a phone that are lines or room for others, not something the arrow would hide
 local PHONE_LOOSE = { stack = true, effects = true, targetEffects = true, castBar = true, lureUse = true }
 local blocks: { GuidePointer.Block } = {}
@@ -259,22 +260,24 @@ local function hudBlocks(now: number, gui: Instance, view: Vector2): { GuidePoin
 		end
 		table.insert(blocks, { left = left, top = top, right = right, bottom = bottom })
 	end
-	local function addItem(item: Instance)
-		if item:IsA("GuiObject") and item.Visible and item:IsDescendantOf(game) then
-			local at, size = item.AbsolutePosition - base, item.AbsoluteSize
-			add(at.X, at.Y, size.X, size.Y)
+	-- an empty frame that only holds others (the party's rows with no party, the folded chat's room) hides nothing:
+	-- what stands in it counts
+	local function addItem(item: Instance, depth: number)
+		if not item:IsA("GuiObject") or not item.Visible then
+			return
 		end
-	end
-	for id, item in Fusion.peek(HudSlots.Bound) do
-		if id ~= "chat" then
-			addItem(item)
-		elseif item.Visible then
-			-- the chat's room is mostly empty while it is folded: its line or its open panel
+		if item.ClassName == "Frame" and item.BackgroundTransparency >= 1 and depth < HOLDERS then
 			for _, part in item:GetChildren() do
-				if part.Name ~= "Float" then
-					addItem(part)
-				end
+				addItem(part, depth + 1)
 			end
+			return
+		end
+		local at, size = item.AbsolutePosition - base, item.AbsoluteSize
+		add(at.X, at.Y, size.X, size.Y)
+	end
+	for _, item in Fusion.peek(HudSlots.Bound) do
+		if item:IsDescendantOf(game) then
+			addItem(item, 0)
 		end
 	end
 	-- the places that are no element of the layout editor: the phone's buttons, the action bar
