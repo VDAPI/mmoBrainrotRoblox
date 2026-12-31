@@ -16047,7 +16047,7 @@ return {
 	["tracker.lead"] = "Prowadź",
 	["tracker.steps.done"] = "Zrobione: {n}",
 	["tracker.extra.ach"] = "Osiągnięcia {n}",
-	["questTracker.legend"] = "Fabuła bez znaku · ◆ quest poboczny · ◈ zlecenie łowieckie. Nazwa questa prowadzi do niego (strzałka i droga). Trójkąt rozwija kroki.",
+	["questTracker.legend"] = "Złota ramka: quest, do którego prowadzi strzałka. Kliknij nazwę innego, żeby go wybrać. Trójkąt rozwija kroki.",
 	-- Q-dziennik (2026-12-15): the quest journal's tabs, rows, details and chronicle (UI/Screens/QuestJournal)
 	["quest.journal.tab.now"] = "Teraz",
 	["quest.journal.tab.main"] = "Fabuła",

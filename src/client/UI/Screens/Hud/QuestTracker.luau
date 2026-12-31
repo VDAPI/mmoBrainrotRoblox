@@ -44,6 +44,10 @@
 -- ones dimmed. A finished step flashes its entry gold with a ✓ and a short chime, paced by TrackerPlan.flashAt. On a
 -- phone the header line is the "Now" pill (one stack line); a tap opens the list under it.
 -- Owner 2026-12-29: every quest's line has its own "Prowadź" icon (`leadIcon`).
+-- Owner 2026-12-31 ("the main pinned quest should stand out more than the rest to choose from"): the led quest is one
+-- gold-framed card on top (`cardContent`: a bigger name, what to do, the arrow over its metres, its own icon and
+-- triangle) with its unfolded steps right under it, and has no second line in the list (a phone's pill has no room for
+-- them, so there it keeps its line). The others stand under a rule, their names grey: the colour is their picture's.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -120,10 +124,15 @@ local OBJECTIVE = 20
 local OBJECTIVE_LONG = 36 -- 2026-12-28: a long objective takes two lines instead of ending in "…"
 local OBJECTIVE_CHARS = 32 -- letters (with the count) that fit one line
 local LONG_PRESS = 0.45 -- Components/Tooltip: a touch held this long shows the tooltip
--- Q-cele: the "Now" line (PC / touch) and its compass
-local NOW_PC, NOW_TOUCH = 46, 52
-local NOW_MORE = 16 -- 2026-12-28: ... with a goal that takes a second line
-local NOW_CHARS = 32 -- letters (with the count) that fit one line of it
+-- 2026-12-31: the led quest's card: its name's line (PC / touch), one line of its goal and the second one, the column
+-- of the arrow over the metres, the paddings
+local CARD_NAME_PC, CARD_NAME_TOUCH = 26, 40
+local CARD_GOAL = 20
+local CARD_MORE = 18
+local CARD_WAY = 50
+local CARD_PAD_X, CARD_PAD_Y = 10, 5
+local CARD_CHARS, CARD_CHARS_WAY = 29, 22 -- letters (with the count) in one line of the goal, alone / beside the arrow
+local RULE = 9 -- the thin line between the card and the other quests, with its room
 local COMPASS = 20
 -- the triangle that unfolds an entry (PC; touch: Theme.Size.MinTouch)
 local FOLD_PC = 20
@@ -276,6 +285,7 @@ local openRows: { [string]: boolean } = {}
 
 -- Q-cele: what the "Now" line says.
 type Now = {
+	key: string?, -- its entry's key (steps, flash); nil: a quest still to take
 	title: string, -- the led quest's name (tooltip)
 	text: string, -- the goal sentence / current step / "Return to: NPC"
 	progress: string?, -- its count, kept whole after the cut text
@@ -393,13 +403,20 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local key = use(QuestTrack.Lead)
 		local level = use(levelValue) or 1
 		local ref = QuestFocus.parse(key)
-		local function fromLine(title: string, line: QuestGoal.Line, kind: Color3, rowList: QuestRows.List): Now
+		local function fromLine(
+			entryKey: string,
+			title: string,
+			line: QuestGoal.Line,
+			kind: Color3,
+			rowList: QuestRows.List
+		): Now
 			local tip = { title }
 			if line.step and line.step ~= line.text then
 				table.insert(tip, line.step)
 			end
 			local live = if line.index and line.progress then liveOf(use, rowList.rows[line.index]) else ""
 			return {
+				key = entryKey,
 				title = title,
 				text = line.text,
 				progress = if line.progress then line.progress .. live else nil,
@@ -413,7 +430,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			if side and type(entry) == "table" then
 				local title = Text.get(use, `quest.{side.id}.title`)
 				local rowList = QuestText.rows(use, side.objectives, entry.progress, side.turnIn)
-				return fromLine(title, QuestText.goalLine(use, side, entry.progress, q), Theme.Mark.Side, rowList)
+				local line = QuestText.goalLine(use, side, entry.progress, q)
+				return fromLine(`side:{side.id}`, title, line, Theme.Mark.Side, rowList)
 			end
 		elseif ref and ref.kind == "contract" then
 			local t = contractOf(use, q, key)
@@ -422,7 +440,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				local turnIn = if target and target.npc then target.npc else Contracts.BOARD
 				local list = QuestText.rows(use, t.contract.objectives, t.entry.progress, turnIn)
 				local title = QuestText.contractTitle(lookupOf(use), t.contract)
-				return fromLine(title, QuestGoal.now(list, nil, QuestText.returnTo(use, list)), Theme.Mark.Repeat, list)
+				local line = QuestGoal.now(list, nil, QuestText.returnTo(use, list))
+				return fromLine(`contract:{t.contract.id}`, title, line, Theme.Mark.Repeat, list)
 			end
 		end
 		local main = q.main
@@ -433,7 +452,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			end
 			local title = Text.get(use, `quest.{quest.id}.title`)
 			local rowList = QuestText.rows(use, quest.objectives, main.progress, quest.turnIn)
-			return fromLine(title, QuestText.goalLine(use, quest, main.progress, q), Theme.Mark.Story, rowList)
+			local line = QuestText.goalLine(use, quest, main.progress, q)
+			return fromLine(`main:{quest.id}`, title, line, Theme.Mark.Story, rowList)
 		end
 		local nextQuest, ready = QuestLogic.nextMain(q.mainDone or 0, level)
 		if nextQuest and ready then
@@ -445,7 +465,14 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				if use(PhoneLayout.Compact) then "quest.tracker.from" else "quest.obj.talk",
 				{ npc = npc }
 			)
-			return { title = title, text = from, progress = nil, tip = `{title}\n{from}`, color = Theme.Mark.Story }
+			return {
+				key = nil,
+				title = title,
+				text = from,
+				progress = nil,
+				tip = `{title}\n{from}`,
+				color = Theme.Mark.Story,
+			}
 		end
 		-- the story waits for a level: its entry in the list says so (it stood here too, over the arrow to a side quest)
 		return nil
@@ -461,17 +488,349 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		end
 	end
 
-	-- Q-cele: the content of the "Now" line: the led quest's name and the metres (UI review 2: the name first, was
-	-- "TERAZ") over what to do now and its count, the compass on the right.
-	-- PC / tablet: the first line of the body; phone: the header line itself (the pill).
-	local nowLong = scope:Computed(function(use): boolean
-		local n = use(now)
-		if not n or use(PhoneLayout.Compact) then
-			return false -- the phone's pill has one height: its goal stays on one line (the whole one in the tooltip)
-		end
-		local room = if use(arrow) ~= nil and use(QuestTrack.Tracked) then NOW_CHARS - 4 else NOW_CHARS
-		return (utf8.len(n.text) or #n.text) + (if n.progress then #n.progress + 1 else 0) > room
+	-- 2026-12-31: whether the card keeps the arrow's column: while the led quest has a place at all, so the card does not
+	-- change its height when the player reaches it
+	local hasWay = scope:Computed(function(use): boolean
+		return use(QuestTrack.Tracked) and use(QuestTrack.Target) ~= nil
 	end)
+	-- how many lines the goal takes: the whole sentence is read here (at least two beside the arrow's column, that tall)
+	local goalLines = scope:Computed(function(use): number
+		local n = use(now)
+		if not n then
+			return 1
+		end
+		local way = use(hasWay)
+		local letters = (utf8.len(n.text) or #n.text) + (if n.progress then #n.progress + 1 else 0)
+		local need = math.ceil(letters / (if way then CARD_CHARS_WAY else CARD_CHARS))
+		return math.clamp(need, if way then 2 else 1, 3)
+	end)
+	local function goalHeight(use: Fusion.Use): number
+		return CARD_GOAL + (use(goalLines) - 1) * CARD_MORE
+	end
+	local function cardHeight(use: Fusion.Use): number
+		return (if use(Device.Touch) then CARD_NAME_TOUCH else CARD_NAME_PC) + goalHeight(use) + 2 * CARD_PAD_Y
+	end
+	-- owner 2026-12-29 ("an icon at each quest, so I can lead to whichever I want"): leads to a quest and never moves the
+	-- character or unfolds the line; lit on the led one, where a second click switches the way off
+	local function leadIcon(s: Scope, on: Fusion.UsedAs<boolean>, focus: () -> QuestTrack.Focus): GuiObject
+		local function face(off: number, lit: number): Fusion.Computed<number>
+			return s:Computed(function(use): number
+				return if use(on) then lit else off
+			end)
+		end
+		return s:New("TextButton")({
+			Name = "Lead",
+			LayoutOrder = 3,
+			Size = s:Computed(function(use): UDim2
+				return UDim2.new(0, if use(Device.Touch) then LEAD_TOUCH else LEAD_PC, 1, 0)
+			end),
+			AutoButtonColor = false,
+			BackgroundTransparency = 1,
+			Text = "",
+			[OnEvent("Activated")] = function()
+				Sounds.play("click")
+				if Fusion.peek(on) then
+					if props and props.Unguide then
+						props.Unguide()
+					end
+				elseif props and props.Track then
+					props.Track(focus())
+				end
+			end,
+			[Children] = {
+				s:New("Frame")({
+					Name = "Face",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(LEAD_ICON + 4, LEAD_ICON + 4),
+					BackgroundColor3 = Theme.Brass.Bright,
+					BackgroundTransparency = face(1, 0.62),
+					Interactable = false,
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						s:New("UIStroke")({
+							Color = Theme.Brass.Bright,
+							Thickness = Theme.Stroke.Thin,
+							Transparency = face(1, 0),
+						}),
+						ArtIcon(s, {
+							Name = "Icon",
+							Key = UiArt.hudIcon("guide"),
+							Glyph = "▶",
+							GlyphColor = s:Computed(function(use): Color3
+								return if use(on) then Theme.Brass.Bright else Theme.Iron.TextMuted
+							end),
+							AnchorPoint = Vector2.new(0.5, 0.5),
+							Position = UDim2.fromScale(0.5, 0.5),
+							Size = UDim2.fromOffset(LEAD_ICON, LEAD_ICON),
+							Transparency = face(0.35, 0),
+						}),
+					},
+				}),
+			},
+		}) :: GuiObject
+	end
+	-- the triangle that says whether steps are unfolded: one the font draws (Builder Sans lacks ▾ / ▸): down when open,
+	-- right when folded
+	local function foldMark(s: Scope, open: Fusion.UsedAs<boolean>): Instance
+		return s:New("TextLabel")({
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Text = "▲",
+			Rotation = s:Computed(function(use): number
+				return if use(open) then 180 else 90
+			end),
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Caption,
+			TextColor3 = Theme.Iron.TextMuted,
+		})
+	end
+
+	-- 2026-12-31: the card of the led quest (PC, tablet)
+	local cardCheck: TextLabel? = nil
+	local function cardContent(s: Scope): { Instance }
+		local nameHeight = s:Computed(function(use): number
+			return if use(Device.Touch) then CARD_NAME_TOUCH else CARD_NAME_PC
+		end)
+		local taken = s:Computed(function(use): boolean
+			local n = use(now)
+			return n ~= nil and n.key ~= nil
+		end)
+		-- the goal in cream, green once it only waits to be handed in
+		local goalColor = s:Computed(function(use): Color3
+			local n = use(now)
+			return if n and n.color == Theme.Mark.Ready then n.color else Theme.Iron.Text
+		end)
+		local open = s:Computed(function(use): boolean
+			use(openTick)
+			local n = use(now)
+			return n ~= nil and n.key ~= nil and openRows[n.key] == true
+		end)
+		local function toggle()
+			local n = Fusion.peek(now)
+			if n and n.key then
+				openRows[n.key] = openRows[n.key] ~= true
+				openTick:set(Fusion.peek(openTick) + 1)
+			end
+		end
+		local lead = leadIcon(s, QuestTrack.Guiding, function(): QuestTrack.Focus
+			return Fusion.peek(QuestTrack.Focus)
+		end)
+		s:Hydrate(lead)({ Visible = taken })
+		Tooltip.attach(
+			s,
+			lead,
+			s:Computed(function(use): string
+				return Text.get(use, if use(QuestTrack.Guiding) then "tracker.pick.off" else "tracker.pick.walk")
+			end)
+		)
+		local check = s:New("TextLabel")({
+			Name = "Check",
+			LayoutOrder = 0,
+			Size = UDim2.fromScale(0, 1),
+			BackgroundTransparency = 1,
+			Text = QuestRows.DONE_MARK,
+			TextTransparency = 1,
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Body,
+			TextColor3 = Theme.Mark.Ready,
+			[Children] = s:New("UIScale")({ Scale = 1 }),
+		}) :: TextLabel
+		cardCheck = check
+		local name = s:New("TextButton")({
+			Name = "Quest",
+			LayoutOrder = 1,
+			Size = UDim2.fromScale(0, 1),
+			AutoButtonColor = false,
+			BackgroundTransparency = 1,
+			Text = s:Computed(function(use): string
+				local n = use(now)
+				return if n then n.title else ""
+			end),
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = Theme.TextSize.Body,
+			TextColor3 = s:Computed(function(use): Color3
+				local n = use(now)
+				return if n then n.color else Theme.Iron.Text
+			end),
+			TextStrokeTransparency = 0.5,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			[OnEvent("Activated")] = toggle,
+			[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+		}) :: TextButton
+		Tooltip.attach(
+			s,
+			name,
+			s:Computed(function(use): string
+				local n = use(now)
+				return if n then n.tip else ""
+			end)
+		)
+		return {
+			s:New("Frame")({
+				Name = "Caption",
+				-- the check has no width but the list's gap after it (4)
+				Position = UDim2.fromOffset(CARD_PAD_X - 4, CARD_PAD_Y),
+				Size = s:Computed(function(use): UDim2
+					return UDim2.new(1, 4 - CARD_PAD_X, 0, use(nameHeight))
+				end),
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						VerticalAlignment = Enum.VerticalAlignment.Center,
+						Padding = UDim.new(0, 4),
+					}),
+					check,
+					name,
+					lead,
+					s:New("TextButton")({
+						Name = "Fold",
+						LayoutOrder = 4,
+						Size = s:Computed(function(use): UDim2
+							return UDim2.new(0, if use(Device.Touch) then Theme.Size.MinTouch else FOLD_PC, 1, 0)
+						end),
+						AutoButtonColor = false,
+						BackgroundTransparency = 1,
+						Text = "",
+						Visible = taken,
+						[OnEvent("Activated")] = toggle,
+						[Children] = foldMark(s, open),
+					}),
+				},
+			}),
+			s:New("Frame")({
+				Name = "Line",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.new(0, CARD_PAD_X, 1, -CARD_PAD_Y),
+				Size = s:Computed(function(use): UDim2
+					return UDim2.new(
+						1,
+						-(CARD_PAD_X + (if use(hasWay) then CARD_WAY + 4 else CARD_PAD_X)),
+						0,
+						goalHeight(use)
+					)
+				end),
+				BackgroundTransparency = 1,
+				[Children] = {
+					s:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 5),
+					}),
+					s:New("TextLabel")({
+						Name = "Text",
+						LayoutOrder = 1,
+						Size = UDim2.fromScale(0, 1),
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use): string
+							local n = use(now)
+							return if n then n.text else ""
+						end),
+						FontFace = Theme.Fonts.BodyMedium,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = goalColor,
+						TextStrokeTransparency = 0.4,
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextYAlignment = Enum.TextYAlignment.Top,
+						TextTruncate = Enum.TextTruncate.AtEnd,
+						TextWrapped = true,
+						[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
+					}),
+					s:New("TextLabel")({
+						Name = "Count",
+						LayoutOrder = 2,
+						Size = UDim2.fromScale(0, 1),
+						AutomaticSize = Enum.AutomaticSize.X,
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use): string
+							local n = use(now)
+							return if n and n.progress then n.progress else ""
+						end),
+						Visible = s:Computed(function(use): boolean
+							local n = use(now)
+							return n ~= nil and n.progress ~= nil
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Small,
+						TextColor3 = Theme.Brass.Bright,
+						TextStrokeTransparency = 0.4,
+						TextYAlignment = Enum.TextYAlignment.Top,
+					}),
+				},
+			}),
+			-- the way: the arrow over the metres left
+			s:New("Frame")({
+				Name = "Way",
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.new(1, 0, 1, -CARD_PAD_Y),
+				Size = UDim2.fromOffset(CARD_WAY, CARD_GOAL + CARD_MORE),
+				BackgroundTransparency = 1,
+				Visible = hasWay,
+				[Children] = {
+					s:New("TextLabel")({
+						Name = "Arrow",
+						AnchorPoint = Vector2.new(0.5, 0),
+						Position = UDim2.fromScale(0.5, 0),
+						Size = UDim2.fromOffset(COMPASS, COMPASS),
+						BackgroundTransparency = 1,
+						Text = "▲", -- W28: the glyph the tutorial hint draws too ("⬆" is not in Builder Sans)
+						TextScaled = true,
+						FontFace = Theme.Fonts.BodyBold,
+						TextColor3 = Theme.Brass.Bright,
+						TextStrokeTransparency = 0.3,
+						Visible = s:Computed(function(use): boolean
+							return use(arrow) ~= nil
+						end),
+						Rotation = s:Computed(function(use): number
+							return use(arrow) or 0
+						end),
+					}),
+					s:New("TextLabel")({
+						Name = "Metres",
+						AnchorPoint = Vector2.new(0, 1),
+						Position = UDim2.fromScale(0, 1),
+						Size = UDim2.new(1, 0, 0, 16),
+						BackgroundTransparency = 1,
+						Text = s:Computed(function(use): string
+							local m = use(metres)
+							return if m then Text.get(use, "tracker.metres", { n = m }) else ""
+						end),
+						FontFace = Theme.Fonts.BodyBold,
+						TextSize = Theme.TextSize.Caption,
+						TextColor3 = Theme.Iron.Text,
+					}),
+				},
+			}),
+		}
+	end
+	local CARD_COLOR, CARD_ALPHA = Theme.Iron.Raised:Lerp(Theme.Mark.Story, 0.1), 0.1
+	local card = scope:New("Frame")({
+		Name = "Now",
+		LayoutOrder = -2,
+		Size = scope:Computed(function(use): UDim2
+			return UDim2.new(1, -2, 0, cardHeight(use))
+		end),
+		Visible = scope:Computed(function(use): boolean
+			return not use(PhoneLayout.Compact) and use(now) ~= nil
+		end),
+		BackgroundColor3 = CARD_COLOR,
+		BackgroundTransparency = CARD_ALPHA,
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+			scope:New("UIStroke")({
+				Color = Theme.Mark.Story,
+				Thickness = Theme.Stroke.Thin,
+				Transparency = 0.15,
+				BorderStrokePosition = Enum.BorderStrokePosition.Inner,
+			}),
+			cardContent(scope) :: any,
+		},
+	}) :: Frame
+
+	-- the phone's pill: the led quest's name and metres over what to do now, the compass on the right
 	local function nowContent(s: Scope): { Instance }
 		local caption = s:Computed(function(use): string
 			local m = use(metres)
@@ -542,7 +901,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				AnchorPoint = Vector2.new(0, 1),
 				Position = UDim2.new(0, 9, 1, -3),
 				Size = s:Computed(function(use): UDim2
-					return UDim2.new(1, -use(textInset), 0, if use(nowLong) then 22 + NOW_MORE else 22)
+					return UDim2.new(1, -use(textInset), 0, 22)
 				end),
 				BackgroundTransparency = 1,
 				[Children] = {
@@ -567,7 +926,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						TextStrokeTransparency = 0.4,
 						TextXAlignment = Enum.TextXAlignment.Left,
 						TextTruncate = Enum.TextTruncate.AtEnd,
-						TextWrapped = nowLong,
 						[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
 					}),
 					s:New("TextLabel")({
@@ -717,6 +1075,9 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local waitLevel = StoryGuide.waitLevel(q, level) or nextQuest.level
 		local missing = StoryGuide.waitMissing(level, tonumber(use(expValue)) or 0, waitLevel)
 		return math.clamp(math.ceil(missing * 100), 1, 100)
+	end)
+	local hasCard = scope:Computed(function(use): boolean
+		return use(now) ~= nil
 	end)
 	local lines = scope:Computed(function(use, s: Scope): { Instance }
 		for _, part in questParts do
@@ -896,64 +1257,36 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		local level = use(levelValue) or 1
 		local leadKey = use(QuestTrack.Lead)
 		local guiding = use(QuestTrack.Guiding)
-		-- owner 2026-12-29 ("an icon at each quest, so I can lead to whichever I want"): leads to this quest and never
-		-- moves the character or unfolds the line; lit on the led one, where a second click switches the way off
-		local function leadIcon(e: Entry): Instance
-			local on = e.focused == true and guiding
-			return s:New("TextButton")({
-				Name = "Lead",
-				LayoutOrder = 3,
-				Size = UDim2.new(0, if touch then LEAD_TOUCH else LEAD_PC, 1, 0),
-				AutoButtonColor = false,
-				BackgroundTransparency = 1,
-				Text = "",
-				[OnEvent("Activated")] = function()
-					Sounds.play("click")
-					if on then
-						if props and props.Unguide then
-							props.Unguide()
-						end
-					elseif props and props.Track then
-						props.Track(e.focus)
-					end
-				end,
-				[Children] = {
-					s:New("Frame")({
-						Name = "Face",
-						AnchorPoint = Vector2.new(0.5, 0.5),
-						Position = UDim2.fromScale(0.5, 0.5),
-						Size = UDim2.fromOffset(LEAD_ICON + 4, LEAD_ICON + 4),
-						BackgroundColor3 = Theme.Brass.Bright,
-						BackgroundTransparency = if on then 0.62 else 1,
-						Interactable = false,
-						[Children] = {
-							s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-							s:New("UIStroke")({
-								Color = Theme.Brass.Bright,
-								Thickness = Theme.Stroke.Thin,
-								Transparency = if on then 0 else 1,
-							}),
-							ArtIcon(s, {
-								Name = "Icon",
-								Key = UiArt.hudIcon("guide"),
-								Glyph = "▶",
-								GlyphColor = if on then Theme.Brass.Bright else Theme.Iron.TextMuted,
-								AnchorPoint = Vector2.new(0.5, 0.5),
-								Position = UDim2.fromScale(0.5, 0.5),
-								Size = UDim2.fromOffset(LEAD_ICON, LEAD_ICON),
-								Transparency = if on then 0 else 0.35,
-							}),
-						},
-					}),
-				},
-			})
-		end
+		-- 2026-12-31: PC and tablet: the led quest is the card on top, here only its unfolded steps
+		local cards = not use(PhoneLayout.Compact)
 		local function entry(e: Entry)
 			order += 1
 			local key = e.key
 			local isOpen = e.body ~= nil and (if openRows[key] ~= nil then openRows[key] else e.openFirst == true)
 			local hasBody = e.body ~= nil
 			local focused = e.focused == true
+			if focused and cards then
+				local start = flashStart[key]
+				if start and cardCheck and TrackerPlan.flashPhase(start, os.clock()) ~= nil then
+					runFlash(card, cardCheck, start, CARD_COLOR, CARD_ALPHA)
+				elseif start then
+					flashStart[key] = nil
+				end
+				if e.body and openRows[key] == true then
+					e.body()
+				end
+				if e.below then
+					e.below()
+				end
+				return
+			end
+			local lead = if e.focusable
+					and props
+					and props.Track
+				then leadIcon(s, focused and guiding, function(): QuestTrack.Focus
+					return e.focus
+				end)
+				else nil
 			local baseColor = Theme.Iron.Raised
 			local baseAlpha = if focused then LED_TRANSPARENCY else 1
 			local function toggle()
@@ -985,7 +1318,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 				TextYAlignment = if e.place then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center,
 				FontFace = if focused then Theme.Fonts.BodyBold else Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
-				TextColor3 = e.color,
+				-- 2026-12-31: a quest to choose from stays quiet; one ready to hand in keeps its green
+				TextColor3 = if focused or e.color == Theme.Mark.Ready then e.color else Theme.Iron.TextMuted,
 				TextStrokeTransparency = 0.5,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
@@ -1075,32 +1409,23 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							TextSize = Theme.TextSize.Small,
 							TextColor3 = if e.progress == QuestRows.DONE_MARK
 								then Theme.Mark.Ready
-								else Theme.Brass.Bright,
+								elseif focused then Theme.Brass.Bright
+								else Theme.Iron.TextMuted,
 							TextStrokeTransparency = 0.5,
 						}) :: any
 						else nil,
-					(if e.focusable and props and props.Track then leadIcon(e) else nil) :: any,
+					lead :: any,
 					if hasBody
 						then s:New("TextButton")({
-								Name = "Fold",
-								LayoutOrder = 4,
-								Size = UDim2.new(0, foldSide, 1, 0),
-								AutoButtonColor = false,
-								BackgroundTransparency = 1,
-								Text = "",
-								[OnEvent("Activated")] = toggle,
-								[Children] = s:New("TextLabel")({
-									-- one triangle the font draws (Builder Sans lacks ▾ / ▸): down when open, right
-									-- when folded
-									Size = UDim2.fromScale(1, 1),
-									BackgroundTransparency = 1,
-									Text = "▲",
-									Rotation = if isOpen then 180 else 90,
-									FontFace = Theme.Fonts.BodyBold,
-									TextSize = Theme.TextSize.Caption,
-									TextColor3 = Theme.Iron.TextMuted,
-								}),
-							}) :: any
+							Name = "Fold",
+							LayoutOrder = 4,
+							Size = UDim2.new(0, foldSide, 1, 0),
+							AutoButtonColor = false,
+							BackgroundTransparency = 1,
+							Text = "",
+							[OnEvent("Activated")] = toggle,
+							[Children] = foldMark(s, isOpen),
+						}) :: any
 						else nil,
 				},
 			}) :: Frame
@@ -1110,11 +1435,10 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			elseif start then
 				flashStart[key] = nil
 			end
-			local lead = row:FindFirstChild("Lead")
 			if lead then
 				Tooltip.attach(
 					s,
-					lead :: GuiObject,
+					lead,
 					Text.get(use, if e.focused and guiding then "tracker.pick.off" else "tracker.pick.walk")
 				)
 			end
@@ -1222,6 +1546,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 					focus = nil,
 					focusable = true,
 					focused = isLed,
+					art = UiArt.service("story"),
+					glyph = "★",
 					text = title,
 					progress = QuestRows.compact(rowList),
 					color = if rowList.complete then Theme.Mark.Ready else Theme.Mark.Story,
@@ -1320,22 +1646,55 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local inNow = story ~= nil
 				and string.sub(story.key, 1, 5) == "next:"
 				and (lead == nil or lead.kind == "main")
+			local entries: { Entry } = {}
 			if story and not inNow then
-				entry(story)
+				table.insert(entries, story)
 			end
 			for _, key in use(QuestTrack.Shown) do
 				local ref = QuestFocus.parse(key)
 				if ref and ref.kind == "side" then
 					local e = sideEntry(ref.id :: string)
 					if e then
-						entry(e)
+						table.insert(entries, e)
 					end
 				elseif ref and ref.kind == "contract" then
 					local t = contractOf(use, q, key)
 					if t then
-						entry(contractEntry(t))
+						table.insert(entries, contractEntry(t))
 					end
 				end
+			end
+			-- the led quest's steps stand right under its card, then the quests to choose from under a rule
+			if cards then
+				for i, e in entries do
+					if e.focused then
+						table.remove(entries, i)
+						entry(e)
+						break
+					end
+				end
+				if #entries > 0 and use(hasCard) then
+					order += 1
+					table.insert(
+						list,
+						s:New("Frame")({
+							Name = "Rule",
+							LayoutOrder = order,
+							Size = UDim2.new(1, 0, 0, RULE),
+							BackgroundTransparency = 1,
+							[Children] = s:New("Frame")({
+								AnchorPoint = Vector2.new(0.5, 0.5),
+								Position = UDim2.fromScale(0.5, 0.5),
+								Size = UDim2.new(1, -8, 0, 1),
+								BackgroundColor3 = Theme.Iron.Rule,
+								BorderSizePixel = 0,
+							}),
+						})
+					)
+				end
+			end
+			for _, e in entries do
+				entry(e)
 			end
 		end
 		-- powroty-kronika: the one deed the Kronika offers by itself (AchievementView.suggestion), folded
@@ -1389,11 +1748,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 	-- the list scrolls inside; owner 2026-10-22: never past the floor, HudStack.trackerBody)
 	local function bodyTo(use: Fusion.Use, e: HudLayout.Entry?, top: number, floor: number): number
 		local isTouch = use(touch)
-		local most = TrackerPlan.bodyMax(
-			(if isTouch then NOW_TOUCH else NOW_PC) + (if use(nowLong) then NOW_MORE else 0),
-			if isTouch then ROW_TOUCH else ROW_PC,
-			GAP
-		)
+		local most = TrackerPlan.bodyMax(cardHeight(use) + RULE + GAP, if isTouch then ROW_TOUCH else ROW_PC, GAP)
 		local content = math.min(use(contentHeight), most)
 		return HudStack.trackerBody(top, floor, chromeOf(use), content, if e then e.h else nil)
 	end
@@ -1683,25 +2038,8 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 							contentHeight:set(size.Y / Scale.get())
 						end,
 					}),
-					-- Q-cele: the "Now" line on top (PC, tablet), the phone's "Prowadź" under its pill
-					scope:New("Frame")({
-						Name = "Now",
-						LayoutOrder = -2,
-						Size = scope:Computed(function(use): UDim2
-							local more = if use(nowLong) then NOW_MORE else 0
-							return UDim2.new(1, 0, 0, (if use(touch) then NOW_TOUCH else NOW_PC) + more)
-						end),
-						Visible = scope:Computed(function(use): boolean
-							return not use(PhoneLayout.Compact) and use(now) ~= nil
-						end),
-						BackgroundColor3 = Theme.Iron.Raised,
-						BackgroundTransparency = 0.45,
-						[Children] = {
-							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-							scope:New("UIPadding")({ PaddingRight = UDim.new(0, 4) }),
-							nowContent(scope) :: any,
-						},
-					}),
+					-- the led quest's card on top (PC, tablet), the phone's "Prowadź" under its pill
+					card :: any,
 					scope:New("TextButton")({
 						Name = "PhoneGuide",
 						LayoutOrder = -1,

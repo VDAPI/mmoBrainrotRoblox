@@ -101,6 +101,12 @@ T.describe("Hud/QuestTracker (Q-cele)", function()
 		T.expect(has("QuestSpawns.liveKey(")).toBe(true)
 	end)
 
+	T.it("owner 2026-12-31: the led quest is one framed card, not a second line in the list", function()
+		T.expect(has("if focused and cards then")).toBe(true)
+		T.expect(has("Color = Theme.Mark.Story,")).toBe(true)
+		T.expect(has("if focused or e.color == Theme.Mark.Ready then e.color else Theme.Iron.TextMuted")).toBe(true)
+	end)
+
 	T.it("one Prowadź in the header; a click on a name leads; the triangle only unfolds", function()
 		T.expect(has('"tracker.lead"')).toBe(true)
 		T.expect(has('"nav.goTo"')).toBe(false)

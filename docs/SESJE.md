@@ -19165,3 +19165,6 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 ## 2026-12-31 Stary trakt: zasadzka, Mira w walce, koń, bandyci
 - `Data/AmbushRules`, `Logic/Ambush.levelFor`, `AmbushService` (`levelOf`, `stepAllies`), `CompanionService` (`takeBow`, licznik, `rollWagon`), `World/QuestWagon` (`buildHorse`), `AnimationController.stepMounts`, `CompanionController` (strzały), `BarkController.onFight`, `MonsterMind.bearing`, `Data/Temperaments`, `Lands/banditlands` (wolne miejsce wokół zasadzki). Testy `ambush`, `monstermind`. Bez Studio.
 - Kółko celu: `TargetRingController`.
+
+## 2026-12-31 „Cele”: karta prowadzonej misji
+- `Hud/QuestTracker` (`cardContent`, `leadIcon`, `foldMark`, linia `Rule`), legenda `questTracker.legend`, test `trackerplan`. Obejrzane w `tools/uiview` (PC, telefon), bez Studio.

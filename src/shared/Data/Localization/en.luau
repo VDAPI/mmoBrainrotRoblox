@@ -16049,7 +16049,7 @@ return {
 	["tracker.lead"] = "Lead",
 	["tracker.steps.done"] = "Done: {n}",
 	["tracker.extra.ach"] = "Achievements {n}",
-	["questTracker.legend"] = "Story: no mark · ◆ side quest · ◈ hunting contract. A quest's name leads to it (arrow and route). The triangle unfolds its steps.",
+	["questTracker.legend"] = "Gold frame: the quest the arrow leads to. Click another one's name to pick it. The triangle unfolds its steps.",
 	-- Q-dziennik (2026-12-15): the quest journal's tabs, rows, details and chronicle (UI/Screens/QuestJournal)
 	["quest.journal.tab.now"] = "Now",
 	["quest.journal.tab.main"] = "Story",
