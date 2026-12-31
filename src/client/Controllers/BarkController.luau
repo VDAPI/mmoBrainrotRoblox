@@ -28,6 +28,7 @@ local HudCover = require(script.Parent.Parent.UI.HudCover)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Notify = require(script.Parent.Parent.UI.Notify)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
+local QuestMarkIcon = require(script.Parent.Parent.UI.QuestMarkIcon)
 local QuestText = require(script.Parent.Parent.UI.QuestText)
 local Quests = require(ReplicatedStorage.Shared.Data.Quests)
 local SideQuests = require(ReplicatedStorage.Shared.Logic.SideQuests)
@@ -148,10 +149,25 @@ local function headNear(speaker: string, companion: boolean): BasePart?
 end
 
 -- 2026-12-31 (owner: "after an NPC said something, the bubble over it, its nickname, everything" got covered): the
--- bubble stands over the name plate and the quest mark at every distance. They hang 2.6 studs over the head and are
--- sized in pixels, so the bubble's lower edge is lifted in pixels too (in studs alone it slid onto them from afar).
-local BUBBLE_STUDS = 3.7 -- over the head: the plate's 2.6 and the quest mark's part in studs
-local BUBBLE_LIFT = 50 -- pixels over that point: the quest mark's pixel part
+-- bubble stands over the name plate and the quest mark at every distance. Studio check the same day (it stood ~80 px too
+-- high over Mira, who has no mark, under the target frame): measured from what really hangs there.
+local BUBBLE_GAP = 6 -- pixels between them
+
+-- Where the bubble's lower edge stands: studs over the head and pixels over that point.
+local function bubbleFoot(model: Instance?): (number, number)
+	local studs, pixels = 2.6, 0
+	local plate = model and model:FindFirstChild("VaelthornPlate")
+	if plate and plate:IsA("BillboardGui") and plate.Enabled then
+		studs, pixels = plate.StudsOffsetWorldSpace.Y, plate.Size.Y.Offset / 2 -- hangs by its middle
+	end
+	local mark = model and model:FindFirstChild(QuestMarkIcon.NAME)
+	if mark and mark:IsA("BillboardGui") and mark.Enabled then
+		-- stands on the plate's middle, sized in studs and pixels
+		studs = mark.StudsOffsetWorldSpace.Y + mark.Size.Y.Scale
+		pixels = math.max(pixels, mark.Size.Y.Offset)
+	end
+	return studs, pixels + BUBBLE_GAP
+end
 local BUBBLE_H = 110
 
 local function bubble(head: BasePart, line: string)
@@ -159,11 +175,12 @@ local function bubble(head: BasePart, line: string)
 	if old then
 		old:Destroy()
 	end
+	local studs, lift = bubbleFoot(head.Parent)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "VaelthornBark"
 	gui.Adornee = head
-	gui.Size = UDim2.fromOffset(300, BUBBLE_H + BUBBLE_LIFT)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, BUBBLE_STUDS, 0)
+	gui.Size = UDim2.fromOffset(300, BUBBLE_H + lift)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, studs, 0)
 	gui.SizeOffset = Vector2.new(0, 0.5) -- the lower edge on that point
 	gui.ClipsDescendants = false -- a long line grows upwards
 	gui.MaxDistance = B.bubbleRange
@@ -171,7 +188,7 @@ local function bubble(head: BasePart, line: string)
 	gui.AlwaysOnTop = true -- like the plate: a wall or a tree does not cut the line
 	local box = Instance.new("Frame")
 	box.AnchorPoint = Vector2.new(0.5, 1)
-	box.Position = UDim2.new(0.5, 0, 1, -BUBBLE_LIFT)
+	box.Position = UDim2.new(0.5, 0, 1, -lift)
 	box.Size = UDim2.fromOffset(300, 0)
 	box.AutomaticSize = Enum.AutomaticSize.Y
 	box.BackgroundColor3 = Theme.Paper.Raised

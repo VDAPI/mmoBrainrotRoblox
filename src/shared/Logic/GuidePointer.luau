@@ -92,6 +92,69 @@ function GuidePointer.edge(
 	}
 end
 
+export type Block = { left: number, top: number, right: number, bottom: number }
+
+-- How far along (cx, cy) -> (cx + dx, cy + dy) (at most 1) a square of `half` still stands clear of every block.
+local function clearTo(cx: number, cy: number, dx: number, dy: number, half: number, blocks: { Block }): number
+	-- where on the way the square's centre enters and leaves one axis of a block
+	local function span(from: number, d: number, low: number, high: number): (number, number)
+		if math.abs(d) < 1e-6 then
+			return if from > low and from < high then -math.huge else math.huge, math.huge
+		end
+		local a, b = (low - from) / d, (high - from) / d
+		return math.min(a, b), math.max(a, b)
+	end
+	local at = 1
+	for _ = 1, #blocks do
+		local moved = false
+		for _, r in blocks do
+			local x0, x1 = span(cx, dx, r.left - half, r.right + half)
+			local y0, y1 = span(cy, dy, r.top - half, r.bottom + half)
+			local enter, leave = math.max(x0, y0), math.min(x1, y1)
+			if enter < at - 1e-6 and leave > at + 1e-6 then
+				at, moved = math.max(enter, 0), true
+			end
+		end
+		if not moved then
+			break
+		end
+	end
+	return at
+end
+
+-- Studio check 2026-12-31 (the arrow stood on the phone's skill buttons and on the tracker): the place of an edge arrow
+-- (a square of `half` round (x, y)) clear of every `blocks` rectangle: pulled towards the screen's centre (cx, cy);
+-- where that brings it closer than MIN_PULL of the way (the phone's arc of buttons), the nearest other way out from the
+-- centre that has room. The arrow keeps its rotation. No room at all: it stays at the edge.
+GuidePointer.MIN_PULL = 0.5
+local TURN, TURNS = 6, 15 -- degrees of a step to either side, steps
+
+function GuidePointer.clear(
+	x: number,
+	y: number,
+	cx: number,
+	cy: number,
+	half: number,
+	blocks: { Block }
+): (number, number)
+	local dx, dy = x - cx, y - cy
+	for i = 0, 2 * TURNS do
+		local turn = math.rad(math.ceil(i / 2) * TURN * (if i % 2 == 0 then 1 else -1))
+		local c, s = math.cos(turn), math.sin(turn)
+		local vx, vy = dx * c - dy * s, dx * s + dy * c
+		-- a turned way still ends on the screen
+		local fit = math.min(1, (cx - half) / math.max(math.abs(vx), 1e-6), (cy - half) / math.max(math.abs(vy), 1e-6))
+		if i > 0 then
+			vx, vy = vx * fit, vy * fit
+		end
+		local at = clearTo(cx, cy, vx, vy, half, blocks)
+		if at >= GuidePointer.MIN_PULL then
+			return cx + vx * at, cy + vy * at
+		end
+	end
+	return x, y
+end
+
 -- Distances along the line to the target where the ground chevrons stand: `count` of them every `spacing` studs from
 -- `first`, shifted by `phase` (0..1, scrolls them towards the target), only those at least `spacing` / 2 short of
 -- the target.

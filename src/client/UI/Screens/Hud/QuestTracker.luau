@@ -60,6 +60,7 @@ local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
 local AchievementView = require(ReplicatedStorage.Shared.Logic.AchievementView)
 local Bar = require(script.Parent.Parent.Parent.Components.Bar)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
+local ChatChannels = require(ReplicatedStorage.Shared.Logic.ChatChannels)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Device = require(script.Parent.Parent.Parent.Device)
 local Areas = require(ReplicatedStorage.Shared.Data.Areas)
@@ -599,6 +600,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 
 	-- 2026-12-31: the card of the led quest (PC, tablet)
 	local cardCheck: TextLabel? = nil
+	local COUNT_HEX = Theme.hex(Theme.Brass.Bright)
 	local function cardContent(s: Scope): { Instance }
 		local nameHeight = s:Computed(function(use): number
 			return if use(Device.Touch) then CARD_NAME_TOUCH else CARD_NAME_PC
@@ -736,9 +738,19 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						LayoutOrder = 1,
 						Size = UDim2.fromScale(0, 1),
 						BackgroundTransparency = 1,
+						-- Studio check 2026-12-31: the count ends the sentence (beside its first line it stood in the middle)
+						RichText = true,
 						Text = s:Computed(function(use): string
 							local n = use(now)
-							return if n then n.text else ""
+							if not n then
+								return ""
+							end
+							local text = ChatChannels.escape(n.text)
+							if not n.progress then
+								return text
+							end
+							local count = string.gsub(ChatChannels.escape(n.progress), " ", "\u{A0}")
+							return `{text} <font color="{COUNT_HEX}"><b>{count}</b></font>`
 						end),
 						FontFace = Theme.Fonts.BodyMedium,
 						TextSize = Theme.TextSize.Small,
@@ -749,26 +761,6 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 						TextTruncate = Enum.TextTruncate.AtEnd,
 						TextWrapped = true,
 						[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Fill }),
-					}),
-					s:New("TextLabel")({
-						Name = "Count",
-						LayoutOrder = 2,
-						Size = UDim2.fromScale(0, 1),
-						AutomaticSize = Enum.AutomaticSize.X,
-						BackgroundTransparency = 1,
-						Text = s:Computed(function(use): string
-							local n = use(now)
-							return if n and n.progress then n.progress else ""
-						end),
-						Visible = s:Computed(function(use): boolean
-							local n = use(now)
-							return n ~= nil and n.progress ~= nil
-						end),
-						FontFace = Theme.Fonts.BodyBold,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Brass.Bright,
-						TextStrokeTransparency = 0.4,
-						TextYAlignment = Enum.TextYAlignment.Top,
 					}),
 				},
 			}),

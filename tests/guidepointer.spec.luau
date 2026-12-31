@@ -2,6 +2,7 @@
 -- The guide pointer's maths (W28, Logic/GuidePointer): the arrow's angle against the camera, the screen-edge arrow,
 -- the ground chevrons and the reach test.
 local GuidePointer = require("../src/shared/Logic/GuidePointer")
+local PhoneHud = require("../src/shared/Logic/PhoneHud")
 local T = require("./Test")
 
 T.describe("GuidePointer: bearing", function()
@@ -31,6 +32,62 @@ T.describe("GuidePointer: bearing", function()
 			T.expect(-math.sin(yaw)).toBeNear(d[1], 1e-6)
 			T.expect(-math.cos(yaw)).toBeNear(d[2], 1e-6)
 		end
+	end)
+end)
+
+T.describe("GuidePointer: clear of the HUD", function()
+	local block = { left = 800, top = 400, right = 1000, bottom = 600 }
+
+	T.it("stays at the edge where nothing stands", function()
+		local x, y = GuidePointer.clear(50, 300, 500, 300, 32, { block })
+		T.expect(x).toBe(50)
+		T.expect(y).toBe(300)
+	end)
+
+	T.it("steps towards the centre until it is clear of every block, the direction kept", function()
+		local x, y = GuidePointer.clear(950, 525, 500, 300, 32, { block })
+		T.expect(x + 32 <= 800 + 1e-6 or y + 32 <= 400 + 1e-6).toBe(true)
+		T.expect((y - 300) / (x - 500)).toBeNear(0.5, 1e-6)
+		-- a second block on the way in: clear of both
+		local other = { left = 700, top = 340, right = 800, bottom = 500 }
+		x, y = GuidePointer.clear(950, 525, 500, 300, 32, { block, other })
+		for _, r in { block, other } do
+			local across = x + 32 <= r.left + 1e-6 or x - 32 >= r.right - 1e-6
+			local apart = across or y + 32 <= r.top + 1e-6 or y - 32 >= r.bottom - 1e-6
+			T.expect(apart).toBe(true)
+		end
+	end)
+
+	T.it("never stands on a phone's buttons, whatever way it points", function()
+		for _, device in PhoneHud.DEVICES do
+			local w, h = PhoneHud.area(device)
+			local list = {}
+			for _, place in PhoneHud.places(w, h) do
+				if place.touch or place.control then
+					local r = PhoneHud.rect(place, w, h)
+					if not (r.left < w / 2 and r.right > w / 2 and r.top < h / 2 and r.bottom > h / 2) then
+						table.insert(list, r)
+					end
+				end
+			end
+			for deg = 0, 355, 5 do
+				local a = math.rad(deg)
+				local e = GuidePointer.edge(w / 2 + math.cos(a) * 9000, h / 2 + math.sin(a) * 9000, 20, w, h, 56)
+				local x, y = GuidePointer.clear(e.x, e.y, w / 2, h / 2, 38, list)
+				for _, r in list do
+					local apart = x + 32 <= r.left or x - 32 >= r.right or y + 32 <= r.top or y - 32 >= r.bottom
+					T.expect({ w, h, deg, apart }).toEqual({ w, h, deg, true })
+				end
+			end
+		end
+	end)
+
+	T.it("takes the nearest other way where the way in has no room, and stays at the edge without any", function()
+		local wall = { left = 560, top = 200, right = 1000, bottom = 400 }
+		local x, y = GuidePointer.clear(950, 300, 500, 300, 32, { wall })
+		T.expect(x + 32 <= 560 or y + 32 <= 200 or y - 32 >= 400).toBe(true)
+		local full = { left = 0, top = 0, right = 1000, bottom = 600 }
+		T.expect((GuidePointer.clear(950, 300, 500, 300, 32, { full }))).toBe(950)
 	end)
 end)
 

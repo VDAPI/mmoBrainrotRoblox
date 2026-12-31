@@ -102,6 +102,8 @@ describe("QuestGoal.now", function()
 		-- one step: the goal's sentence stays, and so does "Return to"
 		local one = QuestRows.build({ objectives[1] }, { 3 }, "elder", label)
 		expect(QuestGoal.step(QuestGoal.now(one, "Hunt the wolves", ""), one).text).toBe("Hunt the wolves")
+		-- Studio check 2026-12-31: a running ambush is said in a quest of one step too (the foes left, the wagon)
+		expect(QuestGoal.step(QuestGoal.now(one, "Hunt the wolves", ""), one, true).fromGoal).toBe(false)
 		local done = QuestRows.build(objectives, { 8, 1 }, "elder", label)
 		expect(QuestGoal.step(QuestGoal.now(done, "Hunt the wolves", "Return to: Elder"), done).text).toBe(
 			"Return to: Elder"

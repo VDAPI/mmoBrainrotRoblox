@@ -19173,3 +19173,6 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 - Powiadomienia: `Logic/NoticeQueue` (klasa `note`, `group`), `Logic/TopBand` (`NOTE`, kolumna w `slots`), `UI/Notify`, `Components/Toast`, `AchievementController`, `Hud/AchievementToast`; testy `noticequeue`, `topband`.
 - Okna: Trade, Friends, Alchemy, Cauldron, `SkillsWindow/*`, `WorldMap/{init,Panels,Atlas}`, `Components/Section`, `UI/SkillInfo`, `Logic/GearLayout`, `WindowManager` (`centred`).
 - HUD telefonu: `Hud/TargetFrame`, `Logic/TargetHud`, `Logic/PhoneHud`, `Hud/QuestTracker`, `Hud/PanelHeader`. Obejrzane w `tools/uiview`, bez Studio.
+
+## 2026-12-31 Poprawki po Studio: licznik zasadzki, strzałka, dymek
+- `QuestText.goalLine` (`ambushOf`), `QuestGoal.step`, `GuidePointer.clear`, `GuidePointerController` (`hudBlocks`, `ScreenInsets.None`), `BarkController.bubbleFoot`, `QuestMarkIcon.NAME`, `Hud/QuestTracker`. Testy `guidepointer`, `questterms`. Podgląd `tools/uiview`, bez Studio.

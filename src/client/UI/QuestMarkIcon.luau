@@ -110,6 +110,8 @@ local function draw(icon: Frame, look: NpcMarkState.Look)
 	end
 end
 
+QuestMarkIcon.NAME = NAME -- the mark's billboard in the model (BarkController's bubble stands over it)
+
 -- Shows the NPC's mark (`entry`, nil = none) over `head` in `model`; hides the plate's service glyph while one shows.
 function QuestMarkIcon.apply(model: Model, head: BasePart, plate: Instance?, entry: any)
 	local look = NpcMarkState.look(entry)

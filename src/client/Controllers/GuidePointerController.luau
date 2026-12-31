@@ -22,11 +22,13 @@ local Workspace = game:GetService("Workspace")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local GuidePointer = require(ReplicatedStorage.Shared.Logic.GuidePointer)
+local HudSlots = require(script.Parent.Parent.UI.HudSlots)
 local HuntSpot = require(ReplicatedStorage.Shared.Logic.HuntSpot)
 local MapRoute = require(ReplicatedStorage.Shared.Logic.MapRoute)
 local MapSketch = require(script.Parent.Parent.UI.MapSketch)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
+local PhoneHud = require(ReplicatedStorage.Shared.Logic.PhoneHud)
 local PhoneLayout = require(script.Parent.Parent.UI.PhoneLayout)
 local QuestTrack = require(script.Parent.Parent.UI.QuestTrack)
 local QuestZone = require(ReplicatedStorage.Shared.Logic.QuestZone)
@@ -59,7 +61,7 @@ local GOLD = Color3.fromHex("#FFB35C") -- the trail's warm lamp light (NavContro
 local GLOW = Color3.fromHex("#FFE2B0")
 local QUEST_GOLD = Theme.Mark.Story -- R01 znaczniki: the one quest gold (the diamond and its edge arrow)
 local MARKER_HEIGHT = 7 -- studs over the target's ground
-local EDGE = 64 -- px of the screen-edge arrow
+local EDGE, EDGE_PHONE = 64, 48 -- px of the screen-edge arrow (a phone has little room between its buttons)
 local EDGE_MARGIN = 56 -- px from the screen's edge
 
 local player = Players.LocalPlayer
@@ -167,7 +169,9 @@ local function ensureScreen(): Frame?
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "VaelthornGuide"
 	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true -- viewport pixels = layer pixels (Camera:WorldToViewportPoint)
+	-- viewport pixels = layer pixels (Camera:WorldToViewportPoint), also on a phone with a notch (IgnoreGuiInset alone
+	-- starts the layer beside it)
+	gui.ScreenInsets = Enum.ScreenInsets.None
 	gui.DisplayOrder = 4
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	local frame = Instance.new("Frame")
@@ -226,9 +230,77 @@ end
 
 -- The arrow at the screen's edge for a world point (hidden while the point is on screen).
 -- The HUD's right column (minimap, guide bar, tracker) on PC and a tablet: the arrow stays left of it.
-local COLUMN = 300 -- virtual px
+local COLUMN = 318 -- virtual px
 local function rightMargin(): number
 	return if Fusion.peek(PhoneLayout.Compact) then EDGE_MARGIN else COLUMN * Fusion.peek(Scale.Value) + EDGE / 2
+end
+
+-- Studio check 2026-12-31: the HUD's elements as they stand now (also where the player moved them), in the pixels of the
+-- arrow's layer: the arrow never stands on one (GuidePointer.clear). Measured a few times a second.
+local BLOCKS_EVERY = 0.25
+local EDGE_GAP = 6
+-- places of a phone that are lines or room for others, not something the arrow would hide
+local PHONE_LOOSE = { stack = true, effects = true, targetEffects = true, castBar = true, lureUse = true }
+local blocks: { GuidePointer.Block } = {}
+local blocksAt = -math.huge
+
+local function hudBlocks(now: number, gui: Instance, view: Vector2): { GuidePointer.Block }
+	if now - blocksAt < BLOCKS_EVERY then
+		return blocks
+	end
+	blocksAt = now
+	blocks = {}
+	local base = (gui :: ScreenGui).AbsolutePosition
+	local cx, cy = view.X / 2, view.Y / 2
+	local function add(left: number, top: number, w: number, h: number)
+		local right, bottom = left + w, top + h
+		if w <= 0 or h <= 0 or (left < cx and right > cx and top < cy and bottom > cy) then
+			return
+		end
+		table.insert(blocks, { left = left, top = top, right = right, bottom = bottom })
+	end
+	local function addItem(item: Instance)
+		if item:IsA("GuiObject") and item.Visible and item:IsDescendantOf(game) then
+			local at, size = item.AbsolutePosition - base, item.AbsoluteSize
+			add(at.X, at.Y, size.X, size.Y)
+		end
+	end
+	for id, item in Fusion.peek(HudSlots.Bound) do
+		if id ~= "chat" then
+			addItem(item)
+		elseif item.Visible then
+			-- the chat's room is mostly empty while it is folded: its line or its open panel
+			for _, part in item:GetChildren() do
+				if part.Name ~= "Float" then
+					addItem(part)
+				end
+			end
+		end
+	end
+	-- the places that are no element of the layout editor: the phone's buttons, the action bar
+	local layer = HudSlots.layer()
+	if not layer then
+		return blocks
+	end
+	local k = Fusion.peek(Scale.Value)
+	local origin = layer.AbsolutePosition - base
+	local function addPlace(r: { left: number, top: number, right: number, bottom: number })
+		add(origin.X + r.left * k, origin.Y + r.top * k, (r.right - r.left) * k, (r.bottom - r.top) * k)
+	end
+	if Fusion.peek(PhoneLayout.Compact) then
+		local size = Fusion.peek(Scale.HudSize)
+		for name, place in Fusion.peek(PhoneLayout.Places) do
+			if not PHONE_LOOSE[name] then
+				addPlace(PhoneHud.rect(place, size.X, size.Y))
+			end
+		end
+	else
+		addPlace(Fusion.peek(HudSlots.Zones).actionBar)
+		for _, r in Fusion.peek(HudSlots.Corner) do
+			addPlace(r)
+		end
+	end
+	return blocks
 end
 
 local function edgeArrow(camera: Camera, at: Vector3, color: Color3?)
@@ -245,7 +317,11 @@ local function edgeArrow(camera: Camera, at: Vector3, color: Color3?)
 	local spot = GuidePointer.edge(projected.X, projected.Y, projected.Z, view.X, view.Y, EDGE_MARGIN, rightMargin())
 	edge.Visible = not spot.onScreen
 	if not spot.onScreen then
-		edge.Position = UDim2.fromOffset(spot.x, spot.y)
+		local list = hudBlocks(os.clock(), edge.Parent :: Instance, view)
+		local side = if Fusion.peek(PhoneLayout.Compact) then EDGE_PHONE else EDGE
+		edge.Size = UDim2.fromOffset(side, side)
+		local x, y = GuidePointer.clear(spot.x, spot.y, view.X / 2, view.Y / 2, side / 2 + EDGE_GAP, list)
+		edge.Position = UDim2.fromOffset(x, y)
 		edge.Rotation = spot.rotation
 	end
 end

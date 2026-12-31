@@ -47,6 +47,16 @@ local function objectiveNpc(npc: string?): string?
 	return QuestLogic.npcFor(npc, State.Get({ "character", "class" }))
 end
 
+-- Q-zasadzki: the ambush that runs now on the way of an escort objective ({ wave, waves, hp, wagon, left }), or nil.
+local function ambushOf(use: any, objective: Objective?): any
+	if not objective or not objective.ambush then
+		return nil
+	end
+	local companion = use(State.Value({ "companion" }))
+	local ambush = if type(companion) == "table" and companion.npc == objective.npc then companion.ambush else nil
+	return if type(ambush) == "table" then ambush else nil
+end
+
 -- Localized label of an objective with its progress, e.g. "Defeat: Grey Wolf 3/8".
 -- `turnIn` names the NPC of a deliver objective without its own `npc` (S27).
 function QuestText.objective(use: any, objective: Objective, have: number, turnIn: string?): string
@@ -164,9 +174,8 @@ function QuestText.objective(use: any, objective: Objective, have: number, turnI
 		-- S101b: walk with the leading companion
 		local npc = Npcs.get(objective.npc or "")
 		-- Q-zasadzki: an ambush running on the way ("Protect the wagon · wave 1/2 · wagon 80%")
-		local companion = if objective.ambush then use(State.Value({ "companion" })) else nil
-		local ambush = if type(companion) == "table" and companion.npc == objective.npc then companion.ambush else nil
-		if type(ambush) == "table" then
+		local ambush = ambushOf(use, objective)
+		if ambush then
 			local left = tonumber(ambush.left) or 0
 			local key = if ambush.wagon then "quest.obj.ambushWagon" else "quest.obj.ambushNpc"
 			-- 2026-12-31 (owner: "somewhere how many monsters are left"); none between two waves
@@ -739,7 +748,13 @@ function QuestText.goalLine(use: any, quest: any, progress: { number }?, quests:
 	local goal = if Locale.has(key, lang) then Text.get(use, key) else nil
 	local focus = if quests ~= nil then Dialogue.focusOf(quest, quests) else nil
 	local line = QuestGoal.now(list, goal, QuestText.returnTo(use, list), focus)
-	return if whole then line else QuestGoal.step(line, list)
+	if whole then
+		return line
+	end
+	-- Studio check 2026-12-31: a quest of one step keeps its goal sentence, so "Old Trail" never showed the foes left, the
+	-- wave and the wagon: while its ambush runs, the line is the step's own
+	local fight = line.index ~= nil and ambushOf(use, quest.objectives[line.index]) ~= nil
+	return QuestGoal.step(line, list, fight)
 end
 
 -- The "Now" line as one string ("Hunt the grey wolves on the fields 3/8").

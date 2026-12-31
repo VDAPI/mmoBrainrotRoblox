@@ -79,9 +79,10 @@ end
 
 -- 2026-12-27: the "Now" line of a quest with several steps names the step the player is at. Its goal sentence names the
 -- whole quest, so it still said "Hunt the rabbits" with the count of a later step. One step: the sentence stays.
-function QuestGoal.step(line: Line, list: QuestRows.List): Line
+-- `live`: the step tells something that changes now (a running ambush), so it is said for one step too.
+function QuestGoal.step(line: Line, list: QuestRows.List, live: boolean?): Line
 	local row = if line.index then list.rows[line.index] else nil
-	if row == nil or line.ready or not line.fromGoal or #list.rows < 2 then
+	if row == nil or line.ready or not line.fromGoal or (#list.rows < 2 and not live) then
 		return line
 	end
 	local out = table.clone(line)
