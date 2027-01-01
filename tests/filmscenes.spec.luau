@@ -1,7 +1,10 @@
 --!strict
 -- The film scenes of /film <number> (Data/FilmScenes, Logic/FilmStage): everything they name exists and fits its class,
 -- the crowd is the same on both sides, never a row of clones and never walks through walls.
+local fs = require("@lune/fs")
 local T = require("./Test")
+local AdminArgs = require("../src/shared/Logic/AdminArgs")
+local AdminCommands = require("../src/shared/Data/AdminCommands")
 local Bosses = require("../src/shared/Data/Bosses")
 local CharacterLook = require("../src/shared/Logic/CharacterLook")
 local Classes = require("../src/shared/Data/Classes")
@@ -361,5 +364,23 @@ T.describe("FilmScenes mounts", function()
 				T.expect(MountsLogic.skinFits(pair[2], pair[1], { [pair[2]] = true })).toBe(true)
 			end
 		end
+	end)
+
+	-- Trial 5 (2027-01-01): a fourth argument the command did not know made the server refuse every "go": no damage
+	-- numbers, no pack that attacks.
+	T.it("sends only steps the /film command takes", function()
+		local command = AdminCommands.get("film")
+		local source = fs.readFile("src/client/Controllers/FilmController.luau")
+		local sent = 0
+		for list in string.gmatch(source, 'Net%.Invoke%("AdminRun", "film", (%b{})%)') do
+			sent += 1
+			local args = {}
+			for _ in string.gmatch(string.sub(list, 2, -2) .. ",", "[^,]+,") do
+				table.insert(args, "x")
+			end
+			local ok, _, err = AdminArgs.validate((command :: any).args, args)
+			T.expect(if ok then "" else `{list}: {err}`).toBe("")
+		end
+		T.expect(sent >= 5).toBe(true)
 	end)
 end)
