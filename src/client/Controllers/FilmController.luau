@@ -22,6 +22,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
+local Lighting = game:GetService("Lighting")
 local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -747,10 +748,39 @@ local function showSelf()
 	end
 end
 
+-- The picture's own light: Scene.exposure and Take.haze, put back by unlight.
+local lightBefore: { exposure: number, air: Atmosphere?, density: number }? = nil
+
+local function unlight()
+	local before = lightBefore
+	lightBefore = nil
+	if before then
+		Lighting.ExposureCompensation = before.exposure
+		if before.air then
+			before.air.Density = before.density
+		end
+	end
+end
+
+local function light(scene: FilmScenes.Scene, take: FilmScenes.Take)
+	unlight()
+	if not scene.exposure and not take.haze then
+		return
+	end
+	local air = Lighting:FindFirstChildOfClass("Atmosphere")
+	local before = { exposure = Lighting.ExposureCompensation, air = air, density = if air then air.Density else 0 }
+	lightBefore = before
+	Lighting.ExposureCompensation = before.exposure + (scene.exposure or 0)
+	if air then
+		air.Density = before.density * (take.haze or 1)
+	end
+end
+
 local function dropStage()
 	HudCover.Film:set(false)
 	CombatFxController.Quiet(false)
 	CombatFxController.StandIn(nil)
+	unlight()
 	showSelf()
 	if stage then
 		stage:Destroy()
@@ -777,7 +807,7 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 	local from = take.from or 0
 	local owner = ownFeet()
 	bossGone = if take.win then boss else nil
-	set:Place(from, owner, boss, take.win)
+	set:Place(from, owner, boss, take.win, take.calm)
 	local shot = take.camera
 	local orbit = shot.orbit
 	local bossFocus = shot.focus == "boss" and boss ~= nil
@@ -864,7 +894,8 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 	if not pause(run, FilmScenes.SETTLE) then
 		return
 	end
-	if not take.win then
+	light(scene, take)
+	if not take.win and not take.calm then
 		Net.Invoke("AdminRun", "film", { "go", scene.id, tostring(from) })
 	end
 	if run.stop then
@@ -881,6 +912,10 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 		local ok, err = pcall(function()
 			set:Step(dt)
 			elapsed += dt
+			local before = lightBefore
+			if before and before.air and take.haze then
+				before.air.Density = before.density * take.haze -- (the weather writes it too)
+			end
 			local at = frameAt(elapsed, dt)
 			local cam = Workspace.CurrentCamera
 			if at and cam and CameraController.Holder() == LEASE then

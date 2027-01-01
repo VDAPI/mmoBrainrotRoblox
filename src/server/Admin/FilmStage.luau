@@ -519,6 +519,23 @@ local function land(player: Player, session: Session, figure: FilmScenes.Figure,
 	end
 end
 
+-- Pack 1 goes for the spot `at` (map-local): the character stands there, unseen and immortal.
+local function rush(player: Player, session: Session, scene: FilmScenes.Scene, at: { number })
+	local mapId = scene.map
+	local map = if mapId then Maps.get(mapId) else nil
+	local character = player.Character
+	local pack: { any }? = session.packs[1]
+	if not mapId or not map or not character or not pack then
+		return
+	end
+	character:PivotTo((Context.services.WorldService.SafeSpot(mapId, at[1], at[2])))
+	for _, monster in pack do
+		if monster:IsAlive() then
+			monster:AddThreat(player, 1)
+		end
+	end
+end
+
 -- The picture opened at second `from` of the action.
 function FilmStage.Go(player: Player, key: string?, fromText: string?): (boolean, string?)
 	local scene = if key then FilmScenes.get(key) else nil
@@ -543,6 +560,15 @@ function FilmStage.Go(player: Player, key: string?, fromText: string?): (boolean
 				end)
 			end
 		end
+	end
+	-- the pack rushes at the first hero: the owner's hidden character is put where that hero stands
+	local charge, first = scene.charge, scene.heroes[1]
+	if charge and first and #first.path > 0 then
+		task.delay(math.max(0, charge - from), function()
+			if live() then
+				rush(player, session, scene, first.path[1])
+			end
+		end)
 	end
 	local packs: { FilmScenes.Pack } = scene.packs or {}
 	if scene.hud and #packs > 0 then

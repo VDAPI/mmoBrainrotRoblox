@@ -891,6 +891,8 @@ local function mouth(out: { Prop }, t: Tunnel, s: number, inward: number)
 	end
 end
 
+local SIGN_OUT = 16 -- studs along the path: off the road it leaves
+
 -- The signpost where the path leaves the road: a post, two arm boards toward the mouth, a lantern on top.
 local function signpost(out: { Prop }, t: Tunnel)
 	local i = t.shape.sign
@@ -899,7 +901,9 @@ local function signpost(out: { Prop }, t: Tunnel)
 	local len = math.max(1e-6, math.sqrt(dx * dx + dz * dz))
 	dx, dz = dx / len, dz / len
 	-- beside the path's start, off its left edge
-	local x, z = p[1] + dz * (TunnelWay.PATH_W / 2 + 3), p[2] - dx * (TunnelWay.PATH_W / 2 + 3)
+	-- (2027-01-01: the path starts in the middle of a road; the post stood there and riders ran through it)
+	local side = TunnelWay.PATH_W / 2 + 3
+	local x, z = p[1] + dx * SIGN_OUT + dz * side, p[2] + dz * SIGN_OUT - dx * side
 	prop(out, "signPost", x, 4, z, dx, dz, 0.8, 8, 0.8, { color = WOOD_DARK, ground = true })
 	prop(
 		out,

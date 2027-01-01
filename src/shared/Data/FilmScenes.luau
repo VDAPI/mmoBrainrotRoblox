@@ -103,6 +103,8 @@ export type Take = {
 	from: number?, -- the action's second this take starts at (default 0)
 	fov: Pair?,
 	ease: FilmPath.Ease?,
+	calm: boolean?, -- a boss's portrait: the heroes strike nothing, no blast lies over its face
+	haze: number?, -- share of the place's haze left (a view from high up)
 	win: boolean?, -- a boss scene's last take: the boss gone, the heroes abreast at WIN, cheering, nothing cast
 	camera: Camera,
 }
@@ -116,6 +118,8 @@ export type Scene = {
 	face: Point?,
 	hour: number?,
 	clear: { Point }?, -- posts and the like in the camera's way, out of the picture on the owner's client
+	charge: number?, -- the action's second pack 1 rushes at the first hero (until then it stands)
+	exposure: number?, -- the picture lighter (+) or darker (-), in stops: a dark forest, faces over snow
 	key: boolean?, -- a dark land: a soft light goes with the heroes
 	hud: boolean?, -- the owner plays, the interface stays, no camera; ends with /film stop
 	zoom: number?, -- a hud scene: studs the owner's camera opens at (the owner zooms on)
@@ -145,7 +149,7 @@ FilmScenes.LOAD = 25 -- seconds at most to load the figures' pictures and meshes
 FilmScenes.BOSS_WAIT = 25 -- seconds at most until the boss stands
 FilmScenes.BOSS_SETTLE = 5 -- seconds after it rose (its own arrival scene) before the first take
 FilmScenes.HUD_COUNT = 3 -- seconds of black before a hud scene opens
-FilmScenes.MAX_CROWD = 34 -- figures besides the heroes (smooth picture)
+FilmScenes.MAX_CROWD = 40 -- figures besides the heroes (smooth picture)
 FilmScenes.CAST_GAP = { 1.7, 3.1 } :: Pair -- seconds between two casts of a crowd figure
 FilmScenes.TURN = 3 -- studs of path a walker's turn is spread over
 FilmScenes.PAUSE = 1.4 -- seconds a stroller stands at the end of its lane
@@ -443,6 +447,12 @@ local function with(kit: Kit, over: { [string]: any }): Kit
 	return out
 end
 
+-- Without the weapon's own fire, which outshone the auras (`kit` is a copy).
+local function plain(kit: Kit): Kit
+	kit.fx = nil
+	return kit
+end
+
 -- The four heroes before a boss, close enough together for one upright picture (trial 2026-12-30: far apart they were
 -- specks): the warrior in its face, the mage and the hunter at his shoulders, the cleric behind.
 local function party(): { Figure }
@@ -544,7 +554,9 @@ local function duel(
 	reach: number,
 	pack: { monster: string, level: number, count: number },
 	casts: { { any } },
-	takes: { Take }
+	takes: { Take },
+	charge: number,
+	exposure: number?
 ): Scene
 	local spot = { at[1] + dir[1] * reach, at[2] + dir[2] * reach }
 	local list: { Cast } = {}
@@ -563,6 +575,8 @@ local function duel(
 		stand = { at[1] - dir[1] * back, at[2] - dir[2] * back },
 		face = spot,
 		hour = hour,
+		charge = charge,
+		exposure = exposure,
 		heroes = { figure(HEROES[class], { at }, { hero = true, face = spot, casts = list }) },
 		packs = {
 			{ at = spot, monster = pack.monster, level = pack.level, count = pack.count, spread = 6 },
@@ -593,7 +607,7 @@ local function rides(): { Figure }
 	do
 		table.insert(
 			out,
-			figure(with(HEROES.Warrior, { mount = mount[1], skin = mount[2] }), RIDE, {
+			figure(plain(with(HEROES.Warrior, { mount = mount[1], skin = mount[2] })), RIDE, {
 				hero = true,
 				speed = 30,
 				window = { (i - 1) * each, if i == 6 then 99 else i * each },
@@ -665,6 +679,30 @@ local MARKET_SPOTS: { Point } = {
 	{ 169, 30 },
 }
 
+-- Scene 3 (the recording of 2027-01-01: the people of the whole Market were too few for any one picture): everyone where
+-- its cameras look, on the east way to the fountain and on the south side.
+local CROWD_LANES: { Lane } = {
+	MARKET_LANES[2],
+	MARKET_LANES[4],
+	{ a = { 228, 50 }, b = { 262, 50 }, width = 5 },
+	MARKET_LANES[6],
+	{ a = { 228, 63 }, b = { 262, 63 }, width = 5 },
+	MARKET_LANES[8],
+	MARKET_LANES[2],
+	MARKET_LANES[4],
+	MARKET_LANES[1],
+}
+local CROWD_SPOTS: { Point } = {
+	{ 219, 68 },
+	{ 188, 99 },
+	{ 236, 64 },
+	{ 170, 84 },
+	{ 240, 46 },
+	{ 206, 92 },
+	{ 240, 100 },
+	{ 168, 116 },
+}
+
 -- The market's lanes and corners without its east side, where the friends of scene 16 dance.
 local DANCE: Point = { 178, 94 } -- open paving; at z 110-130 carts and a house corner stood before the lens
 local DANCE_LANES: { Lane } = { MARKET_LANES[1], MARKET_LANES[2], MARKET_LANES[3], MARKET_LANES[7] }
@@ -709,11 +747,6 @@ local AURAS = {
 	"aura_vip_hearth",
 }
 local AURA_EACH = 2.25 -- six beats at 160 BPM
--- Without the weapon's own fire, which outshone the auras.
-local function plain(kit: Kit): Kit
-	kit.fx = nil
-	return kit
-end
 local function auras(): { Figure }
 	local out = {}
 	for i, id in AURAS do
@@ -734,6 +767,7 @@ local function lairs(n: number, boss: string): Scene
 	local takes = partyTakes(5, 15)
 	local face: Take = {
 		seconds = 5,
+		calm = true,
 		fov = { 70, 60 },
 		camera = {
 			focus = "boss",
@@ -756,6 +790,7 @@ local list: { Scene } = {
 			-- its face fills the picture
 			{
 				seconds = 5,
+				calm = true,
 				fov = { 72, 58 },
 				camera = {
 					focus = "boss",
@@ -809,7 +844,7 @@ local list: { Scene } = {
 		map = "city",
 		stand = { 116, 62 }, -- nearer the middle of the city: all of it is streamed in for the last take
 		face = { 200, 60 },
-		hour = 17.6,
+		hour = 16.6, -- at 17.6 the recording was grey (2027-01-01)
 		heroes = {
 			figure(
 				with(HEROES.Cleric, { mount = "mount_royal", skin = "mountskin_griffin_gold" }),
@@ -830,11 +865,11 @@ local list: { Scene } = {
 		},
 		crowd = {
 			plan = "stroll",
-			count = 34,
-			seed = 46,
-			lanes = MARKET_LANES,
-			spots = MARKET_SPOTS,
-			idle = 0.4,
+			count = 40,
+			seed = 136,
+			lanes = CROWD_LANES,
+			spots = CROWD_SPOTS,
+			idle = 0.45,
 			mounts = 0.15,
 			pets = 0.35,
 		},
@@ -844,13 +879,13 @@ local list: { Scene } = {
 				seconds = 8,
 				fov = { 70 },
 				camera = {
-					pos = { v(262, 5.5, 57), v(246, 5, 55), v(231, 6, 53) },
-					look = { v(196, 6, 56), v(196, 8, 56), v(196, 11, 56) },
+					pos = { v(268, 6, 58), v(263, 5.6, 57.5), v(256, 6.2, 56.5) }, -- it stays behind the people
+					look = { v(196, 6, 56), v(196, 7, 56), v(196, 9, 56) },
 				},
 			},
 			-- before the rider, on the way the ride goes itself (beside it the plane trees passed the lens)
 			{
-				seconds = 7,
+				seconds = 6, -- then someone walked into the lens
 				fov = { 66 },
 				camera = {
 					follow = { side = { 4, 2 }, up = { 1.5, 2 }, ahead = { 17, 11 }, lookUp = 1, lookAhead = 0 },
@@ -870,10 +905,11 @@ local list: { Scene } = {
 			{
 				seconds = 11,
 				from = 8,
+				haze = 0.35,
 				fov = { 68, 74 },
 				camera = {
-					pos = { v(212, 46, 150), v(190, 120, 260), v(120, 215, 400), v(60, 270, 480) },
-					look = { v(194, 6, 50), v(150, 6, 0), v(70, 4, -20), v(10, 0, -30) },
+					pos = { v(212, 46, 150), v(200, 95, 230), v(165, 150, 310), v(125, 185, 360) },
+					look = { v(194, 6, 50), v(175, 6, 20), v(130, 4, 0), v(85, 0, -15) },
 				},
 			},
 		},
@@ -888,7 +924,7 @@ local list: { Scene } = {
 		hour = 16.6,
 		heroes = {
 			figure(
-				with(HEROES.Warrior, { mount = "mount_azgor" }),
+				plain(with(HEROES.Warrior, { mount = "mount_azgor" })), -- its burning sword hid the lion's face
 				RIDE,
 				{ hero = true, speed = RIDE_SPEED, start = 26 }
 			),
@@ -905,7 +941,7 @@ local list: { Scene } = {
 				},
 			},
 			{
-				seconds = 5,
+				seconds = 4, -- after it a tree stands before the lens
 				ease = "linear",
 				fov = { 68 },
 				camera = {
@@ -942,7 +978,7 @@ local list: { Scene } = {
 				fov = { 70, 66 },
 				camera = {
 					orbit = {
-						angle = { -34, 20 },
+						angle = { -20, 14 },
 						radius = { 14, 12 },
 						height = { 5, 6 },
 						lookUp = 3,
@@ -960,11 +996,12 @@ local list: { Scene } = {
 						radius = { 12, 10.5 },
 						height = { 1.5, 2.5 },
 						lookUp = 1,
-						lookAhead = 2,
+						lookAhead = 0.5,
 					},
 				},
 			},
-		}
+		},
+		0.3
 	),
 	duel(
 		6,
@@ -984,7 +1021,7 @@ local list: { Scene } = {
 				fov = { 70, 66 },
 				camera = {
 					orbit = {
-						angle = { 24, -14 },
+						angle = { 16, -12 },
 						radius = { 14, 12 },
 						height = { 3, 3.5 },
 						lookUp = 6,
@@ -1002,11 +1039,13 @@ local list: { Scene } = {
 						radius = { 11, 9.5 },
 						height = { 1.5, 2.5 },
 						lookUp = 1,
-						lookAhead = 1.5,
+						lookAhead = 0.5,
 					},
 				},
 			},
-		}
+		},
+		2.6,
+		-0.3
 	),
 	duel(
 		7,
@@ -1026,7 +1065,7 @@ local list: { Scene } = {
 				fov = { 70, 66 },
 				camera = {
 					orbit = {
-						angle = { 30, 6 },
+						angle = { 18, 0 },
 						radius = { 14, 12 },
 						height = { 3.5, 4 },
 						lookUp = 4,
@@ -1044,11 +1083,12 @@ local list: { Scene } = {
 						radius = { 11, 9.5 },
 						height = { 1.5, 2.5 },
 						lookUp = 1,
-						lookAhead = 1.5,
+						lookAhead = 0.5,
 					},
 				},
 			},
-		}
+		},
+		2.4
 	),
 	duel(
 		8,
@@ -1068,7 +1108,7 @@ local list: { Scene } = {
 				fov = { 70, 66 },
 				camera = {
 					orbit = {
-						angle = { 30, -18 },
+						angle = { 18, -14 },
 						radius = { 14, 12 },
 						height = { 5, 5.5 },
 						lookUp = 4,
@@ -1086,11 +1126,13 @@ local list: { Scene } = {
 						radius = { 12, 10.5 },
 						height = { 1.5, 2.5 },
 						lookUp = 1,
-						lookAhead = 2,
+						lookAhead = 0.5,
 					},
 				},
 			},
-		}
+		},
+		0.5,
+		0.9
 	),
 	-- 9: several parties hunting side by side before the Crystal Heart.
 	{
@@ -1100,6 +1142,8 @@ local list: { Scene } = {
 		stand = { 306, 468 },
 		face = { 306, 508 },
 		hour = 17.2,
+		charge = 0.2,
+		exposure = -0.35,
 		heroes = {
 			figure(HEROES.Warrior, { { 306, 486 } }, {
 				hero = true,
@@ -1123,7 +1167,13 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 72 },
 				camera = {
-					orbit = { angle = { -30, 30 }, radius = { 22, 19 }, height = { 6, 5 }, lookUp = 5, lookAhead = 14 },
+					orbit = {
+						angle = { -20, 20 },
+						radius = { 18, 16 },
+						height = { 6, 5 },
+						lookUp = 4.5,
+						lookAhead = 12,
+					},
 				},
 			},
 			{
@@ -1159,8 +1209,8 @@ local list: { Scene } = {
 				seconds = 7,
 				fov = { 70, 60 },
 				camera = {
-					pos = { v(-626, 2.6, 75), v(-632, 2.6, 68) },
-					look = { v(-644, 4.5, 56), v(-643.5, 3, 56.5) },
+					pos = { v(-633, 2.4, 70), v(-637, 2.4, 65.5) }, -- near: from 26 studs both were specks (recording 2027-01-01)
+					look = { v(-644, 4.2, 56), v(-643.6, 3.2, 56.8) },
 				},
 			},
 			-- from behind, the springs' fires past the light

@@ -614,8 +614,12 @@ local function flashEntry(model: Model): Flash
 end
 
 -- walka-B: `alpha` the fill's strength (0..1; nil = 0.65), `seconds` its fade (nil = 0.15): the hit recipe's row.
+-- A film scene is on (CombatFxController.StandIn): a flash is a hint, never a body gone white (recording 2027-01-01).
+local filming = false
+local FILM_FLASH = 0.16
+
 local function flash(model: Model, color: Color3?, alpha: number?, seconds: number?)
-	local strength = math.clamp(alpha or 0.65, 0, 1)
+	local strength = math.clamp(alpha or 0.65, 0, if filming then FILM_FLASH else 1)
 	if strength <= 0.01 then
 		return
 	end
@@ -2431,9 +2435,11 @@ type StandIn = (attacker: Model?) -> (Model?, number)
 local standIn: StandIn? = nil
 function CombatFxController.StandIn(fn: StandIn?)
 	standIn = fn
+	filming = fn ~= nil
 end
 
 local STAND_IN_ID = "film"
+local FILM_LEAST = 100
 
 local function onDamage(event: { [string]: any })
 	local model = findModel(event.e)
@@ -2454,6 +2460,8 @@ local function onDamage(event: { [string]: any })
 		end
 		event = { k = "dmg", e = STAND_IN_ID, s = event.s, a = amount, c = event.c, d = false }
 		model, isMe, me = hero, false, STAND_IN_ID -- the red numbers of a blow taken
+	elseif filming and (tonumber(event.a) or 0) < FILM_LEAST then
+		return -- the hidden owner's own stings (thorns, a pet): a lone "7" over the boss
 	end
 	local result = DamageText.format(event, me, nil, partyAllies())
 	local amount = result.amount
@@ -2631,7 +2639,7 @@ local function onDamage(event: { [string]: any })
 	local skillColor = if skill and VfxController then VfxController.SkillColor(skill.id) else nil
 	local mineStyle = result.style == "mine" or result.style == "mineCrit"
 	showNumber(model, event.e, result, skill ~= nil, if mineStyle and not event.dot then skillColor else nil)
-	if skill and amount > 0 and not isMe then
+	if skill and amount > 0 and not isMe and not filming then -- (a film has no words in one language)
 		local key = `{event.s or event.by or "?"}:{skill.id}`
 		local now = os.clock()
 		if now - (namedAt[key] or 0) > NAME_EVERY then

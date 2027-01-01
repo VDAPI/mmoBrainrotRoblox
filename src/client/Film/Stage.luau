@@ -76,6 +76,7 @@ export type Stage = typeof(setmetatable(
 		params: RaycastParams,
 		ownerFeet: number,
 		bossRadius: number,
+		calm: boolean, -- a boss's portrait: no casts
 		win: boolean, -- a `win` take, from the action's second `began`
 		began: number,
 		bossWay: Vector3, -- from the boss to the owner's character as the take began
@@ -158,6 +159,7 @@ function Stage.new(scene: FilmScenes.Scene, deps: Deps): Stage
 		params = params,
 		ownerFeet = 0,
 		bossRadius = 3,
+		calm = false,
 		win = false,
 		began = 0,
 		bossWay = Vector3.zAxis,
@@ -303,8 +305,9 @@ end
 
 -- Before a take: the action goes to second `time`; a boss scene puts everyone round the boss as it stands now.
 -- `owner` = the feet of the owner's character (hidden there).
-function Stage.Place(self: Stage, time: number, owner: Vector3, boss: Model?, win: boolean?)
+function Stage.Place(self: Stage, time: number, owner: Vector3, boss: Model?, win: boolean?, calm: boolean?)
 	self.win = win == true
+	self.calm = calm == true
 	self.began = time
 	self.time = time
 	self.boss = boss
@@ -480,7 +483,7 @@ function Stage.Step(self: Stage, dt: number, time: number?)
 			if figure.hero and at > before and at <= now then
 				self.deps.AnimationController.Emote(one.model, "cheer")
 			end
-		elseif not time then
+		elseif not time and not self.calm then
 			for _, c in StageLogic.due(figure, before, now) do
 				cast(self, one, c)
 			end
