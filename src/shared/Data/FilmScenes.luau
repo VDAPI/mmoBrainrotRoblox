@@ -766,7 +766,7 @@ local function auras(): { Figure }
 end
 
 -- 18-20: the four heroes at each of the other three region bosses: its face (`lookUp`: how high it carries its head), the party before it, their faces.
-local function lairs(n: number, boss: string, lookUp: number): Scene
+local function lairs(n: number, boss: string, lookUp: number, winLight: number?): Scene
 	local takes = partyTakes(5, 15)
 	local face: Take = {
 		seconds = 5,
@@ -778,6 +778,7 @@ local function lairs(n: number, boss: string, lookUp: number): Scene
 		},
 	}
 	table.insert(takes, 1, face)
+	takes[#takes].exposure = winLight
 
 	return { n = n, id = boss, boss = boss, heroes = party(), takes = takes }
 end
@@ -1129,6 +1130,7 @@ local list: { Scene } = {
 			{
 				seconds = 3.4,
 				still = true,
+				exposure = 0.35, -- near by his own light is enough: at the scene's his face burnt out
 				ease = "linear",
 				fov = { 60 },
 				camera = {
@@ -1192,7 +1194,14 @@ local list: { Scene } = {
 				from = 1,
 				fov = { 64, 70 },
 				camera = {
-					orbit = { angle = { 180, 165 }, radius = { 17, 26 }, height = { 7, 12 }, lookUp = 1, lookAhead = 5 },
+					-- over the wolves' backs
+					orbit = {
+						angle = { 180, 165 },
+						radius = { 15, 24 },
+						height = { 11, 15 },
+						lookUp = 1,
+						lookAhead = 3,
+					},
 				},
 			},
 		},
@@ -1416,7 +1425,7 @@ local list: { Scene } = {
 	},
 	lairs(18, "grimrok", 4),
 	lairs(19, "morvane", 4.3),
-	lairs(20, "azgor", 3),
+	lairs(20, "azgor", 3, 0.5),
 }
 
 FilmScenes.list = list

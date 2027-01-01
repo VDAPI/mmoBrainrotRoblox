@@ -177,6 +177,7 @@ local function spawnPack(session: Session, n: number)
 		local monster = services.MonsterService.SpawnAt(pack.monster, "normal", pack.level, at)
 		if monster then
 			monster.model:SetAttribute(FilmScenes.TAG_PACK, n)
+			monster.hold = scene.hud ~= true -- it waits where it stands (a scorpion strolled before the lens: trial 5)
 			table.insert(list, monster)
 		end
 	end
