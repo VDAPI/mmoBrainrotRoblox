@@ -530,9 +530,9 @@ function QuestText.target(
 				end
 				for _, map in Maps.byId do
 					if boss and map.dungeonRegion == boss.region and map.dungeonEntrance then
-						-- (bug 213: up to the gate itself, inside its prompt's range; the entrance is the place players land)
+						-- (bug 213: the gate itself: a walk ends up to 6 studs short and the prompt, high on the door, needs 10)
 						local gate = Portals.get(arena)
-						local x = if gate and gate.map == map.id then gate.x - 8 else map.dungeonEntrance.x
+						local x = if gate and gate.map == map.id then gate.x - 2 else map.dungeonEntrance.x
 						return { map = map.id, x = x, z = map.dungeonEntrance.z }
 					end
 				end
