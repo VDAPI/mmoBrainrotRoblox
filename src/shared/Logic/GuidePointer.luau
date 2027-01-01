@@ -124,10 +124,11 @@ end
 
 -- Studio check 2026-12-31 (the arrow stood on the phone's skill buttons and on the tracker): the place of an edge arrow
 -- (a square of `half` round (x, y)) clear of every `blocks` rectangle: pulled towards the screen's centre (cx, cy);
--- where that brings it closer than MIN_PULL of the way (the phone's arc of buttons), the nearest other way out from the
--- centre that has room. The arrow keeps its rotation. No room at all: it stays at the edge.
+-- where that brings it closer than MIN_PULL of the way (the phone's arc of buttons) or onto the player's own figure
+-- (BODY of half the screen's height round the centre), the nearest other way out from the centre that has room. The arrow keeps its rotation. No room at all: it stays at the edge.
 GuidePointer.MIN_PULL = 0.5
-local TURN, TURNS = 6, 15 -- degrees of a step to either side, steps
+GuidePointer.BODY = 0.6
+local TURN, TURNS = 6, 30 -- degrees of a step to either side, steps
 
 function GuidePointer.clear(
 	x: number,
@@ -148,7 +149,8 @@ function GuidePointer.clear(
 			vx, vy = vx * fit, vy * fit
 		end
 		local at = clearTo(cx, cy, vx, vy, half, blocks)
-		if at >= GuidePointer.MIN_PULL then
+		local off = math.sqrt(vx * vx + vy * vy) * at
+		if at >= GuidePointer.MIN_PULL and off >= GuidePointer.BODY * cy then
 			return cx + vx * at, cy + vy * at
 		end
 	end

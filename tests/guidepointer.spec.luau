@@ -58,7 +58,7 @@ T.describe("GuidePointer: clear of the HUD", function()
 		end
 	end)
 
-	T.it("never stands on a phone's buttons, whatever way it points", function()
+	T.it("never stands on a phone's buttons nor on the player's figure, whatever way it points", function()
 		for _, device in PhoneHud.DEVICES do
 			local w, h = PhoneHud.area(device)
 			local list = {}
@@ -74,6 +74,8 @@ T.describe("GuidePointer: clear of the HUD", function()
 				local a = math.rad(deg)
 				local e = GuidePointer.edge(w / 2 + math.cos(a) * 9000, h / 2 + math.sin(a) * 9000, 20, w, h, 56)
 				local x, y = GuidePointer.clear(e.x, e.y, w / 2, h / 2, 38, list)
+				local off = math.sqrt((x - w / 2) ^ 2 + (y - h / 2) ^ 2)
+				T.expect({ w, h, deg, off >= 0.3 * h - 1e-6 }).toEqual({ w, h, deg, true })
 				for _, r in list do
 					local apart = x + 32 <= r.left or x - 32 >= r.right or y + 32 <= r.top or y - 32 >= r.bottom
 					T.expect({ w, h, deg, apart }).toEqual({ w, h, deg, true })

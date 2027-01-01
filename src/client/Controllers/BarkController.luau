@@ -46,6 +46,7 @@ type Held = { questId: string, event: string, at: number }
 
 local B = Config.Barks
 local MAX_QUEUE = 2
+local FIGURE_WAIT = 3 -- seconds a companion's line waits for its figure (the state comes before the model)
 local TOWN = "city"
 
 local scope = Fusion.scoped(Fusion)
@@ -129,7 +130,10 @@ local function npcModel(npcId: string): Model?
 	end
 	for _, model in folder:GetChildren() do
 		if model:IsA("Model") and model:GetAttribute("NpcId") == npcId then
-			return model
+			-- Studio check 2026-12-31: one hidden for this player says nothing (Mira's first line hung over her invisible
+			-- figure at home while she already walked with them; NpcController.applyVisibility puts its plate out)
+			local plate = model:FindFirstChild("VaelthornPlate")
+			return if plate and plate:IsA("BillboardGui") and not plate.Enabled then nil else model
 		end
 	end
 	return nil
@@ -565,9 +569,13 @@ function BarkController.Start()
 				pollAt = now
 			end
 			if now >= busyUntil and #queue > 0 and not windowOpen() then
-				local bark = table.remove(queue, 1) :: Bark
-				if enabled() and now - bark.at <= B.holdSeconds then
-					display(bark)
+				local bark = queue[1]
+				local early = bark.companion and now - bark.at < FIGURE_WAIT and not companionModel(bark.speaker)
+				if not early then
+					table.remove(queue, 1)
+					if enabled() and now - bark.at <= B.holdSeconds then
+						display(bark)
+					end
 				end
 			end
 		end
