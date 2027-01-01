@@ -224,21 +224,23 @@ local function countLive(
 	return all, good, spots
 end
 
--- A free spot inside the area near one of the players: live.spread studs from the player and from every target there.
+-- A free spot inside the area near one of the players: live.spread studs from the player and from every target there, on
+-- ground a player can walk (bug 214: targets stood on top of the cliffs, counted as living and never reached).
+local SPOT_TRIES = 24
 local function spotFor(want: Want, taken: { Vector3 }): Vector3?
 	local map = Maps.get(want.map)
 	if not map then
 		return nil
 	end
 	local spread = rules.live.spread
-	for _ = 1, 8 do
+	for _ = 1, SPOT_TRIES do
 		local player = want.players[rng:int(1, #want.players)]
 		local from = want.where[player]
 		local angle = rng:float(0, math.pi * 2)
 		local distance = rng:float(spread, spread * 2)
 		local wx, wz = from.X + math.cos(angle) * distance, from.Z + math.sin(angle) * distance
 		local x, z = wx - map.offset.x, wz - map.offset.z
-		if inside(want.area, x, z) then
+		if inside(want.area, x, z) and MapTerrain.walkable(want.map, x, z) then
 			local free = true
 			for _, at in taken do
 				local dx, dz = at.X - wx, at.Z - wz

@@ -122,6 +122,26 @@ describe("MapRoute", function()
 		expect(MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "nowhere", x = 0, z = 0 })).toBeNil()
 	end)
 
+	-- bug 213: "Go to" stopped at the mouth of a walk-in cave, 50 to 65 studs before its portal
+	it("the way into a walk-in cave goes on to the arch in its hall", function()
+		local halls = 0
+		for _, portal in Portals.list do
+			if portal.hall then
+				halls += 1
+				local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = portal.target, x = 0, z = 0 })
+				assert(route, portal.id)
+				local x, z = Portals.stand(portal)
+				for i, point in route do
+					if point.exit and point.exit.id == portal.id then
+						expect({ point.x, point.z, point.exit.x, point.exit.z }).toEqual({ x, z, x, z })
+						expect({ route[i - 1].x, route[i - 1].z }).toEqual({ portal.x, portal.z })
+					end
+				end
+			end
+		end
+		expect(halls > 0).toBe(true)
+	end)
+
 	it("the length counts only the legs inside one map", function()
 		local route = {
 			{ map = "a", x = 0, z = 0 },

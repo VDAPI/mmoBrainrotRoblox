@@ -386,8 +386,12 @@ worldRoute = function(from: Place, to: Place, open: IsOpen, level: number?, paus
 		if not walk({ map = portal.map, x = portal.x, z = portal.z }) then
 			return nil
 		end
-		points[#points].exit =
-			{ kind = portal.kind, id = portal.id, x = portal.x, z = portal.z, target = portal.target }
+		-- (bug 213: a walk-in cave's arch stands in the hall behind its mouth; the walk goes on to it)
+		local standX, standZ = Portals.stand(portal)
+		if portal.hall then
+			table.insert(points, { map = portal.map, x = standX, z = standZ })
+		end
+		points[#points].exit = { kind = portal.kind, id = portal.id, x = standX, z = standZ, target = portal.target }
 		local x, z = MapRoute.arrival(portal)
 		table.insert(points, { map = portal.target, x = x, z = z })
 	end
