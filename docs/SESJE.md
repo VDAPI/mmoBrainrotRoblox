@@ -19186,3 +19186,7 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 ## 2026-12-30: poprawki scen `/film` po drugiej próbie
 - `Data/FilmScenes` (ujęcia `win` i miejsca WIN, scena 2 dalej od giganta, krótsze drugie ujęcia scen 5, 6, 8, ciaśniejszy taniec, aury po 2,25 s, `key` = światło nad bohaterem w ciemnej krainie), `client/Film/Stage` (aura rozbłyska od razu po wejściu postaci w kadr), `FilmController` (ukrywa bossa i jego ostrzeżenia w `win`), `Logic/FilmStage`, `Admin/FilmStage`, test w `filmscenes.spec`.
 - Nie widziane jeszcze w Studio.
+
+## 2027-01-01 Płynność: pasek umiejętności w walce
+- `Logic/SkillSlotState.view` oddaje wspólne zamrożone tabele dla pustego i gotowego slotu; `Hud/QuestTracker`: strzałka w pełnych stopniach. Test `skillslotstate`.
+- Pomiar w `tools/uiview` (liczba przeliczeń Fusion, nie milisekundy): walka 5110 → 4048 na sekundę, spokój bez zmian (596). W Studio jeszcze niemierzone.

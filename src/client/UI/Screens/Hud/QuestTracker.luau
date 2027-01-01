@@ -358,7 +358,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			local look = camera.CFrame.LookVector
 			local angle = GuidePointer.bearing(dx, dz, look.X, look.Z)
 			if angle then
-				arrow:set(angle)
+				arrow:set(math.round(angle)) -- whole degrees: a hair's turn of the camera redraws nothing
 			end
 		end)
 	)
