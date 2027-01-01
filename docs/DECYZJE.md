@@ -9552,3 +9552,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2027-01-01 (błąd 213): „Idź do” w jaskini z tunelem prowadzi pod sam łuk portalu (`Portals.stand`), nie do wylotu; cel bossa staje przy bramie lochu, w zasięgu [E].
 - 2027-01-01 (błąd 216): punkt „Przeszukaj skamieniały wóz” stoi 4 study dalej od wozu, poza figurami, więc „Idź do” zawsze kończy w zasięgu [E].
 - 2027-01-01 (błędy 202–205): teksty misji zgodne z mapą i mówiącym: kierunki (ents, mammothTundra, side_fp_howl), „Zbocza Yeti”, „Siwy”, „Piastun Wiosny”, zleceniodawca mówi o sobie w pierwszej osobie.
+- 2027-01-01 (błąd 206): odpowiedzi Miry w oknie misji zaczynają się od „Mira:”, bo okno pokazuje je w rozmowie ze zleceniodawcą.
