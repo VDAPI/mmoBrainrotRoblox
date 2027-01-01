@@ -800,6 +800,14 @@ local function ownFeet(): Vector3
 	return root.Position - Vector3.new(0, root.Size.Y / 2 + (if hum then hum.HipHeight else 2), 0)
 end
 
+-- The flat direction `from` turned toward `to`, softly and never faster than FACE_MAX.
+local function turned(from: Vec, to: Vec, dt: number): Vec
+	local now = math.atan2(from.x, from.z)
+	local off = (math.atan2(to.x, to.z) - now + math.pi) % (2 * math.pi) - math.pi
+	now += math.clamp(off * (1 - math.exp(-dt * FACE_RATE)), -FACE_MAX * dt, FACE_MAX * dt)
+	return { x = math.sin(now), y = 0, z = math.cos(now) }
+end
+
 -- One take: the camera of `take` over the stage's action from its second `from`.
 local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, take: FilmScenes.Take)
 	local camera = Workspace.CurrentCamera
@@ -835,6 +843,7 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 	local centre = if bossFocus then vecOf((boss :: Model):GetPivot().Position) else nil
 	local bossDir = if centre then FilmPath.flatDir(centre, vecOf(owner)) else nil
 	local smooth: Vec? = nil
+	local followWay: Vec? = nil
 	local function frameAt(elapsed: number, dt: number): CFrame?
 		local p = FilmPath.phase(elapsed, FilmScenes.PREROLL, take.seconds)
 		local u = FilmPath.ease(take.ease, math.clamp(p, 0, 1))
@@ -850,12 +859,7 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 				at = if (boss :: Model).Parent then (boss :: Model):GetPivot().Position else nil
 				-- a portrait goes round with the boss's face (Grimrok ran past the camera: a take of its cape)
 				if take.calm and at and bossDir then
-					local front = (boss :: Model):GetPivot().LookVector
-					local now = math.atan2(bossDir.x, bossDir.z)
-					local off = (math.atan2(front.X, front.Z) - now + math.pi) % (2 * math.pi) - math.pi
-					local step = off * (1 - math.exp(-dt * FACE_RATE))
-					now += math.clamp(step, -FACE_MAX * dt, FACE_MAX * dt)
-					bossDir = { x = math.sin(now), y = 0, z = math.cos(now) }
+					bossDir = turned(bossDir, vecOf((boss :: Model):GetPivot().LookVector), dt)
 				end
 				way = if bossDir then toVector(bossDir) else way
 			end
@@ -873,7 +877,10 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 			}
 			smooth = s
 			if shot.follow then
-				pos, look = FilmPath.follow(shot.follow, s, vecOf(way), u)
+				-- round a corner in one soft swing (scene 3: the rider turned and the picture jumped)
+				local eased = if followWay then turned(followWay, vecOf(way), dt) else vecOf(way)
+				followWay = eased
+				pos, look = FilmPath.follow(shot.follow, s, eased, u)
 			elseif orbit then
 				pos, look = FilmPath.orbit(orbit, s, vecOf(way), u)
 			else

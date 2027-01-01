@@ -44,6 +44,10 @@ local RESPAWN = 4 -- seconds a fallen pack of a hud scene stays away
 local STAND_NEAR = 12 -- studs: the owner's character is still on the stand
 local LOOT_ITEM = "sword2h_100"
 local LOOT_ID = "film"
+local FRONT_OFF = { 10, 26 } -- studs the hidden character is kept from a boss, at least and at most
+local FRONT_KEEP = 0.75 -- (cosine) how far round the boss may have got before it is put back
+local FRONT_HEIGHT = 3.2 -- its middle over the ground
+local FRONT_EVERY = 0.4 -- seconds between two looks
 local WORLD_BOSS_STAND = 55 -- studs south of the barrow's middle
 
 type Saved = {
@@ -64,6 +68,8 @@ type Session = {
 	dungeon: boolean,
 	loot: boolean,
 	rng: Rng.Rng,
+	front: { scene: string, way: Vector3, off: number }?, -- a boss scene: where the heroes stand from the boss
+	facing: {}?, -- the token of `keepFacing`
 }
 
 local sessions: { [Player]: Session } = {}
@@ -254,6 +260,50 @@ local function bringBoss(player: Player, session: Session, bossId: string): bool
 	end
 	reply(player, "admin.film.noBoss", { boss = bossId })
 	return false
+end
+
+-- The boss turns to the owner's hidden character: that one is kept on the heroes' side, also when the boss ran past it
+-- (Grimrok showed the party his cape for whole takes: trial 5, 2027-01-01).
+local function keepFacing(player: Player, session: Session, scene: FilmScenes.Scene)
+	local token = {}
+	session.facing = token
+	local function place(): boolean
+		local root, entity = rootOf(player), bossNear(player)
+		local character = player.Character
+		if not root or not character or not entity or not entity.model.Parent then
+			return false
+		end
+		local at = entity.model:GetPivot().Position
+		local off = (root.Position - at) * Vector3.new(1, 0, 1)
+		local front = session.front
+		if not front or front.scene ~= scene.id then
+			if off.Magnitude > 1 then
+				session.front =
+					{ scene = scene.id, way = off.Unit, off = math.clamp(off.Magnitude, FRONT_OFF[1], FRONT_OFF[2]) }
+			end
+			return true
+		end
+		if off.Magnitude > 1 and off.Unit:Dot(front.way) > FRONT_KEEP then
+			return true
+		end
+		local goal = at + front.way * front.off
+		local params = RaycastParams.new()
+		params.FilterDescendantsInstances = { character, entity.model }
+		local ground =
+			Workspace:Raycast(Vector3.new(goal.X, root.Position.Y + 6, goal.Z), Vector3.new(0, -24, 0), params)
+		if ground then -- (past the chamber's edge: it stays where it is)
+			local y = ground.Position.Y + FRONT_HEIGHT
+			character:PivotTo(CFrame.lookAt(Vector3.new(goal.X, y, goal.Z), Vector3.new(at.X, y, at.Z)))
+		end
+		return true
+	end
+	place()
+	task.spawn(function()
+		while player.Parent and sessions[player] == session and session.facing == token and session.scene == scene do
+			place()
+			task.wait(FRONT_EVERY)
+		end
+	end)
 end
 
 -- A mythic drop only this client sees: no bag exists on the server, so there is nothing to pick up.
@@ -466,6 +516,9 @@ function FilmStage.Set(player: Player, key: string?): (boolean, string?)
 			return false, "admin.film.noBoss"
 		end
 		hush(player, bossScene, 0)
+		if not scene.hud then
+			keepFacing(player, session, scene)
+		end
 	else
 		local mapId, stand = scene.map, scene.stand
 		local map = if mapId then Maps.get(mapId) else nil
