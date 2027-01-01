@@ -598,6 +598,8 @@ local clearParts: { BasePart } = {} -- what stands at FilmScenes.Scene.clear
 local hiddenModels: { [Instance]: boolean } = {}
 local CLEAR_RADIUS = 2.5 -- studs round a `clear` spot, and how big a thing there may be
 local CLEAR_SIZE = 8
+local FACE_RATE = 2.5 -- how quickly a portrait follows the boss turning, and its most in radians a second
+local FACE_MAX = 1.9
 local STRANGERS = 260 -- studs from the camera
 
 local function strangers(into: { Instance })
@@ -748,7 +750,7 @@ local function showSelf()
 	end
 end
 
--- The picture's own light: Scene.exposure and Take.haze, put back by unlight.
+-- The picture's own light: Scene.exposure or Take.exposure, and Take.haze, put back by unlight.
 local lightBefore: { exposure: number, air: Atmosphere?, density: number }? = nil
 
 local function unlight()
@@ -764,13 +766,14 @@ end
 
 local function light(scene: FilmScenes.Scene, take: FilmScenes.Take)
 	unlight()
-	if not scene.exposure and not take.haze then
+	local exposure = take.exposure or scene.exposure
+	if not exposure and not take.haze then
 		return
 	end
 	local air = Lighting:FindFirstChildOfClass("Atmosphere")
 	local before = { exposure = Lighting.ExposureCompensation, air = air, density = if air then air.Density else 0 }
 	lightBefore = before
-	Lighting.ExposureCompensation = before.exposure + (scene.exposure or 0)
+	Lighting.ExposureCompensation = before.exposure + (exposure or 0)
 	if air then
 		air.Density = before.density * (take.haze or 1)
 	end
@@ -845,6 +848,15 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 			end
 			if bossFocus then
 				at = if (boss :: Model).Parent then (boss :: Model):GetPivot().Position else nil
+				-- a portrait goes round with the boss's face (Grimrok ran past the camera: a take of its cape)
+				if take.calm and at and bossDir then
+					local front = (boss :: Model):GetPivot().LookVector
+					local now = math.atan2(bossDir.x, bossDir.z)
+					local off = (math.atan2(front.X, front.Z) - now + math.pi) % (2 * math.pi) - math.pi
+					local step = off * (1 - math.exp(-dt * FACE_RATE))
+					now += math.clamp(step, -FACE_MAX * dt, FACE_MAX * dt)
+					bossDir = { x = math.sin(now), y = 0, z = math.cos(now) }
+				end
 				way = if bossDir then toVector(bossDir) else way
 			end
 			if not at and not smooth then
@@ -896,7 +908,7 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 	end
 	light(scene, take)
 	if not take.win and not take.calm then
-		Net.Invoke("AdminRun", "film", { "go", scene.id, tostring(from) })
+		Net.Invoke("AdminRun", "film", { "go", scene.id, tostring(from), if take.still then "still" else "" })
 	end
 	if run.stop then
 		return
@@ -1067,6 +1079,7 @@ local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang:
 		end
 		if take.win then
 			CombatFxController.Quiet(true)
+			Net.Invoke("AdminRun", "film", { "go", scene.id, "0", "win" }) -- the fight rests
 			if not pause(run, FilmScenes.WIN_CLEAR) then
 				return
 			end

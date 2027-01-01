@@ -193,6 +193,21 @@ local function bossNear(player: Player): any
 	return entity
 end
 
+-- The last picture of a boss scene: the fight rests for `seconds` (0: it goes on).
+local function hush(player: Player, bossId: string?, seconds: number)
+	local def = if bossId then Bosses.get(bossId) else nil
+	if not bossId or not def then
+		return
+	end
+	local services = Context.services
+	local boss = if def.world
+		then services.WorldBossService.Standing()
+		else services.DungeonService.BossOf(player, bossId)
+	if boss then
+		boss:Hush(seconds)
+	end
+end
+
 -- Brings the scene's boss and the owner's character together. Yields until it stands (false: it did not come).
 local function bringBoss(player: Player, session: Session, bossId: string): boolean
 	if bossNear(player) then
@@ -450,6 +465,7 @@ function FilmStage.Set(player: Player, key: string?): (boolean, string?)
 		if not bringBoss(player, session, bossScene) then
 			return false, "admin.film.noBoss"
 		end
+		hush(player, bossScene, 0)
 	else
 		local mapId, stand = scene.map, scene.stand
 		local map = if mapId then Maps.get(mapId) else nil
@@ -536,8 +552,9 @@ local function rush(player: Player, session: Session, scene: FilmScenes.Scene, a
 	end
 end
 
--- The picture opened at second `from` of the action.
-function FilmStage.Go(player: Player, key: string?, fromText: string?): (boolean, string?)
+-- The picture opened at second `from` of the action. `mode`: "win" = a boss scene's last take (the fight rests, nothing
+-- lands), "still" = the pack stays where it stands.
+function FilmStage.Go(player: Player, key: string?, fromText: string?, mode: string?): (boolean, string?)
 	local scene = if key then FilmScenes.get(key) else nil
 	local session = sessions[player]
 	if not scene or not session or session.scene ~= scene then
@@ -546,6 +563,10 @@ function FilmStage.Go(player: Player, key: string?, fromText: string?): (boolean
 	local from = tonumber(fromText) or 0
 	session.run += 1
 	local run = session.run
+	if mode == "win" then
+		hush(player, scene.boss, FilmScenes.WIN_HUSH)
+		return true, nil
+	end
 	local function live(): boolean
 		return sessions[player] == session and session.run == run and player.Parent ~= nil
 	end
@@ -563,7 +584,7 @@ function FilmStage.Go(player: Player, key: string?, fromText: string?): (boolean
 	end
 	-- the pack rushes at the first hero: the owner's hidden character is put where that hero stands
 	local charge, first = scene.charge, scene.heroes[1]
-	if charge and first and #first.path > 0 then
+	if charge and first and #first.path > 0 and mode ~= "still" then
 		task.delay(math.max(0, charge - from), function()
 			if live() then
 				rush(player, session, scene, first.path[1])
@@ -600,6 +621,9 @@ function FilmStage.Finish(player: Player): boolean
 	if not session then
 		return false
 	end
+	-- Immortal until the boss is gone: with the session its guard goes, and the next blow killed the character the owner
+	-- had just played in the chamber (trial 4, 2027-01-01)
+	Context.services.ResourceService.SetGod(player, true)
 	sessions[player] = nil
 	dropCast()
 	clearPacks(session)
@@ -619,7 +643,6 @@ function FilmStage.Finish(player: Player): boolean
 			if chamber then nil else saved.at
 		)
 		if player.Parent then
-			services.ResourceService.SetGod(player, saved.god)
 			if saved.riding and not services.MountService.IsRiding(player) then
 				task.delay(0.5, function()
 					if player.Parent and not sessions[player] then
@@ -630,6 +653,11 @@ function FilmStage.Finish(player: Player): boolean
 		end
 	end
 	dismissBoss(player, session)
+	local ResourceService = Context.services.ResourceService
+	if player.Parent and not sessions[player] then
+		ResourceService.Heal(player, ResourceService.Max(player, "hp"))
+		ResourceService.SetGod(player, session.saved.god)
+	end
 	return true
 end
 

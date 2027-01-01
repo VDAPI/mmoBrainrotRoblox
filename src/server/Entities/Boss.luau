@@ -158,6 +158,7 @@ export type Boss = typeof(setmetatable(
 		lingers: { Linger },
 		falterUntil: number,
 		spoke: boolean,
+		hushUntil: number, -- /film: nothing of the fight happens until then (Hush)
 	},
 	Boss
 ))
@@ -265,6 +266,7 @@ function Boss.new(def: Bosses.BossDef, centre: CFrame, services: Services): Boss
 		lingers = {},
 		falterUntil = 0,
 		spoke = false,
+		hushUntil = 0,
 	}, Boss)
 	if partyDamage ~= 1 then
 		monster.stats.attack = self.baseAttack * partyDamage
@@ -643,6 +645,15 @@ function Boss.ClearMechanics(self: Boss)
 	self.lingers = {}
 	self.falterUntil = 0
 	self.monster.damageTakenMul = nil
+end
+
+-- /film (Admin/FilmStage), the last picture of a boss scene: what is on the ground goes and nothing new comes for
+-- `seconds` (0: the fight goes on).
+function Boss.Hush(self: Boss, seconds: number)
+	self.hushUntil = if seconds > 0 then os.clock() + seconds else 0
+	if seconds > 0 then
+		self:ClearMechanics()
+	end
 end
 
 -- S134 channel: the boss stands for `channel.seconds` (no telegraph to dodge; the "tele" event with m = "channel"
@@ -1258,6 +1269,9 @@ function Boss.Step(self: Boss, now: number)
 	if not monster:IsAlive() then
 		-- S134: a dead boss blasts no mark and finishes no spell
 		self:ClearMechanics()
+		return
+	end
+	if now < self.hushUntil then
 		return
 	end
 	-- Phase by HP

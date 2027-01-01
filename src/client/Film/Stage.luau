@@ -76,7 +76,7 @@ export type Stage = typeof(setmetatable(
 		params: RaycastParams,
 		ownerFeet: number,
 		bossRadius: number,
-		calm: boolean, -- a boss's portrait: no casts
+		calm: boolean, -- a boss's portrait: nobody else in the picture
 		win: boolean, -- a `win` take, from the action's second `began`
 		began: number,
 		bossWay: Vector3, -- from the boss to the owner's character as the take began
@@ -405,7 +405,7 @@ function Stage.Step(self: Stage, dt: number, time: number?)
 	self.time = now
 	for i, one in self.figures do
 		local figure = one.figure
-		local shown = StageLogic.visible(figure, now)
+		local shown = not self.calm and StageLogic.visible(figure, now)
 		if not shown then
 			if one.shown or time then
 				one.root.CFrame = CFrame.new(self.offset + Vector3.new(0, AWAY, 0))

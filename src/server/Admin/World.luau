@@ -587,7 +587,7 @@ commands.film = function(player, args)
 	elseif what == "set" then
 		return FilmStage.Set(player, args[2]) -- a film scene's own steps (client Film/Stage)
 	elseif what == "go" then
-		return FilmStage.Go(player, args[2], args[3])
+		return FilmStage.Go(player, args[2], args[3], args[4])
 	elseif what == "end" then
 		Film.Finish(player)
 		return

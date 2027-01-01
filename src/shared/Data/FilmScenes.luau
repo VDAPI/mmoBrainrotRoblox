@@ -103,7 +103,9 @@ export type Take = {
 	from: number?, -- the action's second this take starts at (default 0)
 	fov: Pair?,
 	ease: FilmPath.Ease?,
-	calm: boolean?, -- a boss's portrait: the heroes strike nothing, no blast lies over its face
+	calm: boolean?, -- a boss's portrait: it alone, the camera goes round with its face
+	still: boolean?, -- a hero's face: the pack stays where it stands (rushing in, it stood before the lens)
+	exposure: number?, -- instead of the scene's
 	haze: number?, -- share of the place's haze left (a view from high up)
 	win: boolean?, -- a boss scene's last take: the boss gone, the heroes abreast at WIN, cheering, nothing cast
 	camera: Camera,
@@ -142,6 +144,7 @@ FilmScenes.SLATE = 1.6 -- seconds of the black card (scene and take) before a ta
 -- keeps the whole height.
 FilmScenes.WIDE_LENS = 0.82
 FilmScenes.WIN_CLEAR = 3 -- more seconds of it before a `win` take: the blows on their way land unseen
+FilmScenes.WIN_HUSH = 20 -- seconds the fight rests for that take, from the black card on
 FilmScenes.PREROLL = 0.6 -- seconds of the action's camera standing still before it moves
 FilmScenes.HOLD = 0.5
 FilmScenes.SETTLE = 1.2 -- seconds after everything stands before the first picture
@@ -762,8 +765,8 @@ local function auras(): { Figure }
 	return out
 end
 
--- 18-20: the four heroes at each of the other three region bosses: its face, the party before it, their faces.
-local function lairs(n: number, boss: string): Scene
+-- 18-20: the four heroes at each of the other three region bosses: its face (`lookUp`: how high it carries its head), the party before it, their faces.
+local function lairs(n: number, boss: string, lookUp: number): Scene
 	local takes = partyTakes(5, 15)
 	local face: Take = {
 		seconds = 5,
@@ -771,7 +774,7 @@ local function lairs(n: number, boss: string): Scene
 		fov = { 70, 60 },
 		camera = {
 			focus = "boss",
-			orbit = { angle = { 166, 184 }, radius = { 12, 8.5 }, height = { 1.5, 3 }, lookUp = 4 },
+			orbit = { angle = { 166, 184 }, radius = { 12.5, 9.5 }, height = { 1.5, 3 }, lookUp = lookUp },
 		},
 	}
 	table.insert(takes, 1, face)
@@ -794,7 +797,7 @@ local list: { Scene } = {
 				fov = { 72, 58 },
 				camera = {
 					focus = "boss",
-					orbit = { angle = { 168, 186 }, radius = { 13, 9 }, height = { 1.2, 2.5 }, lookUp = 4.5 },
+					orbit = { angle = { 168, 186 }, radius = { 13, 10 }, height = { 1.2, 2.5 }, lookUp = 3.6 },
 				},
 			},
 			partyTakes(5, 15)[1],
@@ -818,9 +821,9 @@ local list: { Scene } = {
 					focus = "party",
 					orbit = {
 						angle = { 24, 14 },
-						radius = { 24, 19 },
+						radius = { 29, 25 }, -- its head stays in the picture when it straightens up
 						height = { 0.8, 2 },
-						lookUp = 13,
+						lookUp = 14,
 						lookAhead = 14,
 					},
 				},
@@ -885,7 +888,8 @@ local list: { Scene } = {
 			},
 			-- before the rider, on the way the ride goes itself (beside it the plane trees passed the lens)
 			{
-				seconds = 6, -- then someone walked into the lens
+				seconds = 4.4, -- then someone walked into the lens
+				from = 1.8, -- and before it a mount's plumes filled it
 				fov = { 66 },
 				camera = {
 					follow = { side = { 4, 2 }, up = { 1.5, 2 }, ahead = { 17, 11 }, lookUp = 1, lookAhead = 0 },
@@ -895,6 +899,8 @@ local list: { Scene } = {
 			{
 				seconds = 9,
 				from = 2,
+				haze = 0.7,
+				exposure = 0.15,
 				fov = { 64, 72 },
 				camera = {
 					pos = { v(198, 11, 90), v(203, 25, 116), v(212, 46, 150) },
@@ -905,7 +911,8 @@ local list: { Scene } = {
 			{
 				seconds = 11,
 				from = 8,
-				haze = 0.35,
+				haze = 0.5,
+				exposure = 0.35,
 				fov = { 68, 74 },
 				camera = {
 					pos = { v(212, 46, 150), v(200, 95, 230), v(165, 150, 310), v(125, 185, 360) },
@@ -988,6 +995,7 @@ local list: { Scene } = {
 			},
 			{
 				seconds = 4.6,
+				still = true,
 				ease = "linear",
 				fov = { 60 },
 				camera = {
@@ -1031,6 +1039,7 @@ local list: { Scene } = {
 			},
 			{
 				seconds = 3.8,
+				still = true,
 				ease = "linear",
 				fov = { 60 },
 				camera = {
@@ -1074,7 +1083,8 @@ local list: { Scene } = {
 				},
 			},
 			{
-				seconds = 6.5,
+				seconds = 5,
+				still = true,
 				ease = "linear",
 				fov = { 60 },
 				camera = {
@@ -1118,6 +1128,7 @@ local list: { Scene } = {
 			},
 			{
 				seconds = 3.4,
+				still = true,
 				ease = "linear",
 				fov = { 60 },
 				camera = {
@@ -1132,7 +1143,7 @@ local list: { Scene } = {
 			},
 		},
 		0.5,
-		0.9
+		1.15
 	),
 	-- 9: several parties hunting side by side before the Crystal Heart.
 	{
@@ -1143,7 +1154,7 @@ local list: { Scene } = {
 		face = { 306, 508 },
 		hour = 17.2,
 		charge = 0.2,
-		exposure = -0.35,
+		exposure = -0.5,
 		heroes = {
 			figure(HEROES.Warrior, { { 306, 486 } }, {
 				hero = true,
@@ -1209,8 +1220,8 @@ local list: { Scene } = {
 				seconds = 7,
 				fov = { 70, 60 },
 				camera = {
-					pos = { v(-633, 2.4, 70), v(-637, 2.4, 65.5) }, -- near: from 26 studs both were specks (recording 2027-01-01)
-					look = { v(-644, 4.2, 56), v(-643.6, 3.2, 56.8) },
+					pos = { v(-631.8, 2.4, 71.5), v(-635.6, 2.4, 67.2) }, -- near: from 26 studs both were specks (recording 2027-01-01)
+					look = { v(-644, 4.2, 56), v(-643.2, 3.2, 56.3) },
 				},
 			},
 			-- from behind, the springs' fires past the light
@@ -1220,10 +1231,10 @@ local list: { Scene } = {
 				camera = {
 					orbit = {
 						angle = { 34, 14 },
-						radius = { 11, 13 },
+						radius = { 14, 15 },
 						height = { 1.5, 2.5 },
 						lookUp = 4.5,
-						lookAhead = 8,
+						lookAhead = 5,
 					},
 				},
 			},
@@ -1362,7 +1373,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 62, 58 },
 				camera = {
-					pos = { v(178, 4.5, 118), v(178, 4, 115) },
+					pos = { v(178, 4.5, 121), v(178, 4, 118.5) },
 					look = { v(178, 3.4, 94), v(178, 3.2, 94) },
 				},
 			},
@@ -1371,7 +1382,7 @@ local list: { Scene } = {
 				ease = "linear",
 				fov = { 68 },
 				camera = {
-					pos = { v(173, 1.8, 111), v(178, 2.2, 112), v(183, 1.8, 111) },
+					pos = { v(173, 1.8, 114), v(178, 2.2, 115), v(183, 1.8, 114) },
 					look = { v(177.5, 3.8, 95), v(178, 3.8, 95), v(178.5, 3.8, 95) },
 				},
 			},
@@ -1403,9 +1414,9 @@ local list: { Scene } = {
 			},
 		},
 	},
-	lairs(18, "grimrok"),
-	lairs(19, "morvane"),
-	lairs(20, "azgor"),
+	lairs(18, "grimrok", 4),
+	lairs(19, "morvane", 4.3),
+	lairs(20, "azgor", 3),
 }
 
 FilmScenes.list = list
