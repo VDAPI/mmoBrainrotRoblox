@@ -517,6 +517,28 @@ function Stage.Party(self: Stage): (Vector3?, Vector3)
 	return if n > 0 then sum / n else nil, -self.bossWay
 end
 
+-- The hero a blow of `attacker` lands on: mostly the nearest one, now and then another (a boss's wide attacks).
+function Stage.Struck(self: Stage, attacker: Model?): Model?
+	local from = if attacker then attacker:GetPivot().Position else nil
+	local near: Model? = nil
+	local best = math.huge
+	local shown: { Model } = {}
+	for i = 1, #self.scene.heroes do
+		local one = self.figures[i]
+		if one and one.shown then
+			table.insert(shown, one.model)
+			local away = if from then flat(one.root.Position - from).Magnitude else i
+			if away < best then
+				near, best = one.model, away
+			end
+		end
+	end
+	if #shown > 1 and math.random() < FilmScenes.TAKEN_OTHER then
+		return shown[math.random(#shown)]
+	end
+	return near
+end
+
 function Stage.Destroy(self: Stage)
 	for _, one in self.figures do
 		if one.pet then

@@ -151,6 +151,8 @@ FilmScenes.TURN = 3 -- studs of path a walker's turn is spread over
 FilmScenes.PAUSE = 1.4 -- seconds a stroller stands at the end of its lane
 FilmScenes.HIT_LAG = 0.12 -- seconds after the motion's blow the number shows
 FilmScenes.DAMAGE = { 2400, 8600 } :: Pair -- the numbers shown over struck monsters
+FilmScenes.TAKEN = { 380, 1240 } :: Pair -- and over a hero the boss strikes (nothing is dealt)
+FilmScenes.TAKEN_OTHER = 0.3 -- share of those blows that land on another hero than the nearest
 FilmScenes.CRIT = 0.3 -- share shown as critical
 FilmScenes.TAG_PACK = "FilmPack" -- attribute of a scene monster: the number of its pack
 

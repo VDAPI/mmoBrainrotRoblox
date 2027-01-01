@@ -750,6 +750,7 @@ end
 local function dropStage()
 	HudCover.Film:set(false)
 	CombatFxController.Quiet(false)
+	CombatFxController.StandIn(nil)
 	showSelf()
 	if stage then
 		stage:Destroy()
@@ -1007,6 +1008,11 @@ local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang:
 	end
 	local made = Stage.new(scene, { VfxController = VfxController, AnimationController = AnimationController })
 	stage = made
+	if not scene.hud then
+		CombatFxController.StandIn(function(attacker: Model?): (Model?, number)
+			return made:Struck(attacker), math.random(FilmScenes.TAKEN[1], FilmScenes.TAKEN[2])
+		end)
+	end
 	made:Load(alive)
 	if run.stop then
 		return

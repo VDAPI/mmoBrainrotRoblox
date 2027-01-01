@@ -2425,16 +2425,36 @@ local windUntil: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local stoppedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local twiceAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
+-- A film scene (/film <number>, FilmController): who takes the blows meant for the owner's hidden, immortal character, and
+-- the number shown there (owner 2027-01-01: the heroes took no damage). Nil: nobody does.
+type StandIn = (attacker: Model?) -> (Model?, number)
+local standIn: StandIn? = nil
+function CombatFxController.StandIn(fn: StandIn?)
+	standIn = fn
+end
+
+local STAND_IN_ID = "film"
+
 local function onDamage(event: { [string]: any })
 	local model = findModel(event.e)
 	if not model then
 		return
 	end
 	local isMe = model == player.Character
-	if isMe and model:GetAttribute("FilmHidden") == true then
-		return -- the owner's character is hidden in a film scene (FilmController): no "Immune" over an empty spot
-	end
 	local me = myEntityId()
+	if isMe and model:GetAttribute("FilmHidden") == true then
+		-- never "Immune" over an empty spot: a hero of the scene takes the blow
+		local pick = standIn
+		if not pick or event.dot or event.d or event.mi or event.bl then
+			return
+		end
+		local hero, amount = pick(findModel(if type(event.s) == "string" then event.s else nil))
+		if not hero then
+			return
+		end
+		event = { k = "dmg", e = STAND_IN_ID, s = event.s, a = amount, c = event.c, d = false }
+		model, isMe, me = hero, false, STAND_IN_ID -- the red numbers of a blow taken
+	end
 	local result = DamageText.format(event, me, nil, partyAllies())
 	local amount = result.amount
 	local skill = if type(event.sk) == "string" then SkillData.get(event.sk) else nil

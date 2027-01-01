@@ -5,7 +5,7 @@
 --     figures once per scene into ReplicatedStorage.VaelthornFilmCast (only the server may build them; the client
 --     clones them) and tells the client to play.
 --   Set ("film set <n>", before every take): the hour, the owner's character on the scene's stand (immortal in a camera
---     scene, the client hides it), the monsters fresh again, or the boss: its own dungeon, or the world boss.
+--     scene, the client hides it and shows its blows on a hero), the monsters fresh again, or the boss: its own dungeon, or the world boss.
 --   Go ("film go <n> <second>"): the take opened: the numbers of every cast fall on time (CombatFx only: nothing is
 --     dealt in the owner's name, so a scene gives no EXP, loot, quest progress or boss reward) and the marked casts
 --     fell their pack without a killer.
@@ -274,8 +274,27 @@ end
 -- A played boss scene (2026-12-30: the owner's character died behind the slate): blows count and the bar moves, but
 -- none takes more than BLOW of the life and the last KEEP stays.
 -- (over Config.LowHp: under it the whole picture glows red)
-local BLOW, KEEP = 0.1, 0.5
+-- 2027-01-01 (owner: "we take no damage"): under MEND the party's healer gives HEAL back, so the bar keeps moving and a
+-- blow never comes to nothing ("Absorbed") at KEEP.
+local BLOW, KEEP, MEND, HEAL = 0.1, 0.4, 0.65, 0.3
+local MEND_DELAY = 0.5
+local mending: { [Player]: boolean } = {}
 local guarded = false
+
+local function mend(player: Player)
+	if mending[player] then
+		return
+	end
+	mending[player] = true
+	task.delay(MEND_DELAY, function()
+		mending[player] = nil
+		if sessions[player] and player.Parent then
+			local ResourceService = Context.services.ResourceService
+			ResourceService.Heal(player, ResourceService.Max(player, "hp") * HEAL)
+		end
+	end)
+end
+
 local function guard()
 	if guarded then
 		return
@@ -289,7 +308,11 @@ local function guard()
 		end
 		local hp = ResourceService.Get(player)
 		local most = ResourceService.Max(player, "hp")
-		return math.clamp(hp - most * KEEP, 0, math.min(amount, most * BLOW))
+		local taken = math.clamp(hp - most * KEEP, 0, math.min(amount, most * BLOW))
+		if hp - taken < most * MEND then
+			mend(player)
+		end
+		return taken
 	end, ResourceService.FilterPriority.arena + 1)
 end
 
@@ -415,7 +438,7 @@ function FilmStage.Set(player: Player, key: string?): (boolean, string?)
 	guard()
 	clearPacks(session)
 	local bossScene = scene.boss
-	services.ResourceService.SetGod(player, session.saved.god or scene.hud ~= true)
+	services.ResourceService.SetGod(player, scene.hud ~= true) -- a played scene shows real blows, also with /god on
 	if scene.hour then
 		Workspace:SetAttribute("DayHold", scene.hour)
 		Workspace:SetAttribute("DayOffset", nil)
