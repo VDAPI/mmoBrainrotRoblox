@@ -83,6 +83,14 @@ T.describe("HUD layout (S156)", function()
 				end
 			end
 		end
+		-- Studio 2027-01-01: on a tablet too; a button itself may stand there
+		for _, size in { { 1180, 820 }, { 1366, 1024 }, { 1440, 1080 } } do
+			for name, at in HudStack.fixed(true, size[1], size[2]) do
+				T.expect(`{name} {HudLayout.usable(at, size[1], size[2], true, false, true)}`).toBe(`{name} false`)
+			end
+		end
+		local target = HudStack.fixed(true, 1180, 820).target
+		T.expect(HudLayout.usable(target, 1180, 820, true, false)).toBe(true)
 		T.expect(HudLayout.isPanel("worldEvent")).toBe(true)
 		T.expect(HudLayout.isPanel("actionBar")).toBe(false)
 		-- old saves still read (valid() does not know the screen); UI/HudDrag shows the built-in place for such a

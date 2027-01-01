@@ -308,7 +308,8 @@ end
 -- frame with its M zone under it and the thumb zone.
 -- Studio 2026-12-31 (a phone during an Invasion: its panel lay under the first skill and the attack button): an old
 -- save, one layout for every device, gave a phone the PC's place. A `panel` (HudLayout.isPanel) also keeps off a
--- phone's right-hand buttons; the buttons themselves may stand there.
+-- phone's right-hand buttons; the buttons themselves may stand there. Studio 2027-01-01: a tablet takes the PC's saved
+-- layout, so its panels keep off its buttons too (the target button lay on the header of "Cele").
 function HudLayout.reserved(w: number, h: number, touch: boolean, compact: boolean, panel: boolean?): { [string]: Rect }
 	if compact then
 		local left, top, right, bottom = PhoneHud.mZone(w, h)
@@ -336,6 +337,10 @@ function HudLayout.reserved(w: number, h: number, touch: boolean, compact: boole
 	}
 	if not touch then
 		out.card = HudZones.cardSlot(w, h)
+	elseif panel then
+		local fixed = HudStack.fixed(true, w, h)
+		out.buttons = { left = fixed.sprint.left, top = fixed.sprint.top, right = w, bottom = h }
+		out.arc = { left = fixed.skill1.left, top = fixed.target.top, right = w, bottom = h }
 	end
 	return out
 end
