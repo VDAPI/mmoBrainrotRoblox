@@ -9550,3 +9550,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2027-01-01 (błąd 212): niewidzialne ściany brzegu każdej mapy regionu są przycinane na terenie sąsiada i własnych krain (`RegionLayout` zawsze woła `WorldSeam.clipWalls`, opcja `clipWalls` usunięta). Wcześniej robiło to tylko Wybrzeże, więc ściana zamykała przejście do Starego Boru, Krainy Żaru i Szronowej Dziczy.
 - 2027-01-01 (błąd 214): potwory dostawiane do misji (`QuestSpawnService.spotFor`) stają tylko tam, gdzie gracz może dojść (`MapTerrain.walkable`); wcześniej 1–19% losowań trafiało na szczyty skał i w wodę.
 - 2027-01-01 (błąd 213): „Idź do” w jaskini z tunelem prowadzi pod sam łuk portalu (`Portals.stand`), nie do wylotu; cel bossa staje przy bramie lochu, w zasięgu [E].
+- 2027-01-01 (błąd 216): punkt „Przeszukaj skamieniały wóz” stoi 4 study dalej od wozu, poza figurami, więc „Idź do” zawsze kończy w zasięgu [E].

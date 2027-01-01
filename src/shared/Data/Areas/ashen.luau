@@ -151,7 +151,7 @@ local QUEST_ANCHORS: { Types.QuestAnchor } = {
 	-- the anchor stands at the hill's foot before the face, still inside the colossus circle (51 studs from it)
 	{ id = "colossus_eyes", x = -126, z = 102, y = 2, rot = 270 },
 	anchor("temple_bell", "belltower", -7, 0, 1.5), -- beside the cracked bell at the tower's foot (the flat east side)
-	anchor("stone_caravan", "stoneCaravan", 6, -2, 2), -- beside the stone wagon, not before the oxen
+	anchor("stone_caravan", "stoneCaravan", 10, -2, 2), -- beside the stone wagon, clear of it and its people (bug 216)
 	-- S107: anchors of the Ashen side arcs (ash_*), each inside the avoid circle of its landmark, 8+ studs from every
 	-- other anchor and NPC place, 3+ studs from every solid part (tests/ashen.spec). Those of Logic/AshenGen/Quest PROPS
 	-- have a small prop 1.8 studs along their local +Z (`rot`); the others stand by an existing build.
