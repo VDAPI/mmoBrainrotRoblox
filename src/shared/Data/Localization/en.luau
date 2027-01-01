@@ -9402,7 +9402,6 @@ return {
 	["lure.pulled"] = "The Cloak of Luring pulled monsters: {n}.",
 	["lure.nothing"] = "No monsters nearby to pull.",
 	["hud.lure.key"] = "use: {key}",
-	["hud.lure.use"] = "Lure",
 	["keys.lure"] = "Cloak of Luring",
 	["keys.potion.res"] = "Resource potion",
 	["lure.block.dead"] = "The cloak does not work while you are dead.",
@@ -13439,7 +13438,6 @@ return {
 	["hud.layout.el.targetButton"] = "Target button",
 	["hud.layout.el.sprint"] = "Sprint",
 	["hud.layout.el.mount"] = "Mount",
-	["hud.layout.el.lureUse"] = "Cloak of Luring",
 	-- HUD R02 okno: the (?) help of the main windows (WindowManager HELP, at most 240 characters)
 	["ui.help.character"] = "Drag an item from the backpack onto your character to equip it. Spend stat points in the Statistics section.",
 	["ui.help.inventory"] = "Click an item to pick an action at the bottom of the window, or drag it to the window beside it.",

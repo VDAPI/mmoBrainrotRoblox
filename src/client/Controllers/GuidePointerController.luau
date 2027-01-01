@@ -241,7 +241,7 @@ local BLOCKS_EVERY = 0.25
 local EDGE_GAP = 6
 local HOLDERS = 4 -- how deep empty frames are looked through
 -- places of a phone that are lines or room for others, not something the arrow would hide
-local PHONE_LOOSE = { stack = true, effects = true, targetEffects = true, castBar = true, lureUse = true }
+local PHONE_LOOSE = { stack = true, effects = true, targetEffects = true, castBar = true }
 local blocks: { GuidePointer.Block } = {}
 local blocksAt = -math.huge
 

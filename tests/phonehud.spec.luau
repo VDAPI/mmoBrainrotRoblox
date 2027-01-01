@@ -376,7 +376,6 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 		"potions",
 		"sprint",
 		"mount",
-		"lureUse",
 	}
 
 	T.it("44 pt is 52 virtual pixels; the thumb's buttons keep it and stand at least 8 apart", function()

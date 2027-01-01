@@ -41,7 +41,6 @@ local Scale = require(script.Parent.Parent.Scale)
 local PotionBar = require(script.PotionBar)
 local SkillBar = require(script.SkillBar)
 local SprintButton = require(script.SprintButton)
-local LureTouchButton = require(script.LureTouchButton)
 local MountButton = require(script.MountButton)
 local NavBar = require(script.NavBar)
 local NavTarget = require(script.Parent.Parent.NavTarget)
@@ -274,7 +273,6 @@ local function Hud(scope: Scope, props: Props): Instance
 				AttackButton(scope, { OnAttack = props.OnAttack }),
 				SprintButton(scope, { Sprinting = props.Sprinting, OnToggle = props.OnSprint, Riding = props.Riding }),
 				MountButton.Touch(scope, { Riding = props.Riding, Has = props.HasMount, OnToggle = props.OnMount }),
-				LureTouchButton(scope), -- owner 2026-12-11: the Cloak of Luring, one tap
 				actionBar(scope, props),
 			}) :: any,
 			-- the menu over the minimap, its second row, a phone's drawer and the "⋯" dropdown (Hud/MenuBelt)

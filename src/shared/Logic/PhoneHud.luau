@@ -234,7 +234,7 @@ local PAGE = table.freeze({ x = THUMB_X + 180 + 8, y = 24, w = 52, h = 52 })
 local TARGET_BUTTON = table.freeze({ x = PAGE.x + 52 + 14, y = 24, w = 52, h = 52 })
 -- 2026-12-31: 56 (was 64, larger than a skill)
 local RING = table.freeze({ x = THUMB_X, y = 92, size = 56, step = 64 })
-local MAIL = table.freeze({ x = RING.x + 3 * RING.step, y = RING.y, w = 52, h = 52 })
+local MAIL = table.freeze({ x = RING.x + 2 * RING.step, y = RING.y, w = 52, h = 52 })
 -- The top of the right thumb's cluster left of the arc, from the layer's bottom (the M zone ends 8 over it).
 local CLUSTER_TOP = math.max(RING.y + RING.size, MAIL.y + MAIL.h)
 
@@ -358,17 +358,6 @@ function PhoneHud.places(w: number, h: number, flasks: number?): { [string]: Pla
 			w = RING.size,
 			h = RING.size,
 			touch = true,
-			control = true,
-		},
-		-- owner 2026-12-11: the Cloak of Luring (Hud/LureTouchButton, only while the account has cloak time)
-		lureUse = {
-			edge = "br",
-			x = RING.x + 2 * RING.step,
-			y = RING.y,
-			w = RING.size,
-			h = RING.size,
-			touch = true,
-			round = true,
 			control = true,
 		},
 	}

@@ -538,6 +538,7 @@ local TITLES: { [string]: { { number } } } = table.freeze({
 
 local CITY_TITLE = table.freeze({ -560, -760, 560, -240 }) -- studs: the strip the city's name stands in from the middle on
 local CITY_WALLS = 1000 -- studs: the square a name keeps out of (its walls' ring is 1120 across, with free corners)
+local CITY_RECTS = table.freeze({ CITY_TITLE, table.freeze({ -500, -500, 500, 500 }) }) -- where the city's name may stand
 
 -- The ground the painted places stand on (the world's Blender models), world studs: a land's name keeps off them where
 -- it has room elsewhere.
@@ -713,47 +714,53 @@ function WorldAtlas.layout(
 			label = { x = 0, y = 0, w = w, h = h, size = text, name = name, sub = sub }
 		end
 		if not size then
-			-- the name of a ground stands in the part of it the view shows
-			local rect: { number }? = if mark.kind == "city" then CITY_TITLE :: any else mark.rect
-			if not rect or not label then
+			if not label then
 				continue
 			end
-			local x0, y0 = screen(rect[1], rect[2])
-			local x1, y1 = screen(rect[3], rect[4])
-			x0, y0, x1, y1 = math.max(x0, 0), math.max(y0, 0), math.min(x1, view.w), math.min(y1, view.h)
-			if x1 - x0 < w * 0.6 or y1 - y0 < h * 1.4 then
-				continue
-			end
-			-- a land's own spot first (its open ground), then the shares of what the view shows of it
-			local spots: { { number } } = {}
-			for _, title in (TITLES[mark.id] or {}) :: { { number } } do
-				local tx, ty = screen(mark.x + title[1], mark.z + title[2])
-				table.insert(spots, { tx, ty })
-			end
-			if mark.kind == "sub" and #spots == 0 then
-				spots = { { x, y } } -- a small land's name has one place only
-			end
-			for _, spot in (if mark.kind == "sub" then {} else GROUND_SPOTS) :: { { number } } do
-				local lx, ly = (x0 + x1) / 2 + spot[1] * (x1 - x0) / 2, (y0 + y1) / 2 + spot[2] * (y1 - y0 - h) / 2
-				table.insert(spots, { lx, ly })
-			end
-			-- and at last anywhere in it: a land that fills the view is never without its name
-			for row = if mark.kind == "sub" then 5 else -4, 4 do
-				for column = -4, 4 do
-					table.insert(spots, {
-						(x0 + x1) / 2 + column / 4 * math.max(x1 - x0 - w, 0) / 2,
-						(y0 + y1) / 2 + row / 4 * math.max(y1 - y0 - h, 0) / 2,
-					})
-				end
-			end
+			-- the name of a ground stands in the part of it the view shows; the city's over its north wall, and when the
+			-- view has no room there, anywhere inside the walls (closer by the streets say it)
 			local best: { number }? = nil
-			for _, spot in spots do
-				local box = boxAt(spot[1], spot[2], w, h)
-				if inside(box) and free(boxes, box) and (mark.kind == "city" or free({ city }, box)) then
-					best = best or spot
-					if free(art, box) then
-						best = spot
-						break
+			local rects: { any } = { mark.rect }
+			if mark.kind == "city" then
+				rects = if tier == 2 then CITY_RECTS else { CITY_TITLE }
+			end
+			for _, rect in rects do
+				local x0, y0 = screen(rect[1], rect[2])
+				local x1, y1 = screen(rect[3], rect[4])
+				x0, y0, x1, y1 = math.max(x0, 0), math.max(y0, 0), math.min(x1, view.w), math.min(y1, view.h)
+				if best or x1 - x0 < w * 0.6 or y1 - y0 < h * 1.4 then
+					continue
+				end
+				-- a land's own spot first (its open ground), then the shares of what the view shows of it
+				local spots: { { number } } = {}
+				for _, title in (TITLES[mark.id] or {}) :: { { number } } do
+					local tx, ty = screen(mark.x + title[1], mark.z + title[2])
+					table.insert(spots, { tx, ty })
+				end
+				if mark.kind == "sub" and #spots == 0 then
+					spots = { { x, y } } -- a small land's name has one place only
+				end
+				for _, spot in (if mark.kind == "sub" then {} else GROUND_SPOTS) :: { { number } } do
+					local lx, ly = (x0 + x1) / 2 + spot[1] * (x1 - x0) / 2, (y0 + y1) / 2 + spot[2] * (y1 - y0 - h) / 2
+					table.insert(spots, { lx, ly })
+				end
+				-- and at last anywhere in it: a land that fills the view is never without its name
+				for row = if mark.kind == "sub" then 5 else -4, 4 do
+					for column = -4, 4 do
+						table.insert(spots, {
+							(x0 + x1) / 2 + column / 4 * math.max(x1 - x0 - w, 0) / 2,
+							(y0 + y1) / 2 + row / 4 * math.max(y1 - y0 - h, 0) / 2,
+						})
+					end
+				end
+				for _, spot in spots do
+					local box = boxAt(spot[1], spot[2], w, h)
+					if inside(box) and free(boxes, box) and (mark.kind == "city" or free({ city }, box)) then
+						best = best or spot
+						if free(art, box) then
+							best = spot
+							break
+						end
 					end
 				end
 			end

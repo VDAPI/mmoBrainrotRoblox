@@ -104,7 +104,6 @@ T.describe("Phone controls (HUD R02 telefon)", function()
 				AttackButton = '"attack"',
 				SprintButton = '"sprint"',
 				MountButton = '"mount"',
-				LureTouchButton = '"lureUse"',
 				JumpButton = '"jump"',
 			}
 		do

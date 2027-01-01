@@ -9400,7 +9400,6 @@ return {
 	["lure.pulled"] = "Płaszcz Przynęty ściągnął potwory: {n}.",
 	["lure.nothing"] = "W pobliżu nie ma potworów do ściągnięcia.",
 	["hud.lure.key"] = "użyj: {key}",
-	["hud.lure.use"] = "Przynęta",
 	["keys.lure"] = "Płaszcz Przynęty",
 	["keys.potion.res"] = "Mikstura zasobu",
 	["lure.block.dead"] = "Płaszcz nie działa, gdy nie żyjesz.",
@@ -13437,7 +13436,6 @@ return {
 	["hud.layout.el.targetButton"] = "Wybór celu",
 	["hud.layout.el.sprint"] = "Bieg",
 	["hud.layout.el.mount"] = "Wierzchowiec",
-	["hud.layout.el.lureUse"] = "Płaszcz Wabienia",
 	-- HUD R02 okno: the (?) help of the main windows (WindowManager HELP, at most 240 characters)
 	["ui.help.character"] = "Przeciągnij przedmiot z plecaka na postać, aby go założyć. Punkty statystyk rozdajesz w sekcji Statystyki.",
 	["ui.help.inventory"] = "Kliknij przedmiot, aby wybrać akcję na dole okna, albo przeciągnij go do okna obok.",

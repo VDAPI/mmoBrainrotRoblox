@@ -185,6 +185,19 @@ T.describe("WorldAtlas", function()
 		end
 	end)
 
+	T.it("names the city from anywhere in it, also in a phone's low map under open filters", function()
+		local panels = { { x0 = 540, y0 = 8, x1 = 728, y1 = 52 }, { x0 = 632, y0 = 150, x1 = 728, y1 = 194 } }
+		for _, h in { 200, 275, 348 } do
+			for _, at in { { 0, 0 }, { 0, 300 }, { 250, 380 }, { -380, 100 }, { 0, -400 } } do
+				local view = { scale = 0.34, x = at[1], z = at[2], w = 736, h = h, panels = panels }
+				local named = false
+				for _, entry in WorldAtlas.layout(WorldAtlas.marks(), view, name) do
+					named = named or entry.mark.kind == "city" and entry.label ~= nil
+				end
+				T.expect(named).toBe(true)
+			end
+		end
+	end)
 	T.it("lets the search show only places already found", function()
 		local area = Areas.byMap.meadows.areas[1]
 		local x, z = (area.rect[1] + area.rect[3]) / 2, (area.rect[2] + area.rect[4]) / 2
