@@ -105,8 +105,19 @@ local WkFx = require(script.Parent.Parent.Vfx.WkFx)
 
 -- S136: colours of the 3D effects (world, not interface): the old gold and magic blue of the legacy UI palette
 -- (walka-C: the plain gold went with the reward text; gold is the loot's).
-local WORLD_GOLD_BRIGHT = Color3.fromHex("#E8C25A")
-local WORLD_MAGIC = Color3.fromHex("#4A8FE7")
+-- Single colours share one table: only 200 top-level locals fit in a script, and this one sits at the limit (numbers and
+-- strings are free, Luau folds them; tables, functions and changing values are not).
+local TINT = {
+	WORLD_GOLD_BRIGHT = Color3.fromHex("#E8C25A"),
+	WORLD_MAGIC = Color3.fromHex("#4A8FE7"),
+	TELEGRAPH_COLOR = Color3.fromHex(Config.Telegraph.cue.run),
+	LETHAL_COLOR = Color3.fromHex(Config.Telegraph.lethalArea), -- S134e
+	SHIELD_FLASH = Color3.fromHex("#9FC8FF"),
+	MONSTER_SLASH = Color3.fromHex("#FFE2B0"),
+	MONSTER_MAGIC = Color3.fromHex("#C77BFF"),
+	DUST_TINT = Color3.fromHex(HitFx.smashTint), -- S113: the smoke of a smash
+	SHARD_COLOR = Color3.fromHex("#F4EEE0"),
+}
 
 local CombatFxController = {
 	Name = "CombatFxController",
@@ -130,8 +141,6 @@ local player = Players.LocalPlayer
 
 -- Audit lochy R01 (WSPOLNE §4): the inside of a physical blow is the "get out" orange (was red #D64A3E); a lethal
 -- blow's inside is pale under its striped rim (was dark crimson, banned)
-local TELEGRAPH_COLOR = Color3.fromHex(Config.Telegraph.cue.run)
-local LETHAL_COLOR = Color3.fromHex(Config.Telegraph.lethalArea) -- S134e
 
 local ELEMENT_COLORS: { [string]: Color3 } = {
 	fire = Color3.fromHex("#FF7A1A"),
@@ -169,7 +178,6 @@ local DOT_COLORS: { [string]: Color3 } = {
 	bleed = Color3.fromHex("#D97BA0"), -- walka-C: a dusky rose, never the red of damage taken (no blood)
 	holy = Color3.fromHex("#FFE8A0"),
 }
-local SHIELD_FLASH = Color3.fromHex("#9FC8FF")
 
 local fxFolder: Folder
 local guiFolder: Folder
@@ -615,11 +623,11 @@ end
 
 -- walka-B: `alpha` the fill's strength (0..1; nil = 0.65), `seconds` its fade (nil = 0.15): the hit recipe's row.
 -- A film scene is on (CombatFxController.StandIn): a flash is a hint, never a body gone white (recording 2027-01-01).
-local filming = false
-local FILM_FLASH = 0.16
+type StandIn = (attacker: Model?) -> (Model?, number)
+local film = { on = false, standIn = nil :: StandIn?, FLASH = 0.16, LEAST = 100, ID = "film" }
 
 local function flash(model: Model, color: Color3?, alpha: number?, seconds: number?)
-	local strength = math.clamp(alpha or 0.65, 0, if filming then FILM_FLASH else 1)
+	local strength = math.clamp(alpha or 0.65, 0, if film.on then film.FLASH else 1)
 	if strength <= 0.01 then
 		return
 	end
@@ -709,7 +717,7 @@ local function impact(model: Model, crit: boolean)
 		ball = effectPart("Impact", Vector3.one * 0.4, Color3.new(1, 1, 1), Enum.PartType.Ball)
 	end
 	local part = ball :: Part
-	part.Color = if crit then WORLD_GOLD_BRIGHT else Color3.new(1, 1, 1)
+	part.Color = if crit then TINT.WORLD_GOLD_BRIGHT else Color3.new(1, 1, 1)
 	part.Size = Vector3.one * 0.4
 	part.Transparency = 0.2
 	part.CFrame = CFrame.new(at + Vector3.new((math.random() - 0.5) * 0.8, 0.5, (math.random() - 0.5) * 0.8))
@@ -798,7 +806,7 @@ local function takeProjectile(kind: string, color: Color3?): BasePart
 		else
 			-- W03: a small hot core; the colour is in the glow sprite and the textured streak (a big neon ball read as a
 			-- flat blob under the bloom)
-			local orb = effectPart("MagicBolt", Vector3.new(0.45, 0.45, 0.45), WORLD_MAGIC, Enum.PartType.Ball)
+			local orb = effectPart("MagicBolt", Vector3.new(0.45, 0.45, 0.45), TINT.WORLD_MAGIC, Enum.PartType.Ball)
 			local glow = Instance.new("ParticleEmitter")
 			glow.Name = "Glow"
 			glow.LightEmission = 1
@@ -873,7 +881,7 @@ local function takeProjectile(kind: string, color: Color3?): BasePart
 		end
 	end
 	if kind == "magic" then
-		local c = color or WORLD_MAGIC
+		local c = color or TINT.WORLD_MAGIC
 		p.Color = c:Lerp(Color3.new(1, 1, 1), 0.2)
 		local glow = p:FindFirstChild("Glow")
 		if glow and glow:IsA("ParticleEmitter") then
@@ -1008,8 +1016,6 @@ end
 
 -- Owner 2026-10-21 ("monster attacks are plain"): a monster's basic blow is a bold slash in front of it with sparks
 -- and dust at the target; a shot is a glowing orb (or an arrow) with a trail and a flash where it lands.
-local MONSTER_SLASH = Color3.fromHex("#FFE2B0")
-local MONSTER_MAGIC = Color3.fromHex("#C77BFF")
 
 local function monsterMelee(attacker: Model, target: Model)
 	local from = centre(attacker)
@@ -1021,11 +1027,11 @@ local function monsterMelee(attacker: Model, target: Model)
 	local simple = lowQuality()
 	local reach = math.clamp(direction.Magnitude * 0.6, 2.5, 6)
 	local frame = CFrame.lookAt(from, from + direction) * CFrame.new(0, 0.4, 0)
-	Library.slash(frame, reach, 70, -70, MONSTER_SLASH, if math.random() < 0.5 then 25 else -25, simple)
+	Library.slash(frame, reach, 70, -70, TINT.MONSTER_SLASH, if math.random() < 0.5 then 25 else -25, simple)
 	Clock.after(0.1, function()
 		local hit = centre(target)
-		Library.sparks(hit, MONSTER_SLASH, { simple = simple, dir = -direction.Unit, count = 8 })
-		Library.impactFlash(hit, 1.6, MONSTER_SLASH, { simple = simple })
+		Library.sparks(hit, TINT.MONSTER_SLASH, { simple = simple, dir = -direction.Unit, count = 8 })
+		Library.impactFlash(hit, 1.6, TINT.MONSTER_SLASH, { simple = simple })
 	end)
 end
 
@@ -1036,13 +1042,13 @@ local function monsterShot(attacker: Model, target: Model, style: string)
 	end
 	local simple = lowQuality()
 	local from = muzzleOf(attacker, 1)
-	Library.projectile(from, target, "orb", MONSTER_MAGIC, {
+	Library.projectile(from, target, "orb", TINT.MONSTER_MAGIC, {
 		simple = simple,
 		size = 1.2,
 		flame = true,
 		onArrive = function(point: Vector3)
-			Library.impactFlash(point, 2.2, MONSTER_MAGIC, { simple = simple })
-			Library.sparks(point, MONSTER_MAGIC, { simple = simple, count = 8 })
+			Library.impactFlash(point, 2.2, TINT.MONSTER_MAGIC, { simple = simple })
+			Library.sparks(point, TINT.MONSTER_MAGIC, { simple = simple, count = 8 })
 		end,
 	})
 end
@@ -1118,8 +1124,6 @@ local function holyFlash(target: Model)
 	destroyLater(ball, 0.3)
 end
 
-local DUST_TINT = Color3.fromHex(HitFx.smashTint) -- S113: the smoke of a smash
-
 -- S111: the entity id of a model (the per-source cooldown of its sounds), else its name.
 local function sourceOf(model: Model): string
 	local id = model:GetAttribute("EntityId")
@@ -1193,7 +1197,7 @@ local function attackFx(
 	-- the event's style decides (a weaponless Hunter / Mage shoots too: motion "unarmed", kind "magic")
 	local ranged = not melee
 	local kind = if motion == "bow" then "arrow" elseif motion == "crossbow" then "bolt" else "magic"
-	local color = ELEMENT_COLORS[element or ""] or WORLD_MAGIC
+	local color = ELEMENT_COLORS[element or ""] or TINT.WORLD_MAGIC
 	local release: string? = nil
 	local function onHit()
 		if release then
@@ -1225,7 +1229,7 @@ local function attackFx(
 		if motion == "smash" then
 			dust(target)
 			if not lowQuality() then
-				Library.smokePuff(centre(target), HitFx.puffSize, DUST_TINT)
+				Library.smokePuff(centre(target), HitFx.puffSize, TINT.DUST_TINT)
 				-- walka-wk: a heavy head knocks a few chips out of the ground
 				WkFx.chips(centre(target), if weaponType == "hammer2h" then 4 else 2)
 			end
@@ -1330,7 +1334,7 @@ local function hitSparks(
 	})
 	if crit then
 		-- walka-wk: the critical star with radial streaks and a ring facing the attacker (Vfx/WkFx.crit)
-		WkFx.crit(at, from, WORLD_GOLD_BRIGHT, simple)
+		WkFx.crit(at, from, TINT.WORLD_GOLD_BRIGHT, simple)
 	elseif spark.flash then
 		Library.impactFlash(at, HitFx.flashSize, Color3.new(1, 1, 1), { simple = simple })
 	end
@@ -1846,7 +1850,7 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 	)
 	local windup = full - lag
 	-- the inside: the element (a physical blow: the "get out" orange)
-	local color = ELEMENT_COLORS[event.el or ""] or TELEGRAPH_COLOR
+	local color = ELEMENT_COLORS[event.el or ""] or TINT.TELEGRAPH_COLOR
 	local motion, bossId, magic = attackInfo(event, caster)
 	-- S134: the boss mechanics: a channel has no area (the boss only poses), a split is golden with its label, a mark
 	-- is purple, follows the marked character and makes it glow, a big blow to dodge has a thicker rim
@@ -1892,7 +1896,7 @@ local function telegraph(event: { [string]: any }, caster: Model?)
 	-- S134e: a lethal blow (an Elite II's Crushing Blow, field `x`): dark crimson, the thick rim, a faster pulse
 	local lethal = event.x == true
 	if lethal then
-		color = LETHAL_COLOR
+		color = TINT.LETHAL_COLOR
 	end
 	-- audit lochy R01 (P1, P2): the command of the cast: the rim's colour, its symbol on the ground and on the bar
 	local cueInfo: BossCast.Info = {
@@ -2063,7 +2067,6 @@ end
 -- (pale shards instead of the blow), "Interrupted!" over it, a glass sound, a flinch, and its cast bar flashes.
 -- One word and one sound: with a cast bar the bar's "Interrupted" stands alone (no word over the monster), and the
 -- stun callout of that moment stays quiet (StatusAuraController asks InterruptedRecently).
-local SHARD_COLOR = Color3.fromHex("#F4EEE0")
 local INTERRUPT_QUIET = 0.6 -- seconds around an interrupt in which the stun callout of its caster stays quiet
 local interruptedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 local function interruptCast(event: { [string]: any })
@@ -2074,7 +2077,7 @@ local function interruptCast(event: { [string]: any })
 	local area = event.cf
 	if typeof(area) == "CFrame" and not lowQuality() then
 		local radius = math.clamp(tonumber(event.r) or 6, 3, 12)
-		Library.rockBurst(area.Position, radius, 0.6, SHARD_COLOR, {})
+		Library.rockBurst(area.Position, radius, 0.6, TINT.SHARD_COLOR, {})
 	end
 	if caster then
 		interruptedAt[caster] = os.clock()
@@ -2135,7 +2138,7 @@ local function channelBlow(event: { [string]: any })
 		BossFx.blow(fxName, groupKey(event), BossFx.ctx(event, 0, caster, simple))
 		shakeNear(area.Position, fxShake)
 	elseif motion then
-		bossImpact(motion, event, ELEMENT_COLORS[event.el or ""] or TELEGRAPH_COLOR, simple)
+		bossImpact(motion, event, ELEMENT_COLORS[event.el or ""] or TINT.TELEGRAPH_COLOR, simple)
 		shakeNear(area.Position, motion.shake or 0)
 	end
 	if caster and bossId then
@@ -2431,15 +2434,10 @@ local twiceAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 -- A film scene (/film <number>, FilmController): who takes the blows meant for the owner's hidden, immortal character, and
 -- the number shown there (owner 2027-01-01: the heroes took no damage). Nil: nobody does.
-type StandIn = (attacker: Model?) -> (Model?, number)
-local standIn: StandIn? = nil
 function CombatFxController.StandIn(fn: StandIn?)
-	standIn = fn
-	filming = fn ~= nil
+	film.standIn = fn
+	film.on = fn ~= nil
 end
-
-local STAND_IN_ID = "film"
-local FILM_LEAST = 100
 
 local function onDamage(event: { [string]: any })
 	local model = findModel(event.e)
@@ -2450,7 +2448,7 @@ local function onDamage(event: { [string]: any })
 	local me = myEntityId()
 	if isMe and model:GetAttribute("FilmHidden") == true then
 		-- never "Immune" over an empty spot: a hero of the scene takes the blow
-		local pick = standIn
+		local pick = film.standIn
 		if not pick or event.dot or event.d or event.mi or event.bl then
 			return
 		end
@@ -2458,9 +2456,9 @@ local function onDamage(event: { [string]: any })
 		if not hero then
 			return
 		end
-		event = { k = "dmg", e = STAND_IN_ID, s = event.s, a = amount, c = event.c, d = false }
-		model, isMe, me = hero, false, STAND_IN_ID -- the red numbers of a blow taken
-	elseif filming and (tonumber(event.a) or 0) < FILM_LEAST then
+		event = { k = "dmg", e = film.ID, s = event.s, a = amount, c = event.c, d = false }
+		model, isMe, me = hero, false, film.ID -- the red numbers of a blow taken
+	elseif film.on and (tonumber(event.a) or 0) < film.LEAST then
 		return -- the hidden owner's own stings (thorns, a pet): a lone "7" over the boss
 	end
 	local result = DamageText.format(event, me, nil, partyAllies())
@@ -2529,7 +2527,7 @@ local function onDamage(event: { [string]: any })
 			sparked = hitSparks(model, from, materialOf(model), strong, attacker, sparkShare)
 		elseif event.sk ~= nil and row.star and sparkNear and from and not lowQuality() then
 			-- a skill's critical shows the same gold star as an attack's (P1: one look)
-			WkFx.crit(centre(model), from, WORLD_GOLD_BRIGHT, false)
+			WkFx.crit(centre(model), from, TINT.WORLD_GOLD_BRIGHT, false)
 			sparked = true
 		end
 		if not sparked and sparkNear then
@@ -2626,7 +2624,7 @@ local function onDamage(event: { [string]: any })
 			end
 		end
 	elseif event.ab or event.im or event.ev then
-		flash(model, SHIELD_FLASH)
+		flash(model, TINT.SHIELD_FLASH)
 	end
 	if result.style == "none" or type(event.e) ~= "string" then
 		return
@@ -2639,7 +2637,7 @@ local function onDamage(event: { [string]: any })
 	local skillColor = if skill and VfxController then VfxController.SkillColor(skill.id) else nil
 	local mineStyle = result.style == "mine" or result.style == "mineCrit"
 	showNumber(model, event.e, result, skill ~= nil, if mineStyle and not event.dot then skillColor else nil)
-	if skill and amount > 0 and not isMe and not filming then -- (a film has no words in one language)
+	if skill and amount > 0 and not isMe and not film.on then -- (a film has no words in one language)
 		local key = `{event.s or event.by or "?"}:{skill.id}`
 		local now = os.clock()
 		if now - (namedAt[key] or 0) > NAME_EVERY then
