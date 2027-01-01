@@ -115,6 +115,7 @@ export type Scene = {
 	stand: Point?, -- where the owner's character stands (hidden, or played in a `hud` scene)
 	face: Point?,
 	hour: number?,
+	clear: { Point }?, -- posts and the like in the camera's way, out of the picture on the owner's client
 	key: boolean?, -- a dark land: a soft light goes with the heroes
 	hud: boolean?, -- the owner plays, the interface stays, no camera; ends with /film stop
 	zoom: number?, -- a hud scene: studs the owner's camera opens at (the owner zooms on)
@@ -136,6 +137,7 @@ FilmScenes.SLATE = 1.6 -- seconds of the black card (scene and take) before a ta
 -- same height and three times the width, so a figure gets lost in it: the lens closes to this share of the height. A boss
 -- keeps the whole height.
 FilmScenes.WIDE_LENS = 0.82
+FilmScenes.WIN_CLEAR = 3 -- more seconds of it before a `win` take: the blows on their way land unseen
 FilmScenes.PREROLL = 0.6 -- seconds of the action's camera standing still before it moves
 FilmScenes.HOLD = 0.5
 FilmScenes.SETTLE = 1.2 -- seconds after everything stands before the first picture
@@ -552,6 +554,7 @@ local function duel(
 	local back = OUT_OF_SIGHT
 	return {
 		key = if map == "duskwood" then true else nil,
+		clear = if n == 6 then { { 257.8, -104.2 } } else nil, -- a road post between the camera and the wolves
 		n = n,
 		id = id,
 		map = map,
@@ -678,6 +681,7 @@ local function dancers(): { Figure }
 	local places: { Point } = { { 0, 4.5 }, { -3, 1.2 }, { 3, 1.2 }, { -4.7, -3 }, { 4.7, -3 }, { 0, -3 } }
 	local out = {}
 	for i, kit in kits do
+		kit.fx = nil -- a burning sword swung over the other faces
 		local at = { DANCE[1] + places[i][1], DANCE[2] + places[i][2] }
 		table.insert(
 			out,
@@ -776,8 +780,8 @@ local list: { Scene } = {
 				camera = {
 					focus = "party",
 					orbit = {
-						angle = { -10, 6 },
-						radius = { 30, 25 },
+						angle = { 24, 14 },
+						radius = { 24, 19 },
 						height = { 0.8, 2 },
 						lookUp = 13,
 						lookAhead = 14,
@@ -1313,9 +1317,9 @@ local list: { Scene } = {
 			{
 				seconds = 14,
 				ease = "linear",
-				fov = { 64 },
+				fov = { 68 },
 				camera = {
-					pos = { v(169, 1.8, 109), v(178, 2.2, 112), v(187, 1.8, 109) },
+					pos = { v(173, 1.8, 111), v(178, 2.2, 112), v(183, 1.8, 111) },
 					look = { v(177.5, 3.8, 95), v(178, 3.8, 95), v(178.5, 3.8, 95) },
 				},
 			},

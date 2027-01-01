@@ -3042,6 +3042,12 @@ function CombatFxController.PreviewTelegraph(event: { [string]: any }, caster: M
 	telegraph(event, caster)
 end
 
+-- /film, the heroes' last picture of a boss scene: nothing of the fight is drawn any more (what is there fades out).
+local quiet = false
+function CombatFxController.Quiet(on: boolean)
+	quiet = on
+end
+
 local WARN_EVERY = 2
 local warnedAt = -math.huge
 
@@ -3060,7 +3066,7 @@ function CombatFxController.Start()
 			return
 		end
 		for _, event in batch do
-			if type(event) == "table" then
+			if type(event) == "table" and (not quiet or event.k == "teleCancel" or event.k == "hzc") then
 				local ok, err = pcall(function()
 					handle(event)
 				end)

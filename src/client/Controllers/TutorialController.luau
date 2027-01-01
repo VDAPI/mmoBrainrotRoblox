@@ -387,7 +387,7 @@ local function tick()
 		hide()
 		return
 	end
-	if introWaits(state) then
+	if introWaits(state) or Fusion.peek(HudCover.Film) then
 		hide() -- the arrival scene first (start-R02)
 		return
 	end

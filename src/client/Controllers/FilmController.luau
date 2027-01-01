@@ -54,6 +54,7 @@ local FilmController = {
 		"TargetController",
 		"SettingsController",
 		"VfxController",
+		"CombatFxController",
 		"AnimationController",
 	},
 }
@@ -82,6 +83,7 @@ local SkillController: any
 local TargetController: any
 local SettingsController: any
 local VfxController: any
+local CombatFxController: any
 local AnimationController: any
 
 local current: Run? = nil
@@ -590,7 +592,11 @@ local selfOff: { [Instance]: boolean } = {}
 -- 2026-12-30: and so is everyone who does not belong to the scene: other players with their pets, the hunting ground's own
 -- monsters (a boss stays: the scene is about it).
 local bossGone: Model? = nil -- the fallen boss of a `win` take, and with it its warnings on the ground
+local onTop: { [SurfaceGui]: boolean } = {} -- pooled warnings taken off the top of the picture
+local clearParts: { BasePart } = {} -- what stands at FilmScenes.Scene.clear
 local hiddenModels: { [Instance]: boolean } = {}
+local CLEAR_RADIUS = 2.5 -- studs round a `clear` spot, and how big a thing there may be
+local CLEAR_SIZE = 8
 local STRANGERS = 260 -- studs from the camera
 
 local function strangers(into: { Instance })
@@ -644,6 +650,17 @@ local function hideSelf()
 		strangers(own)
 		if bossGone then
 			table.insert(own, bossGone)
+			-- and what the fight left on the ground (pooled pieces: seen again when the scene is over)
+			for _, piece in Pool.folder():GetChildren() do
+				if piece:IsA("BasePart") then
+					hiddenModels[piece] = true
+					table.insert(parts, piece)
+				end
+			end
+		end
+		for _, part in clearParts do
+			hiddenModels[part] = true
+			table.insert(parts, part)
 		end
 		for _, model in own do
 			hiddenModels[model] = true
@@ -675,12 +692,21 @@ local function hideSelf()
 		for _, part in parts do
 			part.LocalTransparencyModifier = 1
 		end
-		local warnings: { Instance } = if bossGone then Pool.folder():GetChildren() else {}
-		for _, item in warnings do
-			local gui = item:FindFirstChildOfClass("SurfaceGui")
-			if gui and gui.Enabled then
+		for _, item in Pool.folder():GetChildren() do
+			local gui = if item.Name == "TelegraphSurface" then item:FindFirstChildOfClass("SurfaceGui") else nil
+			if not gui then
+				continue
+			end
+			if bossGone and gui.Enabled then
 				selfOff[gui] = true
 				gui.Enabled = false
+			end
+			-- in the game a warning shows through everyone; in a picture it lies under their feet
+			for _, face in item:GetChildren() do
+				if face:IsA("SurfaceGui") and face.AlwaysOnTop then
+					onTop[face] = true
+					face.AlwaysOnTop = false
+				end
 			end
 		end
 	end)
@@ -692,6 +718,11 @@ local function showSelf()
 	end
 	selfHidden = false
 	bossGone = nil
+	table.clear(clearParts)
+	for face in onTop do
+		face.AlwaysOnTop = true
+	end
+	table.clear(onTop)
 	RunService:UnbindFromRenderStep(SELF_STEP)
 	for item in selfOff do
 		if item.Parent then
@@ -705,6 +736,9 @@ local function showSelf()
 	local own = table.clone(hiddenModels)
 	table.clear(hiddenModels)
 	for model in own do
+		if model:IsA("BasePart") then
+			model.LocalTransparencyModifier = 0
+		end
 		for _, item in model:GetDescendants() do
 			if item:IsA("BasePart") or item:IsA("Decal") then
 				(item :: any).LocalTransparencyModifier = 0
@@ -715,6 +749,7 @@ end
 
 local function dropStage()
 	HudCover.Film:set(false)
+	CombatFxController.Quiet(false)
 	showSelf()
 	if stage then
 		stage:Destroy()
@@ -828,7 +863,9 @@ local function playTake(run: Run, scene: FilmScenes.Scene, set: Stage.Stage, tak
 	if not pause(run, FilmScenes.SETTLE) then
 		return
 	end
-	Net.Invoke("AdminRun", "film", { "go", scene.id, tostring(from) })
+	if not take.win then
+		Net.Invoke("AdminRun", "film", { "go", scene.id, tostring(from) })
+	end
 	if run.stop then
 		return
 	end
@@ -906,6 +943,28 @@ local function playHud(run: Run, scene: FilmScenes.Scene, set: Stage.Stage)
 	end
 end
 
+-- The small things standing at the `clear` spots of a scene. The world's decoration answers no spatial query, so all of
+-- it is looked through once, behind the slate.
+local function findClear(spots: { { number } }, set: Stage.Stage)
+	local at: { Vector3 } = {}
+	for _, spot in spots do
+		local ground = set:Ground(spot[1] + 2, spot[2])
+		table.insert(at, Vector3.new(set.offset.X + spot[1], ground + 2.5, set.offset.Z + spot[2]))
+	end
+	for _, item in Workspace:GetDescendants() do
+		if item:IsA("BasePart") and item.Anchored and item.Size.Magnitude < CLEAR_SIZE then
+			for _, spot in at do
+				if ((item.Position - spot) * Vector3.new(1, 0.5, 1)).Magnitude < CLEAR_RADIUS then
+					table.insert(clearParts, item)
+				end
+			end
+		end
+	end
+	if #clearParts == 0 then
+		log:warn("nothing to clear was found")
+	end
+end
+
 local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang: string?)
 	local function alive(): boolean
 		return not run.stop
@@ -952,6 +1011,9 @@ local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang:
 	if run.stop then
 		return
 	end
+	if scene.clear then
+		findClear(scene.clear, made)
+	end
 	if scene.hud then
 		playHud(run, scene, made)
 		return
@@ -961,6 +1023,12 @@ local function playScene(run: Run, scene: FilmScenes.Scene, delay: number, lang:
 		black(true, `{name} · {Text.now("film.slate.take", { k = k, of = #scene.takes })}`)
 		if (k > 1 and not set()) or not pause(run, FilmScenes.SLATE) then
 			return
+		end
+		if take.win then
+			CombatFxController.Quiet(true)
+			if not pause(run, FilmScenes.WIN_CLEAR) then
+				return
+			end
 		end
 		black(true)
 		playTake(run, scene, made, take)
@@ -1233,6 +1301,7 @@ function FilmController.Init(registry)
 	TargetController = registry.Get("TargetController")
 	SettingsController = registry.Get("SettingsController")
 	VfxController = registry.Get("VfxController")
+	CombatFxController = registry.Get("CombatFxController")
 	AnimationController = registry.Get("AnimationController")
 end
 
