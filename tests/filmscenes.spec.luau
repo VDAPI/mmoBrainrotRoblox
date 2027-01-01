@@ -90,6 +90,18 @@ T.describe("FilmScenes", function()
 		T.expect((FilmScenes.after(20)).n).toBe(1)
 	end)
 
+	T.it("runs through every camera scene with /film all", function()
+		local played = {}
+		local scene = FilmScenes.selfFrom(1)
+		while scene do
+			table.insert(played, scene.n)
+			scene = FilmScenes.selfFrom(scene.n + 1)
+		end
+		T.expect(table.concat(played, " ")).toBe("1 2 3 4 5 6 7 8 9 10 11 12 16 17 18 19 20")
+		T.expect(FilmScenes.get(FilmScenes.ALL)).toBe(nil)
+		T.expect(FilmShots.resolve(FilmScenes.ALL, "Warrior")).toBe(nil)
+	end)
+
 	T.it("plays every crowd scene also without its crowd", function()
 		for _, scene in FilmScenes.list do
 			local solo = FilmScenes.solo(scene)

@@ -355,7 +355,15 @@ function FilmStage.Start(player: Player, key: string, options: { string }): (boo
 	local scene: FilmScenes.Scene? = nil
 	local lang: string? = nil
 	local before = last[player]
-	if key == "r" then
+	local all = key == FilmScenes.ALL -- /film all [n]: every camera scene from n on, one after another (the client asks for each)
+	if all then
+		scene = FilmScenes.selfFrom(tonumber(options[1]) or 1)
+		options = {}
+		if not scene then
+			reply(player, "admin.film.allDone")
+			return true, nil
+		end
+	elseif key == "r" then
 		scene = FilmScenes.get(if before then before.id else 1)
 		lang = if before then before.lang else nil
 	elseif key == "next" then
@@ -390,7 +398,7 @@ function FilmStage.Start(player: Player, key: string, options: { string }): (boo
 	})
 	FilmActors.Clear(player)
 	buildCast(scene)
-	Net.Fire(player, "AdminClient", "film", { scene = scene.id, delay = delay, lang = lang })
+	Net.Fire(player, "AdminClient", "film", { scene = scene.id, delay = delay, lang = lang, all = all })
 	return true, nil
 end
 

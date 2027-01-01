@@ -1416,6 +1416,17 @@ function FilmScenes.after(n: number, lang: string?): (Scene, string?)
 	return scene, if scene.hud then FilmScenes.LANGS[1] else nil
 end
 
+-- /film all: the first scene from number `n` on that plays by itself (the owner plays the hud scenes), nil after the last.
+FilmScenes.ALL = "all"
+function FilmScenes.selfFrom(n: number): Scene?
+	for _, scene in list do
+		if scene.n >= n and not scene.hud then
+			return scene
+		end
+	end
+	return nil
+end
+
 -- Seconds of the action a scene needs: its longest take (a hud scene: its own length).
 function FilmScenes.length(scene: Scene): number
 	local longest = scene.seconds or 0

@@ -1019,16 +1019,27 @@ local function stopCurrent()
 	end
 end
 
-local function start(body: (Run) -> ())
+local ALL_GAP = 1.5 -- seconds between two scenes of /film all, back in the owner's place
+local chain: Run? = nil -- the run after which /film all goes on
+
+local function start(body: (Run) -> (), after: (() -> ())?)
 	stopCurrent()
 	local run: Run = { stop = false, done = false }
 	current = run
+	chain = if after then run else nil
 	task.spawn(function()
 		local ok: boolean, err: any = pcall(body, run)
 		if not ok then
 			log:warn("film failed: %s", tostring(err))
 		end
 		finish(run)
+		-- stopped (Escape, /film stop, another scene): the rest of /film all does not come
+		if after and not run.stop then
+			task.wait(ALL_GAP)
+			if chain == run and not run.stop then
+				after()
+			end
+		end
 	end)
 end
 
@@ -1231,6 +1242,7 @@ function FilmController.Start()
 			return
 		end
 		if arg == "stop" then
+			chain = nil
 			local run = current
 			if run then
 				run.stop = true
@@ -1263,9 +1275,17 @@ function FilmController.Start()
 		if scene then
 			local wait = if type(arg.delay) == "number" then math.clamp(arg.delay, 0, FilmShots.MAX_DELAY) else 0
 			local lang = if type(arg.lang) == "string" then arg.lang else nil
-			task.spawn(start, function(run)
-				playScene(run, scene, wait, lang)
-			end)
+			task.spawn(
+				start,
+				function(run)
+					playScene(run, scene, wait, lang)
+				end,
+				if arg.all == true
+					then function()
+						Net.Invoke("AdminRun", "film", { FilmScenes.ALL, tostring(scene.n + 1) })
+					end
+					else nil
+			)
 			return
 		end
 		if type(arg.ids) ~= "table" then

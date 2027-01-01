@@ -4000,6 +4000,7 @@ return {
 	["admin.film.actorsLine"] = "The actors stand in a row beside you ({n}), each in its pose. /film actors goes back to the fight.",
 	["admin.film.actorsStop"] = "The actors left the set ({n} characters).",
 	["admin.film.actorsFailed"] = "Could not build the actors (Roblox did not assemble the characters), try again.",
+	["admin.film.allDone"] = "That was the last scene. Scenes 13, 14 and 15 are left, you play those yourself.",
 	["admin.film.scene"] = "Scene {n}: {name}, takes: {takes}. Escape stops, /film r repeats, /film next plays the next one.",
 	["admin.film.scenePlay"] = "Scene {n} ({lang}): {name}. The screen opens and you play as always. /film stop ends it, /film next plays the next one.",
 	["admin.film.listScene"] = "/film {n}: {name}",

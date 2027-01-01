@@ -3998,6 +3998,7 @@ return {
 	["admin.film.actorsLine"] = "Aktorzy w rzędzie obok ciebie ({n}), każdy w swojej pozie. /film actors wraca do walki.",
 	["admin.film.actorsStop"] = "Aktorzy zeszli z planu ({n} postaci).",
 	["admin.film.actorsFailed"] = "Nie udało się zbudować aktorów (Roblox nie złożył postaci), spróbuj jeszcze raz.",
+	["admin.film.allDone"] = "To była ostatnia scena. Zostały sceny 13, 14 i 15, w których grasz sam.",
 	["admin.film.scene"] = "Scena {n}: {name}, ujęć: {takes}. Escape przerywa, /film r powtarza, /film next puszcza następną.",
 	["admin.film.scenePlay"] = "Scena {n} ({lang}): {name}. Ekran się rozjaśni i grasz normalnie. /film stop kończy, /film next puszcza następną.",
 	["admin.film.listScene"] = "/film {n}: {name}",
