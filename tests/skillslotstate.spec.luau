@@ -41,6 +41,17 @@ T.describe("Skill slot state (HUD R02 pasek)", function()
 		T.expect(SkillSlotState.view(true, 20, 0, 8).fraction).toBe(1)
 	end)
 
+	T.it(
+		"a slot at rest keeps the same frozen view, so the bar's clock redraws only the slots that cool down",
+		function()
+			for _, hasSkill in { true, false } do
+				local v = SkillSlotState.view(hasSkill, 0, 0, 8)
+				T.expect(table.isfrozen(v)).toBe(true)
+				T.expect(v == SkillSlotState.view(hasSkill, 0, 0, 5)).toBe(true)
+			end
+		end
+	)
+
 	T.it("writes the seconds with the language's mark", function()
 		T.expect(SkillSlotState.seconds(0, ",")).toBe("")
 		T.expect(SkillSlotState.seconds(38.2, ",")).toBe("39")

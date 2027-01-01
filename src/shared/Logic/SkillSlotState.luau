@@ -90,10 +90,15 @@ function SkillSlotState.total(c: Paths.Char, skillId: string, state: Cooldowns?)
 	return math.max(SkillData.GCD, Skills.cooldown(def, rank, Crossbow.cdrFor(skill.pool, cdr, reload), behaviour))
 end
 
+-- One shared frozen table each: Fusion takes a fresh table for a change, so while any cooldown ran, every slot at rest
+-- redid its dial, rim, seconds and flash each frame.
+local EMPTY: View = table.freeze({ phase = "empty" :: Phase, left = 0, fraction = 0, globalFraction = 0 })
+local READY: View = table.freeze({ phase = "ready" :: Phase, left = 0, fraction = 0, globalFraction = 0 })
+
 -- What the slot shows: its own cooldown wins over the global one (which only adds the rim while nothing longer runs).
 function SkillSlotState.view(hasSkill: boolean, own: number, gcd: number, total: number): View
 	if not hasSkill then
-		return { phase = "empty", left = 0, fraction = 0, globalFraction = 0 }
+		return EMPTY
 	end
 	if own > 0 and own > gcd then
 		return {
@@ -111,7 +116,7 @@ function SkillSlotState.view(hasSkill: boolean, own: number, gcd: number, total:
 			globalFraction = math.clamp(gcd / SkillData.GCD, 0, 1),
 		}
 	end
-	return { phase = "ready", left = 0, fraction = 0, globalFraction = 0 }
+	return READY
 end
 
 -- The seconds on the dial: whole seconds from 10 up, one decimal under it with the language's mark ("2,5" in
