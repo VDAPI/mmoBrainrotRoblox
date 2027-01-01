@@ -1653,9 +1653,12 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	-- The map list as a drawer over the map (P4 phone; S3 PC too: the one world).
 	local queryBox = (search.box :: Instance):FindFirstChild("Query", true) :: TextBox?
 	do
-		left.Size = if phone
-			then UDim2.new(0, LIST_WIDTH + 16, 1, 0)
-			else UDim2.new(0, LIST_WIDTH + 16, 1, -(rowHeight + 64))
+		-- down to the open filters, which keep their whole line
+		scope:Hydrate(left)({
+			Size = scope:Computed(function(use): UDim2
+				return UDim2.new(0, LIST_WIDTH + 16, 1, -(if phone then 0 else rowHeight + 64) - use(viewBottom))
+			end),
+		})
 		-- under its button: on PC at the right end of the row; a phone's would cover the button, so it stands opposite
 		left.AnchorPoint = Vector2.new(if phone then 0 else 1, 0)
 		left.Position = if phone then UDim2.new() else UDim2.new(1, -8, 0, rowHeight + 6)
@@ -2113,6 +2116,13 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			},
 		})
 		TouchPad.attach(scope, button, tapped)
+		if order > 2 then
+			scope:Hydrate(button)({
+				Visible = scope:Computed(function(use): boolean
+					return not use(filterOpen)
+				end),
+			})
+		end
 		return button
 	end
 	scope:New("Frame")({
@@ -2121,16 +2131,19 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		-- up from the corner: the search and "Mapy" stand over them
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -8, 1, -8),
-		Size = UDim2.fromOffset(SIDE, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
+		Size = UDim2.new(),
+		AutomaticSize = Enum.AutomaticSize.XY,
 		BackgroundTransparency = 1,
 		ZIndex = 26,
-		-- gone under the open filters, which stand there
-		Visible = scope:Computed(function(use): boolean
-			return not use(filterOpen)
-		end),
 		[Children] = {
-			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
+			-- over the open filters the map is lower: one row, and only the zoom (the filters change what it shows)
+			scope:New("UIListLayout")({
+				FillDirection = scope:Computed(function(use): Enum.FillDirection
+					return if use(filterOpen) then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+				end),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 4),
+			}),
 			side(1, "+", function()
 				zoomStep(1)
 			end),

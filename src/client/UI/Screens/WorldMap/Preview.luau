@@ -35,7 +35,14 @@ export type Spec = {
 -- MonsterViewController.BuildPreview
 export type BuildLook = (lookId: string, look: any, variant: string, scale: number, cframe: CFrame) -> (Model, any)
 
-type Entry = { key: string, model: Model, height: number, width: number, front: number }
+type Entry = {
+	key: string,
+	model: Model,
+	height: number,
+	width: number,
+	front: number,
+	middle: Vector3?, -- what the camera aims at, off the origin (a portrait's head)
+}
 
 local CACHE_SIZE = 5
 local FOV = 34
@@ -51,19 +58,19 @@ export type Api = {
 
 local STRIP = { "Script", "LocalScript", "ModuleScript", "ProximityPrompt", "BillboardGui", "Sound", "ClickDetector" }
 
-local function npcModel(id: string): (Model?, number)
+local function npcModel(id: string): Model?
 	local world = Workspace:FindFirstChild("World")
 	local folder = world and world:FindFirstChild("Npcs")
 	local source = folder and folder:FindFirstChild(id)
 	if not source or not source:IsA("Model") then
-		return nil, 0
+		return nil
 	end
 	local wasArchivable = source.Archivable
 	source.Archivable = true
 	local clone = source:Clone()
 	source.Archivable = wasArchivable
 	if not clone then
-		return nil, 0
+		return nil
 	end
 	for _, item in clone:GetDescendants() do
 		for _, class in STRIP do
@@ -85,8 +92,19 @@ local function npcModel(id: string): (Model?, number)
 			part.LocalTransparencyModifier = 0
 		end
 	end
-	local look = clone:GetPivot().LookVector
-	return clone, math.atan2(look.X, look.Z)
+	return clone
+end
+
+-- Which way the figure looks, and the part that says it. The clone is frozen in the pose of the moment, and a figure
+-- turns by its joints while its pivot stays (NpcAnimController: to its work, to the player): a portrait follows the
+-- head, a whole figure the chest. An owner's model ("Asset") turns by its bones, its R15 parts stand hidden: its pivot says it.
+local function facing(model: Model, portrait: boolean): (number, BasePart?)
+	local part = if model:GetAttribute("NpcAsset")
+		then nil
+		else model:FindFirstChild(if portrait then "Head" else "UpperTorso")
+	local body = if part and part:IsA("BasePart") then part else nil
+	local look = (if body then body.CFrame else model:GetPivot()).LookVector
+	return math.atan2(look.X, look.Z), body
 end
 
 -- Moves the model so its bounding box stands on y = 0 around the origin; returns height and width.
@@ -138,7 +156,7 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 		if not entry then
 			return
 		end
-		local focus = Vector3.new(0, entry.height * (if portrait then 0.8 else 0.5), 0)
+		local focus = Vector3.new(0, entry.height * (if portrait then 0.8 else 0.5), 0) + (entry.middle or Vector3.zero)
 		local extent = if portrait then entry.height * 0.42 else math.max(entry.height, entry.width * 0.85)
 		local distance = (extent * 0.5) / math.tan(math.rad(FOV / 2)) * 1.3 + entry.width * 0.25
 		local a = entry.front + angle
@@ -149,12 +167,15 @@ function Preview.new(scope: Scope, buildLook: BuildLook?, options: { portrait: b
 
 	local function build(spec: Spec): Entry?
 		if spec.kind == "npc" then
-			local model, front = npcModel(spec.id)
+			local model = npcModel(spec.id)
 			if not model then
 				return nil
 			end
 			local height, width = standOnOrigin(model)
-			return { key = "", model = model, height = height, width = width, front = front }
+			local front, part = facing(model, portrait)
+			-- a portrait stands on the head: a leaning or turned figure has it off the middle
+			local middle = if portrait and part then Vector3.new(part.Position.X, 0, part.Position.Z) else nil
+			return { key = "", model = model, height = height, width = width, front = front, middle = middle }
 		end
 		if not buildLook then
 			return nil

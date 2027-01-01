@@ -19182,3 +19182,4 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 - HUD: `Logic/HudLayout` (`isPanel`), `HudDrag`, `HudEditor`, `Hud/{QuestTracker,PanelHeader,PotionBar,MobileSkills}`, `Logic/PhoneHud` (`FLASKS`), `PhoneLayout`.
 - Okna: `AlchemyWindow` (`blessCard`), `CauldronWindow`, `Logic/GearLayout.alchemyBless`, `SkillsWindow/{Header,TabBar,BarStrip,Actions,Context,init,Details}`, `BuildSetSwitch`, `WorldMap/{init,Panels,Overlay,Marks,Atlas}`, `Logic/WorldAtlas` (`CITY_TITLE`).
 - `tools/uiview/images.py`: malowana mapa na zrzutach. Obejrzane w `tools/uiview`, bez Studio.
+- Po obejrzeniu w Studio: mapa na telefonie ma filtry i legendę w jednej przewijanej linii (`Panels.filters`, `strip`), „+ / −” zostają; lista „Szukaj” kończy się nad filtrami; portret NPC patrzy za głową postaci, nie za jej nieruchomą osią (`WorldMap/Preview.facing`).

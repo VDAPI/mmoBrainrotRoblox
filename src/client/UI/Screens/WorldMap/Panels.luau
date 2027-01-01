@@ -385,13 +385,13 @@ export type FilterProps = {
 }
 
 -- The legend under the chips (S22; owner 2026-12-29: a hunting ground for the level, as WorldMap/Marks draws it): the
--- five level colours from easy to dangerous, a ground for your level, the three profiles (on a phone in the words
--- behind the (i)).
+-- five level colours from easy to dangerous, a ground for your level, the three profiles, the
+-- rest in the words behind the (i).
 local function legendRow(
 	scope: Scope,
 	props: FilterProps,
 	visible: Fusion.UsedAs<boolean>,
-	mine: Instance -- a phone: "only for my level" in this row, so the map keeps its height
+	inStrip: boolean -- a phone: one line at the end of the sliding strip
 ): Instance
 	local function word(order: number, key: string): Instance
 		return scope:New("TextLabel")({
@@ -458,16 +458,16 @@ local function legendRow(
 	end
 	return scope:New("Frame")({
 		Name = "Legend",
-		LayoutOrder = 3,
+		LayoutOrder = if inStrip then 100 else 3,
 		Visible = visible,
-		Size = UDim2.fromScale(1, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
+		Size = if inStrip then UDim2.fromOffset(0, Theme.Size.MinTouch) else UDim2.fromScale(1, 0),
+		AutomaticSize = if inStrip then Enum.AutomaticSize.X else Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 21,
 		[Children] = {
 			scope:New("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
-				Wraps = true,
+				Wraps = not inStrip,
 				VerticalAlignment = Enum.VerticalAlignment.Center,
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 16),
@@ -507,9 +507,6 @@ local function legendRow(
 				AutomaticSize = Enum.AutomaticSize.X,
 				Size = UDim2.fromOffset(0, 24),
 				BackgroundTransparency = 1,
-				Visible = scope:Computed(function(use): boolean
-					return not use(props.Touch)
-				end),
 				ZIndex = 21,
 				[Children] = {
 					scope:New("UIListLayout")({
@@ -520,7 +517,6 @@ local function legendRow(
 					profiles :: any,
 				} :: any,
 			}),
-			mine,
 		} :: any,
 	})
 end
@@ -532,6 +528,7 @@ end
 -- set is saved on the account by the window. Owner 2026-12-07 ("filtry da się zwijać"): the fold is the account's
 -- (Section.state "mapFilters"), and folded the panel is the header button alone (no full-width bar over the map).
 function Panels.filters(scope: Scope, props: FilterProps): Instance
+	local strip = Fusion.peek(props.Touch) == true -- the phone layout (chosen when the window opens)
 	local function height(use: Fusion.Use): number
 		return if use(props.Touch) then Theme.Size.MinTouch else 34
 	end
@@ -600,9 +597,9 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 		end
 		return true
 	end)
-	local function mineSwitch(visible: Fusion.UsedAs<boolean>): Instance
+	local function mineSwitch(order: number, visible: Fusion.UsedAs<boolean>): Instance
 		return headerButton(
-			5,
+			order,
 			scope:Computed(function(use): string
 				local sign = if use(props.OnlyRecommended) then "▣" else "□"
 				return `{sign} {Text.get(use, "worldmap.onlyRecommended")}`
@@ -800,30 +797,62 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 							return use(props.Open) == true and use(props.LabelsSwitch) == true
 						end)
 					),
-					mineSwitch(scope:Computed(function(use): boolean
-						return use(legendShown) and not use(props.Touch)
-					end)),
+					(if strip then {} else mineSwitch(5, legendShown)) :: any,
 				},
 			}),
-			scope:New("Frame")({
-				Name = "Chips",
-				LayoutOrder = 2,
-				Visible = props.Open,
-				Size = UDim2.fromScale(1, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				ZIndex = 21,
-				[Children] = {
-					scope:New("UIListLayout")({
-						FillDirection = Enum.FillDirection.Horizontal,
-						Wraps = true,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 5),
-					}),
-					chips :: any,
-				},
-			}),
-			legendRow(scope, props, legendShown, mineSwitch(props.Touch)),
+				-- a phone: one sliding line (the level switch, the filters, the legend), so the map keeps its height
+			(
+					if strip
+						then scope:New("ScrollingFrame")({
+							Name = "Chips",
+							LayoutOrder = 2,
+							Visible = props.Open,
+							Size = UDim2.new(1, 0, 0, Theme.Size.MinTouch + 10),
+							CanvasSize = UDim2.new(),
+							AutomaticCanvasSize = Enum.AutomaticSize.X,
+							ScrollingDirection = Enum.ScrollingDirection.X,
+							ScrollBarThickness = 3,
+							ScrollBarImageColor3 = Theme.Brass.Frame,
+							BackgroundTransparency = 1,
+							BorderSizePixel = 0,
+							ZIndex = 21,
+							[Children] = {
+								-- room for the outlines, which the strip would cut
+								scope:New("UIPadding")({
+									PaddingTop = UDim.new(0, 2),
+									PaddingLeft = UDim.new(0, 2),
+									PaddingRight = UDim.new(0, 8),
+								}) :: any,
+								scope:New("UIListLayout")({
+									FillDirection = Enum.FillDirection.Horizontal,
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									Padding = UDim.new(0, 6),
+								}) :: any,
+								mineSwitch(0, legendShown) :: any,
+								chips :: any,
+								legendRow(scope, props, legendShown, true) :: any,
+							} :: any,
+						})
+						else scope:New("Frame")({
+							Name = "Chips",
+							LayoutOrder = 2,
+							Visible = props.Open,
+							Size = UDim2.fromScale(1, 0),
+							AutomaticSize = Enum.AutomaticSize.Y,
+							BackgroundTransparency = 1,
+							ZIndex = 21,
+							[Children] = {
+								scope:New("UIListLayout")({
+									FillDirection = Enum.FillDirection.Horizontal,
+									Wraps = true,
+									SortOrder = Enum.SortOrder.LayoutOrder,
+									Padding = UDim.new(0, 5),
+								}),
+								chips :: any,
+							},
+						})
+				) :: any,
+			(if strip then {} else legendRow(scope, props, legendShown, false)) :: any,
 		},
 	})
 end
