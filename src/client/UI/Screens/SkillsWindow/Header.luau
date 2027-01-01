@@ -18,6 +18,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ActionMenu = require(script.Parent.Parent.Parent.Components.ActionMenu)
 local Actions = require(script.Parent.Actions)
 local BuildSetSwitch = require(script.Parent.Parent.Parent.Components.BuildSetSwitch)
 local Button = require(script.Parent.Parent.Parent.Components.Button)
@@ -28,7 +29,6 @@ local PathData = require(ReplicatedStorage.Shared.Data.Paths)
 local PathView = require(ReplicatedStorage.Shared.Logic.PathView)
 local Paths = require(ReplicatedStorage.Shared.Logic.Paths)
 local SkillPools = require(ReplicatedStorage.Shared.Logic.SkillPools)
-local Inventory = require(ReplicatedStorage.Shared.Logic.Inventory)
 local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local Text = require(script.Parent.Parent.Parent.Text)
 local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
@@ -45,12 +45,40 @@ Header.HEIGHT = 44
 local CONFIRM_W = 150
 local CANCEL_W = 100
 local SUGGEST_W = 172 -- "Spend as suggested"
-local RESET_W = 150
--- UI review 2: on a phone the header is the top of the column right of the tree: two rows
-Header.HEIGHT_WRAPPED = 2 * Theme.Size.MinTouch + 6
--- the phone's two rows are equally wide: three buttons over two
-local SET_TOUCH, SUGGEST_TOUCH, RESET_TOUCH = 104, 172, 150
-local SET_W = 88 -- the set switch's buttons here ("Zestaw 1", "Kopiuj"), 96 elsewhere
+-- a phone: one row over the bar, right of the tree (2027-01-01: it was two; the skill's card has the other)
+Header.HEIGHT_TOUCH = Theme.Size.MinTouch
+local SET_TOUCH = 104
+local SET_W = 88 -- the set switch's buttons here, 96 elsewhere
+local OPTIONS_W = 104 -- "Options": copy the set, the reset (and on a phone the suggested spending)
+
+-- What "Options" opens (Components/ActionMenu): what is done once in a while, off the row.
+function Header.options(ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): { ActionMenu.Option }
+	local c: any = Fusion.peek(ctx.character)
+	local out: { ActionMenu.Option } = {}
+	if not c then
+		return out
+	end
+	local view = Fusion.peek(ctx.poolView)
+	local onPools = Fusion.peek(ctx.onPools)
+	if touch and onPools and view and view.free > 0 then
+		table.insert(out, { label = Text.now("skills.points.suggest"), variant = "primary", run = actions.suggest })
+	end
+	table.insert(out, {
+		label = Text.now("buildset.copy.to", { n = Actions.otherSet() }),
+		run = actions.copySet,
+	})
+	if onPools then
+		-- free below Progression.freeRespecLevel or with respecFree; S138: else with a Scroll of Skill Renewal (without
+		-- one the server says so)
+		local free = c.respecFree == true or c.level < Progression.freeRespecLevel
+		table.insert(out, {
+			label = Text.now(if free then "skills.points.resetFree" else "skills.points.resetScroll"),
+			run = actions.resetSkills,
+			separated = true,
+		})
+	end
+	return out
+end
 
 function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, touch: boolean): Instance
 	local buttonHeight = if touch then Theme.Size.MinTouch else 32
@@ -86,48 +114,21 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 			if not view or not def then
 				return out
 			end
-			-- "Spend as the pool suggests" and "Reset" (free below Progression.freeRespecLevel or with respecFree; S138:
-			-- else with a Scroll of Skill Renewal in the backpack) beside the set switch: the tree keeps the row
-			local free = c.respecFree == true or c.level < Progression.freeRespecLevel
-			local inventory = use(ctx.inventory)
-			local scrolls = if type(inventory) == "table" then Inventory.count(inventory, "scroll_skillreset") else 0
-			table.insert(
-				out,
-				Button(s, {
-					LayoutOrder = 2,
-					Size = UDim2.fromOffset(if touch then SUGGEST_TOUCH else SUGGEST_W, buttonHeight),
-					Variant = "secondary",
-					TextSize = Theme.TextSize.Small,
-					Text = Text.get(use, "skills.points.suggest"),
-					Disabled = view.free <= 0,
-					OnClick = actions.suggest,
-				})
-			)
-			-- UI review 2: "Reset" stands at the row's right end, away from the spending
+			-- "Spend as the pool suggests"; a phone has it in "Options" (Header.menu), its row is the skill's card's
 			if not touch then
 				table.insert(
 					out,
-					s:New("Frame")({
-						Name = "Gap",
-						LayoutOrder = 6,
-						Size = UDim2.fromOffset(0, 1),
-						BackgroundTransparency = 1,
-						[Children] = s:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Grow }),
+					Button(s, {
+						LayoutOrder = 2,
+						Size = UDim2.fromOffset(SUGGEST_W, buttonHeight),
+						Variant = "secondary",
+						TextSize = Theme.TextSize.Small,
+						Text = Text.get(use, "skills.points.suggest"),
+						Disabled = view.free <= 0,
+						OnClick = actions.suggest,
 					})
 				)
 			end
-			table.insert(
-				out,
-				Button(s, {
-					LayoutOrder = if touch then 3 else 7,
-					Size = UDim2.fromOffset(if touch then RESET_TOUCH else RESET_W, buttonHeight),
-					Variant = if touch then "secondary" else "ghost",
-					TextSize = Theme.TextSize.Small,
-					Text = Text.get(use, if free then "skills.points.resetFree" else "skills.points.resetScroll"),
-					Disabled = not free and scrolls < 1,
-					OnClick = actions.resetSkills,
-				})
-			)
 			-- audit R01 P5 (2026-12-16): the free points stand only on the tab ("+N", TabBar), not here again
 			-- the reservation and its buttons (PC; the phone pins them to the bottom)
 			if view.reserved > 0 and not touch then
@@ -202,25 +203,44 @@ function Header.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, to
 		end
 		return out
 	end)
+	local options
+	options = Button(scope, {
+		Name = "Options",
+		LayoutOrder = 7,
+		Size = UDim2.fromOffset(OPTIONS_W, buttonHeight),
+		Variant = "secondary",
+		TextSize = Theme.TextSize.Small,
+		Text = Text.T(scope, "buildset.options"),
+		OnClick = function()
+			ctx.menu:set(options :: GuiObject)
+		end,
+	})
 	return scope:New("Frame")({
 		Name = "Header",
-		Size = UDim2.new(1, 0, 0, if touch then Header.HEIGHT_WRAPPED else Header.HEIGHT),
+		Size = UDim2.new(1, 0, 0, if touch then Header.HEIGHT_TOUCH else Header.HEIGHT),
 		BackgroundTransparency = 1,
 		[Children] = {
 			scope:New("UIListLayout")({
 				FillDirection = Enum.FillDirection.Horizontal,
-				VerticalAlignment = if touch then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
 				SortOrder = Enum.SortOrder.LayoutOrder,
-				Wraps = touch,
-				Padding = UDim.new(0, if touch then 6 else 14),
+				Padding = UDim.new(0, if touch then 8 else 14),
 			}),
 			BuildSetSwitch(scope, {
-				ShowModal = ctx.props.ShowModal,
 				Height = if touch then Theme.Size.MinTouch else 32,
 				ButtonWidth = if touch then SET_TOUCH else SET_W,
 				LayoutOrder = 1,
 			}),
 			items :: any,
+			-- at the row's right end, away from the spending
+			scope:New("Frame")({
+				Name = "Gap",
+				LayoutOrder = 6,
+				Size = UDim2.fromOffset(0, 1),
+				BackgroundTransparency = 1,
+				[Children] = scope:New("UIFlexItem")({ FlexMode = Enum.UIFlexMode.Grow }),
+			}),
+			options,
 		},
 	})
 end

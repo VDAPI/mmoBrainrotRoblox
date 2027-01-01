@@ -431,10 +431,11 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 		local header = fs.readFile("src/client/UI/Screens/SkillsWindow/Header.luau")
 		local setW = assert(tonumber(string.match(header, "local SET_W = (%d+)")))
 		local gap = assert(tonumber(string.match(header, "Padding = UDim.new%(0, if touch then %d+ else (%d+)%)")))
+		local options = assert(tonumber(string.match(header, "local OPTIONS_W = (%d+)")))
 		local infoTip =
 			assert(tonumber(string.match(fs.readFile("src/client/UI/Components/InfoTip.luau"), "DEFAULT_SIZE = (%d+)")))
-		-- Components/BuildSetSwitch with "Kopiuj" (ShowModal): three buttons
-		local switch = 3 * setW + 2 * theme("Theme.Padding").Small
+		-- Components/BuildSetSwitch: two buttons; "Opcje" at the row's end
+		local switch = 2 * setW + theme("Theme.Padding").Small + gap + options
 		local width = cases("skills")[1].area.w -- the PC content of the 920-px window
 		for _, lang in { "pl", "en" } do
 			local points = TextCaps.width(Locale.T("paths.points", { n = 88 }, lang), 17)
@@ -910,20 +911,29 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					T.expect({ case.name, recipe.id, chipsWidth(recipe, row.chip) <= row.chips })
 						.toEqual({ case.name, recipe.id, true })
 				end
-				-- Ysolde's tiles, pills, effect and row fit the recipes' height
+				-- Ysolde's tiles, pills and row fit the recipes' height
 				local bless = GearLayout.alchemyBless({ w = a.recipes.right - a.recipes.left, h = case.area.h })
 				T.expect({ case.name, bless.row.bottom <= case.area.h }).toEqual({ case.name, true })
 				T.expect(bless.pills.bottom - bless.pills.top >= 44).toBe(true)
-				-- review 8: PC has the higher row, its 44-px icons clear of the order sizes
+				-- PC: the ingredients one in a line; a phone: three chips at the largest order in the row
 				if not case.touch then
 					T.expect(bless.tall).toBe(true)
 				end
-				if bless.tall then
-					local x = (A.tallRow - A.tallIcon) / 2 + A.tallIcon + 10
-					local room = row.chips - (x - row.x) - A.sizeSeg - A.edge
-					T.expect({ case.name, 3 * A.tallChip + 2 * A.tallGap + (A.count - A.tallChip) / 2 <= room })
-						.toEqual({ case.name, true })
+				T.expect(bless.chip >= A.chipIcon).toBe(true)
+				if not bless.tall then
+					local pad = A.tallPad
+					for _, recipe in Recipes.list do
+						if recipe.group == "blessing" then
+							T.expect(#recipe.ingredients <= 3).toBe(true)
+							local room = a.recipes.right - a.recipes.left - pad - A.icon - 12 - 4
+							T.expect({ case.name, recipe.id, chipsWidth(recipe, bless.chip) <= room })
+								.toEqual({ case.name, recipe.id, true })
+						end
+					end
 				end
+				-- "Zleć" with its price beside the order sizes
+				T.expect({ case.name, a.sizes.right + GearLayout.GAP + A.orderPrice <= a.recipes.right })
+					.toEqual({ case.name, true })
 				-- the order sizes and "Tylko gotowe" stand left of "Odbierz wszystko" in the footer row
 				footerRow(case, { sizes = a.sizes, filter = a.filter, collect = a.collect }, { "sizes", "filter" })
 			end
@@ -959,8 +969,7 @@ T.describe("GearLayout (UI plan L10, owner 2026-11-10)", function()
 					"Inset = ICON + 4,",
 					"local R = GearLayout.alchemyRow(ctx.width)",
 					"width = recipes.right - recipes.left - GearLayout.ALCHEMY.inset - Theme.Stroke.Room,",
-					"if away then R.chips + A.order else R.chips - shift,",
-					"if tall then A.tallChip + 21 else A.row - 36 - pad",
+					"Size = UDim2.fromOffset(R.chips, height - 36 - pad),",
 					'scope:New("UIPadding")({ PaddingRight = UDim.new(0, 8) }),',
 					"PaddingRight = UDim.new(0, GearLayout.ALCHEMY.inset),",
 				}

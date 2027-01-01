@@ -26,6 +26,7 @@ local Progression = require(ReplicatedStorage.Shared.Data.Progression)
 local SkillPoints = require(ReplicatedStorage.Shared.Logic.SkillPoints)
 local SkillData = require(ReplicatedStorage.Shared.Data.Skills)
 local Skills = require(ReplicatedStorage.Shared.Logic.Skills)
+local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Toast = require(script.Parent.Parent.Parent.Components.Toast)
 
@@ -42,6 +43,7 @@ export type Actions = {
 	suggest: () -> (),
 	confirmRanks: () -> (),
 	resetSkills: () -> (),
+	copySet: () -> (), -- the active build set over the other one, after a confirmation
 	-- S139
 	cancelRanks: () -> (),
 	-- drzewka 2.0: the main branch of a class with layout.branchPick "explicit"
@@ -54,6 +56,11 @@ local Actions = {}
 
 -- drzewka 2.0: "Choose branch" shows only once the server has the remote (the engine adds it)
 Actions.HAS_CHOOSE_BRANCH = (Definitions :: any).ChooseBranch ~= nil
+
+-- The build set that is not worn (1 or 2).
+function Actions.otherSet(): number
+	return if Fusion.peek(State.Value({ "character", "buildSlot" })) == 2 then 1 else 2
+end
 
 -- Slot ("1".."8") holding `id` on `bar`, or nil.
 function Actions.slotOf(bar: any, id: string): string?
@@ -290,6 +297,24 @@ function Actions.new(ctx: Context.Ctx): Actions
 			confirm("skills.points.resetTitle", "skills.reset.confirm", nil, function()
 				invoke("ResetSkills", {})
 			end)
+		end,
+		copySet = function()
+			local from = 3 - Actions.otherSet()
+			ctx.props.ShowModal({
+				Title = Text.now("buildset.copy.title"),
+				Message = Text.now("buildset.copy.message", { from = from, to = 3 - from }),
+				-- owner 2026-10-21: what is copied and that the free reset stays, under "More ›"
+				Details = Text.now("buildset.copy.message.info", { from = from, to = 3 - from }),
+				ConfirmText = Text.now("buildset.copy"),
+				CancelText = Text.now("common.cancel"),
+				OnConfirm = function(): (boolean, string?)
+					local ok, err = Net.Invoke("CopyBuildSet")
+					if ok then
+						return true, nil
+					end
+					return false, Text.now(err or "error.internal")
+				end,
+			})
 		end,
 		cancelRanks = function()
 			ctx.reserve:set({})

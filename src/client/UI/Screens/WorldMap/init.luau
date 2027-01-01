@@ -69,7 +69,6 @@ local TouchPad = require(script.Parent.Parent.Components.TouchPad)
 local TextMeasure = require(script.Parent.Parent.TextMeasure)
 local Toast = require(script.Parent.Parent.Components.Toast)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
-local Tooltip = require(script.Parent.Parent.Components.Tooltip)
 local UiArtState = require(script.Parent.Parent.UiArtState)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local World = require(script.World)
@@ -82,8 +81,7 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 
 type Scope = Fusion.Scope<typeof(Fusion)>
 
-local LIST_WIDTH = 230
-local LEGEND_WIDTH = Panels.LEGEND_WIDTH
+local LIST_WIDTH = 250
 local WHEEL = 1.25 -- one wheel notch zooms this many times
 local BUTTON = 1.6 -- + and −
 local EASE = 14 -- how fast the zoom reaches the wheel's goal (per second)
@@ -96,10 +94,10 @@ local LIVE_REFRESH = 2 -- seconds between refreshes of live cards (party, timers
 local SAVE_DELAY = 1.5 -- seconds after the last filter change before the setting is sent
 local MENU_SIZE = Vector2.new(200, 300) -- about the ground menu's size with the picker (unscaled px), kept in the view
 local MENU_SHORT = 160 -- its height without the picker
-local SIDE = 40 -- phone: the small zoom / mark buttons on the right
+local SIDE = Theme.Size.MinTouch -- phone: the zoom / mark buttons on the right
 local WORLD = WorldMapView.WORLD
 local ROW = 44 -- S3, PC: the row of region buttons over the map
-local PANELS = { Levels = true, TopIcons = true, SideButtons = true, Bands = true, Filters = true, Card = true } -- over the view
+local PANELS = { Levels = true, TopIcons = true, SideButtons = true, Left = true, Filters = true, Card = true } -- over the view
 local GUIDE_COLOR = Theme.tint(UiPalette.map.guide)
 local SEA = Theme.tint(UiPalette.map.sea)
 local JUMPS = { "city", "meadows", "coast", "duskwood", "ashen", "frostpeak" } -- S3: the region buttons, by level
@@ -175,22 +173,17 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	local lastMove, lastLayout = -math.huge, -math.huge
 	local settleAt = math.huge -- one more layout once the names' true widths are in (UI/TextMeasure)
 	local onlyRecommended = scope:Value(false)
-	local showProfiles = scope:Value(true) -- S33: hunting ground profile icons on the areas
 	local highlight = scope:Value(nil :: string?)
 	-- Hidden symbol categories (Logic/MapMarkers), from the account setting. Owner 2026-12-07 ("filtry da się
 	-- zwijać"): the panel's fold is the account's (Section "mapFilterPanel", folded by default: owner 2026-12-09).
 	local hidden = scope:Value(MapMarkers.hiddenSet(State.Get({ "account", "settings", "mapHide" })))
 	local filterOpen, setFilterOpen = Section.state(scope, "mapFilterPanel")
-	-- Owner 2026-12-08 ("filtry legenda zasłaniają mapę"): an open legend takes a column left of the map and open
-	-- filters a strip under it, so neither covers the drawing; folded they stay small buttons over its corners.
-	local legendOpen = Section.state(scope, "mapLegendPanel")
+	-- Owner 2026-12-08 ("filtry legenda zasłaniają mapę"): open filters, the legend in them, take a strip under the map, so
+	-- they do not cover the drawing; folded they stay a small button over its corner.
 	local filterHeight = scope:Value(0)
-	-- On the phone the legend and the filters open over the map (drawers) instead.
-	local viewLeft = scope:Computed(function(use): number
-		return if not phone and use(selected) == WORLD and use(legendOpen) then LEGEND_WIDTH + 20 else 0
-	end)
+	-- On the phone they stand in the map's own frame, as the whole window is the map.
 	local viewBottom = scope:Computed(function(use): number
-		return if not phone and use(filterOpen) then use(filterHeight) + 10 else 0
+		return if use(filterOpen) then use(filterHeight) + (if phone then 16 else 10) else 0
 	end)
 	local labels = scope:Value(false) -- the Labels switch (names under the symbols where they fit), off by default
 	local staticCounts = scope:Value({} :: { [string]: number }) -- symbols per category on the shown map (Canvas)
@@ -208,16 +201,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	-- Map view -----------------------------------------------------------------------------------------------
 	local view = scope:New("Frame")({
 		Name = "View",
-		Position = scope:Computed(function(use): UDim2
-			return UDim2.fromOffset(listWidth + use(viewLeft), rowHeight)
-		end),
+		Position = UDim2.fromOffset(listWidth, rowHeight),
 		Size = scope:Computed(function(use): UDim2
-			return UDim2.new(
-				1,
-				-(listWidth + use(viewLeft)),
-				1,
-				-(if phone then 0 else 48) - use(viewBottom) - rowHeight
-			)
+			return UDim2.new(1, -listWidth, 1, -(if phone then 0 else 48) - use(viewBottom) - rowHeight)
 		end),
 		BackgroundColor3 = scope:Computed(function(use): Color3
 			return if use(selected) == WORLD then SEA else Theme.Paper.Sunken
@@ -383,7 +369,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			level = Fusion.peek(level) or 1,
 			hidden = Fusion.peek(hidden),
 			onlyRecommended = Fusion.peek(onlyRecommended),
-			profiles = Fusion.peek(showProfiles),
 			goal = if tracked
 					and target
 					and target.x
@@ -489,7 +474,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			local list, counted = Atlas.list(atlasContext())
 			shownMarks = list
 			staticCounts:set(counted)
-			settleAt = os.clock() + 0.5
 		end
 		layoutDue = true
 	end
@@ -1225,7 +1209,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		{
 			level,
 			onlyRecommended,
-			showProfiles,
 			UiArtState.Loaded,
 			IconState.Mode,
 			State.Value({ "character", "foundPlaces" }),
@@ -1499,13 +1482,15 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			overlay.step(current, me, heading, Fusion.peek(hidden), stack[1])
 			edges.step(edgeTargets(current), center, zoom, viewSize())
 			local now = os.clock()
-			if now >= settleAt or (me and (me - laidAt).Magnitude * zoom > WALKED) then
-				settleAt = math.huge
+			local settling = now >= settleAt
+			if settling or (me and (me - laidAt).Magnitude * zoom > WALKED) then
 				layoutDue = true
 			end
 			if layoutDue and (now - lastMove >= LAYOUT_REST or now - lastLayout >= LAYOUT_EVERY) then
 				laidAt = me or laidAt
 				applyLayout()
+				-- a layout may have asked for names not measured yet (estimated too wide): once more when they are in
+				settleAt = if settling then math.huge else now + 0.5
 			end
 			liveClock += dt
 			if liveClock >= LIVE_REFRESH then
@@ -1528,9 +1513,23 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end)
 	)
 
+	local cardShown = scope:Value(card.frame.Visible)
+	table.insert(
+		scope,
+		card.frame:GetPropertyChangedSignal("Visible"):Connect(function()
+			cardShown:set(card.frame.Visible)
+		end)
+	)
 	local filters = Panels.filters(scope, {
 		Position = if phone then UDim2.new(0, 8, 1, -8) else UDim2.new(0, listWidth + 8, 1, -56),
-		RightGap = DetailCard.WIDTH + 30,
+		RightGap = scope:Computed(function(use): number
+			return if use(cardShown) then DetailCard.WIDTH + 30 else 8
+		end),
+		LegendRow = scope:Computed(function(use): boolean
+			return use(selected) == WORLD
+		end),
+		OnlyRecommended = onlyRecommended,
+		Level = level,
 		Hidden = hidden,
 		Counts = counts,
 		Open = filterOpen,
@@ -1541,11 +1540,11 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		end),
 		Touch = touch,
 	}) :: Frame
-	filterHeight:set(filters.AbsoluteSize.Y)
+	filterHeight:set(filters.AbsoluteSize.Y / math.max(0.1, Fusion.peek(Scale.Value)))
 	table.insert(
 		scope,
 		filters:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-			filterHeight:set(filters.AbsoluteSize.Y)
+			filterHeight:set(filters.AbsoluteSize.Y / math.max(0.1, Fusion.peek(Scale.Value)))
 		end)
 	)
 	if phone then
@@ -1553,11 +1552,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		filters.ZIndex = 32
 		scope:Observer(filterOpen):onBind(function()
 			filters.Visible = Fusion.peek(filterOpen) == true
-		end)
-	else
-		-- right of an open legend, as the map itself
-		scope:Observer(viewLeft):onBind(function()
-			filters.Position = UDim2.new(0, listWidth + 8 + Fusion.peek(viewLeft), 1, -56)
 		end)
 	end
 
@@ -1662,13 +1656,16 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		left.Size = if phone
 			then UDim2.new(0, LIST_WIDTH + 16, 1, 0)
 			else UDim2.new(0, LIST_WIDTH + 16, 1, -(rowHeight + 64))
-		left.Position = UDim2.fromOffset(if phone then 0 else 8, rowHeight + (if phone then 0 else 6))
+		-- under its button: on PC at the right end of the row; a phone's would cover the button, so it stands opposite
+		left.AnchorPoint = Vector2.new(if phone then 0 else 1, 0)
+		left.Position = if phone then UDim2.new() else UDim2.new(1, -8, 0, rowHeight + 6)
 		left.BackgroundColor3 = Theme.Paper.Surface
 		left.BackgroundTransparency = 0.02
 		left.ZIndex = 40
 		left.Active = true
 		scope:Observer(drawerOpen):onBind(function()
 			left.Visible = Fusion.peek(drawerOpen) == true
+			layoutDue = true -- the lands' names step off it
 		end)
 		scope:New("UIPadding")({
 			Parent = left,
@@ -1680,7 +1677,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	end
 	local function toggleDrawer(focus: boolean)
 		Sounds.play("click")
-		local open = not Fusion.peek(drawerOpen) or focus
+		local open = not Fusion.peek(drawerOpen)
 		drawerOpen:set(open)
 		if open and focus and queryBox then
 			queryBox:CaptureFocus()
@@ -1805,7 +1802,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			)
 		end
 		-- owner 2026-12-29: one press to where the character should hunt now
-		table.insert(buttons, levelButton(#steps + 1, Text.T(scope, "worldmap.level.mine"), nil, showMine, 16))
+		table.insert(buttons, levelButton(#steps + 1, Text.T(scope, "worldmap.level.mine"), nil, showMine, 44))
 		levels = scope:New("Frame")({
 			Name = "Levels",
 			LayoutOrder = 8,
@@ -1813,12 +1810,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 			-- a phone: the map's bottom left in one row (over the side buttons' column they covered marks), right of an
 			-- open legend and gone under the open filters, which stand there
 			AnchorPoint = if phone then Vector2.new(0, 1) else Vector2.zero,
-			Position = if phone
-				then scope:Computed(function(use): UDim2
-					local shift = if use(selected) == WORLD and use(legendOpen) then LEGEND_WIDTH + 8 else 0
-					return UDim2.new(0, 8 + shift, 1, -8)
-				end)
-				else UDim2.new(),
+			Position = if phone then UDim2.new(0, 8, 1, -8) else UDim2.new(),
 			Visible = if phone
 				then scope:Computed(function(use): boolean
 					return not use(filterOpen)
@@ -1841,8 +1833,14 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		})
 	end
 
-	-- S3, PC: the region buttons (a jump to the region), Search and Maps (the drawer with caves and dungeons).
-	local function rowButton(order: number, text: Fusion.UsedAs<string>, lit: Fusion.UsedAs<boolean>, onClick: () -> ())
+	-- S3, PC: the region buttons (a jump to the region) and Search (the drawer: the search over every map and dungeon).
+	local function rowButton(
+		order: number,
+		text: Fusion.UsedAs<string>,
+		lit: Fusion.UsedAs<boolean>,
+		onClick: () -> (),
+		sign: ButtonSign?
+	)
 		return scope:New("TextButton")({
 			LayoutOrder = order,
 			Size = UDim2.fromOffset(0, ROW - 10),
@@ -1866,7 +1864,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 						return if use(lit) then 2 else 1
 					end),
 				}),
-				scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }),
+				signedPadding(scope, 12, sign, Theme.Iron.Text) :: any,
 			},
 		})
 	end
@@ -1897,7 +1895,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				)
 			)
 		end
-		-- the jumps on the left, the search and the list of maps at the right end
+		-- the jumps on the left, the search at the right end
 		table.insert(
 			buttons,
 			scope:New("Frame")({
@@ -1910,22 +1908,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		)
 		table.insert(
 			buttons,
-			rowButton(#JUMPS + 2, Text.T(scope, "worldmap.world.search"), false, function()
+			rowButton(#JUMPS + 2, Text.T(scope, "worldmap.world.search"), drawerOpen, function()
 				toggleDrawer(true)
-			end)
-		)
-		table.insert(
-			buttons,
-			rowButton(
-				#JUMPS + 3,
-				scope:Computed(function(use): string
-					return `≡ {Text.get(use, "worldmap.phone.maps")}`
-				end),
-				drawerOpen,
-				function()
-					toggleDrawer(false)
-				end
-			)
+			end, { key = UiArt.hudIcon("search"), glyph = "⊙" })
 		)
 		regionRow = scope:New("Frame")({
 			Name = "RegionRow",
@@ -1943,51 +1928,54 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		})
 	end
 
-	local onWorld = scope:Computed(function(use): boolean
-		return use(selected) == WORLD
-	end)
 	if not phone then
-		-- P8: the Mark button: its flag, the word in the tooltip (as on the phone)
-		local markButton = scope:New("TextButton")({
-			Name = "MarkButton",
-			LayoutOrder = 10,
-			Size = UDim2.fromOffset(34, 34),
-			BackgroundColor3 = markOnColor,
-			Text = "",
-			[OnEvent("Activated")] = toggleMarkMode,
-			[Children] = {
-				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
-				markStroke :: any,
-				ArtIcon(scope, {
-					Key = UiArt.mark("flag"),
-					Glyph = "▲",
-					GlyphColor = Theme.Paper.Text,
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromScale(0.66, 0.66),
-					ZIndex = 2,
-				}) :: any,
-			} :: any,
-		})
-		Tooltip.attach(scope, markButton :: GuiObject, Text.T(scope, "worldmap.mark.button"))
+		-- "where am I" and the Mark button (P8), each with its sign and its word
+		local function actionButton(order: number, key: string, sign: ButtonSign, stroke: Instance, run: () -> ())
+			return scope:New("TextButton")({
+				LayoutOrder = order,
+				Size = UDim2.fromOffset(0, 34),
+				AutomaticSize = Enum.AutomaticSize.X,
+				BackgroundColor3 = if order == 10 then markOnColor else Theme.Paper.Raised,
+				Text = Text.T(scope, key),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Text,
+				[OnEvent("Activated")] = run,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
+					stroke :: any,
+					signedPadding(scope, 10, sign, Theme.Paper.Text) :: any,
+				} :: any,
+			})
+		end
+		local centreButton = actionButton(
+			9,
+			"worldmap.center.short",
+			{ key = UiArt.hudIcon("target"), glyph = "◎" },
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Thickness = Theme.Stroke.Thin,
+				Color = Theme.Brass.Line,
+			}),
+			centreOnMe
+		)
+		local markButton = actionButton(
+			10,
+			"worldmap.mark.button",
+			{ key = UiArt.mark("flag"), glyph = "▲" },
+			markStroke,
+			toggleMarkMode
+		)
 		local out: { any } = {
 			left :: Instance,
 			view,
-			Panels.bands(scope, {
-				Position = UDim2.fromOffset(listWidth + 10, 10 + rowHeight),
-				Below = 10 + rowHeight + 54, -- the bar under the map stays free
-				Visible = onWorld,
-				Level = level,
-				OnlyRecommended = onlyRecommended,
-				ShowProfiles = showProfiles,
-			}),
 			filters,
 			card.frame,
 			Panels.bar(scope, {
 				Position = UDim2.new(0, listWidth, 1, 0),
 				Size = UDim2.new(1, -listWidth, 0, 40),
 				ZoomBy = zoomStep,
-				CentreOnMe = centreOnMe,
+				Centre = centreButton,
 				Levels = levels,
 				Mark = markButton,
 			}),
@@ -2000,7 +1988,7 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 
 	-- Phone (P4) ---------------------------------------------------------------------------------------------------
 
-	local function iconButton(order: number, props: { [any]: any }): Instance
+	local function iconButton(order: number, lit: Fusion.UsedAs<boolean>, props: { [any]: any }): Instance
 		local base: { [any]: any } = {
 			LayoutOrder = order,
 			Size = UDim2.fromOffset(Theme.Size.MinTouch, Theme.Size.MinTouch),
@@ -2018,12 +2006,20 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 		local children = base[Children] or {}
 		base[Children] = {
 			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = Theme.Brass.Line }),
+			scope:New("UIStroke")({
+				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				Color = scope:Computed(function(use): Color3
+					return if use(lit) then Theme.Brass.Bright else Theme.Brass.Line
+				end),
+				Thickness = scope:Computed(function(use): number
+					return if use(lit) then Theme.Stroke.Normal else Theme.Stroke.Thin
+				end),
+			}),
 			children,
 		}
 		return scope:New("TextButton")(base :: any)
 	end
-	-- Top right of the map: search, the map list, the filters.
+	-- Top right of the map: the drawer (the search over the list of maps), the legend with the filters.
 	scope:New("Frame")({
 		Name = "TopIcons",
 		Parent = view,
@@ -2040,47 +2036,9 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 				SortOrder = Enum.SortOrder.LayoutOrder,
 				Padding = UDim.new(0, 6),
 			}),
-			iconButton(1, {
-				Name = "SearchIcon",
-				Text = "",
-				[OnEvent("Activated")] = function()
-					gestures.consume()
-					toggleDrawer(true)
-				end,
-				-- a drawn lens, as in the search box (the fonts have none)
-				[Children] = scope:New("Frame")({
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromOffset(18, 18),
-					BackgroundTransparency = 1,
-					ZIndex = 27,
-					[Children] = {
-						scope:New("Frame")({
-							Position = UDim2.fromOffset(1, 1),
-							Size = UDim2.fromOffset(11, 11),
-							BackgroundTransparency = 1,
-							ZIndex = 27,
-							[Children] = {
-								scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-								scope:New("UIStroke")({ Color = Theme.Iron.Text, Thickness = 2 }),
-							},
-						}),
-						scope:New("Frame")({
-							AnchorPoint = Vector2.new(0.5, 0.5),
-							Position = UDim2.fromOffset(14, 14),
-							Size = UDim2.fromOffset(3, 8),
-							Rotation = -45,
-							BackgroundColor3 = Theme.Iron.Text,
-							BorderSizePixel = 0,
-							ZIndex = 27,
-							[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-						}),
-					},
-				}),
-			}),
-			iconButton(2, {
+			iconButton(2, drawerOpen, {
 				Name = "MapsIcon",
-				Text = Text.T(scope, "worldmap.phone.maps"),
+				Text = Text.T(scope, "worldmap.world.search"),
 				BackgroundColor3 = scope:Computed(function(use): Color3
 					return if use(drawerOpen) then Theme.Iron.Raised else Theme.Iron.Surface
 				end),
@@ -2088,9 +2046,14 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 					gestures.consume()
 					toggleDrawer(false)
 				end,
-				[Children] = signedPadding(scope, 10, { key = UiArt.hudIcon("map"), glyph = "≡" }, Theme.Iron.Text),
+				[Children] = signedPadding(
+					scope,
+					10,
+					{ key = UiArt.hudIcon("search"), glyph = "⊙" },
+					Theme.Iron.Text
+				),
 			}),
-			iconButton(3, {
+			iconButton(3, filterOpen, {
 				Name = "FiltersIcon",
 				Text = Text.T(scope, "worldmap.filter.title"),
 				BackgroundColor3 = scope:Computed(function(use): Color3
@@ -2155,14 +2118,19 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	scope:New("Frame")({
 		Name = "SideButtons",
 		Parent = view,
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -8, 0.5, 0),
+		-- up from the corner: the search and "Mapy" stand over them
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -8, 1, -8),
 		Size = UDim2.fromOffset(SIDE, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 26,
+		-- gone under the open filters, which stand there
+		Visible = scope:Computed(function(use): boolean
+			return not use(filterOpen)
+		end),
 		[Children] = {
-			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
+			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 4) }),
 			side(1, "+", function()
 				zoomStep(1)
 			end),
@@ -2177,14 +2145,6 @@ local function WorldMapWindow(scope: Scope, closeWindow: (() -> ())?): Fusion.Ch
 	return {
 		view :: Instance,
 		left,
-		Panels.bands(scope, {
-			Position = UDim2.fromOffset(8, 8),
-			Below = 16,
-			Visible = onWorld,
-			Level = level,
-			OnlyRecommended = onlyRecommended,
-			ShowProfiles = showProfiles,
-		}),
 		filters,
 		card.frame,
 	}

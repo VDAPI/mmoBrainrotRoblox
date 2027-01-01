@@ -1,11 +1,10 @@
 --!strict
 -- Side panels of the world map window: the map list (S22: region -> map -> caves in the band colour of the
--- player's level, the PvP zone as a dot, the areas of the selected map under it), the band legend with
+-- player's level, its levels in a column on the right, the areas of the selected map under it), the band legend with
 -- "Show only recommended" (S22), the filter panel (owner 2026-10-20 "Mapa": one chip per symbol category with its
 -- symbol and count, All / None, collapsible; it replaced the S25 service chips and the layer toggles) and the bottom
 -- bar (zoom, "Centre on me"). S101: the world event's glyph after its map and its hunting ground.
--- Owner 2026-11-10 (UI plan E): the band legend is a Section (mapLegendPanel, saved on the account); folded it is one
--- "Legenda" line. Owner 2026-12-09: it starts folded on every device (it was open on PC).
+-- UI review 4 (2027-01-01): the legend is a line of the filter panel (the chips already name the signs).
 -- Owner 2026-12-15 (audit R01 mapa-okno P5, P6): nine filter chips instead of seventeen (Logic/MapMarkers.FILTERS) and
 -- a symbol legend: the nine symbols as on the map (shape and sign = kind) and the five level colours (colour = level),
 -- the words behind the legend's (i).
@@ -20,17 +19,14 @@ local ArtIcon = require(script.Parent.Parent.Parent.Components.ArtIcon)
 local Canvas = require(script.Parent.Canvas)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Device = require(script.Parent.Parent.Parent.Device)
-local IconLabel = require(script.Parent.Parent.Parent.Components.IconLabel)
+local InfoTip = require(script.Parent.Parent.Parent.Components.InfoTip)
 local LevelBand = require(ReplicatedStorage.Shared.Logic.LevelBand)
 local MapMarkers = require(ReplicatedStorage.Shared.Logic.MapMarkers)
 local MapSymbol = require(script.Parent.Parent.Parent.MapSymbol)
 local Maps = require(ReplicatedStorage.Shared.Data.Maps)
-local Section = require(script.Parent.Parent.Parent.Components.Section)
 local State = require(script.Parent.Parent.Parent.State)
 local Text = require(script.Parent.Parent.Parent.Text)
 local Theme = require(script.Parent.Parent.Parent.Theme)
-local TextMeasure = require(script.Parent.Parent.Parent.TextMeasure)
-local Tooltip = require(script.Parent.Parent.Parent.Components.Tooltip)
 local UiArt = require(ReplicatedStorage.Shared.Logic.UiArt)
 local UiPalette = require(ReplicatedStorage.Shared.Data.UiPalette)
 local WorldBoss = require(ReplicatedStorage.Shared.Logic.WorldBoss)
@@ -41,12 +37,6 @@ local Children, OnEvent = Fusion.Children, Fusion.OnEvent
 type Scope = Fusion.Scope<typeof(Fusion)>
 
 local Panels = {}
-
-local ZONE_COLORS = {
-	green = Theme.Paper.Success,
-	yellow = Theme.Paper.Warning,
-	red = Theme.Paper.Danger,
-}
 
 local REGIONS = {
 	{ "city" },
@@ -141,6 +131,56 @@ local function signs(scope: Scope, left: number, signsOf: (use: Fusion.Use) -> {
 	}
 end
 
+local LEVELS = 52 -- the levels' column of the list
+
+-- A list row's name and, in one column on the right, its levels in the colour of the character's level: a long name
+-- is cut, its levels never are.
+local function placeRow(
+	scope: Scope,
+	nameKey: string,
+	levels: { number }?,
+	level: Fusion.UsedAs<number?>,
+	heading: boolean
+): { Instance }
+	local font = if heading then Theme.Fonts.BodyBold else Theme.Fonts.Body
+	local textSize = if heading then Theme.TextSize.Body else Theme.TextSize.Small
+	local out: { Instance } = {
+		scope:New("TextLabel")({
+			Name = "PlaceName",
+			Size = UDim2.new(1, if levels then -LEVELS else 0, 1, 0),
+			BackgroundTransparency = 1,
+			Text = Text.T(scope, nameKey),
+			FontFace = font,
+			TextSize = textSize,
+			TextColor3 = Theme.Paper.Text,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		}),
+	}
+	if levels then
+		local range = { lv = levels } :: any
+		table.insert(
+			out,
+			scope:New("TextLabel")({
+				Name = "PlaceLevels",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.fromScale(1, 0),
+				Size = UDim2.new(0, LEVELS, 1, 0),
+				BackgroundTransparency = 1,
+				Text = `{levels[1]}–{levels[2]}`,
+				FontFace = font,
+				TextSize = textSize,
+				TextColor3 = scope:Computed(function(use): Color3
+					local band = AreaAdvice.bandOf(range, use(level) or 1)
+					return Theme.readable((LevelBand.COLORS :: any)[band], "paper")
+				end),
+				TextXAlignment = Enum.TextXAlignment.Right,
+			})
+		)
+	end
+	return out
+end
+
 -- Rows of the map list.
 function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 	local worldEvent = State.Value({ "worldEvent" })
@@ -152,7 +192,6 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 			local map = Maps.get(id)
 			if map then
 				order += 1
-				local zoneHex = (ZONE_COLORS[map.zone] or Theme.Paper.Text):ToHex()
 				table.insert(
 					rows,
 					scope:New("TextButton")({
@@ -163,32 +202,20 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 							return if use(props.Selected) == id then Theme.Paper.Hover else Theme.Paper.Raised
 						end),
 						BackgroundTransparency = if i == 1 then 0.1 else 0.4,
-						RichText = true,
-						Text = scope:Computed(function(use): string
-							local levels = if id == "city" then "" else ` · {map.minLevel}–{map.maxLevel}`
-							local indent = if i == 1 then "" else "   "
-							return `{indent}<font color="#{zoneHex}">●</font> {Text.get(use, map.nameKey)}{levels}`
-						end),
-						FontFace = if i == 1 then Theme.Fonts.BodyBold else Theme.Fonts.Body,
-						TextSize = if i == 1 then Theme.TextSize.Body else Theme.TextSize.Small,
-						TextColor3 = scope:Computed(function(use): Color3
-							if id == "city" then
-								return Theme.Paper.Text
-							end
-							local range = { lv = { map.minLevel, map.maxLevel } } :: any
-							return Theme.readable(
-								LevelBand.COLORS[AreaAdvice.bandOf(range, use(props.Level) or 1)],
-								"paper"
-							)
-						end),
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextTruncate = Enum.TextTruncate.AtEnd,
+						Text = "",
 						[OnEvent("Activated")] = function()
 							props.OnMap(id)
 						end,
 						[Children] = {
 							scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
-							signs(scope, 8, function(use): { Sign }
+							placeRow(
+								scope,
+								if id == "city" then "worldmap.jump.city" else map.nameKey, -- as its tab
+								if id == "city" then nil else { map.minLevel, map.maxLevel },
+								props.Level,
+								i == 1
+							) :: any,
+							signs(scope, if i == 1 then 8 else 20, function(use): { Sign }
 								local out: { Sign } = {}
 								if use(props.MapId) == id then
 									table.insert(
@@ -226,25 +253,14 @@ function Panels.mapList(scope: Scope, props: ListProps): { Instance }
 									else Theme.Paper.Surface
 							end),
 							BackgroundTransparency = 0.2,
-							Text = scope:Computed(function(use): string
-								return `      {Text.get(use, area.nameKey)} · {area.lv[1]}–{area.lv[2]}`
-							end),
-							FontFace = Theme.Fonts.Body,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = scope:Computed(function(use): Color3
-								return Theme.readable(
-									LevelBand.COLORS[AreaAdvice.bandOf(area, use(props.Level) or 1)],
-									"paper"
-								)
-							end),
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
+							Text = "",
 							[OnEvent("Activated")] = function()
 								props.OnArea(area)
 							end,
 							[Children] = {
 								scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }) :: any,
-								signs(scope, 0, function(use): { Sign }
+								placeRow(scope, area.nameKey, area.lv, props.Level, false) :: any,
+								signs(scope, 32, function(use): { Sign }
 									local out: { Sign } = {}
 									if use(props.Selected) ~= id then
 										return out -- the row is hidden
@@ -353,103 +369,123 @@ local function badge(
 	})
 end
 
-Panels.LEGEND_WIDTH = 196 -- the band legend's width (the map view keeps a column this wide free while it is open)
-
-export type BandProps = {
-	Below: number, -- how much of the window's height the open legend leaves free
+export type FilterProps = {
 	Position: UDim2,
-	Visible: Fusion.UsedAs<boolean>, -- the one world's map (a cave has no hunting grounds)
-	Level: Fusion.UsedAs<number?>,
+	RightGap: Fusion.UsedAs<number>, -- space kept free on the right (an open card) on desktop
+	LegendRow: Fusion.UsedAs<boolean>, -- the one world's map (a cave has no hunting grounds)
 	OnlyRecommended: Fusion.Value<boolean>,
-	ShowProfiles: Fusion.Value<boolean>, -- S33
+	Level: Fusion.UsedAs<number?>,
+	Hidden: Fusion.Value<{ [string]: boolean }>, -- hidden categories (Logic/MapMarkers)
+	Counts: Fusion.UsedAs<{ [string]: number }>, -- symbols per category on the shown map
+	Open: Fusion.UsedAs<boolean>, -- Section "mapFilterPanel" (Data/Folds/World), kept on the account
+	SetOpen: (open: boolean) -> (),
+	Labels: Fusion.Value<boolean>, -- names under the symbols where they fit (owner's session 2026-10-21)
+	LabelsSwitch: Fusion.UsedAs<boolean>, -- off the one world, whose map names its places by itself
+	Touch: Fusion.UsedAs<boolean>,
 }
 
--- Legend (S22, owner 2026-12-15 P6): your level; the nine filters' symbols with their names (shape and sign = kind);
--- the five level colours from easy to dangerous (colour = level); the band names and what the shapes mean behind the
--- (i); "Show only recommended". Only on the one world's map (the window keeps a column free for it there).
--- S33: the three hunting ground profiles (icon, name) and a switch for their icons on the map.
-function Panels.bands(scope: Scope, props: BandProps): Instance
-	local function caption(order: number, key: string): Instance
+-- The legend under the chips (S22; owner 2026-12-29: a hunting ground for the level, as WorldMap/Marks draws it): the
+-- five level colours from easy to dangerous, a ground for your level, the three profiles (on a phone in the words
+-- behind the (i)).
+local function legendRow(
+	scope: Scope,
+	props: FilterProps,
+	visible: Fusion.UsedAs<boolean>,
+	mine: Instance -- a phone: "only for my level" in this row, so the map keeps its height
+): Instance
+	local function word(order: number, key: string): Instance
 		return scope:New("TextLabel")({
 			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 18),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 24),
 			BackgroundTransparency = 1,
 			Text = Text.T(scope, key),
-			FontFace = Theme.Fonts.BodyMedium,
-			TextSize = Theme.TextSize.Caption,
-			TextColor3 = Theme.Paper.TextMuted,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			ZIndex = 21,
+			FontFace = Theme.Fonts.Body,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = Theme.Paper.Text,
+			ZIndex = 22,
 		})
 	end
-	local rows: { Instance } = { caption(1, "worldmap.legend.kind") }
-	for i, filter in MapMarkers.FILTERS do
-		table.insert(
-			rows,
-			scope:New("Frame")({
-				LayoutOrder = 1 + i,
-				Size = UDim2.new(1, 0, 0, 22),
-				BackgroundTransparency = 1,
-				ZIndex = 21,
-				[Children] = {
-					scope:New("UIListLayout")({
-						FillDirection = Enum.FillDirection.Horizontal,
-						VerticalAlignment = Enum.VerticalAlignment.Center,
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 6),
-					}),
-					badge(scope, MapMarkers.face(filter.id), 20, 22, nil, 1),
-					scope:New("TextLabel")({
-						LayoutOrder = 2,
-						Size = UDim2.new(1, -26, 1, 0),
-						BackgroundTransparency = 1,
-						Text = Text.T(scope, `worldmap.cat.{filter.id}`),
-						FontFace = Theme.Fonts.Body,
-						TextSize = Theme.TextSize.Small,
-						TextColor3 = Theme.Paper.Text,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						TextTruncate = Enum.TextTruncate.AtEnd,
-						ZIndex = 22,
-					}),
-				},
-			})
-		)
-	end
-	-- colour = level: five swatches from easy to dangerous, the two ends named under them
-	local swatches: { Instance } = {
-		scope:New("UIListLayout")({
-			FillDirection = Enum.FillDirection.Horizontal,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			Padding = UDim.new(0, 4),
-		}),
-	}
+	local swatches: { Instance } = {}
 	for i, band in { "grey", "green", "white", "yellow", "red" } do
 		table.insert(
 			swatches,
 			scope:New("Frame")({
 				LayoutOrder = i,
-				Size = UDim2.new(0.2, -4, 1, 0),
+				Size = UDim2.fromOffset(18, 12),
 				BackgroundColor3 = Theme.tint((LevelBand.COLORS :: any)[band]),
 				ZIndex = 22,
 				[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 3) }),
 			})
 		)
 	end
-	table.insert(rows, caption(20, "worldmap.legend.level"))
-	-- owner 2026-12-29: a hunting ground for the level, as the map draws it (WorldMap/Marks)
-	table.insert(
-		rows,
-		scope:New("Frame")({
-			LayoutOrder = 23,
-			Size = UDim2.new(1, 0, 0, 26),
+	local function row(order: number, gap: number, children: { any }): Instance
+		return scope:New("Frame")({
+			LayoutOrder = order,
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromOffset(0, 24),
 			BackgroundTransparency = 1,
 			ZIndex = 21,
 			[Children] = {
+				scope:New("UIListLayout")({
+					FillDirection = Enum.FillDirection.Horizontal,
+					VerticalAlignment = Enum.VerticalAlignment.Center,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, gap),
+				}) :: any,
+				children :: any,
+			} :: any,
+		})
+	end
+	local profiles: { Instance } = {}
+	for i, id in AreaProfiles.order do
+		local profile = AreaProfiles.get(id) :: AreaProfiles.Profile
+		table.insert(
+			profiles,
+			row(i, 4, {
+				ArtIcon(scope, {
+					LayoutOrder = 1,
+					Key = UiArt.profile(profile.id),
+					Glyph = profile.icon,
+					GlyphColor = AreaProfileText.color(profile),
+					Size = UDim2.fromOffset(SIGN, SIGN),
+					ZIndex = 22,
+					Label = { FontFace = Theme.Fonts.BodyBold, TextSize = Theme.TextSize.Small },
+				}),
+				word(2, profile.nameKey),
+			})
+		)
+	end
+	return scope:New("Frame")({
+		Name = "Legend",
+		LayoutOrder = 3,
+		Visible = visible,
+		Size = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 21,
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				Wraps = true,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 16),
+			}) :: any,
+			row(1, 6, {
+				word(0, "worldmap.band.green"),
+				row(1, 3, swatches),
+				word(2, "worldmap.band.red"),
+			}),
+			row(2, 8, {
 				scope:New("TextLabel")({
-					Position = UDim2.fromOffset(2, 3),
-					Size = UDim2.fromOffset(40, 20),
+					LayoutOrder = 1,
+					Size = UDim2.fromOffset(52, 20),
 					BackgroundColor3 = Theme.tint((LevelBand.COLORS :: any).white),
-					Text = "5–8",
+					Text = scope:Computed(function(use): string
+						local level = use(props.Level) or 1
+						return `{math.max(1, level - 2)}–{level + 2}`
+					end),
 					FontFace = Theme.Fonts.Display,
 					TextSize = Theme.TextSize.Caption,
 					TextColor3 = Theme.tint(UiPalette.map.plate),
@@ -463,189 +499,31 @@ function Panels.bands(scope: Scope, props: BandProps): Instance
 						}) :: any,
 					} :: any,
 				}),
-				scope:New("TextLabel")({
-					Position = UDim2.fromOffset(50, 0),
-					Size = UDim2.new(1, -50, 1, 0),
-					BackgroundTransparency = 1,
-					Text = Text.T(scope, "worldmap.legend.mine"),
-					FontFace = Theme.Fonts.Body,
-					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.Text,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					ZIndex = 22,
-				}),
-			} :: any,
-		})
-	)
-	table.insert(
-		rows,
-		scope:New("Frame")({
-			LayoutOrder = 21,
-			Size = UDim2.new(1, 0, 0, 12),
-			BackgroundTransparency = 1,
-			ZIndex = 21,
-			[Children] = swatches,
-		})
-	)
-	local function bandEnd(band: string, align: Enum.TextXAlignment): Instance
-		return scope:New("TextLabel")({
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			Text = Text.T(scope, `worldmap.band.{band}`),
-			FontFace = Theme.Fonts.Body,
-			TextSize = Theme.TextSize.Caption,
-			TextColor3 = Theme.Paper.TextMuted,
-			TextXAlignment = align,
-			ZIndex = 22,
-		})
-	end
-	table.insert(
-		rows,
-		scope:New("Frame")({
-			LayoutOrder = 22,
-			Size = UDim2.new(1, 0, 0, 16),
-			BackgroundTransparency = 1,
-			ZIndex = 21,
-			[Children] = {
-				bandEnd("green", Enum.TextXAlignment.Left),
-				bandEnd("red", Enum.TextXAlignment.Right),
-			},
-		})
-	)
-	local onlyRecommended = props.OnlyRecommended
-	local showProfiles = props.ShowProfiles
-	for i, id in AreaProfiles.order do
-		local profile = AreaProfiles.get(id) :: AreaProfiles.Profile
-		table.insert(
-			rows,
-			IconLabel(scope, {
-				LayoutOrder = 30 + i,
-				Size = UDim2.new(1, 0, 0, 20),
-				Visible = showProfiles,
-				Key = UiArt.profile(profile.id),
-				Glyph = profile.icon,
-				Text = Text.T(scope, profile.nameKey),
-				Font = Theme.Fonts.BodyMedium,
-				Color = AreaProfileText.color(profile),
-				ZIndex = 22,
-			})
-		)
-	end
-	local function switch(order: number, value: Fusion.Value<boolean>, key: string): Instance
-		return scope:New("TextButton")({
-			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, 28),
-			AutoButtonColor = false,
-			BackgroundColor3 = scope:Computed(function(use): Color3
-				return if use(value) then Theme.Paper.Hover else Theme.Paper.Raised
-			end),
-			-- owner 2026-12-09: □ / ▣ (the CJK fallback font draws both and tints them; the ballot box drew Roblox's logo)
-			Text = scope:Computed(function(use): string
-				return `{if use(value) then "▣" else "□"} {Text.get(use, key)}`
-			end),
-			FontFace = Theme.Fonts.BodyMedium,
-			TextSize = Theme.TextSize.Small,
-			TextColor3 = Theme.Paper.Text,
-			ZIndex = 21,
-			[OnEvent("Activated")] = function()
-				value:set(not Fusion.peek(value))
-			end,
-			[Children] = scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-		})
-	end
-	table.insert(rows, switch(25, onlyRecommended, "worldmap.onlyRecommended"))
-	table.insert(rows, switch(30, showProfiles, "worldmap.showProfiles"))
-	local open = Section.Open("mapLegendPanel")
-	local title = Text.T(scope, "worldmap.legend")
-	return scope:New("Frame")({
-		Name = "Bands",
-		Position = props.Position,
-		-- open: down to `Below`, scrolling what does not fit; folded: as wide as its title and the "i" (Section's header:
-		-- the diamond 18, two gaps of 6, 4 on both sides)
-		Size = scope:Computed(function(use): UDim2
-			if use(open) then
-				return UDim2.new(0, Panels.LEGEND_WIDTH, 1, -props.Below)
-			end
-			local onTouch = use(Device.Touch)
-			local text = TextMeasure.width(use, use(title), Theme.Fonts.Display, Theme.TextSize.Small)
-			return UDim2.fromOffset(
-				2 * 8 + 2 * 4 + 18 + 2 * 6 + text + (if onTouch then 26 else 20),
-				2 * 6 + (if onTouch then Theme.Size.MinTouch else Theme.Size.SectionHeader)
-			)
-		end),
-		BackgroundColor3 = Theme.Paper.Surface,
-		BackgroundTransparency = 0.12,
-		ZIndex = 20,
-		Visible = props.Visible,
-		[Children] = {
-			scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
-			scope:New("UIStroke")({ Color = Theme.Paper.Rule }),
-			scope:New("UIPadding")({
-				PaddingTop = UDim.new(0, 6),
-				PaddingBottom = UDim.new(0, 6),
-				PaddingLeft = UDim.new(0, 8),
-				PaddingRight = UDim.new(0, 8),
+				word(2, "worldmap.legend.mine"),
+				InfoTip.new(scope, { LayoutOrder = 3, Text = Text.T(scope, "worldmap.legend.info"), ZIndex = 22 }),
 			}),
-			scope:New("ScrollingFrame")({
-				Name = "Scroll",
-				Size = UDim2.fromScale(1, 1),
-				CanvasSize = UDim2.new(),
-				AutomaticCanvasSize = Enum.AutomaticSize.Y,
-				ScrollingDirection = Enum.ScrollingDirection.Y,
-				ScrollingEnabled = open,
-				ScrollBarThickness = scope:Computed(function(use): number
-					return if use(open) then 4 else 0
-				end),
-				ScrollBarImageColor3 = Theme.Brass.Frame,
+			scope:New("Frame")({
+				LayoutOrder = 3,
+				AutomaticSize = Enum.AutomaticSize.X,
+				Size = UDim2.fromOffset(0, 24),
 				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				ZIndex = 20,
+				Visible = scope:Computed(function(use): boolean
+					return not use(props.Touch)
+				end),
+				ZIndex = 21,
 				[Children] = {
-					scope:New("UIPadding")({
-						PaddingRight = scope:Computed(function(use): UDim
-							return UDim.new(0, if use(open) then 8 else 0)
-						end),
+					scope:New("UIListLayout")({
+						FillDirection = Enum.FillDirection.Horizontal,
+						SortOrder = Enum.SortOrder.LayoutOrder,
+						Padding = UDim.new(0, 12),
 					}) :: any,
-					Section.new(scope, {
-						Id = "mapLegendPanel",
-						Title = title,
-						Info = Text.T(scope, "worldmap.legend.info"),
-						Padding = 3,
-						Children = {
-							scope:New("TextLabel")({
-								LayoutOrder = 0,
-								Size = UDim2.new(1, 0, 0, 20),
-								BackgroundTransparency = 1,
-								Text = scope:Computed(function(use): string
-									return Text.get(use, "worldmap.yourLevel", { level = use(props.Level) or 1 })
-								end),
-								FontFace = Theme.Fonts.BodyBold,
-								TextSize = Theme.TextSize.Small,
-								TextColor3 = Theme.Paper.Heading,
-								TextXAlignment = Enum.TextXAlignment.Left,
-								ZIndex = 21,
-							}),
-							rows :: any,
-						},
-					}) :: any,
+					profiles :: any,
 				} :: any,
 			}),
-		},
+			mine,
+		} :: any,
 	})
 end
-
-export type FilterProps = {
-	Position: UDim2,
-	RightGap: number, -- space kept free on the right (the card) on desktop
-	Hidden: Fusion.Value<{ [string]: boolean }>, -- hidden categories (Logic/MapMarkers)
-	Counts: Fusion.UsedAs<{ [string]: number }>, -- symbols per category on the shown map
-	Open: Fusion.UsedAs<boolean>, -- Section "mapFilterPanel" (Data/Folds/World), kept on the account
-	SetOpen: (open: boolean) -> (),
-	Labels: Fusion.Value<boolean>, -- names under the symbols where they fit (owner's session 2026-10-21)
-	LabelsSwitch: Fusion.UsedAs<boolean>, -- off the one world, whose map names its places by itself
-	Touch: Fusion.UsedAs<boolean>,
-}
 
 -- Owner 2026-10-20 "Mapa": the filter panel over the lower left of the map. A header (Filters ▼, how many filters
 -- show, All, None) and, while open, one chip per filter present on the shown map (owner 2026-12-15: nine, each a few
@@ -678,7 +556,8 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 		order: number,
 		text: Fusion.UsedAs<string>,
 		onClick: () -> (),
-		visible: Fusion.UsedAs<boolean>
+		visible: Fusion.UsedAs<boolean>,
+		lit: Fusion.UsedAs<boolean>? -- a switch that is on: in gold
 	): Instance
 		return scope:New("TextButton")({
 			LayoutOrder = order,
@@ -692,15 +571,48 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 			Text = text,
 			FontFace = Theme.Fonts.BodyBold,
 			TextSize = scope:Computed(textSize),
-			TextColor3 = Theme.Paper.Text,
+			TextColor3 = scope:Computed(function(use): Color3
+				return if use(lit) then Theme.Paper.Heading else Theme.Paper.Text
+			end),
 			ZIndex = 21,
 			[OnEvent("Activated")] = onClick,
 			[Children] = {
 				scope:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
 				scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }),
-				scope:New("UIStroke")({ Color = Theme.Paper.Rule, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+				scope:New("UIStroke")({
+					Color = scope:Computed(function(use): Color3
+						return if use(lit) then Theme.Brass.Bright else Theme.Paper.Rule
+					end),
+					ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+				}),
 			},
 		})
+	end
+	local legendShown = scope:Computed(function(use): boolean
+		return use(props.Open) == true and use(props.LegendRow) == true
+	end)
+	local allOn = scope:Computed(function(use): boolean
+		local hidden = use(props.Hidden)
+		for _, id in use(present) do
+			if MapMarkers.filterHidden(hidden, id) then
+				return false
+			end
+		end
+		return true
+	end)
+	local function mineSwitch(visible: Fusion.UsedAs<boolean>): Instance
+		return headerButton(
+			5,
+			scope:Computed(function(use): string
+				local sign = if use(props.OnlyRecommended) then "▣" else "□"
+				return `{sign} {Text.get(use, "worldmap.onlyRecommended")}`
+			end),
+			function()
+				props.OnlyRecommended:set(not Fusion.peek(props.OnlyRecommended))
+			end,
+			visible,
+			props.OnlyRecommended
+		)
 	end
 	local chips: { Instance } = {}
 	for i, filter in MapMarkers.FILTERS do
@@ -722,11 +634,10 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 					return UDim2.fromOffset(0, height(use))
 				end),
 				AutoButtonColor = false,
-				BackgroundColor3 = scope:Computed(function(use): Color3
-					return if use(on) then Theme.Paper.Raised else Theme.Paper.Sunken
-				end),
+				-- on: filled with its colour; off: an empty outline
+				BackgroundColor3 = Theme.Paper.Raised:Lerp(color, 0.28),
 				BackgroundTransparency = scope:Computed(function(use): number
-					return if use(on) then 0 else 0.35
+					return if use(on) then 0 else 1
 				end),
 				Text = "",
 				ZIndex = 21,
@@ -735,7 +646,13 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 				end,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
-					scope:New("UIPadding")({ PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 12) }),
+					-- tighter on a phone: the seven stand in one row, so the map over them keeps its height
+					scope:New("UIPadding")({
+						PaddingLeft = UDim.new(0, 5),
+						PaddingRight = scope:Computed(function(use): UDim
+							return UDim.new(0, if use(props.Touch) then 7 else 12)
+						end),
+					}),
 					scope:New("UIStroke")({
 						Color = scope:Computed(function(use): Color3
 							return if use(on) then color else Theme.Paper.Rule
@@ -749,20 +666,20 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 						FillDirection = Enum.FillDirection.Horizontal,
 						VerticalAlignment = Enum.VerticalAlignment.Center,
 						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 6),
+						Padding = UDim.new(0, 5),
 					}),
 					-- the filter's symbol as on the map: a dark plate in its shape with the coloured ring and sign
-					badge(scope, face, 26, 22, on, 1),
+					badge(scope, face, if Fusion.peek(props.Touch) then 22 else 26, 22, on, 1),
 					scope:New("TextLabel")({
 						LayoutOrder = 2,
 						AutomaticSize = Enum.AutomaticSize.X,
 						Size = UDim2.fromScale(0, 1),
 						BackgroundTransparency = 1,
 						Text = scope:Computed(function(use): string
-							return `{Text.get(use, `worldmap.cat.{filter.id}`)}  {use(counts)[filter.id] or 0}`
+							return Text.get(use, `worldmap.cat.{filter.id}`)
 						end),
 						FontFace = Theme.Fonts.BodyBold,
-						TextSize = scope:Computed(textSize),
+						TextSize = Theme.TextSize.Small,
 						TextColor3 = scope:Computed(function(use): Color3
 							return if use(on) then Theme.Paper.Text else Theme.Paper.TextMuted
 						end),
@@ -784,7 +701,12 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 			if not use(props.Open) then
 				return UDim2.fromOffset(0, 0) -- folded: as wide as the header button
 			end
-			return UDim2.new(1, -(props.Position.X.Offset + (if use(props.Touch) then 20 else props.RightGap)), 0, 0)
+			return UDim2.new(
+				1,
+				-(props.Position.X.Offset + (if use(props.Touch) then 20 else use(props.RightGap))),
+				0,
+				0
+			)
 		end),
 		AutomaticSize = scope:Computed(function(use): Enum.AutomaticSize
 			return if use(props.Open) then Enum.AutomaticSize.Y else Enum.AutomaticSize.XY
@@ -792,7 +714,7 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 		BackgroundColor3 = Theme.Paper.Surface,
 		-- folded only the button shows, in its own frame
 		BackgroundTransparency = scope:Computed(function(use): number
-			return if use(props.Open) then 0.12 else 1
+			return if use(props.Open) then 0.03 else 1
 		end),
 		ZIndex = 20,
 		[Children] = {
@@ -807,6 +729,10 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 			scope:New("UIListLayout")({ SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 6) }),
 			scope:New("Frame")({
 				Name = "Header",
+				-- a phone's own button folds the panel and the switch stands with the legend: only a cave's map has a row here
+				Visible = scope:Computed(function(use): boolean
+					return not use(props.Touch) or not use(props.LegendRow)
+				end),
 				LayoutOrder = 1,
 				Size = scope:Computed(function(use): UDim2
 					return if use(props.Open) then UDim2.fromScale(1, 0) else UDim2.fromOffset(0, 0)
@@ -846,14 +772,22 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 						function()
 							props.SetOpen(not Fusion.peek(props.Open))
 						end,
-						true
+						-- a phone opens and folds it by the map's own button
+						scope:Computed(function(use): boolean
+							return not use(props.Touch)
+						end)
 					),
-					headerButton(2, Text.T(scope, "worldmap.filter.all"), function()
-						props.Hidden:set(MapMarkers.setAll(true))
-					end, props.Open),
-					headerButton(3, Text.T(scope, "worldmap.filter.none"), function()
-						props.Hidden:set(MapMarkers.setAll(false))
-					end, props.Open),
+					headerButton(
+						2,
+						scope:Computed(function(use): string
+							return `{if use(allOn) then "▣" else "□"} {Text.get(use, "worldmap.filter.all")}`
+						end),
+						function()
+							props.Hidden:set(MapMarkers.setAll(not Fusion.peek(allOn)))
+						end,
+						props.Open,
+						allOn
+					),
 					headerButton(
 						4,
 						scope:Computed(function(use): string
@@ -866,6 +800,9 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 							return use(props.Open) == true and use(props.LabelsSwitch) == true
 						end)
 					),
+					mineSwitch(scope:Computed(function(use): boolean
+						return use(legendShown) and not use(props.Touch)
+					end)),
 				},
 			}),
 			scope:New("Frame")({
@@ -881,11 +818,12 @@ function Panels.filters(scope: Scope, props: FilterProps): Instance
 						FillDirection = Enum.FillDirection.Horizontal,
 						Wraps = true,
 						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, 6),
+						Padding = UDim.new(0, 5),
 					}),
 					chips :: any,
 				},
 			}),
+			legendRow(scope, props, legendShown, mineSwitch(props.Touch)),
 		},
 	})
 end
@@ -894,14 +832,14 @@ export type BarProps = {
 	Position: UDim2,
 	Size: UDim2,
 	ZoomBy: (delta: number) -> (),
-	CentreOnMe: () -> (),
+	Centre: Instance,
 	Levels: Instance, -- the closeness buttons, right of + − (UI review 2: one group)
 	Mark: Instance,
 }
 
--- Bottom bar: zoom buttons, "Centre on me" (the layer toggles became the filter panel's chips).
+-- Bottom bar: zoom buttons, "Where am I" (the layer toggles became the filter panel's chips).
 function Panels.bar(scope: Scope, props: BarProps): Instance
-	local function smallButton(order: number, text: string, onClick: () -> (), icon: Instance?): Instance
+	local function smallButton(order: number, text: string, onClick: () -> ()): Instance
 		return scope:New("TextButton")({
 			LayoutOrder = order,
 			Size = UDim2.fromOffset(34, 34),
@@ -918,25 +856,9 @@ function Panels.bar(scope: Scope, props: BarProps): Instance
 					Thickness = Theme.Stroke.Thin,
 					Color = Theme.Brass.Line,
 				}),
-				icon :: any,
 			},
 		})
 	end
-	local centre = smallButton(
-		9,
-		"",
-		props.CentreOnMe,
-		ArtIcon(scope, {
-			Key = UiArt.hudIcon("target"),
-			Glyph = "◎",
-			GlyphColor = Theme.Paper.Text,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.66, 0.66),
-			ZIndex = 2,
-		})
-	)
-	Tooltip.attach(scope, centre :: GuiObject, Text.T(scope, "worldmap.center"))
 	return scope:New("Frame")({
 		Name = "Legend",
 		AnchorPoint = Vector2.new(0, 1),
@@ -962,7 +884,7 @@ function Panels.bar(scope: Scope, props: BarProps): Instance
 				}
 				else {}) :: any,
 			props.Levels, -- LayoutOrder 8
-			centre,
+			props.Centre, -- 9
 			props.Mark, -- LayoutOrder 10
 		},
 	})

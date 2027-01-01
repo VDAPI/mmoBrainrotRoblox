@@ -52,6 +52,7 @@ export type Ctx = {
 	shownDirection: Fusion.Computed<string?>, -- the direction shown (picked, else the leading one, else the first)
 	selected: Fusion.Value<Selection?>,
 	sheet: Fusion.Value<boolean>, -- phone: the details sheet is open
+	menu: Fusion.Value<GuiObject?>, -- the button whose menu is open (the header's "Options")
 	previewOpen: Fusion.Value<boolean>, -- the details show the 3D preview (PC panel, phone sheet)
 	fullOpen: Fusion.Value<boolean>, -- S139: "Full description" unfolded
 	picking: Fusion.Value<Picking?>,
@@ -181,6 +182,7 @@ function Context.new(scope: Scope, props: Props): Ctx
 	end)
 	local selected = scope:Value(nil :: Selection?)
 	local sheet = scope:Value(false)
+	local menu = scope:Value(nil :: GuiObject?)
 	local fullOpen = scope:Value(false)
 
 	local ctx: Ctx = {
@@ -224,6 +226,7 @@ function Context.new(scope: Scope, props: Props): Ctx
 		end),
 		selected = selected,
 		sheet = sheet,
+		menu = menu,
 		previewOpen = scope:Value(false),
 		fullOpen = fullOpen,
 		picking = scope:Value(nil :: Picking?),

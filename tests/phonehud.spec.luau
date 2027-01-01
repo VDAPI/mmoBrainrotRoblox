@@ -403,11 +403,8 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 						local b = CONTROLS[j]
 						if rects[a] and rects[b] then
 							local g = gap(rects[a], rects[b])
-							-- a short layer's arc keeps its skills 6.2 apart (round 7: 56 wide, no room under the minimap)
-							local function arcy(n: string): boolean
-								return string.sub(n, 1, 5) == "skill" or n == "jump"
-							end
-							local short = h < (PhoneHud.ARCS.tall.from :: number) and arcy(a) and arcy(b)
+							-- a short layer's arc keeps its skills 8 apart too (54 wide since 2026-12-31), its jump button 6
+							local short = h < (PhoneHud.ARCS.tall.from :: number) and (a == "jump" or b == "jump")
 							if g < (if short then 6 else PhoneHud.GAP_TOUCH) - 1e-6 then
 								error(string.format("%s: %s / %s %.1f apart", where, a, b, g))
 							end
@@ -448,7 +445,11 @@ T.describe("Phone HUD: the right thumb's zone (HUD R02, audit R01 telefon P2 + P
 						local jump = PhoneHud.rect(assert(places.jump, where), w, h)
 						local off = gap(jump, PhoneHud.rect(places.attack, w, h))
 						T.expect({ where, math.abs(off - PhoneHud.JUMP.gap) < 1e-6 }).toEqual({ where, true })
-						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 76, 56 })
+						T.expect({ where, arc.attack, arc.skill }).toEqual({ where, 76, 54 })
+						-- one flask shown: the page and target buttons stand two slots nearer the thumb
+						local near = PhoneHud.places(w, h, 1)
+						T.expect({ where, places.page.x - near.page.x }).toEqual({ where, 124 })
+						T.expect({ where, places.targetButton.x - near.targetButton.x }).toEqual({ where, 124 })
 					end
 				end
 			end

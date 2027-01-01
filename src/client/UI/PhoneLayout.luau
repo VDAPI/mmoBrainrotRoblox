@@ -46,9 +46,11 @@ PhoneLayout.Others = scope:Computed(function(use): number
 end)
 
 -- The phone places of the layer as it is now (Logic/PhoneHud.places of Scale.HudSize).
+-- The potion slots shown now (Hud/PotionBar sets it): the page and target buttons stand right beside them.
+PhoneLayout.Flasks = scope:Value(PhoneHud.FLASKS)
 PhoneLayout.Places = scope:Computed(function(use): { [string]: PhoneHud.Place }
 	local size: Vector2 = use(Scale.HudSize)
-	return PhoneHud.places(size.X, size.Y)
+	return PhoneHud.places(size.X, size.Y, use(PhoneLayout.Flasks))
 end)
 
 -- The place `name` of the layer now (the reference phone's while the layer has no place of that name: the guide bar

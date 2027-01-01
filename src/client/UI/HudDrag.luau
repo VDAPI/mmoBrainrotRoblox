@@ -73,6 +73,7 @@ function HudDrag.new(
 	height: ((use: Fusion.Use, entry: HudLayout.Entry, x: number, y: number) -> number)?
 ): Handle
 	local scaled = HudLayout.canScale(id)
+	local panel = HudLayout.isPanel(id)
 	local drag: {
 		mode: string,
 		start: Vector2,
@@ -120,7 +121,8 @@ function HudDrag.new(
 		-- list stops at its floor), not the saved one: a tall saved size was refused where the drawn tracker fitted
 		local h = if height then height(use, e, x, y) * s elseif e.w and e.h then e.h * s else use(measured)
 		local rect = { left = x, top = y, right = x + w, bottom = y + h }
-		return Vector2.new(x, y), HudLayout.usable(rect, screen.X, screen.Y, use(Device.Touch) == true, compact), rect
+		local touch = use(Device.Touch) == true
+		return Vector2.new(x, y), HudLayout.usable(rect, screen.X, screen.Y, touch, compact, panel), rect
 	end
 	local corner = scope:Computed(function(use): Vector2?
 		local e = use(entry)
@@ -219,7 +221,8 @@ function HudDrag.new(
 						screen.X,
 						screen.Y,
 						Fusion.peek(Device.Touch) == true,
-						Fusion.peek(PhoneLayout.Compact) == true
+						Fusion.peek(PhoneLayout.Compact) == true,
+						panel
 					)
 					if nx and ny then
 						local slid = HudLayout.entryAt(nx, ny, screen.X, screen.Y, now.w, now.h, now.s)

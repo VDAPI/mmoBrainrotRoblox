@@ -10,6 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ArtIcon = require(script.Parent.Parent.Components.ArtIcon)
 local Button = require(script.Parent.Parent.Components.Button)
 local CauldronState = require(script.Parent.Parent.CauldronState)
 local Clock = require(ReplicatedStorage.Shared.Util.Clock)
@@ -149,7 +150,9 @@ local function ingredientSlot(scope: Scope, index: number): Instance
 end
 
 -- The brewing column's height: the head, the slots, the status, the bar and the button.
+local HEAD_TOP = 6 -- as the backpack panel's heading
 local BREW_H = 52 + SLOT + 90 + Theme.Size.ButtonHeight + 6
+local FLASK, FLASK_ROOM = 148, 172 -- where the window is high enough (PC): the flask over its fire, under the slots
 
 local function pickList(scope: Scope): Instance
 	local inventory = State.Value({ "character", "inventory" })
@@ -341,22 +344,42 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 		end
 		return Text.get(use, "cauldron.pick")
 	end)
-	return scope:New("Frame")({
+	local view = ViewSize.new(scope)
+	local lift = scope:Computed(function(use): number
+		local size = use(view.size)
+		return if size and size.h >= BREW_H + HEAD_TOP + FLASK_ROOM then FLASK_ROOM else 0
+	end)
+	local root = scope:New("Frame")({
 		Name = "Brew",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Visible = visible,
 		[Children] = {
+			view.ruler,
 			scope:New("Frame")({
 				Name = "Cauldron",
-				-- over the middle: the free height is split 1 : 3 (a phone has none)
-				AnchorPoint = Vector2.new(0, 0.25),
-				Position = UDim2.fromScale(0, 0.25),
-				Size = UDim2.new(0.5, -14, 1, 0),
+				-- from the top: its heading in line with the backpack's
+				Position = UDim2.fromOffset(0, HEAD_TOP),
+				Size = UDim2.new(0.5, -14, 1, -HEAD_TOP),
 				BackgroundTransparency = 1,
 				[Children] = {
-					-- a tall window: the group keeps together in the middle of its half
-					scope:New("UISizeConstraint")({ MaxSize = Vector2.new(math.huge, BREW_H) }),
+					-- a tall window: the group keeps together
+					scope:New("UISizeConstraint")({
+						MaxSize = scope:Computed(function(use): Vector2
+							return Vector2.new(math.huge, BREW_H + use(lift))
+						end),
+					}),
+					ArtIcon(scope, {
+						Name = "Flask",
+						Key = UiArt.hudIcon("alchemy"),
+						Glyph = "",
+						AnchorPoint = Vector2.new(0.5, 0),
+						Position = UDim2.new(0.5, 0, 0, 52 + SLOT + 18),
+						Size = UDim2.fromOffset(FLASK, FLASK),
+						Visible = scope:Computed(function(use): boolean
+							return use(lift) > 0
+						end),
+					}) :: any,
 					scope:New("Frame")({
 						Name = "Head",
 						Size = UDim2.new(1, 0, 0, 32),
@@ -405,7 +428,9 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 					}),
 					label(scope, {
 						Name = "Status",
-						Position = UDim2.fromOffset(0, 52 + SLOT + 22),
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.fromOffset(0, 52 + SLOT + 22 + use(lift))
+						end),
 						Size = UDim2.new(1, 0, 0, 28),
 						RichText = true,
 						Text = status,
@@ -414,7 +439,9 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 					}),
 					scope:New("Frame")({
 						Name = "Bar",
-						Position = UDim2.fromOffset(24, 52 + SLOT + 56),
+						Position = scope:Computed(function(use): UDim2
+							return UDim2.fromOffset(24, 52 + SLOT + 56 + use(lift))
+						end),
 						Size = UDim2.new(1, -48, 0, 10),
 						BackgroundColor3 = Theme.Paper.Sunken,
 						Visible = scope:Computed(function(use): boolean
@@ -465,6 +492,8 @@ local function brewTab(scope: Scope, props: Props, visible: Fusion.UsedAs<boolea
 			pickList(scope),
 		},
 	})
+	view.watch(root)
+	return root
 end
 
 -- The book tab ---------------------------------------------------------------------------------------------------------

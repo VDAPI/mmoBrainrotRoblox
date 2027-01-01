@@ -68,6 +68,23 @@ T.describe("HUD layout (S156)", function()
 		T.expect(HudLayout.usable(phone.thumb, pw, ph, true, true)).toBe(false)
 		T.expect(HudLayout.usable(phone.messages, pw, ph, true, true)).toBe(false)
 		T.expect(HudLayout.usable({ left = 8, top = 153, right = 268, bottom = 200 }, pw, ph, true, true)).toBe(true)
+		-- Studio 2026-12-31: a panel keeps off the right thumb's buttons on every phone (an old save gave it PC's place)
+		for _, device in PhoneHud.ARC_DEVICES do
+			for _, bar in { 0, 58 } do
+				local dw, dh = PhoneHud.area(device, bar)
+				for _, name in { "attack", "page", "targetButton", "potions", "sprint", "mount" } do
+					local at = PhoneHud.rect(PhoneHud.places(dw, dh)[name], dw, dh)
+					T.expect(HudLayout.usable(at, dw, dh, true, true, true)).toBe(false)
+				end
+				for i = 1, #PhoneHud.ANGLES do
+					local x, y = PhoneHud.skillCenter(i, dh)
+					local at = { left = dw + x - 5, top = dh + y - 5, right = dw + x + 5, bottom = dh + y + 5 }
+					T.expect(HudLayout.usable(at, dw, dh, true, true, true)).toBe(false)
+				end
+			end
+		end
+		T.expect(HudLayout.isPanel("worldEvent")).toBe(true)
+		T.expect(HudLayout.isPanel("actionBar")).toBe(false)
 		-- old saves still read (valid() does not know the screen); UI/HudDrag shows the built-in place for such a
 		-- save and slides a drop on a reserved place to the nearest free one (owner 2026-12-08)
 		T.expect(HudLayout.valid({ questTracker = { x = 0.45, y = 0.02 } })).toBe(true)

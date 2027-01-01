@@ -299,19 +299,37 @@ function HudLayout.entryAt(
 	return entry
 end
 
+-- Whether element `id` is a panel of the column (Logic/HudStack.ORDER), not a button or a bar.
+function HudLayout.isPanel(id: string): boolean
+	return table.find(HudStack.ORDER, id) ~= nil
+end
+
 -- The places of a w x h HUD layer no moved element may take, by name: PC and tablet the target band at its tallest (the
 -- dungeon boss bar with an add and its effects), the message zone under it and, on PC, the card slot; a phone the target
 -- frame with its M zone under it and the thumb zone.
-function HudLayout.reserved(w: number, h: number, touch: boolean, compact: boolean): { [string]: Rect }
+-- Studio 2026-12-31 (a phone during an Invasion: its panel lay under the first skill and the attack button): an old
+-- save, one layout for every device, gave a phone the PC's place. A `panel` (HudLayout.isPanel) also keeps off a
+-- phone's right-hand buttons; the buttons themselves may stand there.
+function HudLayout.reserved(w: number, h: number, touch: boolean, compact: boolean, panel: boolean?): { [string]: Rect }
 	if compact then
 		local left, top, right, bottom = PhoneHud.mZone(w, h)
 		local target = PhoneHud.rect(PhoneHud.places(w, h).target, w, h)
 		local thumb = HudZones.thumb(w, h)
-		return {
+		local out: { [string]: Rect } = {
 			target = { left = target.left, top = target.top, right = target.right, bottom = target.bottom },
 			messages = { left = left, top = top, right = right, bottom = bottom },
 			thumb = { left = thumb.left, top = thumb.top, right = thumb.right, bottom = thumb.bottom },
 		}
+		if panel then
+			local places = PhoneHud.places(w, h)
+			local row, ring = PhoneHud.rect(places.targetButton, w, h), PhoneHud.rect(places.sprint, w, h)
+			local half = PhoneHud.arc(h).skill / 2
+			local left1 = PhoneHud.skillCenter(1, h)
+			local _, top5 = PhoneHud.skillCenter(#PhoneHud.ANGLES, h)
+			out.buttons = { left = row.left, top = ring.top, right = w, bottom = h }
+			out.arc = { left = w + left1 - half, top = h + top5 - half, right = w, bottom = h }
+		end
+		return out
 	end
 	local out: { [string]: Rect } = {
 		band = HudZones.targetBand(w, { touch = touch, bossBar = true, add = true }),
@@ -324,8 +342,8 @@ function HudLayout.reserved(w: number, h: number, touch: boolean, compact: boole
 end
 
 -- Whether a moved element may stand at `rect` on a w x h HUD layer: it meets none of the reserved places.
-function HudLayout.usable(rect: Rect, w: number, h: number, touch: boolean, compact: boolean): boolean
-	for _, r in HudLayout.reserved(w, h, touch, compact) do
+function HudLayout.usable(rect: Rect, w: number, h: number, touch: boolean, compact: boolean, panel: boolean?): boolean
+	for _, r in HudLayout.reserved(w, h, touch, compact, panel) do
 		local empty = r.right <= r.left or r.bottom <= r.top -- a short screen's message zone may have no height
 		if
 			not empty
@@ -346,13 +364,20 @@ end
 -- (two rounds, so it can clear two places), the shortest slide wins. Returns the new top-left corner, or nil when no
 -- slide fits (then the element goes back). `rect` and the result are virtual pixels on a w x h layer.
 HudLayout.NUDGE_GAP = 6
-function HudLayout.nearestUsable(rect: Rect, w: number, h: number, touch: boolean, compact: boolean): (number?, number?)
-	if HudLayout.usable(rect, w, h, touch, compact) then
+function HudLayout.nearestUsable(
+	rect: Rect,
+	w: number,
+	h: number,
+	touch: boolean,
+	compact: boolean,
+	panel: boolean?
+): (number?, number?)
+	if HudLayout.usable(rect, w, h, touch, compact, panel) then
 		return rect.left, rect.top
 	end
 	local width = rect.right - rect.left
 	local height = rect.bottom - rect.top
-	local zones = HudLayout.reserved(w, h, touch, compact)
+	local zones = HudLayout.reserved(w, h, touch, compact, panel)
 	local gap = HudLayout.NUDGE_GAP
 	local function at(x: number, y: number): Rect
 		return { left = x, top = y, right = x + width, bottom = y + height }
@@ -384,7 +409,7 @@ function HudLayout.nearestUsable(rect: Rect, w: number, h: number, touch: boolea
 					do
 						local dx, dy = moved.left - rect.left, moved.top - rect.top
 						local distance = math.sqrt(dx * dx + dy * dy)
-						if onScreen(moved) and HudLayout.usable(moved, w, h, touch, compact) then
+						if onScreen(moved) and HudLayout.usable(moved, w, h, touch, compact, panel) then
 							if distance < bestDistance then
 								best, bestDistance = moved, distance
 							end

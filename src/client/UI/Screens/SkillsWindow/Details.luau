@@ -627,7 +627,7 @@ function Details.lines(
 		if #d.items > 0 then
 			sub(Text.get(use, "skills.section.items"))
 			for _, nameKey in d.items do
-				line(Text.get(use, "skills.item.line", { name = Text.get(use, nameKey) }), Theme.Paper.Success)
+				line(Text.get(use, nameKey), Theme.Paper.Success)
 			end
 		end
 		-- the full description under the standard "Więcej ›" (owner 2026-11-10; ctx.fullOpen resets on a new selection)

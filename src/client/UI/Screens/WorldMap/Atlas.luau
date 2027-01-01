@@ -34,7 +34,6 @@ export type Context = {
 	level: number,
 	hidden: { [string]: boolean }, -- hidden symbol categories (Logic/MapMarkers)
 	onlyRecommended: boolean,
-	profiles: boolean, -- the hunting ground profiles' pictures
 	goal: { map: string, x: number, z: number }?, -- the led quest's target: its place shows even when not found yet
 	bossLive: boolean, -- the world boss wakes or fights: its barrow shows and comes first
 }
@@ -51,7 +50,8 @@ local NAME_COLORS: { [string]: Color3 } = {
 	sub = Theme.tint(MAP.nameSub),
 }
 local PLACE_NAME = Theme.tint(MAP.namePlace)
-local EASY_LEVEL = Theme.mix(Theme.tint((LevelBand.COLORS :: any).grey), PLACE_NAME, 0.45)
+local EASY_INK = Theme.tint((LevelBand.COLORS :: any).grey):Lerp(PLACE_NAME, 0.6)
+local EASY_LEVEL = Theme.mix(Theme.tint((LevelBand.COLORS :: any).grey), PLACE_NAME, 0.8)
 local BADGE_INK = Theme.tint(MAP.plate)
 local BADGE_COUNT = Theme.tint(MAP.cluster)
 local OUTPOST_DIM = 0.55 -- a wagon that does not run for the character yet
@@ -214,9 +214,9 @@ function Atlas.look(mark: Mark, more: number, ctx: Context, far: boolean): Marks
 		if WorldAtlas.good(mark, ctx.level) then
 			color, ground, ink = GOOD_RING, GOOD_PLATE, BADGE_INK -- a bright plate: go here
 		elseif not mark.party and mark.lv and AreaAdvice.bandOf({ lv = mark.lv } :: any, ctx.level) == "grey" then
-			ink = PLACE_NAME -- an easy ground: the ring stays grey, its levels are read on the dark plate
+			ink = EASY_INK -- an easy ground: grey as in the legend, light enough on the dark plate
 		end
-		if ctx.profiles and mark.profile and not far then
+		if mark.profile and not far then
 			badge = { text = "", art = UiArt.profile(mark.profile), ground = BADGE_INK, ink = Theme.Plain }
 		end
 	elseif mark.kind == "boss" or mark.kind == "worldboss" then

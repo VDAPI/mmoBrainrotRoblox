@@ -414,10 +414,12 @@ GearLayout.ALCHEMY = table.freeze({
 	row = 84,
 	icon = 56,
 	order = 112, -- "Zleć" and the gold over it, `edge` in from the row's right end
+	orderPrice = 230, -- Ysolde's "Zleć" with its price, in the footer
 	orderButton = 44, -- "Zleć": a touch target on every screen
 	edge = 8,
 	inset = 10, -- the list's right padding, clear of its scroll bar
 	time = 92, -- the brewing time at the end of the name's line (Small: "⌛ 6:00:00")
+	timeShort = 64, -- and of a blessing ("15 min", "1:15:00"): its long name stays whole on a phone
 	chipIcon = 32,
 	chipSmall = 22, -- where three chips of 32 do not fit (a 667-px phone)
 	chipRoom = 266, -- three chips of 32 at the largest order (tests/gearlayout.spec)
@@ -425,16 +427,18 @@ GearLayout.ALCHEMY = table.freeze({
 	-- ALCH-1 (audit P1): Ysolde's blessings: the five lines' tiles, the tier pills (I..V), the effect line and the row
 	tile = 56,
 	pill = 44,
-	effect = 28,
-	-- review 8 (2026-12-31): the one blessing's row where there is room under it (PC): the counts stand under the icons
-	tallRow = 110,
-	tallIcon = 78,
-	tallChip = 44,
-	tallGap = 18,
-	count = 62, -- a count's room under its icon ("250/250")
+	effect = 26, -- under the name, inside the blessing's row (2026-12-31: over the row it read as the tiers' own line)
+	-- 2027-01-01: the one blessing's card. Where there is room (PC) it is `tall`: the blessing at the top, its
+	-- ingredients under it one in a line with their names; a phone's stays a row, its chips as large as the height lets
+	tallIcon = 100,
+	tallPad = 12,
+	tallLine = 60, -- an ingredient's line
+	tallSlot = 46,
+	lowRow = 126, -- the most a phone's row takes
+	chipLow = 46,
 	-- the footer's order size pills and the "Tylko gotowe" switch
 	sizePill = 52,
-	sizeSeg = 144, -- Ysolde's, left of "Zleć" where the chips keep `chipRoom` beside it (a phone: in the footer)
+	sizeSeg = 144,
 	filter = 200,
 })
 
@@ -456,8 +460,8 @@ end
 
 -- ALCH-1: a recipe row `width` wide (the list's width less its `inset`): where the name and the chips start (`x`), the
 -- chips' room (`chips`) and the name's (`name`, the time after it on the same line).
--- Review 7: `chip`: the chips' icon there; `sizes`: whether the order sizes fit in the row beside the chips.
-export type AlchemyRow = { x: number, chips: number, name: number, chip: number, sizes: boolean }
+-- Review 7: `chip`: the chips' icon there.
+export type AlchemyRow = { x: number, chips: number, name: number, chip: number }
 
 function GearLayout.alchemyRow(width: number): AlchemyRow
 	local A = GearLayout.ALCHEMY
@@ -468,25 +472,25 @@ function GearLayout.alchemyRow(width: number): AlchemyRow
 		chips = chips,
 		name = chips - A.time,
 		chip = if chips >= A.chipRoom then A.chipIcon else A.chipSmall,
-		sizes = chips - A.sizeSeg - A.edge >= A.chipRoom,
 	}
 end
 
 -- ALCH-1 (audit P1): Ysolde's view in the recipes' rect `area` (its own coordinates): the lines' tiles, the tier pills,
--- the effect line with its (i) and the chosen blessing's row, one under the other.
--- Review 8: `tall`: the row is the higher one, its order sizes and "Zleć" inside it.
-export type AlchemyBless = { tiles: Rect, pills: Rect, effect: Rect, row: Rect, tall: boolean }
+-- the chosen blessing's card under them (its order size, "Zleć" and the price stand in the window's footer).
+-- `tall`: the ingredients one in a line under the blessing; `chip`: else the icon of a chip in its row.
+export type AlchemyBless = { tiles: Rect, pills: Rect, row: Rect, tall: boolean, chip: number }
 
 function GearLayout.alchemyBless(area: Size): AlchemyBless
 	local A = GearLayout.ALCHEMY
 	local gap = GearLayout.GAP
 	local tiles = rect(0, 0, area.w, A.tile)
 	local pills = rect(0, tiles.bottom + gap, area.w, tiles.bottom + gap + A.pill)
-	local effect = rect(0, pills.bottom + gap, area.w, pills.bottom + gap + A.effect)
-	local top = effect.bottom + gap
-	local tall = top + A.tallRow <= area.h and GearLayout.alchemyRow(area.w - A.inset).sizes
-	local row = rect(0, top, area.w, top + (if tall then A.tallRow else A.row))
-	return { tiles = tiles, pills = pills, effect = effect, row = row, tall = tall }
+	local top = pills.bottom + gap
+	local high = 3 * A.tallPad + A.tallIcon + 3 * A.tallLine + 2 * gap
+	local tall = top + high <= area.h
+	local low = math.clamp(area.h - top, A.row + A.effect, A.lowRow)
+	local row = rect(0, top, area.w, top + (if tall then high else low))
+	return { tiles = tiles, pills = pills, row = row, tall = tall, chip = math.min(A.chipLow, low - 66) }
 end
 
 -- The wardrobe (UI/Screens/Wardrobe; mock-up R03, docs/zespol/postac/OKNO.md). `area` is the window under its title

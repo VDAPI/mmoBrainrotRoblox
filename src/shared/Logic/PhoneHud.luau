@@ -104,7 +104,8 @@ PhoneHud.ARCS = table.freeze({
 		from = 400,
 	}),
 	-- UI review 2, round 7: 56 on 141 (was 52 on 130), the gaps >= 6 to each other and to the minimap
-	short = table.freeze({ attack = 76, skill = 56, radius = 141, angles = { 185, 159.5, 134, 108.5, 83 } }),
+	-- 2026-12-31: 54 (46 pt), so the gaps are GAP_TOUCH (8) as on the tall arc
+	short = table.freeze({ attack = 76, skill = 54, radius = 141, angles = { 185, 159.5, 134, 108.5, 83 } }),
 } :: { tall: Arc, short: Arc })
 PhoneHud.ATTACK = PhoneHud.ARCS.short.attack
 PhoneHud.SKILL = PhoneHud.ARCS.short.skill
@@ -227,10 +228,12 @@ end
 -- the narrowest phone and under the M zone's cast line on the shortest layer.
 local THUMB_X = 244
 local POTIONS = table.freeze({ x = THUMB_X, y = 24, w = 180, h = 56 })
+local FLASK_STEP = 62 -- Hud/PotionBar: 56 wide, 6 apart
 local PAGE = table.freeze({ x = THUMB_X + 180 + 8, y = 24, w = 52, h = 52 })
 -- round 7: 14 (12 real pixels) between the two, so a thumb does not turn the page instead of taking a target
 local TARGET_BUTTON = table.freeze({ x = PAGE.x + 52 + 14, y = 24, w = 52, h = 52 })
-local RING = table.freeze({ x = THUMB_X, y = 92, size = 64, step = 72 })
+-- 2026-12-31: 56 (was 64, larger than a skill)
+local RING = table.freeze({ x = THUMB_X, y = 92, size = 56, step = 64 })
 local MAIL = table.freeze({ x = RING.x + 3 * RING.step, y = RING.y, w = 52, h = 52 })
 -- The top of the right thumb's cluster left of the arc, from the layer's bottom (the M zone ends 8 over it).
 local CLUSTER_TOP = math.max(RING.y + RING.size, MAIL.y + MAIL.h)
@@ -262,7 +265,11 @@ function PhoneHud.guideInM(w: number, h: number): boolean
 end
 
 -- Every place of a w x h layer by name.
-function PhoneHud.places(w: number, h: number): { [string]: Place }
+-- `flasks`: the potion slots shown now (1..3, the cloak's too; default 3): the page and target buttons stand right left of
+-- them, so a thumb reaches them (they kept the room of empty slots).
+PhoneHud.FLASKS = 3
+function PhoneHud.places(w: number, h: number, flasks: number?): { [string]: Place }
+	local spare = (PhoneHud.FLASKS - math.clamp(flasks or PhoneHud.FLASKS, 1, PhoneHud.FLASKS)) * FLASK_STEP
 	local arc = PhoneHud.arc(h)
 	local mw, mh = PhoneHud.minimapSize(h)
 	local left, top, right = PhoneHud.mZone(w, h)
@@ -314,7 +321,7 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 		},
 		page = {
 			edge = "br",
-			x = PAGE.x,
+			x = PAGE.x - spare,
 			y = PAGE.y,
 			w = PAGE.w,
 			h = PAGE.h,
@@ -324,7 +331,7 @@ function PhoneHud.places(w: number, h: number): { [string]: Place }
 		},
 		targetButton = {
 			edge = "br",
-			x = TARGET_BUTTON.x,
+			x = TARGET_BUTTON.x - spare,
 			y = TARGET_BUTTON.y,
 			w = TARGET_BUTTON.w,
 			h = TARGET_BUTTON.h,

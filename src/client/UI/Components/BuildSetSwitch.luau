@@ -1,9 +1,8 @@
 --!strict
--- Build set switch (S58, ROZWOJ 2.9, 4): "Set 1" / "Set 2" and, with ShowModal, "Copy" with a confirmation. The server
+-- Build set switch (S58, ROZWOJ 2.9, 4): "Set 1" / "Set 2" ("Copy" is in the skills window's "Options"). The server
 -- checks every rule (combat, death, cooldown; anywhere since owner 2026-12-08) and sends the success toast and the path weapon
 -- warning; here only an error toast. Used in the skills window header (S59 full window: Height 44 on a phone) and in
--- the character window. S135: the two sets are drawn as tab cards (the active one with an iron frame), "Copy" stays
--- a secondary button.
+-- the character window. S135: the two sets are drawn as tab cards (the active one with an iron frame).
 -- HUD R02 (package `pasek`, audit hud.pasek P3): `Compact` is the action bar's iron switch at the bar's left end: "I"
 -- over "II" in a narrow column, the active one amber; `Locked` (in a fight: the server refuses then anyway) greys both
 -- out with a lock and the tooltip says why.
@@ -11,9 +10,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ArtIcon = require(script.Parent.ArtIcon)
-local Button = require(script.Parent.Button)
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
-local Modal = require(script.Parent.Modal)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Sounds = require(script.Parent.Parent.Sounds)
 local State = require(script.Parent.Parent.State)
@@ -28,7 +25,6 @@ local Children = Fusion.Children
 type UsedAs<T> = Fusion.UsedAs<T>
 
 export type Props = {
-	ShowModal: ((Modal.Spec) -> ())?, -- given: a "Copy" button with a confirmation
 	Height: number?, -- default Theme.Size.ButtonHeightSmall; S59 phone header: 44
 	ButtonWidth: number?, -- default 96
 	Position: UsedAs<UDim2>?,
@@ -227,41 +223,6 @@ local function BuildSetSwitch(scope: Fusion.Scope<typeof(Fusion)>, props: Props)
 						end),
 					}),
 				},
-			})
-		)
-	end
-
-	local showModal = props.ShowModal
-	if showModal then
-		table.insert(
-			buttons,
-			Button(scope, {
-				Name = "Copy",
-				Text = Text.T(scope, "buildset.copy"),
-				Variant = "secondary",
-				Surface = props.Surface,
-				Disabled = busy,
-				Size = UDim2.fromOffset(width, height),
-				TextSize = Theme.TextSize.Small,
-				LayoutOrder = 3,
-				OnClick = function()
-					local from = Fusion.peek(slot)
-					showModal({
-						Title = Text.now("buildset.copy.title"),
-						Message = Text.now("buildset.copy.message", { from = from, to = 3 - from }),
-						-- owner 2026-10-21: what is copied and that the free reset stays, under "More ›"
-						Details = Text.now("buildset.copy.message.info", { from = from, to = 3 - from }),
-						ConfirmText = Text.now("buildset.copy"),
-						CancelText = Text.now("common.cancel"),
-						OnConfirm = function(): (boolean, string?)
-							local ok, err = Net.Invoke("CopyBuildSet")
-							if ok then
-								return true, nil
-							end
-							return false, Text.now(err or "error.internal")
-						end,
-					})
-				end,
 			})
 		)
 	end

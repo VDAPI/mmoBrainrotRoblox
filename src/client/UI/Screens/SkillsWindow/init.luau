@@ -17,6 +17,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ActionMenu = require(script.Parent.Parent.Components.ActionMenu)
 local Actions = require(script.Actions)
 local BarPicker = require(script.BarPicker)
 local BarStrip = require(script.BarStrip)
@@ -452,13 +453,21 @@ local function pickCard(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions
 				24,
 				scope:Computed(function(use): string
 					local d = use(details)
-					return if d then Text.get(use, "skills.points.rank", { rank = d.rank, max = d.max }) else ""
+					if not d then
+						return ""
+					end
+					-- "2/10 · 15 energii · 4 s": the rank as under the tile, then what a use costs
+					local skill = SkillData.get(d.skillId)
+					local cost = if skill then SkillInfo.costSummary(use, skill, math.max(1, d.rank)) else nil
+					return if cost
+						then `{d.rank}/{d.max} · {cost}`
+						else Text.get(use, "skills.points.rank", { rank = d.rank, max = d.max })
 				end),
 				{
 					Size = UDim2.new(1, -PICK_BUTTON - 8, 0, 20),
 					FontFace = Theme.Fonts.Body,
 					TextSize = Theme.TextSize.Small,
-					TextColor3 = Theme.Paper.TextMuted,
+					TextColor3 = Theme.Paper.Text,
 				}
 			),
 			line(
@@ -470,7 +479,7 @@ local function pickCard(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions
 					return if skill then Details.boldNumbers(SkillInfo.short(use, skill, math.max(1, d.rank))) else ""
 				end),
 				{
-					Size = UDim2.new(1, 0, 1, -50),
+					Size = UDim2.new(1, 0, 1, -50 - 24),
 					RichText = true,
 					TextWrapped = true,
 					FontFace = Theme.Fonts.Body,
@@ -479,6 +488,19 @@ local function pickCard(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions
 					TextYAlignment = Enum.TextYAlignment.Top,
 				}
 			),
+			-- the rest (the cost, the breakpoints, "− ranga", the preview) is in the sheet the card opens
+			scope:New("TextLabel")({
+				Name = "More",
+				AnchorPoint = Vector2.new(0, 1),
+				Position = UDim2.fromScale(0, 1),
+				Size = UDim2.new(1, 0, 0, 22),
+				BackgroundTransparency = 1,
+				Text = Text.T(scope, "ui.details.more"),
+				FontFace = Theme.Fonts.BodyBold,
+				TextSize = Theme.TextSize.Small,
+				TextColor3 = Theme.Paper.Link,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
 			Button(scope, {
 				AnchorPoint = Vector2.new(1, 0),
 				Position = UDim2.fromScale(1, 0),
@@ -543,12 +565,12 @@ local function touchLayout(scope: Scope, ctx: Context.Ctx, actions: Actions.Acti
 					-- audit R01 P3: the shown pool's bar
 					scope:New("Frame")({
 						Name = "Bar",
-						Position = UDim2.fromOffset(0, Header.HEIGHT_WRAPPED),
+						Position = UDim2.fromOffset(0, Header.HEIGHT_TOUCH),
 						Size = UDim2.new(1, 0, 0, BarStrip.HEIGHT_TOUCH),
 						BackgroundTransparency = 1,
 						[Children] = BarStrip.new(scope, ctx, actions, true),
 					}),
-					pickCard(scope, ctx, actions, Header.HEIGHT_WRAPPED + BarStrip.HEIGHT_TOUCH + 4),
+					pickCard(scope, ctx, actions, Header.HEIGHT_TOUCH + BarStrip.HEIGHT_TOUCH + 4),
 					reserveBar(scope, ctx, actions),
 				},
 			}),
@@ -570,6 +592,21 @@ local function SkillsWindow(scope: Scope, props: Props): Fusion.Child
 	return {
 		layout :: any,
 		BarPicker(scope, ctx, actions, Device.Touch),
+		scope:Computed(function(use, s: Scope): Instance?
+			local anchor = use(ctx.menu)
+			if not anchor then
+				return nil
+			end
+			return ActionMenu(s, {
+				Title = Text.now("buildset.options"),
+				Options = Header.options(ctx, actions, Fusion.peek(Device.Touch)),
+				CancelText = Text.now("common.cancel"),
+				Anchor = anchor,
+				Close = function()
+					ctx.menu:set(nil)
+				end,
+			})
+		end) :: any,
 	}
 end
 

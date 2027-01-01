@@ -517,7 +517,7 @@ local function textSize(mark: Mark, tier: number): number
 	if mark.kind == "land" then
 		return if tier == 1 then 24 elseif tier == 2 then 26 else 0
 	elseif mark.kind == "city" then
-		return if tier == 1 then 22 else 26
+		return if tier == 2 then 26 else 22
 	elseif mark.kind == "sub" then
 		return if tier == 2 then 18 else 0
 	end
@@ -533,8 +533,10 @@ local TITLES: { [string]: { { number } } } = table.freeze({
 	oldwood = { { 0, 200 } },
 	emberlands = { { 259, 197 } },
 	rimewilds = { { 119, 298 } },
+	city = { { 0, -640 }, { 0, -380 } },
 }) :: any
 
+local CITY_TITLE = table.freeze({ -560, -760, 560, -240 }) -- studs: the strip the city's name stands in from the middle on
 local CITY_WALLS = 1000 -- studs: the square a name keeps out of (its walls' ring is 1120 across, with free corners)
 
 -- The ground the painted places stand on (the world's Blender models), world studs: a land's name keeps off them where
@@ -590,7 +592,8 @@ local function iconSize(mark: Mark, tier: number): number?
 	if mark.kind == "land" or mark.kind == "sub" then
 		return nil
 	elseif mark.kind == "city" then
-		return if tier == 1 then 40 else 44
+		-- from the middle on the walls and streets say it: only the name stays, over the north wall
+		return if tier == 1 then 40 else nil
 	elseif mark.kind == "npc" then
 		return 24
 	elseif mark.kind == "node" then
@@ -636,11 +639,7 @@ function WorldAtlas.layout(
 	end
 	local order: { Mark } = {}
 	for _, mark in marks do
-		if
-			(mark.tier <= tier or WorldAtlas.good(mark, view.level))
-			and textSize(mark, tier) > 0
-			and not (mark.kind == "city" and tier == 3)
-		then
+		if (mark.tier <= tier or WorldAtlas.good(mark, view.level)) and textSize(mark, tier) > 0 then
 			table.insert(order, mark)
 		end
 	end
@@ -715,7 +714,7 @@ function WorldAtlas.layout(
 		end
 		if not size then
 			-- the name of a ground stands in the part of it the view shows
-			local rect = mark.rect
+			local rect: { number }? = if mark.kind == "city" then CITY_TITLE :: any else mark.rect
 			if not rect or not label then
 				continue
 			end
@@ -750,7 +749,7 @@ function WorldAtlas.layout(
 			local best: { number }? = nil
 			for _, spot in spots do
 				local box = boxAt(spot[1], spot[2], w, h)
-				if inside(box) and free(boxes, box) and free({ city }, box) then
+				if inside(box) and free(boxes, box) and (mark.kind == "city" or free({ city }, box)) then
 					best = best or spot
 					if free(art, box) then
 						best = spot
@@ -766,7 +765,8 @@ function WorldAtlas.layout(
 			end
 			continue
 		end
-		if x < 0 or y < 0 or x > view.w or y > view.h then
+		local cut = (size or 0) / 2 -- an icon the edge would cut waits until it is whole
+		if x < cut or y < cut or x > view.w - cut or y > view.h - cut then
 			continue
 		end
 		-- a name keeps off the other places' own spots: over one of them it would name the wrong place
@@ -803,10 +803,12 @@ function WorldAtlas.layout(
 					end
 					local r = size / 2 + WorldAtlas.GAP
 					local side = wide / 2 + WorldAtlas.GAP + 10
+					-- a hunting ground reads from the top: its name, then its levels
+					local first = if pill then -1 else 1
 					for _, spot in
 						{
-							{ ix, iy + r + h / 2 },
-							{ ix, iy - r - h / 2 },
+							{ ix, iy + first * (r + h / 2) },
+							{ ix, iy - first * (r + h / 2) },
 							{ ix + side + w / 2, iy },
 							{ ix - side - w / 2, iy },
 						}

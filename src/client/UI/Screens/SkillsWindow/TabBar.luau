@@ -4,7 +4,8 @@
 -- (their ranks are reserved and confirmed the same way, they work once that weapon is worn), then "Directions" (the
 -- leading direction's name or the free talent points). A red dot marks a tab with something to do
 -- (PathView.attention: pools / directions). Scrolls sideways when the tabs do not fit (phone).
--- Audit R01 okno-umiejetnosci P5 (2026-12-16): one counter, on the tab: a green "+N" pill (TreeLayout.pointsBadge) only
+-- Audit R01 okno-umiejetnosci P5 (2026-12-16): one counter, on the tab (2027-01-01: the amber line under its name,
+-- "48 pkt do wydania"; the bare "+48" pill read as a bonus), amber (TreeLayout.pointsBadge) only
 -- while something can be bought with the points (the header no longer repeats them); free points with nothing to buy
 -- stay a muted "N pkt"; the directions tab says "🔒 od 10. poziomu" below the class's choose level. The red dot stays
 -- for a breakpoint choice waiting.
@@ -36,7 +37,7 @@ local TabBar = {}
 TabBar.HEIGHT = 46
 TabBar.HEIGHT_TOUCH = 50
 
-type Entry = { id: string, name: string, state: string?, stateColor: Color3?, icon: Instance, badge: string? }
+type Entry = { id: string, name: string, state: string?, stateColor: Color3?, icon: Instance, points: boolean? }
 
 function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 	-- the selected card's frame line is drawn outside it and the strip clips: that much room round it
@@ -78,7 +79,6 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 			local poolId = Context.poolOfTab(entry.id)
 			return poolId ~= nil and attention.pools[poolId] == true
 		end)
-		local badge = entry.badge
 		return s:New("TextButton")({
 			Name = entry.id,
 			LayoutOrder = order,
@@ -109,10 +109,9 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 					Size = UDim2.fromOffset(0, height),
 					AutomaticSize = Enum.AutomaticSize.X,
 					[Children] = {
-						-- the "+N" stands right of the name, never over it
 						s:New("UIPadding")({
 							PaddingLeft = UDim.new(0, 10),
-							PaddingRight = UDim.new(0, if badge then 48 else 18),
+							PaddingRight = UDim.new(0, 18),
 						}),
 						s:New("UIListLayout")({
 							FillDirection = Enum.FillDirection.Horizontal,
@@ -154,7 +153,9 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 										Text = entry.state,
 										FontFace = Theme.Fonts.BodyMedium,
 										TextSize = Theme.TextSize.Caption,
-										TextColor3 = entry.stateColor or Theme.Paper.TextMuted,
+										TextColor3 = if entry.points
+											then Theme.Paper.Accent
+											else entry.stateColor or Theme.Paper.TextMuted,
 										TextXAlignment = Enum.TextXAlignment.Left,
 									}) :: any
 									else nil,
@@ -162,38 +163,23 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 						}),
 					},
 				}),
-				if badge
-					then s:New("TextLabel")({
-							-- P5: the free points while something can be bought ("+3")
-							Name = "Points",
-							AnchorPoint = Vector2.new(1, 0),
-							Position = UDim2.new(1, -6, 0.5, -9),
-							Size = UDim2.fromOffset(0, 18),
-							AutomaticSize = Enum.AutomaticSize.X,
-							BackgroundColor3 = Theme.Paper.Accent,
-							Text = badge,
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Caption,
-							TextColor3 = Theme.Paper.AccentText,
-							ZIndex = 3,
-							[Children] = {
-								s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-								s:New("UIPadding")({ PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }),
-							},
-						}) :: any
-					else s:New("Frame")({
-						Name = "Dot",
-						AnchorPoint = Vector2.new(1, 0),
-						Position = UDim2.new(1, -3, 0, 3),
-						Size = UDim2.fromOffset(14, 14),
-						BackgroundColor3 = Theme.Paper.Danger,
-						Visible = marked,
-						[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
-					}) :: any,
+				s:New("Frame")({
+					Name = "Dot",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -3, 0, 3),
+					Size = UDim2.fromOffset(14, 14),
+					BackgroundColor3 = Theme.Paper.Danger,
+					Visible = if entry.points then false else marked, -- the points say it
+					[Children] = s:New("UICorner")({ CornerRadius = Theme.Corner.Round }),
+				}),
 			},
 		})
 	end
 
+	-- "48 pkt do wydania" while something can be bought (a phone's narrow tab: "48 pkt"), else "48 pkt"
+	local function pointsText(use: Fusion.Use, n: number, toSpend: boolean): string
+		return Text.get(use, if toSpend and not touch then "skills.tab.toSpend" else "skills.tree2.cost", { n = n })
+	end
 	local tabs = scope:Computed(function(use, s: Scope): { Instance }
 		local character: any = use(ctx.character)
 		if not character then
@@ -229,14 +215,14 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 					else glyph(s, def.glyph, classColor)
 				local state: string?
 				local stateColor = Theme.Paper.TextMuted
-				local badge: string? = nil
+				local points = false
 				if isActive then
 					-- the shown pool counts its reservation (ctx.skillFree), another one its own free points
 					local free = if poolId == use(ctx.pool)
 						then use(ctx.skillFree)
 						else math.max(0, SkillPoints.free(character, poolId))
-					badge = TreeLayout.pointsBadge(free, attention ~= nil and attention.skills)
-					state = if badge or free <= 0 then nil else Text.get(use, "skills.tree2.cost", { n = free })
+					points = TreeLayout.pointsBadge(free, attention ~= nil and attention.skills) ~= nil
+					state = if free <= 0 then nil else pointsText(use, free, points)
 				elseif def.weapon.element then
 					state = Text.get(
 						use,
@@ -253,7 +239,7 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 					state = state,
 					stateColor = stateColor,
 					icon = icon,
-					badge = badge,
+					points = points,
 				})
 			end
 		end
@@ -268,20 +254,19 @@ function TabBar.new(scope: Scope, ctx: Context.Ctx, touch: boolean): Instance
 			then tree.layout.chooseLevel
 			else nil
 		local closed = chooseLevel ~= nil and (character.level or 1) < chooseLevel
-		local talentBadge = if closed
-			then nil
-			else TreeLayout.pointsBadge(talents, attention ~= nil and attention.points)
+		local toSpend = not closed and TreeLayout.pointsBadge(talents, attention ~= nil and attention.points) ~= nil
 		table.insert(entries, {
 			id = Context.DIRECTIONS,
 			name = Text.get(use, "skills.tab.directions"),
 			state = if closed
 				then Text.get(use, "skills.tree2.fromLevel", { level = chooseLevel })
+				elseif toSpend then pointsText(use, talents, true)
 				elseif leadingDef then Text.get(use, leadingDef.nameKey)
-				elseif talentBadge == nil and talents > 0 then Text.get(use, "skills.tree2.cost", { n = talents })
+				elseif talents > 0 then pointsText(use, talents, false)
 				else nil,
 			stateColor = Theme.Paper.TextMuted,
 			icon = glyph(s, classGlyph, classColor, emblem),
-			badge = talentBadge,
+			points = toSpend,
 		})
 		local out: { Instance } = {}
 		for i, entry in entries do

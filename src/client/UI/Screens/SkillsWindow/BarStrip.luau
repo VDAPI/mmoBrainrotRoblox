@@ -150,15 +150,20 @@ function BarStrip.new(scope: Scope, ctx: Context.Ctx, actions: Actions.Actions, 
 				}),
 				scope:New("TextLabel")({
 					Name = "Key",
-					Position = UDim2.fromOffset(3, 1),
-					Size = UDim2.fromOffset(14, 14),
-					BackgroundTransparency = 1,
+					-- a dark plate in the corner, as on the action bar: a bare digit was lost in the picture
+					AnchorPoint = Vector2.new(1, 1),
+					Position = UDim2.new(1, -2, 1, -2),
+					Size = UDim2.fromOffset(16, 16),
+					BackgroundColor3 = Theme.Paper.Sunken,
+					BackgroundTransparency = scope:Computed(function(use): number
+						return if use(id) then 0.15 else 1
+					end),
 					Text = key,
 					FontFace = Theme.Fonts.BodyBold,
 					TextSize = Theme.TextSize.Caption,
 					TextColor3 = Theme.Paper.Label,
-					TextXAlignment = Enum.TextXAlignment.Left,
 					ZIndex = 2,
+					[Children] = scope:New("UICorner")({ CornerRadius = UDim.new(0, 4) }),
 				}),
 				scope:New("TextButton")({
 					Name = "Clear",

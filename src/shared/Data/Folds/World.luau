@@ -21,14 +21,12 @@ local folds: { [string]: boolean | { pc: boolean, phone: boolean } } = {
 	journalBossLater = false,
 	journalHuntLater = false,
 	npcLater = false,
-	-- the world map (WorldMap): the band legend over the map (folded, it is one "Legenda" line) and an NPC card's
-	-- shop list
+	-- the world map (WorldMap): an NPC card's shop list
 	mapShop = false,
-	-- owner 2026-12-09 ("filtry i legenda niech domyślnie będą zwinięte"): the map's legend and its filter panel
+	-- owner 2026-12-09 ("filtry i legenda niech domyślnie będą zwinięte"): the map's filter panel, the legend in it
 	-- (WorldMap/Panels; filters foldable since owner 2026-12-07) start folded on every device. New ids (they were
 	-- mapLegend and mapFilters, open on PC): a choice saved under the old ids, often a reopened panel kept as open,
 	-- no longer counts.
-	mapLegendPanel = false,
 	mapFilterPanel = false,
 	-- the guild window (GuildWindow): the guild's chronicle, the banner pickers and the ranks' rights table
 	guildLog = false,

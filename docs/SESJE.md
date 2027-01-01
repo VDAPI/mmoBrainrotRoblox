@@ -19177,3 +19177,8 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 ## 2026-12-31 Poprawki po Studio: licznik zasadzki, strzałka, dymek
 - `QuestText.goalLine` (`ambushOf`), `QuestGoal.step`, `GuidePointer.clear`, `GuidePointerController` (`hudBlocks`, `ScreenInsets.None`), `BarkController.bubbleFoot`, `QuestMarkIcon.NAME`, `Hud/QuestTracker`. Testy `guidepointer`, `questterms`. Podgląd `tools/uiview`, bez Studio.
 - Drugie sprawdzenie: `BarkController` (`npcModel`, `FIGURE_WAIT`), `GuidePointer.clear` (`BODY`).
+
+## 2027-01-01 UI-przeglad-4: telefon, alchemia, umiejętności, mapa
+- HUD: `Logic/HudLayout` (`isPanel`), `HudDrag`, `HudEditor`, `Hud/{QuestTracker,PanelHeader,PotionBar,MobileSkills}`, `Logic/PhoneHud` (`FLASKS`), `PhoneLayout`.
+- Okna: `AlchemyWindow` (`blessCard`), `CauldronWindow`, `Logic/GearLayout.alchemyBless`, `SkillsWindow/{Header,TabBar,BarStrip,Actions,Context,init,Details}`, `BuildSetSwitch`, `WorldMap/{init,Panels,Overlay,Marks,Atlas}`, `Logic/WorldAtlas` (`CITY_TITLE`).
+- `tools/uiview/images.py`: malowana mapa na zrzutach. Obejrzane w `tools/uiview`, bez Studio.

@@ -1765,7 +1765,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 		-- owner 2026-12-08 (POPRAWKI1 #8): the list also ends over the places the HUD keeps (the message zone, the card
 		-- slot; Logic/HudLayout.reserved) under it, so a moved tracker fits where it is dropped instead of being refused
 		local under = table.clone(use(HudSlots.Corner))
-		for _, r in HudLayout.reserved(size.X, size.Y, use(touch) == true, compact) do
+		for _, r in HudLayout.reserved(size.X, size.Y, use(touch) == true, compact, true) do
 			table.insert(under, r)
 		end
 		return HudStack.floorUnder(at.X, at.X + widthOf(use, e), at.Y, bottom, under)

@@ -211,7 +211,10 @@ function Marks.new(parent: Frame, corner: Vector2): Api
 		local badge = look.badge
 		slot.badge.Visible = badge ~= nil
 		if badge then
-			slot.badge.Position = UDim2.new(0.5, wide / 2 - size * 0.08, 0.5, -size * 0.42)
+			-- a place's in its icon's corner; a hunting ground's plate has it beside the levels, whole
+			slot.badge.Position = if pill
+				then UDim2.new(0.5, wide / 2 + BADGE / 2 + 2, 0.5, 0)
+				else UDim2.new(0.5, wide / 2 - size * 0.08, 0.5, -size * 0.42)
 			slot.badge.BackgroundColor3 = badge.ground
 			slot.badgeText.Text = badge.text
 			slot.badgeText.TextColor3 = badge.ink

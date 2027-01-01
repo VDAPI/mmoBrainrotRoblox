@@ -82,7 +82,7 @@ PanelHeader.ALPHA = 0.06
 local MEDALLION_MAX = 30
 local MEDALLION_PC = 22 -- one size in every header of the PC column, so their names start on one line
 local ARROW = 18
-local VALUE = 76
+local VALUE = 76 -- at most; the name takes what a shorter value leaves ("In…" beside "8:09" on a phone)
 local INFO = 28
 local ROW_GAP = 6
 local RIVET = 4
@@ -524,6 +524,13 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 		local text = if valueProp then use(valueProp) else nil
 		return PanelHeader.showsValue(text, use(openProp) == true, if keepProp then use(keepProp) else nil)
 	end)
+	local valueW = scope:Computed(function(use): number
+		local text = if valueProp then use(valueProp) else nil
+		if not text or text == "" then
+			return 0
+		end
+		return math.min(VALUE, TextMeasure.width(use, text, Theme.Fonts.BodyBold, Theme.TextSize.Small) + 2)
+	end)
 	-- the "i" next to the value (nothing without `Info`, hidden while its text is empty)
 	local hasInfo = scope:Computed(function(use): boolean
 		local text = if infoProp then use(infoProp) else nil
@@ -634,7 +641,7 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 								taken += use(medallionSide) + ROW_GAP
 							end
 							if use(hasValue) then
-								taken += VALUE + ROW_GAP
+								taken += use(valueW) + ROW_GAP
 							end
 							if use(hasInfo) then
 								taken += INFO + ROW_GAP
@@ -656,7 +663,9 @@ function PanelHeader.new(scope: Scope, props: Props): Instance
 					scope:New("TextLabel")({
 						Name = "Value",
 						LayoutOrder = 3,
-						Size = UDim2.new(0, VALUE, 1, 0),
+						Size = scope:Computed(function(use): UDim2
+							return UDim2.new(0, use(valueW), 1, 0)
+						end),
 						Visible = hasValue,
 						BackgroundTransparency = 1,
 						Text = scope:Computed(function(use): string

@@ -132,6 +132,14 @@ local function canBrew(ctx: Ctx, recipe: Recipes.Recipe, n: number): boolean
 	return true
 end
 
+-- The brewing time in words where it is whole minutes ("15 min"; "15:00" read as an hour of the day).
+local function duration(seconds: number): string
+	if seconds >= 60 and seconds < 3600 and seconds % 60 == 0 then
+		return Text.now("hud.fx.min", { n = seconds // 60 })
+	end
+	return Time.format(seconds)
+end
+
 -- An ingredient chip (audit P8): the item's small slot (its tooltip says where it comes from) and "have/need" in green
 -- or red; the count shows at most what is needed, so three chips keep one line on a phone.
 local function chip(
@@ -141,35 +149,31 @@ local function chip(
 	itemId: string,
 	have: number,
 	need: number,
-	icon: number,
-	tall: boolean?
+	icon: number
 ): Instance
-	local A = GearLayout.ALCHEMY
 	return s:New("Frame")({
 		Name = itemId,
 		LayoutOrder = order,
-		Size = if tall then UDim2.new(0, icon, 1, 0) else UDim2.fromScale(0, 1),
-		AutomaticSize = if tall then Enum.AutomaticSize.None else Enum.AutomaticSize.X,
+		Size = UDim2.fromScale(0, 1),
+		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 		[Children] = {
 			ItemSlot(s, {
 				SlotId = `view:alchemymat:{recipe.id}:{itemId}`,
 				Item = ItemRoll.makeStack(itemId, 1, `alchemymat:{itemId}`),
 				Size = icon,
-				Position = if tall then UDim2.fromOffset(0, 0) else UDim2.new(0, 0, 0.5, -icon / 2),
+				Position = UDim2.new(0, 0, 0.5, -icon / 2),
 			}),
 			s:New("TextLabel")({
-				Position = if tall
-					then UDim2.fromOffset((icon - A.count) / 2, icon + 1)
-					else UDim2.fromOffset(icon + 3, 0),
-				Size = if tall then UDim2.fromOffset(A.count, 20) else UDim2.fromScale(0, 1),
-				AutomaticSize = if tall then Enum.AutomaticSize.None else Enum.AutomaticSize.X,
+				Position = UDim2.fromOffset(icon + 3, 0),
+				Size = UDim2.fromScale(0, 1),
+				AutomaticSize = Enum.AutomaticSize.X,
 				BackgroundTransparency = 1,
 				Text = `{Format.number(math.min(have, need))}/{Format.number(need)}`,
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = if have >= need then Theme.Paper.Success else Theme.Paper.Danger,
-				TextXAlignment = if tall then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
+				TextXAlignment = Enum.TextXAlignment.Left,
 			}),
 		},
 	})
@@ -189,69 +193,51 @@ local function startOrder(props: Props, recipe: Recipes.Recipe, n: number)
 	end)
 end
 
+-- How much of `ingredient` the character has for an order of `n` (its stand-in counted up to its share).
+local function haveOf(ctx: Ctx, ingredient: Recipes.Ingredient, n: number): number
+	return count(ctx.inventory, ingredient.id)
+		+ (if ingredient.alt then math.min(count(ctx.inventory, ingredient.alt), (ingredient.altMax or 0) * n) else 0)
+end
+
+-- "Wymaga poziomu 60" in place of a locked recipe's ingredients.
+local function lockedLine(s: Scope, recipe: Recipes.Recipe): Instance
+	return s:New("TextLabel")({
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = Text.now("tooltip.requiresLevel", { level = recipe.level }),
+		FontFace = Theme.Fonts.BodyMedium,
+		TextSize = Theme.TextSize.Small,
+		TextColor3 = Theme.Paper.Danger,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+end
+
+local function ingredientChips(s: Scope, ctx: Ctx, recipe: Recipes.Recipe, n: number, icon: number): { Instance }
+	if ctx.level < recipe.level then
+		return { lockedLine(s, recipe) }
+	end
+	local out: { Instance } = {}
+	for i, ingredient in recipe.ingredients do
+		table.insert(out, chip(s, recipe, i, ingredient.id, haveOf(ctx, ingredient, n), ingredient.n * n, icon))
+	end
+	return out
+end
+
 -- One recipe row (ALCH-1, GearLayout.alchemyRow): the result, its name and the brewing time, the ingredient chips
 -- under them (the required level instead while locked), the gold over "Zleć" on the right; everything x the order size.
--- `one`: a one-row view (Ysolde): its order size left of "Zleć" where it fits, else both stand in the window's footer;
--- `tall`: the higher row (GearLayout.alchemyBless). A list's order size is in the footer.
-local function recipeRow(
-	s: Scope,
-	props: Props,
-	ctx: Ctx,
-	recipe: Recipes.Recipe,
-	order: number,
-	one: { sizes: Instance, tall: boolean }?
-): Instance
+local function recipeRow(s: Scope, props: Props, ctx: Ctx, recipe: Recipes.Recipe, order: number): Instance
 	local A = GearLayout.ALCHEMY
 	local R = GearLayout.alchemyRow(ctx.width)
-	local tall = one ~= nil and one.tall
-	local away = one ~= nil and not R.sizes -- "Zleć" is in the footer
-	local height = if tall then A.tallRow else A.row
-	local icon = if tall then A.tallIcon else A.icon
+	local height, icon = A.row, A.icon
 	local n = Recipes.orderSize(recipe, ctx.size)
 	local locked = ctx.level < recipe.level
 	local ready = canBrew(ctx, recipe, n)
 	local amount = recipe.result.n * n
 	local pad = (height - icon) / 2
-	local x = pad + icon + 10
-	local shift = x - R.x -- the tall row's text starts further in
+	local x = R.x
+	local top = 6 -- the name's line
 
-	local chips: { Instance } = {}
-	if locked then
-		table.insert(
-			chips,
-			s:New("TextLabel")({
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Text = Text.now("tooltip.requiresLevel", { level = recipe.level }),
-				FontFace = Theme.Fonts.BodyMedium,
-				TextSize = Theme.TextSize.Small,
-				TextColor3 = Theme.Paper.Danger,
-				TextXAlignment = Enum.TextXAlignment.Left,
-			})
-		)
-	else
-		for i, ingredient in recipe.ingredients do
-			table.insert(
-				chips,
-				chip(
-					s,
-					recipe,
-					i,
-					ingredient.id,
-					count(ctx.inventory, ingredient.id)
-						+ (
-							if ingredient.alt
-								then math.min(count(ctx.inventory, ingredient.alt), (ingredient.altMax or 0) * n)
-								else 0
-						),
-					ingredient.n * n,
-					if tall then A.tallChip elseif away then A.chipIcon else R.chip,
-					tall
-				)
-			)
-		end
-	end
-
+	local chips = ingredientChips(s, ctx, recipe, n, R.chip)
 	local name = ItemText.name(recipe.result.id)
 	if amount > 1 then
 		name ..= ` ×{amount}`
@@ -272,8 +258,8 @@ local function recipeRow(
 			}),
 			s:New("TextLabel")({
 				Name = "Name",
-				Position = UDim2.fromOffset(x, 6),
-				Size = UDim2.fromOffset(R.name - shift, 26),
+				Position = UDim2.fromOffset(x, top),
+				Size = UDim2.fromOffset(R.name, 26),
 				BackgroundTransparency = 1,
 				Text = name,
 				FontFace = Theme.Fonts.BodyBold,
@@ -284,10 +270,10 @@ local function recipeRow(
 			}),
 			s:New("TextLabel")({
 				Name = "Time",
-				Position = UDim2.fromOffset(R.x + R.name, 6),
+				Position = UDim2.fromOffset(x + R.name, top),
 				Size = UDim2.fromOffset(A.time, 26),
 				BackgroundTransparency = 1,
-				Text = Time.format(recipe.time * n),
+				Text = duration(recipe.time * n),
 				FontFace = Theme.Fonts.BodyMedium,
 				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Paper.TextMuted,
@@ -295,29 +281,25 @@ local function recipeRow(
 			}),
 			s:New("Frame")({
 				Name = "Ingredients",
-				Position = UDim2.fromOffset(x, 36),
-				Size = UDim2.fromOffset(
-					if away then R.chips + A.order else R.chips - shift,
-					if tall then A.tallChip + 21 else A.row - 36 - pad
-				),
+				Position = UDim2.fromOffset(x, top + 30),
+				Size = UDim2.fromOffset(R.chips, height - 36 - pad),
 				BackgroundTransparency = 1,
 				[Children] = {
 					s:New("UIListLayout")({
 						FillDirection = Enum.FillDirection.Horizontal,
 						VerticalAlignment = Enum.VerticalAlignment.Center,
 						SortOrder = Enum.SortOrder.LayoutOrder,
-						Padding = UDim.new(0, if tall then A.tallGap else A.chipGap),
+						Padding = UDim.new(0, A.chipGap),
 					}),
 					chips :: any,
 				},
 			}),
-			(if one and not away then one.sizes else nil) :: any,
 			LeadIcon(
 				s,
 				s:New("TextLabel")({
 					Name = "Gold",
 					AnchorPoint = Vector2.new(1, 0),
-					Position = UDim2.new(1, -A.edge, 0, 4),
+					Position = UDim2.new(1, -A.edge, 0, top - 2),
 					Size = UDim2.fromOffset(A.order, 24),
 					BackgroundTransparency = 1,
 					Text = Format.number(recipe.gold * n),
@@ -328,19 +310,17 @@ local function recipeRow(
 				}),
 				{ Currency = "gold" }
 			),
-			(if away
-				then nil
-				else Button(s, {
-					AnchorPoint = Vector2.new(1, 1),
-					Position = UDim2.new(1, -A.edge, 1, if tall then -A.edge else -4),
-					Size = UDim2.fromOffset(A.order, A.orderButton),
-					Variant = "primary",
-					Text = Text.T(s, "alchemy.order"),
-					Disabled = not ready,
-					OnClick = function()
-						startOrder(props, recipe, n)
-					end,
-				})) :: any,
+			Button(s, {
+				AnchorPoint = Vector2.new(1, 1),
+				Position = UDim2.new(1, -A.edge, 1, -4),
+				Size = UDim2.fromOffset(A.order, A.orderButton),
+				Variant = "primary",
+				Text = Text.T(s, "alchemy.order"),
+				Disabled = not ready,
+				OnClick = function()
+					startOrder(props, recipe, n)
+				end,
+			}),
 		},
 	})
 end
@@ -387,6 +367,161 @@ local function effectLong(use: Fusion.Use, def: Blessings.BlessingDef): string
 	return Text.get(use, "alchemy.bless.info", { stats = table.concat(parts, ", "), min = Blessings.DURATION // 60 })
 end
 
+-- Ysolde's chosen blessing (GearLayout.alchemyBless): what it is, how long it brews and what it gives; under it the
+-- ingredients, one in a line with their names where there is room (`tall`), else chips. "Zleć" is in the footer.
+local function blessCard(
+	s: Scope,
+	use: Fusion.Use,
+	ctx: Ctx,
+	recipe: Recipes.Recipe,
+	def: Blessings.BlessingDef,
+	layout: GearLayout.AlchemyBless
+): Instance
+	local A = GearLayout.ALCHEMY
+	local tall = layout.tall
+	local height = layout.row.bottom - layout.row.top
+	local locked = ctx.level < recipe.level
+	local n = Recipes.orderSize(recipe, ctx.size)
+	local amount = recipe.result.n * n
+	local icon = if tall then A.tallIcon else A.icon
+	local pad = if tall then A.tallPad else (height - icon) / 2
+	local x = A.tallPad + icon + (if tall then 16 else 12)
+	local top = if tall then A.tallPad + 8 else 6
+	local name = ItemText.name(recipe.result.id)
+	if amount > 1 then
+		name ..= ` ×{amount}`
+	end
+	local parts: { Instance } = {
+		s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+		ItemSlot(s, {
+			SlotId = `view:alchemy:{recipe.id}`,
+			Item = ItemRoll.makeStack(recipe.result.id, amount, `preview:{recipe.id}`),
+			Size = icon,
+			Position = UDim2.fromOffset(A.tallPad, pad),
+		}),
+		s:New("TextLabel")({
+			Name = "Name",
+			Position = UDim2.fromOffset(x, top),
+			Size = UDim2.new(1, -x - A.timeShort - A.edge, 0, 28),
+			BackgroundTransparency = 1,
+			Text = name,
+			FontFace = if tall then Theme.Fonts.Display else Theme.Fonts.BodyBold,
+			TextSize = if tall then Theme.TextSize.Large else Theme.TextSize.Body,
+			TextColor3 = if locked then Theme.Paper.TextMuted elseif tall then Theme.Paper.Heading else Theme.Paper.Text,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		}),
+		s:New("TextLabel")({
+			Name = "Time",
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -A.edge, 0, top),
+			Size = UDim2.fromOffset(A.timeShort, 28),
+			BackgroundTransparency = 1,
+			Text = duration(recipe.time * n),
+			FontFace = Theme.Fonts.BodyMedium,
+			TextSize = Theme.TextSize.Small,
+			TextColor3 = Theme.Paper.TextMuted,
+			TextXAlignment = Enum.TextXAlignment.Right,
+		}),
+		s:New("TextLabel")({
+			Name = "Effect",
+			Position = UDim2.fromOffset(x, top + (if tall then 38 else 27)),
+			Size = UDim2.new(1, -x - A.edge - 36, 0, A.effect),
+			BackgroundTransparency = 1,
+			Text = effectShort(use, def),
+			FontFace = Theme.Fonts.BodyBold,
+			TextSize = if tall then Theme.TextSize.Body else Theme.TextSize.Small,
+			TextColor3 = Theme.Paper.Success,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		}),
+		InfoTip.new(s, {
+			Text = effectLong(use, def),
+			Title = Text.get(use, def.nameKey),
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -A.edge, 0, top + (if tall then 38 else 29)),
+		}),
+	}
+	local below = if tall then 2 * A.tallPad + A.tallIcon else 60
+	local list: { Instance }
+	if tall and not locked then
+		list = {}
+		for i, ingredient in recipe.ingredients do
+			local have, need = haveOf(ctx, ingredient, n), ingredient.n * n
+			table.insert(
+				list,
+				s:New("Frame")({
+					Name = ingredient.id,
+					LayoutOrder = i,
+					Size = UDim2.new(1, 0, 0, A.tallLine),
+					BackgroundColor3 = Theme.Paper.Sunken,
+					BackgroundTransparency = 0.35,
+					[Children] = {
+						s:New("UICorner")({ CornerRadius = Theme.Corner.Small }),
+						ItemSlot(s, {
+							SlotId = `view:alchemymat:{recipe.id}:{ingredient.id}`,
+							Item = ItemRoll.makeStack(ingredient.id, 1, `alchemymat:{ingredient.id}`),
+							Size = A.tallSlot,
+							Position = UDim2.fromOffset(7, (A.tallLine - A.tallSlot) / 2),
+						}),
+						s:New("TextLabel")({
+							Name = "Name",
+							Position = UDim2.fromOffset(A.tallSlot + 20, 0),
+							Size = UDim2.new(1, -A.tallSlot - 20 - A.time - 12, 1, 0),
+							BackgroundTransparency = 1,
+							Text = ItemText.name(ingredient.id),
+							FontFace = Theme.Fonts.BodyMedium,
+							TextSize = Theme.TextSize.Body,
+							TextColor3 = Theme.Paper.Text,
+							TextXAlignment = Enum.TextXAlignment.Left,
+							TextTruncate = Enum.TextTruncate.AtEnd,
+						}),
+						s:New("TextLabel")({
+							Name = "Count",
+							AnchorPoint = Vector2.new(1, 0),
+							Position = UDim2.new(1, -12, 0, 0),
+							Size = UDim2.new(0, A.time, 1, 0),
+							BackgroundTransparency = 1,
+							Text = `{Format.number(math.min(have, need))}/{Format.number(need)}`,
+							FontFace = Theme.Fonts.BodyBold,
+							TextSize = Theme.TextSize.Body,
+							TextColor3 = if have >= need then Theme.Paper.Success else Theme.Paper.Danger,
+							TextXAlignment = Enum.TextXAlignment.Right,
+						}),
+					},
+				})
+			)
+		end
+	else
+		list = ingredientChips(s, ctx, recipe, n, layout.chip)
+	end
+	table.insert(
+		parts,
+		s:New("Frame")({
+			Name = "Ingredients",
+			Position = UDim2.fromOffset(if tall then pad else x, below),
+			Size = UDim2.new(1, if tall then -2 * pad else -x, 1, -below - (if tall then pad else 6)),
+			BackgroundTransparency = 1,
+			[Children] = {
+				s:New("UIListLayout")({
+					FillDirection = if tall then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal,
+					SortOrder = Enum.SortOrder.LayoutOrder,
+					Padding = UDim.new(0, if tall then GearLayout.GAP else A.chipGap),
+				}),
+				list :: any,
+			},
+		})
+	)
+	return s:New("Frame")({
+		Name = "Row",
+		Position = UDim2.fromOffset(Theme.Stroke.Room, layout.row.top + Theme.Stroke.Room),
+		Size = UDim2.new(1, -2 * Theme.Stroke.Room, 0, height - 2 * Theme.Stroke.Room),
+		BackgroundColor3 = Theme.Paper.Raised,
+		BackgroundTransparency = if locked then 0.75 else 0.4,
+		[Children] = parts,
+	})
+end
+
 -- A strip of equal buttons in `rect` (the lines' tiles, the tier pills).
 local function strip(s: Scope, name: string, rect: GearLayout.Rect, children: { Instance }): Instance
 	return s:New("Frame")({
@@ -430,9 +565,7 @@ end
 -- and the chosen blessing's row.
 local function blessView(
 	scope: Scope,
-	props: Props,
 	ctxOf: (use: Fusion.Use) -> Ctx,
-	size: Fusion.Value<number>,
 	line: Fusion.Value<string>,
 	tier: Fusion.Value<number>
 ): Instance
@@ -454,7 +587,6 @@ local function blessView(
 	local content = scope:Computed(function(use, s: Scope): { Instance }
 		local ctx = ctxOf(use)
 		local P = use(parts)
-		local A = GearLayout.ALCHEMY
 		local chosenLine, chosenTier = use(line), use(tier)
 		local out: { Instance } = {}
 
@@ -536,7 +668,7 @@ local function blessView(
 				TextColor3 = if chosen
 					then Theme.Paper.Heading
 					elseif open then Theme.Paper.Text
-					else Theme.Paper.TextMuted,
+					else Theme.mix(Theme.Paper.Text, Theme.Paper.TextMuted, 0.4),
 				[Fusion.OnEvent("Activated")] = function()
 					Sounds.play("click")
 					tier:set(t)
@@ -566,55 +698,9 @@ local function blessView(
 		table.insert(out, strip(s, "Tiers", P.pills, pills))
 
 		local def = Blessings.of(chosenLine, chosenTier)
-		if def then
-			table.insert(
-				out,
-				s:New("Frame")({
-					Name = "Effect",
-					Position = UDim2.fromOffset(Theme.Stroke.Room, P.effect.top + Theme.Stroke.Room),
-					Size = UDim2.new(1, -2 * Theme.Stroke.Room, 0, P.effect.bottom - P.effect.top),
-					BackgroundTransparency = 1,
-					[Children] = {
-						s:New("TextLabel")({
-							Size = UDim2.new(1, -36, 1, 0),
-							BackgroundTransparency = 1,
-							Text = effectShort(use, def),
-							FontFace = Theme.Fonts.BodyBold,
-							TextSize = Theme.TextSize.Small,
-							TextColor3 = Theme.Paper.Success,
-							TextXAlignment = Enum.TextXAlignment.Left,
-							TextTruncate = Enum.TextTruncate.AtEnd,
-						}),
-						InfoTip.new(s, {
-							Text = effectLong(use, def),
-							Title = Text.get(use, def.nameKey),
-							AnchorPoint = Vector2.new(1, 0.5),
-							Position = UDim2.new(1, -4, 0.5, 0),
-						}),
-					},
-				})
-			)
-		end
 		local recipe = Recipes.get(`blessing_{chosenLine}_{chosenTier}`)
-		if recipe then
-			table.insert(
-				out,
-				s:New("Frame")({
-					Name = "Row",
-					Position = UDim2.fromOffset(Theme.Stroke.Room, P.row.top + Theme.Stroke.Room),
-					Size = UDim2.new(1, -2 * Theme.Stroke.Room, 0, P.row.bottom - P.row.top),
-					BackgroundTransparency = 1,
-					[Children] = recipeRow(s, props, ctx, recipe, 1, {
-						sizes = sizeStrip(
-							s,
-							size,
-							UDim2.new(1, -(A.order + 2 * A.edge), 1, if P.tall then -A.edge else -4),
-							Vector2.new(1, 1)
-						),
-						tall = P.tall,
-					}),
-				})
-			)
+		if recipe and def then
+			table.insert(out, blessCard(s, use, ctx, recipe, def, P))
 		end
 		return out
 	end)
@@ -847,6 +933,10 @@ local function queuePanel(scope: Scope, props: Props, layout: Layout): ({ Instan
 		Size = collectSize,
 		Variant = "primary",
 		Text = Text.T(scope, "alchemy.collectAll"),
+		-- with no order there is nothing to collect: the largest button of the window stood there dead
+		Visible = scope:Computed(function(use): boolean
+			return next(use(queue) or {}) ~= nil
+		end),
 		Disabled = scope:Computed(function(use): boolean
 			return not use(anyReady)
 		end),
@@ -930,7 +1020,7 @@ local function AlchemyWindow(scope: Scope, props: Props): Window.Parts
 		if #list == 0 then
 			return nil
 		elseif use(blessing) then
-			return blessView(s, props, ctxOf, size, line, tier)
+			return blessView(s, ctxOf, line, tier)
 		end
 		return listView(s, props, list, onlyReady, ctxOf)
 	end)
@@ -955,13 +1045,6 @@ local function AlchemyWindow(scope: Scope, props: Props): Window.Parts
 	view.watch(root)
 
 	-- the footer (GearLayout.alchemy): the order size, "Tylko gotowe" (not at Ysolde) and "Odbierz wszystko"
-	local inFooter = scope:Computed(
-		function(use): boolean -- "Zleć" with its sizes: Ysolde's, where her row is too narrow
-			local recipes = use(layout).recipes
-			local width = recipes.right - recipes.left - GearLayout.ALCHEMY.inset - Theme.Stroke.Room
-			return use(blessing) and not GearLayout.alchemyRow(width).sizes
-		end
-	)
 	local picked = scope:Computed(function(use): Recipes.Recipe?
 		return Recipes.get(`blessing_{use(line)}_{use(tier)}`)
 	end)
@@ -981,21 +1064,28 @@ local function AlchemyWindow(scope: Scope, props: Props): Window.Parts
 				Position = sizesAt,
 				Size = sizesSize,
 				BackgroundTransparency = 1,
-				Visible = scope:Computed(function(use): boolean
-					return not use(blessing) or use(inFooter)
-				end),
 				[Children] = sizeStrip(scope, size, UDim2.fromScale(0, 0.5), Vector2.new(0, 0.5)),
 			}),
 			Button(scope, {
 				Name = "Order",
-				AnchorPoint = Vector2.new(0, 0.5),
+				-- at the end of the card over it, the price on it
+				AnchorPoint = Vector2.new(1, 0.5),
 				Position = scope:Computed(function(use): UDim2
-					return UDim2.new(0, use(layout).filter.left, 0.5, 0)
+					return UDim2.new(0, use(layout).recipes.right, 0.5, 0)
 				end),
-				Size = UDim2.fromOffset(GearLayout.ALCHEMY.order, GearLayout.ALCHEMY.orderButton),
-				Variant = "primary",
-				Visible = inFooter,
+				Size = UDim2.fromOffset(GearLayout.ALCHEMY.orderPrice, GearLayout.ALCHEMY.orderButton),
+				Variant = "price",
+				Visible = blessing,
 				Text = Text.T(scope, "alchemy.order"),
+				Price = scope:Computed(function(use): string?
+					local recipe = use(picked)
+					return if recipe then Format.number(recipe.gold * Recipes.orderSize(recipe, use(size))) else nil
+				end),
+				PriceCurrency = "gold",
+				PriceShort = scope:Computed(function(use): boolean
+					local recipe = use(picked)
+					return recipe ~= nil and (use(gold) or 0) < recipe.gold * Recipes.orderSize(recipe, use(size))
+				end),
 				Disabled = scope:Computed(function(use): boolean
 					local recipe = use(picked)
 					local ctx = ctxOf(use)

@@ -212,6 +212,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 	end
 
 	local slots = {}
+	local flasks: { Fusion.Computed<boolean> } = {} -- whether each flask shows
 	for index, entry in KINDS do
 		-- Audit R01 (mikstury P2): the potion the slot drinks now: its own while carried, else the quality it falls
 		-- back to (Logic/Potions.fallback, as PotionService), so the slot never shows 0 with potions in the backpack
@@ -337,6 +338,16 @@ local function PotionBar(scope: Scope, props: Props): Instance
 		-- Activated reads it: InputEnded may come first, and the next press replaces it.
 		local press: { at: number, pickerOpen: boolean, touch: boolean }? = nil
 
+		local flaskShown = scope:Computed(function(use): boolean
+			if entry.kind == "hp" then
+				return true
+			elseif use(resource) ~= entry.kind then
+				return false
+			end
+			-- UI review 2, round 3: a phone's thumb zone has no empty slot (one shows once a potion for it is carried)
+			return not use(PhoneLayout.Compact) or use(assigned) ~= nil or use(carried)
+		end)
+		table.insert(flasks, flaskShown)
 		local slot = scope:New("TextButton")({
 			Name = `Potion_{entry.kind}`,
 			-- UI review 2: on a phone the health flask stands last, next to the attack button
@@ -344,15 +355,7 @@ local function PotionBar(scope: Scope, props: Props): Instance
 				return if entry.kind == "hp" and use(PhoneLayout.Compact) then #KINDS + 2 else index
 			end),
 			Size = UDim2.fromOffset(SIZE, SIZE),
-			Visible = if entry.kind == "hp"
-				then true
-				else scope:Computed(function(use): boolean
-					if use(resource) ~= entry.kind then
-						return false
-					end
-					-- UI review 2, round 3: a phone's thumb zone has no empty slot (one shows once a potion for it is carried)
-					return not use(PhoneLayout.Compact) or use(assigned) ~= nil or use(carried)
-				end),
+			Visible = flaskShown,
 			AutoButtonColor = false,
 			BackgroundColor3 = Theme.Iron.Sunken, -- HUD R02: the flask's dark glass
 			BackgroundTransparency = Theme.HudAlpha,
@@ -678,11 +681,26 @@ local function PotionBar(scope: Scope, props: Props): Instance
 	local lureOwned = LureSlot.owned(scope)
 	table.insert(slots, LureSlot.new(scope, { Size = SIZE, LayoutOrder = #KINDS + 1, PlateText = PLATE_TEXT }))
 
+	-- a phone: as wide as the slots shown, from the arc on (the page and target buttons stand beside them)
+	local shownCount = scope:Computed(function(use): number
+		local count = if use(lureOwned) then 1 else 0
+		for _, one in flasks do
+			count += if use(one) then 1 else 0
+		end
+		return count
+	end)
+	scope:Observer(shownCount):onBind(function()
+		PhoneLayout.Flasks:set(math.clamp(Fusion.peek(shownCount), 1, SHOWN + 1))
+	end)
 	local root = scope:New("Frame")({
 		Name = "PotionBar",
 		LayoutOrder = props.LayoutOrder,
 		-- two flasks (SHOWN), three with the cloak (Logic/HudZones.ACTION_BAR.potions keeps room for three)
 		Size = scope:Computed(function(use): UDim2
+			if use(PhoneLayout.Compact) then
+				local count = use(shownCount)
+				return UDim2.fromOffset(SIZE * count + 6 * (count - 1), SIZE)
+			end
 			return if use(lureOwned)
 				then UDim2.fromOffset(SIZE * (SHOWN + 1) + 6 * SHOWN, SIZE)
 				else UDim2.fromOffset(SIZE * SHOWN + 6 * (SHOWN - 1), SIZE)

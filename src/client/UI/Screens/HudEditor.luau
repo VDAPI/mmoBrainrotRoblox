@@ -355,10 +355,11 @@ function HudEditor.mount(scope: Scope, parent: Instance, props: MountProps?): In
 		local rect = { left = x, top = y, right = x + w, bottom = y + h }
 		local touchNow = Fusion.peek(touch) == true
 		local compact = Fusion.peek(PhoneLayout.Compact) == true
-		if HudLayout.usable(rect, screen.X, screen.Y, touchNow, compact) then
+		local panel = HudLayout.isPanel(id)
+		if HudLayout.usable(rect, screen.X, screen.Y, touchNow, compact, panel) then
 			return
 		end
-		local nx, ny = HudLayout.nearestUsable(rect, screen.X, screen.Y, touchNow, compact)
+		local nx, ny = HudLayout.nearestUsable(rect, screen.X, screen.Y, touchNow, compact, panel)
 		if nx and ny then
 			local entry = HudLayout.entryAt(nx, ny, screen.X, screen.Y)
 			patch(id, { x = entry.x, y = entry.y })

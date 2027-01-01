@@ -621,26 +621,26 @@ local function MobileSkills(scope: Scope, props: Props): Instance
 					return if use(anyReady) then Theme.Glow.Ready else Theme.Brass.Line
 				end),
 			}),
-			-- "1⇄2": the page shown now in amber
+			-- "1⇄2": the page shown now large and amber
 			scope:New("TextLabel")({
 				Name = "Pages",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(1, 0, 0, Theme.TextSize.Body + 2),
+				Size = UDim2.new(1, 0, 0, Theme.TextSize.Large + 2),
 				BackgroundTransparency = 1,
 				RichText = true,
 				Text = scope:Computed(function(use): string
 					local amber = Theme.hex(Theme.Glow.Ready)
 					local first, second = "1", "2"
 					if use(page) == 0 then
-						first = `<font color="{amber}">1</font>`
+						first = `<font color="{amber}" size="{Theme.TextSize.Large}">1</font>`
 					else
-						second = `<font color="{amber}">2</font>`
+						second = `<font color="{amber}" size="{Theme.TextSize.Large}">2</font>`
 					end
 					return Text.get(use, "hud.pageSwitch", { first = first, second = second })
 				end),
 				FontFace = Theme.Fonts.BodyBold,
-				TextSize = Theme.TextSize.Body,
+				TextSize = Theme.TextSize.Small,
 				TextColor3 = Theme.Iron.TextMuted,
 			}),
 		},

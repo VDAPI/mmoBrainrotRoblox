@@ -48,6 +48,7 @@ local Overlay = {}
 
 local PARTY = 4
 local MARKS = 8
+local PLAYER_PLATE = 34
 local MARKER_PLATE = 30 -- party, own marks, quest target, world event
 local MARKER_ART = 18
 local PVP_MARKS = 4 -- P3 / P7: wanted players and remembered foes
@@ -167,7 +168,25 @@ function Overlay.new(scope: Scope): Api
 	local scales: Scales = {}
 	local zoomNow = 1
 
-	local player = label(frame, "▲", Theme.Iron.Link, Theme.TextSize.Large, 12)
+	-- "where am I" is the map's first question: the arrow on a dark disc in a bright ring, over roofs and water alike
+	local playerPlate = Instance.new("Frame")
+	playerPlate.Name = "PlayerPlate"
+	playerPlate.AnchorPoint = Vector2.new(0.5, 0.5)
+	playerPlate.Size = UDim2.fromOffset(PLAYER_PLATE, PLAYER_PLATE)
+	playerPlate.BackgroundColor3 = Theme.tint(UiPalette.map.plate)
+	playerPlate.BackgroundTransparency = 0.1
+	playerPlate.ZIndex = 12
+	playerPlate.Visible = false
+	playerPlate.Parent = frame
+	local plateCorner = Instance.new("UICorner")
+	plateCorner.CornerRadius = UDim.new(0.5, 0)
+	plateCorner.Parent = playerPlate
+	local plateStroke = Instance.new("UIStroke")
+	plateStroke.Thickness = 2
+	plateStroke.Color = Theme.Brass.Bright
+	plateStroke.Parent = playerPlate
+	counter(scales, playerPlate)
+	local player = label(frame, "▲", Theme.Iron.Link, Theme.TextSize.Large, 13)
 	counter(scales, player)
 	local quest, questGlyph = plated(scales, frame, "★", Theme.Brass.Bright, Theme.TextSize.Body, 11)
 	-- S101b: the name of a hinted place under the star
@@ -264,14 +283,19 @@ function Overlay.new(scope: Scope): Api
 	local bossClock = 0
 	-- S159w: the wandering merchant's caravan (bright while he trades, faded in the last 10 min before he comes) and
 	-- his time under it
-	local merchantMarker = label(frame, "$", Theme.tint(WanderingMerchant.Data.look.canvas), Theme.TextSize.Large, 11)
-	merchantMarker.Visible = false
-	UiArtState.decorate(merchantMarker, UiArt.service("vendors"), { size = 26 })
-	counter(scales, merchantMarker)
-	local merchantCaption = label(frame, "", Theme.Iron.Text, Theme.TextSize.Caption, 11)
-	merchantCaption.Size = UDim2.fromOffset(160, 18)
+	local merchantMarker, merchantSign, merchantRing =
+		plated(scales, frame, "$", Theme.tint(WanderingMerchant.Data.look.canvas), Theme.TextSize.Body, 11)
+	UiArtState.decorate(merchantSign, UiArt.service("vendors"), { size = 20 })
+	local merchantCaption = label(frame, "", Theme.Iron.Text, Theme.TextSize.Small, 11)
+	merchantCaption.Size = UDim2.fromOffset(160, 22)
 	merchantCaption.Visible = false
 	counter(scales, merchantCaption)
+	-- on a dark plate as wide as its text: it stands over the city's roofs
+	merchantCaption.BackgroundColor3 = Theme.tint(UiPalette.map.plate)
+	merchantCaption.BackgroundTransparency = 0.12
+	local merchantCorner = Instance.new("UICorner")
+	merchantCorner.CornerRadius = Theme.Corner.Small
+	merchantCorner.Parent = merchantCaption
 	local merchantClock = 0
 	local partyMarkers: { TextButton } = {}
 	local partyIds: { number? } = {}
@@ -381,7 +405,7 @@ function Overlay.new(scope: Scope): Api
 	local function room(object: GuiObject, w: number, h: number)
 		table.insert(rooms, { object = object, w = w, h = h })
 	end
-	room(player, MARKER_PLATE + 6, MARKER_PLATE + 10)
+	room(player, PLAYER_PLATE + 6, PLAYER_PLATE + 6)
 	room(quest, MARKER_PLATE + 6, MARKER_PLATE + 10)
 	room(nav, MARKER_PLATE, MARKER_PLATE)
 	room(eventMarker, MARKER_PLATE, MARKER_PLATE)
@@ -476,8 +500,10 @@ function Overlay.new(scope: Scope): Api
 		)
 			local z = zoomNow
 			player.Visible = me ~= nil
+			playerPlate.Visible = me ~= nil
 			if me then
 				player.Position = UDim2.fromOffset(me.X, me.Y)
+				playerPlate.Position = player.Position
 				if heading then
 					player.Rotation = heading
 				end
@@ -596,17 +622,20 @@ function Overlay.new(scope: Scope): Api
 			if merchantAt then
 				local p = merchantAt
 				merchantMarker.Position = UDim2.fromOffset(p.X, p.Y)
-				UiArtState.fade(merchantMarker, if trading then 0 else 0.4, STROKE)
-				merchantCaption.Position = UDim2.fromOffset(p.X, p.Y + 22 / zoomNow)
+				UiArtState.fade(merchantSign, if trading then 0 else 0.4, STROKE)
+				merchantRing.Transparency = if trading then 0 else 0.4
+				merchantCaption.Position = UDim2.fromOffset(p.X, p.Y + 28 / zoomNow)
 				local clock = os.clock()
 				if clock - merchantClock >= 0.5 then
 					merchantClock = clock
 					merchantCaption.Text = if trading
-						then Text.now("wanderer.map.here", { time = Time.format(math.max(0, visit.endsAt - now)) })
+						then Text.now("wanderer.map.here", { min = math.max(1, math.ceil((visit.endsAt - now) / 60)) })
 						else Text.now(
 							"wanderer.map.soon",
 							{ time = Time.format(math.max(0, visit.startsAt - now)) }
 						)
+					merchantCaption.Size =
+						UDim2.fromOffset(MapMarkers.textWidth(merchantCaption.Text, Theme.TextSize.Small) + 16, 22)
 				end
 			end
 			local guide = Fusion.peek(NavTarget.Target)
