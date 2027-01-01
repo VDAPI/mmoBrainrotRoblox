@@ -56,6 +56,11 @@ Data.SIZE = {
 Data.TRAVEL_SAFETY = 12 -- P3: the travel screen gives up only after the server's ground hold (Placement 10 s)
 Data.TRAVEL_TIP_AFTER = 1.2 -- P6: a quick trip shows the map's name only; the tip comes after this
 Data.TRAVEL_TIP_HOLD = 1.5 -- ...and once it shows it stays at least this long
+-- 2027-01-01 (lagi: a second at 19 frames/s right after the cave's way out): the screen waits for SETTLE_FRAMES frames in
+-- a row under SETTLE_FRAME, SETTLE_MAX at the most (a slow device goes on after that).
+Data.SETTLE_FRAMES = 8
+Data.SETTLE_FRAME = 0.045
+Data.SETTLE_MAX = 1.5
 -- The world's entry under the join screen: the longest wait for the character and the end of its map transition
 -- (ScreenController), and the life of the transition flag without its "done" (WorldController).
 Data.ENTRY_SAFETY = 30

@@ -665,7 +665,16 @@ local function randomTip(): string?
 	return nil
 end
 
-local function hideLoading()
+-- Waits until the land's arrival no longer holds up the frames (Gate.Data.SETTLE_*), while `token`'s screen is the latest.
+local function settle(token: number)
+	local from, calm = os.clock(), 0
+	while token == loadingToken and calm < Gate.Data.SETTLE_FRAMES and os.clock() - from < Gate.Data.SETTLE_MAX do
+		calm = if RunService.Heartbeat:Wait() < Gate.Data.SETTLE_FRAME then calm + 1 else 0
+	end
+end
+
+-- `arrived`: the trip ended (else the screen is taken down at once: a death, the character select).
+local function hideLoading(arrived: boolean?)
 	loadingToken += 1
 	local token = loadingToken
 	setTransit(false)
@@ -678,6 +687,9 @@ local function hideLoading()
 		return 1
 	end)
 	task.delay(hold, function()
+		if arrived then
+			settle(token)
+		end
 		if token == loadingToken then
 			-- Studio check 2026-10-31: switched off once its fade ends (Gate.hide), never left drawn at 0.98
 			screen.hide(FADE)
@@ -688,7 +700,7 @@ end
 local function showLoading(mapId: string?, reason: string?)
 	local screen = gate
 	if not mapId or not screen then
-		hideLoading()
+		hideLoading(State.Get({ "session", "phase" }) == "playing" and State.Get({ "death" }) == nil)
 		return
 	end
 	local map = Maps.get(mapId)
