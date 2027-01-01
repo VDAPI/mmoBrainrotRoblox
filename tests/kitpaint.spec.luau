@@ -15,6 +15,13 @@ T.describe("Logic/KitPaint", function()
 		T.expect(KitPaint.color(planter, "ryn_x")).toBeNil()
 		T.expect(KitPaint.color(planter, "kamien")).toBeNil()
 	end)
+	T.it("keeps a joined mesh white: its colours are in its vertices, in every material", function()
+		T.expect(KitPaint.color({}, "dach_zlacz_cien")).toBe("#FFFFFF")
+		for _, material in { "Wood", "WoodPlanks", "Fabric", "Slate", "Limestone", "Grass", "SmoothPlastic", "Metal" } do
+			local r, g, b = KitPaint.tone(1, 1, 1, material)
+			T.expect(math.min(r, g, b) > 0.999).toBe(true)
+		end
+	end)
 	T.it("lifts dark wood, calms cloth, leaves the rest", function()
 		local r, g, b = KitPaint.tone(0.23, 0.16, 0.12, "Wood")
 		T.expect(r > 0.32 and r < 0.35 and math.abs(r / b - 0.23 / 0.12) < 1e-6 and g > 0.16).toBe(true)

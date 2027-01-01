@@ -5,6 +5,7 @@
 
 return {
 	model = "city_pawnshop_01",
+	lighter = "city_pawnshop_01_lt",
 	box = { min = { -10.25, -15, -1 }, max = { 10, 9.8, 36.42 } },
 	hide = {},
 	interior = { box = { -6.8, -7.2, 1.5, 6.8, 8.2, 11.9 }, hide = { "dach_" } },

@@ -22,7 +22,8 @@ FIXED = {n: GAME % n for n in ('city_arena_01', 'city_arenacleric_01', 'city_are
                                'city_arenawarrior_01')}
 FIXED.update({n: 'art/zespol/miasto/do_importu/%s.glb' % n for n in (  # miasto-lzejsze
     'city_arena_lt_01', 'city_arenacleric_lt_01', 'city_arenahunter_lt_01', 'city_arenamage_lt_01',
-    'city_arenawarrior_lt_01')})
+    'city_arenawarrior_lt_01',
+    'city_archery_01_lt', 'city_clothhall_01_lt', 'city_pawnshop_01_lt')})  # merge_meshes.py
 
 
 def git(*args):

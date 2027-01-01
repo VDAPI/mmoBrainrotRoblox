@@ -5,6 +5,7 @@
 
 return {
 	model = "city_clothhall_01",
+	lighter = "city_clothhall_01_lt",
 	box = { min = { -43.05, -30.05, -9.01 }, max = { 50.05, 30.05, 71.5 } },
 	hide = {},
 	interior = { box = { -37.2, -20.2, -1, 37.2, 20.2, 12 }, hide = { "dach__", "dach_gont", "dach_listwy" } },

@@ -4,10 +4,17 @@
 
 local KitPaint = {}
 
+-- 2027-01-01 (lagi): a mesh with this word in its name is several meshes of one material joined into one, their shown
+-- colours in the vertices (tools/kit/merge_meshes.py): the part itself is white.
+KitPaint.MERGED = "zlacz"
+
 -- The colour of the mesh `base` ("<part>" of "<part>__<Material>"). Import 3D names some parts after the GLB's mesh, not
 -- its object: the Rynek's planters came in as "ryn_lisc" for "ryn_donicab_lisc" and stood grey. Such a name keeps its
 -- first word and its ending, so without an exact entry the shortest one with both answers.
 function KitPaint.color(colors: { [string]: string }, base: string): string?
+	if string.find(base, KitPaint.MERGED, 1, true) then
+		return "#FFFFFF"
+	end
 	local exact = colors[base]
 	if exact then
 		return exact

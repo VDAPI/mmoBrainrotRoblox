@@ -19190,3 +19190,6 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 ## 2027-01-01 Płynność: pasek umiejętności w walce
 - `Logic/SkillSlotState.view` oddaje wspólne zamrożone tabele dla pustego i gotowego slotu; `Hud/QuestTracker`: strzałka w pełnych stopniach. Test `skillslotstate`.
 - Pomiar w `tools/uiview` (liczba przeliczeń Fusion, nie milisekundy): walka 5110 → 4048 na sekundę, spokój bez zmian (596). W Studio jeszcze niemierzone.
+
+## 2027-01-01 Płynność: połączone siatki trzech budynków (próba)
+- `tools/kit/merge_meshes.py`, `tools/merge_plan.luau`, `Logic/KitPaint` (`MERGED`), `lighter` w `Data/Town/Models/city_{archery,clothhall,pawnshop}_01`, testy `kitpaint`, `townperf`. Strzelnica 76 → 18 siatek, sukiennice 63 → 19, lombard 66 → 23, te same trójkąty. Po imporcie GLB z `art/zespol/miasto/do_importu` do zmierzenia w Play.

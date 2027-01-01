@@ -5,6 +5,7 @@
 
 return {
 	model = "city_archery_01",
+	lighter = "city_archery_01_lt",
 	box = { min = { -50, -44, -8.88 }, max = { 52, 40, 66.5 } },
 	hide = { "strzelnica_teren_grass", "strzelnica_teren_earth" },
 	interior = nil,

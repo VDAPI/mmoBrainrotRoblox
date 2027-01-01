@@ -3,10 +3,14 @@
 -- and the heaviest of eight points at graphics level low (phones) and high, each with about 10% headroom. A city
 -- session that needs more raises the number on purpose (docs/DECYZJE.md says why); `lune run tools/town_perf.luau co`
 -- shows what costs. Triangles are full detail; no frame rate is claimed from any of these.
+local fs = require("@lune/fs")
+local serde = require("@lune/serde")
+
 local Config = require("../src/shared/Config")
 local Kit = require("../src/shared/Data/Kit")
 local KitCollision = require("../src/shared/Logic/KitCollision")
 local KitShadow = require("../src/shared/Logic/KitShadow")
+local Town = require("../src/shared/Data/Town")
 local TownCells = require("../tools/TownCells")
 local T = require("./Test")
 
@@ -83,6 +87,37 @@ T.describe("The city's static load (miasto-plynnosc)", function()
 				end
 			end
 		end
+	end)
+end)
+
+T.describe("The joined buildings (tools/kit/merge_meshes.py)", function()
+	T.it("stand in the data, with the same triangles in far fewer meshes", function()
+		local costs = serde.decode("json", fs.readFile("tools/kit/town_model_costs.json")) :: any
+		local lighter: { [string]: string } = {}
+		for _, model in Town.models do
+			if model.geo.lighter then
+				lighter[model.geo.lighter] = model.geo.model
+			end
+		end
+		local function triangles(name: string): number
+			local n = 0
+			for _, mesh in costs[name].meshes do
+				n += mesh[2]
+			end
+			return n
+		end
+		local seen = 0
+		for name, cost in costs do
+			if string.sub(name, -6) == "_01_lt" then
+				seen += 1
+				local first = string.sub(name, 1, -4)
+				T.expect(lighter[name]).toBe(first) -- town_models.py writes the data without the line: put it back
+				T.expect(#cost.meshes * 2 < #costs[first].meshes).toBe(true)
+				-- (the first one's row may come from the art, before the export's small cuts)
+				T.expect(math.abs(triangles(name) / triangles(first) - 1) < 0.02).toBe(true)
+			end
+		end
+		T.expect(seen > 0).toBe(true)
 	end)
 end)
 
