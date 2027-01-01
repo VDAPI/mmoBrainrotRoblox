@@ -1,4 +1,6 @@
-Próba płynności: 3 budynki z połączonymi siatkami (strzelnica, sukiennice, lombard).
-Import: city_archery_01_lt.glb, city_clothhall_01_lt.glb, city_pawnshop_01_lt.glb -> Assets.Kit.city (tools/studio/sort_imports.luau
-po znaczniku <nazwa>__ref). Starych modeli nie usuwać: gra bierze "_lt", gdy jest w miejscu, a bez niego stary.
-Kod z gałęzi lagi/hud-walka (Logic/KitPaint i trzy pliki Data/Town/Models). Próbny import bez zapisu miejsca.
+Próba płynności: modele miasta z połączonymi siatkami (kolory w wierzchołkach). 15 plików:
+- budynki: city_archery_01_lt, city_clothhall_01_lt, city_pawnshop_01_lt
+- stragany: city_stall_{bread,cloth,fish,general,herbs,pottery}_lt_01
+- mury: city_gate_lt_03, city_gate_lt_04, city_tower_lt_03, city_tower_lt_04, city_wall_lt_03, city_wall_lt_04
+Import -> Assets.Kit.city (tools/studio/sort_imports.luau po znaczniku <nazwa>__ref). Starych modeli nie usuwać: gra bierze
+"_lt", gdy jest w miejscu, a bez niego stary. Kod z gałęzi lagi/hud-walka. Próbny import bez zapisu miejsca.

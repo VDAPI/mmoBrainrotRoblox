@@ -4,7 +4,9 @@ which meshes may join is tools/merge_plan.luau's. Studio trial 2027-01-01 (the p
 keeps COLOR_0 and shows its numbers as sRGB, so they are written that way, not linear as glTF says.
 
 Reads <dir>/<name>.glb (the import file town_models.py wrote) and writes <out>/<name>_lt.glb for the data's `lighter`
-(Util/TownModels: it stands for the building once it is imported), and its row in town_model_costs.json.
+(Util/TownModels: it stands for the building once it is imported), and its row in town_model_costs.json. A kit model
+(Data/Kit) becomes city_wall_lt_03 of city_wall_03, with its row in Data/KitColors (the meshes kept as they were); its
+variant in Data/Kit names it, with the old one as `fallback`, and KIT of town_models.py lists it.
 
     python3 tools/kit/merge_meshes.py <dir> <out> city_pawnshop_01 ...
 
@@ -15,6 +17,7 @@ KitPaint's tone is baked in: after a change of KitPaint or of the building's col
 Plain Python 3 with numpy, and lune."""
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -113,8 +116,26 @@ def plan_of(name, names):
         return json.load(open(b))
 
 
-def merge(name, source, out):
-    new = name + '_lt'
+KIT_DATA = os.path.join(model_costs.ROOT, 'src/shared/Data/KitColors.luau')
+KIT_ROW = re.compile(r'^\t(\w+) = table\.freeze\(\{.*?^\t\}\),\n', re.M | re.S)
+
+
+def kit_row(name, new, kept):
+    """The kit model's own row in Data/KitColors: the colours of the meshes it keeps."""
+    text = open(KIT_DATA, encoding='utf-8').read()
+    first = next(KIT_ROW.finditer(text)).start()
+    rows = {m[1]: m[0] for m in KIT_ROW.finditer(text)}
+    last = max(m.end() for m in KIT_ROW.finditer(text))
+    colours = dict(re.findall(r'^\t\t(\w+) = ("#\w+"),$', rows[name], re.M))
+    parts = sorted({k.rsplit('__', 1)[0] for k in kept if '__ref' not in k})
+    rows[new] = '\t%s = table.freeze({ -- do_importu %s.glb\n%s\t}),\n' % (
+        new, new, ''.join('\t\t%s = %s,\n' % (p, colours[p]) for p in parts))
+    with open(KIT_DATA, 'w', newline='\n', encoding='utf-8') as f:
+        f.write(text[:first] + ''.join(rows[k] for k in sorted(rows)) + text[last:])
+
+
+def merge(name, source, out, kit):
+    new = re.sub(r'_(\d+)$', r'_lt_\1', name) if kit else name + '_lt'
     items = list(meshes(*read(source)))
     plan = plan_of(name, [i[0] for i in items])
     kept, groups = [], {}
@@ -140,6 +161,8 @@ def merge(name, source, out):
     assert total[0] == total[1] and abs(was['h'] - now['h']) < 0.02 and abs(was['w'] - now['w']) < 0.02, (name, was, now)
     print('%s: %d -> %d meshes, %d triangles, biggest %d' % (
         new, len(was['meshes']), len(now['meshes']), total[1], max(m[1] for m in now['meshes'])))
+    if kit:
+        kit_row(name, new, [k[0] for k in kept])
     return new, now
 
 
@@ -147,8 +170,9 @@ def main():
     source, out, names = sys.argv[1], sys.argv[2], sys.argv[3:]
     os.makedirs(out, exist_ok=True)
     costs = json.load(open(model_costs.OUT))
+    kits = set(KIT_ROW.sub(r'\1\n', open(KIT_DATA, encoding='utf-8').read()).split())
     for name in names:
-        new, row = merge(name, os.path.join(source, name + '.glb'), out)
+        new, row = merge(name, os.path.join(source, name + '.glb'), out, name in kits)
         costs[new] = {'src': 'art/zespol/miasto/do_importu/%s.glb' % new, **row}
     with open(model_costs.OUT, 'w', newline='\n') as f:
         f.write('{\n' + ',\n'.join('\t"%s": %s' % (k, json.dumps(costs[k], separators=(',', ':')))

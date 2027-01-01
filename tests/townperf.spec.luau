@@ -9,6 +9,7 @@ local serde = require("@lune/serde")
 local Config = require("../src/shared/Config")
 local Kit = require("../src/shared/Data/Kit")
 local KitCollision = require("../src/shared/Logic/KitCollision")
+local KitPaint = require("../src/shared/Logic/KitPaint")
 local KitShadow = require("../src/shared/Logic/KitShadow")
 local Town = require("../src/shared/Data/Town")
 local TownCells = require("../tools/TownCells")
@@ -99,6 +100,13 @@ T.describe("The joined buildings (tools/kit/merge_meshes.py)", function()
 				lighter[model.geo.lighter] = model.geo.model
 			end
 		end
+		local function namesOf(cost: any): { string }
+			local out = {}
+			for _, mesh in cost.meshes do
+				table.insert(out, mesh[1])
+			end
+			return out
+		end
 		local function triangles(name: string): number
 			local n = 0
 			for _, mesh in costs[name].meshes do
@@ -118,6 +126,32 @@ T.describe("The joined buildings (tools/kit/merge_meshes.py)", function()
 			end
 		end
 		T.expect(seen > 0).toBe(true)
+		-- the kit's (Data/Kit `joined`): each names its whole model as the fallback, in the same size and place
+		local kit = 0
+		for key, entry in Kit.slots :: any do
+			for _, variant in entry.city or {} do
+				local whole = variant.fallback
+				local of, number = string.match(variant.model, "^(.+)_lt(_%d+)$")
+				local merged = of and costs[variant.model].src == `art/zespol/miasto/do_importu/{variant.model}.glb`
+				if not merged or not whole or whole.model ~= of .. number then
+					continue
+				end
+				if not string.find(table.concat(namesOf(costs[variant.model]), " "), KitPaint.MERGED, 1, true) then
+					continue
+				end
+				kit += 1
+				-- (a stall's row is the art's, without the import's marker cube: 12 triangles)
+				T.expect({ key, (triangles(variant.model) - triangles(whole.model)) % 12 }).toEqual({ key, 0 })
+				T.expect(triangles(variant.model) - triangles(whole.model) <= 12).toBe(true)
+				T.expect({ key, costs[variant.model].h }).toEqual({ key, costs[whole.model].h })
+				T.expect(#costs[variant.model].meshes * 2 < #costs[whole.model].meshes).toBe(true)
+				T.expect({ variant.scale[1], variant.sink, variant.turn })
+					.toEqual({ whole.scale[1], whole.sink, whole.turn })
+				-- its meshes are one piece each: it must not collide by them
+				T.expect({ key, KitCollision.modelCollides(key) }).toEqual({ key, false })
+			end
+		end
+		T.expect(kit >= 12).toBe(true)
 	end)
 end)
 

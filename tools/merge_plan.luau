@@ -5,12 +5,17 @@
 -- (Logic/KitPaint), for the vertices. A mesh left out of the plan stays as it is: glowing and glass ones (the day and
 -- night colours are the client's), see-through, moving and tagged ones, the hidden ground and the marker. Meshes that
 -- hide indoors only join others of the same prefix, those without a shadow only each other.
+-- A kit model (Data/Kit: a stall, a wall piece) must stand on its hidden shell pieces (KitCollision.modelCollides false):
+-- one that collides by its own meshes would close the gaps between them once they are one.
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 
+local Kit = require("../src/shared/Data/Kit")
+local KitCollision = require("../src/shared/Logic/KitCollision")
+local KitColors = require("../src/shared/Data/KitColors")
 local KitPaint = require("../src/shared/Logic/KitPaint")
 local KitShadow = require("../src/shared/Logic/KitShadow")
 local Town = require("../src/shared/Data/Town")
@@ -32,7 +37,28 @@ for _, model in Town.models do
 		geo = model.geo
 	end
 end
-assert(geo, `no town model {process.args[1]}`)
+if not geo then
+	local name = process.args[1]
+	for key, entry in Kit.slots :: any do
+		for _, list in entry do
+			for _, first in if type(list) == "table" then list else {} do
+				local variant = first
+				while variant do
+					if variant.model == name then
+						assert(not KitCollision.modelCollides(key), `{name} collides by itself ({key})`)
+						assert(
+							not (variant.colors or variant.paints or variant.paint or variant.tint),
+							`{name} is repainted`
+						)
+						geo = { colors = KitColors[name], transparent = Kit.TRANSPARENT, hide = {} }
+					end
+					variant = variant.fallback
+				end
+			end
+		end
+	end
+end
+assert(geo and geo.colors, `no town or kit model {process.args[1]}`)
 
 local plan: { [string]: { into: string, color: { number } } } = {}
 local members: { [string]: { string } } = {}

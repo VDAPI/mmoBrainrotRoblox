@@ -810,6 +810,22 @@ return table.freeze({
 		frt_zelazo = "#3A3B40",
 		frt_zloto = "#C9A050",
 	}),
+	city_gate_lt_03 = table.freeze({ -- do_importu city_gate_lt_03.glb
+		brk_mech = "#3F5B33",
+		brk_okna = "#FFB35C",
+		brk_plyty = "#7E7B76",
+		brk_sztandar = "#1E2A44",
+		brk_tynk = "#CFC7B6",
+		brk_zelazo = "#3A3B40",
+	}),
+	city_gate_lt_04 = table.freeze({ -- do_importu city_gate_lt_04.glb
+		frt_mech = "#3F5B33",
+		frt_okna = "#FFB35C",
+		frt_piaskowiec = "#B7A383",
+		frt_plyty = "#7E7B76",
+		frt_tynk = "#CFC7B6",
+		frt_zelazo = "#3A3B40",
+	}),
 	city_grain_a_01 = table.freeze({ -- pola-uprawy v3_zboze_a.glb
 		upr_zboze_a_klosy = "#DDB860",
 		upr_zboze_a_lan = "#9E7D3A",
@@ -1604,6 +1620,12 @@ return table.freeze({
 		bread_zacieki = "#6B5127",
 		bread_ziarno = "#C9B07A",
 	}),
+	city_stall_bread_lt_01 = table.freeze({ -- do_importu city_stall_bread_lt_01.glb
+		bread_latarnia = "#FFB35C",
+		bread_ogien = "#FFD08A",
+		bread_szczeliny = "#1C1510",
+		bread_zacieki = "#6B5127",
+	}),
 	city_stall_cloth_01 = table.freeze({ -- stragany v03_b.glb
 		cloth_belki = "#3B2A1F",
 		cloth_belki_ciemne = "#2A1E16",
@@ -1637,6 +1659,12 @@ return table.freeze({
 		cloth_szczyt_jasny = "#A59B85",
 		cloth_zacieki = "#432C37",
 	}),
+	city_stall_cloth_lt_01 = table.freeze({ -- do_importu city_stall_cloth_lt_01.glb
+		cloth_latarnia = "#FFB35C",
+		cloth_ogien = "#FFD08A",
+		cloth_szczeliny = "#1C1510",
+		cloth_zacieki = "#432C37",
+	}),
 	city_stall_fish_01 = table.freeze({ -- stragany v03_b.glb
 		fish_belki = "#3B2A1F",
 		fish_belki_ciemne = "#2A1E16",
@@ -1666,6 +1694,13 @@ return table.freeze({
 		fish_szczyt = "#9A8F78",
 		fish_szczyt_ciemny = "#887E69",
 		fish_szczyt_jasny = "#A59B85",
+		fish_zacieki = "#28413E",
+	}),
+	city_stall_fish_lt_01 = table.freeze({ -- do_importu city_stall_fish_lt_01.glb
+		fish_latarnia = "#FFB35C",
+		fish_lod = "#BFD0D8",
+		fish_ogien = "#FFD08A",
+		fish_szczeliny = "#1C1510",
 		fish_zacieki = "#28413E",
 	}),
 	city_stall_general_01 = table.freeze({ -- stragany v03_b.glb
@@ -1700,6 +1735,12 @@ return table.freeze({
 		general_worki_ciemne = "#857A60",
 		general_zacieki = "#282F43",
 		general_ziarno = "#C9B07A",
+	}),
+	city_stall_general_lt_01 = table.freeze({ -- do_importu city_stall_general_lt_01.glb
+		general_latarnia = "#FFB35C",
+		general_ogien = "#FFD08A",
+		general_szczeliny = "#1C1510",
+		general_zacieki = "#282F43",
 	}),
 	city_stall_herbs_01 = table.freeze({ -- stragany v03_b.glb
 		herbs_belki = "#3B2A1F",
@@ -1737,6 +1778,12 @@ return table.freeze({
 		herbs_ziola = "#557A45",
 		herbs_ziola_suche = "#8A7B4E",
 	}),
+	city_stall_herbs_lt_01 = table.freeze({ -- do_importu city_stall_herbs_lt_01.glb
+		herbs_latarnia = "#FFB35C",
+		herbs_ogien = "#FFD08A",
+		herbs_szczeliny = "#1C1510",
+		herbs_zacieki = "#3A4829",
+	}),
 	city_stall_pottery_01 = table.freeze({ -- stragany v03_b.glb
 		pottery_belki = "#3B2A1F",
 		pottery_belki_ciemne = "#2A1E16",
@@ -1767,6 +1814,12 @@ return table.freeze({
 		pottery_szkliwo = "#2F5E5E",
 		pottery_szkliwo_biale = "#CFC7B6",
 		pottery_wnetrze = "#2A1D16",
+		pottery_zacieki = "#5D2C23",
+	}),
+	city_stall_pottery_lt_01 = table.freeze({ -- do_importu city_stall_pottery_lt_01.glb
+		pottery_latarnia = "#FFB35C",
+		pottery_ogien = "#FFD08A",
+		pottery_szczeliny = "#1C1510",
 		pottery_zacieki = "#5D2C23",
 	}),
 	city_stallsign_backpack_01 = table.freeze({ -- szyldy v3_backpack.glb
@@ -2043,6 +2096,14 @@ return table.freeze({
 		bsz_zacieki = "#46443F",
 		bsz_zloto = "#C9A050",
 	}),
+	city_tower_lt_03 = table.freeze({ -- do_importu city_tower_lt_03.glb
+		bsz_drewno = "#3B2A1F",
+		bsz_ogien = "#FFB35C",
+		bsz_proporzec = "#7A2A22",
+	}),
+	city_tower_lt_04 = table.freeze({ -- do_importu city_tower_lt_04.glb
+		bsz_ogien = "#FFB35C",
+	}),
 	city_townhouse_2f = table.freeze({ -- kamienice v3.glb
 		t2f_belki = "#3B2A1F",
 		t2f_dachowka = "#5C3E36",
@@ -2211,6 +2272,15 @@ return table.freeze({
 		mur_otwor = "#0B0B0B",
 		mur_rock = "#5C6168",
 		mur_zacieki = "#686560",
+	}),
+	city_wall_lt_03 = table.freeze({ -- do_importu city_wall_lt_03.glb
+		mur_mech = "#3F6136",
+		mur_rock = "#5C6168",
+	}),
+	city_wall_lt_04 = table.freeze({ -- do_importu city_wall_lt_04.glb
+		mur_mech = "#3F6136",
+		mur_ogien = "#FFB35C",
+		mur_rock = "#5C6168",
 	}),
 	city_wallguard_01 = table.freeze({ -- baszta-schody v4_wartownia.glb
 		basz_belki = "#3B2A1F",

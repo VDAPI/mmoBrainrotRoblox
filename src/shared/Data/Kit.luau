@@ -477,6 +477,15 @@ Kit.TRANSPARENT = table.freeze({ gos_podpora_woda = 0.35, gos_kociol_szklo = 0.3
 
 Kit.BRIDGE_DECK = table.freeze({ ["prop:woodBridge"] = 7.5, ["prop:stoneBridge"] = 6 }) :: { [string]: number }
 
+-- 2027-01-01 (lagi): the variant with its meshes of one material joined (tools/kit/merge_meshes.py: city_wall_lt_03 of
+-- city_wall_03), a third of the draw calls; the variant itself stands until that model is imported.
+local function joined(variant: Variant): Variant
+	local out = table.clone(variant)
+	out.model = string.gsub(variant.model, "_(%d+)$", "_lt_%1")
+	out.fallback = variant
+	return out
+end
+
 -- 2026-12-16 (miasto R05): the market stalls of the Blender set (art/zespol/miasto/stragany v03_b, all 10 x 5 at the
 -- base, 16.13 high with the posts' feet 1.5 under the ground; anchor: the middle of the base off the box centre).
 local function stall(model: string): Entry
@@ -484,7 +493,7 @@ local function stall(model: string): Entry
 		fit = "height",
 		size = 16.13,
 		city = {
-			{
+			joined({
 				model = model,
 				weight = 1,
 				scale = { 1, 1 },
@@ -492,7 +501,7 @@ local function stall(model: string): Entry
 				turn = 180,
 				sink = 0.093,
 				anchor = { 1.19, -1.86 },
-			},
+			}),
 		},
 	}
 end
@@ -515,7 +524,7 @@ local function wallPiece(model: string, weight: number): Variant
 	end
 	local out = piece(model)
 	out.fallback = piece("city_wall_02")
-	return out
+	return joined(out)
 end
 
 -- 2026-12-23 (miasto R18, art/zespol/miasto/mur-oporowy v3): a terrace's retaining wall `height` studs high over its
@@ -1481,7 +1490,7 @@ Kit.slots = {
 		fit = "height",
 		size = 47.84 / 25.3,
 		city = {
-			{
+			joined({
 				model = "city_tower_03",
 				weight = 1,
 				scale = { 1, 1 },
@@ -1495,14 +1504,14 @@ Kit.slots = {
 					yaw = false,
 					sink = 0.052,
 				},
-			},
+			}),
 		},
 	},
 	["wall:towerSquare"] = {
 		fit = "height",
 		size = 36.76 / 25.3,
 		city = {
-			{
+			joined({
 				model = "city_tower_04",
 				weight = 1,
 				scale = { 1, 1 },
@@ -1516,7 +1525,7 @@ Kit.slots = {
 					yaw = false,
 					sink = 0.052,
 				},
-			},
+			}),
 		},
 	},
 	-- 2026-12-23 (miasto R21, art/zespol/miasto/mosty-zwodzone v3): the drawbridges at the gate towers and the postern's
@@ -1565,7 +1574,7 @@ Kit.slots = {
 		fit = "width",
 		size = 31.86 / 34,
 		city = {
-			{
+			joined({
 				model = "city_gate_04",
 				weight = 1,
 				scale = { 1, 1 },
@@ -1580,7 +1589,7 @@ Kit.slots = {
 					yaw = false,
 					sink = 2.9 / 50.3,
 				},
-			},
+			}),
 		},
 	},
 	-- 2026-12-22 (miasto R12, art/zespol/miasto/brama-kupiecka v3, owner 100/100): the gate tower of the Merchants'
@@ -1595,7 +1604,7 @@ Kit.slots = {
 		fit = "width",
 		size = 40.16 / 34,
 		city = {
-			{
+			joined({
 				model = "city_gate_03",
 				weight = 1,
 				scale = { 1, 1 },
@@ -1610,7 +1619,7 @@ Kit.slots = {
 					yaw = false,
 					sink = 2.9 / 50.3,
 				},
-			},
+			}),
 		},
 	},
 	-- dead trees (WorldGen/Flora): the Duskwood's black dead trees, the Wastes' burnt trees and stumps, Frostpeak's

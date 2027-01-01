@@ -1863,6 +1863,9 @@ KIT = {
     'city_quay_bollards_01': 'nabrzeze v7_slupki.glb',
     'city_garden_hedge_01': 'ogrody v5_zywoplot.glb',
     'city_garden_hedge_lt_01': 'lzejsze zywoplot.glb',
+    **{'city_%s' % k: 'do_importu city_%s.glb' % k for k in (  # written by merge_meshes.py, not here
+        'gate_lt_03', 'gate_lt_04', 'tower_lt_03', 'tower_lt_04', 'wall_lt_03', 'wall_lt_04',
+        *('stall_%s_lt_01' % s for s in ('bread', 'cloth', 'fish', 'general', 'herbs', 'pottery')))},
     **{'city_%s_lt_01' % k: 'lzejsze dom_%s.glb' % v for k, v in (  # art/zespol/miasto/lzejsze/domy.py
         ('townhouse_3f', '3f'), ('townhouse_2f', '2f'), ('townhouse_narrow', 'waska'), ('cottage', 'chata'),
         ('workshop', 'warsztat'), ('patrician', 'patrycjusz'), ('corner', 'narozny'))},

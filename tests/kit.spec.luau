@@ -130,8 +130,10 @@ describe("Blender kit models (miasto R03)", function()
 				for _, v in list :: { Kit.Variant } do
 					used[v.model] = true
 					-- miasto R13: a model standing in for a variant until its import (city_tower_02, city_gate_02)
-					if v.fallback then
-						used[v.fallback.model] = true
+					local stand = v.fallback
+					while stand do
+						used[stand.model] = true
+						stand = stand.fallback
 					end
 					if v.anchor then
 						-- miasto R19: the Healing Stairs stand on their lowest step's edge, 14.2 off their middle

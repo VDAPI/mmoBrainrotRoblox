@@ -138,8 +138,8 @@ T.describe("Wall pieces", function()
 		for _, key in { "wall:segment", "wall:segmentPlain" } do
 			for _, v in Kit.slots[key].city :: any do
 				T.expect({ v.model, v.span, v.sink }).toEqual({ v.model, 16 / 16.8, 0.103 })
-				T.expect(v.fallback.model).toBe("city_wall_02")
-				T.expect(v.fallback.span).toBe(v.span)
+				T.expect(v.fallback.fallback.model).toBe("city_wall_02") -- v: the joined piece, its fallback the piece
+				T.expect({ v.fallback.span, v.fallback.fallback.span }).toEqual({ v.span, v.span })
 			end
 			T.expect(Kit.slots[key].size).toBe(Kit.slots["wall:segment"].size)
 		end
@@ -154,7 +154,7 @@ T.describe("Wall pieces", function()
 			end
 			local pick = KitPick.pick(slot.key, "city", bd.at.x, bd.at.z, slot.s) :: any
 			seen[pick.variant.model] = (seen[pick.variant.model] or 0) + 1
-			if pick.variant.model == "city_wall_04" then
+			if pick.variant.model == "city_wall_lt_04" then
 				for _, st in city.wallStairs :: any do
 					local d = math.sqrt((st.x - bd.at.x) ^ 2 + (st.z - bd.at.z) ^ 2)
 					-- the torch stands about 3 off the piece's middle; the narrowest thing (a guard post) is 7.5 to a side
@@ -162,8 +162,8 @@ T.describe("Wall pieces", function()
 				end
 			end
 		end
-		T.expect((seen.city_wall_03 or 0) > (seen.city_wall_04 or 0)).toBe(true)
-		T.expect((seen.city_wall_04 or 0) > 0).toBe(true)
+		T.expect((seen.city_wall_lt_03 or 0) > (seen.city_wall_lt_04 or 0)).toBe(true)
+		T.expect((seen.city_wall_lt_04 or 0) > 0).toBe(true)
 	end)
 end)
 
