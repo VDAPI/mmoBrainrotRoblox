@@ -19193,3 +19193,4 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 
 ## 2027-01-01 Płynność: połączone siatki trzech budynków (próba)
 - `tools/kit/merge_meshes.py`, `tools/merge_plan.luau`, `Logic/KitPaint` (`MERGED`), `lighter` w `Data/Town/Models/city_{archery,clothhall,pawnshop}_01`, testy `kitpaint`, `townperf`. Strzelnica 76 → 18 siatek, sukiennice 63 → 19, lombard 66 → 23, te same trójkąty. Po imporcie GLB z `art/zespol/miasto/do_importu` do zmierzenia w Play.
+- Ekran podróży czeka na spokojne klatki (`src/first/Gate/Data`, `WorldController.hideLoading`): po wyjściu z Kuźni Głębin na Pustkowia przycięcia 56–102 ms było widać przez ok. sekundę. Niewidziane jeszcze w Studio.
