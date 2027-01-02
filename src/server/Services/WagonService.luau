@@ -111,10 +111,7 @@ local function refusal(player: Player, to: Outposts.Outpost, level: number): str
 	if lock and level < lock then
 		return "portal.areaLocked"
 	end
-	if not WorldService.IsBuilt(to.map) or WorldService.IsBuildingAt(to.map, to.land.x, to.land.z) then
-		return "portal.closed"
-	end
-	return nil
+	return WorldService.Closed(to.map, to.land.x, to.land.z)
 end
 
 local function ride(player: Player, toId: string): (boolean, string?)

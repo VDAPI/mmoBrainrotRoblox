@@ -101,8 +101,9 @@ end
 
 -- Teleports to an area's arrival point (the same place a portal brings you to), honouring the level lock.
 local function travelArea(player: Player, mapId: string, areaId: string): (boolean, string?)
-	if not WorldService.IsBuilt(mapId) or not PlayerStateService.GetCharacter(player) then
-		return false, "portal.closed"
+	local closed = WorldService.Closed(mapId)
+	if closed or not PlayerStateService.GetCharacter(player) then
+		return false, closed or "error.badRequest"
 	end
 	local at, err = TravelService.AreaArrival(player, mapId, areaId)
 	if err then

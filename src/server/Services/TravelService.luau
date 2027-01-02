@@ -217,8 +217,9 @@ local function usePortal(player: Player, portalId: string): (boolean, string?)
 	if not root or (root.Position - portal.position).Magnitude > PORTAL_RANGE then
 		return false, "npc.error.tooFar"
 	end
-	if not WorldService.IsBuilt(portal.target) then
-		return false, "portal.closed"
+	local closed = WorldService.Closed(portal.target)
+	if closed then
+		return false, closed
 	end
 	local arrive = portal.arrive
 	local at: CFrame? = nil
@@ -488,8 +489,9 @@ local function mapTrip(
 	if not TeleportStone.isMapPlace(mapId, if kept then { [mapId] = true } else char.visitedMaps) then
 		return nil, "teleport.notVisited"
 	end
-	if not WorldService.IsBuilt(mapId) then
-		return nil, "portal.closed"
+	local closed = WorldService.Closed(mapId)
+	if closed then
+		return nil, closed
 	end
 	local level = char.level or 1
 	local x: number?, z: number? = nil, nil
@@ -532,7 +534,7 @@ local function mapTrip(
 	end
 	-- 2026-12-22: a place on a land of the map (the Mill Village's wagoner) waits for the land's ground
 	if x and z and WorldService.IsBuildingAt(mapId, x, z) then
-		return nil, "portal.closed"
+		return nil, "portal.building"
 	end
 	-- a place the player already stands at is no trip
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
