@@ -21,6 +21,7 @@ local Areas = require("../Data/Areas")
 local Lands = require("../Data/Lands")
 local MapTerrain = require("./MapTerrain")
 local Maps = require("../Data/Maps")
+local MeadowsTerrain = require("./MeadowsTerrain")
 local RegionTerrain = require("./RegionTerrain")
 local Town = require("../Data/Town")
 local TownGeom = require("./TownGeom")
@@ -40,6 +41,7 @@ RoadNet.ROUND = 6 -- a road this many times longer than the straight line: the g
 RoadNet.NEAR = 45 -- a goal this near with nothing in the way: straight to it
 
 local STEEP = 0.65 -- the rise between two samples of a straight walk that is a cliff or a retaining wall
+local WALL_ROOM = 8 -- studs kept from the invisible wall of a land's edge
 local INSIDE = 45 -- studs from an end of a walk within which a building may be the one it starts or ends in
 local INDOORS = 2 -- ... and what a stud there counts (the door's side is not known: round it when that is near)
 local CELL = 10 -- studs of the grid the free ground is remembered on
@@ -141,6 +143,11 @@ local function onMap(mapId: string, x: number, z: number): number?
 	end
 	local region = RegionTerrain.get(mapId)
 	if region and region.lavaDistance(x, z) < 0 then
+		return nil
+	end
+	-- (bug 224) past the free edge's invisible wall: a tongue of its mountains was walked over as a shortcut
+	local rim = if region then region.rim elseif mapId == "meadows" then MeadowsTerrain.rim else nil
+	if rim and rim.signed(x, z) > rim.config.wall - WALL_ROOM then
 		return nil
 	end
 	return MapTerrain.height(mapId, x, z)

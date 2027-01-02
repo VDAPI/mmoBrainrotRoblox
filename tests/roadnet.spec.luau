@@ -8,6 +8,7 @@ local MapTerrain = require("../src/shared/Logic/MapTerrain")
 local Maps = require("../src/shared/Data/Maps")
 local Npcs = require("../src/shared/Data/Npcs")
 local Portals = require("../src/shared/Data/Portals")
+local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local RoadNet = require("../src/shared/Logic/RoadNet")
 local Town = require("../src/shared/Data/Town")
 local WorldLayout = require("../src/shared/Data/WorldLayout")
@@ -199,6 +200,23 @@ describe("RoadNet", function()
 				x, z = p.x, p.z
 			end
 			expect({ i, near >= 20 }).toEqual({ i, true })
+		end
+	end)
+
+	it("bug 224: a shortcut goes round a land's closed edge, not over its mountains", function()
+		-- two sides of the tongue of mountains in Skraj Ostepow (Duskwood), walled off all round
+		local at = Maps.origin("duskwood") :: any
+		local rim = (RegionTerrain.get("duskwood") :: any).rim
+		local way = RoadNet.route(at.x - 159, at.z + 480, at.x - 289, at.z + 579, { pause = function() end }) :: any
+		expect(way ~= nil).toBe(true)
+		local x, z = at.x - 159, at.z + 480
+		for _, point in way do
+			local steps = math.ceil(math.sqrt((point.x - x) ^ 2 + (point.z - z) ^ 2) / 4)
+			for i = 1, steps do
+				local px, pz = x + (point.x - x) * i / steps - at.x, z + (point.z - z) * i / steps - at.z
+				expect(rim.signed(px, pz) <= rim.config.wall - 2).toBe(true)
+			end
+			x, z = point.x, point.z
 		end
 	end)
 
