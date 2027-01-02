@@ -23,6 +23,7 @@ local Monsters = require(ReplicatedStorage.Shared.Data.Monsters)
 local NpcMarks = require(ReplicatedStorage.Shared.Logic.NpcMarks)
 local Npcs = require(ReplicatedStorage.Shared.Data.Npcs)
 local Locale = require(ReplicatedStorage.Shared.Util.Locale)
+local Portals = require(ReplicatedStorage.Shared.Data.Portals)
 local QuestAim = require(script.Parent.QuestAim)
 local QuestGoal = require(ReplicatedStorage.Shared.Logic.QuestGoal)
 local QuestLogic = require(ReplicatedStorage.Shared.Logic.QuestLogic)
@@ -529,7 +530,10 @@ function QuestText.target(
 				end
 				for _, map in Maps.byId do
 					if boss and map.dungeonRegion == boss.region and map.dungeonEntrance then
-						return { map = map.id, x = map.dungeonEntrance.x, z = map.dungeonEntrance.z }
+						-- (bug 213: the gate itself: a walk ends up to 6 studs short and the prompt, high on the door, needs 10)
+						local gate = Portals.get(arena)
+						local x = if gate and gate.map == map.id then gate.x - 2 else map.dungeonEntrance.x
+						return { map = map.id, x = x, z = map.dungeonEntrance.z }
 					end
 				end
 			end

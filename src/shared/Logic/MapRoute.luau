@@ -313,6 +313,24 @@ local function walkWorld(points: { Waypoint }, to: Place, open: IsOpen, level: n
 	return true
 end
 
+-- (bug 218) The walk-in cave whose hall holds `goal`, for somebody still outside it; nil otherwise. The hall lies under a
+-- mountain: a way straight to it was smoothed round the slopes above instead of through the mouth.
+local HALL_REACH = 4
+local function hallOf(from: Place, goal: Place): Portals.Portal?
+	for _, portal in Portals.list do
+		local hall = portal.hall
+		if hall and portal.map == goal.map and (hall.x - goal.x) ^ 2 + (hall.z - goal.z) ^ 2 <= HALL_REACH ^ 2 then
+			local a, b = Maps.origin(from.map), Maps.origin(goal.map)
+			if not a or not b then
+				return nil
+			end
+			local away = (from.x + a.x - hall.x - b.x) ^ 2 + (from.z + a.z - hall.z - b.z) ^ 2
+			return if away > (portal.x - hall.x) ^ 2 + (portal.z - hall.z) ^ 2 then portal else nil
+		end
+	end
+	return nil
+end
+
 -- The one world is one place here, every other map a place of its own; portals join them (fewest first, id order).
 local WORLD = "world"
 local function placeOf(mapId: string): string
@@ -357,6 +375,14 @@ worldRoute = function(from: Place, to: Place, open: IsOpen, level: number?, paus
 	local points: { Waypoint } = { { map = from.map, x = from.x, z = from.z } }
 	local function walk(goal: Place): boolean
 		if WorldLayout.isOpen(goal.map) then
+			local cave = hallOf(points[#points], goal)
+			if cave then
+				if not walkWorld(points, { map = cave.map, x = cave.x, z = cave.z }, open, level, pause) then
+					return false
+				end
+				table.insert(points, { map = goal.map, x = goal.x, z = goal.z })
+				return true
+			end
 			return walkWorld(points, goal, open, level, pause)
 		end
 		table.insert(points, { map = goal.map, x = goal.x, z = goal.z })
@@ -386,8 +412,12 @@ worldRoute = function(from: Place, to: Place, open: IsOpen, level: number?, paus
 		if not walk({ map = portal.map, x = portal.x, z = portal.z }) then
 			return nil
 		end
-		points[#points].exit =
-			{ kind = portal.kind, id = portal.id, x = portal.x, z = portal.z, target = portal.target }
+		-- (bug 213: a walk-in cave's arch stands in the hall behind its mouth; the walk goes on to it)
+		local standX, standZ = Portals.stand(portal)
+		if portal.hall then
+			table.insert(points, { map = portal.map, x = standX, z = standZ })
+		end
+		points[#points].exit = { kind = portal.kind, id = portal.id, x = standX, z = standZ, target = portal.target }
 		local x, z = MapRoute.arrival(portal)
 		table.insert(points, { map = portal.target, x = x, z = z })
 	end

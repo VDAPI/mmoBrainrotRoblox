@@ -16,6 +16,7 @@ local LandTerrain = require("../src/shared/Logic/LandTerrain")
 local Lands = require("../src/shared/Data/Lands")
 local Maps = require("../src/shared/Data/Maps")
 local MeadowsTerrain = require("../src/shared/Logic/MeadowsTerrain")
+local RegionTerrain = require("../src/shared/Logic/RegionTerrain")
 local Test = require("./Test")
 local TownTerrain = require("../src/shared/Logic/TownTerrain")
 local TownWays = require("../src/shared/Logic/TownWays")
@@ -430,6 +431,53 @@ describe("Open world S4: the map's height function", function()
 		-- 2026-12-22: walkable too: the village green, never the river
 		expect(MapTerrain.walkable("meadows", wx - at.x, wz - at.z, 6)).toBe(true)
 		expect(MapTerrain.walkable("meadows", -50 + land.x - at.x, -280 + land.z - at.z)).toBe(false)
+	end)
+end)
+
+describe("The seam between a region and its own land (bug 212)", function()
+	it("has no invisible wall across ground that is open on both sides", function()
+		local WorldSeam = require("../src/shared/Logic/WorldSeam")
+		local REACH = 40 -- studs walked to each side of the seam
+		local pairsOf =
+			{ { "duskwood", "oldwood", -1 }, { "ashen", "emberlands", 1 }, { "frostpeak", "rimewilds", -1 } }
+		for _, p in pairsOf do
+			local mapId, landId, side = p[1] :: string, p[2] :: string, p[3] :: number
+			local square = assert(WorldSeam.square(mapId))
+			local own = assert(Lands.get(landId))
+			local regionRim = (assert(RegionTerrain.get(mapId)) :: any).rim
+			local landRim = (LandTerrain.get(landId) :: any).T.rim :: any
+			local walls: { { number } } = {}
+			local function add(id: string, segments: { { number } }, ox: number, oz: number)
+				for _, s in WorldSeam.clipWalls(id, segments) do
+					table.insert(walls, { s[1] + ox, s[2] + oz, s[3] + ox, s[4] + oz })
+				end
+			end
+			add(mapId, regionRim.walls(), square.x, square.z)
+			add(landId, landRim.walls(), own.x, own.z)
+			local seam = square.x + side * square.hx
+			local open, blocked = 0, 0
+			for z = square.z - square.hz, square.z + square.hz, 8 do
+				local free = regionRim.signed(seam - square.x, z - square.z) < -REACH
+					and landRim.signed(seam - own.x, z - own.z) < -REACH
+				if free then
+					open += 1
+					for _, w in walls do
+						-- the wall crosses the line z within reach of the seam
+						if (w[2] - z) * (w[4] - z) <= 0 and w[2] ~= w[4] then
+							local x = w[1] + (w[3] - w[1]) * (z - w[2]) / (w[4] - w[2])
+							if math.abs(x - seam) < 200 then
+								blocked += 1
+								break
+							end
+						end
+					end
+				end
+			end
+			expect({ mapId, open > 50, blocked }).toEqual({ mapId, true, 0 })
+		end
+		-- the region writer clips every region's walls (an option only the coast set closed the three seams)
+		local writer = fs.readFile("src/server/World/RegionLayout.luau")
+		expect(string.find(writer, "\n\t\tsegments = WorldSeam.clipWalls(mapId, segments)", 1, true) ~= nil).toBe(true)
 	end)
 end)
 

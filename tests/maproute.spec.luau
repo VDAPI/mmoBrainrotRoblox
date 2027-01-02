@@ -122,6 +122,51 @@ describe("MapRoute", function()
 		expect(MapRoute.route({ map = "city", x = 0, z = 0 }, { map = "nowhere", x = 0, z = 0 })).toBeNil()
 	end)
 
+	-- bug 213: "Go to" stopped at the mouth of a walk-in cave, 50 to 65 studs before its portal
+	it("bug 218: into a walk-in cave's hall through its mouth, never round the mountain over it", function()
+		local caves = 0
+		for _, portal in Portals.list do
+			local hall = portal.hall
+			if hall then
+				caves += 1
+				local dx, dz = portal.x - hall.x, portal.z - hall.z
+				local l = math.sqrt(dx * dx + dz * dz)
+				local from = { map = portal.map, x = portal.x + dx / l * 60, z = portal.z + dz / l * 60 }
+				local goal = { map = portal.map, x = hall.x, z = hall.z }
+				local route = assert(MapRoute.route(from, goal, nil, nil, function() end))
+				local mouth, last = route[#route - 1], route[#route]
+				expect(`{portal.id} {mouth.x == portal.x and mouth.z == portal.z}`).toBe(`{portal.id} true`)
+				expect(last.x == hall.x and last.z == hall.z).toBe(true)
+				-- from inside: straight on, not out to the mouth first
+				local inside = { map = portal.map, x = hall.x + dx * 0.3, z = hall.z + dz * 0.3 }
+				local short = assert(MapRoute.route(inside, goal, nil, nil, nil))
+				for _, point in short do
+					expect(point.x == portal.x and point.z == portal.z).toBe(false)
+				end
+			end
+		end
+		expect(caves >= 12).toBe(true)
+	end)
+
+	it("the way into a walk-in cave goes on to the arch in its hall", function()
+		local halls = 0
+		for _, portal in Portals.list do
+			if portal.hall then
+				halls += 1
+				local route = MapRoute.route({ map = "city", x = 0, z = 0 }, { map = portal.target, x = 0, z = 0 })
+				assert(route, portal.id)
+				local x, z = Portals.stand(portal)
+				for i, point in route do
+					if point.exit and point.exit.id == portal.id then
+						expect({ point.x, point.z, point.exit.x, point.exit.z }).toEqual({ x, z, x, z })
+						expect({ route[i - 1].x, route[i - 1].z }).toEqual({ portal.x, portal.z })
+					end
+				end
+			end
+		end
+		expect(halls > 0).toBe(true)
+	end)
+
 	it("the length counts only the legs inside one map", function()
 		local route = {
 			{ map = "a", x = 0, z = 0 },

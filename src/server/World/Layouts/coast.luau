@@ -14,7 +14,6 @@ return function(ctx: Build.Context)
 		border = Enum.Material.Rock,
 		borderHeight = 60,
 		signColor = "#8FA3B3",
-		clipWalls = true,
 	})
 
 	-- Zones (smallest wins): the whole map, the port, the two hunting grounds.
