@@ -26,6 +26,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 
 local Log = require(Shared.Util.Log)
+local Maps = require(Shared.Data.Maps)
 local Net = require(Shared.Net)
 local QuestEvents = require(script.Parent.Parent.QuestEvents)
 local QuestSpawns = require(Shared.Logic.QuestSpawns)
@@ -38,11 +39,19 @@ local log = Log.new("QuestEncounterService")
 
 local QuestEncounterService = {
 	Name = "QuestEncounterService",
-	Deps = { "PlayerStateService", "QuestSpawnService", "CombatService", "SideQuestService", "ResourceService" },
+	Deps = {
+		"PlayerStateService",
+		"QuestSpawnService",
+		"CombatService",
+		"SideQuestService",
+		"ResourceService",
+		"MonsterService",
+	},
 }
 
 local PlayerStateService: any
 local QuestSpawnService: any
+local MonsterService: any
 local CombatService: any
 local SideQuestService: any
 local ResourceService: any
@@ -177,6 +186,29 @@ local function ring(centre: Vector3, distance: number, angle: number?): Vector3
 	return centre + Vector3.new(math.cos(a) * distance, 0, math.sin(a) * distance)
 end
 
+-- Bug 219: a helper of an encounter on the ring round `centre` where it can walk: the asked angle first, then the next
+-- ones to both sides, then nearer (Brother Ilvar's helpers stood inside the wyrm lair's rocks: never reached, they kept
+-- his shield up for good). Nothing free = the plain ring, as before.
+local RING_TURNS = 6
+local function clearRing(map: string, centre: Vector3, distance: number, angle: number?): Vector3
+	local first = angle or rng:float(0, math.pi * 2)
+	local land = Maps.get(map)
+	if land then
+		local offset = Vector3.new(land.offset.x, land.offset.y, land.offset.z)
+		for _, share in { 1, 0.6 } do
+			for turn = 0, RING_TURNS * 2 - 1 do
+				local side = if turn % 2 == 0 then 1 else -1
+				local a = first + side * math.ceil(turn / 2) * math.pi / RING_TURNS
+				local spot = MonsterService.ClearSpot(map, offset, ring(centre, distance * share, a))
+				if spot then
+					return spot
+				end
+			end
+		end
+	end
+	return ring(centre, distance, first)
+end
+
 local function newEncounter(open: QuestSpawns.Open, centre: Vector3, map: string, anchor: string?): Encounter
 	local objective = open.objective
 	local base = QuestSpawns.key(open.quest, open.index)
@@ -279,7 +311,7 @@ local function start(open: QuestSpawns.Open, at: Vector3, anchor: string?, ancho
 				e,
 				"guard",
 				objective.guard or kind,
-				ring(centre, rng:float(6, 11), (i / guards) * math.pi * 2),
+				clearRing(map, centre, rng:float(6, 11), (i / guards) * math.pi * 2),
 				{ GroupSize = math.min(4, guards) }
 			)
 		end
@@ -292,7 +324,7 @@ local function start(open: QuestSpawns.Open, at: Vector3, anchor: string?, ancho
 			return nil
 		end
 	elseif t == "mechanic" then
-		if not spawnRole(e, "guardian", kind, ring(centre, 7)) then
+		if not spawnRole(e, "guardian", kind, clearRing(map, centre, 7)) then
 			return nil
 		end
 	elseif t == "defend" then
@@ -374,7 +406,7 @@ local function stepDefend(e: Encounter, present: { [string]: { Present } })
 		local angle = rng:float(0, math.pi * 2)
 		local targets = players(inCircle)
 		for i = 1, packet do
-			local at = ring(e.centre, rules.defend.spawnDistance + rng:float(0, 6), angle + (i - 2) * 0.25)
+			local at = clearRing(e.map, e.centre, rules.defend.spawnDistance + rng:float(0, 6), angle + (i - 2) * 0.25)
 			local kind = e.objective.monster :: string
 			local monster = spawnRole(e, "wave", kind, at, { GroupSize = rules.defend.packet })
 			if monster and #targets > 0 then
@@ -388,7 +420,7 @@ local function stepDefend(e: Encounter, present: { [string]: { Present } })
 		if e.wave == e.objective.n and e.objective.name and not e.commander then
 			e.commander = true
 			local kind = e.objective.monster :: string
-			local boss = spawnRole(e, "commander", kind, ring(e.centre, rules.defend.spawnDistance, angle))
+			local boss = spawnRole(e, "commander", kind, clearRing(e.map, e.centre, rules.defend.spawnDistance, angle))
 			if boss and #targets > 0 then
 				boss.leashRange = e.radius * 4
 				boss:AddThreat(targets[rng:int(1, #targets)], 0)
@@ -436,7 +468,7 @@ local function stepPhases(e: Encounter, present: { [string]: { Present } })
 		e.phase = due
 		local phase = (e.objective.phases :: { any })[due]
 		for i = 1, phase.guards do
-			local at = ring(boss:Position(), rng:float(8, 12), (i / phase.guards) * math.pi * 2)
+			local at = clearRing(e.map, boss:Position(), rng:float(8, 12), (i / phase.guards) * math.pi * 2)
 			local helper = spawnRole(e, "guard", phase.guard, at, { GroupSize = math.min(4, phase.guards) })
 			if helper and #targets > 0 then
 				helper.leashRange = e.radius * 4
@@ -601,6 +633,7 @@ function QuestEncounterService.Init(registry)
 	CombatService = registry.Get("CombatService")
 	SideQuestService = registry.Get("SideQuestService")
 	ResourceService = registry.Get("ResourceService")
+	MonsterService = registry.Get("MonsterService")
 end
 
 function QuestEncounterService.Start()

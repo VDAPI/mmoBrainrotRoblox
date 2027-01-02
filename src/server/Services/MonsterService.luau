@@ -775,6 +775,12 @@ local function standAt(spawner: SpawnerRuntime, position: Vector3, clear: boolea
 	return hit.Position
 end
 
+-- Bug 219: the same check for a monster without a spawner (a quest encounter's helper) at `position` (world) on the map
+-- `mapId`: the ground there, or nil where a rock, a wall or a cliff is in the way.
+function MonsterService.ClearSpot(mapId: string, offset: Vector3, position: Vector3): Vector3?
+	return standAt({ data = {}, mapId = mapId, offset = offset } :: any, position, true)
+end
+
 -- S6 (Logic/MonsterBudget.seen): the players as viewers, gathered once per spawner pass.
 local viewers: { MonsterBudget.Viewer } = {}
 local sight = RaycastParams.new()

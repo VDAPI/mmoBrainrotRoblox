@@ -9556,3 +9556,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2027-01-02 (błąd 218): cel w sali za wylotem jaskini wchodzi do trasy przez wylot (Logic/MapRoute hallOf); wygładzanie skrótów prowadziło po zboczu nad tunelem.
 - 2027-01-02: kraina, którą serwer dopiero buduje po starcie, odpowiada na teleport, portal i wóz „Ta kraina jeszcze się wczytuje” (`WorldService.Closed`, `portal.building`) i od tej próby jest budowana przed innymi. „Nie jest jeszcze otwarta” zostaje dla krain, których nie ma.
 - 2027-01-02 (płynność): ekran podróży znika dopiero po 0,6 s bez przycięcia (klatka ponad 45 ms), najwyżej 2,5 s po przybyciu (`Gate.Data.SETTLE_*`, `WorldController.settle`): następna fala wczytywania przychodziła do 0,6 s po poprzedniej. Przy śmierci i wyjściu do wyboru postaci znika od razu, jak dotąd.
+- 2027-01-02 (błąd 215): znane przerwy siatki dróg silnika na równym gruncie są w Logic/NavSeams; gdy PathfindingService nie znajdzie drogi, PathAgent łączy dwie drogi po obu stronach przerwy.
+- 2027-01-02 (błędy 207–209): gracz zna Halgrima już z „Krwi królowej”, uprzęże z leża zdobywa dopiero po Matce Wywern, grot trzysta lat leżał u krasnoludów: teksty misji mówią to samo.
+- 2027-01-02: pomocnicy walk z misji (strażnicy, fale, przywołani) stają tylko tam, gdzie da się dojść (MonsterService.ClearSpot, błąd 219).
