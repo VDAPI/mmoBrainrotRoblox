@@ -419,7 +419,7 @@ local function QuestTracker(scope: Scope, props: Props?): Instance
 			return {
 				key = entryKey,
 				title = title,
-				text = line.text,
+				text = QuestRows.withoutTail(line.text, live), -- the step's own line ends with it too
 				progress = if line.progress then line.progress .. live else nil,
 				tip = table.concat(tip, "\n"),
 				color = if line.ready then Theme.Mark.Ready else kind,

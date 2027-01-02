@@ -422,7 +422,8 @@ local function useAnchor(player: Player, anchorId: string): (boolean, string?)
 	})
 	local start = root.Position
 	task.spawn(function()
-		local finishAt = os.clock() + duration
+		local began = os.clock()
+		local finishAt = began + duration
 		while os.clock() < finishAt do
 			task.wait(0.1)
 			local current = holds[player]
@@ -430,6 +431,9 @@ local function useAnchor(player: Player, anchorId: string): (boolean, string?)
 				return
 			end
 			local now = rootOf(player)
+			if now and os.clock() - began < Config.SideQuest.useSettle then
+				start = now.Position
+			end
 			if
 				not now
 				or ((now.Position - start) * Vector3.new(1, 0, 1)).Magnitude > Config.SideQuest.useMoveLimit

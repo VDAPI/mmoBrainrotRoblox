@@ -9560,3 +9560,6 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2027-01-02 (błędy 207–209): gracz zna Halgrima już z „Krwi królowej”, uprzęże z leża zdobywa dopiero po Matce Wywern, grot trzysta lat leżał u krasnoludów: teksty misji mówią to samo.
 - 2027-01-02: pomocnicy walk z misji (strażnicy, fale, przywołani) stają tylko tam, gdzie da się dojść (MonsterService.ClearSpot, błąd 219).
 - 2027-01-02 (test 40–100, wpis 220): pusta uśpiona grupa zwykłych potworów wraca do miejsca z danych (`MonsterService.goHome`). Wcześniej czekała tam, gdzie ostatnio stała, często dalej niż promień budzenia, i część pola zostawała pusta.
+- 2027-01-02 (test 20–40, 221): karta „Cele” mówiła „w strefie N” dwa razy (w zdaniu celu i przy liczniku); zostaje tylko przy liczniku (`QuestRows.withoutTail`).
+- 2027-01-02 (test 20–40, 222): [E] przy celu misji zaraz po dojechaniu konno przerywało się samo, bo serwer widział gracza jeszcze kilka studów wcześniej. Przez pierwsze `Config.SideQuest.useSettle` = 0,5 s ruch się nie liczy.
+- 2027-01-02 (test 20–40, 223): grupa obudzona przez gracza staje w jego zasięgu (`SpawnPlaces.nearby`, `MonsterService.pickSpot`). Losowana po całym terenie, zwykle lądowała za daleko, zasypiała i pole wokół stojącego gracza pustoszało do ok. połowy grup z danych, a w Wilczych Ostępach do jednej.

@@ -856,7 +856,8 @@ local Config = {
 	-- level; the arc's last quest lets the player pick 1 of `choiceCount` items for their class (weapon + armour
 	-- pieces, item level = quest level) of rarity `choiceRarity` (S30: 2 Unique, 3 Heroic for the arc's end). `use`
 	-- interactions need the player within `useRange` studs of the anchor and break when moving more than
-	-- `useMoveLimit` studs or taking damage (like gathering).
+	-- `useMoveLimit` studs or taking damage (like gathering). The first `useSettle` s do not count: the server still
+	-- sees a player who just rode up a few studs behind (not balance).
 	SideQuest = {
 		maxActive = 10,
 		levelSlack = 2,
@@ -864,6 +865,7 @@ local Config = {
 		choiceRarity = { normal = 2, final = 3 },
 		useRange = 10,
 		useMoveLimit = 3,
+		useSettle = 0.5,
 	},
 	-- Owner 2026-12-10 (the first hour): the golden world guide keeps leading a new character after the tutorial, up to
 	-- this level (Logic/StoryGuide); not a balance number. start-R02 (owner 2026-12-15): 15 -> 20, the end of chapter I.

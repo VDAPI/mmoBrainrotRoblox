@@ -863,14 +863,42 @@ end
 -- (AreaSpawns.randomCaveSpot: anywhere in a fighting room), off the places of the other living groups of the map,
 -- checked on the ground (standAt); the generated point when none fits. S6: a place out of the players' view
 -- (hiddenAt) first; the first good one in view when every try is seen.
+-- 2027-01-02: a group a player woke comes back within his reach (`NEAR_REACH`, inside wakeRadius), else the field round
+-- him empties (SpawnPlaces.nearby); farther off only when nothing near him is free and hidden.
+local NEAR_REACH = BUDGET.wakeRadius - 40
+local function wakerOf(spawner: SpawnerRuntime): MonsterBudget.Viewer?
+	local best: MonsterBudget.Viewer?, bestD = nil, BUDGET.keepRadius
+	for _, v in viewers do
+		local d = Vector3.new(v.x - spawner.home.X, 0, v.z - spawner.home.Z).Magnitude
+		if d < bestD and math.abs(v.y - spawner.home.Y) < BUDGET.maxRise then
+			best, bestD = v, d
+		end
+	end
+	return best
+end
+
 local function pickSpot(spawner: SpawnerRuntime): Vector3
 	local fallback = spawner.offset
 		+ Vector3.new(spawner.data.position.x, spawner.data.position.y, spawner.data.position.z)
 	local taken = takenFor(spawner)
 	local seenSpot: Vector3? = nil
-	for _ = 1, 6 do
+	local farSpot: Vector3? = nil
+	local waker = if spawner.cave then nil else wakerOf(spawner)
+	for try = 1, if waker then 12 else 6 do
 		local x, z
-		if spawner.cave then
+		if waker and try > 6 then
+			x, z = SpawnPlaces.nearby(
+				spawner.areas :: any,
+				spawner.area :: any,
+				spawner.size :: any,
+				rng,
+				taken,
+				spawner.last,
+				waker.x - spawner.offset.X,
+				waker.z - spawner.offset.Z,
+				NEAR_REACH
+			)
+		elseif spawner.cave then
 			x, z = AreaSpawns.randomCaveSpot(spawner.cave, rng, taken, AreaSpawns.MIN_CAVE_GROUP_DISTANCE)
 		else
 			x, z = SpawnPlaces.spot(
@@ -884,17 +912,23 @@ local function pickSpot(spawner: SpawnerRuntime): Vector3
 			)
 		end
 		if not x or not z then
+			if waker and try <= 6 then
+				continue
+			end
 			break
 		end
 		local ground = standAt(spawner, spawner.offset + Vector3.new(x, 0, z), true)
 		if ground then
-			if hiddenAt(ground) then
+			if not hiddenAt(ground) then
+				seenSpot = seenSpot or ground
+			elseif waker and Vector3.new(ground.X - waker.x, 0, ground.Z - waker.z).Magnitude > NEAR_REACH then
+				farSpot = farSpot or ground
+			else
 				return ground
 			end
-			seenSpot = seenSpot or ground
 		end
 	end
-	return seenSpot or fallback
+	return farSpot or seenSpot or fallback
 end
 
 -- 2026-12-17: the map-relative point a pack belongs to: its home, or the waypoint its patrol starts at.

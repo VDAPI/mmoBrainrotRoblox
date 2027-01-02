@@ -50,6 +50,24 @@ describe("Spawn places (owner 2026-12-23)", function()
 		end
 	)
 
+	-- 2027-01-02: rolled over the whole ground, a woken group left the player's reach and the field round him emptied
+	it("finds a woken group a place within the player's reach", function()
+		local def = Areas.byMap.duskwood
+		local size = assert(Maps.get("duskwood")).size
+		local area = assert(Areas.areaById("duskwood_werethicket"))
+		local rng = Rng.new(7)
+		local taken: { { number } } = {}
+		for _ = 1, 9 do
+			local x, z = SpawnPlaces.nearby(def, area, size, rng, taken, { -908, 126 }, -908, 126, 260)
+			assert(x and z, "no place near the player")
+			expect((x + 908) ^ 2 + (z - 126) ^ 2 < 260 ^ 2).toBe(true)
+			expect((x + 908) ^ 2 + (z - 126) ^ 2 >= SpawnPlaces.MOVE ^ 2).toBe(true)
+			table.insert(taken, { x, z })
+		end
+		local x = SpawnPlaces.nearby(def, area, size, rng, {}, nil, 90000, 90000, 260)
+		expect(x).toBe(nil)
+	end)
+
 	it("moves a group every time and keeps it off the others and off the arrival, on every ground", function()
 		for mapId, def in Areas.byMap do
 			local size = assert(Maps.get(mapId)).size

@@ -157,6 +157,14 @@ function QuestRows.withoutCount(text: string, have: number, need: number): strin
 	return string.sub(text, 1, at - 1) .. string.sub(text, at + #count)
 end
 
+-- A label without the note it ends with (" · in the area 4"), which the tracker shows beside the count.
+function QuestRows.withoutTail(text: string, tail: string): string
+	if tail ~= "" and string.sub(text, -#tail) == tail then
+		return string.sub(text, 1, #text - #tail)
+	end
+	return text
+end
+
 -- Rows that turned done since the last call for this quest key (they pulse once). The first call for a key only
 -- remembers the state: rows already done when the quest is first shown do not pulse. Updates `seen` in place.
 function QuestRows.newlyDone(seen: Seen, key: string, list: List): { number }

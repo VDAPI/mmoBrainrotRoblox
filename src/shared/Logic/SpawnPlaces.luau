@@ -215,6 +215,38 @@ function SpawnPlaces.spot(
 	return nil, nil
 end
 
+-- 2027-01-02: a place for a roaming group within `r` studs of (px, pz), the player whose nearness woke it, by the loose
+-- rules of `spot`. Rolled over the whole ground, most groups a player woke came back out of his reach, fell asleep and
+-- were woken again, and the field round him stayed empty.
+function SpawnPlaces.nearby(
+	def: AreaTypes.MapAreas,
+	area: AreaTypes.Area,
+	size: Size,
+	rng: Rng.Rng,
+	taken: { { number } },
+	last: { number }?,
+	px: number,
+	pz: number,
+	r: number
+): (number?, number?)
+	local box = { px - r, pz - r, px + r, pz + r }
+	for _, gap in { SpawnPlaces.LOOSE_GAP, SpawnPlaces.CROWD.gap } do
+		for _ = 1, 24 do
+			local x, z = AreaSpawns.randomSpot(def, area, size, rng, taken, gap, 1, box)
+			if
+				x
+				and z
+				and near(x, z, px, pz, r)
+				and arrivalClear(area, x, z)
+				and (last == nil or not near(x, z, last[1], last[2], SpawnPlaces.MOVE))
+			then
+				return x, z
+			end
+		end
+	end
+	return nil, nil
+end
+
 -- Whether a camp's group takes its seat this time.
 function SpawnPlaces.seat(rng: Rng.Rng): boolean
 	return rng:chance(SpawnPlaces.SEAT)
