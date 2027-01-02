@@ -104,7 +104,7 @@ local function check(player: Player, now: number)
 	end
 	if now >= (toldUntil[player] or 0) and WorldService.ByUnbuilt(root.Position, UNBUILT_REACH) then
 		toldUntil[player] = now + TELL_AGAIN
-		Net.Fire(player, "Toast", "portal.closed", nil, "info")
+		Net.Fire(player, "Toast", "portal.building", nil, "info")
 	end
 	local current = char.location.map
 	if seen[player] ~= current then

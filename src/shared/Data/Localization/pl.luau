@@ -1919,6 +1919,7 @@ return {
 	["portal.travel"] = "Przejdź",
 	["portal.go"] = "Idź",
 	["portal.closed"] = "Ta kraina nie jest jeszcze otwarta.",
+	["portal.building"] = "Ta kraina jeszcze się wczytuje. Spróbuj za chwilę.",
 	["window.areapicker.title"] = "Dokąd?",
 	["portal.choose.header"] = "{map} · twój poziom: {level}",
 	["portal.choose.go"] = "Ruszaj",

@@ -1919,6 +1919,7 @@ return {
 	["portal.travel"] = "Travel",
 	["portal.go"] = "Go",
 	["portal.closed"] = "This land is not open yet.",
+	["portal.building"] = "This land is still loading. Try again in a moment.",
 	["window.areapicker.title"] = "Where to?",
 	["portal.choose.header"] = "{map} · your level: {level}",
 	["portal.choose.go"] = "Set off",

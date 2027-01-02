@@ -373,6 +373,16 @@ function WorldService.Want(mapId: string)
 	end
 end
 
+-- 2027-01-02: why nobody can be taken to `mapId` (or to that point of it) yet, nil when they can. Ground the server is
+-- still building after its start says so (the land read as not released yet), and is built before the merely near.
+function WorldService.Closed(mapId: string, x: number?, z: number?): string?
+	if WorldService.IsBuilding(mapId) or (x and z and WorldService.IsBuildingAt(mapId, x, z)) then
+		WorldService.Want(mapId)
+		return "portal.building"
+	end
+	return if WorldService.IsBuilt(mapId) then nil else "portal.closed"
+end
+
 -- WaitBuilt for that ground (`character` as there).
 function WorldService.WaitBuiltAt(mapId: string, x: number, z: number, timeout: number, character: boolean?): boolean
 	local deadline = os.clock() + timeout
