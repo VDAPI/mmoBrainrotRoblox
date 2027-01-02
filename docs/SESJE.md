@@ -19189,10 +19189,8 @@ Po próbie w Studio (30.12): kadry scen 1–3, 5–8, 10, 12, 14, 16–20 popraw
 
 ## 2027-01-01 Płynność: pasek umiejętności w walce
 - `Logic/SkillSlotState.view` oddaje wspólne zamrożone tabele dla pustego i gotowego slotu; `Hud/QuestTracker`: strzałka w pełnych stopniach. Test `skillslotstate`.
-- Pomiar w `tools/uiview` (liczba przeliczeń Fusion, nie milisekundy): walka 5110 → 4048 na sekundę, spokój bez zmian (596). W Studio jeszcze niemierzone.
+- Pomiar w `tools/uiview` (liczba przeliczeń Fusion, nie milisekundy): walka 5110 → 4048 na sekundę, spokój bez zmian (596). W Studio (walka z Grimrokiem, 10 s): pasek 28,6 → 24,4 ms/s, Fusion `evaluate` 79,0 → 60,1 ms/s; klatki bez zmian.
 
-## 2027-01-01 Płynność: połączone siatki trzech budynków (próba)
-- `tools/kit/merge_meshes.py`, `tools/merge_plan.luau`, `Logic/KitPaint` (`MERGED`), `lighter` w `Data/Town/Models/city_{archery,clothhall,pawnshop}_01`, testy `kitpaint`, `townperf`. Strzelnica 76 → 18 siatek, sukiennice 63 → 19, lombard 66 → 23, te same trójkąty. Po imporcie GLB z `art/zespol/miasto/do_importu` do zmierzenia w Play.
-- Ekran podróży czeka na spokojne klatki (`src/first/Gate/Data`, `WorldController.hideLoading`): po wyjściu z Kuźni Głębin na Pustkowia przycięcia 56–102 ms było widać przez ok. sekundę. Niewidziane jeszcze w Studio.
-- Modele zestawu: 6 straganów, bramy 03 i 04, baszty 03 i 04, mur 03 i 04 (`merge_meshes.py` i `merge_plan.luau` także dla `Data/Kit`, wiersze w `KitColors`, `joined` w `Data/Kit`, testy `townperf`, `townwall`, `kit`): razem 357 → 123 siatki, te same trójkąty. Niewidziane w Studio.
+## 2027-01-02 Płynność: ekran podróży i kraina w budowie
+- Ekran podróży czeka na spokojne klatki (`src/first/Gate/Data`, `WorldController.hideLoading`): po wyjściu z Kuźni Głębin na Pustkowia przycięcia 56–102 ms było widać przez ok. sekundę. Próba z 8 klatkami: kolejne przycięcia 0–0,6 s po odsłonięciu, więc teraz 0,6 s spokoju (niewidziane w Studio).
 - 2027-01-02: `WorldService.Closed` w `TravelService`, `WagonService`, `RegionWatcherService`, `Admin/World`; klucz `portal.building`. Z testu w Studio: po starcie serwera Pustkowia gotowe po 81 s, Szczyty po 127 s.

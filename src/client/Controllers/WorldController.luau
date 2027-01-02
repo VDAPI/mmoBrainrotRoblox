@@ -667,9 +667,11 @@ end
 
 -- Waits until the land's arrival no longer holds up the frames (Gate.Data.SETTLE_*), while `token`'s screen is the latest.
 local function settle(token: number)
-	local from, calm = os.clock(), 0
-	while token == loadingToken and calm < Gate.Data.SETTLE_FRAMES and os.clock() - from < Gate.Data.SETTLE_MAX do
-		calm = if RunService.Heartbeat:Wait() < Gate.Data.SETTLE_FRAME then calm + 1 else 0
+	local from, calm, fastest = os.clock(), 0, math.huge
+	while token == loadingToken and calm < Gate.Data.SETTLE_CALM and os.clock() - from < Gate.Data.SETTLE_MAX do
+		local frame = RunService.Heartbeat:Wait()
+		fastest = math.min(fastest, frame)
+		calm = if frame <= math.max(Gate.Data.SETTLE_FRAME, 2 * fastest) then calm + frame else 0
 	end
 end
 
@@ -682,14 +684,15 @@ local function hideLoading(arrived: boolean?)
 	if not screen or not screen.isShown() then
 		return
 	end
-	local hold = if tipAt then math.max(0, tipAt + Gate.Data.TRAVEL_TIP_HOLD - os.clock()) else 0
+	local holdUntil = if tipAt then tipAt + Gate.Data.TRAVEL_TIP_HOLD else 0
 	screen.setGoal(function(): number
 		return 1
 	end)
-	task.delay(hold, function()
+	task.spawn(function()
 		if arrived then
-			settle(token)
+			settle(token) -- (meanwhile the tip has its time)
 		end
+		task.wait(math.max(0, holdUntil - os.clock()))
 		if token == loadingToken then
 			-- Studio check 2026-10-31: switched off once its fade ends (Gate.hide), never left drawn at 0.98
 			screen.hide(FADE)
