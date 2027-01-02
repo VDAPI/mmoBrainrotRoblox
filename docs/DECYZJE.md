@@ -9554,3 +9554,5 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2027-01-01 (błędy 202–205): teksty misji zgodne z mapą i mówiącym: kierunki (ents, mammothTundra, side_fp_howl), „Zbocza Yeti”, „Siwy”, „Piastun Wiosny”, zleceniodawca mówi o sobie w pierwszej osobie.
 - 2027-01-01 (błąd 206): odpowiedzi Miry w oknie misji zaczynają się od „Mira:”, bo okno pokazuje je w rozmowie ze zleceniodawcą.
 - 2027-01-02 (błąd 218): cel w sali za wylotem jaskini wchodzi do trasy przez wylot (Logic/MapRoute hallOf); wygładzanie skrótów prowadziło po zboczu nad tunelem.
+- 2027-01-02 (błąd 215): znane przerwy siatki dróg silnika na równym gruncie są w Logic/NavSeams; gdy PathfindingService nie znajdzie drogi, PathAgent łączy dwie drogi po obu stronach przerwy.
+- 2027-01-02 (błędy 207–209): gracz zna Halgrima już z „Krwi królowej”, uprzęże z leża zdobywa dopiero po Matce Wywern, grot trzysta lat leżał u krasnoludów: teksty misji mówią to samo.

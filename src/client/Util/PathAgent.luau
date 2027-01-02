@@ -13,7 +13,9 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Maps = require(ReplicatedStorage.Shared.Data.Maps)
 local NavPath = require(ReplicatedStorage.Shared.Logic.NavPath)
+local NavSeams = require(ReplicatedStorage.Shared.Logic.NavSeams)
 
 local PathAgent = {}
 
@@ -157,6 +159,55 @@ function find(from: Vector3, to: Vector3, radius: number, jumps: boolean): { Nav
 	return if #out >= 2 then out else nil
 end
 
+-- (bug 215) A way over a known break of the navmesh, on the caves that have one.
+local function overSeam(from: Vector3, to: Vector3): { NavPath.Point }?
+	for mapId in NavSeams.byMap do
+		local map = Maps.get(mapId)
+		if not map then
+			continue
+		end
+		local origin = Vector3.new(map.offset.x, map.offset.y, map.offset.z)
+		local a, b = from - origin, to - origin
+		local onMap = math.max(math.abs(a.X), math.abs(b.X)) <= map.size.x / 2
+			and math.max(math.abs(a.Z), math.abs(b.Z)) <= map.size.z / 2
+		if not onMap then
+			continue
+		end
+		local way = NavSeams.cross(
+			mapId,
+			{ x = a.X, y = a.Y, z = a.Z },
+			{ x = b.X, y = b.Y, z = b.Z },
+			function(p: NavPath.Point, q: NavPath.Point): { NavPath.Point }?
+				local part = find(
+					origin + Vector3.new(p.x, p.y, p.z),
+					origin + Vector3.new(q.x, q.y, q.z),
+					NAV.agentRadius,
+					false
+				)
+				if not part then
+					return nil
+				end
+				for _, point in part do
+					point.x -= origin.X
+					point.y -= origin.Y
+					point.z -= origin.Z
+				end
+				return part
+			end
+		)
+		if not way then
+			return nil
+		end
+		for _, point in way do
+			point.x += origin.X
+			point.y += origin.Y
+			point.z += origin.Z
+		end
+		return way
+	end
+	return nil
+end
+
 -- Waypoints (with jumps) from `from` to `to`, or nil when no path was found. Yields. 2026-12-28: a way on foot first
 -- (a path with jumps goes straight over the low walls of the city and the walk hung on them), then one through narrow
 -- doors, and one with jumps only where no other leads there or the way round is far longer (Logic/NavPath.detour).
@@ -191,7 +242,7 @@ function PathAgent.compute(from: Vector3, to: Vector3): ({ NavPath.Point }?, Vec
 			end
 		end
 	end
-	return find(from, to, NAV.agentRadius, true) or foot, nil
+	return find(from, to, NAV.agentRadius, true) or foot or overSeam(from, to), nil
 end
 
 local ownJump = -math.huge
