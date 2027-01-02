@@ -9559,3 +9559,4 @@ Szczegóły każdej decyzji, liczby i scalenie z równoległymi wątkami: `docs/
 - 2027-01-02 (błąd 215): znane przerwy siatki dróg silnika na równym gruncie są w Logic/NavSeams; gdy PathfindingService nie znajdzie drogi, PathAgent łączy dwie drogi po obu stronach przerwy.
 - 2027-01-02 (błędy 207–209): gracz zna Halgrima już z „Krwi królowej”, uprzęże z leża zdobywa dopiero po Matce Wywern, grot trzysta lat leżał u krasnoludów: teksty misji mówią to samo.
 - 2027-01-02: pomocnicy walk z misji (strażnicy, fale, przywołani) stają tylko tam, gdzie da się dojść (MonsterService.ClearSpot, błąd 219).
+- 2027-01-02 (test 40–100, wpis 220): pusta uśpiona grupa zwykłych potworów wraca do miejsca z danych (`MonsterService.goHome`). Wcześniej czekała tam, gdzie ostatnio stała, często dalej niż promień budzenia, i część pola zostawała pusta.

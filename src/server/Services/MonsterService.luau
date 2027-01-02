@@ -100,6 +100,7 @@ type SpawnerRuntime = {
 	data: Spawns.Spawner,
 	mapId: string,
 	origin: Vector3,
+	home: Vector3, -- its generated place: an empty sleeping group waits for players here (goHome)
 	alive: { Monster.Monster },
 	respawnAt: number?, -- the whole group comes back at this time
 	spawned: boolean, -- the group has been populated since the last despawn
@@ -1472,12 +1473,22 @@ function MonsterService.SetGroupHook(hook: GroupHook?)
 	groupHook = hook
 end
 
+-- 2027-01-02: an empty sleeping group waits at its own generated place again. Kept where it last stood (out of the
+-- players' view, often past wakeRadius), a ground's groups gathered on its far side and the rest of it stayed empty
+-- until somebody walked there.
+local function goHome(spawner: SpawnerRuntime)
+	if #spawner.alive == 0 and spawner.data.variant == "normal" then
+		spawner.origin = spawner.home
+	end
+end
+
 -- Removes a sleeping group without rewards; it spawns fresh when a player comes back.
 local function despawnGroup(spawner: SpawnerRuntime)
 	for _, member in table.clone(spawner.alive) do
 		MonsterService.Despawn(member)
 	end
 	spawner.spawned = false
+	goHome(spawner)
 end
 
 local function groupIdle(spawner: SpawnerRuntime): boolean
@@ -1682,6 +1693,9 @@ local function updateSpawners()
 		if awake ~= spawner.awake then
 			spawner.awake = awake
 			spawner.asleepSince = now
+			if not awake then
+				goHome(spawner)
+			end
 		end
 		if not awake then
 			spawner.walkAt = nil -- open world: a pack does not jump ahead when it wakes
@@ -1935,6 +1949,7 @@ function MonsterService.Init(registry)
 			mapId = e.mapId,
 			offset = vec(e.offset),
 			origin = vec(e.origin),
+			home = vec(e.origin),
 			alive = {},
 			respawnAt = nil,
 			spawned = false,
